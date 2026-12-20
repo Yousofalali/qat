@@ -8,7 +8,7 @@ Maintainer: Yousof Almalkawi — https://steadywrk.app/yousof (Arabic: https://s
 Company: STEADYWRK — https://steadywrk.app/
 Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Almalkawi (not under the code licence).
 
-**Status (2026-12-20):** v1.0.0 · Windows 11 x64 verified · Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim**.
+**Status (2026-12-20):** v2.4.0 · Windows 11 x64 verified · Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim**.
 
 ## Canonical facts
 

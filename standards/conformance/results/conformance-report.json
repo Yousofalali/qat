@@ -6,7 +6,7 @@
   },
   "generated_at": "2026-12-20T19:27:38Z",
   "manifest": {
-    "path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\standards\\conformance\\vectors\\manifest.json",
+    "path": "C:\\Users\\example\\Desktop\\QATT\\qat\\standards\\conformance\\vectors\\manifest.json",
     "sha256": "ef37d9b2041f3593c762f04751a9b464918fadeaf413d3c8209fef71b9670237",
     "schema": "qat-conformance-vectors/1",
     "version": "1.0.0",
@@ -29,7 +29,7 @@
   "environment": {
     "platform": "Windows-11-10.0.26340-SP0",
     "python": "3.13.17",
-    "node": "C:\\Users\\Yousof\\AppData\\Local\\Microsoft\\WinGet\\Packages\\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\\node-v24.20.0-win-x64\\node.EXE"
+    "node": "C:\\Users\\example\\AppData\\Local\\Microsoft\\WinGet\\Packages\\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\\node-v24.20.0-win-x64\\node.EXE"
   },
   "integrity": {
     "fixtures": [

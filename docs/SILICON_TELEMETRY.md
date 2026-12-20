@@ -1,8 +1,8 @@
 # QAT — Silicon & Benchmark Verdict Card
 
-![QAT Silicon & Benchmark Verdict Card — DESKTOP-SQC5678 — 2026-12-20 UTC](assets/qat-verdict.svg)
+![QAT Silicon & Benchmark Verdict Card — EXAMPLE-HOST — 2026-12-20 UTC](assets/qat-verdict.svg)
 
-**Host:** `DESKTOP-SQC5678` · **UTC date:** `2026-12-20` · **QAT:** `1.0.0`
+**Host:** `EXAMPLE-HOST` · **UTC date:** `2026-12-20` · **QAT:** `1.0.0`
 
 **Verdict basis:** single-host measurement, not a benchmark claim. Every value below is read from local evidence on this host; unknown or missing values are printed as `not measured / unavailable`.
 

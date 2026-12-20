@@ -34,7 +34,7 @@ captioned vertical cuts.
 All commands below run from the repository root in PowerShell.
 
 ```powershell
-cd C:\Users\Yousof\Desktop\QATT\qat
+cd C:\Users\example\Desktop\QATT\qat
 python -m pip install -r stream-studio\requirements.txt
 ```
 
@@ -181,7 +181,7 @@ Start the telemetry bridge first (live or `--demo`), then in OBS:
 
 1. **Sources → + → Browser**.
 2. Check **Local file** and choose
-   `C:\Users\Yousof\Desktop\QATT\qat\stream-studio\hud.html`.
+   `C:\Users\example\Desktop\QATT\qat\stream-studio\hud.html`.
 3. Set **Width = 1920**, **Height = 1080**.
 4. Leave **Custom CSS** empty. Do not add `?bg=1`; the page is transparent by
    default and composites over your scene.
@@ -207,7 +207,7 @@ Append parameters to the HUD URL:
 Example:
 
 ```text
-file:///C:/Users/Yousof/Desktop/QATT/qat/stream-studio/hud.html?mission=QAT%20LIVE%20%C2%B7%20EVIDENCE%20WALKTHROUGH&countdown=2026-12-21T18:00:00Z
+file:///C:/Users/example/Desktop/QATT/qat/stream-studio/hud.html?mission=QAT%20LIVE%20%C2%B7%20EVIDENCE%20WALKTHROUGH&countdown=2026-12-21T18:00:00Z
 ```
 
 With **Local file** checked, OBS may treat the chosen path as a plain file and

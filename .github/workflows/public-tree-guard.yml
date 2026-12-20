@@ -1,0 +1,52 @@
+# Public-tree integrity guard.
+#
+# The public repository is synchronised from a private working repository. A
+# sync commit once dropped CHANGELOG entries that existed on public main
+# ("lost in sync", restored by the next commit), and the internal session note
+# RESUME.md entered the public tree although the export step strips it. This
+# workflow fails the push or pull request when that happens again.
+#
+# Kept in its own file so it merges cleanly beside other workflow changes.
+name: Public tree guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qat-public-tree-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: CHANGELOG entries kept, no internal files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout with history
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare with the previous main
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE_SHA"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            base="$PUSH_BEFORE"
+          else
+            base="$(git rev-parse HEAD~1)"
+          fi
+          python3 scripts/check_public_tree.py --base "$base" --head HEAD

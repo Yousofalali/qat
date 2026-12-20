@@ -1,12 +1,12 @@
 # Release engineering — QAT 1.0.0
 
-> **v2.2.0 note (2026-12-20):** This page records the **v1.0.0** release-engineering
-> baseline (build host, hashes, sizes, pipeline). The current release is **v2.2.0**;
+> **v2.4.0 note (2026-12-20):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v2.4.0**;
 > its assets are published on the
-> [v2.2.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.2.0)
-> (`qat-v2.2.0-windows-x64-setup.exe`, `qat-v2.2.0-windows-x64.zip`,
-> `qat-v2.2.0-linux-x64.tar.gz`, `qat-v2.2.0-linux-x64.AppImage`,
-> `qat_2.2.0_amd64.deb`, `qat-2.2.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
+> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)
+> (`qat-v2.4.0-windows-x64-setup.exe`, `qat-v2.4.0-windows-x64.zip`,
+> `qat-v2.4.0-linux-x64.tar.gz`, `qat-v2.4.0-linux-x64.AppImage`,
+> `qat_2.4.0_amd64.deb`, `qat-2.4.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
 > hashes and sizes below as that recorded build only, not as current downloads.
 
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)
@@ -38,7 +38,7 @@ native_assets.json             emitted by the Flutter build (copied when present
 tools/zword.exe                zword 0.2.3, Apache-2.0, commit 1d2f55f… (43,342,336 bytes)
 tools/zword.LICENSE            canonical Apache-2.0 text
 tools/zword.BUILD_COMMIT.txt   full upstream commit 1d2f55fbc66bf86f6896452122d0f94e26955190
-tools/zword.THIRD-PARTY-NOTICES.txt   only when supplied (currently an open gate)
+tools/zword.THIRD-PARTY-NOTICES.txt   zword's dependency notices (checked in; THIRD_PARTY_NOTICES.md §2)
 licenses/                      optional notice texts from packaging/notices/ (currently not populated)
 LICENSE NOTICE CREDITS.md THIRD_PARTY_NOTICES.md README.md(if present)
 SHA256SUMS.txt                 sha256sum -c compatible; covers every payload file incl. manifest.json
@@ -241,8 +241,8 @@ lockfile before restaging; verify the hashes in `dist/qat/manifest.json`, not th
 - **Private repository caveat:** GitHub artifact attestations are only available for public
   repositories (or GitHub Enterprise). The workflow skips the attestation steps when
   `github.event.repository.private` is true and writes a job-summary note; checksums and the
-  SBOM are still produced. The repository is currently private (per `RESUME.md`); flip it
-  public before the release that is supposed to carry attestations.
+  SBOM are still produced. This repository is public, so the attestation steps run; the
+  caveat applies to a private fork or mirror.
 - CycloneDX 1.5 SBOM generation and upload (`sbom` artifact, `qat-1.0.0.cdx.json` is attached
   to the GitHub Release).
 
@@ -273,10 +273,10 @@ Treat these as **blocking checklist items** before flipping the repo public / pu
 
 1. **Third-party notice bundle is incomplete.** `manifest.json` currently records
    `notice_gaps`:
-   - zword's Windows dependency notice (`tools/zword.THIRD-PARTY-NOTICES.txt`) is not bundled
-     — generate it from pinned zword source as described in `THIRD_PARTY_NOTICES.md` §2 and
-     put it at `tools/zword.THIRD-PARTY-NOTICES.txt` or
-     `packaging/zword/zword.THIRD-PARTY-NOTICES.txt`;
+   - zword's Windows dependency notice is now checked in at
+     `tools/zword.THIRD-PARTY-NOTICES.txt` (generated from the pinned zword source, see
+     `THIRD_PARTY_NOTICES.md` §2), so the packager bundles it. Archives built from commits
+     that predate the file (every tag up to and including v2.4.0) do not contain it;
    - ONNX Runtime 1.31.0 `ThirdPartyNotices.txt` is not bundled — put it at
      `packaging/notices/onnxruntime-ThirdPartyNotices.txt` (auto-copied to `licenses/` and
      recorded in the manifest). See `packaging/notices/README.md`.

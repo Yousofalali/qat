@@ -164,7 +164,7 @@ help: consider removing the field `workspace.package.repository`
 warning: workspace (manifest) generated 23 warnings
    Compiling ort-sys v2.0.0-rc.15
    Compiling ort v2.0.0-rc.15
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
 warning: unused import: `std::path::Path`
  --> crates\qat-router\src\router.rs:4:5
   |
@@ -173,7 +173,7 @@ warning: unused import: `std::path::Path`
   |
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
 warning: `qat-router` (lib) generated 1 warning (run `cargo fix --lib -p qat-router` to apply 1 suggestion)
     Finished `test` profile [optimized] target(s) in 7.01s
      Running unittests src\lib.rs (target\debug\build\qat-core/d24dcbb3ea2a0940\out\qat_core_lib-d24dcbb3ea2a0940.exe)
