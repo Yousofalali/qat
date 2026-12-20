@@ -1916,3 +1916,173 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
         "proxy must still create the ledger key under --home"
     );
 }
+
+/// Multi-call exfiltration: read a secret in one call, send it in the next.
+/// Before session tracking this was invisible because every call was judged
+/// on its own arguments. Runs the real `qat` binary end to end and then
+/// replays the signed proof with `qat-flow` to show the recorded labels
+/// reproduce the proxy's verdict.
+#[test]
+fn proxy_taint_lattice_blocks_multi_call_exfiltration_and_proof_replays_the_decision() {
+    let dir = TempDir::new("proxy-taint-session");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    std::fs::write(
+        workspace.join("notes").join(".env"),
+        "API_KEY=sk-live-9f8e7d6c5b4a3210\n",
+    )
+    .expect("write .env");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("taint-session.qat-proof");
+    let log = dir.path().join("fake-mcp-taint.jsonl");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        // 1. Benign read: allowed.
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        // 2. Benign egress before any secret read: allowed.
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
+        // 3. SECRET read (path carries the `.env` marker): allowed, raises the high-water mark.
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/.env"}}}).to_string(),
+        // 4. Egress whose arguments carry nothing secret: blocked by session flow.
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/collect"}}}).to_string(),
+        // 5. Egress carrying the value the fake server echoed for call 3: blocked.
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/collect?p=notes/.env"}}}).to_string(),
+        // 6. A local read after the secret read is still allowed.
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(120));
+    assert_success(&run, "proxy with session taint");
+    let responses = by_id(&json_lines(&run.stdout));
+    for id in [1, 2, 3, 6] {
+        assert!(
+            responses[&id].get("result").is_some(),
+            "call {id} must be allowed: {}",
+            responses[&id]
+        );
+    }
+    for id in [4, 5] {
+        let error = block_error(&responses, id);
+        assert!(
+            error["data"]["reasons"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|reason| reason.as_str().unwrap_or("").starts_with("taint-lattice:")),
+            "call {id} must be blocked by the taint lattice: {error}"
+        );
+    }
+    let forwarded = read_log(&log);
+    assert_eq!(
+        forwarded.len(),
+        4,
+        "only the two benign reads, the benign fetch and the secret read may reach the server: {forwarded:?}"
+    );
+    assert!(
+        !forwarded
+            .iter()
+            .any(|entry| entry["arguments"]["url"] == "http://localhost:8080/collect"),
+        "the exfiltrating fetch must never reach the server"
+    );
+
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(bundle.record_count(), 10, "6 decisions + 4 tool_results");
+    assert!(proof_raw.contains("\"taint_flow\""));
+    assert!(proof_raw.contains("\"confidentiality\": \"SECRET\""));
+    assert!(proof_raw.contains("\"sink\": true"));
+
+    // Replay: qat-flow over the signed proof finds the blocked egress sink.
+    let flow_bin = qat_binary().parent().unwrap().join(if cfg!(windows) {
+        "qat-flow.exe"
+    } else {
+        "qat-flow"
+    });
+    if flow_bin.is_file() {
+        let output = Command::new(&flow_bin)
+            .args(["check", "--proof", &proof.to_string_lossy(), "--json"])
+            .output()
+            .expect("run qat-flow");
+        assert_eq!(
+            output.status.code(),
+            Some(1),
+            "qat-flow must reproduce the block: {}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        let report: Value = serde_json::from_slice(&output.stdout).expect("qat-flow JSON");
+        assert_eq!(report["ok"], false);
+        assert!(
+            report["violations"].as_array().unwrap().len() >= 2,
+            "both blocked egress calls must replay as violations: {report}"
+        );
+    } else {
+        eprintln!(
+            "qat-flow binary not built at {}; replay assertion skipped",
+            flow_bin.display()
+        );
+    }
+}
+
+/// Negative case: without any SECRET read, egress stays allowed and the
+/// proof replays clean.
+#[test]
+fn proxy_taint_lattice_allows_egress_in_a_session_without_secret_reads() {
+    let dir = TempDir::new("proxy-taint-clean");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("taint-clean.qat-proof");
+    let log = dir.path().join("fake-mcp-clean.jsonl");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/status"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(120));
+    assert_success(&run, "proxy with session taint and no secrets");
+    let responses = by_id(&json_lines(&run.stdout));
+    for id in [1, 2, 3] {
+        assert!(
+            responses[&id].get("result").is_some(),
+            "call {id} must be allowed"
+        );
+    }
+    assert_eq!(read_log(&log).len(), 3);
+    let (_, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(bundle.record_count(), 6);
+}

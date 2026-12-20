@@ -436,6 +436,94 @@ The suite currently runs 21 tests:
   `0` clean, `1` block, `2` I/O error with `--json` error object.
 * The doc example in `src/lib.rs` is compiled and run by `cargo test`.
 
+## Session flow tracking in `qat proxy --taint-lattice`
+
+The replay tool above reads labels from a proof. The proxy is what writes them.
+With `--taint-lattice`, `qat proxy` keeps a `qat_flow::SessionFlow` for the
+whole session (`crates/qat-flow/src/session.rs`) and judges every `tools/call`
+against it. The per-call trace of one or two synthetic nodes that earlier
+versions assembled is gone; nothing about a call is judged in isolation any
+more.
+
+### What the proxy records
+
+Every decision record written with the layer enabled carries the standard
+`qat-flow` labels, so `qat-flow check --proof FILE` on the session proof
+reproduces the proxy's verdicts:
+
+| attribute | value |
+| --- | --- |
+| `confidentiality` | `SECRET` when the call's own arguments carry a secret marker, an explicit `_meta.qat_labels.confidentiality = "SECRET"`, or a string or fingerprint returned by an earlier SECRET read; also `SECRET` when the high-water rule blocked the call. Otherwise `INTERNAL`. |
+| `integrity` | `UNTRUSTED_EXTERNAL` for an egress sink, `TRUSTED` otherwise |
+| `sink` | `true` for an egress sink |
+| `taint_flow` | the full `qat-taint-flow/1` decision: policy, own and joined confidentiality, high-water marks before and after, every match (`verbatim` or `fingerprint`, with the source call index and the BLAKE3 fingerprint), whether the high-water rule fired, and the rule text |
+
+Raw argument and result values are never written; only domain-separated BLAKE3
+fingerprints (`qat-taint-source/1\0` prefix) appear in the record.
+
+### How labels propagate
+
+1. **Own label.** A call is `SECRET` when any argument key or value contains
+   one of the 19 markers (`token`, `.env`, `password`, ...), or the caller set
+   the explicit label. Otherwise `INTERNAL`.
+2. **Sources.** Every forwarded call is treated as a read. When its result is
+   observed on the child's stdout (correlated by JSON-RPC id, before the next
+   decision), every string of at least 8 characters in the result, every
+   string inside a JSON document embedded in a result string, and the
+   canonical JSON of the result are stored as sources with the call's
+   confidentiality. For `SECRET` sources the proxy also stores fingerprints:
+   hex runs, base64 runs and whitespace-delimited tokens of at least 16
+   characters, plus the whole string when it is at most 4096 characters.
+3. **Byte matching.** A later call whose arguments contain a stored `SECRET`
+   source string verbatim, or carry a stored fingerprint (hex compared
+   case-insensitively), takes the `SECRET` label. The match is recorded with
+   the source call index.
+4. **High-water mark.** The session remembers the highest confidentiality of
+   any forwarded call. It is raised when the call is forwarded, not when its
+   result arrives, so a slow result cannot open a window. Under the default
+   policy `high-water`, an egress call is blocked whenever the mark is
+   `SECRET`, whatever its arguments contain.
+5. **Egress.** A call is an egress sink when it is recon-class, its tool name
+   carries an egress word (`fetch`, `send`, `post`, `upload`, ...), it has a
+   URL or host argument, or its action is `write`, `delete` or `execute`.
+6. **Declassification.** When a `SECRET` result is observed the proxy prints
+   its fingerprints on stderr. The operator writes the ones to release into a
+   `qat-taint-declassify/1` file and passes `--taint-declassify FILE`. A
+   declassified fingerprint no longer taints later calls; the high-water block
+   lifts only when every fingerprint of every `SECRET` read has been
+   declassified. A malformed file stops the proxy at startup.
+
+`--taint-flow-policy fingerprint-only` disables rule 4. In that mode a secret
+the model rewrites before sending it is not caught; the mode exists for
+sessions where the operator accepts that risk in exchange for fewer blocks.
+
+### Guarantee
+
+Under the default policy, an egress call is forwarded only when no earlier
+forwarded call in the session was `SECRET` (or every such source was
+declassified by the operator) **and** no argument contains a stored `SECRET`
+string or fingerprint. The byte match is precise; the high-water mark does not
+depend on bytes, so it also covers a secret the model re-encodes, splits or
+paraphrases, which the proxy cannot see inside the model to follow.
+
+What the layer does not do:
+
+* It cannot see a secret that entered the session before the proxy started,
+  through a channel other than a forwarded `tools/call` result, or through a
+  result the proxy could not parse as JSON.
+* It never blocks a non-egress call; a `SECRET` read is recorded, not denied.
+* Marker matching is a substring heuristic: a file named `notes/token-store.txt`
+  is `SECRET`, and a secret in a file with an innocuous name is `INTERNAL`
+  unless the caller labels it.
+* Byte matching is exact: a secret re-encoded by the model is caught by the
+  high-water mark under the default policy, and not at all under
+  `fingerprint-only`.
+* Results are observed from the child's stdout as they arrive; a result that
+  never arrives contributes nothing to byte matching, and the high-water mark
+  raised at forward time stands in for it.
+* Session state is capped (8192 sources, 65536 fingerprints); exceeding a cap
+  denies every later call.
+
 ## Scope, limits and non-claims
 
 * **No soundness with respect to real semantics.** `qat-flow` does not observe
