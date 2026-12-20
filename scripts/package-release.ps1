@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Stage and package a QAT Windows x64 release (CLI + Flutter HUD + zword + docs).
+    Stage and package a QAT Windows x64 release (CLI + HUD + companions + MCP + zword + docs).
 
 .DESCRIPTION
     Builds (by default) the release CLI and the Flutter Windows release, then
@@ -25,6 +25,10 @@
 
 .PARAMETER SkipCliBuild
     Do not run `cargo build --release -p qat-cli --locked`; reuse target\release\qat.exe.
+
+.PARAMETER SkipCompanionBuild
+    Do not build the companion binaries listed in docs\COMMANDS.md; reuse the
+    existing target\release copies. The MCP server sources are still copied.
 
 .PARAMETER SkipFlutterBuild
     Do not run `flutter build windows --release`; reuse the existing Flutter release bundle.
@@ -58,6 +62,7 @@ param(
     [string]$Version = '',
     [string]$DistDir = '',
     [switch]$SkipCliBuild,
+    [switch]$SkipCompanionBuild,
     [switch]$SkipFlutterBuild,
     [switch]$SkipCliSmoke,
     [switch]$BuildInstaller,
@@ -301,6 +306,21 @@ try {
             throw "Required zword file is missing: $requiredToolFile"
         }
     }
+    $companionBins = @(
+        'qat-exec.exe',
+        'qat-flow.exe',
+        'qat-quorum.exe',
+        'qat-zk.exe',
+        'qat-immunity.exe',
+        'qat_verify.exe'
+    )
+    $mcpFiles = @('mcp\qat_mcp_server.py', 'mcp\configure.py', 'mcp\README.md')
+    foreach ($mcpFile in $mcpFiles) {
+        if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot $mcpFile) -PathType Leaf)) {
+            throw "Required MCP file is missing: $mcpFile"
+        }
+    }
+    $guestWasm = Join-Path $RepoRoot 'crates\qat-immunity\guest\target\wasm32-wasip2\release\qat_immunity_guest.wasm'
 
     # ---- builds -------------------------------------------------------------
     if ($SkipCliBuild) {
@@ -319,6 +339,38 @@ try {
         }
         if ($buildExit -ne 0) { throw "cargo build --release -p qat-cli --locked failed with exit code $buildExit." }
         Write-Ok 'CLI release build finished.'
+    }
+
+    if ($SkipCompanionBuild) {
+        Write-Note 'Skipping companion build (-SkipCompanionBuild); reusing target\release companion binaries and the existing immunity guest wasm.'
+    } else {
+        Write-Step 'Building companion binaries (qat-exec, qat-flow, qat-quorum, qat-zk, qat-immunity, qat_verify)'
+        $cargo = Get-Command cargo.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -eq $cargo) { $cargo = Get-Command cargo -ErrorAction SilentlyContinue | Select-Object -First 1 }
+        if ($null -eq $cargo) { throw 'cargo was not found on PATH. Install Rust or pass -SkipCompanionBuild to reuse existing companion binaries.' }
+        Push-Location $RepoRoot
+        try {
+            & $cargo.Source build --release --locked -p qat-exec -p qat-flow -p qat-quorum -p qat-zk -p qat-immunity
+            $companionExit = $LASTEXITCODE
+            if ($companionExit -eq 0) {
+                & $cargo.Source build --release --locked -p qat-verify-wasm --bin qat_verify
+                $companionExit = $LASTEXITCODE
+            }
+            if ($companionExit -eq 0) {
+                & $cargo.Source build --manifest-path (Join-Path $RepoRoot 'crates\qat-immunity\guest\Cargo.toml') --target wasm32-wasip2 --release
+                $companionExit = $LASTEXITCODE
+            }
+        } finally {
+            Pop-Location
+        }
+        if ($companionExit -ne 0) { throw "companion cargo build failed with exit code $companionExit." }
+        Write-Ok 'Companion release build finished.'
+    }
+    if (-not (Test-Path -LiteralPath $guestWasm -PathType Leaf)) {
+        throw "Immunity guest wasm not found: $guestWasm (build it first or omit -SkipCompanionBuild)."
+    }
+    if ((Get-Item -LiteralPath $guestWasm).Length -le 0) {
+        throw "Immunity guest wasm is empty: $guestWasm"
     }
 
     if ($SkipFlutterBuild) {
@@ -394,6 +446,28 @@ try {
         Write-Step 'Staging dist\qat payload'
         Copy-Item -LiteralPath $cliSource -Destination (Join-Path $stage 'qat.exe')
         Write-Ok 'qat.exe (CLI)'
+
+        foreach ($companion in $companionBins) {
+            $companionSource = Join-Path $RepoRoot "target\release\$companion"
+            if (-not (Test-Path -LiteralPath $companionSource -PathType Leaf)) {
+                throw "Companion binary not found: $companionSource (build it first or omit -SkipCompanionBuild)."
+            }
+            if ((Get-Item -LiteralPath $companionSource).Length -le 0) {
+                throw "Companion binary is empty: $companionSource"
+            }
+            Copy-Item -LiteralPath $companionSource -Destination (Join-Path $stage $companion)
+        }
+        Write-Ok ($companionBins -join ', ')
+
+        Copy-Item -LiteralPath $guestWasm -Destination (Join-Path $stage 'qat-immunity-filter.wasm')
+        Write-Ok 'qat-immunity-filter.wasm'
+
+        $mcpStage = Join-Path $stage 'mcp'
+        New-Item -ItemType Directory -Force -Path $mcpStage | Out-Null
+        foreach ($mcpFile in $mcpFiles) {
+            Copy-Item -LiteralPath (Join-Path $RepoRoot $mcpFile) -Destination (Join-Path $mcpStage (Split-Path -Leaf $mcpFile))
+        }
+        Write-Ok 'mcp\qat_mcp_server.py, mcp\configure.py, mcp\README.md'
 
         # Flutter runtime: the release runner qat.exe ships as qat-hud.exe so the
         # CLI (find_hud -> qat-hud.exe) can launch it. DirectML.dll is a Windows
@@ -547,7 +621,12 @@ try {
             platform = 'windows-x64'
             target = 'x86_64-pc-windows-msvc'
             artifact = "qat-v$Version-windows-x64.zip"
-            entrypoints = [ordered]@{ cli = 'qat.exe'; hud = 'qat-hud.exe' }
+            entrypoints = [ordered]@{
+                cli = 'qat.exe'
+                hud = 'qat-hud.exe'
+                companions = @($companionBins)
+                mcp = 'mcp/qat_mcp_server.py'
+            }
             built_utc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
             source_commit = $sourceCommit
             source_dirty = [bool]$sourceDirty
