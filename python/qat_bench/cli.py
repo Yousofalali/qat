@@ -173,6 +173,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             if report.get("docs", {}).get("scanned"):
                 print("scanned: " + ", ".join(report["docs"]["scanned"]))
+            baselined = report.get("docs", {}).get("site", {}).get("baselined")
+            if baselined:
+                print(f"site baseline: {baselined} pre-existing violation(s) unchanged")
             for violation in report.get("violations", []):
                 print(f"  violation: {violation}")
         return 0 if report["ok"] else 1

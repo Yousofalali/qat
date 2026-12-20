@@ -20,6 +20,7 @@ Rules implemented (mirrors docs/CLAIMS.md and the QATT claim policy):
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 from datetime import date
@@ -77,6 +78,21 @@ DEFAULT_SCAN_PATHS = [
     "docs/BENCHMARKS.md",
     "bench/qat-bench-v0/README.md",
 ]
+
+# HTML site pages, the enterprise brief, and the changelog.  Pre-existing
+# violations on these surfaces are listed in SITE_SCAN_BASELINE and do not fail
+# the default check.  A new violation does.  Explicit --paths scans skip the
+# baseline so a reviewer can see every hit.
+SITE_SCAN_BASELINE = "claims/SITE_SCAN_BASELINE.json"
+_STYLE_OR_SCRIPT = re.compile(r"<(style|script)\b[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_HTML_TAG = re.compile(r"<[^>]+>")
+# Inline tags do not create a word boundary in the rendered page.  Replacing
+# them with a space would hide a restricted term split as un<span>hackable</span>.
+_INLINE_HTML_TAG = re.compile(
+    r"</?(?:a|abbr|b|code|em|i|label|mark|small|span|strong|sub|sup|time|u)\b[^>]*>",
+    re.IGNORECASE,
+)
 
 
 def _today() -> date:
@@ -424,6 +440,71 @@ def scan_text(text: str, claim_levels: dict[str, str], source: str = "<text>") -
     return violations
 
 
+def site_scan_paths(root: Path) -> list[str]:
+    """HTML pages under docs/, the enterprise brief, and CHANGELOG.md."""
+    paths = sorted(
+        path.relative_to(root).as_posix()
+        for path in (root / "docs").glob("*.html")
+        if path.is_file()
+    )
+    for extra in ("docs/ENTERPRISE.md", "CHANGELOG.md"):
+        if (root / extra).is_file():
+            paths.append(extra)
+    return paths
+
+
+def _blank_style_and_script(text: str) -> str:
+    def blank(match: re.Match[str]) -> str:
+        return re.sub(r"[^\n]", " ", match.group(0))
+
+    return _STYLE_OR_SCRIPT.sub(blank, text)
+
+
+def visible_html_line(line: str) -> str:
+    """Visible text of one HTML line, with tags and comments removed.
+
+    Inline tags are removed without inserting a space, so a restricted term
+    split across those tags is still one word.  Other tags become spaces.
+    """
+    without_comments = _HTML_COMMENT.sub("", line)
+    without_inline = _INLINE_HTML_TAG.sub("", without_comments)
+    without_tags = _HTML_TAG.sub(" ", without_inline)
+    return html_lib.unescape(without_tags)
+
+
+def scan_html(text: str, claim_levels: dict[str, str], source: str = "<html>") -> list[str]:
+    """Scan visible HTML text.  Style and script bodies are ignored.
+
+    ``claims:ignore`` comments are honoured on the raw line, before tags are
+    stripped, so a marked line can carry a price or a cited third-party figure.
+    """
+    cleaned = _blank_style_and_script(text)
+    violations: list[str] = []
+    ignore_block = False
+    for number, line in enumerate(cleaned.splitlines(), start=1):
+        if "<!-- claims:ignore:start -->" in line:
+            ignore_block = True
+            continue
+        if "<!-- claims:ignore:end -->" in line:
+            ignore_block = False
+            continue
+        if ignore_block or "<!-- claims:ignore -->" in line:
+            continue
+        visible = visible_html_line(line)
+        if not visible.strip():
+            continue
+        for item in scan_text(visible, claim_levels, source):
+            violations.append(item.replace(f"{source}:1:", f"{source}:{number}:", 1))
+    return violations
+
+
+def _scan_path(path: Path, claim_levels: dict[str, str], rel: str) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in {".html", ".htm"}:
+        return scan_html(text, claim_levels, rel)
+    return scan_text(text, claim_levels, rel)
+
+
 def scan_claim_docs(
     root: Path | None = None,
     claim_levels: dict[str, str] | None = None,
@@ -444,8 +525,55 @@ def scan_claim_docs(
         if not path.is_file():
             continue
         scanned.append(rel)
-        violations.extend(scan_text(path.read_text(encoding="utf-8"), claim_levels, rel))
+        violations.extend(_scan_path(path, claim_levels, rel))
     return {"ok": not violations, "scanned": scanned, "violations": violations}
+
+
+def _violation_line_key(root: Path, violation: str) -> tuple[str, str] | None:
+    """Match a violation to its source line text, ignoring the line number."""
+    match = re.match(r"^(?P<path>.+):(?P<line>\d+): ", violation)
+    if not match:
+        return None
+    rel = match.group("path")
+    path = root / rel
+    if not path.is_file():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    index = int(match.group("line")) - 1
+    if index < 0 or index >= len(lines):
+        return None
+    return rel, lines[index]
+
+
+def load_site_baseline(root: Path) -> list[dict[str, str]]:
+    path = root / SITE_SCAN_BASELINE
+    if not path.is_file():
+        return []
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    entries = doc.get("lines", [])
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict)]
+
+
+def site_violations_outside_baseline(
+    root: Path,
+    violations: list[str],
+    baseline: list[dict[str, str]],
+) -> list[str]:
+    """Drop site violations whose source line is already in the baseline."""
+    remaining: dict[tuple[str, str], int] = {}
+    for entry in baseline:
+        key = (str(entry.get("path", "")), str(entry.get("line", "")))
+        remaining[key] = remaining.get(key, 0) + 1
+    fresh: list[str] = []
+    for violation in violations:
+        key = _violation_line_key(root, violation)
+        if key is not None and remaining.get(key, 0) > 0:
+            remaining[key] -= 1
+            continue
+        fresh.append(violation)
+    return fresh
 
 
 def check_claims(
@@ -463,6 +591,24 @@ def check_claims(
     except (OSError, json.JSONDecodeError):
         pass
     docs = scan_claim_docs(root, levels, paths)
+    site: dict[str, Any] | None = None
+    if paths is None:
+        site_paths = site_scan_paths(root)
+        site_scan = scan_claim_docs(root, levels, site_paths)
+        baseline = load_site_baseline(root)
+        fresh = site_violations_outside_baseline(root, site_scan["violations"], baseline)
+        site = {
+            "scanned": site_scan["scanned"],
+            "violations": fresh,
+            "baselined": len(site_scan["violations"]) - len(fresh),
+            "ok": not fresh,
+        }
+        docs = {
+            "ok": docs["ok"] and site["ok"],
+            "scanned": docs["scanned"] + site["scanned"],
+            "violations": docs["violations"] + fresh,
+            "site": site,
+        }
     return {
         "ok": registry["ok"] and docs["ok"],
         "max_level": max_level,
