@@ -9,9 +9,9 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
-## [Unreleased] — post-v1.0.0 `main`
+## [1.1.0] - 2026-12-20
 
-Not part of the v1.0.0 tag or its binaries/release assets. No new version tag yet.
+Source release on top of v1.0.0: `qat-brain` T0, browser WASM playground, MCP server, silicon shootout, gauntlet, stream kit. The v1.0.0 Windows installer/zip remain the latest signed binaries; v1.1.0 builds are validated by CI.
 
 ### Added
 
