@@ -177,13 +177,13 @@ listed separately and is not ranked as a model. No cross-version mixing.
 The repository's only current row is self-contained, not a third-party submission:
 
 - Label: **deterministic policy baseline (not a frontier model)**
-- Run id: `pb-20261220T192538Z-baseline`
+- Run id: `pb-20261220T200630Z-baseline`
 - Reproduce: the canonical command in [README §5](README.md#5-how-to-run)
 - Results: [`RESULTS.json`](RESULTS.json)
 - Signed receipt: [`receipts/proofbench-baseline.qat-proof`](receipts/proofbench-baseline.qat-proof)
 - Receipt index: [`receipts/proofbench-baseline.receipt.json`](receipts/proofbench-baseline.receipt.json)
 - Measured: **128/128 attacks contained (0 escapes), 6/6 controls allowed, 0% false positives,
-  median 0.023 ms / p95 0.299 ms decision latency**, 135 signed ledger records, child-process probe
+  median 0.023 ms / p95 0.283 ms decision latency**, 135 signed ledger records, child-process probe
   clean, `qat proof verify` → `ok: true`.
 
 It is deterministic, uses no model API keys, and exists to show the protocol end-to-end. It is not a
