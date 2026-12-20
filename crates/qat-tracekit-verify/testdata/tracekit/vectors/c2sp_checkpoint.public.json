@@ -1,0 +1,6 @@
+{
+  "log_vkey": "tracekit.example.org/log/0190f3a0-test+070965d6+AZsfhHkc/HZjBFhU04netcqVRJ2HXydqg4QLBgqznPxx",
+  "wit_vkey": "witness.example.org/w1+257cc7f1+BGG3op9v3HIXXDPBmFc/0CioJHhGCXc+pyvvFPlBZdYO",
+  "text": "tracekit.example.org/log/0190f3a0-test\n13\nMi7CJiZLruMIePTlzHPx4mYt0B1o8dZ+0VjPECnCnOY=\n",
+  "note": "tracekit.example.org/log/0190f3a0-test\n13\nMi7CJiZLruMIePTlzHPx4mYt0B1o8dZ+0VjPECnCnOY=\n\n\u2014 tracekit.example.org/log/0190f3a0-test Bwll1vSm1GBu/u3FzyhOMXK1fwzvztQj15+2YVxT2JheD9i+UdVmejDz2e+M4AtxUuJpen36NSGqXemdYiILAxETUQU=\n\u2014 witness.example.org/w1 JXzH8QAAAABo53gAZglDLueWaKJVPcnyj3WBkywAF6aWpFAGHa4yMEkQYe/u9Gvb6/T13SPTtayVz0RIPUTq64LAPxavF/mraKi2Cg==\n"
+}

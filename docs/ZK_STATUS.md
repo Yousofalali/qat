@@ -36,8 +36,9 @@ qat-zk verify --receipt zk-receipt.json --policy <policy.json>
 
 `prove` refuses to issue a receipt when the source records do not satisfy the
 policy. `verify` prints a `qat-zk-verify-report/1` JSON report to stdout and
-exits `0` only when the verdict is verified (`1` for invalid, `2` for I/O or
-usage errors). `--salt-seed` is a 32-byte hex seed; with it you can re-open
+exits `0` only when the receipt is signed, the issuer key is pinned with
+`--issuer-public-key`, and the other checks pass (`1` for invalid, `2` for I/O
+or usage errors). An unsigned or unpinned receipt is invalid. `--salt-seed` is a 32-byte hex seed; with it you can re-open
 more records later with the same commitment root. Without it, a random seed
 is used and hidden records cannot be re-opened from that receipt later.
 `--sign-key` is a 32-byte hex Ed25519 seed.
@@ -114,9 +115,10 @@ salt re-opening.
   for every aggregate count and for compliance of every undisclosed record.
   A dishonest issuer can put arbitrary counts in a receipt. The only
   protection is an optional Ed25519 attestation by a key the verifier pins.
-* An unsigned receipt can be fabricated by anyone. Without
-  `--issuer-public-key` the verifier reports the signer as unpinned and adds
-  "authenticity of the issuer" to `not_verified`.
+* An unsigned receipt is rejected. A signed receipt whose issuer key is not
+  pinned with `--issuer-public-key` is also rejected. Neither result is a pass.
+  `qat-zk verify` exits 0 only when the receipt is signed and the pinned issuer
+  key matches.
 * Salted hashes hide a value only while the salt is secret and the value has
   enough entropy. Low-entropy fields (e.g. `kind`, `evidence`, labels, small
   counts) can be guessed by anyone who learns the salt. Disclosed records and
@@ -260,18 +262,22 @@ minimum:
 cargo test -p qat-zk
 # 18 unit tests (src/lib.rs) + 4 CLI integration tests (tests/cli.rs): all pass
 
+# issuer.hex is a 32-byte Ed25519 seed. issuer.pub is the matching public key.
 qat-zk prove --proof crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof \
   --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
-  --out zk-receipt.json --reveal all
+  --out zk-receipt.json --reveal all --sign-key issuer.hex
 # writes qat-zk-receipt/1: zero_knowledge=false, 1 commitment, 1 disclosure,
 # claims total=1 observed=1 in_scope=1 out_of_scope=0 compliant=true
 
 qat-zk verify --receipt zk-receipt.json \
-  --policy crates/qat-zk/examples/policy.observed-host-min-1.json
+  --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
+  --issuer-public-key "$(cat issuer.pub)"
 # {"verdict":"verified-full-disclosure","ok":true,"zero_knowledge":false,...}
 
 qat-zk verify --receipt zk-receipt.json \
   --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
+  --issuer-public-key "$(cat issuer.pub)" \
   --proof crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof
 # {"verdict":"verified-against-source","ok":true,"zero_knowledge":false,...}
+# Omitting --sign-key or --issuer-public-key is invalid and exits 1.
 ```
