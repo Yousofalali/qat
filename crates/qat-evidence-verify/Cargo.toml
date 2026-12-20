@@ -1,0 +1,22 @@
+[package]
+name = "qat-evidence-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Detect an evidence format and verify it, reporting what the check established"
+repository.workspace = true
+
+[lib]
+name = "qat_evidence_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-evidence-verify"
+path = "src/main.rs"
+
+[dependencies]
+base64 = { workspace = true }
+qat-tracekit-verify = { path = "../qat-tracekit-verify" }
+qat-verify-wasm = { path = "../qat-verify-wasm" }
+serde = { workspace = true }
+serde_json = { workspace = true }

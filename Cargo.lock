@@ -2001,6 +2001,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "qat-evidence-verify"
+version = "2.4.0"
+dependencies = [
+ "base64 0.22.1",
+ "qat-tracekit-verify",
+ "qat-verify-wasm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "qat-exec"
 version = "2.4.0"
 dependencies = [
