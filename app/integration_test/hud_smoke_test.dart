@@ -16,27 +16,40 @@ import 'package:qat/src/state/qat_controller.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('native bridge boots the QAT HUD against a real Rust snapshot', (WidgetTester tester) async {
+  testWidgets('native bridge boots the QAT HUD against a real Rust snapshot', (
+    WidgetTester tester,
+  ) async {
     await RustLib.init();
 
-    final Directory home = await Directory.systemTemp.createTemp('qat-hud-native-');
+    final Directory home = await Directory.systemTemp.createTemp(
+      'qat-hud-native-',
+    );
     addTearDown(() async {
       if (await home.exists()) {
         await home.delete(recursive: true);
       }
     });
 
-    const FfiQatGateway gateway = FfiQatGateway();
+    final _HomeBoundFfiGateway gateway = _HomeBoundFfiGateway(home.path);
     final String rawInit = await gateway.init(home: home.path);
-    final Map<String, dynamic> initJson = jsonDecode(rawInit) as Map<String, dynamic>;
-    expect(initJson['ok'], isTrue, reason: 'qatInit must succeed against the real Rust library: $rawInit');
+    final Map<String, dynamic> initJson =
+        jsonDecode(rawInit) as Map<String, dynamic>;
+    expect(
+      initJson['ok'],
+      isTrue,
+      reason: 'qatInit must succeed against the real Rust library: $rawInit',
+    );
     expect(initJson['evidence'], isA<Map<String, dynamic>>());
     expect((initJson['evidence'] as Map<String, dynamic>)['verified'], isTrue);
     expect(initJson['stats'], isA<Map<String, dynamic>>());
-    expect((initJson['stats'] as Map<String, dynamic>)['nodes'], greaterThanOrEqualTo(1));
+    expect(
+      (initJson['stats'] as Map<String, dynamic>)['nodes'],
+      greaterThanOrEqualTo(1),
+    );
 
     final String ping = await gateway.command('ping');
-    final Map<String, dynamic> pingJson = jsonDecode(ping) as Map<String, dynamic>;
+    final Map<String, dynamic> pingJson =
+        jsonDecode(ping) as Map<String, dynamic>;
     expect(pingJson['ok'], isTrue, reason: ping);
     expect(pingJson['output'].toString(), contains('core online'));
 
@@ -52,10 +65,52 @@ void main() {
     expect(controller.isConnected, isTrue);
     expect(controller.snapshot!.evidence.verified, isTrue);
 
-    await tester.pumpWidget(QatApp(controller: controller, motion: false, shaderEnabled: false));
+    await tester.pumpWidget(
+      QatApp(controller: controller, motion: false, shaderEnabled: false),
+    );
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(QatApp), findsOneWidget);
+    // QatShell.dispose owns the controller. Pumping an empty tree disposes it.
     await tester.pumpWidget(const SizedBox.shrink());
-    controller.dispose();
   });
+}
+
+/// [QatController.initialize] calls [QatGateway.init] with no home. Bind the
+/// native gateway to the temporary directory so the smoke test cannot reopen
+/// `QAT_HOME` or the operator's `~/.qat`.
+class _HomeBoundFfiGateway implements QatGateway {
+  const _HomeBoundFfiGateway(this._home);
+
+  final String _home;
+  static const FfiQatGateway _inner = FfiQatGateway();
+
+  @override
+  Future<String> init({String? home}) => _inner.init(home: home ?? _home);
+
+  @override
+  Future<String> snapshot() => _inner.snapshot();
+
+  @override
+  Future<String> command(String input) => _inner.command(input);
+
+  @override
+  Future<String> checkout(String target) => _inner.checkout(target);
+
+  @override
+  Future<String> exportProof({
+    required String target,
+    required String format,
+  }) => _inner.exportProof(target: target, format: format);
+
+  @override
+  Future<String> analyze(String path) => _inner.analyze(path);
+
+  @override
+  Future<String> rsiSynthesize() => _inner.rsiSynthesize();
+
+  @override
+  Future<String> armKillSwitch() => _inner.armKillSwitch();
+
+  @override
+  Future<String> resetKillSwitch() => _inner.resetKillSwitch();
 }
