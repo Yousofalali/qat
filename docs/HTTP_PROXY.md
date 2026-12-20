@@ -31,7 +31,14 @@ specification.
 - Revisions 2025-03-26 through 2025-11-25: the same POST endpoint, an optional
   `Mcp-Session-Id` returned by the server, an optional GET stream, and DELETE
   when the session ends. A GET that returns 405 means the server has no
-  standalone stream.
+  standalone stream. The GET and DELETE requests send `MCP-Protocol-Version`.
+  A JSON-RPC request that arrives on the GET stream is written to the agent.
+  The agent's reply, which has no `method`, is POSTed back to the server.
+- On 2026-07-28, a `tools/call` also sends `Mcp-Param-{Name}` for each
+  `x-mcp-header` argument found in that tool's `inputSchema`. The schema is
+  taken from `tools/list`. If the agent has not listed tools yet, this
+  command lists them before the call. A tool whose `x-mcp-header` annotation
+  is invalid is removed from the `tools/list` result relayed to the agent.
 
 `--protocol-version` defaults to `2025-11-25`. A request that carries
 `protocolVersion` or `io.modelcontextprotocol/protocolVersion` updates the
@@ -47,7 +54,8 @@ written to the ledger.
 - It does not implement the deprecated 2024-11-05 HTTP+SSE transport.
 - It does not perform OAuth.
 - It does not judge server-initiated JSON-RPC requests. Those are relayed to
-  the agent. The gate judges client `tools/call` requests.
+  the agent, and the agent's reply is forwarded. The gate judges client
+  `tools/call` requests.
 - Ledger records use the same append helper as `qat proxy`, so the stored
   intercept label is still the stdio gate's label. The decision is the same
   gate.

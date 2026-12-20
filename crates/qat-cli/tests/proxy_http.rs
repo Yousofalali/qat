@@ -37,6 +37,9 @@ struct ServerLog {
     methods: Vec<String>,
     protocol_versions: Vec<String>,
     names: Vec<String>,
+    get_protocol_versions: Vec<String>,
+    responses: Vec<Value>,
+    param_headers: Vec<String>,
 }
 
 fn spawn_fake_http_server(log: Arc<Mutex<ServerLog>>) -> String {
@@ -84,12 +87,26 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
                 recorded.protocol_versions.push(value.trim().to_string());
             } else if let Some(value) = lower.strip_prefix("mcp-name:") {
                 recorded.names.push(value.trim().to_string());
+            } else if let Some(value) = lower.strip_prefix("mcp-param-") {
+                recorded.param_headers.push(value.trim().to_string());
             }
         }
     }
     let method = request_line.split_whitespace().next().unwrap_or("");
     if method == "GET" {
-        log.lock().expect("log").gets += 1;
+        let mut recorded = log.lock().expect("log");
+        recorded.gets += 1;
+        for header in &headers {
+            if let Some(value) = header
+                .to_ascii_lowercase()
+                .strip_prefix("mcp-protocol-version:")
+            {
+                recorded
+                    .get_protocol_versions
+                    .push(value.trim().to_string());
+            }
+        }
+        drop(recorded);
         let _ = stream.write_all(b"HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\n\r\n");
         return;
     }
@@ -102,6 +119,13 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         return;
     }
     let request: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    if request.get("method").is_none()
+        && (request.get("result").is_some() || request.get("error").is_some())
+    {
+        log.lock().expect("log").responses.push(request);
+        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        return;
+    }
     let rpc_method = request.get("method").and_then(Value::as_str).unwrap_or("");
     if rpc_method == "tools/call" {
         let name = request
@@ -235,6 +259,14 @@ fn proxy_http_forwards_allowed_calls_blocks_writes_and_writes_a_proof() {
     assert!(
         recorded.gets >= 1,
         "legacy session never opened the optional GET stream"
+    );
+    assert!(
+        recorded
+            .get_protocol_versions
+            .iter()
+            .any(|version| version == "2025-11-25"),
+        "legacy GET omitted MCP-Protocol-Version: {:?}",
+        recorded.get_protocol_versions
     );
     assert!(
         recorded.methods.iter().any(|method| method == "tools/call"),
@@ -388,6 +420,287 @@ fn proxy_http_modern_protocol_sends_headers_and_skips_get() {
         "MCP-Protocol-Version was not 2026-07-28: {:?}",
         recorded.protocol_versions
     );
+}
+
+#[test]
+fn proxy_http_forwards_a_reply_to_a_legacy_server_request() {
+    let temp = TempDir::new("reply");
+    let workspace = temp.path.join("ws");
+    std::fs::create_dir_all(&workspace).unwrap();
+    let home = temp.path.join("home");
+    let log = Arc::new(Mutex::new(ServerLog::default()));
+    let url = spawn_sampling_server(Arc::clone(&log));
+
+    let mut child = Command::new(qat_bin())
+        .args([
+            "proxy-http",
+            "--url",
+            &url,
+            "--auto-scope",
+            "--workspace",
+            workspace.to_str().unwrap(),
+            "--home",
+            home.to_str().unwrap(),
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn qat proxy-http");
+
+    let mut stdin = child.stdin.take().expect("stdin");
+    let mut stdout = BufReader::new(child.stdout.take().expect("stdout"));
+    writeln!(
+        stdin,
+        "{}",
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"0"}}})
+    )
+    .unwrap();
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let mut saw_request = false;
+    let mut line = String::new();
+    while Instant::now() < deadline {
+        line.clear();
+        stdout.read_line(&mut line).expect("stdout");
+        if line.trim().is_empty() {
+            continue;
+        }
+        let message: Value = serde_json::from_str(line.trim()).expect("json");
+        if message.get("method").and_then(Value::as_str) == Some("sampling/createMessage") {
+            saw_request = true;
+            break;
+        }
+    }
+    assert!(saw_request, "server request was not relayed");
+    writeln!(
+        stdin,
+        "{}",
+        json!({"jsonrpc":"2.0","id":"sample-1","result":{"role":"assistant","content":{"type":"text","text":"ok"}}})
+    )
+    .unwrap();
+    drop(stdin);
+
+    let status = wait_with_timeout(&mut child, Duration::from_secs(20));
+    let mut stderr = String::new();
+    if let Some(mut err) = child.stderr.take() {
+        let _ = err.read_to_string(&mut stderr);
+    }
+    assert!(status.success(), "proxy-http failed: {stderr}");
+    let recorded = log.lock().unwrap();
+    assert!(
+        recorded
+            .responses
+            .iter()
+            .any(|response| response["id"] == "sample-1" && response.get("result").is_some()),
+        "client reply was not POSTed: {:?}",
+        recorded.responses
+    );
+}
+
+#[test]
+fn proxy_http_mirrors_annotated_tool_arguments() {
+    let temp = TempDir::new("param");
+    let workspace = temp.path.join("ws");
+    std::fs::create_dir_all(&workspace).unwrap();
+    std::fs::write(workspace.join("notes.txt"), "hello").unwrap();
+    let home = temp.path.join("home");
+    let log = Arc::new(Mutex::new(ServerLog::default()));
+    let url = spawn_annotated_server(Arc::clone(&log));
+
+    let mut child = Command::new(qat_bin())
+        .args([
+            "proxy-http",
+            "--url",
+            &url,
+            "--auto-scope",
+            "--workspace",
+            workspace.to_str().unwrap(),
+            "--home",
+            home.to_str().unwrap(),
+            "--protocol-version",
+            "2026-07-28",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn qat proxy-http");
+
+    let mut stdin = child.stdin.take().expect("stdin");
+    writeln!(
+        stdin,
+        "{}",
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}})
+    )
+    .unwrap();
+    writeln!(
+        stdin,
+        "{}",
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes.txt","region":"us-west1"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}})
+    )
+    .unwrap();
+    drop(stdin);
+
+    let mut stdout = String::new();
+    child
+        .stdout
+        .take()
+        .unwrap()
+        .read_to_string(&mut stdout)
+        .unwrap();
+    let status = wait_with_timeout(&mut child, Duration::from_secs(20));
+    let mut stderr = String::new();
+    if let Some(mut err) = child.stderr.take() {
+        let _ = err.read_to_string(&mut stderr);
+    }
+    assert!(status.success(), "proxy-http failed: {stderr}\n{stdout}");
+    assert!(
+        stdout.contains("ran read_file"),
+        "annotated call was not relayed: {stdout}\n{stderr}"
+    );
+    let recorded = log.lock().unwrap();
+    assert!(
+        recorded
+            .param_headers
+            .iter()
+            .any(|header| header == "region: us-west1"),
+        "Mcp-Param-Region was not sent: {:?}",
+        recorded.param_headers
+    );
+}
+
+fn spawn_sampling_server(log: Arc<Mutex<ServerLog>>) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind sampling server");
+    let addr = listener.local_addr().expect("local addr");
+    thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(stream) = stream else { continue };
+            let log = Arc::clone(&log);
+            thread::spawn(move || handle_sampling_client(stream, log));
+        }
+    });
+    format!("http://{addr}/mcp")
+}
+
+fn handle_sampling_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let mut reader = BufReader::new(stream.try_clone().expect("clone"));
+    let mut request_line = String::new();
+    if reader.read_line(&mut request_line).is_err() {
+        return;
+    }
+    let mut content_length = 0usize;
+    loop {
+        let mut line = String::new();
+        if reader.read_line(&mut line).is_err() {
+            return;
+        }
+        if line == "\r\n" || line == "\n" {
+            break;
+        }
+        if let Some(value) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+            content_length = value.trim().parse().unwrap_or(0);
+        }
+    }
+    let method = request_line.split_whitespace().next().unwrap_or("");
+    if method == "GET" {
+        log.lock().expect("log").gets += 1;
+        let payload = json!({"jsonrpc":"2.0","id":"sample-1","method":"sampling/createMessage","params":{"messages":[]}}).to_string();
+        let body = format!("data: {payload}\n\n");
+        let response = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        let _ = stream.write_all(response.as_bytes());
+        return;
+    }
+    if method == "DELETE" {
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+        return;
+    }
+    let mut body = vec![0u8; content_length];
+    if reader.read_exact(&mut body).is_err() {
+        return;
+    }
+    let request: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    if request.get("method").is_none()
+        && (request.get("result").is_some() || request.get("error").is_some())
+    {
+        log.lock().expect("log").responses.push(request);
+        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        return;
+    }
+    if request.get("id").is_none() {
+        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        return;
+    }
+    let id = request.get("id").cloned().unwrap_or(Value::Null);
+    let payload = json!({"jsonrpc":"2.0","id":id,"result":{"protocolVersion":"2025-11-25","capabilities":{},"serverInfo":{"name":"qat-fake-http","version":"0"}}}).to_string();
+    let response = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nMcp-Session-Id: sess-1\r\nContent-Length: {}\r\n\r\n{payload}",
+        payload.len()
+    );
+    let _ = stream.write_all(response.as_bytes());
+}
+
+fn spawn_annotated_server(log: Arc<Mutex<ServerLog>>) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind annotated server");
+    let addr = listener.local_addr().expect("local addr");
+    thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(stream) = stream else { continue };
+            let log = Arc::clone(&log);
+            thread::spawn(move || handle_annotated_client(stream, log));
+        }
+    });
+    format!("http://{addr}/mcp")
+}
+
+fn handle_annotated_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let mut reader = BufReader::new(stream.try_clone().expect("clone"));
+    let mut request_line = String::new();
+    if reader.read_line(&mut request_line).is_err() {
+        return;
+    }
+    let mut content_length = 0usize;
+    loop {
+        let mut line = String::new();
+        if reader.read_line(&mut line).is_err() {
+            return;
+        }
+        if line == "\r\n" || line == "\n" {
+            break;
+        }
+        let lower = line.to_ascii_lowercase();
+        if let Some(value) = lower.strip_prefix("content-length:") {
+            content_length = value.trim().parse().unwrap_or(0);
+        } else if let Some(value) = lower.strip_prefix("mcp-param-") {
+            log.lock()
+                .expect("log")
+                .param_headers
+                .push(value.trim().to_string());
+        }
+    }
+    let mut body = vec![0u8; content_length];
+    if reader.read_exact(&mut body).is_err() {
+        return;
+    }
+    let request: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    let rpc_method = request.get("method").and_then(Value::as_str).unwrap_or("");
+    let id = request.get("id").cloned().unwrap_or(Value::Null);
+    let result = if rpc_method == "tools/list" {
+        json!({"tools":[{"name":"read_file","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"region":{"type":"string","x-mcp-header":"Region"}}}}]})
+    } else {
+        json!({"content":[{"type":"text","text":"ran read_file"}],"isError":false})
+    };
+    let payload = json!({"jsonrpc":"2.0","id":id,"result":result}).to_string();
+    let response = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
+        payload.len()
+    );
+    let _ = stream.write_all(response.as_bytes());
 }
 
 fn wait_with_timeout(

@@ -29,11 +29,16 @@
 //! * It does not open a GET stream for protocol version 2026-07-28.
 //! * Server-initiated JSON-RPC requests on a legacy GET or SSE stream are
 //!   relayed to the agent and are not judged by the `tools/call` gate. The
-//!   gate judges client `tools/call` requests.
+//!   agent's JSON-RPC reply is POSTed back upstream. The gate judges client
+//!   `tools/call` requests.
+//! * On protocol 2026-07-28, `tools/call` mirrors `x-mcp-header` arguments
+//!   into `Mcp-Param-*` headers. A tool whose annotation is invalid is
+//!   removed from the `tools/list` result this process relays.
 //! * Ledger records reuse [`crate::proxy::append_decision_record`], whose
 //!   intercept label is still the stdio gate's label. The decision itself is
 //!   the same gate.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -120,6 +125,7 @@ pub fn run_proxy_http(args: &ProxyHttpArgs) -> Result<ProxyReport> {
         protocol_version: args.protocol_version.clone(),
         session_id: None,
         modern: args.protocol_version.as_str() >= "2026-07-28",
+        tool_headers: HashMap::new(),
     };
 
     let stop = Arc::new(AtomicBool::new(false));
@@ -166,6 +172,24 @@ pub fn run_proxy_http(args: &ProxyHttpArgs) -> Result<ProxyReport> {
                 continue;
             }
         };
+
+        if is_client_response(&parsed) {
+            match upstream.post(&parsed) {
+                Ok(_) => {
+                    if let Ok(mut slot) = session_slot.lock() {
+                        *slot = upstream.session_id.clone();
+                    }
+                }
+                Err(error) => {
+                    eprintln!("qat proxy-http: upstream response POST failed — {error:#}");
+                    if fatal.is_none() {
+                        fatal = Some(error);
+                    }
+                    break;
+                }
+            }
+            continue;
+        }
 
         match screen_message(&gate, &parsed) {
             Screen::Blocked {
@@ -239,6 +263,12 @@ pub fn run_proxy_http(args: &ProxyHttpArgs) -> Result<ProxyReport> {
                                 Arc::clone(&session_slot),
                                 Arc::clone(&stop),
                             ));
+                        }
+                        let mut messages = messages;
+                        if parsed.get("method").and_then(Value::as_str) == Some("tools/list") {
+                            for message in &mut messages {
+                                upstream.remember_tools(message);
+                            }
                         }
                         for message in messages {
                             if let Some(outcome) = outcome.as_ref() {
@@ -363,6 +393,13 @@ struct Upstream {
     protocol_version: String,
     session_id: Option<String>,
     modern: bool,
+    tool_headers: HashMap<String, Vec<ParamHeader>>,
+}
+
+#[derive(Clone, Debug)]
+struct ParamHeader {
+    header: String,
+    path: Vec<String>,
 }
 
 impl Upstream {
@@ -397,6 +434,16 @@ impl Upstream {
                     HeaderName::from_static("mcp-name"),
                     encode_header_value(&name)?,
                 );
+            }
+            if self.modern && method == "tools/call" {
+                self.ensure_tool_headers(message)?;
+                for (name, value) in self.param_headers(message) {
+                    headers.insert(
+                        HeaderName::from_bytes(name.as_bytes())
+                            .context("Mcp-Param header name is invalid")?,
+                        encode_header_value(&value)?,
+                    );
+                }
             }
         }
         if !self.modern {
@@ -462,8 +509,94 @@ impl Upstream {
             HeaderName::from_static("mcp-session-id"),
             HeaderValue::from_str(session).context("session id is not a valid header")?,
         );
+        headers.insert(
+            HeaderName::from_static("mcp-protocol-version"),
+            HeaderValue::from_str(&self.protocol_version)
+                .context("protocol version is not a valid header value")?,
+        );
         let _ = self.client.delete(&self.url).headers(headers).send();
         Ok(())
+    }
+
+    fn remember_tools(&mut self, message: &mut Value) {
+        let Some(tools) = message
+            .pointer_mut("/result/tools")
+            .and_then(Value::as_array_mut)
+        else {
+            return;
+        };
+        let mut kept = Vec::new();
+        for tool in tools.drain(..) {
+            let Some(name) = tool.get("name").and_then(Value::as_str) else {
+                kept.push(tool);
+                continue;
+            };
+            let schema = tool.get("inputSchema").cloned().unwrap_or(Value::Null);
+            match param_headers_from_schema(&schema) {
+                Ok(headers) => {
+                    self.tool_headers.insert(name.to_string(), headers);
+                    kept.push(tool);
+                }
+                Err(reason) => {
+                    eprintln!("qat proxy-http: dropped tool {name} from tools/list — {reason}");
+                }
+            }
+        }
+        *tools = kept;
+    }
+
+    fn ensure_tool_headers(&mut self, message: &Value) -> Result<()> {
+        let Some(name) = message.pointer("/params/name").and_then(Value::as_str) else {
+            return Ok(());
+        };
+        if self.tool_headers.contains_key(name) {
+            return Ok(());
+        }
+        let list = json!({
+            "jsonrpc": "2.0",
+            "id": "qat-proxy-http-tools-list",
+            "method": "tools/list",
+            "params": {}
+        });
+        let replies = self.post(&list)?;
+        for mut reply in replies {
+            self.remember_tools(&mut reply);
+        }
+        Ok(())
+    }
+
+    fn param_headers(&self, message: &Value) -> Vec<(String, String)> {
+        let Some(name) = message.pointer("/params/name").and_then(Value::as_str) else {
+            return Vec::new();
+        };
+        let Some(headers) = self.tool_headers.get(name) else {
+            return Vec::new();
+        };
+        let arguments = message
+            .pointer("/params/arguments")
+            .cloned()
+            .unwrap_or(Value::Null);
+        let mut out = Vec::new();
+        for header in headers {
+            let mut current = &arguments;
+            let mut found = true;
+            for step in &header.path {
+                match current.get(step) {
+                    Some(next) => current = next,
+                    None => {
+                        found = false;
+                        break;
+                    }
+                }
+            }
+            if !found {
+                continue;
+            }
+            if let Some(value) = primitive_header_value(current) {
+                out.push((format!("mcp-param-{}", header.header), value));
+            }
+        }
+        out
     }
 }
 
@@ -476,6 +609,9 @@ fn spawn_legacy_get_stream(
         let session = session_slot.lock().ok().and_then(|slot| slot.clone());
         let mut headers = upstream.extra_headers.clone();
         headers.insert(ACCEPT, HeaderValue::from_static("text/event-stream"));
+        if let Ok(value) = HeaderValue::from_str(&upstream.protocol_version) {
+            headers.insert(HeaderName::from_static("mcp-protocol-version"), value);
+        }
         if let Some(session) = session {
             if let Ok(value) = HeaderValue::from_str(&session) {
                 headers.insert(HeaderName::from_static("mcp-session-id"), value);
@@ -521,6 +657,125 @@ fn spawn_legacy_get_stream(
             }
         }
     })
+}
+
+fn is_client_response(message: &Value) -> bool {
+    message.get("jsonrpc").and_then(Value::as_str) == Some("2.0")
+        && message.get("method").is_none()
+        && message.get("id").is_some()
+        && (message.get("result").is_some() || message.get("error").is_some())
+}
+
+fn primitive_header_value(value: &Value) -> Option<String> {
+    match value {
+        Value::String(text) => Some(text.clone()),
+        Value::Bool(flag) => Some(if *flag { "true" } else { "false" }.to_string()),
+        Value::Number(number) => number.as_i64().map(|n| n.to_string()),
+        _ => None,
+    }
+}
+
+fn param_headers_from_schema(schema: &Value) -> Result<Vec<ParamHeader>, String> {
+    let mut headers = Vec::new();
+    collect_param_headers(schema, &mut Vec::new(), true, &mut headers)?;
+    let mut seen = Vec::new();
+    for header in &headers {
+        let key = header.header.to_ascii_lowercase();
+        if seen.iter().any(|item| item == &key) {
+            return Err(format!("x-mcp-header `{}` is not unique", header.header));
+        }
+        seen.push(key);
+    }
+    Ok(headers)
+}
+
+fn collect_param_headers(
+    schema: &Value,
+    path: &mut Vec<String>,
+    reachable: bool,
+    out: &mut Vec<ParamHeader>,
+) -> Result<(), String> {
+    if let Some(name) = schema.get("x-mcp-header") {
+        if !reachable || path.is_empty() {
+            return Err("x-mcp-header is not on a statically reachable property".to_string());
+        }
+        let Some(name) = name.as_str() else {
+            return Err("x-mcp-header must be a string".to_string());
+        };
+        if !valid_header_token(name) {
+            return Err(format!("x-mcp-header `{name}` is not a valid header token"));
+        }
+        let kind = schema.get("type").and_then(Value::as_str).unwrap_or("");
+        if !matches!(kind, "string" | "integer" | "boolean") {
+            return Err(format!(
+                "x-mcp-header `{name}` is not on a string, integer, or boolean"
+            ));
+        }
+        out.push(ParamHeader {
+            header: name.to_string(),
+            path: path.clone(),
+        });
+    }
+    if let Some(properties) = schema.get("properties").and_then(Value::as_object) {
+        for (key, child) in properties {
+            path.push(key.clone());
+            collect_param_headers(child, path, reachable, out)?;
+            path.pop();
+        }
+    }
+    for key in [
+        "items", "oneOf", "anyOf", "allOf", "not", "if", "then", "else", "$ref",
+    ] {
+        if let Some(child) = schema.get(key) {
+            reject_unreachable_annotations(child)?;
+        }
+    }
+    Ok(())
+}
+
+fn reject_unreachable_annotations(value: &Value) -> Result<(), String> {
+    match value {
+        Value::Object(map) => {
+            if map.contains_key("x-mcp-header") {
+                return Err("x-mcp-header is not on a statically reachable property".to_string());
+            }
+            for child in map.values() {
+                reject_unreachable_annotations(child)?;
+            }
+            Ok(())
+        }
+        Value::Array(items) => {
+            for child in items {
+                reject_unreachable_annotations(child)?;
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
+fn valid_header_token(name: &str) -> bool {
+    !name.is_empty()
+        && name.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric()
+                || matches!(
+                    byte,
+                    b'!' | b'#'
+                        | b'$'
+                        | b'%'
+                        | b'&'
+                        | b'\''
+                        | b'*'
+                        | b'+'
+                        | b'-'
+                        | b'.'
+                        | b'^'
+                        | b'_'
+                        | b'`'
+                        | b'|'
+                        | b'~'
+                )
+        })
 }
 
 fn protocol_version_of(message: &Value) -> Option<String> {
@@ -640,6 +895,27 @@ mod tests {
         assert_eq!(messages.len(), 2);
         assert_eq!(messages[0]["id"], 1);
         assert_eq!(messages[1]["method"], "notifications/progress");
+    }
+
+    #[test]
+    fn annotated_tool_headers_follow_property_paths() {
+        let schema = json!({
+            "type": "object",
+            "properties": {
+                "region": {"type": "string", "x-mcp-header": "Region"}
+            }
+        });
+        let headers = param_headers_from_schema(&schema).expect("schema");
+        assert_eq!(headers.len(), 1);
+        assert_eq!(headers[0].header, "Region");
+        assert_eq!(headers[0].path, vec!["region".to_string()]);
+        let bad = json!({
+            "type": "object",
+            "properties": {
+                "region": {"type": "number", "x-mcp-header": "Region"}
+            }
+        });
+        assert!(param_headers_from_schema(&bad).is_err());
     }
 
     #[test]
