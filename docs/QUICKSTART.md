@@ -1,6 +1,6 @@
 # Quickstart — from zero to a verified `.qat-proof`
 
-**QAT v2.2.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
+**QAT v2.4.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
 
 This walkthrough uses only commands that exist in the `qat` binary. It proves one
 thing end to end: a small signed evidence chain, a deterministic replay, a portable
@@ -13,7 +13,7 @@ a target — that is the point; the evidence path works on its own.
 ## 0. Get `qat`
 
 **Install (Windows):** follow [INSTALL.md](INSTALL.md) — one of
-`qat-v2.2.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
+`qat-v2.4.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
 The install adds the CLI and the HUD. Verify the download against `SHA256SUMS.txt`
 first ([INSTALL.md §Verify a download by hand](INSTALL.md#verify-a-download-by-hand)).
 

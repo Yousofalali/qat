@@ -1,17 +1,17 @@
 # Install QAT
 
-**Release:** 2.2.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
+**Release:** 2.4.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
 **Files:** [RELEASE.md](RELEASE.md) (pipeline, layout, signing/SBOM plan) · [INSTALL.md](INSTALL.md)
 
-> **v2.2.0 note (2026-12-20):** The current release is **v2.2.0**. Its assets are
-> `qat-v2.2.0-windows-x64-setup.exe`, `qat-v2.2.0-windows-x64.zip`,
-> `qat-v2.2.0-linux-x64.tar.gz`, `qat-v2.2.0-linux-x64.AppImage`,
-> `qat_2.2.0_amd64.deb`, `qat-2.2.0.cdx.json` and `SHA256SUMS.txt` on the
-> [v2.2.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.2.0). The step
+> **v2.4.0 note (2026-12-20):** The current release is **v2.4.0**. Its assets are
+> `qat-v2.4.0-windows-x64-setup.exe`, `qat-v2.4.0-windows-x64.zip`,
+> `qat-v2.4.0-linux-x64.tar.gz`, `qat-v2.4.0-linux-x64.AppImage`,
+> `qat_2.4.0_amd64.deb`, `qat-2.4.0.cdx.json` and `SHA256SUMS.txt` on the
+> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0). The step
 > bodies below still use the recorded **v1.0.0** filenames and hashes from the
-> v1.0.0 build manifest; substitute the matching v2.2.0 asset name and take the
+> v1.0.0 build manifest; substitute the matching v2.4.0 asset name and take the
 > current digest from that release's `SHA256SUMS.txt` — never reuse the v1.0.0
-> hashes for a v2.2.0 download.
+> hashes for a v2.4.0 download.
 
 QAT ships as a **Windows x64 desktop bundle** (CLI + Flutter HUD) and a **Linux x64 CLI**.
 Linux artifacts are CLI-only: there is no Linux HUD build and no Linux eBPF/Ring-0 execution

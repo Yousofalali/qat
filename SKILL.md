@@ -15,7 +15,7 @@ QAT is a local-first flight recorder for agents: a default-deny stdio MCP gate, 
 - You want a seeded red-vs-blue check of the proxy policy: `qat wargame`.
 - You do **not** need syscall/kernel sandboxing, generic LLM moderation, or compliance certification.
 
-**Get the CLI:** install from [GitHub Releases](https://github.com/Yousofalali/qat/releases) (current: v2.2.0) or the [repo quickstart](https://github.com/Yousofalali/qat#readme). In CI, `Yousofalali/qat@v2.2.0` (root `action.yml`) downloads the official Linux release asset, checks SHA256SUMS, verifies a proof, and can render a dossier. Full command list: [docs/COMMANDS.md](docs/COMMANDS.md).
+**Get the CLI:** install from [GitHub Releases](https://github.com/Yousofalali/qat/releases) (current: v2.4.0) or the [repo quickstart](https://github.com/Yousofalali/qat#readme). In CI, `Yousofalali/qat@v2.4.0` (root `action.yml`) downloads the official Linux release asset, checks SHA256SUMS, verifies a proof, and can render a dossier. Full command list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## 1. Bound a stdio MCP server
 
