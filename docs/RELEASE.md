@@ -241,8 +241,8 @@ lockfile before restaging; verify the hashes in `dist/qat/manifest.json`, not th
 - **Private repository caveat:** GitHub artifact attestations are only available for public
   repositories (or GitHub Enterprise). The workflow skips the attestation steps when
   `github.event.repository.private` is true and writes a job-summary note; checksums and the
-  SBOM are still produced. The repository is currently private (per `RESUME.md`); flip it
-  public before the release that is supposed to carry attestations.
+  SBOM are still produced. This repository is public, so the attestation steps run; the
+  caveat applies to a private fork or mirror.
 - CycloneDX 1.5 SBOM generation and upload (`sbom` artifact, `qat-1.0.0.cdx.json` is attached
   to the GitHub Release).
 
