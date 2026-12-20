@@ -143,3 +143,12 @@ Where to read more
   THIRD_PARTY_NOTICES.md          bundled components and regeneration procedure
   docs/PROVENANCE.md              clean-room declaration, audit plan, evidence
   docs/LICENSE_COMPLIANCE.md      licence gate policy, checklist, open items
+
+QAT's original source code is licensed under the Apache License, Version 2.0.
+Files and generated outputs that carry a different SPDX license identifier are
+licensed under that identifier; in particular, the BPF-LSM C program under
+crates/qat-ring0-ebpf/bpf/ and the eBPF source it generates are GPL-2.0-only
+(see crates/qat-ring0-ebpf/bpf/LICENSE.GPL-2.0). The user-supplied brand
+artwork under assets/brand/ is Copyright 2026 Yousof Almalkawi / QAT and is
+not licensed under Apache-2.0. See this NOTICE for the scope statement and
+third-party attributions, and THIRD_PARTY_NOTICES.md for bundled components.
