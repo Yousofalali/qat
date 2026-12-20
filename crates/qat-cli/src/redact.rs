@@ -661,12 +661,17 @@ fn hide_record_bindings(tree: &Value, mut selected: BTreeSet<String>) -> BTreeSe
             continue;
         };
         let prefix = format!("/snapshot/records/{index}/{kind}/");
+        let payload = format!("/snapshot/records/{index}/{kind}");
+        let record_path = format!("/snapshot/records/{index}");
+        // A container selection names the payload itself, or an ancestor of
+        // it. Matching only descendants misses `/snapshot/records/0/node` and
+        // leaves the record id published as a map key.
         let touches_hidden_field = selected.iter().any(|path| {
-            path.starts_with(&prefix)
-                && !path.ends_with("/id")
-                && !path.ends_with("/blake3")
-                && !path.ends_with("/sha256")
-                && !path.ends_with("/signature")
+            path == &payload
+                || path == &record_path
+                || path == "/snapshot/records"
+                || path == "/snapshot"
+                || path.starts_with(&prefix)
         });
         if !touches_hidden_field {
             continue;
@@ -2125,6 +2130,32 @@ mod tests {
             );
             assert_ne!(invented, commitment);
         }
+    }
+
+    #[test]
+    fn container_redaction_does_not_publish_the_record_id() {
+        let raw = smoke_proof();
+        let original: Value = serde_json::from_str(&raw).expect("parse fixture");
+        let record_id = original
+            .pointer("/snapshot/records/0/node/id")
+            .and_then(Value::as_str)
+            .expect("record id")
+            .to_string();
+        let (value, salts) = doc_and_salts(&raw, &["/snapshot/records/0/node"], &[]);
+        let text = serde_json::to_string(&value).expect("serialize");
+        assert!(
+            !text.contains(&record_id),
+            "container redaction left the record id in the public document"
+        );
+        assert!(
+            value
+                .pointer("/projection/snapshot/nodes")
+                .and_then(|nodes| nodes.get(MARKER_KEY))
+                .is_some(),
+            "nodes map key is the record id, so the map must be committed"
+        );
+        let report = verify_anchored(&value, &raw, &salts);
+        assert!(report.ok, "{:?}", report.errors);
     }
 
     #[test]

@@ -4,9 +4,13 @@
 //! release build is present. The `doctor`, `scope`, `replay` and `mesh`
 //! subcommands work headlessly and are also the primitives used by QAT Bench.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
+
+#[cfg(unix)]
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 
 use anyhow::{anyhow, Context, Result};
 use chrono::{SecondsFormat, Utc};
@@ -1219,6 +1223,32 @@ pub fn execute_brain_decide(input: &str) -> Result<Decision> {
     qat_brain::decide_json(&raw).map_err(|error| anyhow!(error))
 }
 
+/// Write holder salts so other local users cannot read them.
+///
+/// The public projection can stay world-readable. The salts file must not:
+/// a salt lets a reader test guesses of a hidden low-entropy value.
+fn write_holder_salts(path: &Path, contents: &str) -> Result<()> {
+    #[cfg(unix)]
+    {
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)?;
+        file.write_all(contents.as_bytes())?;
+        // `mode` applies only when this call creates the file. An existing
+        // salts file keeps its previous permissions unless they are set again.
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    }
+    #[cfg(not(unix))]
+    {
+        let mut file = std::fs::File::create(path)?;
+        file.write_all(contents.as_bytes())?;
+    }
+    Ok(())
+}
+
 /// Dispatch a parsed command. `None` launches the HUD.
 pub fn run(cli: Cli) -> Result<()> {
     match cli.command {
@@ -1764,7 +1794,7 @@ pub fn run(cli: Cli) -> Result<()> {
                     .with_context(|| format!("writing {}", out.display()))?;
                 let salts_path = out.with_extension("salts.json");
                 let salts_json = serde_json::to_string_pretty(&document.holder_salts)?;
-                std::fs::write(&salts_path, format!("{salts_json}\n"))
+                write_holder_salts(&salts_path, &format!("{salts_json}\n"))
                     .with_context(|| format!("writing {}", salts_path.display()))?;
                 let redaction_count = document.redactions.len();
                 let revealed = document.openings.len();
@@ -2378,5 +2408,16 @@ mod tests {
                     .map(|items| !items.is_empty())
                     .unwrap_or(false)
         );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let salts = out.with_extension("salts.json");
+            let mode = std::fs::metadata(&salts)
+                .expect("salts file")
+                .permissions()
+                .mode()
+                & 0o777;
+            assert_eq!(mode, 0o600, "holder salts must not be world-readable");
+        }
     }
 }
