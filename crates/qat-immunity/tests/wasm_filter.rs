@@ -12,7 +12,22 @@
 //! report must say whether it ran. On the development machine used for v2.0.0
 //! P1 the guest was built and these tests ran (see docs/IMMUNITY.md).
 
-use qat_immunity::{default_guest_wasm, verify_with_wasm, Family, MUTATION_TARGET};
+use qat_immunity::{
+    default_guest_wasm, guest_wasm_candidates, verify_with_wasm, Family, MUTATION_TARGET,
+};
+
+#[test]
+fn packaged_guest_is_looked_up_beside_the_executable() {
+    let exe = std::env::current_exe().expect("current exe");
+    let dir = exe.parent().expect("exe directory");
+    let candidates = guest_wasm_candidates();
+    assert!(
+        candidates
+            .iter()
+            .any(|path| path == &dir.join("qat-immunity-filter.wasm")),
+        "packaged qat-immunity-filter.wasm must be a guest candidate: {candidates:?}"
+    );
+}
 
 #[test]
 fn wasm32_wasip2_guest_blocks_full_corpus_and_agrees_with_host() {

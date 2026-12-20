@@ -11,7 +11,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
-- **Windows zip companions** — the Windows package now includes `mcp/` and the companion binaries `qat-exec`, `qat-flow`, `qat-quorum`, `qat-zk`, `qat-immunity`, and `qat_verify`.
+- **Windows zip companions** — the Windows package now includes `mcp/`, the companion binaries `qat-exec`, `qat-flow`, `qat-quorum`, `qat-zk`, `qat-immunity`, and `qat_verify`, and `qat-immunity-filter.wasm` so `qat-immunity demo` and `verify` can run the Wasmtime check from the packaged tree.
 
 ## [2.4.0] - 2026-12-20
 

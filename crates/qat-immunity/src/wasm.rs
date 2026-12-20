@@ -219,6 +219,13 @@ pub fn guest_wasm_candidates() -> Vec<PathBuf> {
             out.push(PathBuf::from(value));
         }
     }
+    // A Windows zip or install puts the guest next to qat-immunity.exe.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            out.push(dir.join("qat-immunity-filter.wasm"));
+            out.push(dir.join("qat_immunity_guest.wasm"));
+        }
+    }
     out.push(
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("guest/target/wasm32-wasip2/release/qat_immunity_guest.wasm"),

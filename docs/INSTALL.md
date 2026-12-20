@@ -92,6 +92,7 @@ qat.exe                  CLI (doctor, scope, replay, mesh, ledger, proof, ui)
 qat-hud.exe              Flutter Windows release runner, renamed from qat.exe
 qat-exec.exe, qat-flow.exe, qat-quorum.exe, qat-zk.exe, qat-immunity.exe, qat_verify.exe
                          companion binaries listed in COMMANDS.md
+qat-immunity-filter.wasm wasm32-wasip2 guest used by `qat-immunity demo` and `verify`
 mcp\                     stdio MCP server (`qat_mcp_server.py`, `configure.py`, `README.md`)
 qat_core.dll             Rust FFI/engine library used by the HUD
 flutter_windows.dll      Flutter engine

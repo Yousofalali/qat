@@ -320,6 +320,7 @@ try {
             throw "Required MCP file is missing: $mcpFile"
         }
     }
+    $guestWasm = Join-Path $RepoRoot 'crates\qat-immunity\guest\target\wasm32-wasip2\release\qat_immunity_guest.wasm'
 
     # ---- builds -------------------------------------------------------------
     if ($SkipCliBuild) {
@@ -341,7 +342,7 @@ try {
     }
 
     if ($SkipCompanionBuild) {
-        Write-Note 'Skipping companion build (-SkipCompanionBuild); reusing target\release companion binaries.'
+        Write-Note 'Skipping companion build (-SkipCompanionBuild); reusing target\release companion binaries and the existing immunity guest wasm.'
     } else {
         Write-Step 'Building companion binaries (qat-exec, qat-flow, qat-quorum, qat-zk, qat-immunity, qat_verify)'
         $cargo = Get-Command cargo.exe -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -355,11 +356,21 @@ try {
                 & $cargo.Source build --release --locked -p qat-verify-wasm --bin qat_verify
                 $companionExit = $LASTEXITCODE
             }
+            if ($companionExit -eq 0) {
+                & $cargo.Source build --manifest-path (Join-Path $RepoRoot 'crates\qat-immunity\guest\Cargo.toml') --target wasm32-wasip2 --release
+                $companionExit = $LASTEXITCODE
+            }
         } finally {
             Pop-Location
         }
         if ($companionExit -ne 0) { throw "companion cargo build failed with exit code $companionExit." }
         Write-Ok 'Companion release build finished.'
+    }
+    if (-not (Test-Path -LiteralPath $guestWasm -PathType Leaf)) {
+        throw "Immunity guest wasm not found: $guestWasm (build it first or omit -SkipCompanionBuild)."
+    }
+    if ((Get-Item -LiteralPath $guestWasm).Length -le 0) {
+        throw "Immunity guest wasm is empty: $guestWasm"
     }
 
     if ($SkipFlutterBuild) {
@@ -447,6 +458,9 @@ try {
             Copy-Item -LiteralPath $companionSource -Destination (Join-Path $stage $companion)
         }
         Write-Ok ($companionBins -join ', ')
+
+        Copy-Item -LiteralPath $guestWasm -Destination (Join-Path $stage 'qat-immunity-filter.wasm')
+        Write-Ok 'qat-immunity-filter.wasm'
 
         $mcpStage = Join-Path $stage 'mcp'
         New-Item -ItemType Directory -Force -Path $mcpStage | Out-Null
