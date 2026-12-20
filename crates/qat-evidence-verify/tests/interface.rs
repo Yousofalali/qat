@@ -47,6 +47,7 @@ fn clean_qat_proof_reports_a_matching_pin() {
         &Options {
             trust: None,
             pinned_key: Some(CLEAN_KEY),
+            keys: None,
         },
     );
     assert_eq!(report.verdict, "verified");
@@ -65,6 +66,7 @@ fn clean_qat_proof_fails_when_the_pinned_key_differs() {
         &Options {
             trust: None,
             pinned_key: Some(other),
+            keys: None,
         },
     );
     assert_eq!(report.verdict, "failed");
@@ -108,6 +110,7 @@ fn closed_tracekit_bundle_establishes_pin_completeness_and_witness() {
         &Options {
             trust: Some(&trust),
             pinned_key: None,
+            keys: None,
         },
     );
     assert_eq!(report.format, Some("tracekit.bundle.v2"));
@@ -131,6 +134,7 @@ fn open_tracekit_bundle_verifies_and_does_not_claim_a_complete_log() {
         &Options {
             trust: Some(&trust),
             pinned_key: None,
+            keys: None,
         },
     );
     assert_eq!(report.verdict, "verified");
@@ -162,6 +166,7 @@ fn tracekit_signature_outside_the_group_order_fails() {
         &Options {
             trust: Some(&trust),
             pinned_key: None,
+            keys: None,
         },
     );
     assert_eq!(report.verdict, "failed");
@@ -175,6 +180,41 @@ fn tracekit_signature_outside_the_group_order_fails() {
     assert!(!report.established.signer.established);
     assert!(!report.established.log_complete.established);
     assert!(!report.established.time_externally_witnessed.established);
+}
+
+#[test]
+fn closed_audit_trail_verifies_with_supplied_keys() {
+    let keys = read("crates/qat-aat-verify/testdata/keys.json");
+    let report = verify(
+        &read("crates/qat-aat-verify/testdata/closed.jsonl"),
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(report.format, Some("draft-sharif-agent-audit-trail-12"));
+    assert_eq!(report.verdict, "verified");
+    assert!(report.established.signer.established);
+    assert!(report.established.key_pinned.established);
+    assert!(report.established.log_complete.established);
+    assert!(!report.established.time_externally_witnessed.established);
+}
+
+#[test]
+fn tampered_audit_trail_fails_the_signature() {
+    let keys = read("crates/qat-aat-verify/testdata/keys.json");
+    let report = verify(
+        &read("crates/qat-aat-verify/testdata/tampered-signature.jsonl"),
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(report.verdict, "failed");
+    assert_eq!(report.detail, "record 1: ES256 signature does not verify");
+    assert!(!report.established.signer.established);
 }
 
 #[test]
