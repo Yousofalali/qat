@@ -81,3 +81,31 @@ fn signed_session_without_keys_is_unverifiable() {
     assert_eq!(report.verdict, "unverifiable");
     assert!(report.detail.contains("no supplied key matches signer_kid"));
 }
+
+#[test]
+fn unsigned_close_does_not_establish_completeness() {
+    let text = String::from_utf8(testdata("closed.jsonl")).unwrap();
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let mut close: serde_json::Value = serde_json::from_str(lines.last().unwrap()).unwrap();
+    close.as_object_mut().unwrap().remove("signature");
+    close.as_object_mut().unwrap().remove("signer_kid");
+    close.as_object_mut().unwrap().remove("sig_alg");
+    *lines.last_mut().unwrap() = close.to_string();
+    let trail = lines.join("\n") + "\n";
+    let report = verify(trail.as_bytes(), &testdata("keys.json"));
+    assert_eq!(report.verdict, "verified", "{}", report.detail);
+    assert!(!report.log_complete);
+    assert!(report.detail.contains("close record is not signed"));
+}
+
+#[test]
+fn numeric_record_id_is_rejected() {
+    let trail = br#"{"record_id":1,"timestamp":"2026-03-29T14:00:00Z","agent_id":"a","principal":{"principal_type":"service","principal_id":"p","authority_ref":null},"agent_version":"0","session_id":"s","action_type":"lifecycle","action_detail":{"event":"session_end"},"outcome":"success","trust_level":"L1","parent_record_id":null,"prev_hash":null,"record_phase":"post_execution"}"#;
+    let report = verify(trail, b"");
+    assert_eq!(report.verdict, "failed");
+    assert!(
+        report.detail.contains("record_id is not a string"),
+        "{}",
+        report.detail
+    );
+}
