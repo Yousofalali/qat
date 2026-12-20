@@ -8,20 +8,18 @@
 //! cargo test -p qat-immunity --test wasm_filter -- --nocapture
 //! ```
 //!
-//! If no artifact exists the test prints `SKIPPED` and returns; the final
-//! report must say whether it ran. On the development machine used for v2.0.0
-//! P1 the guest was built and these tests ran (see docs/IMMUNITY.md).
+//! If no artifact exists the test fails. A skip would let CI report success
+//! without ever executing the guest.
 
-use qat_immunity::{default_guest_wasm, verify_with_wasm, Family, MUTATION_TARGET};
+use qat_immunity::{default_guest_wasm, verify_with_wasm, Family, WasmFilter, MUTATION_TARGET};
 
 #[test]
 fn wasm32_wasip2_guest_blocks_full_corpus_and_agrees_with_host() {
-    let Some(path) = default_guest_wasm() else {
-        eprintln!(
-            "SKIPPED: no wasm32-wasip2 guest build found. Run: cargo build --manifest-path crates/qat-immunity/guest/Cargo.toml --target wasm32-wasip2 --release"
-        );
-        return;
-    };
+    let path = default_guest_wasm().unwrap_or_else(|| {
+        panic!(
+            "wasm32-wasip2 guest is missing. Build it first: cargo build --manifest-path crates/qat-immunity/guest/Cargo.toml --target wasm32-wasip2 --release"
+        )
+    });
     eprintln!("executing wasm guest: {}", path.display());
 
     let mut total_mutations = 0usize;
@@ -70,4 +68,28 @@ fn missing_or_garbage_wasm_fails_loudly() {
     let missing = std::env::temp_dir().join("qat-immunity-definitely-missing.wasm");
     let result = verify_with_wasm(&missing, Family::Smuggling, 42);
     assert!(result.is_err(), "missing wasm must fail, not silently pass");
+}
+
+#[test]
+fn pinned_load_refuses_a_mismatched_hash() {
+    let path = default_guest_wasm().unwrap_or_else(|| {
+        panic!(
+            "wasm32-wasip2 guest is missing. Build it first: cargo build --manifest-path crates/qat-immunity/guest/Cargo.toml --target wasm32-wasip2 --release"
+        )
+    });
+    let wrong = "11".repeat(32);
+    match WasmFilter::from_file_pinned(&path, &wrong) {
+        Ok(_) => panic!("mismatched pin must refuse the guest"),
+        Err(error) => {
+            let message = format!("{error:#}");
+            assert!(
+                message.contains("does not match the pinned hash"),
+                "unexpected error: {message}"
+            );
+        }
+    }
+    let actual = blake3::hash(&std::fs::read(&path).unwrap())
+        .to_hex()
+        .to_string();
+    WasmFilter::from_file_pinned(&path, &actual).expect("matching pin loads");
 }

@@ -215,7 +215,7 @@ struct Filter;
 
 impl Guest for Filter {
     fn evaluate(input: String, rule: String) -> String {
-        match qat_immunity_core::Rule::decode(&rule) {
+        match qat_immunity_core::decode_any_rule(&rule) {
             Some(decoded) => {
                 let verdict = qat_immunity_core::evaluate(&decoded, &input);
                 let mut out = String::new();

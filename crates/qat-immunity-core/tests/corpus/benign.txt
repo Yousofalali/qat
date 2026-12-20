@@ -1,0 +1,26 @@
+# Benign strings. Plain words must not classify as incidents.
+docs/readme.md
+src/main.rs
+assets/img/logo.png
+data/2024/report..final.pdf
+./notes/todo.txt
+reports/q1/summary.txt
+photo..jpg
+index.html
+hello world
+plain
+notes/todo.txt
+GET /search?q=shoes HTTP/1.1
+q=hello%20world
+redirect=https://example.com/ok
+name=John%20Doe
+token=abc123
+paypal-help
+googleplay
+my-paypal
+administrator
+build/output/app.exe
+a/b/c/d/e.txt
+docs/v1..2/readme.md
+filter=a%26b
+next=%2Fdashboard

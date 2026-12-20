@@ -7,9 +7,9 @@ use clap::{Args, Parser, Subcommand};
 use ed25519_dalek::SigningKey;
 use qat_immunity::{
     build_bundle, decode_and_fold, default_guest_wasm, demo_signing_key, deny_rules_store,
-    derive_rule, format_seed, load_signing_key, parse_seed, stage_guest_wasm, verify_bundle_file,
-    verify_with_wasm, Family, WasmEvidence, DEMO_KEY_SOURCE, IMMUNITY_VERSION, KEY_FILE_SOURCE,
-    MIN_MUTATION_COUNT,
+    derive_rule, format_seed, learn_from_incident, load_pinned_incident_bundle, load_signing_key,
+    parse_seed, stage_guest_wasm, verify_bundle_file, verify_incident_bundle, verify_with_wasm,
+    Family, WasmEvidence, DEMO_KEY_SOURCE, IMMUNITY_VERSION, KEY_FILE_SOURCE, MIN_MUTATION_COUNT,
 };
 use rand::RngCore;
 
@@ -34,6 +34,10 @@ enum Command {
     Evaluate(EvaluateArgs),
     /// Generate a random Ed25519 signing key (64 hex chars) for --key-file.
     Keygen(KeygenArgs),
+    /// Learn a signed incident bundle from one blocked target string.
+    Learn(LearnArgs),
+    /// Verify an incident bundle and, with --issuer, require the pinned key.
+    VerifyIncident(VerifyIncidentArgs),
 }
 
 #[derive(Args)]
@@ -108,6 +112,38 @@ struct KeygenArgs {
     force: bool,
 }
 
+#[derive(Args)]
+struct LearnArgs {
+    /// Blocked target string the rule is derived from.
+    #[arg(long)]
+    incident: String,
+    /// Tool that was blocked, recorded in the bundle.
+    #[arg(long, default_value = "")]
+    tool: String,
+    /// Destination for the signed `qat.immunity-incident/1` bundle.
+    #[arg(long, value_name = "FILE")]
+    out: PathBuf,
+    /// 32-byte hex Ed25519 seed file. Required: the public demo key is not
+    /// accepted for incident bundles the proxy will enforce.
+    #[arg(long, value_name = "FILE")]
+    key_file: PathBuf,
+    /// Print a machine-readable JSON summary.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct VerifyIncidentArgs {
+    /// Signed incident bundle written by `qat-immunity learn`.
+    bundle: PathBuf,
+    /// Pinned issuer public key (64 hex characters).
+    #[arg(long, value_name = "HEX")]
+    issuer: Option<String>,
+    /// Print a machine-readable JSON summary.
+    #[arg(long)]
+    json: bool,
+}
+
 fn main() {
     if let Err(error) = run() {
         eprintln!("qat-immunity: error: {error:#}");
@@ -122,7 +158,74 @@ fn run() -> Result<()> {
         Command::Verify(args) => run_verify(args),
         Command::Evaluate(args) => run_evaluate(args),
         Command::Keygen(args) => run_keygen(args),
+        Command::Learn(args) => run_learn(args),
+        Command::VerifyIncident(args) => run_verify_incident(args),
     }
+}
+
+fn run_learn(args: LearnArgs) -> Result<()> {
+    let signing = load_signing_key(&args.key_file)?;
+    let (bundle, hash) =
+        learn_from_incident(&args.incident, &args.tool, &signing, KEY_FILE_SOURCE)?;
+    write_json(&args.out, &bundle)?;
+    let issuer = hex::encode(signing.verifying_key().to_bytes());
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "ok": true,
+                "path": args.out.display().to_string(),
+                "bundle_hash": hash,
+                "issuer_public_key": issuer,
+                "family": bundle["family"],
+                "rule_wire": bundle["rule_wire"],
+            }))?
+        );
+    } else {
+        println!(
+            "incident bundle written: {} family={} issuer={} hash={}",
+            args.out.display(),
+            bundle["family"].as_str().unwrap_or(""),
+            &issuer[..16],
+            &hash[..16]
+        );
+    }
+    Ok(())
+}
+
+fn run_verify_incident(args: VerifyIncidentArgs) -> Result<()> {
+    let verified = if let Some(issuer) = &args.issuer {
+        load_pinned_incident_bundle(&args.bundle, issuer)?
+    } else {
+        let raw = std::fs::read_to_string(&args.bundle)
+            .with_context(|| format!("reading incident bundle {}", args.bundle.display()))?;
+        let value: serde_json::Value = serde_json::from_str(&raw)
+            .with_context(|| format!("parsing incident bundle {}", args.bundle.display()))?;
+        verify_incident_bundle(&value)?
+    };
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "ok": true,
+                "incident": verified.incident,
+                "family": verified.rule.family.as_str(),
+                "rule_wire": verified.rule_wire,
+                "issuer_public_key": verified.issuer_public_key,
+                "bundle_hash": verified.bundle_hash,
+                "issuer_pinned": args.issuer.is_some(),
+            }))?
+        );
+    } else {
+        println!(
+            "incident bundle verified: family={} issuer={} hash={} pinned={}",
+            verified.rule.family.as_str(),
+            &verified.issuer_public_key[..16],
+            &verified.bundle_hash[..16],
+            args.issuer.is_some()
+        );
+    }
+    Ok(())
 }
 
 /// Keyword-classify a free-form attack description into one of the vetted

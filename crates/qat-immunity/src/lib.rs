@@ -31,6 +31,7 @@
 #![forbid(unsafe_op_in_unsafe_fn)]
 
 pub mod bundle;
+pub mod incident;
 pub mod wasm;
 
 pub use qat_immunity_core::{
@@ -46,8 +47,19 @@ pub use bundle::{
 };
 
 pub use wasm::{
-    default_guest_wasm, guest_wasm_candidates, stage_guest_wasm, verify_with_wasm, WasmEvidence,
-    WasmFilter, WasmVerdict, DEFAULT_FUEL, MAX_INPUT_BYTES,
+    default_guest_wasm, guest_wasm_candidates, stage_guest_wasm, verify_with_wasm, HostState,
+    WasmEvidence, WasmFilter, WasmVerdict, DEFAULT_FUEL, MAX_INPUT_BYTES, MAX_MEMORY_BYTES,
+    MAX_TABLE_ELEMENTS,
+};
+
+pub use qat_immunity_core::{
+    classify_incident, decode_any_rule, derive_rule_from_incident, encode_incident_rule,
+    incident_variants, INCIDENT_RULE_PREFIX,
+};
+
+pub use incident::{
+    learn_from_incident, load_pinned_incident_bundle, verify_incident_bundle, VerifiedIncident,
+    INCIDENT_BUNDLE_FORMAT, INCIDENT_BUNDLE_VERSION,
 };
 
 #[cfg(test)]

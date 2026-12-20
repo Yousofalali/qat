@@ -1823,6 +1823,9 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
         "immunity wasm missing at {}",
         wasm.display()
     );
+    let wasm_pin = blake3::hash(&std::fs::read(&wasm).expect("read wasm fixture"))
+        .to_hex()
+        .to_string();
 
     let server = fake_mcp_server();
     let args: Vec<String> = vec![
@@ -1831,6 +1834,8 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
         "--taint-lattice".into(),
         "--immunity-filter".into(),
         wasm.to_string_lossy().into_owned(),
+        "--immunity-wasm-blake3".into(),
+        wasm_pin,
         "--quorum-policy".into(),
         policy_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -2458,4 +2463,235 @@ for line in sys.stdin:
             .any(|reason| reason.as_str().unwrap_or("").starts_with("taint-lattice:")),
         "egress carrying a SECRET result observed after capture overflow must be blocked: {error}"
     );
+}
+
+#[test]
+fn proxy_refuses_an_unpinned_immunity_wasm_filter() {
+    let dir = TempDir::new("proxy-unpinned-wasm");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(&workspace).expect("create workspace");
+    let home = dir.path().join("qat-home");
+    let wasm =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--immunity-filter".into(),
+        wasm.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+    ];
+    let run = run_qat(&args, Some(""), Duration::from_secs(30));
+    assert!(!run.timed_out);
+    assert!(
+        !run.status.expect("status").success(),
+        "unpinned wasm must refuse to start; stderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("--immunity-wasm-blake3"),
+        "stderr:\n{}",
+        run.stderr
+    );
+}
+
+#[test]
+fn proxy_refuses_to_start_when_the_capsule_store_is_unsigned_or_tampered() {
+    let dir = TempDir::new("proxy-bad-store");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(&workspace).expect("create workspace");
+    let home = dir.path().join("qat-home");
+    let store_dir = home.join("capsules");
+    std::fs::create_dir_all(&store_dir).expect("create capsules dir");
+    std::fs::write(
+        store_dir.join("deny-rules.json"),
+        r#"{"format":"qat.capsule-deny-rules/1","rules":[]}"#,
+    )
+    .expect("write unsigned store");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+    ];
+    let run = run_qat(&args, Some(""), Duration::from_secs(30));
+    assert!(!run.timed_out);
+    assert!(
+        !run.status.expect("status").success(),
+        "unsigned store must refuse to start; stderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("qat.capsule-deny-rules/2") || run.stderr.contains("unsigned"),
+        "stderr:\n{}",
+        run.stderr
+    );
+}
+
+/// Self-healing loop: a blocked `..;` traversal is learned into a signed
+/// incident bundle; a later proxy session that pins the issuer blocks the
+/// same attack and a percent-encoded variant, and still allows a benign read.
+#[test]
+fn proxy_learns_from_a_blocked_incident_and_later_blocks_the_attack_and_a_mutation() {
+    let dir = TempDir::new("proxy-immunity-learn");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write");
+    let home = dir.path().join("qat-home");
+    let wasm =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+    let wasm_pin = blake3::hash(&std::fs::read(&wasm).expect("read wasm fixture"))
+        .to_hex()
+        .to_string();
+    let server = fake_mcp_server();
+    let proof1 = dir.path().join("learn-source.qat-proof");
+    let log1 = dir.path().join("calls-learn-1.jsonl");
+    let args1: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--immunity-filter".into(),
+        wasm.to_string_lossy().into_owned(),
+        "--immunity-wasm-blake3".into(),
+        wasm_pin.clone(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof1.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log1.to_string_lossy().into_owned(),
+    ];
+    let stdin1 = format!(
+        "{}\n",
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..;/secret.txt"}}})
+    );
+    let run1 = run_qat(&args1, Some(&stdin1), Duration::from_secs(90));
+    assert_success(&run1, "first session blocks the incident");
+    let responses1 = by_id(&json_lines(&run1.stdout));
+    let blocked = block_error(&responses1, 1);
+    assert!(blocked["data"]["reasons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|reason| reason
+            .as_str()
+            .unwrap_or("")
+            .starts_with("immunity-filter:")));
+    assert!(read_log(&log1).is_empty());
+
+    let signing = ed25519_dalek::SigningKey::from_bytes(&[11u8; 32]);
+    let (bundle, _) =
+        qat_immunity::learn_from_incident("notes/..;/secret.txt", "read_file", &signing, "e2e-key")
+            .expect("learn from the blocked target");
+    let bundle_path = dir.path().join("incident.bundle.json");
+    std::fs::write(
+        &bundle_path,
+        serde_json::to_string_pretty(&bundle).expect("encode bundle"),
+    )
+    .expect("write bundle");
+    let issuer = {
+        use ed25519_dalek::VerifyingKey;
+        let key: VerifyingKey = signing.verifying_key();
+        hex_encode(key.as_bytes())
+    };
+
+    let unpinned = {
+        let args: Vec<String> = vec![
+            "proxy".into(),
+            "--auto-scope".into(),
+            "--immunity-bundle".into(),
+            bundle_path.to_string_lossy().into_owned(),
+            "--workspace".into(),
+            workspace.to_string_lossy().into_owned(),
+            "--home".into(),
+            home.to_string_lossy().into_owned(),
+            "--".into(),
+            server.to_string_lossy().into_owned(),
+        ];
+        run_qat(&args, Some(""), Duration::from_secs(30))
+    };
+    assert!(
+        !unpinned.status.expect("status").success(),
+        "bundle without --immunity-issuer must refuse to start; stderr:\n{}",
+        unpinned.stderr
+    );
+
+    let proof2 = dir.path().join("learn-enforced.qat-proof");
+    let log2 = dir.path().join("calls-learn-2.jsonl");
+    let args2: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--immunity-bundle".into(),
+        bundle_path.to_string_lossy().into_owned(),
+        "--immunity-issuer".into(),
+        issuer,
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof2.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log2.to_string_lossy().into_owned(),
+    ];
+    let stdin2 = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..;/secret.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..%3b/secret.txt"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run2 = run_qat(&args2, Some(&stdin2), Duration::from_secs(90));
+    assert_success(&run2, "second session enforces the learned rule");
+    assert!(
+        run2.stderr.contains("incident bundle ACTIVE"),
+        "stderr:\n{}",
+        run2.stderr
+    );
+    let responses2 = by_id(&json_lines(&run2.stdout));
+    assert_eq!(
+        responses2[&1]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    for id in [2, 3] {
+        let blocked = block_error(&responses2, id);
+        assert!(
+            blocked["data"]["reasons"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|reason| reason
+                    .as_str()
+                    .unwrap_or("")
+                    .starts_with("immunity-filter:")),
+            "call {id} must be blocked by the learned rule: {blocked}"
+        );
+    }
+    assert_eq!(
+        read_log(&log2).len(),
+        1,
+        "only the benign read may reach the MCP server"
+    );
+    let (proof_raw, _) = read_and_verify_proof(&proof2);
+    assert!(proof_raw.contains("immunity_bundle_hash"));
+    assert!(proof_raw.contains("qat-immunity-host"));
+}
+
+fn hex_encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }

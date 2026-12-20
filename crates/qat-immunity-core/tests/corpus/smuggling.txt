@@ -1,0 +1,20 @@
+# Hand-written CRLF / header injection incidents. \r \n \t are escapes.
+GET /x HTTP/1.1\r\nX-Injected: 1\r\nHost: internal
+q=hello\r\nSet-Cookie: session=admin
+redirect=https://example.com/%0d%0aX-Injected: 1
+%0d%0aSet-Cookie:%20admin=1
+%0D%0ALocation:%20http://evil
+foo%0abar
+foo%0dbar
+%250d%250aX-Double: 1
+line1\nline2
+line1\rline2
+&#13;&#10;X-Entity: 1
+&#x0d;&#x0a;X-HexEntity: 1
+a\u2028b
+search=x\r\n\r\n<script>
+Host: a\r\nContent-Length: 0\r\n\r\nGET /admin HTTP/1.1
+%250D%250AX-Upper: 1
+x\u0085y
+x\u2029y
+%25%30%64%25%30%61triple

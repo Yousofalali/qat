@@ -17,7 +17,7 @@ use anyhow::{anyhow, bail, Context, Result};
 use qat_immunity_core::{benign_controls, derive_rule, evaluate, generate_mutations, Family};
 use serde::{Deserialize, Serialize};
 use wasmtime::component::{Component, Linker};
-use wasmtime::{Config, Engine, Store};
+use wasmtime::{Config, Engine, Store, StoreLimits, StoreLimitsBuilder};
 
 wasmtime::component::bindgen!({
     path: "wit/filter.wit",
@@ -28,6 +28,32 @@ wasmtime::component::bindgen!({
 pub const DEFAULT_FUEL: u64 = 100_000_000;
 /// Maximum input bytes accepted by the host before dispatching to the guest.
 pub const MAX_INPUT_BYTES: usize = 64 * 1024;
+/// Maximum linear memory the guest may grow to, in bytes. The guest's own
+/// bump heap is 2 MiB; 16 MiB leaves room for the component runtime while
+/// stopping a runaway or hostile component from exhausting host memory.
+pub const MAX_MEMORY_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum table elements the guest may hold.
+pub const MAX_TABLE_ELEMENTS: usize = 100_000;
+
+/// Per-store host state: the resource limiter that caps guest memory.
+pub struct HostState {
+    limits: StoreLimits,
+}
+
+impl HostState {
+    fn new() -> Self {
+        Self {
+            limits: StoreLimitsBuilder::new()
+                .memory_size(MAX_MEMORY_BYTES)
+                .table_elements(MAX_TABLE_ELEMENTS)
+                .instances(4)
+                .memories(2)
+                .tables(4)
+                .trap_on_grow_failure(true)
+                .build(),
+        }
+    }
+}
 
 /// One guest verdict.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,6 +96,27 @@ impl WasmFilter {
         })
     }
 
+    /// Read, hash and compile a guest component, refusing it unless its
+    /// BLAKE3 equals `expected_blake3` (64 hex characters, case-insensitive).
+    /// This is the pin: a filter the operator did not name by hash is never
+    /// compiled, let alone executed.
+    pub fn from_file_pinned(path: &Path, expected_blake3: &str) -> Result<Self> {
+        let bytes = std::fs::read(path)
+            .with_context(|| format!("reading wasm filter guest {}", path.display()))?;
+        let actual = blake3::hash(&bytes).to_hex().to_string();
+        let expected = expected_blake3.trim().to_ascii_lowercase();
+        if expected.len() != 64 || !expected.chars().all(|ch| ch.is_ascii_hexdigit()) {
+            bail!("pinned wasm hash must be 64 hex characters, got {expected_blake3:?}");
+        }
+        if actual != expected {
+            bail!(
+                "wasm filter {} has BLAKE3 {actual}, which does not match the pinned hash {expected}; refusing to load it",
+                path.display()
+            );
+        }
+        Self::from_bytes(&bytes).with_context(|| format!("compiling {}", path.display()))
+    }
+
     /// BLAKE3 of the compiled wasm bytes.
     pub fn wasm_blake3(&self) -> &str {
         &self.wasm_blake3
@@ -80,8 +127,10 @@ impl WasmFilter {
         self.wasm_bytes
     }
 
-    /// Evaluate `input` under the wire-encoded rule in a fresh, fuel-limited
-    /// store. The linker is empty: any guest import is a hard error.
+    /// Evaluate `input` under the wire-encoded rule in a fresh store that is
+    /// fuel-limited and memory-limited ([`MAX_MEMORY_BYTES`]). The linker is
+    /// empty: any guest import is a hard error. Accepts both seed-derived and
+    /// incident-derived (`incident:...`) rule encodings.
     pub fn evaluate(&self, input: &str, rule: &str) -> Result<WasmVerdict> {
         if input.len() > MAX_INPUT_BYTES {
             bail!(
@@ -90,9 +139,10 @@ impl WasmFilter {
                 MAX_INPUT_BYTES
             );
         }
-        let mut store = Store::new(&self.engine, ());
+        let mut store = Store::new(&self.engine, HostState::new());
+        store.limiter(|state| &mut state.limits);
         store.set_fuel(DEFAULT_FUEL)?;
-        let linker: Linker<()> = Linker::new(&self.engine);
+        let linker: Linker<HostState> = Linker::new(&self.engine);
         let bindings = Filter::instantiate(&mut store, &self.component, &linker)
             .context("instantiating qat:immunity/filter")?;
         let output = bindings
@@ -199,7 +249,9 @@ pub fn verify_with_wasm(wasm_path: &Path, family: Family, seed: u64) -> Result<W
         wasm_path: wasm_path.display().to_string(),
         wasm_blake3: filter.wasm_blake3().to_string(),
         wasm_bytes: filter.wasm_bytes(),
-        engine: "wasmtime (component model, fuel-metered, empty linker)".to_string(),
+        engine: format!(
+            "wasmtime (component model, fuel-metered, memory-limited to {MAX_MEMORY_BYTES} bytes, empty linker)"
+        ),
         family: family.as_str().to_string(),
         seed: format!("0x{seed:016x}"),
         rule_wire: wire,

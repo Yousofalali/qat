@@ -98,7 +98,10 @@ use qat_flow::{
     collect_strings as collect_flow_strings, Declassifications, FlowDecision, FlowPolicy,
     SessionFlow,
 };
-use qat_immunity::{derive_rule as derive_immunity_rule, Family as ImmunityFamily, WasmFilter};
+use qat_immunity::{
+    decode_any_rule, derive_rule as derive_immunity_rule, evaluate as evaluate_immunity_rule,
+    load_pinned_incident_bundle, Family as ImmunityFamily, VerifiedIncident, WasmFilter,
+};
 use qat_quorum::{verify_quorum, QuorumCertificate, QuorumPolicy};
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -220,15 +223,35 @@ pub struct ProxyArgs {
     /// Run a qat-immunity wasm32-wasip2 filter component (`qat:immunity/filter`)
     /// over every target-like argument string. A BLOCK verdict or a wasm error
     /// denies the call; the wasm hash, rule id and input digest are recorded in
-    /// the ledger. The rule is derived from the family/seed below.
+    /// the ledger. The rule is derived from the family/seed below, unless
+    /// `--immunity-bundle` supplies an incident-derived rule. Requires
+    /// `--immunity-wasm-blake3`: an unpinned component is refused.
     #[arg(long, value_name = "WASM")]
     pub immunity_filter: Option<PathBuf>,
+    /// BLAKE3 pin of `--immunity-filter` (64 hex characters). The proxy
+    /// refuses to compile a component whose hash does not match.
+    #[arg(long, value_name = "HEX")]
+    pub immunity_wasm_blake3: Option<String>,
     /// Immunity filter family: path-traversal, homoglyph or smuggling.
+    /// Ignored when `--immunity-bundle` is set.
     #[arg(long, value_name = "FAMILY", default_value = "path-traversal")]
     pub immunity_family: String,
-    /// Immunity filter seed: decimal or 0x-prefixed hex.
+    /// Immunity filter seed: decimal or 0x-prefixed hex. Ignored when
+    /// `--immunity-bundle` is set.
     #[arg(long, value_name = "SEED", default_value = "0")]
     pub immunity_seed: String,
+    /// Signed `qat.immunity-incident/1` bundle learned from a blocked call.
+    /// The proxy re-derives the rule from the signed incident, checks the
+    /// issuer pin, and enforces the family detector. Requires
+    /// `--immunity-issuer`. Without `--immunity-filter` the rule is evaluated
+    /// on the host with the same `qat-immunity-core` detectors.
+    #[arg(long, value_name = "FILE")]
+    pub immunity_bundle: Option<PathBuf>,
+    /// Pinned Ed25519 issuer of `--immunity-bundle` (64 hex characters). A
+    /// bundle signed by any other key is refused even when its signature
+    /// verifies.
+    #[arg(long, value_name = "HEX")]
+    pub immunity_issuer: Option<String>,
     /// Pin a k-of-n quorum policy (JSON). High-risk (write/delete/execute)
     /// calls must carry a valid quorum certificate in `_meta.qat_cert`; a
     /// missing or invalid certificate denies the call. The policy hash and
@@ -412,9 +435,12 @@ impl Gate {
     }
 
     /// Layer a compiled qat-immunity wasm filter over the decision path.
+    /// `expected_blake3` is the operator pin: a component whose hash differs
+    /// is never compiled.
     pub fn with_immunity_filter(
         mut self,
         wasm_path: &Path,
+        expected_blake3: &str,
         family: &str,
         seed: u64,
     ) -> Result<Self> {
@@ -423,18 +449,49 @@ impl Gate {
                 "unknown immunity filter family `{family}`; expected path-traversal, homoglyph or smuggling"
             )
         })?;
-        let filter = WasmFilter::from_file(wasm_path)
+        let filter = WasmFilter::from_file_pinned(wasm_path, expected_blake3)
             .with_context(|| format!("loading immunity wasm filter {}", wasm_path.display()))?;
         let rule = derive_immunity_rule(family, seed);
         self.immunity_filter = Some(ImmunityFilterLayer {
-            filter: Arc::new(filter),
+            filter: Some(Arc::new(filter)),
             rule_wire: rule.encode(),
             rule_id: rule.id().to_string(),
             family: family.as_str().to_string(),
             seed,
             wasm_path: wasm_path.display().to_string(),
+            bundle_hash: None,
+            issuer: None,
         });
         Ok(self)
+    }
+
+    /// Enforce a verified incident bundle. When a wasm filter is already
+    /// loaded, the guest evaluates the incident rule; otherwise the host
+    /// evaluates the same detector. The bundle must already have been
+    /// verified against the pinned issuer.
+    pub fn with_incident_bundle(mut self, verified: &VerifiedIncident) -> Self {
+        let rule_id = verified.rule.id().to_string();
+        let family = verified.rule.family.as_str().to_string();
+        if let Some(layer) = self.immunity_filter.as_mut() {
+            layer.rule_wire = verified.rule_wire.clone();
+            layer.rule_id = rule_id;
+            layer.family = family;
+            layer.seed = 0;
+            layer.bundle_hash = Some(verified.bundle_hash.clone());
+            layer.issuer = Some(verified.issuer_public_key.clone());
+        } else {
+            self.immunity_filter = Some(ImmunityFilterLayer {
+                filter: None,
+                rule_wire: verified.rule_wire.clone(),
+                rule_id,
+                family,
+                seed: 0,
+                wasm_path: String::new(),
+                bundle_hash: Some(verified.bundle_hash.clone()),
+                issuer: Some(verified.issuer_public_key.clone()),
+            });
+        }
+        self
     }
 
     /// Pin a k-of-n quorum policy that high-risk calls must satisfy.
@@ -759,16 +816,26 @@ fn collect_filter_candidates(arguments: &Value) -> (Vec<String>, bool) {
     (unique, failed)
 }
 
-/// Run the compiled qat-immunity wasm guest over every target-like argument
-/// string. A BLOCK verdict, a guest error, or an argument-walker failure denies
-/// the call; the wasm hash, rule id and candidate digest are recorded.
+/// Run the compiled qat-immunity wasm guest, or the host detector when no
+/// guest is loaded, over every target-like argument string. A BLOCK verdict,
+/// a guest error, a malformed rule, or an argument-walker failure denies the
+/// call; the wasm hash, rule id and candidate digest are recorded.
 fn apply_immunity_layer(
     layer: &ImmunityFilterLayer,
     arguments: &Value,
     decision: &mut Decision,
 ) -> ImmunityLayerEvidence {
     let (candidates, walk_failed) = collect_filter_candidates(arguments);
-    let wasm_blake3 = layer.filter.wasm_blake3().to_string();
+    let wasm_blake3 = layer
+        .filter
+        .as_ref()
+        .map(|filter| filter.wasm_blake3().to_string())
+        .unwrap_or_default();
+    let engine = if layer.filter.is_some() {
+        "qat-immunity-wasm"
+    } else {
+        "qat-immunity-host"
+    };
     let input_digest = digest_value(&json!(candidates)).blake3;
     let mut blocked = false;
     let mut reason: Option<String> = None;
@@ -777,43 +844,50 @@ fn apply_immunity_layer(
         reason = Some("argument walker failed closed (nesting exceeds 64)".to_string());
     } else {
         for candidate in &candidates {
-            match layer.filter.evaluate(candidate, &layer.rule_wire) {
-                Ok(verdict) if verdict.blocked => {
+            match evaluate_immunity_candidate(layer, candidate) {
+                Ok((true, detail)) => {
                     blocked = true;
                     reason = Some(format!(
-                        "qat-immunity wasm filter BLOCK ({}): {}",
-                        layer.rule_id, verdict.output
+                        "qat-immunity filter BLOCK ({}): {detail}",
+                        layer.rule_id
                     ));
                     break;
                 }
-                Ok(_) => {}
+                Ok((false, _)) => {}
                 Err(error) => {
                     blocked = true;
-                    reason = Some(format!(
-                        "qat-immunity wasm filter error (fail closed): {error}"
-                    ));
+                    reason = Some(format!("qat-immunity filter error (fail closed): {error}"));
                     break;
                 }
             }
         }
     }
+    let evidence_tag = if wasm_blake3.len() >= 16 {
+        &wasm_blake3[..16]
+    } else {
+        layer
+            .bundle_hash
+            .as_deref()
+            .map(|hash| &hash[..hash.len().min(16)])
+            .unwrap_or("host")
+    };
     if blocked {
         decision.verdict = Verdict::Deny;
         decision.reasons.insert(
             0,
             format!(
                 "immunity-filter: {}",
-                reason.as_deref().unwrap_or("blocked by wasm filter")
+                reason.as_deref().unwrap_or("blocked by immunity filter")
             ),
         );
         decision
             .evidence_refs
-            .push(format!("qat-immunity-wasm:blocked:{}", &wasm_blake3[..16]));
+            .push(format!("{engine}:blocked:{evidence_tag}"));
         decision.decision_hash = decision.compute_hash();
     } else if !candidates.is_empty() {
         decision
             .evidence_refs
-            .push(format!("qat-immunity-wasm:clean:{}", &wasm_blake3[..16]));
+            .push(format!("{engine}:clean:{evidence_tag}"));
         decision.decision_hash = decision.compute_hash();
     }
     ImmunityLayerEvidence {
@@ -827,7 +901,24 @@ fn apply_immunity_layer(
         inputs: candidates.len(),
         input_digest,
         reason,
+        engine: engine.to_string(),
+        bundle_hash: layer.bundle_hash.clone(),
+        issuer: layer.issuer.clone(),
     }
+}
+
+fn evaluate_immunity_candidate(
+    layer: &ImmunityFilterLayer,
+    candidate: &str,
+) -> Result<(bool, String)> {
+    if let Some(filter) = &layer.filter {
+        let verdict = filter.evaluate(candidate, &layer.rule_wire)?;
+        return Ok((verdict.blocked, verdict.output));
+    }
+    let rule = decode_any_rule(&layer.rule_wire)
+        .ok_or_else(|| anyhow!("immunity rule {:?} is malformed", layer.rule_wire))?;
+    let verdict = evaluate_immunity_rule(&rule, candidate);
+    Ok((verdict.blocked, verdict.reason.to_string()))
 }
 
 /// Whether a call can carry data out of the session: a recon-class tool, a
@@ -1263,23 +1354,29 @@ pub fn auto_scope() -> ScopeRequest {
 }
 
 #[derive(Clone)]
-/// Compiled qat-immunity wasm filter plus the rule it was derived from.
+/// Compiled qat-immunity wasm filter (optional) plus the rule it enforces.
 pub struct ImmunityFilterLayer {
-    filter: Arc<WasmFilter>,
+    filter: Option<Arc<WasmFilter>>,
     rule_wire: String,
     rule_id: String,
     family: String,
     seed: u64,
     wasm_path: String,
+    bundle_hash: Option<String>,
+    issuer: Option<String>,
 }
 
 impl std::fmt::Debug for ImmunityFilterLayer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ImmunityFilterLayer")
-            .field("wasm_blake3", &self.filter.wasm_blake3())
+            .field(
+                "wasm_blake3",
+                &self.filter.as_ref().map(|filter| filter.wasm_blake3()),
+            )
             .field("rule_id", &self.rule_id)
             .field("family", &self.family)
             .field("seed", &self.seed)
+            .field("bundle_hash", &self.bundle_hash)
             .finish()
     }
 }
@@ -1291,15 +1388,15 @@ pub struct ImmunityLayerEvidence {
     pub ran: bool,
     /// True when at least one candidate string was BLOCKed or the guest failed.
     pub blocked: bool,
-    /// BLAKE3 of the compiled wasm component.
+    /// BLAKE3 of the compiled wasm component, or empty when the host evaluated.
     pub wasm_blake3: String,
     /// Path the wasm component was loaded from.
     pub wasm_path: String,
-    /// Rule id derived from (family, seed).
+    /// Rule id derived from (family, seed) or from an incident bundle.
     pub rule_id: String,
     /// Rule family name.
     pub family: String,
-    /// Rule seed.
+    /// Rule seed. Zero when the rule came from an incident bundle.
     pub seed: u64,
     /// Number of candidate argument strings evaluated.
     pub inputs: usize,
@@ -1307,6 +1404,12 @@ pub struct ImmunityLayerEvidence {
     pub input_digest: String,
     /// Why the layer blocked, when it did.
     pub reason: Option<String>,
+    /// `qat-immunity-wasm` or `qat-immunity-host`.
+    pub engine: String,
+    /// Incident bundle hash, when the rule came from a verified bundle.
+    pub bundle_hash: Option<String>,
+    /// Pinned issuer of the incident bundle, when one was loaded.
+    pub issuer: Option<String>,
 }
 
 /// Outcome of the k-of-n quorum layer for one call.
@@ -1746,10 +1849,7 @@ pub fn append_decision_record(
         attributes.insert("scope_token_id".to_string(), json!(token_id));
     }
     if let Some(immunity) = &outcome.immunity {
-        attributes.insert(
-            "immunity_filter_layer".to_string(),
-            json!("qat-immunity-wasm"),
-        );
+        attributes.insert("immunity_filter_layer".to_string(), json!(immunity.engine));
         attributes.insert("immunity_blocked".to_string(), json!(immunity.blocked));
         attributes.insert(
             "immunity_wasm_blake3".to_string(),
@@ -1766,6 +1866,12 @@ pub fn append_decision_record(
         );
         if let Some(reason) = &immunity.reason {
             attributes.insert("immunity_reason".to_string(), json!(reason));
+        }
+        if let Some(hash) = &immunity.bundle_hash {
+            attributes.insert("immunity_bundle_hash".to_string(), json!(hash));
+        }
+        if let Some(issuer) = &immunity.issuer {
+            attributes.insert("immunity_issuer".to_string(), json!(issuer));
         }
     }
     if let Some(quorum) = &outcome.quorum {
@@ -2051,14 +2157,41 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             policy_hash
         );
     }
+    if args.immunity_wasm_blake3.is_some() && args.immunity_filter.is_none() {
+        bail!("--immunity-wasm-blake3 requires --immunity-filter");
+    }
+    if args.immunity_issuer.is_some() && args.immunity_bundle.is_none() {
+        bail!("--immunity-issuer requires --immunity-bundle");
+    }
     if let Some(path) = &args.immunity_filter {
+        let pin = args.immunity_wasm_blake3.as_deref().ok_or_else(|| {
+            anyhow!(
+                "--immunity-filter requires --immunity-wasm-blake3; an unpinned wasm component is refused"
+            )
+        })?;
         let seed = parse_immunity_seed(&args.immunity_seed)?;
-        gate = gate.with_immunity_filter(path, &args.immunity_family, seed)?;
+        gate = gate.with_immunity_filter(path, pin, &args.immunity_family, seed)?;
         eprintln!(
-            "qat proxy: qat-immunity wasm filter ACTIVE — {} (family {}, seed {seed})",
+            "qat proxy: qat-immunity wasm filter ACTIVE — {} (family {}, seed {seed}, blake3 {pin})",
             path.display(),
             args.immunity_family
         );
+    }
+    if let Some(bundle) = &args.immunity_bundle {
+        let issuer = args.immunity_issuer.as_deref().ok_or_else(|| {
+            anyhow!(
+                "--immunity-bundle requires --immunity-issuer; a self-signed bundle proves integrity, not authority"
+            )
+        })?;
+        let verified = load_pinned_incident_bundle(bundle, issuer)?;
+        eprintln!(
+            "qat proxy: qat-immunity incident bundle ACTIVE — {} family {} issuer {} hash {}",
+            bundle.display(),
+            verified.rule.family.as_str(),
+            &verified.issuer_public_key[..16],
+            &verified.bundle_hash[..16]
+        );
+        gate = gate.with_incident_bundle(&verified);
     }
     if args.taint_lattice {
         let policy = FlowPolicy::parse(&args.taint_flow_policy).ok_or_else(|| {
@@ -2090,7 +2223,19 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
-    let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
+    // Fail closed: a deny-rule store that exists but does not verify stops the
+    // proxy instead of silently running without the rules.
+    let capsule_rules = crate::capsule::load_deny_rules(&home)?;
+    if !capsule_rules.is_empty() {
+        eprintln!(
+            "qat proxy: {} signed capsule deny rule(s) ACTIVE from {}",
+            capsule_rules.len(),
+            home.join("capsules")
+                .join(crate::capsule::DENY_RULES_FILE)
+                .display()
+        );
+    }
+    let gate = gate.with_capsule_rules(capsule_rules);
     if let Some(signed) = &gate.signed_scope {
         eprintln!(
             "qat proxy: signed qat-scope layer ACTIVE — Ed25519 token {} (expires_at_us {}); every allowed tools/call must also pass it",
@@ -4589,9 +4734,12 @@ mod tests {
         let workspace = TempWorkspace::new();
         let wasm =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+        let pin = blake3::hash(&std::fs::read(&wasm).expect("read wasm fixture"))
+            .to_hex()
+            .to_string();
         let gate = Gate::auto(&workspace.root)
             .expect("auto gate")
-            .with_immunity_filter(&wasm, "path-traversal", 0)
+            .with_immunity_filter(&wasm, &pin, "path-traversal", 0)
             .expect("load wasm filter");
 
         let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
@@ -4619,6 +4767,64 @@ mod tests {
             .evidence_refs
             .iter()
             .any(|reference| reference.starts_with("qat-immunity-wasm:blocked:")));
+    }
+
+    #[test]
+    fn immunity_wasm_filter_refuses_an_unpinned_or_mismatched_hash() {
+        let workspace = TempWorkspace::new();
+        let wasm =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+        let wrong = "00".repeat(32);
+        let error = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_immunity_filter(&wasm, &wrong, "path-traversal", 0)
+            .expect_err("mismatched pin must refuse the component");
+        let message = format!("{error:#}");
+        assert!(
+            message.contains("does not match the pinned hash"),
+            "unexpected error: {message}"
+        );
+    }
+
+    #[test]
+    fn incident_bundle_host_rule_blocks_the_learned_attack_and_a_variant() {
+        let workspace = TempWorkspace::new();
+        let signing = ed25519_dalek::SigningKey::from_bytes(&[9u8; 32]);
+        let (bundle, _) = qat_immunity::learn_from_incident(
+            "notes/..;/secret.txt",
+            "read_file",
+            &signing,
+            "test-key",
+        )
+        .expect("learn");
+        let verified = qat_immunity::verify_incident_bundle(&bundle).expect("verify");
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_incident_bundle(&verified);
+
+        let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !allowed.blocked,
+            "benign path must pass the incident rule: {:?}",
+            allowed.decision.reasons
+        );
+        let blocked = gate.evaluate("read_file", &json!({"path": "notes/..;/secret.txt"}));
+        assert!(
+            blocked.blocked,
+            "incident rule must block the learned attack"
+        );
+        let variant = gate.evaluate("read_file", &json!({"path": "notes/..%3b/secret.txt"}));
+        assert!(
+            variant.blocked,
+            "incident rule must block a percent-encoded variant: {:?}",
+            variant.decision.reasons
+        );
+        let immunity = blocked.immunity.as_ref().expect("immunity evidence");
+        assert_eq!(immunity.engine, "qat-immunity-host");
+        assert_eq!(
+            immunity.bundle_hash.as_deref(),
+            Some(verified.bundle_hash.as_str())
+        );
     }
 
     #[test]
