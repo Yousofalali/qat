@@ -538,8 +538,16 @@ mod tests {
         let body = std::fs::read_to_string(&marker).expect("marker written");
         let canonical = std::fs::canonicalize(directory.path()).expect("canonical cwd");
         let expected = canonical.to_string_lossy().to_lowercase();
+        // Windows may hand back an 8.3 short path (RUNNER~1) from `cmd /C cd`
+        // while `canonicalize` yields the long path (runneradmin); canonicalise
+        // both so the comparison is about the directory, not its spelling.
+        let body_trimmed = body.trim();
+        let body_canonical = std::fs::canonicalize(body_trimmed)
+            .map(|p| p.to_string_lossy().to_lowercase())
+            .unwrap_or_else(|_| body_trimmed.to_lowercase());
         assert!(
-            body.to_lowercase()
+            body_canonical
+                .trim_start_matches(r"\\?\")
                 .contains(expected.trim_start_matches(r"\\?\")),
             "cwd output `{body}` should contain `{expected}`"
         );
