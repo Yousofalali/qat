@@ -144,7 +144,7 @@
       "name": "Can I verify a proof offline?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes: qat proof verify demo.qat-proof. It trusts the embedded ledger public key unless you pin it with --public-key <64-hex>."
+        "text": "Yes: qat proof verify demo.qat-proof --public-key <64-hex>. A full pass requires that pin. Without it, a self-consistent proof exits 2 with ok false."
       }
     }
   ]
@@ -162,7 +162,7 @@
 
 - **`qat doctor` hardware reporting** — bounded TPM probes report `tpm: ready|present|absent|unknown`, `signing_key: software-ed25519 (not hardware-bound)` and `hardware_attestation: {performed:false, status:"not_performed"}`. Presence is not attestation; no TPM quote is requested. [PRIVACY.md §6](docs/PRIVACY.md)
 - **`qat proof redact` / `qat proof verify-redacted`** — a separate `qat.redacted-proof/1` selective-disclosure projection (salted BLAKE3 per-field commitments, optional openings; **not signed, not encryption**). [PRIVACY.md](docs/PRIVACY.md)
-- **`qat proof verify --public-key <HEX>`** — pin the ledger Ed25519 key; without it verification is self-consistent-only under the key embedded in the proof.
+- **`qat proof verify --public-key <HEX>`** — a full pass requires the pinned ledger Ed25519 key. Without the pin, a self-consistent proof exits 2 with `ok: false`.
 - **`qat wargame --child`** — a real child-process check: spawns `qat proxy` + a stdio MCP child with an on-disk canary. **`qat proxy`** also gains `--immunity-filter`, `--quorum-policy`, `--taint-lattice` and `--scope-token` (v2.1.0).
 - **v2.0 companion binaries** — `qat escrow` (proof-gated action escrow), `qat-exec` (capability-safe Wasm kernel), `qat-flow` (taint lattice), `qat-quorum` (k-of-n), `qat-zk` (commitment-based selective disclosure — **not zero-knowledge**), `qat-immunity` (self-healing WASI filter loop). See [ESCROW.md](docs/ESCROW.md), [EXEC.md](docs/EXEC.md), [QUORUM.md](docs/QUORUM.md), [TAINT_LATTICE.md](docs/TAINT_LATTICE.md), [IMMUNITY.md](docs/IMMUNITY.md), [ZK_STATUS.md](docs/ZK_STATUS.md).
 - **Every command, one line each:** **[docs/COMMANDS.md](docs/COMMANDS.md)** · release history: [CHANGELOG.md](CHANGELOG.md).
@@ -312,7 +312,7 @@ trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ### Trust limits in one screen
 
 - **A scope check is a decision, not a jail.** It binds only QAT-mediated paths; an unmediated tool bypasses it and there is no `qat wrap`. Use a VM or container for hard isolation. [THREAT_MODEL](docs/THREAT_MODEL.md) · [ARCHITECTURE](docs/ARCHITECTURE.md)
-- **Tamper-evident, not tamper-proof.** `qat proof verify` trusts the embedded ledger public key unless you pin it with `--public-key <64-hex>`; whoever holds `$QAT_HOME/keys` can re-sign history; there is no timestamp authority, transparency log or coverage field. [QAT_PROOF_SPEC](docs/QAT_PROOF_SPEC.md)
+- **Tamper-evident, not tamper-proof.** A full `qat proof verify` pass requires `--public-key <64-hex>`. Without that pin, a self-consistent proof exits 2 with `ok: false`. Whoever holds `$QAT_HOME/keys` can re-sign history; there is no timestamp authority, transparency log or coverage field. [QAT_PROOF_SPEC](docs/QAT_PROOF_SPEC.md)
 - **MCP and Wasm stay narrow previews.** The stdio MCP server wraps read-only local queries; the `qat-strike` MCP client/router and the `qat-rsi` Wasm sandbox are previews (protocol 2025-06-18 — no 2026-07-28, A2A or AG-UI conformance). [MCP](mcp/README.md) · [ARCHITECTURE](docs/ARCHITECTURE.md)
 
 ### Install
@@ -358,7 +358,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **Does it need a model or API key?** Not for record / replay / verify. Cloud routing is optional and needs a key; there is no local LLM, and "local survival" is a deterministic structured brief, not a model.
 - **Is it audited?** No formal audit yet: self-assessment, one host, one runner, no baseline, five trials per measured task. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/FAQ.md](docs/FAQ.md).
 - **Is there a `qat wrap` or `qat kill`?** Not shipped as of v2.4.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger.
-- **Can I verify a proof offline?** Yes: `qat proof verify demo.qat-proof`. Add `--public-key <64-hex>` to pin the ledger key; without it, verification trusts the embedded key and is self-consistent-only.
+- **Can I verify a proof offline?** Yes: `qat proof verify demo.qat-proof --public-key <64-hex>`. A full pass requires that pin. Without it, a self-consistent proof exits 2 with `ok: false`.
 
 ### Contribution map
 
