@@ -262,18 +262,22 @@ minimum:
 cargo test -p qat-zk
 # 18 unit tests (src/lib.rs) + 4 CLI integration tests (tests/cli.rs): all pass
 
+# issuer.hex is a 32-byte Ed25519 seed. issuer.pub is the matching public key.
 qat-zk prove --proof crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof \
   --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
-  --out zk-receipt.json --reveal all
+  --out zk-receipt.json --reveal all --sign-key issuer.hex
 # writes qat-zk-receipt/1: zero_knowledge=false, 1 commitment, 1 disclosure,
 # claims total=1 observed=1 in_scope=1 out_of_scope=0 compliant=true
 
 qat-zk verify --receipt zk-receipt.json \
-  --policy crates/qat-zk/examples/policy.observed-host-min-1.json
+  --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
+  --issuer-public-key "$(cat issuer.pub)"
 # {"verdict":"verified-full-disclosure","ok":true,"zero_knowledge":false,...}
 
 qat-zk verify --receipt zk-receipt.json \
   --policy crates/qat-zk/examples/policy.observed-host-min-1.json \
+  --issuer-public-key "$(cat issuer.pub)" \
   --proof crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof
 # {"verdict":"verified-against-source","ok":true,"zero_knowledge":false,...}
+# Omitting --sign-key or --issuer-public-key is invalid and exits 1.
 ```

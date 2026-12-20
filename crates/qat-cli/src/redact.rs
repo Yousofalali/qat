@@ -1410,8 +1410,10 @@ pub fn verify_redacted_document(
     }
 
     let structurally_ok = errors.is_empty();
-    let anchored = structurally_ok && original_raw.is_some() && original_verified;
     let pinned = pinned_trimmed.is_some();
+    // `anchored` means the report is a pass against the signed original.
+    // A verified original with no pinned ledger key is not anchored.
+    let anchored = structurally_ok && original_raw.is_some() && original_verified && pinned;
     // A result reads as a pass only when the signed original was verified and
     // the ledger key was pinned. Internal consistency alone is not a pass.
     if structurally_ok && original_raw.is_none() {
@@ -1521,6 +1523,10 @@ mod tests {
             .to_string();
         let unpinned = verify_redacted_document(&value, Some(&raw), None);
         assert!(!unpinned.ok, "unpinned verification must not pass");
+        assert!(
+            !unpinned.anchored,
+            "an unpinned result must not report anchored"
+        );
         let anchored = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(anchored.ok, "{:?}", anchored.errors);
         assert_eq!(anchored.verdict, "verified-against-original");

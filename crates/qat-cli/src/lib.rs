@@ -2291,5 +2291,6 @@ mod tests {
         assert!(!report.anchored);
         let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
         assert!(!unpinned.ok);
+        assert!(!unpinned.anchored);
     }
 }
