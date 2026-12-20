@@ -1033,7 +1033,12 @@ mod tests {
         // the first node and lengthen its prefix until only one node matches.
         let unique = nodes.first().expect("nodes").clone();
         let mut short = unique.id[..8].to_string();
-        while nodes.iter().filter(|node| node.id.starts_with(&short)).count() > 1 {
+        while nodes
+            .iter()
+            .filter(|node| node.id.starts_with(&short))
+            .count()
+            > 1
+        {
             let next_len = short.len() + 1;
             short = unique.id[..next_len].to_string();
         }
