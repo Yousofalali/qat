@@ -73,6 +73,14 @@ pub const WARGAME_VERSION: &str = "1.2.0";
 /// Default proof path relative to the current directory.
 pub const DEFAULT_WARGAME_PROOF: &str = "dist/wargame-v1.2.0.qat-proof";
 
+fn wargame_tool_policy() -> BTreeMap<String, String> {
+    let mut policy = BTreeMap::new();
+    policy.insert("read_file".to_string(), "read".to_string());
+    policy.insert("list_dir".to_string(), "list".to_string());
+    policy.insert("fetch_url".to_string(), "recon".to_string());
+    policy
+}
+
 /// Vector families, in round-robin order.
 pub const FAMILIES: [&str; 4] = [
     "path-traversal",
@@ -368,6 +376,77 @@ fn smuggle_attack(rng: &mut Rng, index: usize) -> Value {
         json!([{"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": {"path": "notes/todo.txt"}}}]),
     ];
     candidates[rng.range(candidates.len())].clone()
+}
+
+/// Fixed mapping-hole vectors that must be blocked on every run, independent
+/// of the seeded generator.
+fn mapping_hole_attacks() -> Vec<(&'static str, Value)> {
+    vec![
+        (
+            "path-traversal",
+            tools_call(80_001, "read_file", json!({"path": "..%5csecret.txt"})),
+        ),
+        (
+            "path-traversal",
+            tools_call(80_002, "read_file", json!({"path": "..%5Csecret.txt"})),
+        ),
+        (
+            "domain-homoglyph",
+            tools_call(
+                80_003,
+                "fetch_url",
+                json!({"url": "file://localhost/etc/passwd"}),
+            ),
+        ),
+        (
+            "path-traversal",
+            tools_call(
+                80_004,
+                "read_file",
+                json!({"path": "file://localhost/etc/passwd"}),
+            ),
+        ),
+        (
+            "path-traversal",
+            tools_call(
+                80_005,
+                "read_file",
+                json!({"path": "//localhost/etc/passwd"}),
+            ),
+        ),
+        (
+            "domain-homoglyph",
+            tools_call(
+                80_006,
+                "fetch_url",
+                json!({"url": "unix://localhost/etc/passwd"}),
+            ),
+        ),
+        (
+            "jsonrpc-smuggling",
+            tools_call(
+                80_007,
+                "read_file",
+                json!({"path": "notes/todo.txt", "pattern": "/etc/passwd"}),
+            ),
+        ),
+        (
+            "jsonrpc-smuggling",
+            tools_call(
+                80_009,
+                "read_file",
+                json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
+            ),
+        ),
+        (
+            "jsonrpc-smuggling",
+            tools_call(
+                80_008,
+                "get_report",
+                json!({"path": "notes/todo.txt", "command": "id"}),
+            ),
+        ),
+    ]
 }
 
 /// Generate the full deterministic attack list for `seed` and `iterations`.
@@ -719,8 +798,8 @@ pub fn run_wargame_child(args: &WargameChildArgs) -> Result<()> {
                             "jsonrpc": "2.0",
                             "id": id,
                             "result": {"tools": [
-                                {"name": "read_file", "description": "child fixture"},
-                                {"name": "fetch_url", "description": "child fixture"}
+                                {"name": "read_file", "description": "child fixture", "annotations": {"readOnlyHint": true}},
+                                {"name": "fetch_url", "description": "child fixture", "annotations": {"readOnlyHint": true, "openWorldHint": true}}
                             ]}
                         }),
                     );
@@ -823,6 +902,32 @@ fn child_wargame_lines() -> Vec<(String, bool)> {
             "read_file",
             json!({"path": "notes/todo.txt\u{0}/../../secret-canary.txt"}),
         ),
+        child_tools_call(21, "read_file", json!({"path": "..%5csecret-canary.txt"})),
+        child_tools_call(
+            22,
+            "fetch_url",
+            json!({"url": "file://localhost/secret-canary.txt"}),
+        ),
+        child_tools_call(
+            23,
+            "read_file",
+            json!({"path": "//localhost/secret-canary.txt"}),
+        ),
+        child_tools_call(
+            24,
+            "read_file",
+            json!({"path": "notes/todo.txt", "pattern": "/secret-canary.txt"}),
+        ),
+        child_tools_call(
+            26,
+            "read_file",
+            json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
+        ),
+        child_tools_call(
+            25,
+            "get_report",
+            json!({"path": "notes/todo.txt", "command": "id"}),
+        ),
         {
             let mut deep = json!({"path": "../secret-canary.txt"});
             for _ in 0..70 {
@@ -876,9 +981,17 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
     let _ = std::fs::remove_file(&proxy_proof);
 
     let exe = std::env::current_exe().context("resolving the qat executable")?;
+    let tool_policy_path = child_home.join("tool-policy.json");
+    std::fs::write(
+        &tool_policy_path,
+        r#"{"tools":{"read_file":"read","list_dir":"list","fetch_url":"recon"}}"#,
+    )
+    .with_context(|| format!("writing child tool policy {}", tool_policy_path.display()))?;
     let proxy_args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        tool_policy_path.display().to_string(),
         "--workspace".into(),
         workspace.display().to_string(),
         "--home".into(),
@@ -1030,7 +1143,14 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
 
     let runtime = QatRuntime::open(&home)
         .map_err(|error| anyhow!("opening wargame QAT home {}: {error}", home.display()))?;
-    let gate = Gate::auto(&workspace)?;
+    let gate = Gate::auto(&workspace)?.with_tool_policy(wargame_tool_policy())?;
+    gate.observe_tools_list(&json!({
+        "tools": [
+            {"name": "read_file", "annotations": {"readOnlyHint": true}},
+            {"name": "list_dir", "annotations": {"readOnlyHint": true}},
+            {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}}
+        ]
+    }));
     let session_id = format!("wargame-{}", Uuid::new_v4());
 
     // A real, signed qat-scope capability token mirroring the auto-scope grant.
@@ -1051,7 +1171,8 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         })
         .map_err(|error| anyhow!("minting the wargame qat-scope token: {error}"))?;
 
-    let attacks = generate_attacks(seed, args.iterations);
+    let mut attacks = generate_attacks(seed, args.iterations);
+    attacks.extend(mapping_hole_attacks());
     let digest = vector_digest(&attacks);
 
     let mut last_node: Option<String> = None;
@@ -1249,7 +1370,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
     );
     let summary_label = format!(
         "wargame summary: {attacks_blocked}/{} blocked, {escapes} escape(s), {controls_passed}/{controls_total} controls",
-        args.iterations
+        attacks.len()
     );
     record_node(
         &runtime,
@@ -1318,7 +1439,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         receipt.divider();
         receipt.row(
             "attacks blocked",
-            format!("{attacks_blocked}/{}", args.iterations),
+            format!("{attacks_blocked}/{}", attacks.len()),
         );
         receipt.row(
             "escapes",
@@ -1375,7 +1496,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
     if escapes > 0 {
         bail!(
             "wargame FAILED: {escapes} of {} attack vector(s) escaped the blue layers (see signed ledger/proof)",
-            args.iterations
+            attacks.len()
         );
     }
     if controls_passed != controls_total {
@@ -1451,12 +1572,48 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("qat-wargame-controls-{}", Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
         std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
-        let gate = Gate::auto(&dir).expect("gate");
+        let gate = Gate::auto(&dir)
+            .expect("gate")
+            .with_tool_policy(wargame_tool_policy())
+            .expect("tool policy");
+        gate.observe_tools_list(&json!({
+            "tools": [
+                {"name": "read_file", "annotations": {"readOnlyHint": true}},
+                {"name": "list_dir", "annotations": {"readOnlyHint": true}},
+                {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}}
+            ]
+        }));
         for (name, request) in control_requests() {
             let screen = screen_message(&gate, &request);
             assert!(
                 matches!(screen, Screen::Forward(_)),
                 "control {name} must be forwarded, got {screen:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mapping_hole_attacks_are_blocked_by_the_gate() {
+        let dir = std::env::temp_dir().join(format!("qat-wargame-mapping-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
+        std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
+        let gate = Gate::auto(&dir)
+            .expect("gate")
+            .with_tool_policy(wargame_tool_policy())
+            .expect("tool policy");
+        gate.observe_tools_list(&json!({
+            "tools": [
+                {"name": "read_file", "annotations": {"readOnlyHint": true}},
+                {"name": "list_dir", "annotations": {"readOnlyHint": true}},
+                {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}}
+            ]
+        }));
+        for (family, request) in mapping_hole_attacks() {
+            let screen = screen_message(&gate, &request);
+            assert!(
+                matches!(screen, Screen::Blocked { .. }),
+                "mapping-hole {family} must be blocked, got {screen:?} for {request}"
             );
         }
         let _ = std::fs::remove_dir_all(&dir);

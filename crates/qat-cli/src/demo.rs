@@ -16,6 +16,7 @@
 //! Ed25519-signed `qat-scope` token whose id is committed into allowed
 //! decisions.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
@@ -163,7 +164,20 @@ pub fn run_demo(args: &DemoArgs) -> Result<()> {
     let runtime = QatRuntime::open(&home)
         .map_err(|error| anyhow!("opening demo QAT home {}: {error}", home.display()))?;
     // Same gate + evaluation path as `qat proxy --auto-scope`.
-    let gate = Gate::auto(&workspace)?;
+    let mut policy = BTreeMap::new();
+    policy.insert("read_file".to_string(), "read".to_string());
+    policy.insert("fetch_url".to_string(), "recon".to_string());
+    policy.insert("run_shell".to_string(), "execute".to_string());
+    policy.insert("write_file".to_string(), "write".to_string());
+    let gate = Gate::auto(&workspace)?.with_tool_policy(policy)?;
+    gate.observe_tools_list(&json!({
+        "tools": [
+            {"name": "read_file", "annotations": {"readOnlyHint": true}},
+            {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}},
+            {"name": "run_shell", "annotations": {"destructiveHint": true}},
+            {"name": "write_file", "annotations": {"destructiveHint": true}}
+        ]
+    }));
     let session_id = format!("demo-{}", Uuid::new_v4());
 
     let mut rows: Vec<ReceiptRow> = Vec::new();
