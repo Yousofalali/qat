@@ -11,6 +11,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **`qat doctor` on a fresh install** — `wasm32-wasip2` is an optional warning, so a machine without the Rust Wasm target can still exit 0 when the ledger verifies. WSL is reported available only when `wsl --status` exits 0 and a status line ends with default version `1` or `2`, including when Windows localizes the label.
 
 ## [2.4.0] - 2026-12-20

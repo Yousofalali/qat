@@ -90,7 +90,11 @@ fallbacks. `plan` emits the ordered leanrea matrix:
 | Electron | asar, zword, binwalk |
 | unknown | binwalk, zword, objdump |
 
-`run_tool` validates arguments and the path **before** spawning. Per-tool
+`run_tool` validates arguments and the path **before** spawning, copies the
+input to a private snapshot, then calls
+`runtime.authorize("analyze", ScopeTarget::BinarySha256(<snapshot sha256>))`.
+The tool opens that snapshot, not the original path. Default-deny returns
+`ReError::ScopeDenied` and no subprocess starts. Per-tool
 allowlists reject non-read-only/dangerous switches (`binwalk -e`, `tshark -X`,
 rizin `!`, redirects, `e cmd.*`, unknown flags), option-looking values, and
 control characters. The input path is made absolute and must be a regular
@@ -114,7 +118,8 @@ read-only-allowlisted and reject shell/metaprogramming characters.
 
 ### Evidence and ledger
 
-`ReEngine::inspect` streams SHA-256, gets size/kind, runs zword `inspect`,
+`ReEngine::inspect` streams SHA-256, gets size/kind, authorizes
+`analyze` against that digest, then runs zword `inspect`,
 then imports native files (`zword import`) and pages up to 48 PE imports
 (`pe-imports`) or ELF/Mach-O import symbols (`symbols --view imports`),
 recording truncation. `ReEngine::analyze` calls inspect + decompile and:
