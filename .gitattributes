@@ -9,3 +9,4 @@ schemas/** -text
 # Verifier fixtures are hashed as exact bytes in tests; keep their LF line endings.
 crates/qat-verify-wasm/tests/fixtures/** -text
 docs/wasm/*.qat-proof -text
+crates/qat-cli/tests/fixtures/*.qat-proof -text
