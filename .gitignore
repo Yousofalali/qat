@@ -14,3 +14,9 @@ app/windows/flutter/ephemeral/
 node_modules/
 __pycache__/
 .venv/
+
+# Internal session hand-off note; never part of the public tree (see scripts/check_public_tree.py).
+/RESUME.md
+.state/orchestrator/
+.state/checkpoint-loop.ps1
+.state/checkpoint-loop.log
