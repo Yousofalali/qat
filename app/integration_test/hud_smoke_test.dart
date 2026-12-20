@@ -25,8 +25,14 @@ void main() {
       'qat-hud-native-',
     );
     addTearDown(() async {
-      if (await home.exists()) {
-        await home.delete(recursive: true);
+      // The process-global Rust runtime keeps the SQLite ledger open, so
+      // Windows refuses to delete the temporary home until the process exits.
+      try {
+        if (await home.exists()) {
+          await home.delete(recursive: true);
+        }
+      } on FileSystemException {
+        // Leave the directory for the OS to reclaim.
       }
     });
 
