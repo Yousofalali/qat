@@ -216,6 +216,18 @@ fn decision_blocked(attrs: &BTreeMap<String, Value>) -> bool {
     matches!(attr_str(attrs, "verdict"), "deny" | "review" | "blocked")
 }
 
+/// A proxy `tool_result` is stored as an operator-decision node, but it is the
+/// child response, not the allow or deny decision.
+fn is_tool_result(attrs: &BTreeMap<String, Value>) -> bool {
+    attr_str(attrs, "record_type") == "tool_result"
+}
+
+/// Proxy call records carry the gate verdict. Tool-result nodes share the
+/// `qat-proxy` component and are not calls.
+fn is_proxy_call(attrs: &BTreeMap<String, Value>) -> bool {
+    attr_str(attrs, "component") == "qat-proxy" && !is_tool_result(attrs)
+}
+
 /// Collect mapping facts from a bundle that has already verified.
 pub fn facts_from_bundle(bundle: &SijillBundle, public_key: Option<&str>) -> ProofFacts {
     let mut decision_count = 0;
@@ -224,16 +236,15 @@ pub fn facts_from_bundle(bundle: &SijillBundle, public_key: Option<&str>) -> Pro
     let mut blocked_decision_count = 0;
     let mut allowed_decision_count = 0;
     for node in bundle.snapshot.nodes.values() {
-        if node.kind != NodeKind::OperatorDecision {
+        if node.kind != NodeKind::OperatorDecision || is_tool_result(&node.attributes) {
             continue;
         }
         decision_count += 1;
-        let component = attr_str(&node.attributes, "component");
-        if component == "qat-proxy" {
+        if is_proxy_call(&node.attributes) {
             proxy_decision_count += 1;
-        }
-        if node.attributes.get("arguments_digest").is_some() {
-            decisions_with_arguments_digest += 1;
+            if node.attributes.get("arguments_digest").is_some() {
+                decisions_with_arguments_digest += 1;
+            }
         }
         if decision_blocked(&node.attributes) {
             blocked_decision_count += 1;
@@ -711,5 +722,142 @@ mod tests {
             message.contains("does not match the pinned key"),
             "{message}"
         );
+    }
+
+    fn decision_node(
+        id: &str,
+        attributes: BTreeMap<String, Value>,
+    ) -> qat_core_lib::ledger::LedgerNode {
+        qat_core_lib::ledger::LedgerNode {
+            id: id.to_string(),
+            kind: NodeKind::OperatorDecision,
+            label: id.to_string(),
+            attributes,
+            evidence: qat_core_lib::ledger::EvidenceClass::Observed,
+            parents: Vec::new(),
+            sequence: 1,
+            created_at_us: 0,
+            blake3: id.to_string(),
+            sha256: id.to_string(),
+            signature: String::new(),
+            public_key: String::new(),
+        }
+    }
+
+    fn bundle_with(nodes: Vec<qat_core_lib::ledger::LedgerNode>) -> SijillBundle {
+        let mut indexed = BTreeMap::new();
+        for node in nodes {
+            indexed.insert(node.id.clone(), node);
+        }
+        SijillBundle {
+            format: "qat-sijill/1".to_string(),
+            issued_at_us: 0,
+            ledger_public_key: "00".to_string(),
+            snapshot: qat_core_lib::ledger::Snapshot {
+                as_of_us: 0,
+                head: String::new(),
+                records: Vec::new(),
+                nodes: indexed,
+                edges: BTreeMap::new(),
+            },
+            bundle_hash: String::new(),
+            signature: String::new(),
+        }
+    }
+
+    #[test]
+    fn tool_result_nodes_are_not_counted_as_decisions() {
+        let mut allow = BTreeMap::new();
+        allow.insert(
+            "component".to_string(),
+            Value::String("qat-proxy".to_string()),
+        );
+        allow.insert("blocked".to_string(), Value::Bool(false));
+        allow.insert("verdict".to_string(), Value::String("allow".to_string()));
+        allow.insert(
+            "arguments_digest".to_string(),
+            serde_json::json!({"blake3": "aa", "sha256": "bb"}),
+        );
+
+        let mut blocked = BTreeMap::new();
+        blocked.insert(
+            "component".to_string(),
+            Value::String("qat-proxy".to_string()),
+        );
+        blocked.insert("blocked".to_string(), Value::Bool(true));
+        blocked.insert("verdict".to_string(), Value::String("deny".to_string()));
+
+        let mut tool_result = BTreeMap::new();
+        tool_result.insert(
+            "component".to_string(),
+            Value::String("qat-proxy".to_string()),
+        );
+        tool_result.insert(
+            "record_type".to_string(),
+            Value::String("tool_result".to_string()),
+        );
+        tool_result.insert("status".to_string(), Value::String("ok".to_string()));
+
+        let facts = facts_from_bundle(
+            &bundle_with(vec![
+                decision_node("allow", allow),
+                decision_node("deny", blocked),
+                decision_node("result", tool_result),
+            ]),
+            None,
+        );
+
+        assert_eq!(facts.decision_count, 2);
+        assert_eq!(facts.proxy_decision_count, 2);
+        assert_eq!(facts.allowed_decision_count, 1);
+        assert_eq!(facts.blocked_decision_count, 1);
+    }
+
+    #[test]
+    fn argument_digests_count_only_proxy_call_records() {
+        let mut proxy_call = BTreeMap::new();
+        proxy_call.insert(
+            "component".to_string(),
+            Value::String("qat-proxy".to_string()),
+        );
+        proxy_call.insert("blocked".to_string(), Value::Bool(false));
+        proxy_call.insert("verdict".to_string(), Value::String("allow".to_string()));
+        proxy_call.insert(
+            "arguments_digest".to_string(),
+            serde_json::json!({"blake3": "aa", "sha256": "bb"}),
+        );
+
+        let mut other_decision = BTreeMap::new();
+        other_decision.insert(
+            "arguments_digest".to_string(),
+            serde_json::json!({"blake3": "cc", "sha256": "dd"}),
+        );
+        other_decision.insert("blocked".to_string(), Value::Bool(false));
+
+        let mut tool_result = BTreeMap::new();
+        tool_result.insert(
+            "component".to_string(),
+            Value::String("qat-proxy".to_string()),
+        );
+        tool_result.insert(
+            "record_type".to_string(),
+            Value::String("tool_result".to_string()),
+        );
+        tool_result.insert(
+            "arguments_digest".to_string(),
+            serde_json::json!({"blake3": "ee", "sha256": "ff"}),
+        );
+
+        let facts = facts_from_bundle(
+            &bundle_with(vec![
+                decision_node("proxy", proxy_call),
+                decision_node("manual", other_decision),
+                decision_node("result", tool_result),
+            ]),
+            None,
+        );
+
+        assert_eq!(facts.decisions_with_arguments_digest, 1);
+        assert_eq!(facts.decision_count, 2);
     }
 }

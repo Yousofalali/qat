@@ -44,6 +44,6 @@ Jordan PDPL, Saudi PDPL and UAE PDPL are named on the enterprise page and are no
 
 ## Limits
 
-- Raw tool arguments are not stored. Proxy records keep digests.
+- Raw tool arguments are not stored. Proxy call records keep digests. A `tool_result` node is the child response, and the mapping does not count it as a decision.
 - The sample proof in `docs/wasm/sample.qat-proof` has decision records without the full proxy field set. Rows that need `arguments_digest` or `component=qat-proxy` come out `does_not_address` for that file.
 - The mapping does not decide whether a framework applies to a particular organisation.
