@@ -344,7 +344,10 @@ jobs:
   linux-x64:
     name: Linux x64 CLI (tar.gz + deb + AppImage recipe)
     needs: [meta, audit]
-    runs-on: ubuntu-22.04
+    # ONNX Runtime's x86_64 Linux binary needs glibc 2.38+ / newer libstdc++
+    # symbols (__isoc23_strtol, _M_replace_cold). Ubuntu 22.04's toolchain
+    # cannot link it; 24.04 can. Linux eBPF/Ring-0 enforcement remains UNVERIFIED.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read

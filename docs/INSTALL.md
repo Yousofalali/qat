@@ -250,7 +250,7 @@ image). On Linux, install Rust first if you want a green doctor; the CLI itself 
 | `install.ps1` blocked by execution policy | Run with `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 ...` after reviewing the script. |
 | `qat doctor` fails `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2`; the install itself succeeded. |
 | `install.sh`: `~/.local/bin/qat exists and is not a symlink` | Move/remove that file, or pass `--no-path` / `--bin-dir <dir>`. The script will not overwrite a regular file. |
-| Linux binary needs newer glibc | The CI .deb/tarball are built on `ubuntu-22.04` and declare glibc **2.35+**; rebuild from source on an older distro if needed. |
+| Linux binary needs newer glibc | The CI .deb/tarball are built on `ubuntu-24.04` and target glibc **2.39+** because the ONNX Runtime Linux binary needs newer symbols; rebuild from source on an older distro if needed. |
 | `zword` warning on Linux | The pinned upstream asset was unavailable when the artifact was built; install zword separately or set `QAT_ZWORD_BIN` to a binary. The release manifest records whether zword was bundled. |
 
 ## Build and install locally
