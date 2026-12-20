@@ -638,7 +638,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
               <td>Case matches the vector manifest</td>
               <td class="num">36</td>
               <td class="den">/ 36</td>
-              <td>0 failed: 8 fixture + 4 required + 24 tamper. First-party; 519 ms; fixed finite suite.</td>
+              <td>0 failed: 8 fixture + 4 required + 24 tamper. First-party; timing in the conformance report; fixed finite suite.</td>
             </tr>
             <tr>
               <th scope="row">QAT Bench v0 — how many registered tasks passed?</th>
@@ -711,19 +711,19 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
               <th scope="row">ProofBench baseline</th>
               <td>pb-20261220T200630Z-baseline<br>20:06:27Z · 128 iterations · seed 0x51A71200</td>
               <td>Windows 11 (10.0.26340) · Python 3.12.14 · qat 2.3.0 (sha 4388439…)</td>
-              <td><code>bench/proofbench/RESULTS.json</code> · 135 ledger records · signed receipt <code>bench/proofbench/receipts/proofbench-baseline.qat-proof</code></td>
+              <td><code>bench/proofbench/RESULTS.json</code> · ledger records · signed receipt <code>bench/proofbench/receipts/proofbench-baseline.qat-proof</code></td>
             </tr>
             <tr>
               <th scope="row">Wargame 1.2.0</th>
               <td>issued 17:06:01Z · 128 iterations · seed 0x51A71200</td>
               <td>Windows 11 x64 · qat wargame engine · 4 families × 32</td>
-              <td><code>crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof</code> · 135 records · bundle <code>9041ec07…</code></td>
+              <td><code>crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof</code> · ledger records · bundle <code>9041ec07…</code></td>
             </tr>
             <tr>
               <th scope="row">Conformance v1.0</th>
               <td>report generated 21:34:49Z · manifest 1.0.0</td>
               <td>Linux x64 · Node v22.24.0 · Python 3.12.3</td>
-              <td><code>standards/conformance/results/conformance-report.json</code> · 36/36 · 407,999-byte wasm</td>
+              <td><code>standards/conformance/results/conformance-report.json</code> · all cases passed · byte size recorded in the report</td>
             </tr>
             <tr>
               <th scope="row">QAT Bench v0</th>
