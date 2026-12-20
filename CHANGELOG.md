@@ -9,6 +9,35 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased] — post-v1.0.0 `main`
+
+Not part of the v1.0.0 tag or its binaries/release assets. No new version tag yet.
+
+### Added
+
+- **`crates/qat-brain` — T0 deterministic decision core.** A new offline, zero-API-key
+  Rust crate and `qat brain decide --input <path|-> [--json]` CLI. It evaluates a
+  structured request against an inline scope and returns exactly
+  `{tier, verdict, reasons, evidence_refs, policy_version, decision_hash}` with
+  `tier: "T0"`, exit 0 for allow/review, 3 for deny, 1 for malformed input. 18 unit +
+  2 golden integration tests, 6 `qat-cli` tests, 15/15 fixture smoke, measured latency
+  log. **Not claimed:** T1 local model, T2 cloud, signed-scope token verification,
+  ledger append, YARA, service graph, or any "AI brain" marketing claim. See
+  [`crates/qat-brain/README.md`](crates/qat-brain/README.md) and
+  `.state/evidence/qat-brain-*.log`.
+
+### Fixed
+
+- **Linux link of `qat-cli`** — the workspace `ort` dependency enabled `directml`
+  unconditionally; DirectML native libraries are Windows-only. `qat-router` now enables
+  `directml` only in `[target.'cfg(windows)'.dependencies]`; Windows feature tree still
+  contains `ort feature "directml"`, Linux no longer requests it.
+- **Flaky ledger test** — `unique_prefix` now also checks non-node record ids (the edge),
+  so a random edge-prefix collision no longer breaks `checkout_accepts_...`.
+- **LICENSE detection** — `LICENSE` is now the verbatim Apache-2.0 text; the scope preamble
+  moved to `NOTICE` (GPL-2.0-only eBPF exception and brand exclusion unchanged). GitHub
+  reports `Apache License 2.0`; CITATION affiliation typo `STEADYWORK` → `STEADYWRK`.
+
 ## [1.0.0] - 2026-12-20
 
 Initial public release. **Windows 11 x64 is the verified host.** The launch claim

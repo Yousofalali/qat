@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/qat-brain",
     "crates/qat-ledger",
     "crates/qat-scope",
     "crates/qat-mesh",
@@ -28,6 +29,7 @@ authors = ["QAT Project Contributors"]
 repository = "https://github.com/Yousofalali/qat"
 
 [workspace.dependencies]
+qat-brain = { path = "crates/qat-brain" }
 qat-ledger = { path = "crates/qat-ledger" }
 qat-scope = { path = "crates/qat-scope" }
 qat-mesh = { path = "crates/qat-mesh" }
@@ -53,7 +55,10 @@ goblin = "0.10"
 hex = "0.4"
 iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
 ipnet = { version = "2.11", features = ["serde"] }
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "directml", "api-31"] }
+# DirectML is Windows-only; qat-router enables that feature in its
+# `[target.'cfg(windows)'.dependencies]` block so Linux builds do not try to
+# link DirectML native libraries.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "api-31"] }
 petgraph = "0.8"
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
 rand = "0.8"

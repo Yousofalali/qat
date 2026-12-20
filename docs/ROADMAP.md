@@ -2,6 +2,13 @@
 
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
 
+> **Post-v1.0.0 `main` (unreleased, not in the v1.0.0 tag/binaries):** `crates/qat-brain`
+> **T0** is now built and tested (18 unit + 2 golden integration + 6 CLI tests; 15/15
+> fixture smoke; `qat brain decide --input <path|-> [--json]`; measured latency log).
+> T1/T2, `qat scan`, `qat proxy --mcp`, `qat guard --diff` and `qat bounty --merkle`
+> remain **NOT BUILT · NOT CLAIMED**. The Linux `directml` link fix is also on `main`.
+> See [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]` and `crates/qat-brain/README.md`.
+
 This page records what shipped in v1.0.0, what the P1 additions achieved, and what
 comes next. **Nothing on this page is a claim of capability.** An item is built
 only when it is in the tree with a command, test or other receipt; everything else

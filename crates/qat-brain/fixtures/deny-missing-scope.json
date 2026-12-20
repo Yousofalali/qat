@@ -1,0 +1,7 @@
+{
+  "action": "recon",
+  "target": "127.0.0.1",
+  "evidence": "observed",
+  "risk": "low",
+  "operator_decision": true
+}

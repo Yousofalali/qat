@@ -1,0 +1,12 @@
+{
+  "action": "fuzz",
+  "target": "10.0.0.9",
+  "scope": {
+    "allowed_cidrs": ["10.0.0.0/24"],
+    "allowed_domains": [],
+    "allowed_operations": ["fuzz"]
+  },
+  "evidence": "observed",
+  "risk": "low",
+  "operator_decision": true
+}

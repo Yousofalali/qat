@@ -1,0 +1,35 @@
+QAT qat-brain T0 final gate summary — 2026-12-20T18:28:07.5763904+03:00 — host DESKTOP-SQC5678
+workspace: C:\Users\Yousof\Desktop\QATT\qat
+
+### cargo fmt --all -- --check
+exit_code=0
+
+### cargo check --workspace
+exit_code=0
+    Finished `dev` profile [optimized] target(s) in 2.68s
+
+### cargo test -p qat-brain
+exit_code=0
+    Finished `test` profile [optimized] target(s) in 15.62s
+test tests::unknown_fields_and_wrong_types_are_malformed_errors ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test malformed_documents_are_errors_not_decisions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+### cargo test -p qat-cli --lib
+exit_code=0
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+    Finished `test` profile [optimized] target(s) in 5.24s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+### cargo build --release -p qat-cli
+exit_code=0
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+    Finished `release` profile [optimized] target(s) in 14.23s
+
+GATE_PASS=True

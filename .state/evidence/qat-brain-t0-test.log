@@ -1,0 +1,112 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:46:1
+   |
+46 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:47:1
+   |
+47 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:79:1
+   |
+79 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:53:1
+   |
+53 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:54:1
+   |
+54 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:56:1
+   |
+56 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:62:1
+   |
+62 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:78:1
+   |
+78 | wasmtime-wasi = "=36.0.25"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:26:1
+   |
+26 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | authors = ["QAT Project Contributors"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: workspace (manifest) generated 10 warnings
+    Finished `test` profile [optimized] target(s) in 0.12s
+     Running unittests src\lib.rs (target\debug\build\qat-brain/7af46b160858734f\out\qat_brain-7af46b160858734f.exe)
+
+running 18 tests
+test tests::allow_is_deterministic_and_self_verifying ... ok
+test tests::decision_hash_is_stable_for_the_allow_fixture ... ok
+test tests::canonical_json_sorts_keys_and_matches_hash_preimage ... ok
+test tests::evidence_refs_are_echoed_and_hashed ... ok
+test tests::domain_grants_match_exact_and_strict_subdomains_only ... ok
+test tests::changing_policy_relevant_input_changes_the_hash ... ok
+test tests::destructive_and_unclassified_operations_never_allow ... ok
+test tests::allow_requires_scope_operation_and_target_to_match ... ok
+test tests::high_and_missing_risk_review_but_do_not_allow ... ok
+test tests::invalid_grants_and_invalid_fields_fail_closed ... ok
+test tests::ip_and_domain_grants_do_not_cross_authorize_without_dns ... ok
+test tests::missing_scope_is_denied_even_for_read_only_requests ... ok
+test tests::operator_veto_always_denies ... ok
+test tests::inferred_and_missing_evidence_review_but_do_not_allow ... ok
+test tests::cidr_grants_are_canonicalized_and_contain_targets ... ok
+test tests::unknown_fields_and_wrong_types_are_malformed_errors ... ok
+test tests::reserved_attribute_flags_route_read_only_requests_to_review ... ok
+test tests::latency_harness_logs_real_elapsed_time ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\fixtures.rs (target\debug\build\qat-brain/c6c677bd3a676aff\out\fixtures-c6c677bd3a676aff.exe)
+
+running 2 tests
+test malformed_documents_are_errors_not_decisions ... ok
+test every_fixture_matches_its_golden_decision ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_brain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

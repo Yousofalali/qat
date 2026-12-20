@@ -1,0 +1,50 @@
+QAT qat-brain T0 latency measurement — target/release/examples/measure_latency.exe crates/qat-brain/fixtures/allow.json
+recorded_at: 2026-12-20T18:27:21.9864651+03:00
+host: DESKTOP-SQC5678; CPU: Intel(R) Core(TM) Ultra 9 285H; OS: Microsoft Windows NT 10.0.26340.0; rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+exit_code: 0
+
+{
+  "crate_version": "1.0.0",
+  "decide_json_parse_plus_decide": {
+    "elapsed_ns": 128161700,
+    "iterations": 20000,
+    "per_decision_ns": {
+      "max": 127500,
+      "mean": 6408.085,
+      "median": 6300,
+      "min": 5000,
+      "p95": 6500,
+      "p99": 8400
+    }
+  },
+  "decide_parsed_request": {
+    "elapsed_ns": 82515900,
+    "iterations": 20000,
+    "per_decision_ns": {
+      "max": 152800,
+      "mean": 4125.795,
+      "median": 4000,
+      "min": 3100,
+      "p95": 4300,
+      "p99": 4900
+    }
+  },
+  "decision_hash": "258a5e22e196b6f658eb5d4bf6094d7f1c1a5a40dfe60ef7d7126fcae5d43fd8",
+  "fixture": "crates/qat-brain/fixtures/allow.json",
+  "harness": "qat-brain/examples/measure_latency.rs",
+  "host": {
+    "arch": "x86_64",
+    "family": "windows",
+    "hostname": "DESKTOP-SQC5678",
+    "os": "windows"
+  },
+  "measured_at_unix": 1797780441,
+  "measured_at_utc": "2026-12-20T15:27:21.982Z",
+  "note": "Per-decision timing excludes fixture file I/O. Values are nanoseconds on this host and run only.",
+  "policy_version": "qat-brain.t0/1.0.0",
+  "profile": "release",
+  "tier": "T0",
+  "verdict": "allow",
+  "warmup_iterations": 2000
+}
+

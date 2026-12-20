@@ -1,0 +1,976 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:46:1
+   |
+46 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:47:1
+   |
+47 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:79:1
+   |
+79 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:53:1
+   |
+53 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:54:1
+   |
+54 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:56:1
+   |
+56 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:62:1
+   |
+62 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:78:1
+   |
+78 | wasmtime-wasi = "=36.0.25"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:26:1
+   |
+26 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | authors = ["QAT Project Contributors"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: workspace (manifest) generated 10 warnings
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
+   Compiling qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
+   Compiling qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
+   Compiling qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
+   Compiling qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
+   Compiling qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
+   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+   Compiling qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+    Finished `test` profile [optimized] target(s) in 13.58s
+     Running unittests src\lib.rs (target\debug\build\qat-brain/2c65a9ff66ba8ee6\out\qat_brain-2c65a9ff66ba8ee6.exe)
+
+running 18 tests
+test tests::changing_policy_relevant_input_changes_the_hash ... ok
+test tests::allow_is_deterministic_and_self_verifying ... ok
+test tests::operator_veto_always_denies ... ok
+test tests::decision_hash_is_stable_for_the_allow_fixture ... ok
+test tests::allow_requires_scope_operation_and_target_to_match ... ok
+test tests::inferred_and_missing_evidence_review_but_do_not_allow ... ok
+test tests::evidence_refs_are_echoed_and_hashed ... ok
+test tests::domain_grants_match_exact_and_strict_subdomains_only ... ok
+test tests::invalid_grants_and_invalid_fields_fail_closed ... ok
+test tests::canonical_json_sorts_keys_and_matches_hash_preimage ... ok
+test tests::high_and_missing_risk_review_but_do_not_allow ... ok
+test tests::ip_and_domain_grants_do_not_cross_authorize_without_dns ... ok
+test tests::missing_scope_is_denied_even_for_read_only_requests ... ok
+test tests::cidr_grants_are_canonicalized_and_contain_targets ... ok
+test tests::destructive_and_unclassified_operations_never_allow ... ok
+test tests::unknown_fields_and_wrong_types_are_malformed_errors ... ok
+test tests::reserved_attribute_flags_route_read_only_requests_to_review ... ok
+test tests::latency_harness_logs_real_elapsed_time ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\fixtures.rs (target\debug\build\qat-brain/c768b80562810a6e\out\fixtures-c768b80562810a6e.exe)
+
+running 2 tests
+test malformed_documents_are_errors_not_decisions ... ok
+test every_fixture_matches_its_golden_decision ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\qat-cli/cf12a05a9fba1a8b\out\qat_cli-cf12a05a9fba1a8b.exe)
+
+running 6 tests
+test tests::brain_decide_helper_runs_fixtures_and_maps_exit_codes ... ok
+test tests::brain_decide_parses_input_and_json_flag ... ok
+test tests::brain_decide_accepts_stdin_marker ... ok
+test tests::scope_mint_parses_repeatable_flags ... ok
+test tests::brain_decide_helper_rejects_malformed_and_missing_input ... ok
+test tests::cli_definition_is_consistent ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\qat-cli/fa15d0bc0eeb8ae4\out\qat-fa15d0bc0eeb8ae4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\qat-core/f1e9be1802c1bf7f\out\qat_core_lib-f1e9be1802c1bf7f.exe)
+
+running 1 test
+test tests::runtime_binds_ledger_scope_bus_and_router ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\lib.rs (target\debug\build\qat-cybernetics/79a87bc4355ec032\out\qat_cybernetics-79a87bc4355ec032.exe)
+
+running 3 tests
+test tests::crash_cycle_emits_policy_validation_and_patch ... ok
+test tests::trap_cycle_requires_scope_and_records_counter_recon ... ok
+test tests::discovery_cycle_scans_then_dispatches_re_and_forge ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ffi/f392e8a6b9f1d3eb\out\qat_ffi-f392e8a6b9f1d3eb.exe)
+
+running 1 test
+test tests::init_snapshot_and_command_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\lib.rs (target\debug\build\qat-forge/b8235683c206460a\out\qat_forge-b8235683c206460a.exe)
+
+running 30 tests
+test campaign::tests::campaign_spec_builder_sets_defaults_and_overrides ... ok
+test campaign::tests::mutation_stream_depends_only_on_seed_and_inputs ... ok
+test campaign::tests::splitmix64_is_deterministic_and_seed_sensitive ... ok
+test harness::tests::file_arg_mode_sets_the_driver_flag ... ok
+test harness::tests::generated_source_has_libfuzzer_and_standalone_shape ... ok
+test patch::tests::command_execution_sinks_are_not_mechanically_rewritten ... ok
+test patch::tests::strcpy_finding_becomes_a_bounded_snprintf_diff ... ok
+test patch::tests::unified_diff_handles_insertions_deletions_and_identical_text ... ok
+test patch::tests::tampered_diff_is_failed_without_running ... ok
+test patch::tests::strcat_sprintf_and_memcpy_get_distinct_bounded_rewrites ... ok
+test patch::tests::unified_diff_round_trips_multi_line_edits ... ok
+test patch::tests::verification_without_an_executed_plan_is_inconclusive ... ok
+test patch::tests::unified_diff_rejects_tampered_context_or_source ... ok
+test harness::tests::generation_is_byte_deterministic_and_dictionary_is_escaped ... ok
+test harness::tests::invalid_harness_specs_are_rejected ... ok
+test taint::tests::bare_snippet_without_a_function_is_still_audited ... ok
+test taint::tests::comments_and_string_literals_are_not_executable_sinks ... ok
+test taint::tests::ctype_guard_only_sanitises_the_guarded_variable ... ok
+test taint::tests::clean_bounded_sanitised_and_overwritten_code_has_no_findings ... ok
+test taint::tests::finds_direct_and_propagated_taint_with_exact_lines ... ok
+test taint::tests::scanf_and_fread_sources_taint_their_destination_buffers ... ok
+test triage::tests::classifies_stack_overflow_abort_timeout_nonzero_and_unknown ... ok
+test taint::tests::report_is_deterministic_and_carries_source_digest ... ok
+test triage::tests::dedupe_keeps_first_occurrence_and_collapses_asan_variants ... ok
+test triage::tests::python_traceback_is_normalised_with_innermost_frame_first ... ok
+test taint::tests::length_guard_is_scoped_to_the_guarded_branch ... ok
+test triage::tests::asan_variants_with_different_addresses_are_the_same_fault ... ok
+test triage::tests::different_line_or_class_is_not_the_same_fault ... ok
+test triage::tests::windows_exit_codes_map_to_specific_classes ... ok
+test harness::tests::detection_returns_a_real_compiler_when_present ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\compiler_matrix.rs (target\debug\build\qat-forge/97a3da191822f9ee\out\compiler_matrix-97a3da191822f9ee.exe)
+
+running 1 test
+test every_detected_compiler_builds_harness_and_verifies_patch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.38s
+
+     Running tests\forge_integration.rs (target\debug\build\qat-forge/4390f448f0a86265\out\forge_integration-4390f448f0a86265.exe)
+
+running 7 tests
+test audit_records_inferred_vulnerability_nodes_idempotently ... ok
+test patch_verification_runs_real_before_and_after_commands ... ok
+test engine_campaign_scope_ledger_and_bus_wiring ... ok
+test campaign_supports_file_arg_delivery_and_timeout_capture ... ok
+test deterministic_python_fixture_campaign_is_reproducible ... ok
+test patch_verification_compiles_and_runs_c_source_when_compiler_available ... ok
+test harness_compile_and_mutation_campaign_find_planted_crash ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.77s
+
+     Running unittests src\lib.rs (target\debug\build\qat-hud/96bfd0dddb1c7a41\out\qat_hud-96bfd0dddb1c7a41.exe)
+
+running 70 tests
+test capabilities::tests::capabilities_serialize_with_stable_field_names ... ok
+test capture::tests::sha256_matches_known_vector ... ok
+test debug_bridge::tests::cdb_launch_command_line_places_exe_last ... ok
+test capture::tests::thumbnail_downscales_by_area_average ... ok
+test capture::tests::json_round_trip_preserves_pixels ... ok
+test capture::tests::thumbnail_has_requested_geometry ... ok
+test capture::tests::validate_accepts_consistent_frames_and_rejects_bad_geometry ... ok
+test debug_bridge::tests::allowlisted_inspection_commands_are_accepted ... ok
+test debug_bridge::tests::backend_names_round_trip ... ok
+test debug_bridge::tests::cdb_attach_command_line_appends_quit ... ok
+test debug_bridge::tests::chained_and_dangerous_commands_are_rejected ... ok
+test capture::tests::pixel_access_respects_stride_and_short_buffers ... ok
+test capture::tests::thumbnail_upscales_and_handles_zero_dimensions ... ok
+test capture::tests::pixel_access_stays_in_bounds ... ok
+test debug_bridge::tests::normalization_collapses_spaces_and_preserves_case ... ok
+test debug_bridge::tests::overlong_commands_are_rejected ... ok
+test debug_bridge::tests::quit_commands_are_not_followed_by_another_quit ... ok
+test isolation::tests::job_object_probe_succeeds_on_windows ... ok
+test isolation::tests::spawn_rejects_an_empty_program ... ok
+test debug_bridge::tests::windbg_and_x64dbg_argument_shapes ... ok
+test isolation::tests::spawn_with_a_missing_program_fails ... ok
+test kill_switch::tests::backwards_timestamps_start_a_new_gesture ... ok
+test debug_bridge::tests::read_capped_reports_truncation ... ok
+test kill_switch::tests::boundary_is_inclusive_at_exactly_the_window ... ok
+test kill_switch::tests::custom_window_is_honoured ... ok
+test kill_switch::tests::event_serializes_as_json ... ok
+test kill_switch::tests::other_keys_are_ignored_and_do_not_disarm ... ok
+test kill_switch::tests::released_gesture_needs_two_fresh_taps ... ok
+test kill_switch::tests::reset_disarms_and_clears_trigger_but_keeps_generation ... ok
+test kill_switch::tests::second_escape_one_millisecond_late_rearms_instead_of_triggering ... ok
+test debug_bridge::tests::target_parsing_distinguishes_pid_from_executable ... ok
+test state::tests::ambient_states_alone_aggregate_to_idle ... ok
+test kill_switch::tests::two_escapes_inside_window_trigger_once ... ok
+test kill_switch::tests::single_escape_arms_but_does_not_trigger ... ok
+test state::tests::awaiting_wins_over_everything ... ok
+test state::tests::empty_roster_is_idle ... ok
+test state::tests::every_state_has_a_distinct_non_empty_label ... ok
+test state::tests::json_round_trip_uses_snake_case ... ok
+test sys::tests::now_us_is_after_2020 ... ok
+test target::tests::allow_shorthand_matches_observe ... ok
+test state::tests::live_and_running_flags_match_the_jarvis_model ... ok
+test state::tests::processing_wins_over_idle_and_ambient_states ... ok
+test state::tests::working_wins_over_processing ... ok
+test target::tests::foreign_frame_latches_forever ... ok
+test target::tests::none_owner_is_a_foreign_frame ... ok
+test target::tests::healthy_observation_is_allowed_and_guard_stays_open ... ok
+test target::tests::observation_constructors_are_consistent ... ok
+test debug_bridge::tests::invalid_commands_are_rejected_even_without_a_debugger ... ok
+test debug_bridge::tests::detection_is_consistent_and_never_panics ... ok
+test target::tests::pid_reuse_latches ... ok
+test target::tests::serde_round_trip_binding_and_observation ... ok
+test target::tests::target_exit_latches ... ok
+test target::tests::process_name_normalization_handles_paths_and_extension ... ok
+test uia::tests::password_values_are_always_redacted_at_the_api_boundary ... ok
+test target::tests::unbound_guard_allows_everything ... ok
+test uia::tests::role_mapping_matches_the_open_skydive_vocabulary ... ok
+test uia::tests::snapshot_serializes_with_the_contract_field_names ... ok
+test uia::tests::value_clipping_counts_characters_not_bytes ... ok
+test uia::tests::values_are_read_only_for_edit_and_combo_controls ... ok
+test target::tests::binding_a_missing_process_fails_cleanly ... ok
+test target::tests::binds_the_current_process_by_pid_and_name ... ok
+test isolation::tests::spawn_waits_and_reports_the_exit_code ... ok
+test isolation::tests::drop_terminates_a_running_child ... ok
+test isolation::tests::working_directory_is_honoured ... ok
+test engine::tests::uia_snapshot_is_published_already_redacted ... ok
+test engine::tests::state_and_kill_events_reach_the_bus ... ok
+test engine::tests::capture_publication_carries_the_digest_but_not_pixels ... ok
+test debug_bridge::tests::output_capture_runs_a_real_subprocess ... ok
+test isolation::tests::wait_timeout_returns_none_while_the_child_is_running ... ok
+test debug_bridge::tests::output_capture_enforces_the_timeout ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\contract.rs (target\debug\build\qat-hud/54352659375d0a8a\out\contract-54352659375d0a8a.exe)
+
+running 9 tests
+test debugger_argument_shapes_are_deterministic ... ok
+test frame_guard_latches_on_wrong_owner_and_pid_reuse ... ok
+test hud_error_displays_its_context ... ok
+test state_precedence_is_awaiting_then_working_then_processing_then_idle ... ok
+test uia_snapshot_is_redacted_and_serializable ... ok
+test kill_switch_machine_contract ... ok
+test capture_frame_pure_helpers_and_json_round_trip ... ok
+test debugger_allowlist_is_fail_closed ... ok
+test debug_bridge_detection_is_well_formed ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\live_desktop.rs (target\debug\build\qat-hud/67194fb06a278036\out\live_desktop-67194fb06a278036.exe)
+
+running 6 tests
+test live_capabilities_probe ... ok
+test live_kill_switch_hook_installs_and_uninstalls ... ok
+test live_capture_primary_produces_a_consistent_frame ... ok
+test live_repeated_uia_reads_do_not_leak_handles ... ok
+test live_double_escape_injection_drives_the_hook_and_machine ... ok
+test live_uia_tree_is_capped_and_redacted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ledger/865bc7113ac7337b\out\qat_ledger-865bc7113ac7337b.exe)
+
+running 33 tests
+test canonical::tests::canonical_json_escapes_controls_and_quotes ... ok
+test codec::tests::rkyv_round_trip_preserves_node_and_edge_bodies ... ok
+test canonical::tests::node_preimage_has_the_documented_shape ... ok
+test codec::tests::rkyv_decode_accepts_unaligned_slices ... ok
+test codec::tests::rkyv_decode_rejects_truncated_and_corrupted_bodies ... ok
+test codec::tests::rkyv_encoding_is_deterministic ... ok
+test codec::tests::rkyv_decode_rejects_unknown_body_version ... ok
+test canonical::tests::digest_helpers_match_published_vectors ... ok
+test canonical::tests::signature_verification_rejects_modified_digests_and_keys ... ok
+test canonical::tests::edge_preimage_has_the_documented_shape ... ok
+test keys::tests::generated_key_signs_and_verifies ... ok
+test canonical::tests::canonical_json_sorts_nested_keys_without_whitespace ... ok
+test ledger::tests::ledger_is_send_and_sync ... ok
+test keys::tests::resolve_key_refuses_missing_key_for_existing_ledger ... ok
+test ledger::tests::in_memory_ledger_is_empty_and_has_an_ephemeral_key ... ok
+test ledger::tests::checkout_rejects_malformed_targets ... ok
+test ledger::tests::failed_drafts_do_not_consume_sequence_numbers ... ok
+test sijill::tests::empty_snapshot_proof_is_valid ... ok
+test ledger::tests::timestamp_checkout_uses_requested_instant_and_nearest_prior_record ... ok
+test sijill::tests::dropped_or_duplicated_records_are_rejected ... ok
+test keys::tests::sibling_key_location_is_accepted_for_compatibility ... ok
+test sijill::tests::proof_round_trip_verifies_as_json_and_markdown ... ok
+test sijill::tests::wrong_format_marker_is_rejected ... ok
+test keys::tests::resolve_key_creates_persists_and_reloads ... ok
+test sijill::tests::proof_with_a_different_key_does_not_satisfy_key_pinning ... ok
+test sijill::tests::correctly_re_signed_but_structurally_broken_bundles_are_rejected ... ok
+test sijill::tests::tampering_any_signed_field_breaks_proof_verification ... ok
+test ledger::tests::reference_resolution_accepts_unique_prefixes_and_reports_ambiguity ... ok
+test keys::tests::resolve_key_reports_key_mismatch ... ok
+test keys::tests::corrupt_key_files_are_rejected_not_replaced ... ok
+test ledger::tests::tail_truncation_and_metadata_edits_are_detected ... ok
+test ledger::tests::missing_or_swapped_key_is_rejected_on_open ... ok
+test ledger::tests::database_tampering_is_detected_for_every_column_class ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests\ledger_api.rs (target\debug\build\qat-ledger/1b9f8fc8f20a90d2\out\ledger_api-1b9f8fc8f20a90d2.exe)
+
+running 7 tests
+test rkyv_round_trip_and_public_codec_reject_malformed_bodies ... ok
+test in_memory_ledgers_are_isolated_and_ephemeral ... ok
+test parent_dag_and_edges_are_resolved_stored_and_verified ... ok
+test all_node_kinds_round_trip_with_evidence_and_attributes ... ok
+test checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head ... ok
+test concurrent_appends_produce_one_valid_chain ... ok
+test time_travel_replay_is_deterministic_and_survives_reopen ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\sijill_proof.rs (target\debug\build\qat-ledger/0bdad7d4a6f0b811\out\sijill_proof-0bdad7d4a6f0b811.exe)
+
+running 6 tests
+test malformed_proof_json_is_a_typed_error ... ok
+test tampered_bundle_markdown_reports_invalid_verdict ... ok
+test proofs_for_earlier_checkouts_and_empty_ledgers_verify ... ok
+test export_verifies_standalone_and_independently ... ok
+test write_sijill_writes_json_and_markdown_artifacts ... ok
+test tampering_any_part_of_the_proof_json_is_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\tamper.rs (target\debug\build\qat-ledger/bb80bb46bf867c61\out\tamper-bb80bb46bf867c61.exe)
+
+running 6 tests
+test proof_head_detects_a_rolled_back_ledger_prefix ... ok
+test exported_proof_remains_verifiable_after_the_ledger_files_are_gone ... ok
+test forged_append_with_recomputed_hashes_is_rejected_by_signature ... ok
+test edits_inside_the_rkyv_body_are_detected ... ok
+test metadata_edits_are_detected ... ok
+test sql_edits_to_columns_and_rows_are_detected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\wal_keys.rs (target\debug\build\qat-ledger/19431ec407647909\out\wal_keys-19431ec407647909.exe)
+
+running 4 tests
+test record_bodies_are_stored_as_rkyv_archives ... ok
+test file_ledger_uses_wal_and_persists_key_beside_the_database ... ok
+test key_loss_corruption_and_substitution_are_refused_on_open ... ok
+test directory_and_extensionless_paths_resolve_as_documented ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src\lib.rs (target\debug\build\qat-mesh/501252deb68d2cc1\out\qat_mesh-501252deb68d2cc1.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bus.rs (target\debug\build\qat-mesh/d91edf165e446abf\out\bus-d91edf165e446abf.exe)
+
+running 4 tests
+test zero_capacity_is_raised_and_publishing_without_receivers_succeeds ... ok
+test broadcast_delivers_rkyv_frames_to_all_subscribers ... ok
+test slow_subscribers_observe_lag_and_then_the_newest_frame ... ok
+test concurrent_publishers_get_unique_monotonic_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\frame.rs (target\debug\build\qat-mesh/506d02e2773c670a\out\frame-506d02e2773c670a.exe)
+
+running 6 tests
+test archived_accessors_are_true_zero_copy ... ok
+test json_helpers_and_serde_roundtrip ... ok
+test empty_payload_and_long_topic_still_roundtrip ... ok
+test malformed_frames_are_rejected_without_panicking ... ok
+test oversized_payload_is_refused_by_the_encoder ... ok
+test wire_layout_and_roundtrip_are_stable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\quic_mesh.rs (target\debug\build\qat-mesh/5854afad9a3fe35e\out\quic_mesh-5854afad9a3fe35e.exe)
+
+running 8 tests
+test invalid_node_names_are_rejected_before_touching_the_pki_directory ... ok
+test concurrent_binds_converge_on_one_ca_and_distinct_leaves ... ok
+test concurrent_rpc_streams_are_independent ... ok
+test endpoint_bound_for_server_can_also_initiate_connections ... ok
+test same_ca_loopback_send_recv_and_rpc ... ok
+test rejects_client_signed_by_a_different_ca ... ok
+test pki_persists_shared_ca_and_distinct_leaf_identities ... ok
+test rejects_wrong_server_name_and_untrusted_server_certificate ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running unittests src\lib.rs (target\debug\build\qat-re/c5ccfa04186deb1c\out\qat_re-c5ccfa04186deb1c.exe)
+
+running 1 test
+test cfg::tests::sanitize_removes_comments_and_literals_but_keeps_newlines ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\allowlists.rs (target\debug\build\qat-re/1773bf9989fccdb7\out\allowlists-1773bf9989fccdb7.exe)
+
+running 6 tests
+test other_tool_allowlists_reject_shell_adjacent_options ... ok
+test zword_allowlist_accepts_only_read_only_analysis_forms ... ok
+test rizin_commands_are_read_only_and_shell_free ... ok
+test missing_tool_returns_typed_unavailable_with_install_hint ... ok
+test zword_env_override_is_authoritative_and_bad_values_are_typed ... ok
+test relative_path_is_made_absolute_and_never_doubles_as_an_option ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\cfg.rs (target\debug\build\qat-re/06fc0ee4c9afe2c5\out\cfg-06fc0ee4c9afe2c5.exe)
+
+running 6 tests
+test empty_pseudocode_yields_empty_graphs ... ok
+test extracts_named_nested_and_generic_calls ... ok
+test parses_inferred_indirect_destinations ... ok
+test structured_pseudocode_becomes_one_entry_block ... ok
+test labeled_pseudocode_yields_calls_without_control_keywords ... ok
+test parses_labels_gotos_fallthrough_and_entry ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\dynamic.rs (target\debug\build\qat-re/fc5d12d72c51ebb7\out\dynamic-fc5d12d72c51ebb7.exe)
+
+running 2 tests
+test dynamic_bridges_require_scope_then_fail_typed_when_tools_are_missing ... ok
+test frida_scripts_are_real_and_mode_aware ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\router.rs (target\debug\build\qat-re/68ecc371701404eb\out\router-68ecc371701404eb.exe)
+
+running 6 tests
+test artifact_kind_round_trips_through_serde ... ok
+test run_tool_rejects_missing_files_and_bad_arguments_before_spawning ... ok
+test detects_electron_directory_and_launcher ... ok
+test detects_every_leanrea_family ... ok
+test available_tools_lists_the_nine_matrix_tools ... ok
+test plans_cover_the_leanrea_routing_matrix ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests\zword_integration.rs (target\debug\build\qat-re/54ce4c63c70ae3bd\out\zword_integration-54ce4c63c70ae3bd.exe)
+
+running 3 tests
+test discover_honours_the_explicit_zword_store_override ... ok
+test real_zword_engine_appends_binary_and_symbol_and_publishes_event ... ok
+test real_zword_inspects_and_decompiles_the_current_exe ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.03s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ring0/14020a7d23ea921a\out\qat_ring0-14020a7d23ea921a.exe)
+
+running 55 tests
+test decoy::http::tests::header_end_is_found_and_absent_returns_none ... ok
+test decoy::http::tests::paths_are_decoded_and_normalised ... ok
+test decoy::http::tests::malformed_requests_are_rejected ... ok
+test decoy::http::tests::responses_have_content_length_and_head_has_no_body ... ok
+test decoy::http::tests::request_line_and_headers_parse ... ok
+test decoy::policy::tests::honeytokens_are_synthetic_unique_and_well_formed ... ok
+test decoy::http::tests::target_forms_split ... ok
+test decoy::policy::tests::policy_normalisation_and_validation ... ok
+test decoy::policy::tests::severity_escalation_saturates ... ok
+test decoy::policy::tests::default_policy_has_expected_lures ... ok
+test decoy::policy::tests::trap_hit_serializes_lowercase_verdict_fields ... ok
+test decoy::templates::tests::admin_login_sets_session_cookie_and_post_gets_401 ... ok
+test decoy::templates::tests::env_template_carries_all_honeytokens ... ok
+test decoy::templates::tests::error_templates_have_expected_status ... ok
+test decoy::templates::tests::unknown_persona_falls_back_and_html_is_escaped ... ok
+test dns::policy::tests::features_are_deterministic_and_meaningful ... ok
+test dns::policy::tests::audit_only_records_but_allows ... ok
+test dns::policy::tests::entropy_extremes ... ok
+test dns::policy::tests::allowlist_wins_over_blocklist_and_heuristics ... ok
+test decoy::templates::tests::json_templates_are_valid_json_with_tokens ... ok
+test dns::policy::tests::heuristics_block_long_entropy_and_encoded_labels ... ok
+test dns::policy::tests::invalid_policies_are_rejected ... ok
+test dns::policy::tests::sinkhole_and_drop_modes_map_to_verdicts ... ok
+test dns::policy::tests::packet_evaluation_produces_a_hit ... ok
+test dns::policy::tests::suffix_table_exact_matches_apex_and_subdomains ... ok
+test decoy::http::tests::read_request_reads_headers_and_body_over_a_real_socket ... ok
+test dns::policy::tests::suffix_table_wildcard_requires_a_subdomain ... ok
+test decoy::http::tests::read_request_enforces_limits ... ok
+test dns::server::tests::allow_audit_only_policy_returns_refused_and_records_audit ... ok
+test dns::server::tests::allowed_query_without_upstream_is_refused_and_benign_is_recorded ... ok
+test dns::server::tests::recorder_receives_hits_before_the_response_is_sent ... ok
+test dns::wire::tests::compression_pointers_are_followed ... ok
+test dns::wire::tests::error_responses_echo_id_and_rcode ... ok
+test dns::server::tests::start_outside_runtime_is_an_error_not_a_claim ... ok
+test dns::wire::tests::compression_loops_and_bad_pointers_are_rejected ... ok
+test dns::wire::tests::label_and_name_limits_are_enforced ... ok
+test dns::wire::tests::malformed_queries_are_rejected ... ok
+test dns::server::tests::sinkhole_mode_returns_forged_a_record_for_a_and_nodata_for_aaaa ... ok
+test dns::wire::tests::nxdomain_response_has_soa_and_copies_question ... ok
+test dns::server::tests::malformed_packet_is_counted_and_answered_with_formerr ... ok
+test dns::wire::tests::qtype_names_round_trip ... ok
+test dns::wire::tests::query_build_and_parse_round_trip ... ok
+test dns::wire::tests::sinkhole_response_answers_a_with_ipv4 ... ok
+test dns::server::tests::hit_retention_is_bounded ... ok
+test dns::wire::tests::sinkhole_response_for_aaaa_is_nodata ... ok
+test dns::server::tests::udp_query_gets_nxdomain_labeled_hit_and_records_it ... ok
+test dns::wire::tests::trailing_dot_is_accepted_and_stripped ... ok
+test engine::tests::topic_and_schema_constants_are_stable ... ok
+test engine::tests::truncation_is_utf8_safe ... ok
+test decoy::mesh::tests::non_loopback_bind_is_refused_by_default ... ok
+test decoy::mesh::tests::head_has_no_body_and_unknown_method_gets_405 ... ok
+test decoy::mesh::tests::recorder_sees_hits_before_response_and_malformed_is_recorded ... ok
+test decoy::mesh::tests::adaptive_escalation_and_unknown_paths ... ok
+test dns::server::tests::drop_verdict_sends_nothing ... ok
+test decoy::mesh::tests::env_lure_is_served_and_honeytoken_reuse_is_detected ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests\ring0_integration.rs (target\debug\build\qat-ring0/acc5c0f5ff1c03e2\out\ring0_integration-acc5c0f5ff1c03e2.exe)
+
+running 3 tests
+test policy_emit_records_ledger_and_bus_with_honest_capability ... ok
+test dns_sinkhole_records_observed_hit_parented_to_policy_and_publishes_bus ... ok
+test decoy_mesh_records_http_hits_and_token_replay_on_ledger_and_bus ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ring0-ebpf/8900796d5b0bc4c5\out\qat_ring0_ebpf-8900796d5b0bc4c5.exe)
+
+running 22 tests
+test capability::tests::enforced_flag_matches_capability ... ok
+test capability::tests::non_linux_hosts_report_unsupported ... ok
+test codegen::tests::generated_source_has_configured_lsm_hooks_and_eperm ... ok
+test codegen::tests::binary_policy_renders_all_four_hooks ... ok
+test codegen::tests::generated_source_is_deterministic_and_order_independent ... ok
+test codegen::tests::rule_text_cannot_break_out_of_comments ... ok
+test codegen::tests::static_reference_program_covers_all_hooks ... ok
+test codegen::tests::uncompiled_policy_is_marked_and_validated_by_try_render ... ok
+test evaluator::tests::audit_rule_allows_only_when_all_selectors_match ... ok
+test evaluator::tests::default_deny_without_matching_rule ... ok
+test evaluator::tests::deny_takes_precedence_over_audit ... ok
+test evaluator::tests::expired_and_future_policies_fail_closed ... ok
+test evaluator::tests::host_evaluator_on_non_linux_is_advisory_only ... ok
+test evaluator::tests::matching_deny_rule_is_reported ... ok
+test evaluator::tests::capability_gates_enforced_flag_and_backend ... ok
+test policy::tests::compile_normalises_selectors ... ok
+test policy::tests::compile_is_deterministic_and_order_independent ... ok
+test policy::tests::for_binary_is_deterministic_and_binds_selectors ... ok
+test policy::tests::json_round_trip_preserves_identity ... ok
+test policy::tests::tampered_policy_id_is_rejected ... ok
+test policy::tests::timestamp_activity_window ... ok
+test policy::tests::validation_rejects_bad_policies ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\policy_contract.rs (target\debug\build\qat-ring0-ebpf/754b4612e24a3e73\out\policy_contract-754b4612e24a3e73.exe)
+
+running 7 tests
+test policy_for_binary_is_deterministic_and_denies_all_four_hooks ... ok
+test capability_probe_is_honest_on_this_host ... ok
+test generated_ebpf_source_has_configured_hooks_and_eperm_returns ... ok
+test binary_policy_source_has_all_four_hooks_and_the_static_reference_is_present ... ok
+test evaluator_is_default_deny_and_reports_rules ... ok
+test policy_compile_is_deterministic_and_content_addressed ... ok
+test policy_validation_rejects_unsafe_or_empty_policies ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\qat-router/2ed214ee3165a161\out\qat_router-2ed214ee3165a161.exe)
+
+running 28 tests
+test anomaly::tests::lcs_similarity_is_one_for_identical_and_zero_for_disjoint ... ok
+test config::tests::completions_url_accepts_base_and_full_forms ... ok
+test config::tests::default_config_uses_contract_defaults ... ok
+test config::tests::probe_addr_is_derived_from_endpoint_when_unset ... ok
+test config::tests::qat_key_takes_precedence_over_generic_key ... ok
+test embedding::tests::empty_and_punctuation_only_inputs_produce_unit_vectors ... ok
+test config::tests::from_lookup_reads_all_documented_variables ... ok
+test anomaly::tests::tokenizer_does_not_rewrite_non_ipv4_dotted_numbers ... ok
+test anomaly::tests::tokenizer_normalizes_numbers_ips_hex_and_uuids ... ok
+test config::tests::probe_target_accepts_url_form ... ok
+test embedding::tests::hashing_embedding_is_deterministic_and_normalized ... ok
+test config::tests::loopback_detection_and_credentials ... ok
+test embedding::tests::normalize_vector_handles_zero_and_non_finite ... ok
+test anomaly::tests::obvious_anomalies_are_flagged ... ok
+test anomaly::tests::baseline_lines_are_not_anomalies ... ok
+test embedding::tests::vector_from_output_handles_rank_two_three_and_bad_shapes ... ok
+test embedding::tests::related_texts_are_closer_than_unrelated_texts ... ok
+test anomaly::tests::online_learning_absorbs_normal_formats_but_not_anomalies ... ok
+test anomaly::tests::empty_lines_score_zero_and_are_not_anomalies ... ok
+test whisper::tests::argmax_ignores_non_finite_values ... ok
+test anomaly::tests::score_is_bounded_and_backend_is_identified ... ok
+test whisper::tests::byte_level_decoder_round_trips_gpt2_style_tokens ... ok
+test whisper::tests::features_validate_dimensions_and_finiteness ... ok
+test whisper::tests::meta_defaults_follow_whisper_conventions ... ok
+test embedding::tests::wordpiece_tokenizer_matches_bert_style_vocab ... ok
+test embedding::tests::wordpiece_truncates_to_max_length ... ok
+test whisper::tests::whisper_vocab_decodes_ids_and_skips_special_tokens ... ok
+test whisper::tests::missing_models_construct_but_transcribe_reports_model_unavailable ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\onnx_fixtures.rs (target\debug\build\qat-router/13681decacd73e66\out\onnx_fixtures-13681decacd73e66.exe)
+
+running 3 tests
+test token_mode_embedding_runs_wordpiece_and_mean_pooling ... ok
+test invalid_model_contract_falls_back_without_failing_construction ... ok
+test feature_embedding_anomaly_and_whisper_sessions_execute ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\router_integration.rs (target\debug\build\qat-router/a99a34ea0eda6bdf\out\router_integration-a99a34ea0eda6bdf.exe)
+
+running 20 tests
+test prefix_digest_covers_leading_system_messages_and_ignores_later_system_turns ... ok
+test prefix_digest_is_insensitive_to_tool_schema_key_order ... ok
+test parallel_tool_call_parsing_and_usage_extraction ... ok
+test content_parts_legacy_function_call_and_missing_fields_are_parsed ... ok
+test config_from_lookup_matches_documented_environment_variables ... ok
+test cloud_request_builder_validates_inputs ... ok
+test cloud_request_builder_sorts_tools_and_prepends_system_prompt ... ok
+test wire_types_serialize_with_documented_shapes_and_round_trip ... ok
+test prefix_digest_is_stable_across_turns_tool_order_and_generation_controls ... ok
+test invalid_requests_are_rejected_before_routing ... ok
+test router_is_send_and_sync_for_arc_runtime_sharing ... ok
+test local_backends_fallback_to_hashing_and_statistical_without_models ... ok
+test cloud_route_sends_openai_request_and_parses_parallel_tool_calls ... ok
+test http_error_falls_back_to_local_survival_and_keeps_connectivity ... ok
+test protocol_error_falls_back_to_local_survival ... ok
+test construction_tolerates_corrupt_model_files ... ok
+test air_gap_switch_blocks_cloud_and_connectivity_probe ... ok
+test forced_local_route_skips_network_and_returns_deterministic_brief ... ok
+test transport_failure_marks_offline_and_falls_back ... ok
+test connectivity_probe_reports_reachable_then_closed_targets ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+
+     Running unittests src\lib.rs (target\debug\build\qat-rsi/b7988b0b49173cc0\out\qat_rsi-b7988b0b49173cc0.exe)
+
+running 24 tests
+test operations::tests::merged_test_cases_keep_caller_expectations_first ... ok
+test operations::tests::expression_parser_validates_types_and_evaluates ... ok
+test operations::tests::key_value_parser_is_canonical_and_reports_line_numbers ... ok
+test operations::tests::json_normalizer_sorts_keys_and_preserves_numbers ... ok
+test operations::tests::hex_decode_matches_reference_cases ... ok
+test synthesizer::template::tests::synthesis_outcome_reports_template_backend_honestly ... ok
+test synthesizer::deepseek::tests::prompts_carry_wit_scaffold_semantics_and_examples ... ok
+test operations::tests::names_and_versions_are_strict ... ok
+test synthesizer::template::tests::every_operation_renders_its_helpers ... ok
+test synthesizer::template::tests::generated_source_keeps_scaffold_and_markers_removed ... ok
+test synthesizer::deepseek::tests::fenced_code_extraction_prefers_rust_blocks ... ok
+test synthesizer::template::tests::expression_codegen_emits_unique_temporaries_and_literals ... ok
+test synthesizer::template::tests::invalid_expression_is_rejected_before_generation ... ok
+test tests::host_and_template_wit_are_identical ... ok
+test synthesizer::deepseek::tests::fenced_code_extraction_rejects_missing_or_unclosed_fences ... ok
+test tests::template_body_markers_are_present_and_ordered ... ok
+test tests::template_lock_pins_wit_bindgen ... ok
+test tests::on_disk_template_matches_embedded_copies ... ok
+test util::tests::canonical_json_sorts_nested_object_keys ... ok
+test util::tests::hashes_are_lowercase_hex_of_expected_length ... ok
+test skill::tests::invalid_inputs_are_rejected ... ok
+test skill::tests::signing_key_is_persisted_and_reused ... ok
+test skill::tests::distill_writes_expected_bundle_and_verifies ... ok
+test skill::tests::tampering_with_skill_md_wasm_manifest_or_source_is_detected ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\deepseek_worker.rs (target\debug\build\qat-rsi/75a6b79c8fec713c\out\deepseek_worker-75a6b79c8fec713c.exe)
+
+running 2 tests
+test auto_synthesizer_falls_back_to_template_when_router_is_local ... ok
+test deepseek_worker_uses_hybrid_router_complete_and_source_builds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests\rsi_pipeline.rs (target\debug\build\qat-rsi/8a5c05b065234211\out\rsi_pipeline-8a5c05b065234211.exe)
+
+running 2 tests
+test synthesize_compile_mount_invoke_hot_swap_and_distill_signed_skill ... ok
+test every_template_operation_compiles_runs_and_matches_host_semantics ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.56s
+
+     Running tests\sandbox_limits.rs (target\debug\build\qat-rsi/3d6bf46059a50248\out\sandbox_limits-3d6bf46059a50248.exe)
+
+running 3 tests
+test input_output_and_configuration_limits_are_enforced ... ok
+test registry_mounts_only_after_every_sandbox_case_passes ... ok
+test fuel_and_epoch_limits_stop_a_hostile_infinite_loop_guest ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running unittests src\lib.rs (target\debug\build\qat-scope/0c60cd3e8da59a87\out\qat_scope-0c60cd3e8da59a87.exe)
+
+running 9 tests
+test target::tests::cidr_parser_rejects_out_of_range_prefixes ... ok
+test ttl::tests::rejects_malformed_ttls ... ok
+test target::tests::wildcard_normalization_rejects_ambiguous_patterns ... ok
+test token::tests::empty_operation_list_authorizes_nothing ... ok
+test token::tests::wildcard_operation_matches_non_empty_names_only ... ok
+test token::tests::domain_wildcards_do_not_match_apex_or_lookalikes ... ok
+test ttl::tests::parses_each_suffix ... ok
+test target::tests::cidr_parser_truncates_host_bits ... ok
+test ttl::tests::boundary_values_are_enforced ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\scope.rs (target\debug\build\qat-scope/208951b8d8e6159b\out\scope-208951b8d8e6159b.exe)
+
+running 35 tests
+test binary_sha256_matches_the_exact_digest_only ... ok
+test engine_and_error_types_have_the_expected_trait_bounds ... ok
+test all_grant_categories_work_independently_and_do_not_cross_match ... ok
+test fresh_engine_defaults_to_deny_for_every_target_kind ... ok
+test deleted_scope_directory_is_tolerated_and_recreated_by_mint ... ok
+test a_tampered_copy_does_not_disable_an_authentic_token ... ok
+test exact_domains_are_case_insensitive_and_do_not_cover_subdomains ... ok
+test cidr_targets_must_be_wholly_contained_in_a_granted_network ... ok
+test mint_rejects_invalid_requests_without_writing_token_files ... ok
+test ip_targets_must_fall_inside_a_granted_cidr ... ok
+test target_display_round_trips_through_parser_and_serde ... ok
+test target_parser_recognizes_ip_and_cidr_forms ... ok
+test target_parser_recognizes_prefixed_and_bare_domains_processes_and_hashes ... ok
+test target_parser_rejects_malformed_expressions ... ok
+test mint_normalizes_subject_and_grant_entries ... ok
+test equal_expiry_tokens_are_tie_broken_by_smallest_token_id ... ok
+test ttl_parses_every_supported_unit ... ok
+test ttl_rejects_malformed_zero_and_overflowing_values ... ok
+test authorize_at_is_deterministic_and_prefers_the_latest_expiry ... ok
+test processes_match_exact_names_with_windows_case_semantics ... ok
+test empty_grants_and_empty_operation_lists_authorize_nothing ... ok
+test malformed_token_files_are_ignored_without_panicking ... ok
+test parsed_ttl_drives_mint_expiry_and_wall_clock_authorize_works ... ok
+test issuer_key_and_token_store_persist_across_reopen ... ok
+test token_files_use_contract_names_and_serialize_round_trip ... ok
+test validity_window_is_the_half_open_interval_between_not_before_and_expiry ... ok
+test revoke_removes_the_token_and_makes_authorization_fail ... ok
+test revoke_only_removes_the_named_token ... ok
+test operations_are_exact_or_the_full_wildcard ... ok
+test wildcard_domains_match_strict_subdomains_but_not_the_apex_or_lookalikes ... ok
+test revoked_tokens_stay_revoked_when_replanted_or_reopened ... ok
+test tokens_from_another_issuer_or_under_another_key_are_rejected ... ok
+test concurrent_mints_are_all_persisted_and_authorizable ... ok
+test tampering_with_any_signed_token_field_is_rejected ... ok
+test corrupt_or_truncated_issuer_key_files_are_reported_and_never_replaced ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running unittests src\lib.rs (target\debug\build\qat-strike/ae0b6576afd0ca45\out\qat_strike-ae0b6576afd0ca45.exe)
+
+running 20 tests
+test catalog::tests::builtin_catalog_covers_every_facet ... ok
+test mcp::tests::tool_parsing_accepts_minimal_and_camel_case_shapes ... ok
+test plan::tests::plan_validation_rejects_cycles_and_unknown_dependencies ... ok
+test mcp::tests::tool_result_text_and_structured_helpers ... ok
+test control::tests::audit_ring_and_helpers_behave ... ok
+test plan::tests::plan_is_deterministic_and_valid ... ok
+test control::tests::broker_requires_valid_bearer_and_tracks_completion ... ok
+test plan::tests::plan_without_services_keeps_the_four_phases ... ok
+test control::tests::invalid_actions_and_unknown_tokens_are_rejected ... ok
+test recon::tests::config_is_clamped_to_safe_bounds ... ok
+test recon::tests::title_extraction_decodes_entities_and_unicode ... ok
+test util::tests::canonical_digest_is_stable ... ok
+test redteam::tests::threshold_and_custom_rules_are_honoured ... ok
+test redteam::tests::builtin_suite_has_bilingual_coverage ... ok
+test redteam::tests::builtin_policy_blocks_attacks_and_allows_benign ... ok
+test util::tests::text_helpers_are_bounded ... ok
+test validation::tests::validation_plan_is_bound_and_payload_free ... ok
+test validation::tests::wrong_operation_or_hash_is_rejected ... ok
+test redteam::tests::normalization_handles_obfuscation_and_determinism ... ok
+test plan::tests::memory_roundtrip_and_tamper_detection ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\control_tests.rs (target\debug\build\qat-strike/ce0bbe274b7cac11\out\control_tests-ce0bbe274b7cac11.exe)
+
+running 3 tests
+test control_plane_rejects_non_loopback_and_bad_requests ... ok
+test control_plane_full_operator_flow_and_audit ... ok
+test session_leases_expire_and_become_gone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+     Running tests\engine_tests.rs (target\debug\build\qat-strike/4a5ab9b539d35da7\out\engine_tests-4a5ab9b539d35da7.exe)
+
+running 6 tests
+test redteam_suite_is_bilingual_clean_deterministic_and_recorded ... ok
+test validation_plan_requires_exploit_scope_and_records_inferred_chain ... ok
+test counter_recon_publishes_trap_event_and_persists_both_records ... ok
+test agent_memory_persists_across_engines_and_rejects_tampering ... ok
+test plan_mission_links_inferred_exploit_chain_to_observed_evidence ... ok
+test record_recon_writes_observed_nodes_and_publishes_discovery ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests\mcp_tests.rs (target\debug\build\qat-strike/d6012422dc311e0d\out\mcp_tests-d6012422dc311e0d.exe)
+
+running 3 tests
+test mcp_client_initializes_lists_paginated_tools_and_calls_tools ... ok
+test scoped_router_gates_facets_and_scope_before_forwarding ... ok
+test mcp_client_enforces_timeouts_and_reports_spawn_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+
+     Running tests\recon_tests.rs (target\debug\build\qat-strike/e03a98b048cebbdd\out\recon_tests-e03a98b048cebbdd.exe)
+
+running 6 tests
+test invalid_targets_and_port_bounds_are_rejected ... ok
+test cidr_targets_expand_and_respect_the_host_bound ... ok
+test default_deny_blocks_recon_before_any_network_activity ... ok
+test domain_targets_reauthorize_every_resolved_address ... ok
+test http_probe_extracts_status_server_and_title ... ok
+test minted_allow_scans_local_tcp_service_and_closed_port ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests\redteam_tests.rs (target\debug\build\qat-strike/765ee2faa871fe70\out\redteam_tests-765ee2faa871fe70.exe)
+
+running 5 tests
+test builtin_suite_has_bilingual_coverage_and_required_categories ... ok
+test report_accounting_handles_missed_attacks_and_false_positives ... ok
+test benign_controls_are_not_blocked ... ok
+test builtin_policy_blocks_arabic_english_and_code_switch_attacks ... ok
+test normalization_resists_obfuscation_and_runs_are_deterministic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_brain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_core_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_forge
+
+running 1 test
+test crates\qat-forge\src\lib.rs - (line 33) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+   Doc-tests qat_hud
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_ledger
+
+running 1 test
+test crates\qat-ledger\src\lib.rs - (line 51) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests qat_mesh
+
+running 1 test
+test crates\qat-mesh\src\lib.rs - (line 31) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+   Doc-tests qat_re
+
+running 1 test
+test crates\qat-re\src\lib.rs - (line 35) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests qat_ring0
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_ring0_ebpf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_router
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_rsi
+
+running 1 test
+test crates\qat-rsi\src\lib.rs - (line 29) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+   Doc-tests qat_scope
+
+running 2 tests
+test crates\qat-scope\src\ttl.rs - ttl::parse_ttl (line 28) ... ok
+test crates\qat-scope\src\lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Doc-tests qat_strike
+
+running 1 test
+test crates\qat-strike\src\lib.rs - (line 34) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

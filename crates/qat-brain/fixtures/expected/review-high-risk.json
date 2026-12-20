@@ -1,0 +1,17 @@
+{
+  "tier": "T0",
+  "verdict": "review",
+  "reasons": [
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'high' — high-risk actions are never auto-allowed by T0 and require review"
+  ],
+  "evidence_refs": [
+    "ledger:fixture-high-risk"
+  ],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "614ba522bf8bac589e7cab5d84eb8c4edc7672e615bcae65e5d32528999f608f"
+}

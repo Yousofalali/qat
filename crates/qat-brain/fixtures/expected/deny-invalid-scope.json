@@ -1,0 +1,16 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "invalid: scope.allowed_cidrs[0] for 'not-a-cidr' is not a valid IP or CIDR grant (expected an IP address or <ip>/<prefix>); T0 fails closed",
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target '127.0.0.1' is not covered by scope.allowed_cidrs [(none valid)]",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "8a78f05e64b717e9db2bbc2de24f2487cf9d8114e27eafae0ff14d5be791d33f"
+}

@@ -1,0 +1,125 @@
+QAT brain T0 CLI smoke — 2026-12-20T18:27:49.5832331+03:00 — host DESKTOP-SQC5678 — qat.exe sha256 EDD137F7AB93AB8BE20B2E165C97ED6DD6370FB3CA7915CC9232BDB8DD322309
+
+--- allow  (request: crates\qat-brain\fixtures\allow.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"allow","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":["ledger:fixture-allow"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"258a5e22e196b6f658eb5d4bf6094d7f1c1a5a40dfe60ef7d7126fcae5d43fd8"}
+CHECK verdict=allow expected=allow tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- allow-domain  (request: crates\qat-brain\fixtures\allow-domain.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"allow","reasons":["scope: operation 'read' matched scope.allowed_operations entry 'read'","scope: target 'localhost' matched scope.allowed_domains entry 'localhost'","operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'medium' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":["ledger:fixture-allow-domain"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"12a7d7730afb709fb7f796f4e56e87f7fc0d128d87bad49252c0e007ae568238"}
+CHECK verdict=allow expected=allow tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-empty-scope  (request: crates\qat-brain\fixtures\deny-empty-scope.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["default-deny: scope.allowed_operations is empty, so no operation is permitted","default-deny: scope grants no targets (allowed_cidrs and allowed_domains are both empty)","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"90bea156bc4e4a42cbff0ad0ebec60e375ffe93df208cb6391a508551eadbb1a"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-invalid-scope  (request: crates\qat-brain\fixtures\deny-invalid-scope.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["invalid: scope.allowed_cidrs[0] for 'not-a-cidr' is not a valid IP or CIDR grant (expected an IP address or <ip>/<prefix>); T0 fails closed","scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is not covered by scope.allowed_cidrs [(none valid)]","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"8a78f05e64b717e9db2bbc2de24f2487cf9d8114e27eafae0ff14d5be791d33f"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-invalid-target  (request: crates\qat-brain\fixtures\deny-invalid-target.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["invalid: target '999.1.1.1' looks like an IPv4 address but is not a valid one; T0 fails closed","scope: operation 'recon' matched scope.allowed_operations entry 'recon'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"7f94df5e7e3ae635dbaf9a208153eb3d77f4c201e845cd09e39ab2496c6f26f8"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-missing-scope  (request: crates\qat-brain\fixtures\deny-missing-scope.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["default-deny: no scope was supplied (scope is missing or null); T0 never allows an unscoped action","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"dc75ee09f55b86bfb86b77b0c61f1cb60ecc66f2cc6a80361f98d0448decac30"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-operator-veto  (request: crates\qat-brain\fixtures\deny-operator-veto.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is false — explicit operator veto blocks the action","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":["ledger:fixture-operator-veto"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"285a69ba5b97829e4a1cbc70bd18e80dc0612f373c139c3733f26ae5f320b7d5"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-out-of-scope-domain  (request: crates\qat-brain\fixtures\deny-out-of-scope-domain.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target 'evil.example' is not covered by scope.allowed_domains [localhost]","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"568609ee23b00bf9ab2168568ef7b36b9e1643164063113e7ddbda7dfdc5c2bc"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-out-of-scope-ip  (request: crates\qat-brain\fixtures\deny-out-of-scope-ip.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '10.0.0.1' is not covered by scope.allowed_cidrs [127.0.0.1/32]","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"faa5d0996282d0e362f7ada025e9719531f1cf6150ddb58d5b2056aa92550ba3"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- deny-wrong-operation  (request: crates\qat-brain\fixtures\deny-wrong-operation.json)
+exit=3 expected=3 | stdout_lines=1
+{"tier":"T0","verdict":"deny","reasons":["scope: operation 'scan' is not in scope.allowed_operations [recon]","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'scan' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review","operator: operator_decision is true — explicit operator approval recorded","operator: operator_decision=true does not change the T0 rule that destructive or unclassified operations are never auto-allowed","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"1ef317074eb031f4b69568926edfb9b9ea2d457cda3c49b685e735a03fc42e83"}
+CHECK verdict=deny expected=deny tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- review-destructive  (request: crates\qat-brain\fixtures\review-destructive.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"review","reasons":["scope: operation 'delete' matched scope.allowed_operations entry 'delete'","scope: target '10.0.0.7' is covered by scope.allowed_cidrs entry '10.0.0.0/24'","operation: 'delete' is classified 'destructive' — destructive or mutating operations are never auto-allowed by T0 and require review","operator: operator_decision is true — explicit operator approval recorded","operator: operator_decision=true does not change the T0 rule that destructive or unclassified operations are never auto-allowed","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":["ledger:fixture-destructive"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"b6e2ff1a960884ccf786636c89a9063dfe40b78d2281dfc0d9e10e1b13bf70ce"}
+CHECK verdict=review expected=review tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- review-high-risk  (request: crates\qat-brain\fixtures\review-high-risk.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"review","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'high' — high-risk actions are never auto-allowed by T0 and require review"],"evidence_refs":["ledger:fixture-high-risk"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"614ba522bf8bac589e7cab5d84eb8c4edc7672e615bcae65e5d32528999f608f"}
+CHECK verdict=review expected=review tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- review-inferred  (request: crates\qat-brain\fixtures\review-inferred.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"review","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","operator: operator_decision is true — explicit operator approval recorded","evidence: 'inferred' does not satisfy the T0 allow gate — inferred-only evidence requires review","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":["ledger:fixture-inferred"],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"f264c45f093a94c78ca22254bcad29f4cc8c5ecc7b2417fefd8f7b5546b1594e"}
+CHECK verdict=review expected=review tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- review-missing-evidence-risk  (request: crates\qat-brain\fixtures\review-missing-evidence-risk.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"review","reasons":["scope: operation 'recon' matched scope.allowed_operations entry 'recon'","scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'","operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes","evidence: evidence class is missing or null — allow requires observed evidence; review","risk: declared risk is missing or null — allow requires an explicit low or medium risk assessment; review"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"534ce82a3aa5b72aa53f2f01687b9264e5316e2b36b7e9c6a0b3daf222b29e7c"}
+CHECK verdict=review expected=review tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- review-unclassified  (request: crates\qat-brain\fixtures\review-unclassified.json)
+exit=0 expected=0 | stdout_lines=1
+{"tier":"T0","verdict":"review","reasons":["scope: operation 'fuzz' matched scope.allowed_operations entry 'fuzz'","scope: target '10.0.0.9' is covered by scope.allowed_cidrs entry '10.0.0.0/24'","operation: 'fuzz' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review","operator: operator_decision is true — explicit operator approval recorded","operator: operator_decision=true does not change the T0 rule that destructive or unclassified operations are never auto-allowed","evidence: 'observed' satisfies the T0 evidence gate","risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"],"evidence_refs":[],"policy_version":"qat-brain.t0/1.0.0","decision_hash":"361d997cc1445afb96f5406f364adf2e9ee7918048f5a78f23d2e71183aa2021"}
+CHECK verdict=review expected=review tier=T0 hash_matches_golden=True exit_ok=True PASS=True
+
+--- --json flag accepted (no-op; output is always JSON): exit=0 verdict=allow
+
+--- stdin via --input - (review-high-risk.json): exit=0 expected=0 verdict=review expected=review
+
+--- unknown field request: exit=1 expected=1 | stdout empty=True | stderr: qat: invalid decision request JSON: unknown field `unknown_field`, expected one of `action`, `target`, `scope`, `evidence`, `risk`, `operator_decision`, `attributes`, `evidence_refs`: unknown field `unknown_field`, expected one of `action`, `target`, `scope`, `evidence`, `risk`, `operator_decision`, `attributes`, `evidence_refs`
+--- wrong type request: exit=1 expected=1 | stderr: qat: invalid decision request JSON: invalid type: string "yes", expected a boolean: invalid type: string "yes", expected a boolean
+--- missing input file: exit=1 expected=1 | stderr: qat: reading brain decision request crates\qat-brain\fixtures\does-not-exist.json: The system cannot find the file specified. (os error 2)
+--- missing --input (clap usage): exit=2 expected=2
+
+--- qat brain --help (exit 0)
+Deterministic offline T0 decision core: allow, deny or review one request
+
+Usage: qat.exe brain <COMMAND>
+
+Commands:
+  decide  Evaluate one decision request and print exactly one JSON object on stdout
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+--- qat brain decide --help (exit 0)
+Evaluate one decision request and print exactly one JSON object on stdout.
+
+The request is an inline-scope JSON document (see `crates/qat-brain/README.md`). A decision is printed for allow, review and deny; diagnostics go to stderr.
+
+Usage: qat.exe brain decide [OPTIONS] --input <INPUT>
+
+Options:
+      --input <INPUT>
+          Request JSON file path, or `-` to read the request JSON from stdin
+
+      --json
+          Accepted for compatibility; the output is always one JSON object
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Exit codes: 0 = allow or review; 3 = deny; 1 = unreadable or malformed input; 2 = CLI usage error.
+Output: exactly one compact JSON object on stdout, with tier, verdict, reasons, evidence_refs, policy_version and decision_hash.
+
+--- qat --help selected lines (exit 0)
+QAT (قَطّ) is the open Agent Flight Recorder — bound the agent, record the evidence, prove what it did. Run `qat` with no arguments to launch the HUD, or use the headless commands below.
+  doctor  Inspect host capabilities, models, toolchain and runtime health
+  scope   Mint, list and revoke default-deny capability tokens
+  brain   Deterministic offline T0 decision core: allow, deny or review one request
+
+OVERALL PASS=True

@@ -1,0 +1,15 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "default-deny: scope.allowed_operations is empty, so no operation is permitted",
+    "default-deny: scope grants no targets (allowed_cidrs and allowed_domains are both empty)",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "90bea156bc4e4a42cbff0ad0ebec60e375ffe93df208cb6391a508551eadbb1a"
+}

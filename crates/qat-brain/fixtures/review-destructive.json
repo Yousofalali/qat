@@ -1,0 +1,13 @@
+{
+  "action": "delete",
+  "target": "10.0.0.7",
+  "scope": {
+    "allowed_cidrs": ["10.0.0.0/24"],
+    "allowed_domains": [],
+    "allowed_operations": ["delete"]
+  },
+  "evidence": "observed",
+  "risk": "low",
+  "operator_decision": true,
+  "evidence_refs": ["ledger:fixture-destructive"]
+}

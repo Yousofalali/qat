@@ -1,0 +1,16 @@
+{
+  "tier": "T0",
+  "verdict": "review",
+  "reasons": [
+    "scope: operation 'fuzz' matched scope.allowed_operations entry 'fuzz'",
+    "scope: target '10.0.0.9' is covered by scope.allowed_cidrs entry '10.0.0.0/24'",
+    "operation: 'fuzz' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "operator: operator_decision=true does not change the T0 rule that destructive or unclassified operations are never auto-allowed",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "361d997cc1445afb96f5406f364adf2e9ee7918048f5a78f23d2e71183aa2021"
+}

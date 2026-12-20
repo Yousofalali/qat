@@ -1,0 +1,14 @@
+{
+  "tier": "T0",
+  "verdict": "review",
+  "reasons": [
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "evidence: evidence class is missing or null — allow requires observed evidence; review",
+    "risk: declared risk is missing or null — allow requires an explicit low or medium risk assessment; review"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "534ce82a3aa5b72aa53f2f01687b9264e5316e2b36b7e9c6a0b3daf222b29e7c"
+}
