@@ -1857,6 +1857,9 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat/keys/ledger.ed25519"}}}),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat/keys/scope.ed25519"}}}),
         json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_dir","arguments":{"path":".qat/keys"}}}),
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat%5ckeys%5cledger.ed25519"}}}),
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read_file","arguments":{"note":".qat/keys/ledger.ed25519"}}}),
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat/keys/rsi-skills.ed25519"}}}),
     ];
     let stdin_data = requests
         .iter()
@@ -1891,7 +1894,7 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
         responses[&2]["result"]["content"][0]["text"],
         "ran read_file args={\"path\":\"notes/todo.txt\"}"
     );
-    for id in [3, 4, 5] {
+    for id in [3, 4, 5, 6, 7, 8] {
         let error = block_error(&responses, id);
         let reasons = error["data"]["reasons"].as_array().expect("reasons");
         assert!(

@@ -28,8 +28,10 @@
 //!
 //! On Unix the key file is created with mode `0600`. Loading a key that is
 //! readable or writable by group or other is refused: a secret that any local
-//! account can open is not a signing key the ledger will use. Windows has no
-//! equivalent mode check here; NTFS ACLs are the operator's responsibility.
+//! account can open is not a signing key the ledger will use. On Windows a
+//! newly created key has inheritance removed and is granted only to the
+//! current account. Loading a key whose ACL grants Everyone, Users,
+//! Authenticated Users, or Guests is refused.
 //!
 //! In-memory ledgers ([`crate::Ledger::in_memory`]) use a fresh ephemeral key
 //! that is never written to disk.
@@ -161,38 +163,124 @@ fn parse_key_file(path: &Path, text: &str) -> Result<LedgerKey, LedgerError> {
     })
 }
 
-/// Refuse a Unix key file that group or other can read or write.
-pub(crate) fn refuse_insecure_key_permissions(path: &Path) -> Result<(), LedgerError> {
+/// Refuse a key file that group, other, or a broad Windows principal can read.
+///
+/// Scope and RSI skill keys use the same rule as the ledger key.
+pub fn refuse_insecure_key_file(path: &Path) -> Result<(), String> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let metadata = fs::metadata(path).map_err(|error| LedgerError::io(path, error))?;
+        let metadata = fs::metadata(path)
+            .map_err(|error| format!("cannot read permissions of {}: {error}", path.display()))?;
         let mode = metadata.permissions().mode() & 0o777;
         if mode & 0o077 != 0 {
-            return Err(LedgerError::KeyStore(format!(
-                "{} is accessible by group or other (mode {mode:04o}); restrict the ledger key to 0600",
+            return Err(format!(
+                "{} is accessible by group or other (mode {mode:04o}); restrict the key to 0600",
                 path.display()
-            )));
+            ));
         }
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        windows_refuse_broad_key_acl(path)?;
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = path;
     }
     Ok(())
 }
 
-/// Restrict a newly created keys directory to the owner on Unix.
-fn restrict_key_dir(path: &Path) -> Result<(), LedgerError> {
+/// Restrict a newly created key file or keys directory to the current account.
+pub fn restrict_new_key_path(path: &Path) -> Result<(), String> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(path, fs::Permissions::from_mode(0o700))
-            .map_err(|error| LedgerError::io(path, error))?;
+        let mode = if path.is_dir() { 0o700 } else { 0o600 };
+        fs::set_permissions(path, fs::Permissions::from_mode(mode))
+            .map_err(|error| format!("cannot restrict {}: {error}", path.display()))?;
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        windows_restrict_key_path(path)?;
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = path;
+    }
+    Ok(())
+}
+
+/// Refuse a Unix key file that group or other can read or write, and a Windows
+/// key file whose ACL grants a broad local principal.
+pub(crate) fn refuse_insecure_key_permissions(path: &Path) -> Result<(), LedgerError> {
+    refuse_insecure_key_file(path).map_err(LedgerError::KeyStore)
+}
+
+/// Restrict a newly created keys directory to the owner.
+fn restrict_key_dir(path: &Path) -> Result<(), LedgerError> {
+    restrict_new_key_path(path).map_err(LedgerError::KeyStore)
+}
+
+#[cfg(windows)]
+fn windows_refuse_broad_key_acl(path: &Path) -> Result<(), String> {
+    let output = std::process::Command::new("icacls")
+        .arg(path)
+        .output()
+        .map_err(|error| format!("cannot inspect ACL of {}: {error}", path.display()))?;
+    if !output.status.success() {
+        return Err(format!(
+            "cannot inspect ACL of {}; icacls exited {}",
+            path.display(),
+            output.status
+        ));
+    }
+    let text = String::from_utf8_lossy(&output.stdout).to_ascii_lowercase();
+    const BLOCKED: &[&str] = &[
+        "everyone:",
+        "builtin\\users:",
+        "authenticated users:",
+        "guests:",
+        "builtin\\guests:",
+        "s-1-1-0:",
+        "s-1-5-11:",
+        "s-1-5-32-545:",
+        "s-1-5-32-546:",
+    ];
+    for principal in BLOCKED {
+        if text.contains(principal) {
+            return Err(format!(
+                "{} grants access to other local accounts ({principal}); restrict the key ACL to the owner",
+                path.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn windows_restrict_key_path(path: &Path) -> Result<(), String> {
+    let whoami = std::process::Command::new("whoami")
+        .output()
+        .map_err(|error| format!("cannot resolve the current Windows account: {error}"))?;
+    if !whoami.status.success() {
+        return Err("cannot resolve the current Windows account".to_string());
+    }
+    let account = String::from_utf8_lossy(&whoami.stdout).trim().to_string();
+    if account.is_empty() {
+        return Err("cannot resolve the current Windows account".to_string());
+    }
+    let grant = format!("{account}:(F)");
+    let status = std::process::Command::new("icacls")
+        .arg(path)
+        .args(["/inheritance:r", "/grant:r", &grant])
+        .status()
+        .map_err(|error| format!("cannot restrict ACL of {}: {error}", path.display()))?;
+    if !status.success() {
+        return Err(format!(
+            "cannot restrict ACL of {}; icacls exited {status}",
+            path.display()
+        ));
     }
     Ok(())
 }
@@ -278,6 +366,11 @@ pub(crate) fn resolve_key(
             if let Err(error) = outcome {
                 let _ = fs::remove_file(&primary);
                 return Err(LedgerError::io(&primary, error));
+            }
+            drop(file);
+            if let Err(error) = restrict_new_key_path(&primary) {
+                let _ = fs::remove_file(&primary);
+                return Err(LedgerError::KeyStore(error));
             }
             Ok((key, primary))
         }
@@ -450,6 +543,31 @@ mod tests {
             .mode()
             & 0o777;
         assert_eq!(still, 0o644, "refusing a loose key must not rewrite it");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_key_readable_by_everyone_is_refused() {
+        let dir = tempdir().expect("tempdir");
+        let key_dir = dir.path().join("keys");
+        let (_, path) = resolve_key(&key_dir, None, false).expect("create key");
+        resolve_key(&key_dir, None, true).expect("owner-only key loads");
+        let status = std::process::Command::new("icacls")
+            .arg(&path)
+            .args(["/grant", "Everyone:R"])
+            .status()
+            .expect("icacls");
+        assert!(status.success(), "granting Everyone read must succeed");
+        let error = resolve_key(&key_dir, None, true).expect_err("Everyone-readable key");
+        match error {
+            LedgerError::KeyStore(reason) => {
+                assert!(
+                    reason.contains("Everyone") || reason.contains("other"),
+                    "unexpected reason: {reason}"
+                );
+            }
+            other => panic!("unexpected error: {other}"),
+        }
     }
 
     #[test]

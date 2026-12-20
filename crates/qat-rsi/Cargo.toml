@@ -11,6 +11,7 @@ path = "src/lib.rs"
 
 [dependencies]
 qat-core = { workspace = true }
+qat-ledger = { workspace = true }
 qat-router = { workspace = true }
 wasmtime = { workspace = true }
 tokio = { workspace = true }
