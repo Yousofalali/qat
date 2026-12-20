@@ -20,6 +20,7 @@ Rules implemented (mirrors docs/CLAIMS.md and the QATT claim policy):
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 from datetime import date
@@ -86,6 +87,12 @@ SITE_SCAN_BASELINE = "claims/SITE_SCAN_BASELINE.json"
 _STYLE_OR_SCRIPT = re.compile(r"<(style|script)\b[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _HTML_TAG = re.compile(r"<[^>]+>")
+# Inline tags do not create a word boundary in the rendered page.  Replacing
+# them with a space would hide a restricted term split as un<span>hackable</span>.
+_INLINE_HTML_TAG = re.compile(
+    r"</?(?:a|abbr|b|code|em|i|label|mark|small|span|strong|sub|sup|time|u)\b[^>]*>",
+    re.IGNORECASE,
+)
 
 
 def _today() -> date:
@@ -454,11 +461,14 @@ def _blank_style_and_script(text: str) -> str:
 
 
 def visible_html_line(line: str) -> str:
-    """Visible text of one HTML line, with tags and comments removed."""
-    import html as html_lib
+    """Visible text of one HTML line, with tags and comments removed.
 
-    without_comments = _HTML_COMMENT.sub(" ", line)
-    without_tags = _HTML_TAG.sub(" ", without_comments)
+    Inline tags are removed without inserting a space, so a restricted term
+    split across those tags is still one word.  Other tags become spaces.
+    """
+    without_comments = _HTML_COMMENT.sub("", line)
+    without_inline = _INLINE_HTML_TAG.sub("", without_comments)
+    without_tags = _HTML_TAG.sub(" ", without_inline)
     return html_lib.unescape(without_tags)
 
 

@@ -124,6 +124,12 @@ def test_html_scan_flags_visible_air_gapped_and_ignores_style() -> None:
     assert not any("100%" in item for item in violations)
 
 
+def test_html_scan_joins_a_restricted_term_split_by_an_inline_tag() -> None:
+    html = "<p>The tool is un<span>hackable</span>.</p>"
+    violations = scan_html(html, {}, "page.html")
+    assert any("unhackable" in item for item in violations)
+
+
 def test_html_scan_honours_ignore_comment() -> None:
     html = "<p>The room is air-gapped.</p> <!-- claims:ignore -->"
     assert scan_html(html, {}, "page.html") == []

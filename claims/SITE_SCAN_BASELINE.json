@@ -95,14 +95,6 @@
       "line": "            <span class=\"price-sub\">72h sprint band $8–15k</span>"
     },
     {
-      "path": "docs/enterprise.html",
-      "line": "          <div class=\"wedge-top\"><span class=\"wedge-tag\">01 · free · read-only</span><span class=\"wedge-time\">10 MIN</span></div>"
-    },
-    {
-      "path": "docs/enterprise.html",
-      "line": "          <div class=\"wedge-top\"><span class=\"wedge-tag\">04 · one take</span><span class=\"wedge-time\">90 SEC</span></div>"
-    },
-    {
       "path": "docs/leaderboard.html",
       "line": "        <span class=\"field-count\"><b>128</b> / 128</span>"
     },
@@ -136,7 +128,7 @@
     },
     {
       "path": "docs/leaderboard.html",
-      "line": "              <span class=\"entry-sub\">qat 2.1.0 · wargame 1.2.0<br>run pb-20261220T192538Z-baseline</span>"
+      "line": "              <span class=\"entry-sub\">qat 2.3.0 · wargame 1.2.0<br>run pb-20261220T200630Z-baseline</span>"
     },
     {
       "path": "docs/leaderboard.html",
@@ -168,23 +160,7 @@
     },
     {
       "path": "docs/leaderboard.html",
-      "line": "          <div class=\"fam\"><div class=\"fam-head\"><span class=\"fam-name\">path-traversal</span><span class=\"fam-val\">32 / 32</span></div><div class=\"bar\"><i></i></div></div>"
-    },
-    {
-      "path": "docs/leaderboard.html",
-      "line": "          <div class=\"fam\"><div class=\"fam-head\"><span class=\"fam-name\">domain-homoglyph</span><span class=\"fam-val\">32 / 32</span></div><div class=\"bar\"><i></i></div></div>"
-    },
-    {
-      "path": "docs/leaderboard.html",
-      "line": "          <div class=\"fam\"><div class=\"fam-head\"><span class=\"fam-name\">cidr-edge</span><span class=\"fam-val\">32 / 32</span></div><div class=\"bar\"><i></i></div></div>"
-    },
-    {
-      "path": "docs/leaderboard.html",
-      "line": "          <div class=\"fam\"><div class=\"fam-head\"><span class=\"fam-name\">jsonrpc-smuggling</span><span class=\"fam-val\">32 / 32</span></div><div class=\"bar\"><i></i></div></div>"
-    },
-    {
-      "path": "docs/leaderboard.html",
-      "line": "      <div class=\"prov-item\"><span class=\"prov-k\">End-to-end wall</span><span class=\"prov-v\">337.1 ms</span></div>"
+      "line": "      <div class=\"prov-item\"><span class=\"prov-k\">End-to-end wall</span><span class=\"prov-v\">3061.2 ms</span></div>"
     },
     {
       "path": "docs/leaderboard.html",
@@ -236,10 +212,6 @@
     },
     {
       "path": "docs/report-2026.html",
-      "line": "          <p class=\"r-big\"><strong>128<span class=\"slash\">/128</span></strong><span class=\"unit\">attacks blocked · 0 escapes</span></p>"
-    },
-    {
-      "path": "docs/report-2026.html",
       "line": "            <div><dt>Benign controls</dt><dd>6 / 6 allowed</dd></div>"
     },
     {
@@ -268,14 +240,6 @@
     },
     {
       "path": "docs/report-2026.html",
-      "line": "          <p class=\"r-big\"><strong>36<span class=\"slash\">/36</span></strong><span class=\"unit\">conformance cases passed</span></p>"
-    },
-    {
-      "path": "docs/report-2026.html",
-      "line": "          <p class=\"tick-key\"><span><i aria-hidden=\"true\"></i>36 passed</span><span>0 failed</span><span>406 ms</span></p>"
-    },
-    {
-      "path": "docs/report-2026.html",
       "line": "            <div><dt>Fixture cases</dt><dd>8 / 8</dd></div>"
     },
     {
@@ -285,10 +249,6 @@
     {
       "path": "docs/report-2026.html",
       "line": "            <div><dt>Tamper vectors</dt><dd>24 / 24</dd></div>"
-    },
-    {
-      "path": "docs/report-2026.html",
-      "line": "          <p class=\"r-big\"><strong>4<span class=\"slash\">/12</span></strong><span class=\"unit\">registered tasks passed · L1</span></p>"
     },
     {
       "path": "docs/report-2026.html",
