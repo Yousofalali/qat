@@ -10,3 +10,4 @@ schemas/** -text
 crates/qat-verify-wasm/tests/fixtures/** -text
 docs/wasm/*.qat-proof -text
 crates/qat-cli/tests/fixtures/*.qat-proof -text
+crates/qat-cli/tests/fixtures/*.wasm -text

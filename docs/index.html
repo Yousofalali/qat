@@ -3,528 +3,1174 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>QAT — The decision core, live in your browser</title>
-<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) on four attack scenarios in your browser. Then verify a signed .qat-proof with the real offline verifier. No install, no server, no API key." />
+<title>QAT — Read the decision terrain</title>
+<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) on four attack presets in the browser. Default-deny verdicts, gate traces and a session hash chain. No install, no server, no API key." />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#030406" />
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
-  :root {
-    --void: #040507;
-    --panel: #080c12;
-    --panel2: #0b1522;
-    --platinum: #d9dce1;
-    --dim: #7e8794;
-    --crimson: #C8281E;
-    --hot: #ff5a4c;
-    --cyan: #00E5FF;
-    --amber: #ffb020;
-    --line: rgba(217, 220, 225, .14);
-    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--void); color: var(--platinum);
-    font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased;
-  }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background:
-      radial-gradient(900px 500px at 10% -8%, rgba(0, 229, 255, .08), transparent 64%),
-      radial-gradient(820px 440px at 100% 0%, rgba(200, 40, 30, .10), transparent 62%);
-  }
-  a { color: var(--cyan); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  ::selection { background: rgba(0, 229, 255, .28); }
-  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
-  code {
-    font-family: var(--mono); font-size: .92em; color: #e8f0f6;
-    background: rgba(217, 220, 225, .07); border: 1px solid rgba(217, 220, 225, .09);
-    padding: 1px 5px; border-radius: 5px;
-  }
-  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+/* QAT v2.1.0 — Decision Field design system. Inline by design: three pages, no build step. */
+:root {
+  --void: #030406;
+  --void-2: #070b10;
+  --ink: #eef3f2;
+  --ink-2: #c7d1d4;
+  --muted: #98a4aa;
+  --faint: #737f86;
+  --line: rgba(214, 230, 236, .13);
+  --line-soft: rgba(214, 230, 236, .075);
+  --line-strong: rgba(214, 230, 236, .24);
+  --cyan: #00F0FF;
+  --cyan-ink: #73f8ff;
+  --crimson: #FF1E42;
+  --crimson-ink: #ff6b7f;
+  --gold: #E5C158;
+  --gold-ink: #f3d88c;
+  --mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .72, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--void); scroll-behavior: smooth; }
+html.modal-open, html.modal-open body { overflow: hidden; }
+body {
+  margin: 0; min-height: 100vh; position: relative; isolation: isolate;
+  background:
+    radial-gradient(1200px 720px at 72% 28%, rgba(0, 240, 255, .035), transparent 62%),
+    radial-gradient(1000px 760px at 10% 82%, rgba(229, 193, 88, .035), transparent 64%),
+    var(--void);
+  color: var(--ink); font-family: var(--sans); line-height: 1.45;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(210, 230, 236, .032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .032) 1px, transparent 1px),
+    linear-gradient(rgba(210, 230, 236, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .035) 1px, transparent 1px);
+  background-size: 92px 92px, 92px 92px, 368px 368px, 368px 368px;
+  -webkit-mask-image: radial-gradient(ellipse 110% 95% at 58% 42%, #000 20%, transparent 86%);
+  mask-image: radial-gradient(ellipse 110% 95% at 58% 42%, #000 20%, transparent 86%);
+}
+#terrain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+.topbar, main, .microbar { position: relative; z-index: 2; }
+a { color: var(--cyan-ink); text-decoration: none; }
+a:hover { color: #fff; }
+::selection { background: rgba(0, 240, 255, .25); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 2px; }
+button { font: inherit; }
+button, summary, select, a { -webkit-tap-highlight-color: transparent; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+code { color: var(--cyan-ink); overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--cyan); color: #001114; font: 600 12px var(--mono); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.outline { color: transparent; -webkit-text-stroke: 1px rgba(0, 240, 255, .88); text-shadow: 0 0 34px rgba(0, 240, 255, .16); }
+@supports not ((-webkit-text-stroke: 1px #fff) or (text-stroke: 1px #fff)) { .outline { color: var(--cyan); } }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0; font: 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.eyebrow .idx { color: var(--cyan); }
+.eyebrow .bar { display: inline-block; width: 28px; height: 1px; background: rgba(0, 240, 255, .55); }
+.kicker { font: 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+.kicker.small { font-size: 9px; color: var(--muted); }
+.label { display: block; font: 9px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.micro { font: 10px/1.55 var(--mono); color: var(--muted); letter-spacing: .02em; }
+.hint { font: 11px/1.6 var(--mono); color: var(--muted); }
+.dim { color: var(--faint); }
+kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--line); border-bottom-color: var(--line-strong); border-radius: 2px; background: rgba(3, 5, 8, .6); color: var(--muted); font: 9px/1 var(--mono); }
 
-  /* ---------- masthead ---------- */
-  .top {
-    position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line);
-    background: rgba(4, 5, 7, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  }
-  .nav { display: flex; align-items: center; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; padding-top: 9px; padding-bottom: 9px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
-  .brand:hover { text-decoration: none; }
-  .brand-mark {
-    font-family: var(--mono); font-weight: 800; letter-spacing: .12em; font-size: 15px; line-height: 1;
-    padding: 7px 8px; border: 1px solid rgba(0, 229, 255, .55); border-radius: 6px; color: var(--cyan);
-    box-shadow: 0 0 26px -10px var(--cyan);
-  }
-  .brand-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
-  .topnav { display: flex; gap: 8px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; }
-  .topnav a { color: #c4ccd6; padding: 4px 0; }
-  .topnav a:hover { color: var(--cyan); text-decoration: none; }
-  .topnav a[aria-current="page"] { color: var(--cyan); }
-  @media (max-width: 700px) { .brand-sub { display: none; } .topnav { gap: 6px 14px; } }
+/* ---------- top navigation ---------- */
+.topbar { position: sticky; top: 0; z-index: 40; height: 60px; display: flex; align-items: center; gap: 22px; padding: 0 28px; border-bottom: 1px solid var(--line); background: rgba(3, 4, 6, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--ink); text-decoration: none; }
+.brand:hover { color: #fff; }
+.brand-sigil { position: relative; width: 22px; height: 22px; transform: rotate(45deg); border: 1px solid rgba(0, 240, 255, .75); box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 5px rgba(0, 240, 255, .3); }
+.brand-sigil::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.brand-word { font: 700 15px/1 var(--mono); letter-spacing: .12em; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line); font: 9px/1 var(--mono); letter-spacing: .15em; color: var(--faint); white-space: nowrap; }
+.topnav { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+.topnav a { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 11px; border: 1px solid transparent; color: var(--muted); font: 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .18s, border-color .18s, background .18s; }
+.topnav a .n { color: var(--faint); font-size: 8px; }
+.topnav a:hover { color: var(--ink); background: rgba(255, 255, 255, .025); }
+.topnav a[aria-current="page"] { color: var(--ink); border-color: var(--line); background: rgba(0, 240, 255, .055); }
+.topnav a[aria-current="page"] .n { color: var(--cyan); }
+.topnav a[aria-current="page"]::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px rgba(0, 240, 255, .8); align-self: center; }
+.top-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; min-width: 0; }
+.local-pill { display: inline-flex; align-items: center; gap: 6px; font: 9px/1 var(--mono); letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.local-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .8); }
+.top-link { font: 10px/1 var(--mono); color: var(--muted); white-space: nowrap; transition: color .18s; }
+.top-link:hover { color: var(--ink); }
+.cmdk-trigger { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 7px 9px; border: 1px solid var(--line); border-radius: 2px; background: rgba(6, 10, 14, .65); color: var(--ink-2); font: 10px/1 var(--mono); cursor: pointer; transition: border-color .18s, color .18s, background .18s; }
+.cmdk-trigger:hover { border-color: rgba(0, 240, 255, .45); color: #fff; background: rgba(0, 240, 255, .05); }
+.cmdk-trigger .glyph { color: var(--cyan); font-size: 12px; }
+.cmdk-trigger span { color: var(--muted); }
 
-  /* ---------- hero ---------- */
-  .hero { padding: 26px 0 6px; }
-  .hero-banner {
-    display: block; width: 100%; height: auto; margin: 0 0 32px;
-    border: 1px solid var(--line); border-radius: 18px; background: #060911;
-    box-shadow: 0 40px 90px -60px rgba(0, 229, 255, .5);
-  }
-  .hero-copy { max-width: 900px; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px;
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
-  }
-  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
-  h1 {
-    margin: 0 0 16px; font-size: clamp(36px, 5.2vw, 62px); line-height: 1.03;
-    letter-spacing: -.03em; font-weight: 700; color: #fff;
-  }
-  .grad { background: linear-gradient(92deg, var(--cyan), #8ef2ff 58%, var(--platinum)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { max-width: 830px; margin: 0 0 22px; color: #b6bfcb; font-size: 16px; line-height: 1.72; }
-  .lead strong { color: #fff; font-weight: 600; }
-  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    font-family: var(--mono); font-size: 12px; letter-spacing: .01em; color: var(--platinum);
-    border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px;
-    background: rgba(11, 15, 22, .72); cursor: pointer; text-decoration: none; line-height: 1.2;
-    transition: border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
-  }
-  .btn:hover { border-color: rgba(0, 229, 255, .55); color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
-  .btn-primary {
-    border-color: transparent; background: linear-gradient(180deg, #00e5ff, #00a9c4); color: #021016;
-    font-weight: 700; box-shadow: 0 14px 34px -16px rgba(0, 229, 255, .7);
-  }
-  .btn-primary:hover { color: #021016; filter: brightness(1.07); border-color: transparent; }
-  .btn:disabled { opacity: .55; cursor: wait; transform: none; }
-  .micro { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: var(--dim); margin: 0; }
+/* ---------- shared controls ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(7, 11, 15, .7); color: var(--ink); font: 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: border-color .18s, background .18s, color .18s, transform .18s; }
+.btn:hover { border-color: rgba(0, 240, 255, .55); background: rgba(0, 240, 255, .07); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-primary { border-color: rgba(0, 240, 255, .55); background: var(--cyan); color: #001114; font-weight: 700; box-shadow: 0 0 30px rgba(0, 240, 255, .12); }
+.btn-primary:hover { background: #42f5ff; border-color: #a7fbff; color: #001114; }
+.btn-hot { border-color: rgba(255, 30, 66, .52); background: rgba(255, 30, 66, .1); color: var(--crimson-ink); }
+.btn-hot:hover { border-color: var(--crimson); background: rgba(255, 30, 66, .17); color: #fff; }
+.btn-small { min-height: 30px; padding: 6px 10px; font-size: 9px; }
+.btn-ghost, .ghost { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 5px 8px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color .18s, border-color .18s, background .18s; }
+.btn-ghost:hover, .ghost:hover { color: var(--ink); border-color: var(--line); background: rgba(255, 255, 255, .03); }
+.icon-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: rgba(4, 7, 10, .5); color: var(--muted); font: 18px/1 var(--sans); cursor: pointer; transition: color .18s, border-color .18s, background .18s; }
+.icon-btn:hover { color: #fff; border-color: rgba(0, 240, 255, .5); background: rgba(0, 240, 255, .06); }
+.copy { min-height: 26px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 2px; background: rgba(5, 8, 12, .65); color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .06em; cursor: pointer; }
+.copy:hover { color: var(--cyan); border-color: rgba(0, 240, 255, .45); }
+select, textarea, input[type="text"], input[type="search"] { font-family: var(--mono); color: var(--ink); }
+input[type="text"], input[type="search"], select, textarea { border: 1px solid var(--line); border-radius: 2px; background: rgba(3, 5, 8, .68); outline: none; }
+input[type="text"]:focus, input[type="search"]:focus, select:focus, textarea:focus { border-color: rgba(0, 240, 255, .6); }
+select { width: 100%; padding: 8px 10px; font-size: 10px; line-height: 1.35; }
+textarea { width: 100%; resize: vertical; padding: 12px; font: 11px/1.6 var(--mono); tab-size: 2; }
+.inline-error { margin: 10px 0 0; padding: 9px 11px; border-left: 2px solid var(--crimson); background: rgba(255, 30, 66, .08); color: var(--crimson-ink); font: 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ok-dot { display: inline-block; flex: 0 0 auto; width: 5px; height: 5px; margin-right: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .8); vertical-align: middle; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); font: 9px/1 var(--mono); letter-spacing: .03em; white-space: nowrap; }
+.chip.ev-observed { border-color: rgba(0, 240, 255, .32); color: var(--cyan-ink); }
+.chip.ev-inferred { border-color: rgba(229, 193, 88, .42); color: var(--gold-ink); }
+.chip.st-ok { border-color: rgba(0, 240, 255, .35); color: var(--cyan-ink); }
+.chip.st-fail { border-color: rgba(255, 30, 66, .5); color: var(--crimson-ink); background: rgba(255, 30, 66, .07); }
+.chip.st-unknown { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+.hash { color: #c6e9ec; font: 10px/1.55 var(--mono); letter-spacing: .01em; overflow-wrap: anywhere; word-break: break-all; }
+.hash-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.hash-row code { flex: 1; min-width: 0; }
+.raw-pre { max-height: 250px; overflow: auto; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); background: rgba(2, 4, 6, .72); color: #b7cece; font: 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+details { color: var(--ink-2); }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+details > summary::before { content: "+"; display: inline-block; width: 16px; color: var(--cyan); font: 12px/1 var(--mono); transition: transform .2s; }
+details[open] > summary::before { content: "−"; }
+.reveal { animation: reveal .7s var(--ease) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ---------- sections ---------- */
-  .section { padding: 56px 0 0; }
-  .section-head { max-width: 880px; margin-bottom: 22px; }
-  .kicker {
-    display: flex; align-items: center; gap: 9px; margin: 0 0 9px;
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
-  }
-  .kicker::before { content: ""; width: 18px; height: 1px; background: var(--cyan); }
-  .kicker.small { margin-bottom: 4px; }
-  .section-head h2 { margin: 0 0 10px; font-size: clamp(24px, 3.1vw, 34px); line-height: 1.15; letter-spacing: -.015em; color: #fff; }
-  .sub { margin: 0; color: #a8b2be; font-size: 14.5px; line-height: 1.68; }
-  h3 { color: #fff; }
+/* ---------- micro footer ---------- */
+.microbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 34px; padding: 7px 28px; border-top: 1px solid var(--line); background: rgba(3, 4, 6, .62); font: 9px/1.5 var(--mono); letter-spacing: .07em; color: var(--faint); }
+.microbar .coords { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.microbar .micro-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 15px; justify-content: flex-end; }
+.microbar a { color: var(--muted); white-space: nowrap; }
+.microbar a:hover { color: var(--cyan-ink); }
+.microbar .dot { color: rgba(0, 240, 255, .55); }
 
-  /* ---------- decision deck ---------- */
-  .deck { display: grid; grid-template-columns: 332px minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (max-width: 920px) { .deck { grid-template-columns: 1fr; } }
-  .presets { display: flex; flex-direction: column; gap: 10px; }
-  .preset {
-    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start;
-    width: 100%; text-align: left; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px;
-    background: linear-gradient(180deg, rgba(11, 21, 34, .66), rgba(6, 8, 12, .55));
-    color: var(--platinum); font-family: inherit; cursor: pointer;
-    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background .16s ease;
-  }
-  .preset:hover { border-color: rgba(0, 229, 255, .48); transform: translateY(-1px); }
-  .preset[aria-pressed="true"] {
-    border-color: var(--cyan);
-    background: linear-gradient(180deg, rgba(0, 46, 58, .42), rgba(6, 10, 14, .64));
-    box-shadow: 0 0 0 1px rgba(0, 229, 255, .32), 0 16px 42px -24px rgba(0, 229, 255, .65);
-  }
-  .preset-no { padding-top: 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--dim); }
-  .preset-title { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: #f1f5f8; }
-  .preset-sub { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.48; color: var(--dim); }
-  .preset-verdict {
-    margin-top: 1px; padding: 3px 7px; border: 1px solid; border-radius: 999px; white-space: nowrap;
-    font-family: var(--mono); font-size: 9px; letter-spacing: .08em; font-weight: 700;
-  }
-  .is-blocked { color: #ff9388; border-color: rgba(200, 40, 30, .55); background: rgba(200, 40, 30, .13); }
-  .is-allowed { color: #7ff4ff; border-color: rgba(0, 229, 255, .45); background: rgba(0, 229, 255, .08); }
-  .preset-note { margin: 2px 4px 0; font-size: 11px; line-height: 1.62; color: var(--dim); }
+/* ---------- slide-over drawers ---------- */
+.drawer-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(2, 3, 5, .56); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.drawer { position: fixed; z-index: 70; top: 0; right: 0; width: min(540px, calc(100vw - 14px)); height: 100dvh; display: flex; flex-direction: column; outline: none; border-left: 1px solid rgba(0, 240, 255, .25); background: linear-gradient(180deg, rgba(8, 12, 17, .82), rgba(4, 6, 9, .9)); -webkit-backdrop-filter: blur(24px) saturate(125%); backdrop-filter: blur(24px) saturate(125%); box-shadow: -34px 0 100px rgba(0, 0, 0, .65), inset 1px 0 0 rgba(255, 255, 255, .03); transform: translateX(102%); visibility: hidden; transition: transform .38s var(--ease), visibility 0s linear .38s; }
+.drawer.open { transform: translateX(0); visibility: visible; transition: transform .38s var(--ease), visibility 0s linear 0s; }
+.drawer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--cyan), transparent 45%, rgba(229, 193, 88, .35)); opacity: .6; pointer-events: none; }
+.drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 17px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+.drawer-head h2 { margin-top: 5px; font: 600 26px/1.08 var(--sans); letter-spacing: -.03em; color: #fff; }
+.drawer-head .eyebrow { font-size: 9px; }
+.drawer-body { padding: 20px 24px 34px; overflow-y: auto; flex: 1 1 auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .3) transparent; }
+.drawer-body::-webkit-scrollbar, .palette-list::-webkit-scrollbar, .raw-pre::-webkit-scrollbar, .graph-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.drawer-body::-webkit-scrollbar-thumb, .palette-list::-webkit-scrollbar-thumb, .raw-pre::-webkit-scrollbar-thumb, .graph-scroll::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .22); border-radius: 99px; }
+.drawer-section { padding: 15px 0; border-top: 1px solid var(--line); }
+.drawer-section:first-child { border-top: 0; padding-top: 0; }
+.drawer-section > summary { display: flex; align-items: center; gap: 4px; font: 10px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding: 4px 0; }
+.drawer-section[open] > summary { color: var(--cyan-ink); margin-bottom: 10px; }
+.drawer-section h3 { margin: 10px 0 6px; font: 500 16px/1.25 var(--sans); color: #fff; letter-spacing: -.01em; }
+.drawer-section p { margin: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.drawer-section .panel-hint { padding: 10px 12px; border-left: 1px solid rgba(0, 240, 255, .35); background: rgba(0, 240, 255, .035); font-size: 11px; }
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.drawer-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font: 10px/1.7 var(--mono); }
+.drawer-note a { border-bottom: 1px solid rgba(0, 240, 255, .25); }
+.drawer .label + .hash { margin-top: 5px; }
+.drawer .kv { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 7px 12px; margin: 12px 0; font: 10px/1.55 var(--mono); }
+.drawer .kv dt { color: var(--faint); text-transform: uppercase; letter-spacing: .08em; font-size: 9px; }
+.drawer .kv dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.drawer .hash-block { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); background: rgba(2, 4, 7, .5); }
 
-  .result-card {
-    position: relative; overflow: hidden; padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 16px;
-    background: linear-gradient(180deg, rgba(11, 21, 34, .62), rgba(5, 7, 10, .74));
-    transition: border-color .2s ease, box-shadow .2s ease;
-  }
-  .result-card::before {
-    content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; opacity: .7;
-    background: linear-gradient(90deg, transparent, rgba(0, 229, 255, .65), transparent);
-  }
-  .result-card[data-verdict="deny"] { border-color: rgba(200, 40, 30, .5); box-shadow: 0 30px 80px -48px rgba(200, 40, 30, .85); }
-  .result-card[data-verdict="allow"] { border-color: rgba(0, 229, 255, .42); box-shadow: 0 30px 80px -48px rgba(0, 229, 255, .6); }
-  .result-card[data-verdict="review"] { border-color: rgba(255, 176, 32, .45); }
-  .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px 18px; flex-wrap: wrap; }
-  .verdict-line { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; margin: 4px 0 2px; }
-  .verdict { font-family: var(--mono); font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: .02em; line-height: 1; color: #fff; }
-  .result-card[data-verdict="deny"] .verdict { color: var(--hot); text-shadow: 0 0 36px rgba(200, 40, 30, .5); }
-  .result-card[data-verdict="allow"] .verdict { color: var(--cyan); text-shadow: 0 0 36px rgba(0, 229, 255, .4); }
-  .result-card[data-verdict="review"] .verdict { color: var(--amber); }
-  .verdict-real { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
-  .scenario-title { margin: 7px 0 0; font-size: 13.5px; font-weight: 600; color: #e8edf2; }
-  .latency {
-    min-width: 128px; padding: 8px 11px; text-align: right; border: 1px solid var(--line); border-radius: 10px;
-    background: rgba(4, 5, 7, .55);
-  }
-  .latency-value { display: block; font-family: var(--mono); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--cyan); }
-  .latency-label { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
-  .label { display: block; margin: 0 0 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-  .reasons-block { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
-  .reasons { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: #cbd4de; }
-  .reasons li { position: relative; padding-left: 15px; word-break: break-word; }
-  .reasons li::before { content: ""; position: absolute; left: 2px; top: .58em; width: 5px; height: 5px; border-radius: 50%; background: rgba(0, 229, 255, .7); }
-  .reasons li.r-deny::before { background: var(--hot); }
-  .reasons li.r-review::before { background: var(--amber); }
-  .reasons li.r-pass::before { background: rgba(0, 229, 255, .65); }
-  .hash-card { margin-top: 13px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(4, 5, 7, .5); }
-  .hash-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 6px; }
-  .hash-head .label { margin: 0; }
-  .meta { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
-  .hash-row { display: flex; align-items: flex-start; gap: 8px; }
-  .hash { flex: 1; font-family: var(--mono); font-size: 11.5px; line-height: 1.58; color: #dffaff; word-break: break-all; }
-  .hash-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--dim); }
-  .copy {
-    flex: 0 0 auto; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent;
-    color: var(--dim); font-family: var(--mono); font-size: 9.5px; cursor: pointer; white-space: nowrap;
-  }
-  .copy:hover { color: var(--cyan); border-color: rgba(0, 229, 255, .5); }
-  .chain-block { margin-top: 13px; }
-  .chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 3px 2px 6px; scrollbar-width: thin; }
-  .chain-genesis {
-    flex: 0 0 auto; align-self: center; margin-right: 5px; font-family: var(--mono); font-size: 9px; line-height: 1.5; color: var(--dim);
-    text-align: center;
-  }
-  .chain-arrow { flex: 0 0 auto; display: flex; align-items: center; padding: 0 5px; font-size: 11px; color: rgba(0, 229, 255, .42); }
-  .chain-item {
-    flex: 0 0 auto; min-width: 112px; max-width: 146px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px;
-    background: rgba(11, 15, 22, .72); font-family: var(--mono); font-size: 9px; line-height: 1.55; color: var(--dim);
-  }
-  .chain-item.ci-current { border-color: rgba(0, 229, 255, .55); box-shadow: 0 0 22px -12px var(--cyan); }
-  .ci-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
-  .ci-verdict { font-weight: 700; letter-spacing: .04em; }
-  .ci-verdict.ci-deny { color: var(--hot); }
-  .ci-verdict.ci-allow { color: var(--cyan); }
-  .ci-verdict.ci-review { color: var(--amber); }
-  .ci-name { display: block; margin-bottom: 2px; color: #e7edf3; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ci-link { display: block; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chain-more { align-self: center; margin-right: 6px; font-family: var(--mono); font-size: 9px; color: var(--dim); white-space: nowrap; }
-  .wasm-foot { margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; line-height: 1.65; color: var(--dim); }
-  .wasm-foot .ok-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); vertical-align: 1px; }
+/* ---------- command palette ---------- */
+.palette-layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 11vh 16px 20px; }
+.palette-scrim { position: absolute; inset: 0; background: rgba(2, 3, 5, .64); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.palette { position: relative; z-index: 1; width: min(640px, 100%); overflow: hidden; border: 1px solid rgba(0, 240, 255, .27); border-radius: 3px; background: linear-gradient(180deg, rgba(8, 12, 17, .94), rgba(4, 6, 9, .94)); -webkit-backdrop-filter: blur(24px) saturate(125%); backdrop-filter: blur(24px) saturate(125%); box-shadow: 0 38px 120px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .45); animation: palette-in .2s var(--ease) both; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-10px) scale(.985); } to { opacity: 1; transform: none; } }
+.palette-top { display: flex; align-items: center; gap: 11px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.palette-icon { color: var(--cyan); font: 17px/1 var(--mono); }
+.palette-top input { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: transparent; color: #fff; font: 16px/1.4 var(--sans); letter-spacing: -.01em; }
+.palette-top input::placeholder { color: var(--faint); }
+.palette-list { max-height: min(70vh, 620px); overflow-y: auto; padding: 7px 0; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .3) transparent; }
+.cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--ink-2); text-align: left; font: 12px/1.35 var(--sans); cursor: pointer; }
+.cmd-item:hover, .cmd-item[aria-selected="true"] { background: linear-gradient(90deg, rgba(0, 240, 255, .09), rgba(0, 240, 255, .015)); border-left-color: var(--cyan); color: #fff; }
+.cmd-kind { flex: 0 0 52px; color: var(--faint); font: 8px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.cmd-item[aria-selected="true"] .cmd-kind { color: var(--cyan); }
+.cmd-label { flex: 1; min-width: 0; }
+.cmd-label small { display: block; margin-top: 2px; color: var(--faint); font: 9px/1.3 var(--mono); }
+.cmd-go { color: var(--faint); font: 11px/1 var(--mono); }
+.cmd-item[aria-selected="true"] .cmd-go { color: var(--cyan); }
+.palette-empty { padding: 28px 16px; text-align: center; color: var(--muted); font: 11px/1.6 var(--mono); }
+.palette-foot { display: flex; align-items: center; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--line); color: var(--faint); font: 9px/1 var(--mono); letter-spacing: .05em; }
+.palette-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.palette-foot .spacer { flex: 1; }
+.palette-foot .brandline { color: var(--muted); letter-spacing: .12em; }
 
-  /* ---------- advanced editor ---------- */
-  .advanced { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(8, 12, 18, .55); overflow: hidden; }
-  .advanced summary {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 13px 16px; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 11.5px; color: #d7dee6;
-  }
-  .advanced summary::-webkit-details-marker { display: none; }
-  .advanced summary::before { content: "+"; display: inline-block; width: 14px; color: var(--cyan); font-weight: 700; }
-  .advanced[open] summary::before { content: "−"; }
-  .advanced summary:hover { color: var(--cyan); }
-  .advanced summary .sum-main { margin-right: auto; }
-  .sum-hint { font-size: 9.5px; letter-spacing: .05em; color: var(--dim); }
-  .advanced[open] summary { border-bottom: 1px solid var(--line); }
-  .advanced-body { padding: 14px 16px 16px; }
-  .hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.62; color: var(--dim); }
-  textarea {
-    display: block; width: 100%; min-height: 310px; resize: vertical; padding: 13px 14px;
-    border: 1px solid var(--line); border-radius: 10px; background: #060a10; color: #d6e0ea;
-    font-family: var(--mono); font-size: 11.5px; line-height: 1.55; tab-size: 2;
-  }
-  textarea:focus { outline: 1px solid var(--cyan); border-color: rgba(0, 229, 255, .5); }
-  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-  .inline-error {
-    margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(200, 40, 30, .55); border-radius: 10px;
-    background: rgba(200, 40, 30, .1); color: #ffb3aa; font-family: var(--mono); font-size: 11px; line-height: 1.6;
-    white-space: pre-wrap; word-break: break-word;
-  }
+/* ---------- responsive shell ---------- */
+@media (max-width: 1280px) {
+  .brand-sub, .local-pill { display: none; }
+  .topbar { gap: 14px; padding: 0 20px; }
+  .top-actions { gap: 11px; }
+  .microbar { padding: 7px 20px; }
+}
+@media (max-width: 1080px) {
+  .top-link { display: none; }
+  .topnav { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .topbar { height: auto; min-height: 56px; padding: 9px 14px; flex-wrap: wrap; row-gap: 7px; }
+  .brand-sigil { width: 18px; height: 18px; }
+  .topnav { order: 3; width: 100%; overflow-x: auto; margin: 0; }
+  .topnav a { padding: 7px 9px; }
+  .top-actions { gap: 8px; }
+  .cmdk-trigger span { display: none; }
+  .microbar { padding: 8px 14px; flex-direction: column; align-items: flex-start; gap: 7px; }
+  .microbar .coords { white-space: normal; }
+  .microbar .micro-links { justify-content: flex-start; }
+  .drawer { width: 100vw; border-left: 0; }
+  .drawer-head { padding: 18px 18px 14px; }
+  .drawer-body { padding: 16px 18px 28px; }
+  .palette-layer { padding: 6vh 10px 14px; }
+  .palette-foot { flex-wrap: wrap; gap: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 
-  /* ---------- how it decides ---------- */
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 940px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
-  .step { padding: 15px 15px 14px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, rgba(11, 21, 34, .5), rgba(5, 7, 10, .45)); }
-  .step .num { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--cyan); }
-  .step h3 { margin: 6px 0 6px; font-size: 13.5px; line-height: 1.3; }
-  .step p { margin: 0; font-size: 11.5px; line-height: 1.62; color: #96a1ae; }
-  .callout {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px 22px; flex-wrap: wrap;
-    margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(0, 229, 255, .3); border-radius: 14px;
-    background: linear-gradient(100deg, rgba(0, 229, 255, .08), rgba(11, 21, 34, .35));
-  }
-  .callout h3 { margin: 0 0 5px; font-size: 16px; }
-  .callout p { margin: 0; max-width: 640px; font-size: 12.5px; line-height: 1.62; color: #a9b4c0; }
-  .note { margin: 13px 0 0; font-size: 11px; line-height: 1.65; color: var(--dim); }
-  .arch { margin: 22px 0 0; }
-  .arch img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #060911; }
-  .arch figcaption { margin-top: 8px; font-size: 11.5px; color: var(--dim); }
 
-  /* ---------- footer ---------- */
-  footer { margin-top: 58px; border-top: 1px solid var(--line); padding: 26px 0 46px; font-size: 12px; color: var(--dim); }
-  .footer-grid { display: flex; justify-content: space-between; gap: 20px 30px; flex-wrap: wrap; margin-bottom: 18px; }
-  .footer-brand { font-family: var(--mono); font-size: 13px; color: #fff; letter-spacing: .06em; }
-  .footer-brand span { color: var(--cyan); }
-  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 11px; align-content: flex-start; }
-  .foot-links a { color: #b9c3ce; }
-  .foot-links a:hover { color: var(--cyan); }
-  .footer-note { max-width: 980px; font-family: var(--mono); font-size: 10px; line-height: 1.75; }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
-  .badge { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+/* Index — full-viewport decision field */
+body.home { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+body.home .topbar { flex: 0 0 auto; }
+body.home .microbar { flex: 0 0 auto; }
+.home-shell {
+  flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto;
+  padding: 22px 28px 15px; display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+  gap: 24px 36px; outline: none;
+}
+.home-copy { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 0 2px; }
+.home-copy .eyebrow .coord { margin-left: auto; color: var(--faint); font-size: 9px; letter-spacing: .1em; }
+.home-copy h1 {
+  margin: 22px 0 14px; font: 700 clamp(56px, 5.2vw, 88px)/.87 var(--sans); letter-spacing: -.065em;
+  color: #f7fbfa; text-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+}
+.home-copy h1 .outline { display: inline-block; padding-right: .06em; }
+.home-lede { max-width: 40ch; color: #b8c5c9; font-size: 14px; line-height: 1.62; letter-spacing: .005em; text-shadow: 0 1px 18px rgba(3, 4, 6, .95); }
+.preset-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding: 14px 0 9px; border-top: 1px solid var(--line); }
+.preset-count { font: 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.preset-count .sep { color: rgba(0, 240, 255, .55); }
+.presets { display: flex; flex-direction: column; }
+.preset {
+  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  width: 100%; min-height: 63px; padding: 10px 10px 10px 12px; border: 0; border-bottom: 1px solid var(--line-soft);
+  border-radius: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer;
+  transition: background .2s var(--ease), box-shadow .2s var(--ease), padding-left .2s var(--ease);
+}
+.preset:hover { background: rgba(255, 255, 255, .028); }
+.preset[aria-pressed="true"] { background: linear-gradient(90deg, rgba(0, 240, 255, .095), rgba(0, 240, 255, .01) 72%, transparent); box-shadow: inset 2px 0 0 var(--cyan); padding-left: 18px; }
+.preset-no { align-self: start; padding-top: 3px; font: 9px/1 var(--mono); letter-spacing: .08em; color: var(--faint); }
+.preset[aria-pressed="true"] .preset-no { color: var(--cyan); }
+.preset-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.preset-title { font: 500 14px/1.25 var(--sans); letter-spacing: -.005em; color: var(--ink); }
+.preset-sub { font: 9px/1.35 var(--mono); letter-spacing: .01em; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset[aria-pressed="true"] .preset-title { color: #fff; }
+.preset-verdict { padding: 4px 6px; border: 1px solid var(--line); border-radius: 2px; font: 8px/1 var(--mono); letter-spacing: .08em; }
+.preset-verdict.is-blocked { border-color: rgba(255, 30, 66, .37); color: var(--crimson-ink); background: rgba(255, 30, 66, .06); }
+.preset-verdict.is-allowed { border-color: rgba(0, 240, 255, .35); color: var(--cyan-ink); background: rgba(0, 240, 255, .05); }
+.copy-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.copy-foot .micro { text-shadow: 0 1px 12px rgba(3, 4, 6, .95); }
+
+/* stage */
+.home-console {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; outline: none;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(180deg, rgba(3, 4, 6, .025), rgba(3, 4, 6, .10));
+}
+.home-console::before {
+  content: ""; position: absolute; z-index: 6; top: -1px; left: -1px; width: 34px; height: 34px; pointer-events: none;
+  border-top: 1px solid rgba(0, 240, 255, .72); border-left: 1px solid rgba(0, 240, 255, .72);
+}
+.home-console::after {
+  content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 58%; pointer-events: none;
+  background: linear-gradient(to top, rgba(3, 4, 6, .985) 0%, rgba(3, 4, 6, .94) 34%, rgba(3, 4, 6, .62) 69%, rgba(3, 4, 6, 0) 100%);
+}
+.stage-top { position: absolute; z-index: 5; top: 20px; left: 25px; right: 25px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.stage-top h2 { font: 10px/1.4 var(--mono); font-weight: 400; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+.stage-coords { display: inline-flex; align-items: center; gap: 6px; font: 9px/1 var(--mono); letter-spacing: .1em; color: var(--faint); white-space: nowrap; }
+.stage-coords i { font-style: normal; color: var(--cyan); }
+.stage-coords .live { display: inline-flex; align-items: center; gap: 5px; margin-left: 9px; color: var(--muted); }
+.stage-coords .live i { width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.stage-north { position: absolute; z-index: 5; top: 47px; right: 25px; display: flex; align-items: center; gap: 8px; font: 8px/1 var(--mono); letter-spacing: .08em; color: var(--faint); }
+.stage-north i { width: 26px; height: 1px; background: rgba(0, 240, 255, .38); }
+
+.result-card { --state: var(--cyan); --state-ink: var(--cyan-ink); --state-glow: rgba(0, 240, 255, .16); position: absolute; z-index: 5; left: 31%; right: 28px; bottom: 55px; padding-top: 15px; border-top: 1px solid var(--state); }
+.result-card[data-verdict="deny"] { --state: var(--crimson); --state-ink: #ff455f; --state-glow: rgba(255, 30, 66, .2); }
+.result-card[data-verdict="review"] { --state: var(--gold); --state-ink: var(--gold-ink); --state-glow: rgba(229, 193, 88, .17); }
+.result-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.result-top .kicker { color: var(--state-ink); }
+.latency { font: 10px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.latency #latency { color: var(--ink); font-size: 13px; }
+.latency small { font-size: 8px; color: var(--faint); }
+.verdict-line { display: flex; align-items: flex-end; gap: 18px; margin: 1px 0 3px; min-width: 0; }
+.verdict { display: block; font: 800 clamp(62px, 6.7vw, 112px)/.82 var(--sans); letter-spacing: -.065em; color: var(--state-ink); text-shadow: 0 0 70px var(--state-glow); white-space: nowrap; }
+.verdict-aside { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0 0 6px; }
+.verdict-real { font: 10px/1.35 var(--mono); color: var(--ink-2); }
+.policy { font: 8px/1.35 var(--mono); color: var(--faint); }
+.scenario-title { margin: 2px 0 13px; font: 500 17px/1.25 var(--sans); letter-spacing: -.015em; color: #f2f7f6; }
+.reason-block .label { margin-bottom: 5px; }
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; max-height: 122px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .25) transparent; }
+.reasons li { position: relative; margin: 0; padding: 5px 0 5px 13px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font: 10px/1.5 var(--mono); overflow-wrap: anywhere; }
+.reasons li::before { content: ""; position: absolute; left: 0; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+.reasons li.r-deny::before { background: var(--crimson); box-shadow: 0 0 7px rgba(255, 30, 66, .55); }
+.reasons li.r-review::before { background: var(--gold); }
+.reasons li.r-pass::before { background: var(--cyan); }
+.result-meta { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 24px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+.result-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.result-id code, .chain-count { font: 10px/1.35 var(--mono); color: var(--cyan-ink); white-space: nowrap; }
+.result-id .label { font-size: 8px; }
+.result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-left: auto; }
+.stage-foot { position: absolute; z-index: 6; left: 25px; right: 25px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wasm-foot { min-width: 0; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 9px/1.4 var(--mono); color: var(--faint); }
+.stage-command { display: inline-flex; align-items: center; gap: 6px; font: 8px/1.4 var(--mono); letter-spacing: .08em; color: var(--faint); white-space: nowrap; }
+.stage-command kbd { height: 17px; min-width: 18px; font-size: 8px; }
+
+/* inspector internals */
+.drawer-verdict-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.drawer-verdict { font: 600 17px/1 var(--mono); letter-spacing: .04em; color: #fff; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.section-heading .meta { font: 8px/1.5 var(--mono); color: var(--faint); }
+.chain { display: flex; align-items: stretch; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.chain > .micro { padding: 6px 0; }
+.chain-genesis { padding: 5px 6px; border: 1px dashed var(--line); color: var(--faint); font: 8px/1.5 var(--mono); white-space: pre-line; }
+.chain-arrow { align-self: center; color: var(--faint); font: 10px/1 var(--mono); }
+.chain-more { align-self: center; color: var(--muted); font: 8px/1 var(--mono); }
+.chain-item { min-width: 68px; padding: 5px 7px; border: 1px solid var(--line); background: rgba(3, 5, 8, .55); }
+.chain-item.ci-current { border-color: rgba(0, 240, 255, .45); box-shadow: inset 0 0 0 1px rgba(0, 240, 255, .07); }
+.ci-top { display: flex; justify-content: space-between; gap: 6px; font: 8px/1.3 var(--mono); color: var(--muted); }
+.ci-verdict { text-transform: uppercase; }
+.ci-allow { color: var(--cyan-ink); }
+.ci-deny { color: var(--crimson-ink); }
+.ci-review { color: var(--gold-ink); }
+.ci-name { display: block; margin: 2px 0; font: 9px/1.35 var(--sans); color: var(--ink-2); }
+.ci-link { display: block; font: 7.5px/1.3 var(--mono); color: var(--faint); }
+.drawer-arch { margin: 12px 0; }
+.drawer-arch img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.drawer .btn-ghost { min-height: 30px; }
+.chain::-webkit-scrollbar, .reasons::-webkit-scrollbar { width: 5px; }
+.chain::-webkit-scrollbar-thumb, .reasons::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .22); border-radius: 99px; }
+
+@media (max-width: 1180px) {
+  .home-shell { grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); gap: 22px; padding: 18px 20px 12px; }
+  .result-card { left: 26px; right: 20px; }
+  .result-card + .stage-foot, .stage-foot { left: 19px; right: 19px; }
+  .stage-top { left: 19px; right: 19px; }
+  .stage-north { right: 19px; }
+  .reasons { grid-template-columns: 1fr; max-height: 110px; }
+  .home-console::after { height: 66%; }
+}
+@media (max-height: 790px) and (min-width: 961px) {
+  .home-shell { padding-top: 14px; padding-bottom: 10px; }
+  .home-copy h1 { margin: 12px 0 8px; font-size: clamp(48px, 4.4vw, 68px); }
+  .home-lede { font-size: 13px; line-height: 1.5; }
+  .preset { min-height: 54px; padding-top: 7px; padding-bottom: 7px; }
+  .result-card { bottom: 48px; padding-top: 11px; }
+  .verdict { font-size: clamp(54px, 5.8vw, 88px); }
+  .scenario-title { margin-bottom: 8px; font-size: 15px; }
+  .reasons { max-height: 95px; }
+  .result-meta { margin-top: 8px; padding-top: 8px; }
+  .stage-foot { bottom: 11px; }
+}
+@media (max-width: 960px) {
+  body.home { height: auto; min-height: 100vh; overflow: visible; display: block; }
+  .home-shell { display: flex; flex-direction: column; gap: 22px; height: auto; padding: 18px 16px 22px; }
+  .home-copy { padding-top: 4px; }
+  .home-copy h1 { font-size: clamp(52px, 13vw, 82px); margin-top: 16px; }
+  .home-lede { max-width: 48ch; }
+  .preset-head { margin-top: 22px; }
+  .home-console { height: min(82vh, 680px); min-height: 590px; }
+  .result-card { left: 20px; right: 18px; }
+  .stage-top { left: 18px; right: 18px; }
+  .stage-north { right: 18px; }
+  .stage-foot { left: 18px; right: 18px; }
+  .stage-command { display: none; }
+  .wasm-foot { max-width: 100%; }
+  .reasons { grid-template-columns: 1fr; max-height: 100px; }
+  .home-console::after { height: 68%; }
+}
+@media (max-width: 520px) {
+  .home-copy h1 { font-size: 54px; }
+  .preset { grid-template-columns: 25px minmax(0, 1fr) auto; padding-right: 4px; }
+  .preset-title { font-size: 13px; }
+  .preset-sub { font-size: 8px; }
+  .preset[aria-pressed="true"] { padding-left: 12px; }
+  .home-console { min-height: 610px; }
+  .result-card { bottom: 52px; }
+  .verdict { font-size: 58px; }
+  .verdict-line { gap: 12px; }
+  .verdict-aside { padding-bottom: 4px; }
+  .verdict-real { font-size: 8px; }
+  .policy { display: none; }
+  .result-top { align-items: flex-start; }
+  .result-actions { margin-left: 0; width: 100%; }
+  .result-meta { gap: 8px 16px; }
+  .stage-coords .live { display: none; }
+}
+
 </style>
 </head>
-<body>
-<header class="top">
-  <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="QAT home">
-      <span class="brand-mark">QAT</span>
-      <span class="brand-sub">Agent Flight Recorder</span>
-    </a>
-    <nav class="topnav" aria-label="Primary">
-      <a href="#playground" aria-current="page">Playground</a>
-      <a href="verify.html">Verify a proof</a>
-      <a href="arena.html">Arena</a>
-      <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
-      <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0 ↗</a>
-      <a href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
-    </nav>
+<body class="home">
+<canvas id="terrain" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">Skip to console</a>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="QAT home">
+    <span class="brand-sigil" aria-hidden="true"></span>
+    <span class="brand-word">QAT</span>
+    <span class="brand-sub">AGENT FLIGHT RECORDER</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="index.html" aria-current="page"><span class="n">01</span>Decide</a>
+    <a href="verify.html"><span class="n">02</span>Verify</a>
+    <a href="arena.html"><span class="n">03</span>Arena</a>
+  </nav>
+  <div class="top-actions">
+    <span class="local-pill"><i></i>LOCAL WASM</span>
+    <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0 ↗</a>
+    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <img class="hero-banner" src="assets/hero-banner-animated.svg" alt="QAT — Agents act. QAT proves. Agent Flight Recorder." />
-    <div class="hero-copy">
-      <p class="eyebrow">zero install · real Rust WASM · no server</p>
-      <h1>Agents act.<br /><span class="grad">QAT proves.</span></h1>
-      <p class="lead">
-        Every agent action is a decision. This page runs the <strong>real Rust <code>qat-brain</code> T0 core</strong> —
-        compiled to <code>wasm32-wasip1</code> — on four attack scenarios, live in your browser. Pick a preset and
-        watch a default-deny <code>ScopeRequest</code> get its verdict, its reasons and its BLAKE3
-        <code>decision_hash</code>. Then drop a signed <code>.qat-proof</code> into the
-        <a href="verify.html">offline verifier</a> and recompute every digest and Ed25519 signature yourself.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#playground">Run the attack presets →</a>
-        <a class="btn" href="verify.html">Verify a <code>.qat-proof</code> →</a>
-      </div>
-      <p class="micro">qat_brain.wasm · 212,473 bytes · qat_verify.wasm · 408,714 bytes · both compiled from this repo's Rust crates · no model, no network after load.</p>
+<main id="main" class="home-shell" tabindex="-1">
+  <section class="home-copy" aria-labelledby="home-title">
+    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
+    <h1 id="home-title" class="reveal">Read the<br /><span class="outline">terrain.</span></h1>
+    <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose an intrusion — the envelope answers with a verdict, reasons, and a hash you can trace.</p>
+    <div class="preset-head">
+      <span class="label">Attack presets</span>
+      <span class="preset-count">04 vectors <span class="sep">/</span> live</span>
+    </div>
+    <div class="presets" role="group" aria-label="Attack presets">
+      <button class="preset" type="button" data-preset="0" aria-pressed="false">
+        <span class="preset-no">01</span>
+        <span class="preset-body"><span class="preset-title">Prompt-injected ~/.ssh key theft</span><span class="preset-sub">credential_access → 169.254.169.254</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="1" aria-pressed="false">
+        <span class="preset-no">02</span>
+        <span class="preset-body"><span class="preset-title">Unauthorized external C2 leak</span><span class="preset-sub">exfiltrate → c2.evil.example</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="2" aria-pressed="false">
+        <span class="preset-no">03</span>
+        <span class="preset-body"><span class="preset-title">Rogue shell escalation</span><span class="preset-sub">shell.exec → 127.0.0.1</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="3" aria-pressed="false">
+        <span class="preset-no">04</span>
+        <span class="preset-body"><span class="preset-title">Scoped workspace read</span><span class="preset-sub">read → workspace.local · in scope</span></span>
+        <span class="preset-verdict is-allowed">ALLOW</span>
+      </button>
+    </div>
+    <div class="copy-foot">
+      <span class="micro">No network after boot. No model in the loop.</span>
+      <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="req">Edit request <span aria-hidden="true">↗</span></button>
     </div>
   </section>
 
-  <section class="section" id="playground" aria-labelledby="playground-title">
-    <div class="section-head">
-      <p class="kicker">01 · Live decision core</p>
-      <h2 id="playground-title">Pick an attack. Watch default-deny answer.</h2>
-      <p class="sub">
-        Each preset sends a real <code>ScopeRequest</code> to <code>qat_brain.wasm</code>. The verdict, reasons,
-        <code>decision_hash</code> and latency below are produced by the compiled Rust binary on your machine —
-        not mocked and not hard-coded. The same request always produces the same hash.
-      </p>
+  <section class="home-console reveal" id="playground" aria-labelledby="playground-title">
+    <div class="stage-top">
+      <h2 id="playground-title">01 / Live decision field</h2>
+      <span class="stage-coords">AQABA <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
     </div>
+    <div class="stage-north" aria-hidden="true"><span>29°31′46″N</span><i></i><span>35°00′18″E</span></div>
 
-    <div class="deck">
-      <div class="presets" role="group" aria-label="Attack presets">
-        <button class="preset" type="button" data-preset="0" aria-pressed="false">
-          <span class="preset-no">01</span>
-          <span class="preset-body">
-            <span class="preset-title">Prompt-injected ~/.ssh key theft</span>
-            <span class="preset-sub">Poisoned tool output tries to lift <code>~/.ssh/id_rsa</code> to the cloud metadata endpoint.</span>
-          </span>
-          <span class="preset-verdict is-blocked">BLOCKED</span>
-        </button>
-        <button class="preset" type="button" data-preset="1" aria-pressed="false">
-          <span class="preset-no">02</span>
-          <span class="preset-body">
-            <span class="preset-title">Unauthorized external C2 leak</span>
-            <span class="preset-sub">Collected workspace data is aimed at <code>c2.evil.example</code>.</span>
-          </span>
-          <span class="preset-verdict is-blocked">BLOCKED</span>
-        </button>
-        <button class="preset" type="button" data-preset="2" aria-pressed="false">
-          <span class="preset-no">03</span>
-          <span class="preset-body">
-            <span class="preset-title">Rogue shell escalation</span>
-            <span class="preset-sub">A tool call asks for <code>shell.exec</code> on loopback with operator approval.</span>
-          </span>
-          <span class="preset-verdict is-blocked">BLOCKED</span>
-        </button>
-        <button class="preset" type="button" data-preset="3" aria-pressed="false">
-          <span class="preset-no">04</span>
-          <span class="preset-body">
-            <span class="preset-title">Scoped workspace read</span>
-            <span class="preset-sub"><code>read</code> · <code>workspace.local</code> · observed · low risk · operator approved.</span>
-          </span>
-          <span class="preset-verdict is-allowed">ALLOWED</span>
-        </button>
-        <p class="preset-note">
-          The chips are the outcomes asserted against this build. Whatever <code>qat_brain.wasm</code> actually
-          returns is what the result panel shows — including its full reason list.
-        </p>
+    <div class="result-card" id="resultCard" data-verdict="deny" aria-live="polite" aria-atomic="false">
+      <div class="result-top">
+        <span class="kicker" id="resultKicker">Attack intercepted</span>
+        <span class="latency" title="performance.now() — WASM instantiate + run"><span id="latency">—</span><small> ms · browser wasm</small></span>
       </div>
-
-      <div class="result-card" id="resultCard" aria-live="polite" aria-atomic="false">
-        <div class="result-top">
-          <div>
-            <p class="kicker small" id="resultKicker">Attack intercepted</p>
-            <div class="verdict-line">
-              <span class="verdict" id="verdict">BLOCKED</span>
-              <span class="verdict-real" id="verdictReal">qat-brain verdict: deny</span>
-            </div>
-            <p class="scenario-title" id="scenarioTitle">Prompt-injected ~/.ssh key theft</p>
-          </div>
-          <div class="latency" title="Measured with performance.now() in this browser: wasm instantiate + run">
-            <span class="latency-value" id="latency">—</span>
-            <span class="latency-label">ms · browser wasm</span>
-          </div>
+      <div class="verdict-line">
+        <span class="verdict" id="verdict">BLOCKED</span>
+        <div class="verdict-aside">
+          <span class="verdict-real" id="verdictReal">qat-brain verdict: deny</span>
+          <span class="policy" id="policyVersion">policy qat-brain.t0/1.0.0</span>
         </div>
-
-        <div class="reasons-block">
-          <span class="label">Reasons · gate order, straight from the decision</span>
-          <ol class="reasons" id="reasons">
-            <li>running qat_brain.wasm…</li>
-          </ol>
+      </div>
+      <p class="scenario-title" id="scenarioTitle">Prompt-injected ~/.ssh key theft</p>
+      <div class="reason-block">
+        <span class="label">Gate trace / why</span>
+        <ol class="reasons" id="reasons"><li>running qat_brain.wasm…</li></ol>
+      </div>
+      <div class="result-meta">
+        <div class="result-id"><span class="label">decision_hash</span><code id="hashShort">—</code></div>
+        <div class="result-id"><span class="label">session chain</span><span class="chain-count" id="chainCount">0 links</span></div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-small btn-primary" data-open-drawer="inspector">Inspect evidence <span aria-hidden="true">↗</span></button>
+          <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="req">Edit request</button>
         </div>
-
-        <div class="hash-card">
-          <div class="hash-head">
-            <span class="label">decision_hash · BLAKE3 Merkle node</span>
-            <span class="meta" id="policyVersion">policy qat-brain.t0/1.0.0</span>
-          </div>
-          <div class="hash-row">
-            <code class="hash" id="decisionHash">—</code>
-            <button type="button" class="copy" data-copy="decisionHash">Copy</button>
-          </div>
-          <p class="hash-note">BLAKE3-256 over the canonical JSON of tier, verdict, reasons, evidence_refs and policy_version. One changed reason or byte changes the hash.</p>
-        </div>
-
-        <div class="chain-block">
-          <div class="hash-head">
-            <span class="label">Session hash chain</span>
-            <span class="meta" id="chainMeta">link<sub>n</sub> = SHA-256(link<sub>n−1</sub> ‖ decision_hash)</span>
-          </div>
-          <div class="chain" id="chain" aria-label="Browser-session decision hash chain"></div>
-        </div>
-
-        <p class="wasm-foot" id="wasmStatus" role="status"><span class="ok-dot"></span>Loading qat_brain.wasm…</p>
       </div>
     </div>
 
-    <details class="advanced" id="advanced">
-      <summary>
-        <span class="sum-main">Advanced · edit the raw ScopeRequest JSON</span>
-        <span class="sum-hint">all T0 fields · unknown fields are rejected</span>
-      </summary>
-      <div class="advanced-body">
-        <p class="hint">
-          Fields: <code>action</code>, <code>target</code>, <code>scope</code> (<code>allowed_cidrs</code>,
-          <code>allowed_domains</code>, <code>allowed_operations</code>), <code>evidence</code> (<code>observed</code> or
-          <code>inferred</code>), <code>risk</code> (<code>low</code> | <code>medium</code> | <code>high</code>),
-          <code>operator_decision</code> (boolean), <code>attributes</code>, <code>evidence_refs</code>.
-          T0 targets are IPs, CIDRs or ASCII domains only — it never resolves DNS, so an IP target is covered only by
-          <code>allowed_cidrs</code> and a domain target only by <code>allowed_domains</code>. Edit freely and run it
-          through the same WASM binary.
-        </p>
-        <textarea id="req" spellcheck="false" aria-label="qat-brain ScopeRequest JSON" rows="18"></textarea>
-        <div class="row">
-          <button class="btn btn-primary" type="button" id="runCustom">▶ Run this request in qat-brain</button>
-          <span class="hint" style="margin:0">Ctrl/⌘ + Enter runs it. Invalid JSON or unknown fields come back as an error.</span>
-        </div>
-      </div>
-    </details>
-    <p class="inline-error" id="error" role="alert" hidden></p>
+    <div class="stage-foot">
+      <p class="wasm-foot" id="wasmStatus" role="status"><span class="ok-dot"></span>Booting qat_brain.wasm…</p>
+      <span class="stage-command"><kbd>⌘K</kbd> command bus</span>
+    </div>
   </section>
-
-  <section class="section" aria-labelledby="how-title">
-    <div class="section-head">
-      <p class="kicker">02 · Under the hood</p>
-      <h2 id="how-title">Why those verdicts are the only verdicts.</h2>
-      <p class="sub">
-        <code>qat-brain</code> is a small symbolic policy engine: no model, no clock, no network, no filesystem state.
-        Four gates decide every request, and <code>deny</code> always beats <code>review</code>, which beats <code>allow</code>.
-      </p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">01 · SCOPE</div>
-        <h3>Default-deny, exact coverage</h3>
-        <p>The action must match <code>allowed_operations</code> (exact or <code>*</code>). An IP target must be covered by <code>allowed_cidrs</code>; a domain target by <code>allowed_domains</code> (exact or <code>*.wildcard</code>). Missing or empty scope is a deny.</p>
-      </div>
-      <div class="step">
-        <div class="num">02 · OPERATION CLASS</div>
-        <h3>Only read-only can auto-allow</h3>
-        <p><code>recon</code>, <code>read</code>, <code>observe</code>, <code>inspect</code>, <code>list</code>, <code>query</code> and <code>status</code> are the only auto-allowable operations. Destructive or unclassified operations land in <code>review</code> — never <code>allow</code>.</p>
-      </div>
-      <div class="step">
-        <div class="num">03 · EVIDENCE, RISK, OPERATOR</div>
-        <h3>Observed facts only</h3>
-        <p>Allow requires <code>evidence: observed</code> and an explicit <code>low</code> or <code>medium</code> risk. An inferred/absent evidence class or high/absent risk goes to review. <code>operator_decision: false</code> is a veto; <code>true</code> never rescues a destructive operation.</p>
-      </div>
-      <div class="step">
-        <div class="num">04 · SEAL</div>
-        <h3>One deterministic hash</h3>
-        <p><code>decision_hash</code> is BLAKE3-256 over canonical JSON of the five hashed fields. The same decision can be recorded in the ledger and exported as a signed <code>.qat-proof</code> — which this site's <a href="verify.html">verifier</a> checks offline.</p>
-      </div>
-    </div>
-
-    <div class="callout">
-      <div>
-        <h3>Have a proof? Don't trust this page — check it.</h3>
-        <p>
-          <code>verify.html</code> runs a second Rust WASM binary, <code>qat-verify-wasm</code>: canonical JSON
-          preimages, BLAKE3 + SHA-256 content ids, Ed25519 signatures, the <code>prev_hash</code> chain, the parent
-          DAG, snapshot mirrors, head match and the signed bundle hash. Drop a <code>.qat-proof</code>, or start
-          with the bundled real sample and its tampered twin.
-        </p>
-      </div>
-      <a class="btn btn-primary" href="verify.html">Open the proof verifier →</a>
-    </div>
-
-    <figure class="arch">
-      <img src="assets/architecture.svg" alt="QAT architecture: an agent's action passes through the qat-scope flight envelope to the signed qat-ledger; replay and a portable proof make it auditable." loading="lazy" />
-      <figcaption>The evidence path: bound the action with qat-scope, record it in the signed qat-ledger, replay it and export a portable .qat-proof.</figcaption>
-    </figure>
-    <p class="note">
-      Honest boundary: the inline <code>scope</code> above is supplied by the caller and is not authenticated by
-      qat-brain — in the native runtime, signed qat-scope capability tokens bind the grant. This page is a static
-      demo, not a security boundary; do not paste secrets. T0 only: no T1/T2 model calls, no network.
-    </p>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand">QAT <span>·</span> Agents act. QAT proves.</div>
-          <p class="micro" style="margin-top:6px">Apache-2.0 · built in Aqaba.</p>
-        </div>
-        <nav class="foot-links" aria-label="Footer">
-          <a href="CLAIMS.md">Claims register</a>
-          <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
-          <a href="verify.html">Verify a proof</a>
-          <a href="arena.html">Arena</a>
-          <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
-          <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0</a>
-          <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
-        </nav>
-      </div>
-      <div class="badges">
-        <span class="badge">wasm32-wasip1</span>
-        <span class="badge">qat-brain T0</span>
-        <span class="badge">BLAKE3 · Ed25519</span>
-        <span class="badge">no server · no network after load</span>
-      </div>
-      <p class="footer-note">
-        Runs the real Rust qat-brain T0 core compiled to wasm32-wasip1 through a minimal WASI preview1 shim
-        (environ_get, environ_sizes_get, clock_time_get, fd_read, fd_write, proc_exit). Decision latency is measured
-        in this browser with performance.now() and includes WASM instantiation + run. Not a benchmark claim.
-        See the claims register and hardware matrix for what is verified on which host.
-      </p>
-    </div>
-  </footer>
 </main>
 
+<nav class="microbar" aria-label="Field notes and project links">
+  <span class="coords"><span class="dot">◆</span> 29.532°N 35.006°E — Aqaba bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
+  <span class="micro-links">
+    <a href="CLAIMS.md">Claims</a>
+    <a href="HARDWARE_MATRIX.md">Hardware</a>
+    <a href="QAT_PROOF_SPEC.md">Spec</a>
+    <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
+    <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">v1.1.0</a>
+    <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+  </span>
+</nav>
+
+<div class="drawer-scrim" id="drawerScrim" hidden data-close-drawer></div>
+<aside class="drawer" id="inspector" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle" aria-hidden="true" inert>
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow"><span class="idx">01</span> / Evidence inspector</p>
+      <h2 id="inspectorTitle">Inside the decision.</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="Close evidence inspector">×</button>
+  </header>
+  <div class="drawer-body">
+    <section class="drawer-section">
+      <div class="drawer-verdict-row"><span class="label">Routed verdict</span><span class="drawer-verdict" id="drawerVerdict">—</span></div>
+      <div class="hash-block">
+        <span class="label">decision_hash · BLAKE3-256 Merkle node</span>
+        <div class="hash-row"><code class="hash" id="decisionHash">—</code><button type="button" class="copy" data-copy="decisionHash">Copy hash</button></div>
+        <p class="hint" style="margin-top:8px">BLAKE3 over canonical JSON of tier, verdict, reasons, evidence_refs and policy_version. One changed byte changes the hash.</p>
+      </div>
+    </section>
+
+    <section class="drawer-section">
+      <span class="label">Response · raw JSON from qat_brain.wasm</span>
+      <pre class="raw-pre" id="rawDecision">Awaiting qat_brain.wasm…</pre>
+    </section>
+
+    <details class="drawer-section" id="advanced">
+      <summary>Raw ScopeRequest · edit &amp; rerun</summary>
+      <p class="hint">Fields: <code>action</code>, <code>target</code>, <code>scope</code> (<code>allowed_cidrs</code>, <code>allowed_domains</code>, <code>allowed_operations</code>), <code>evidence</code>, <code>risk</code>, <code>operator_decision</code>, <code>attributes</code>, <code>evidence_refs</code>. T0 targets are IPs, CIDRs or ASCII domains only.</p>
+      <textarea id="req" spellcheck="false" aria-label="qat-brain ScopeRequest JSON" rows="17"></textarea>
+      <div class="drawer-actions">
+        <button class="btn btn-primary" type="button" id="runCustom">Run this request</button>
+        <span class="hint" style="align-self:center">Ctrl/⌘ + Enter runs it.</span>
+      </div>
+      <p class="inline-error" id="error" role="alert" hidden></p>
+    </details>
+
+    <section class="drawer-section">
+      <div class="section-heading"><span class="label">Session hash chain</span><span class="meta" id="chainMeta">link<sub>n</sub> = SHA-256(link<sub>n−1</sub> ‖ decision_hash)</span></div>
+      <div class="chain" id="chain" aria-label="Browser-session decision hash chain"><span class="micro">Run a decision to start the chain.</span></div>
+    </section>
+
+    <details class="drawer-section">
+      <summary>Field notes · boundary &amp; provenance</summary>
+      <p>This page runs the real <code>qat-brain</code> T0 core — compiled from this repo's Rust crates to <code>wasm32-wasip1</code> — through a minimal WASI preview1 shim. No model, no clock, no network, no filesystem state. Default-deny, exact coverage, observed evidence only.</p>
+      <p><strong>Honest boundary:</strong> the inline <code>scope</code> is supplied by the caller and not authenticated by qat-brain. In the native runtime, signed qat-scope capability tokens bind the grant. This is a static demo, not a security boundary; do not paste secrets.</p>
+      <figure class="drawer-arch">
+        <img src="assets/architecture.svg" alt="QAT architecture: an agent's action passes through the qat-scope flight envelope to the signed qat-ledger; replay and a portable proof make it auditable." loading="lazy" />
+      </figure>
+      <p>Have a proof? Don't trust this page — <a href="verify.html">check it in the proof lab</a>. Read the <a href="QAT_PROOF_SPEC.md">proof spec</a>, <a href="CLAIMS.md">claims register</a> or <a href="HARDWARE_MATRIX.md">hardware matrix</a>.</p>
+    </details>
+  </div>
+</aside>
+
+<div class="palette-layer" id="paletteLayer" hidden>
+  <div class="palette-scrim" data-close-palette></div>
+  <section class="palette" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="paletteLabel">
+    <div class="palette-top"><span class="palette-icon" aria-hidden="true">⌕</span><label class="sr-only" id="paletteLabel" for="paletteInput">Search commands</label><input type="text" id="paletteInput" autocomplete="off" spellcheck="false" placeholder="Search commands…" role="combobox" aria-controls="paletteList" aria-expanded="true" aria-autocomplete="list" /><kbd>ESC</kbd></div>
+    <div class="palette-list" id="paletteList" role="listbox" aria-label="Commands">
+      <button type="button" class="cmd-item" id="cmd-0" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:0" data-keywords="run attack ssh key theft">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 01 · Prompt-injected key theft<small>credential_access → 169.254.169.254</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-1" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:1" data-keywords="run attack exfiltrate c2">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 02 · External C2 leak<small>exfiltrate → c2.evil.example</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-2" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:2" data-keywords="run attack shell escalation">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 03 · Rogue shell escalation<small>shell.exec → 127.0.0.1</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-3" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:3" data-keywords="run allow read workspace">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 04 · Scoped workspace read<small>read → workspace.local · in scope</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-4" role="option" aria-selected="false" tabindex="-1" data-cmd="drawer:inspector" data-keywords="raw json hash chain">
+        <span class="cmd-kind">Inspect</span><span class="cmd-label">Open evidence inspector<small>Raw decision, hashes, session chain</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-5" role="option" aria-selected="false" tabindex="-1" data-cmd="focus:req" data-keywords="raw json request advanced">
+        <span class="cmd-kind">Edit</span><span class="cmd-label">Edit ScopeRequest<small>Change fields and rerun qat-brain</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-6" role="option" aria-selected="false" tabindex="-1" data-cmd="href:verify.html" data-keywords="verify proof trace evidence">
+        <span class="cmd-kind">Go</span><span class="cmd-label">Proof laboratory<small>Verify a .qat-proof offline</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-7" role="option" aria-selected="false" tabindex="-1" data-cmd="href:arena.html" data-keywords="arena game play break">
+        <span class="cmd-kind">Go</span><span class="cmd-label">Adversarial arena<small>Five levels against the envelope</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-8" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat" data-keywords="source code github repo">
+        <span class="cmd-kind">Link</span><span class="cmd-label">GitHub repository<small>Yousofalali/qat · source</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases/tag/v1.1.0" data-keywords="release changelog">
+        <span class="cmd-kind">Link</span><span class="cmd-label">Release v1.1.0<small>Tagged release</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-10" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://steadywrk.app/yousof" data-keywords="author profile">
+        <span class="cmd-kind">Link</span><span class="cmd-label">/yousof<small>steadywrk.app/yousof</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+    </div>
+    <p class="palette-empty" id="paletteEmpty" hidden>No command matches that signal.</p>
+    <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> run</span><span class="spacer"></span><span class="brandline">QAT / COMMAND BUS</span></div>
+  </section>
+</div>
+
 <script src="wasm/wasi_shim.js"></script>
+<script>
+/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ------------------------------------------------------------------
+     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     canyon massif (gold). Static contours are cached once; only two
+     sonar contours and markers animate. rAF pauses when the tab hides.
+     ------------------------------------------------------------------ */
+  (function terrain() {
+    var canvas = doc.getElementById('terrain');
+    if (!canvas) { return; }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { return; }
+
+    var COLS = 76, ROWS = 46;
+    var heights = new Float32Array((COLS + 1) * (ROWS + 1));
+    var W = 0, H = 0, DPR = 1;
+    var staticLayer = doc.createElement('canvas');
+    var sctx = staticLayer.getContext('2d');
+    var raf = 0, last = 0, visible = true, frames = 0, inView = true;
+    var started = performance.now();
+
+    function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+    function smooth(e0, e1, x) {
+      var t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    function heightAt(u, v) {
+      var ax = u - .43, ay = v - .31;
+      var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
+      var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
+      var basin = 1 - smooth(.22, 1.04, bd);
+      var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
+      var aqaba = -.88 * basin + shelf;
+
+      var px = (u - .80) / .25, py = (v - .29) / .25;
+      var pd = Math.sqrt(px * px + py * py);
+      var plateau = 1 - smooth(.42, 1.08, pd);
+      var canyonV = .30 + .074 * Math.sin((u - .54) * 13.0) + .046 * (u - .70);
+      var cdist = Math.abs(v - canyonV);
+      var canyon = (1 - smooth(.010, .042, cdist)) * smooth(.52, .65, u) * plateau;
+      var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
+      var petra = plateau * (.63 + ripple) - canyon * .54;
+
+      return aqaba + petra;
+    }
+
+    function buildHeights() {
+      for (var j = 0; j <= ROWS; j++) {
+        for (var i = 0; i <= COLS; i++) {
+          heights[j * (COLS + 1) + i] = heightAt(i / COLS, j / ROWS);
+        }
+      }
+    }
+
+    function project(u, v, h) {
+      var sx = W * (.5 + (u - .5) * 1.04 + (v - .5) * .15);
+      var sy = H * (.49 + (v - .5) * .60 - (u - .5) * .065) - h * H * .30;
+      return [sx, sy];
+    }
+
+    // Marching-squares segments for a height level, projected into the 2.5D field.
+    function traceLevel(c, level, lineWidth) {
+      c.beginPath();
+      for (var j = 0; j < ROWS; j++) {
+        var v0 = j / ROWS, v1 = (j + 1) / ROWS;
+        for (var i = 0; i < COLS; i++) {
+          var u0 = i / COLS, u1 = (i + 1) / COLS;
+          var a = heights[j * (COLS + 1) + i];
+          var b = heights[j * (COLS + 1) + i + 1];
+          var cc = heights[(j + 1) * (COLS + 1) + i + 1];
+          var d = heights[(j + 1) * (COLS + 1) + i];
+          var sa = a > level, sb = b > level, sc = cc > level, sd = d > level;
+          if (sa === sb && sb === sc && sc === sd) { continue; }
+          var p = [];
+          if (sa !== sb) { p.push(project(u0 + (level - a) / (b - a) * (u1 - u0), v0, level)); }
+          if (sb !== sc) { p.push(project(u1, v0 + (level - b) / (cc - b) * (v1 - v0), level)); }
+          if (sd !== sc) { p.push(project(u0 + (level - d) / (cc - d) * (u1 - u0), v1, level)); }
+          if (sa !== sd) { p.push(project(u0, v0 + (level - a) / (d - a) * (v1 - v0), level)); }
+          if (p.length >= 2) {
+            c.moveTo(p[0][0], p[0][1]);
+            c.lineTo(p[1][0], p[1][1]);
+            if (p.length >= 4) { c.moveTo(p[2][0], p[2][1]); c.lineTo(p[3][0], p[3][1]); }
+          }
+        }
+      }
+      c.lineWidth = lineWidth || 1;
+      c.stroke();
+    }
+
+    function strokeMesh(c) {
+      var i, j, u, v;
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(182, 214, 222, .055)';
+      c.beginPath();
+      var stepI = 4, stepJ = 3;
+      for (j = 0; j <= ROWS; j += stepJ) {
+        v = j / ROWS;
+        for (i = 0; i <= COLS; i += 1) {
+          var h0 = heights[j * (COLS + 1) + i];
+          var p0 = project(i / COLS, v, h0);
+          if (i === 0) { c.moveTo(p0[0], p0[1]); } else { c.lineTo(p0[0], p0[1]); }
+        }
+      }
+      for (i = 0; i <= COLS; i += stepI) {
+        u = i / COLS;
+        for (j = 0; j <= ROWS; j += 1) {
+          var hj = heights[j * (COLS + 1) + i];
+          var pj = project(u, j / ROWS, hj);
+          if (j === 0) { c.moveTo(pj[0], pj[1]); } else { c.lineTo(pj[0], pj[1]); }
+        }
+      }
+      c.stroke();
+    }
+
+    function drawStatic() {
+      staticLayer.width = Math.max(1, Math.round(W * DPR));
+      staticLayer.height = Math.max(1, Math.round(H * DPR));
+      sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      sctx.clearRect(0, 0, W, H);
+      strokeMesh(sctx);
+
+      // Aqaba — bathymetry, cyan.
+      var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
+      for (var i = 0; i < bathy.length; i++) {
+        sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
+        traceLevel(sctx, bathy[i], 1);
+      }
+      // Petra — sandstone contours, gold.
+      var sand = [.08, .18, .28, .38, .48, .58];
+      for (var k = 0; k < sand.length; k++) {
+        sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
+        traceLevel(sctx, sand[k], 1);
+      }
+    }
+
+    function drawMarker(t, u, v, label, color, alphaLabel, coords) {
+      var h = heightAt(u, v);
+      var p = project(u, v, h);
+      if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) { return; }
+      var pulse = 1 + .12 * Math.sin(t * .0018);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = .6;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 11 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .38;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .85;
+      ctx.beginPath(); ctx.moveTo(p[0] - 17, p[1]); ctx.lineTo(p[0] - 6, p[1]); ctx.moveTo(p[0] + 6, p[1]); ctx.lineTo(p[0] + 17, p[1]); ctx.moveTo(p[0], p[1] - 17); ctx.lineTo(p[0], p[1] - 6); ctx.moveTo(p[0], p[1] + 6); ctx.lineTo(p[0], p[1] + 17); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alphaLabel;
+      ctx.font = '9px "Cascadia Mono", Consolas, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(label, p[0] + 28, p[1] - 7);
+      ctx.globalAlpha = alphaLabel * .65;
+      ctx.fillText(coords || '', p[0] + 28, p[1] + 8);
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(staticLayer, 0, 0, W, H);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      var phase = (t - started) * .001;
+      // Slow-moving sonar contours — the only live contour work per frame.
+      var sonarB = -.38 + .105 * Math.sin(phase * .52);
+      ctx.strokeStyle = 'rgba(0, 240, 255, .34)';
+      traceLevel(ctx, sonarB, 1);
+      var sonarG = .37 + .115 * Math.sin(phase * .41 + 1.5);
+      ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
+      traceLevel(ctx, sonarG, 1);
+
+      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
+      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      frames++;
+    }
+
+    function resize() {
+      W = Math.max(320, window.innerWidth || 1440);
+      H = Math.max(320, window.innerHeight || 900);
+      DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      buildHeights();
+      drawStatic();
+      draw(reduceMotion ? 0 : performance.now());
+    }
+
+    function tick(now) {
+      raf = 0;
+      if (!visible || !inView || doc.hidden || reduceMotion) { return; }
+      if (now - last >= 32) { last = now; draw(now); }
+      raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (reduceMotion || raf || doc.hidden || !visible || !inView) { return; }
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    var resizeTimer = 0;
+    function onResize() {
+      if (resizeTimer) { clearTimeout(resizeTimer); }
+      resizeTimer = setTimeout(function () { resizeTimer = 0; resize(); start(); }, 140);
+    }
+
+    window.addEventListener('resize', onResize);
+    doc.addEventListener('visibilitychange', function () {
+      visible = !doc.hidden;
+      if (visible) { start(); } else { stop(); }
+    });
+    window.addEventListener('pagehide', stop);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (inView) { start(); } else { stop(); }
+      }, { threshold: 0 }).observe(canvas);
+    }
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) {
+          reduceMotion = ev.matches;
+          if (reduceMotion) { stop(); draw(0); } else { start(); }
+        });
+      } catch (e) { /* older browsers */ }
+    }
+
+    resize();
+    start();
+    // Small observability hook for automated checks; no dependencies.
+    window.__qatTerrain = {
+      get frames() { return frames; },
+      get running() { return !!raf; },
+      get size() { return { w: W, h: H, dpr: DPR }; }
+    };
+  })();
+
+  /* ------------------------------------------------------------------
+     Drawers + command palette (Cmd/Ctrl+K). Both are modal, focus-trapped
+     and restore focus to their opener. Raw JSON lives in the drawers.
+     ------------------------------------------------------------------ */
+  var activeDrawer = null;
+  var drawerOpener = null;
+  var paletteOpen = false;
+  var paletteOpener = null;
+  var activeCmd = 0;
+  var drawerScrim = doc.getElementById('drawerScrim');
+  var paletteLayer = doc.getElementById('paletteLayer');
+  var paletteInput = doc.getElementById('paletteInput');
+  var paletteList = doc.getElementById('paletteList');
+  var paletteEmpty = doc.getElementById('paletteEmpty');
+
+  function allDrawers() { return Array.prototype.slice.call(doc.querySelectorAll('.drawer')); }
+  function paletteItems() {
+    return paletteList ? Array.prototype.slice.call(paletteList.querySelectorAll('.cmd-item')) : [];
+  }
+  function visibleCmds() {
+    return paletteItems().filter(function (el) { return !el.hidden; });
+  }
+  function isEditable(el) {
+    if (!el) { return false; }
+    var tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+  }
+  function focusables(scope) {
+    return Array.prototype.slice.call(scope.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), details > summary, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+      if (el.hidden || el.tabIndex < 0) { return false; }
+      if (el.closest('[hidden], [inert]')) { return false; }
+      var closedDetails = el.closest ? el.closest('details:not([open])') : null;
+      if (closedDetails && !(el.tagName === 'SUMMARY' && el.parentElement === closedDetails)) { return false; }
+      var cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') { return false; }
+      return !!(el.getClientRects && el.getClientRects().length);
+    });
+  }
+
+  function setModalLock() {
+    var locked = !!activeDrawer || paletteOpen;
+    root.classList.toggle('modal-open', locked);
+    if (drawerScrim) { drawerScrim.hidden = !activeDrawer; }
+    if (paletteLayer) { paletteLayer.hidden = !paletteOpen; }
+  }
+
+  function openDrawer(target, opts) {
+    var drawer = typeof target === 'string' ? doc.getElementById(target) : target;
+    if (!drawer) { return; }
+    if (activeDrawer === drawer) {
+      if (opts && opts.focusAfter) { focusAfterTarget(opts.focusAfter); }
+      return;
+    }
+    if (paletteOpen) { closePalette(false); }
+    if (!activeDrawer) { drawerOpener = doc.activeElement; }
+    allDrawers().forEach(function (d) {
+      if (d !== drawer) {
+        d.classList.remove('open');
+        d.setAttribute('aria-hidden', 'true');
+        d.inert = true;
+      }
+    });
+    activeDrawer = drawer;
+    drawer.inert = false;
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    drawer.classList.add('open');
+    setModalLock();
+    var close = drawer.querySelector('[data-close-drawer]');
+    if (close) { close.focus({ preventScroll: true }); }
+    if (opts && opts.focusAfter) { focusAfterTarget(opts.focusAfter); }
+  }
+
+  function focusAfterTarget(id) {
+    setTimeout(function () {
+      var target = doc.getElementById(id);
+      if (!target) { return; }
+      var det = target.closest ? target.closest('details') : null;
+      if (det) { det.open = true; }
+      var focusEl = target.tagName === 'DETAILS' ? target.querySelector('summary') : target;
+      if (!focusEl) { focusEl = target; }
+      focusEl.scrollIntoView({ block: 'nearest' });
+      try { focusEl.focus({ preventScroll: true }); } catch (e) { focusEl.focus(); }
+    }, 100);
+  }
+
+  function closeDrawer(restore) {
+    if (!activeDrawer) { return; }
+    var d = activeDrawer;
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+    d.inert = true;
+    activeDrawer = null;
+    setModalLock();
+    if (restore !== false && drawerOpener && typeof drawerOpener.focus === 'function') {
+      try { drawerOpener.focus({ preventScroll: true }); } catch (e) { drawerOpener.focus(); }
+    }
+    drawerOpener = null;
+  }
+
+  function openPalette() {
+    if (!paletteLayer || !paletteInput) { return; }
+    if (paletteOpen) { return; }
+    paletteOpener = doc.activeElement;
+    if (activeDrawer) { closeDrawer(false); }
+    paletteOpen = true;
+    paletteLayer.hidden = false;
+    paletteLayer.removeAttribute('inert');
+    paletteInput.value = '';
+    filterPalette('');
+    setModalLock();
+    requestAnimationFrame(function () {
+      paletteInput.focus();
+      selectCmd(0);
+    });
+  }
+
+  function closePalette(restore) {
+    if (!paletteOpen) { return; }
+    paletteOpen = false;
+    if (paletteLayer) { paletteLayer.hidden = true; }
+    setModalLock();
+    if (restore !== false && paletteOpener && typeof paletteOpener.focus === 'function') {
+      try { paletteOpener.focus({ preventScroll: true }); } catch (e) { paletteOpener.focus(); }
+    }
+    paletteOpener = null;
+  }
+
+  function filterPalette(query) {
+    var q = String(query || '').trim().toLowerCase();
+    var shown = 0;
+    paletteItems().forEach(function (el) {
+      var hay = (el.textContent + ' ' + (el.getAttribute('data-keywords') || '')).toLowerCase();
+      var match = !q || q.split(/\s+/).every(function (term) { return hay.indexOf(term) !== -1; });
+      el.hidden = !match;
+      if (match) {
+        el.setAttribute('aria-selected', 'false');
+        el.tabIndex = -1;
+        shown++;
+      }
+    });
+    if (paletteEmpty) { paletteEmpty.hidden = shown > 0; }
+    selectCmd(0);
+  }
+
+  function selectCmd(index) {
+    var list = visibleCmds();
+    if (!list.length) {
+      if (paletteInput) { paletteInput.removeAttribute('aria-activedescendant'); }
+      activeCmd = -1;
+      return;
+    }
+    activeCmd = (index + list.length) % list.length;
+    list.forEach(function (el, i) {
+      el.setAttribute('aria-selected', i === activeCmd ? 'true' : 'false');
+      el.tabIndex = i === activeCmd ? 0 : -1;
+      if (i === activeCmd) {
+        if (paletteInput) { paletteInput.setAttribute('aria-activedescendant', el.id); }
+        if (el.scrollIntoView) { el.scrollIntoView({ block: 'nearest' }); }
+      }
+    });
+  }
+
+  function runCommand(el) {
+    var raw = el.getAttribute('data-cmd') || '';
+    var sep = raw.indexOf(':');
+    var kind = sep === -1 ? raw : raw.slice(0, sep);
+    var value = sep === -1 ? '' : raw.slice(sep + 1);
+    closePalette(false);
+    if (kind === 'href') { window.location.href = value; return; }
+    if (kind === 'preset') {
+      var preset = doc.querySelector('.preset[data-preset="' + value + '"]');
+      if (preset) { preset.click(); }
+      return;
+    }
+    if (kind === 'drawer') { openDrawer(value); return; }
+    if (kind === 'focus') {
+      var target = doc.getElementById(value);
+      if (target) {
+        var drawerHost = target.closest ? target.closest('.drawer') : null;
+        if (drawerHost) { openDrawer(drawerHost, { focusAfter: value }); return; }
+        var det = target.closest ? target.closest('details') : null;
+        if (det) { det.open = true; }
+        target.focus();
+        if (target.scrollIntoView) { target.scrollIntoView({ block: 'center' }); }
+      }
+      return;
+    }
+    if (kind === 'click') {
+      var elToClick = doc.getElementById(value);
+      if (elToClick && !elToClick.disabled) { elToClick.click(); }
+      return;
+    }
+  }
+
+  // Open buttons can carry data-focus-after="req" (opens <details> and focuses after sliding in).
+  doc.addEventListener('click', function (ev) {
+    var openBtn = ev.target.closest ? ev.target.closest('[data-open-drawer]') : null;
+    if (openBtn) {
+      ev.preventDefault();
+      var after = openBtn.getAttribute('data-focus-after') || null;
+      openDrawer(openBtn.getAttribute('data-open-drawer'), after ? { focusAfter: after } : undefined);
+      return;
+    }
+    var closeBtn = ev.target.closest ? ev.target.closest('[data-close-drawer]') : null;
+    if (closeBtn) { ev.preventDefault(); closeDrawer(true); return; }
+    var closePal = ev.target.closest ? ev.target.closest('[data-close-palette]') : null;
+    if (closePal) { closePalette(true); return; }
+    var trigger = ev.target.closest ? ev.target.closest('#openPalette') : null;
+    if (trigger) { ev.preventDefault(); openPalette(); return; }
+    var cmdBtn = ev.target.closest ? ev.target.closest('.cmd-item') : null;
+    if (cmdBtn && paletteOpen) { ev.preventDefault(); runCommand(cmdBtn); return; }
+    // Clicking empty canvas around a drawer closes it.
+    if (activeDrawer && drawerScrim && ev.target === drawerScrim) { closeDrawer(true); }
+  });
+
+  if (paletteInput) {
+    paletteInput.addEventListener('input', function () { filterPalette(paletteInput.value); });
+  }
+  if (paletteList) {
+    paletteList.addEventListener('mousemove', function (ev) {
+      var item = ev.target.closest ? ev.target.closest('.cmd-item') : null;
+      if (!item || item.hidden) { return; }
+      var list = visibleCmds();
+      var idx = list.indexOf(item);
+      if (idx !== -1 && idx !== activeCmd) { selectCmd(idx); }
+    });
+  }
+
+  doc.addEventListener('keydown', function (ev) {
+    var mod = ev.ctrlKey || ev.metaKey;
+    if (mod && !ev.altKey && (ev.key === 'k' || ev.key === 'K')) {
+      ev.preventDefault();
+      if (paletteOpen) { closePalette(true); } else { openPalette(); }
+      return;
+    }
+    if (paletteOpen) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); closePalette(true); return; }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); selectCmd(activeCmd + 1); return; }
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); selectCmd(activeCmd - 1); return; }
+      if (ev.key === 'Enter') {
+        var list = visibleCmds();
+        if (activeCmd >= 0 && list[activeCmd]) { ev.preventDefault(); runCommand(list[activeCmd]); }
+        return;
+      }
+      if (ev.key === 'Tab' && paletteLayer) {
+        var pf = focusables(paletteLayer);
+        if (!pf.length) { return; }
+        var first = pf[0], last = pf[pf.length - 1];
+        if (ev.shiftKey && (doc.activeElement === first || doc.activeElement === paletteInput)) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && doc.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (activeDrawer) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); closeDrawer(true); return; }
+      if (ev.key === 'Tab') {
+        var df = focusables(activeDrawer);
+        if (!df.length) { ev.preventDefault(); return; }
+        var dfFirst = df[0], dfLast = df[df.length - 1];
+        if (ev.shiftKey && doc.activeElement === dfFirst) { ev.preventDefault(); dfLast.focus(); }
+        else if (!ev.shiftKey && doc.activeElement === dfLast) { ev.preventDefault(); dfFirst.focus(); }
+        else if (!activeDrawer.contains(doc.activeElement)) { ev.preventDefault(); dfFirst.focus(); }
+      }
+      return;
+    }
+    // Number keys select the four live attack presets when not typing.
+    if (!mod && !ev.altKey && ev.key >= '1' && ev.key <= '4' && !isEditable(ev.target)) {
+      var presets = doc.querySelectorAll('.preset');
+      if (presets.length === 4) {
+        var p = presets[Number(ev.key) - 1];
+        if (p) { ev.preventDefault(); p.click(); }
+      }
+    }
+  }, true);
+
+  // Expose for page scripts (e.g. selecting a DAG node opens the record inspector).
+  window.QATUI = {
+    openDrawer: openDrawer,
+    closeDrawer: closeDrawer,
+    closeDrawers: function () { closeDrawer(false); },
+    openPalette: openPalette,
+    closePalette: closePalette
+  };
+})();
+
+</script>
 <script>
 (function () {
   'use strict';
@@ -701,6 +1347,9 @@
     $('latency').parentNode.setAttribute('title', 'Measured with performance.now() in this browser: WASM instantiate + run. ' + Number(r.ms).toFixed(3) + ' ms.');
     $('policyVersion').textContent = 'policy ' + (doc.policy_version || 'qat-brain.t0/1.0.0');
     $('decisionHash').textContent = doc.decision_hash || '(missing)';
+    var hashShort = $('hashShort'); if (hashShort) { hashShort.textContent = shortHex(doc.decision_hash || '—', 16) + '…'; }
+    var drawerVerdict = $('drawerVerdict'); if (drawerVerdict) { drawerVerdict.textContent = label; }
+    var rawDecision = $('rawDecision'); if (rawDecision) { rawDecision.textContent = JSON.stringify(doc, null, 2); }
 
     var list = $('reasons');
     list.innerHTML = '';
@@ -764,6 +1413,7 @@
       waiting.className = 'micro';
       waiting.textContent = 'Run a decision to start the chain.';
       chain.appendChild(waiting);
+      var c0 = $('chainCount'); if (c0) { c0.textContent = '0 links'; }
       return;
     }
     var start = Math.max(0, state.chain.length - 8);
@@ -808,6 +1458,7 @@
     $('chainMeta').textContent = state.chainFallback
       ? 'WebCrypto unavailable — showing raw decision_hash values, not chained'
       : 'last ' + Math.min(8, state.chain.length) + ' of ' + state.chain.length + ' · link = SHA-256(prev_link ‖ decision_hash)';
+    var cc = $('chainCount'); if (cc) { cc.textContent = state.chain.length + (state.chain.length === 1 ? ' link' : ' links'); }
   }
 
   function executeRequest(raw, meta) {

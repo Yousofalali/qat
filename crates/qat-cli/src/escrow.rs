@@ -15,18 +15,26 @@
 //!
 //! This is a **local gate, not a bank**: there is no custody, no payment rail,
 //! no key management and no trusted timestamp. The proof is the only signed
-//! artefact; the escrow file (including `state`) is ordinary UNSIGNED local
-//! state and anyone who can write it can forge its `state` field. Payload bytes
-//! are embedded base64 while locked — "release" only sets a flag, it does not
-//! withhold the payload from anyone who can read the file. See `docs/ESCROW.md`
-//! for the full contract and threat model.
+//! *external* artefact, but the escrow state itself is now Ed25519-signed by
+//! the local operator key in the QAT home (`escrow-signing.key`): every
+//! lock/check/revoke write signs the whole escrow object (every field except
+//! `signature`), and every load verifies that signature against the operator
+//! key before acting. Flipping `state`, `released`, a receipt field or any
+//! other field makes verification fail closed. A local attacker who can also
+//! replace the QAT home's operator key is outside this trust boundary. Payload
+//! bytes are embedded base64 while locked — "release" only sets a flag, it does
+//! not withhold the payload from anyone who can read the file. See
+//! `docs/ESCROW.md` for the full contract and threat model.
 
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, bail, Context, Result};
 use base64::Engine as _;
 use chrono::{DateTime, NaiveDate, SecondsFormat, TimeZone, Utc};
 use clap::{Args, Subcommand, ValueEnum};
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
+use qat_brain::canonical_json;
 use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeKind, SijillBundle};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -37,6 +45,10 @@ use crate::receipt::Receipt;
 
 /// Format marker stored in every escrow file.
 pub const ESCROW_FORMAT: &str = "qat-escrow/1";
+/// File under the QAT home holding the escrow state-signing key (hex seed).
+pub const ESCROW_KEY_FILE: &str = "escrow-signing.key";
+/// Domain separator for the Ed25519 signature over canonical escrow state.
+pub const ESCROW_SIGNING_DOMAIN: &[u8] = b"qat.escrow.state.v1\n";
 
 /// Arguments for `qat escrow`.
 #[derive(Debug, Subcommand)]
@@ -146,6 +158,10 @@ pub struct EscrowCheckArgs {
     #[arg(long, value_name = "FILE")]
     pub escrow: PathBuf,
 
+    /// QAT home holding the escrow operator key (default: QAT_HOME or ~/.qat).
+    #[arg(long, value_name = "DIR")]
+    pub home: Option<PathBuf>,
+
     /// Signed `.qat-proof` to verify offline.
     #[arg(long, value_name = "FILE")]
     pub proof: PathBuf,
@@ -182,6 +198,10 @@ pub struct EscrowStatusArgs {
     #[arg(long, value_name = "FILE")]
     pub escrow: PathBuf,
 
+    /// QAT home holding the escrow operator key (default: QAT_HOME or ~/.qat).
+    #[arg(long, value_name = "DIR")]
+    pub home: Option<PathBuf>,
+
     /// Emit machine-readable JSON.
     #[arg(long)]
     pub json: bool,
@@ -193,6 +213,10 @@ pub struct EscrowRevokeArgs {
     /// Escrow file created by `qat escrow lock`.
     #[arg(long, value_name = "FILE")]
     pub escrow: PathBuf,
+
+    /// QAT home holding the escrow operator key (default: QAT_HOME or ~/.qat).
+    #[arg(long, value_name = "DIR")]
+    pub home: Option<PathBuf>,
 
     /// Human-readable reason recorded in the escrow file.
     #[arg(long, value_name = "TEXT")]
@@ -436,6 +460,13 @@ pub struct EscrowFile {
     pub revoked_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revoke_reason: Option<String>,
+    /// Hex Ed25519 public key of the operator key that signed this state.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signer_public_key: Option<String>,
+    /// Hex Ed25519 signature over the canonical escrow state (all fields
+    /// except `signature`, domain-separated by [`ESCROW_SIGNING_DOMAIN`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<String>,
 }
 
 impl EscrowFile {
@@ -504,6 +535,8 @@ impl EscrowFile {
             "last_check": self.last_check,
             "revoked_at": self.revoked_at,
             "revoke_reason": self.revoke_reason,
+            "signer_public_key": self.signer_public_key,
+            "signature": self.signature,
         })
     }
 }
@@ -1019,7 +1052,142 @@ pub(crate) fn evaluate_policy(
 // File helpers
 // ---------------------------------------------------------------------------
 
-fn load_escrow(path: &Path) -> Result<EscrowFile> {
+fn escrow_home(home: &Option<PathBuf>) -> PathBuf {
+    match home {
+        Some(path) => path.clone(),
+        None => qat_core_lib::data_dir(),
+    }
+}
+
+fn escrow_key_path(home: &Path) -> PathBuf {
+    home.join(ESCROW_KEY_FILE)
+}
+
+fn read_escrow_signing_key(path: &Path) -> Result<SigningKey> {
+    let raw = std::fs::read_to_string(path)
+        .with_context(|| format!("reading escrow operator key {}", path.display()))?;
+    let bytes = hex::decode(raw.trim())
+        .with_context(|| format!("escrow operator key {} is not valid hex", path.display()))?;
+    let seed: [u8; 32] = bytes.as_slice().try_into().map_err(|_| {
+        anyhow!(
+            "escrow operator key {} must be 32 bytes (64 hex chars)",
+            path.display()
+        )
+    })?;
+    Ok(SigningKey::from_bytes(&seed))
+}
+
+/// Load the escrow operator key from the QAT home, creating it on first use.
+///
+/// Creation is race-safe (`create_new`): if another process wins the race the
+/// winner's key is read back with a short retry loop. An existing malformed key
+/// is never overwritten.
+fn load_or_create_escrow_signing_key(home: &Path) -> Result<SigningKey> {
+    let path = escrow_key_path(home);
+    if path.exists() {
+        return read_escrow_signing_key(&path);
+    }
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("creating escrow key directory {}", parent.display()))?;
+    }
+    let seed: [u8; 32] = rand::random();
+    let signing = SigningKey::from_bytes(&seed);
+    let encoded = format!("{}\n", hex::encode(seed));
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+    {
+        Ok(mut file) => {
+            file.write_all(encoded.as_bytes())
+                .with_context(|| format!("writing escrow operator key {}", path.display()))?;
+            let _ = file.sync_all();
+            Ok(signing)
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            // Another process created the key concurrently; wait for its write
+            // to become readable and valid rather than overwriting it.
+            let mut last_error = None;
+            for _ in 0..50 {
+                match read_escrow_signing_key(&path) {
+                    Ok(key) => return Ok(key),
+                    Err(error) => {
+                        last_error = Some(error);
+                        std::thread::sleep(std::time::Duration::from_millis(20));
+                    }
+                }
+            }
+            Err(last_error.unwrap_or_else(|| anyhow!("reading escrow operator key failed")))
+        }
+        Err(error) => {
+            Err(error).with_context(|| format!("creating escrow operator key {}", path.display()))
+        }
+    }
+}
+
+fn load_escrow_verifying_key(home: &Path) -> Result<VerifyingKey> {
+    let path = escrow_key_path(home);
+    if !path.is_file() {
+        bail!(
+            "escrow operator key {} is missing; signed escrow state cannot be verified (run `qat escrow lock` with this --home first)",
+            path.display()
+        );
+    }
+    Ok(read_escrow_signing_key(&path)?.verifying_key())
+}
+
+/// Domain-separated canonical byte preimage covered by the escrow signature:
+/// [`ESCROW_SIGNING_DOMAIN`] followed by the canonical (sorted-key) JSON of
+/// every escrow field except `signature`.
+fn escrow_signing_payload(escrow: &EscrowFile) -> Result<Vec<u8>> {
+    let mut value = serde_json::to_value(escrow)?;
+    if let Some(object) = value.as_object_mut() {
+        object.remove("signature");
+    }
+    let canonical = canonical_json(&value);
+    let mut bytes = Vec::with_capacity(ESCROW_SIGNING_DOMAIN.len() + canonical.len());
+    bytes.extend_from_slice(ESCROW_SIGNING_DOMAIN);
+    bytes.extend_from_slice(canonical.as_bytes());
+    Ok(bytes)
+}
+
+fn sign_escrow(escrow: &mut EscrowFile, key: &SigningKey) -> Result<()> {
+    escrow.signer_public_key = Some(hex::encode(key.verifying_key().to_bytes()));
+    escrow.signature = None;
+    let payload = escrow_signing_payload(escrow)?;
+    escrow.signature = Some(hex::encode(key.sign(&payload).to_bytes()));
+    Ok(())
+}
+
+fn verify_escrow_state(escrow: &EscrowFile, expected: &VerifyingKey) -> Result<()> {
+    let expected_hex = hex::encode(expected.to_bytes());
+    let signer = escrow.signer_public_key.as_deref().ok_or_else(|| {
+        anyhow!("escrow file has no signer_public_key; unsigned state is refused")
+    })?;
+    if signer != expected_hex {
+        bail!(
+            "escrow state signer {signer} does not match the QAT home operator key {expected_hex}; refusing an escrow signed by a different key"
+        );
+    }
+    let signature_hex = escrow
+        .signature
+        .as_deref()
+        .ok_or_else(|| anyhow!("escrow file has no signature; unsigned state is refused"))?;
+    let signature_bytes = hex::decode(signature_hex)
+        .map_err(|_| anyhow!("escrow state signature is not valid hex"))?;
+    let signature = Signature::from_slice(&signature_bytes)
+        .map_err(|error| anyhow!("escrow state signature must be 64 bytes: {error}"))?;
+    let payload = escrow_signing_payload(escrow)?;
+    expected.verify_strict(&payload, &signature).map_err(|error| {
+        anyhow!(
+            "escrow state Ed25519 signature does not verify: {error}; a field (state, release, policy, payload, ...) was modified"
+        )
+    })?;
+    Ok(())
+}
+
+fn load_escrow(path: &Path, home: &Path) -> Result<EscrowFile> {
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("reading escrow file {}", path.display()))?;
     let escrow: EscrowFile = serde_json::from_str(&raw).with_context(|| {
@@ -1029,13 +1197,23 @@ fn load_escrow(path: &Path) -> Result<EscrowFile> {
             ESCROW_FORMAT
         )
     })?;
+    let verifying_key = load_escrow_verifying_key(home)?;
+    verify_escrow_state(&escrow, &verifying_key).with_context(|| {
+        format!(
+            "verifying the Ed25519-signed state of escrow file {} (operator key under {})",
+            path.display(),
+            home.display()
+        )
+    })?;
     escrow
         .validate()
         .with_context(|| format!("validating escrow file {}", path.display()))?;
     Ok(escrow)
 }
 
-fn save_escrow(path: &Path, escrow: &EscrowFile) -> Result<()> {
+fn save_escrow(path: &Path, escrow: &mut EscrowFile, home: &Path) -> Result<()> {
+    let signing_key = load_or_create_escrow_signing_key(home)?;
+    sign_escrow(escrow, &signing_key)?;
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)
@@ -1191,7 +1369,7 @@ pub fn run_escrow_lock(args: &EscrowLockArgs) -> Result<()> {
         }
         None => None,
     };
-    let escrow = EscrowFile {
+    let mut escrow = EscrowFile {
         format: ESCROW_FORMAT.to_string(),
         escrow_id,
         kind: args.kind,
@@ -1206,8 +1384,10 @@ pub fn run_escrow_lock(args: &EscrowLockArgs) -> Result<()> {
         last_check: None,
         revoked_at: None,
         revoke_reason: None,
+        signer_public_key: None,
+        signature: None,
     };
-    save_escrow(&out_path, &escrow)?;
+    save_escrow(&out_path, &mut escrow, &home)?;
 
     if args.json {
         println!(
@@ -1254,7 +1434,8 @@ pub fn run_escrow_lock(args: &EscrowLockArgs) -> Result<()> {
 /// `qat escrow check`
 pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
     let escrow_path = &args.escrow;
-    let mut escrow = load_escrow(escrow_path)?;
+    let home = escrow_home(&args.home);
+    let mut escrow = load_escrow(escrow_path, &home)?;
     // Trust root: escrow check refuses to verify against the key embedded in
     // the proof unless the operator explicitly opts into that weaker mode.
     let pinned_key = args
@@ -1310,7 +1491,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
                 proof_bundle_hash: None,
                 reasons: vec![reason.clone()],
             });
-            save_escrow(escrow_path, &escrow)?;
+            save_escrow(escrow_path, &mut escrow, &home)?;
             emit_check_report(args, &report)?;
             bail!("escrow {} remains locked: {reason}", escrow.escrow_id);
         }
@@ -1356,7 +1537,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
             proof_bundle_hash: Some(bundle.bundle_hash.clone()),
             reasons: vec![reason.clone()],
         });
-        save_escrow(escrow_path, &escrow)?;
+        save_escrow(escrow_path, &mut escrow, &home)?;
         emit_check_report(args, &report)?;
         bail!("escrow {} remains locked: {reason}", escrow.escrow_id);
     }
@@ -1386,7 +1567,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
             proof_bundle_hash: Some(bundle.bundle_hash.clone()),
             reasons: vec![reason.clone()],
         });
-        save_escrow(escrow_path, &escrow)?;
+        save_escrow(escrow_path, &mut escrow, &home)?;
         emit_check_report(args, &report)?;
         bail!("escrow {} is revoked and cannot release", escrow.escrow_id);
     }
@@ -1420,7 +1601,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
                 proof_bundle_hash: Some(bundle.bundle_hash.clone()),
                 reasons: Vec::new(),
             });
-            save_escrow(escrow_path, &escrow)?;
+            save_escrow(escrow_path, &mut escrow, &home)?;
             emit_check_report(args, &report)?;
             return Ok(());
         }
@@ -1451,7 +1632,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
             proof_bundle_hash: Some(bundle.bundle_hash.clone()),
             reasons: vec![reason.clone()],
         });
-        save_escrow(escrow_path, &escrow)?;
+        save_escrow(escrow_path, &mut escrow, &home)?;
         emit_check_report(args, &report)?;
         bail!(
             "escrow {} was already released against a different proof; no new release",
@@ -1490,7 +1671,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
             proof_bundle_hash: Some(bundle.bundle_hash.clone()),
             reasons: Vec::new(),
         });
-        save_escrow(escrow_path, &escrow)?;
+        save_escrow(escrow_path, &mut escrow, &home)?;
 
         let report = json!({
             "ok": true,
@@ -1525,7 +1706,7 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
         proof_bundle_hash: Some(bundle.bundle_hash.clone()),
         reasons: reasons.clone(),
     });
-    save_escrow(escrow_path, &escrow)?;
+    save_escrow(escrow_path, &mut escrow, &home)?;
 
     let report = json!({
         "ok": false,
@@ -1733,7 +1914,8 @@ fn emit_check_report(args: &EscrowCheckArgs, report: &Value) -> Result<()> {
 
 /// `qat escrow status`
 pub fn run_escrow_status(args: &EscrowStatusArgs) -> Result<()> {
-    let escrow = load_escrow(&args.escrow)?;
+    let home = escrow_home(&args.home);
+    let escrow = load_escrow(&args.escrow, &home)?;
     if args.json {
         println!(
             "{}",
@@ -1802,7 +1984,8 @@ pub fn run_escrow_status(args: &EscrowStatusArgs) -> Result<()> {
 
 /// `qat escrow revoke`
 pub fn run_escrow_revoke(args: &EscrowRevokeArgs) -> Result<()> {
-    let mut escrow = load_escrow(&args.escrow)?;
+    let home = escrow_home(&args.home);
+    let mut escrow = load_escrow(&args.escrow, &home)?;
     let now = Utc::now();
     match escrow.state {
         EscrowState::Released => {
@@ -1818,7 +2001,7 @@ pub fn run_escrow_revoke(args: &EscrowRevokeArgs) -> Result<()> {
             escrow.state = EscrowState::Revoked;
             escrow.revoked_at = Some(rfc3339(now));
             escrow.revoke_reason = args.reason.clone();
-            save_escrow(&args.escrow, &escrow)?;
+            save_escrow(&args.escrow, &mut escrow, &home)?;
         }
     }
 
@@ -1910,5 +2093,98 @@ mod tests {
         let mut edited = sealed.clone();
         edited.proof_records = 2;
         assert!(edited.verify_hash().is_err());
+    }
+
+    #[test]
+    fn escrow_state_is_ed25519_signed_and_any_field_tamper_fails_closed() {
+        let home = tempfile::tempdir().expect("temp home");
+        let path = home.path().join("escrow.json");
+        let policy = Policy {
+            require_zero_denied_calls: true,
+            ..Policy::default()
+        };
+        let policy_sha = policy_sha256(&policy).expect("policy hash");
+        let mut escrow = EscrowFile {
+            format: ESCROW_FORMAT.to_string(),
+            escrow_id: "esc-unit-signed".to_string(),
+            kind: EscrowKind::Token,
+            created_at: rfc3339(Utc::now()),
+            created_at_us: 1,
+            policy,
+            policy_sha256: policy_sha,
+            expected_proof_head: Some("a".repeat(64)),
+            payload: PayloadRecord::commitment_only(),
+            state: EscrowState::Locked,
+            release: None,
+            last_check: None,
+            revoked_at: None,
+            revoke_reason: Some("original".to_string()),
+            signer_public_key: None,
+            signature: None,
+        };
+        save_escrow(&path, &mut escrow, home.path()).expect("signed save");
+        assert!(!escrow.signature.as_deref().unwrap_or("").is_empty());
+        assert_eq!(escrow.signature.as_deref().unwrap().len(), 128);
+        assert_eq!(escrow.signer_public_key.as_deref().unwrap().len(), 64);
+        let loaded = load_escrow(&path, home.path()).expect("signed escrow verifies");
+        assert_eq!(loaded.signature, escrow.signature);
+        assert_eq!(loaded.state, EscrowState::Locked);
+
+        // A different QAT home has a different operator key: fail closed.
+        let other_home = tempfile::tempdir().expect("other home");
+        let error = load_escrow(&path, other_home.path()).expect_err("wrong operator key");
+        assert!(
+            format!("{error:#}").contains("operator key"),
+            "unexpected error: {error:#}"
+        );
+
+        let original: Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let mutations: Vec<(&str, Value)> = vec![
+            ("/state", json!("released")),
+            ("/kind", json!("settlement")),
+            ("/escrow_id", json!("esc-other")),
+            ("/created_at", json!("1999-01-01T00:00:00.000Z")),
+            ("/created_at_us", json!(2)),
+            ("/policy/require_zero_denied_calls", json!(false)),
+            ("/policy_sha256", json!("0".repeat(64))),
+            ("/expected_proof_head", json!("c".repeat(64))),
+            ("/payload/sha256", json!("b".repeat(64))),
+            ("/payload/encoding", json!("base64")),
+            (
+                "/last_check",
+                json!({"checked_at":"x","checked_at_us":1,"ok":true}),
+            ),
+            ("/revoke_reason", json!("tampered")),
+            ("/signature", json!("00")),
+            ("/signer_public_key", json!("11".repeat(32))),
+        ];
+        for (pointer, value) in mutations {
+            let mut tampered = original.clone();
+            *tampered
+                .pointer_mut(pointer)
+                .unwrap_or_else(|| panic!("pointer {pointer} must exist")) = value;
+            std::fs::write(&path, serde_json::to_string(&tampered).unwrap()).unwrap();
+            let error = load_escrow(&path, home.path())
+                .expect_err(&format!("tampering {pointer} must fail verification"));
+            let text = format!("{error:#}");
+            assert!(
+                text.contains("signature")
+                    || text.contains("signer")
+                    || text.contains("unsigned")
+                    || text.contains("parsing escrow"),
+                "tampering {pointer} produced an unexpected error: {text}"
+            );
+        }
+
+        // Removing the signature (leaving a clean JSON object) fails closed.
+        let mut unsigned = original.clone();
+        unsigned.as_object_mut().unwrap().remove("signature");
+        std::fs::write(&path, serde_json::to_string(&unsigned).unwrap()).unwrap();
+        let error = load_escrow(&path, home.path()).expect_err("unsigned escrow must fail");
+        assert!(
+            format!("{error:#}").contains("signature"),
+            "unexpected error: {error:#}"
+        );
     }
 }

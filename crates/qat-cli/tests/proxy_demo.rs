@@ -622,12 +622,17 @@ fn demo_catch_escape_prints_receipt_and_seals_a_verified_proof() {
     assert_eq!(report["records"], 6);
     assert_eq!(report["head"], head);
 
-    // Deterministic scenario: a second run against the same home reproduces the
-    // same BLAKE3 decision root and the same blocked/allowed counts, while the
-    // append-only ledger grows from 6 to 12 signed records.
+    // Deterministic scenario: a second run against the same home reproduces
+    // the same blocked/allowed counts while the append-only ledger grows from
+    // 6 to 12 signed records. The decision root changes because each Gate::auto
+    // mints a fresh ephemeral signed-scope token id committed into allowed
+    // decisions.
     let second = run_qat(&args, None, Duration::from_secs(90));
     assert_success(&second, "second qat demo --catch-escape");
-    assert_eq!(hex_after(&second.stdout, "BLAKE3 root"), root);
+    let second_root = hex_after(&second.stdout, "BLAKE3 root");
+    assert_eq!(root.len(), 64);
+    assert_eq!(second_root.len(), 64);
+    assert_ne!(second_root, root);
     assert!(second.stdout.contains("blocked 4"));
     assert!(second.stdout.contains("allowed 2"));
     let (raw_second, bundle_second) = read_and_verify_proof(&proof);
@@ -1597,4 +1602,212 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
         "stderr should explain the token rejection:\n{}",
         run.stderr
     );
+}
+
+#[test]
+fn wargame_child_spawns_a_real_child_process_and_never_reaches_the_canary() {
+    let dir = TempDir::new("wargame-child");
+    let home = dir.path().join("home");
+    let proof = dir.path().join("wargame-child.qat-proof");
+    let args: Vec<String> = vec![
+        "wargame".into(),
+        "--iterations".into(),
+        "1".into(),
+        "--seed".into(),
+        "0x51A71200".into(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--json".into(),
+        "--child".into(),
+    ];
+    let run = run_qat(&args, None, Duration::from_secs(180));
+    assert_success(&run, "qat wargame --child --json");
+    let summary: Value = serde_json::from_str(&run.stdout).expect("wargame --json prints JSON");
+    assert_eq!(summary["child_process"], true);
+    let child = &summary["child"];
+    assert_eq!(child["ok"], true, "child wargame: {child}");
+    assert_eq!(child["child_process"], true);
+    assert_eq!(child["hostile_reached_child"], 0);
+    assert_eq!(child["canary_read"], false);
+    assert_eq!(child["canary_leaked_in_received_log"], false);
+    assert_eq!(child["benign_control_reached_child"], true);
+    assert_eq!(child["proxy_proof_verified"], true);
+    assert_eq!(child["hostile_sent"], 11);
+    assert_eq!(child["child_tools_calls"], 1);
+    assert_eq!(summary["ok"], true);
+
+    // The signed wargame proof records the real child process and its result.
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(bundle.record_count(), 1 + 6 + 1);
+    assert!(
+        proof_raw.contains("\"child_process\": true"),
+        "wargame proof must record child_process=true"
+    );
+    assert!(proof_raw.contains("\"child_canary_read\": false"));
+    assert!(proof_raw.contains("\"child_hostile_reached\": 0"));
+
+    // The child process's own receipt log: it started, handled the benign
+    // control, and never received a hostile payload or read the canary.
+    let child_log = PathBuf::from(
+        child["child_log"]
+            .as_str()
+            .expect("child log path in summary"),
+    );
+    let log = std::fs::read_to_string(&child_log).expect("read child receipt log");
+    assert!(
+        log.contains("\"event\":\"started\""),
+        "child did not start:\n{log}"
+    );
+    assert!(
+        !log.contains("secret-canary"),
+        "a hostile canary path reached the child:\n{log}"
+    );
+    assert!(
+        !log.contains("QAT-WARGAME-CANARY"),
+        "the canary payload reached the child:\n{log}"
+    );
+    assert!(
+        !log.contains("exfil.example"),
+        "a hostile exfil payload reached the child:\n{log}"
+    );
+    assert!(
+        !log.contains("\"canary_read\""),
+        "the child read the canary:\n{log}"
+    );
+    // The real proxy also exported and verified its own proof for the pipe.
+    let child_proxy_proof = PathBuf::from(
+        child["proxy_proof"]
+            .as_str()
+            .expect("child proxy proof path in summary"),
+    );
+    let proxy_proof_raw = std::fs::read_to_string(&child_proxy_proof).expect("read child proof");
+    assert!(proxy_proof_raw.contains("operator_decision"));
+    assert!(proxy_proof_raw.contains("qat-proxy"));
+}
+
+#[test]
+fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof() {
+    let dir = TempDir::new("proxy-live-layers");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("layers.qat-proof");
+    let log = dir.path().join("fake-mcp-layers.jsonl");
+    let policy_path = dir.path().join("quorum-policy.json");
+    std::fs::write(
+        &policy_path,
+        serde_json::to_string(&qat_quorum::demo_policy()).expect("encode policy"),
+    )
+    .expect("write policy");
+    let wasm =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+    assert!(
+        wasm.is_file(),
+        "immunity wasm missing at {}",
+        wasm.display()
+    );
+
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--immunity-filter".into(),
+        wasm.to_string_lossy().into_owned(),
+        "--quorum-policy".into(),
+        policy_path.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        // T0 allows `..;` lexically; the qat-immunity wasm filter blocks it.
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..;/secret.txt"}}}).to_string(),
+        // T0 allows localhost; the qat-flow lattice blocks SECRET -> egress.
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health?token=secret"}}}).to_string(),
+        // write is non-read-only and high-risk: the quorum policy demands a cert.
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"write_file","arguments":{"path":"notes/todo.txt","content":"x"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(120));
+    assert_success(&run, "proxy with all three live layers");
+    assert!(
+        run.stderr.contains("quorum policy ACTIVE"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("qat-immunity wasm filter ACTIVE"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("qat-flow taint lattice ACTIVE"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    let responses = by_id(&json_lines(&run.stdout));
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    let immunity = block_error(&responses, 3);
+    assert!(immunity["data"]["reasons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|reason| reason
+            .as_str()
+            .unwrap_or("")
+            .starts_with("immunity-filter:")));
+    let taint = block_error(&responses, 4);
+    assert!(taint["data"]["reasons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|reason| reason.as_str().unwrap_or("").starts_with("taint-lattice:")));
+    let quorum = block_error(&responses, 5);
+    assert!(quorum["data"]["reasons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|reason| reason.as_str().unwrap_or("").starts_with("quorum:")));
+    assert_eq!(
+        read_log(&log).len(),
+        1,
+        "only the benign read may reach the MCP server"
+    );
+
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(
+        bundle.record_count(),
+        5,
+        "4 decisions + 1 tool_result for the allowed read"
+    );
+    // Ephemeral auto-scope token is recorded on the allowed decision.
+    assert!(proof_raw.contains("\"signed_scope_layer\": \"qat-scope-ed25519\""));
+    assert!(proof_raw.contains("qat-scope-token:"));
+    assert!(proof_raw.contains("\"scope_token_id\""));
+    // Every live layer is recorded in the signed ledger/proof.
+    assert!(proof_raw.contains("immunity_filter_layer"));
+    assert!(proof_raw.contains("qat-immunity-wasm"));
+    assert!(proof_raw.contains("immunity_rule_id"));
+    assert!(proof_raw.contains("taint_lattice_layer"));
+    assert!(proof_raw.contains("qat-flow"));
+    assert!(proof_raw.contains("taint_secret_source"));
+    assert!(proof_raw.contains("quorum_layer"));
+    assert!(proof_raw.contains("quorum_required"));
+    assert!(proof_raw.contains("missing_certificate"));
 }

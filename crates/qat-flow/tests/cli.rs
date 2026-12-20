@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 use serde_json::Value;
 
 const SAMPLE: &str = "docs/wasm/sample.qat-proof";
-const WARGAME: &str = "dist/wargame-v1.2.0.qat-proof";
+const WARGAME: &str = "crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof";
 const FIXTURE: &str = "crates/qat-flow/tests/fixtures/confused-deputy.qat-proof";
 
 fn repo_root() -> PathBuf {

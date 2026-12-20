@@ -138,6 +138,9 @@ pub enum Commands {
     /// `dist/wargame-v1.2.0.qat-proof` by default and verified offline. Exits
     /// non-zero if any attack escapes or any control is wrongly blocked.
     Wargame(WargameArgs),
+    /// Internal stdio MCP child used by `qat wargame --child`.
+    #[command(hide = true)]
+    WargameChild(wargame::WargameChildArgs),
     /// Render a signed `.qat-proof` as a self-contained HTML incident dossier.
     ///
     /// The dossier is rendered only from a proof that passes offline Ed25519 +
@@ -175,8 +178,10 @@ pub enum Commands {
     /// keep the escrow locked and list exact reasons.
     ///
     /// This is a local gate, not a bank: no custody, no payment rail, no key
-    /// management. The proof is signed; the escrow file (including its
-    /// `state`) is UNSIGNED ordinary local state, and payload bytes are
+    /// management. The proof is signed, and every escrow write is signed with
+    /// the operator Ed25519 key under the QAT home (`escrow-signing.key`);
+    /// loading verifies that signature over every field before acting, so a
+    /// flipped `state` or metadata field fails closed. Payload bytes are
     /// embedded base64 while locked. "Release" only sets a flag. See
     /// `docs/ESCROW.md`.
     Escrow {
@@ -1657,6 +1662,7 @@ pub fn run(cli: Cli) -> Result<()> {
         }
         Some(Commands::Demo(args)) => demo::run_demo(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
+        Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),

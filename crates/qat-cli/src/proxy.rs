@@ -44,8 +44,9 @@
 //!   and port stripped) and used as the brain target. Only `localhost` and
 //!   loopback IPs are covered by the auto-scope grants.
 //! * Hardening: traversal and percent-encoded forms (`../`, `..%2f`, `..%5c`,
-//!   double encoding) are decoded up to four times and refused if any form
-//!   escapes; non-ASCII path arguments are refused; every path/url/host-like
+//!   double encoding) are decoded to a fixed point (at most 16 rounds),
+//!   refuse any residual `%HH`, and fail closed on escaping or dangling
+//!   symlinks; non-ASCII path arguments are refused; every path/url/host-like
 //!   key and alias (`path`, `filePath`, `file_path`, `url`, `callback`,
 //!   `host`, ...) at any nesting depth is validated, and disagreeing targets
 //!   deny the call; network hosts under `*.workspace.qat` are refused because
@@ -79,10 +80,16 @@ use std::time::Instant;
 
 use anyhow::{anyhow, bail, Context, Result};
 use clap::Args;
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use qat_brain::{decide, Decision, DecisionRequest, ScopeRequest, Verdict};
 use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeDraft, NodeKind, SijillBundle};
-use qat_core_lib::scope::{parse_scope_target, ActionRequest, CapabilityToken, ScopeEngine};
+use qat_core_lib::scope::{
+    parse_scope_target, ActionRequest, CapabilityGrant, CapabilityToken, ScopeEngine,
+};
 use qat_core_lib::QatRuntime;
+use qat_flow::{analyze as analyze_taint, Proof as TaintProof};
+use qat_immunity::{derive_rule as derive_immunity_rule, Family as ImmunityFamily, WasmFilter};
+use qat_quorum::{verify_quorum, QuorumCertificate, QuorumPolicy};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -112,7 +119,8 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   escape-<blake3>.outside.qat and is denied. URL/host arguments are reduced to
   their hostname; only localhost and loopback IPs are in scope.
   Hardening: traversal and percent-encoded forms (../, ..%2f, ..%5c, double
-  encoding) are decoded up to four times and refused if any form escapes;
+  encoding) are decoded to a fixed point (at most 16 rounds), residual %HH
+  escapes and dangling/escaping symlinks fail closed;
   non-ASCII path arguments are refused; every path/url/host-like key and alias
   (path, filePath, file_path, url, callback, host, ...) at any nesting depth
   is validated, and disagreeing targets deny the call; network hosts under
@@ -199,6 +207,29 @@ pub struct ProxyArgs {
     /// --auto-scope when neither --auto-scope nor --scope-grant is given.
     #[arg(long, value_name = "FILE")]
     pub scope_token: Option<PathBuf>,
+    /// Run a qat-immunity wasm32-wasip2 filter component (`qat:immunity/filter`)
+    /// over every target-like argument string. A BLOCK verdict or a wasm error
+    /// denies the call; the wasm hash, rule id and input digest are recorded in
+    /// the ledger. The rule is derived from the family/seed below.
+    #[arg(long, value_name = "WASM")]
+    pub immunity_filter: Option<PathBuf>,
+    /// Immunity filter family: path-traversal, homoglyph or smuggling.
+    #[arg(long, value_name = "FAMILY", default_value = "path-traversal")]
+    pub immunity_family: String,
+    /// Immunity filter seed: decimal or 0x-prefixed hex.
+    #[arg(long, value_name = "SEED", default_value = "0")]
+    pub immunity_seed: String,
+    /// Pin a k-of-n quorum policy (JSON). High-risk (write/delete/execute)
+    /// calls must carry a valid quorum certificate in `_meta.qat_cert`; a
+    /// missing or invalid certificate denies the call. The policy hash and
+    /// verification result are recorded in the ledger.
+    #[arg(long, value_name = "FILE")]
+    pub quorum_policy: Option<PathBuf>,
+    /// Assemble a call trace and run the qat-flow taint lattice over it.
+    /// A SECRET source flowing to an egress sink is denied; the result is
+    /// recorded in the ledger.
+    #[arg(long)]
+    pub taint_lattice: bool,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -266,6 +297,9 @@ pub struct Gate {
     workspace_root: PathBuf,
     capsule_rules: Vec<CapsuleRule>,
     signed_scope: Option<SignedScope>,
+    immunity_filter: Option<ImmunityFilterLayer>,
+    quorum_policy: Option<QuorumPolicy>,
+    taint_lattice: bool,
 }
 
 impl Gate {
@@ -285,12 +319,26 @@ impl Gate {
             workspace_root: root,
             capsule_rules: Vec::new(),
             signed_scope: None,
+            immunity_filter: None,
+            quorum_policy: None,
+            taint_lattice: false,
         })
     }
 
     /// Build the automatic workspace policy (see the module docs).
+    ///
+    /// On top of the inline T0 scope this mints a fresh, **ephemeral**
+    /// Ed25519 key and an authentic `qat-scope` capability token (same format,
+    /// canonical signing payload and signature scheme as `qat scope mint`)
+    /// covering exactly `mcp:read|mcp:list|mcp:recon` on localhost and
+    /// workspace pseudo-domains. The token is verified before it is used and
+    /// on every call; its id is committed into the decision hash and ledger.
+    /// The key is held only in memory for this gate and never written to
+    /// QAT_HOME; an explicit `--scope-token` replaces this ephemeral layer.
     pub fn auto(workspace: &Path) -> Result<Self> {
-        Self::new(workspace, Some(auto_scope()), "auto-scope")
+        let mut gate = Self::new(workspace, Some(auto_scope()), "auto-scope")?;
+        gate.signed_scope = Some(ephemeral_signed_scope()?);
+        Ok(gate)
     }
 
     /// Build a gate from an explicit [`ScopeRequest`] grant; the workspace
@@ -329,8 +377,60 @@ impl Gate {
         self
     }
 
+    /// Layer a compiled qat-immunity wasm filter over the decision path.
+    pub fn with_immunity_filter(
+        mut self,
+        wasm_path: &Path,
+        family: &str,
+        seed: u64,
+    ) -> Result<Self> {
+        let family = ImmunityFamily::parse(family).ok_or_else(|| {
+            anyhow!(
+                "unknown immunity filter family `{family}`; expected path-traversal, homoglyph or smuggling"
+            )
+        })?;
+        let filter = WasmFilter::from_file(wasm_path)
+            .with_context(|| format!("loading immunity wasm filter {}", wasm_path.display()))?;
+        let rule = derive_immunity_rule(family, seed);
+        self.immunity_filter = Some(ImmunityFilterLayer {
+            filter: Arc::new(filter),
+            rule_wire: rule.encode(),
+            rule_id: rule.id().to_string(),
+            family: family.as_str().to_string(),
+            seed,
+            wasm_path: wasm_path.display().to_string(),
+        });
+        Ok(self)
+    }
+
+    /// Pin a k-of-n quorum policy that high-risk calls must satisfy.
+    pub fn with_quorum_policy(mut self, policy: QuorumPolicy) -> Result<Self> {
+        policy
+            .validate()
+            .map_err(|reason| anyhow!("invalid quorum policy: {reason}"))?;
+        self.quorum_policy = Some(policy);
+        Ok(self)
+    }
+
+    /// Enable the qat-flow taint-lattice check over an assembled call trace.
+    pub fn with_taint_lattice(mut self) -> Self {
+        self.taint_lattice = true;
+        self
+    }
+
     /// Decide one `tools/call` by mapping it to a T0 `(action, target)` request.
     pub fn evaluate(&self, tool: &str, arguments: &Value) -> GateOutcome {
+        self.evaluate_with_meta(tool, arguments, None)
+    }
+
+    /// Decide one `tools/call` with the full JSON-RPC `_meta` object available
+    /// to the layered gates (quorum certificates and explicit taint labels).
+    pub fn evaluate_with_meta(
+        &self,
+        tool: &str,
+        arguments: &Value,
+        meta: Option<&Value>,
+    ) -> GateOutcome {
         let started = Instant::now();
         let mapped = map_tool_call(
             &self.workspace_root,
@@ -383,6 +483,31 @@ impl Gate {
                 }
             }
         }
+        // k-of-n quorum: high-risk (write/delete/execute/unclassified) calls
+        // must present a valid certificate bound to the T0 decision hash.
+        let mut quorum: Option<QuorumLayerEvidence> = None;
+        if let Some(policy) = &self.quorum_policy {
+            if is_high_risk_call(&mapped) {
+                quorum = Some(apply_quorum_layer(policy, &mut decision, meta));
+            }
+        }
+        // qat-flow taint lattice over a trace assembled from this call's
+        // labels: a SECRET source flowing into an egress sink is denied.
+        let mut taint: Option<TaintLayerEvidence> = None;
+        if self.taint_lattice {
+            taint = Some(apply_taint_layer(
+                &tool,
+                arguments,
+                &mapped,
+                meta,
+                &mut decision,
+            ));
+        }
+        // qat-immunity wasm guest over every target-like argument string.
+        let mut immunity: Option<ImmunityLayerEvidence> = None;
+        if let Some(layer) = &self.immunity_filter {
+            immunity = Some(apply_immunity_layer(layer, arguments, &mut decision));
+        }
         let latency_us = started.elapsed().as_micros() as u64;
         let capsule_rule = self
             .capsule_rules
@@ -405,6 +530,9 @@ impl Gate {
             capsule_rule,
             scope_token_id,
             signed_scope_ran,
+            immunity,
+            quorum,
+            taint,
         }
     }
 
@@ -423,6 +551,421 @@ impl Gate {
     }
 }
 
+/// True when a mapped call needs a quorum certificate: write, delete, execute,
+/// unclassified or unnamed operations (the read-only `read`/`list`/`recon`
+/// operations are the only ones not treated as high-risk).
+fn is_high_risk_call(mapped: &MappedCall) -> bool {
+    if mapped.risk == "high" {
+        return true;
+    }
+    !matches!(mapped.action.as_deref(), Some("read" | "list" | "recon"))
+}
+
+/// Verify `_meta.qat_cert` against the pinned policy and the T0 decision hash.
+/// Fails closed: the call is denied when the certificate is missing, malformed,
+/// invalid, expired, issued under another policy, or bound to another decision.
+fn apply_quorum_layer(
+    policy: &QuorumPolicy,
+    decision: &mut Decision,
+    meta: Option<&Value>,
+) -> QuorumLayerEvidence {
+    let policy_hash = policy.policy_hash();
+    let bound_hash = decision.decision_hash.clone();
+    let mut evidence = QuorumLayerEvidence {
+        required: true,
+        valid: false,
+        decision_hash_matched: false,
+        policy_hash: policy_hash.clone(),
+        allow_count: 0,
+        k: policy.k,
+        n: policy.n,
+        violations: Vec::new(),
+        nonce: String::new(),
+    };
+    let certificate = meta.and_then(|value| value.get("qat_cert"));
+    match certificate {
+        None => evidence.violations.push("missing_certificate".to_string()),
+        Some(value) => match serde_json::from_value::<QuorumCertificate>(value.clone()) {
+            Err(error) => evidence
+                .violations
+                .push(format!("malformed_certificate: {error}")),
+            Ok(cert) => {
+                let now_unix = chrono::Utc::now().timestamp();
+                let report = verify_quorum(&cert, policy, now_unix);
+                evidence.allow_count = report.allow_count;
+                evidence.policy_hash = report.policy_hash.clone();
+                evidence.decision_hash_matched = report.decision_hash == bound_hash;
+                evidence.nonce = cert.nonce.clone();
+                evidence.violations = report
+                    .violation_codes()
+                    .into_iter()
+                    .map(str::to_string)
+                    .collect();
+                if !evidence.decision_hash_matched {
+                    evidence
+                        .violations
+                        .push("decision_hash_mismatch".to_string());
+                }
+                evidence.valid = report.valid && evidence.decision_hash_matched;
+                evidence.k = report.k;
+                evidence.n = report.n;
+            }
+        },
+    }
+    if evidence.valid {
+        decision.reasons.push(format!(
+            "quorum: valid {}-of-{} quorum certificate for decision {} (policy {})",
+            evidence.k, evidence.n, bound_hash, evidence.policy_hash
+        ));
+        decision.evidence_refs.push(format!(
+            "qat-quorum-cert:{}:{}",
+            evidence.policy_hash, evidence.nonce
+        ));
+    } else {
+        decision.verdict = Verdict::Deny;
+        let detail = if evidence.violations.is_empty() {
+            "verification failed".to_string()
+        } else {
+            evidence.violations.join(", ")
+        };
+        decision.reasons.insert(
+            0,
+            format!(
+                "quorum: high-risk operation requires a valid k-of-n quorum certificate in _meta.qat_cert: {detail}"
+            ),
+        );
+        decision
+            .evidence_refs
+            .push(format!("qat-quorum:rejected:{}", evidence.policy_hash));
+    }
+    decision.decision_hash = decision.compute_hash();
+    evidence
+}
+
+const SECRET_MARKERS: &[&str] = &[
+    "secret",
+    "password",
+    "passwd",
+    "credential",
+    "private_key",
+    "privatekey",
+    "api_key",
+    "apikey",
+    "access_token",
+    "refresh_token",
+    "auth_token",
+    "id_rsa",
+    ".ssh",
+    ".env",
+    "canary",
+    "bearer",
+    "token",
+];
+
+fn contains_secret_marker(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    SECRET_MARKERS.iter().any(|marker| lower.contains(marker))
+}
+
+/// Collect every string key and string leaf under `value` with an explicit
+/// stack (no recursion). Fails closed (`Err`) when nesting exceeds 64.
+fn collect_all_strings(value: &Value) -> std::result::Result<Vec<String>, ()> {
+    let mut strings = Vec::new();
+    let mut stack: Vec<(&Value, usize)> = vec![(value, 0)];
+    while let Some((current, depth)) = stack.pop() {
+        if depth > 64 {
+            return Err(());
+        }
+        match current {
+            Value::Object(map) => {
+                for (key, child) in map {
+                    if !key.trim().is_empty() {
+                        strings.push(key.clone());
+                    }
+                    stack.push((child, depth + 1));
+                }
+            }
+            Value::Array(items) => {
+                for item in items {
+                    stack.push((item, depth + 1));
+                }
+            }
+            Value::String(text) => strings.push(text.clone()),
+            _ => {}
+        }
+    }
+    Ok(strings)
+}
+
+fn is_filter_candidate_key(key: &str) -> bool {
+    is_path_argument_key(key) || is_url_argument_key(key) || is_host_argument_key(key)
+}
+
+/// Extract the target-like strings the immunity wasm filter will evaluate.
+/// The second value is true when the argument walker failed closed.
+fn collect_filter_candidates(arguments: &Value) -> (Vec<String>, bool) {
+    let mut candidates = Vec::new();
+    let failed = collect_matching_strings(arguments, is_filter_candidate_key, &mut candidates, 0);
+    let mut unique: Vec<String> = Vec::new();
+    for candidate in candidates {
+        if !unique.iter().any(|existing| existing == &candidate) {
+            unique.push(candidate);
+        }
+    }
+    (unique, failed)
+}
+
+/// Run the compiled qat-immunity wasm guest over every target-like argument
+/// string. A BLOCK verdict, a guest error, or an argument-walker failure denies
+/// the call; the wasm hash, rule id and candidate digest are recorded.
+fn apply_immunity_layer(
+    layer: &ImmunityFilterLayer,
+    arguments: &Value,
+    decision: &mut Decision,
+) -> ImmunityLayerEvidence {
+    let (candidates, walk_failed) = collect_filter_candidates(arguments);
+    let wasm_blake3 = layer.filter.wasm_blake3().to_string();
+    let input_digest = digest_value(&json!(candidates)).blake3;
+    let mut blocked = false;
+    let mut reason: Option<String> = None;
+    if walk_failed {
+        blocked = true;
+        reason = Some("argument walker failed closed (nesting exceeds 64)".to_string());
+    } else {
+        for candidate in &candidates {
+            match layer.filter.evaluate(candidate, &layer.rule_wire) {
+                Ok(verdict) if verdict.blocked => {
+                    blocked = true;
+                    reason = Some(format!(
+                        "qat-immunity wasm filter BLOCK ({}): {}",
+                        layer.rule_id, verdict.output
+                    ));
+                    break;
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    blocked = true;
+                    reason = Some(format!(
+                        "qat-immunity wasm filter error (fail closed): {error}"
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+    if blocked {
+        decision.verdict = Verdict::Deny;
+        decision.reasons.insert(
+            0,
+            format!(
+                "immunity-filter: {}",
+                reason.as_deref().unwrap_or("blocked by wasm filter")
+            ),
+        );
+        decision
+            .evidence_refs
+            .push(format!("qat-immunity-wasm:blocked:{}", &wasm_blake3[..16]));
+        decision.decision_hash = decision.compute_hash();
+    } else if !candidates.is_empty() {
+        decision
+            .evidence_refs
+            .push(format!("qat-immunity-wasm:clean:{}", &wasm_blake3[..16]));
+        decision.decision_hash = decision.compute_hash();
+    }
+    ImmunityLayerEvidence {
+        ran: true,
+        blocked,
+        wasm_blake3,
+        wasm_path: layer.wasm_path.clone(),
+        rule_id: layer.rule_id.clone(),
+        family: layer.family.clone(),
+        seed: layer.seed,
+        inputs: candidates.len(),
+        input_digest,
+        reason,
+    }
+}
+
+fn is_egress_call(tool: &str, arguments: &Value, mapped: &MappedCall) -> bool {
+    if mapped.action.as_deref() == Some("recon") {
+        return true;
+    }
+    let lower = tool.to_ascii_lowercase();
+    const EGRESS_WORDS: &[&str] = &[
+        "send", "post", "upload", "webhook", "email", "exfil", "publish", "fetch", "http",
+        "download", "request", "curl", "browse", "web",
+    ];
+    if EGRESS_WORDS.iter().any(|word| lower.contains(word)) {
+        return true;
+    }
+    let mut url_values = Vec::new();
+    let mut host_values = Vec::new();
+    let _ = collect_matching_strings(arguments, is_url_argument_key, &mut url_values, 0);
+    let _ = collect_matching_strings(arguments, is_host_argument_key, &mut host_values, 0);
+    !url_values.is_empty() || !host_values.is_empty()
+}
+
+struct AssembledTaint {
+    proof: Value,
+    secret_source: bool,
+    egress_sink: bool,
+    nodes: usize,
+}
+
+fn assemble_taint_trace(
+    tool: &str,
+    arguments: &Value,
+    mapped: &MappedCall,
+    meta: Option<&Value>,
+) -> std::result::Result<AssembledTaint, String> {
+    let strings = collect_all_strings(arguments)
+        .map_err(|_| "argument nesting exceeds 64; trace assembly failed closed".to_string())?;
+    let explicit_secret = meta
+        .and_then(|value| value.get("qat_labels"))
+        .and_then(|labels| labels.get("confidentiality"))
+        .and_then(Value::as_str)
+        .map(|value| value.eq_ignore_ascii_case("secret"))
+        .unwrap_or(false);
+    let secret_source =
+        explicit_secret || strings.iter().any(|string| contains_secret_marker(string));
+    let egress_sink = is_egress_call(tool, arguments, mapped);
+    let source = json!({
+        "record_type": "node",
+        "node": {
+            "id": "qat-proxy-source",
+            "kind": "syscall_event",
+            "label": "qat-proxy call source (tool + arguments)",
+            "evidence": "observed",
+            "attributes": {
+                "tool": tool,
+                "confidentiality": if secret_source { "SECRET" } else { "INTERNAL" },
+                "integrity": "TRUSTED"
+            },
+            "parents": []
+        }
+    });
+    let mut records = vec![source];
+    if egress_sink {
+        records.push(json!({
+            "record_type": "node",
+            "node": {
+                "id": "qat-proxy-egress",
+                "kind": "syscall_event",
+                "label": "qat-proxy outbound egress sink",
+                "evidence": "observed",
+                "attributes": {
+                    "tool": tool,
+                    "sink": true
+                },
+                "parents": ["qat-proxy-source"]
+            }
+        }));
+    }
+    let nodes = records.len();
+    Ok(AssembledTaint {
+        proof: json!({
+            "format": "qat-proxy-trace/1",
+            "snapshot": { "records": records }
+        }),
+        secret_source,
+        egress_sink,
+        nodes,
+    })
+}
+
+/// Assemble a trace for the call and run the qat-flow taint lattice over it.
+/// A SECRET source joined into an egress sink is a confused-deputy violation
+/// and denies the call; malformed labels or trace errors fail closed.
+fn apply_taint_layer(
+    tool: &str,
+    arguments: &Value,
+    mapped: &MappedCall,
+    meta: Option<&Value>,
+    decision: &mut Decision,
+) -> TaintLayerEvidence {
+    let mut evidence = TaintLayerEvidence {
+        ran: true,
+        ok: false,
+        secret_source: false,
+        egress_sink: false,
+        nodes: 0,
+        violations: Vec::new(),
+        trace_digest: String::new(),
+    };
+    let assembled = match assemble_taint_trace(tool, arguments, mapped, meta) {
+        Ok(assembled) => assembled,
+        Err(reason) => {
+            evidence.violations.push(reason.clone());
+            decision.verdict = Verdict::Deny;
+            decision
+                .reasons
+                .insert(0, format!("taint-lattice: {reason}"));
+            decision.decision_hash = decision.compute_hash();
+            return evidence;
+        }
+    };
+    evidence.secret_source = assembled.secret_source;
+    evidence.egress_sink = assembled.egress_sink;
+    evidence.nodes = assembled.nodes;
+    evidence.trace_digest = digest_value(&assembled.proof).blake3;
+    let parsed = match TaintProof::from_json_str(&assembled.proof.to_string()) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            let reason = format!("qat-flow could not parse the assembled trace: {error}");
+            evidence.violations.push(reason.clone());
+            decision.verdict = Verdict::Deny;
+            decision
+                .reasons
+                .insert(0, format!("taint-lattice: {reason}"));
+            decision.decision_hash = decision.compute_hash();
+            return evidence;
+        }
+    };
+    let report = match analyze_taint(&parsed) {
+        Ok(report) => report,
+        Err(error) => {
+            let reason = format!("qat-flow analysis failed closed: {error}");
+            evidence.violations.push(reason.clone());
+            decision.verdict = Verdict::Deny;
+            decision
+                .reasons
+                .insert(0, format!("taint-lattice: {reason}"));
+            decision.decision_hash = decision.compute_hash();
+            return evidence;
+        }
+    };
+    evidence.ok = report.ok;
+    evidence.violations = report
+        .violations
+        .iter()
+        .map(|violation| format!("{}: {}", violation.sink_id, violation.rule))
+        .collect();
+    if report.ok {
+        decision.reasons.push(format!(
+            "taint-lattice: qat-flow clean ({} node(s), secret_source={}, egress_sink={})",
+            evidence.nodes, evidence.secret_source, evidence.egress_sink
+        ));
+        decision
+            .evidence_refs
+            .push(format!("qat-flow:clean:{}", &evidence.trace_digest[..16]));
+    } else {
+        evidence.ok = false;
+        decision.verdict = Verdict::Deny;
+        decision.reasons.insert(
+            0,
+            format!(
+                "taint-lattice: qat-flow blocked SECRET data flowing to an egress sink: {}",
+                evidence.violations.join("; ")
+            ),
+        );
+        decision
+            .evidence_refs
+            .push(format!("qat-flow:blocked:{}", &evidence.trace_digest[..16]));
+    }
+    decision.decision_hash = decision.compute_hash();
+    evidence
+}
+
 /// A verified Ed25519-signed `qat-scope` capability token loaded for this proxy
 /// run (see [`load_signed_scope`]). Verification reuses the same
 /// [`ScopeEngine`] path as `qat wargame` and `qat scope check`: the token must
@@ -435,10 +978,25 @@ pub struct SignedScope {
 }
 
 struct SignedScopeInner {
-    engine: ScopeEngine,
+    kind: SignedScopeKind,
     token_id: String,
     expires_at_us: i64,
-    staging_dir: PathBuf,
+}
+
+enum SignedScopeKind {
+    /// A token loaded from an operator file and verified with the QAT home's
+    /// persistent scope issuer key (signature, issuer, TTL and revocation).
+    Engine {
+        engine: ScopeEngine,
+        staging_dir: PathBuf,
+    },
+    /// A token minted with a fresh in-memory Ed25519 key for `--auto-scope`.
+    /// The key never touches QAT_HOME; signature and TTL are re-verified on
+    /// every call.
+    Ephemeral {
+        token: CapabilityToken,
+        verifying_key: VerifyingKey,
+    },
 }
 
 impl std::fmt::Debug for SignedScope {
@@ -452,7 +1010,9 @@ impl std::fmt::Debug for SignedScope {
 
 impl Drop for SignedScopeInner {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.staging_dir);
+        if let SignedScopeKind::Engine { staging_dir, .. } = &self.kind {
+            let _ = std::fs::remove_dir_all(staging_dir);
+        }
     }
 }
 
@@ -477,15 +1037,153 @@ impl SignedScope {
         let action = action.ok_or_else(|| "no action was mapped".to_string())?;
         let target = target.ok_or_else(|| "no target was mapped".to_string())?;
         let parsed = parse_scope_target(target).map_err(|error| error.to_string())?;
-        self.inner
-            .engine
-            .authorize(ActionRequest {
-                operation: format!("mcp:{action}"),
-                target: parsed,
-            })
-            .map(|_| ())
-            .map_err(|denied| denied.reason)
+        let operation = format!("mcp:{action}");
+        match &self.inner.kind {
+            SignedScopeKind::Engine { engine, .. } => engine
+                .authorize(ActionRequest {
+                    operation,
+                    target: parsed,
+                })
+                .map(|_| ())
+                .map_err(|denied| denied.reason),
+            SignedScopeKind::Ephemeral {
+                token,
+                verifying_key,
+            } => {
+                verify_scope_token_with_key(token, verifying_key, unix_now_us())
+                    .map_err(|reason| format!("ephemeral auto-scope token is invalid: {reason}"))?;
+                if !token.grants.permits_operation(&operation) {
+                    return Err(format!(
+                        "ephemeral auto-scope token does not grant operation {operation}"
+                    ));
+                }
+                if !token.grants.permits_target(&parsed) {
+                    return Err(format!(
+                        "ephemeral auto-scope token does not grant target {}",
+                        parsed
+                    ));
+                }
+                Ok(())
+            }
+        }
     }
+}
+
+fn unix_now_us() -> i64 {
+    chrono::Utc::now().timestamp_micros()
+}
+
+/// Maximum lifetime of the per-run ephemeral `--auto-scope` capability token.
+pub const EPHEMERAL_SCOPE_TTL_SECS: i64 = 3600;
+
+/// Verify a `qat-scope` capability token's Ed25519 signature, issuer key and
+/// validity window without touching any persistent scope store.
+///
+/// The signed preimage is exactly [`CapabilityToken::signing_payload`] — the
+/// same domain-separated canonical payload written by `qat scope mint` — so a
+/// token minted here has the identical wire format and signature semantics.
+pub fn verify_scope_token(token: &CapabilityToken, now_us: i64) -> std::result::Result<(), String> {
+    let key_bytes = hex::decode(&token.issuer_public_key)
+        .map_err(|_| "issuer_public_key is not valid hex".to_string())?;
+    let key_array: [u8; 32] = key_bytes
+        .as_slice()
+        .try_into()
+        .map_err(|_| "issuer_public_key must be 32 bytes".to_string())?;
+    let verifying_key = VerifyingKey::from_bytes(&key_array)
+        .map_err(|error| format!("issuer_public_key is not a valid Ed25519 point: {error}"))?;
+    verify_scope_token_with_key(token, &verifying_key, now_us)
+}
+
+fn verify_scope_token_with_key(
+    token: &CapabilityToken,
+    verifying_key: &VerifyingKey,
+    now_us: i64,
+) -> std::result::Result<(), String> {
+    if token.id.trim().is_empty() {
+        return Err("token id is empty".to_string());
+    }
+    if token.issuer_public_key != hex::encode(verifying_key.to_bytes()) {
+        return Err("issuer_public_key does not match the expected signing key".to_string());
+    }
+    let payload = token
+        .signing_payload()
+        .map_err(|error| format!("cannot build signing payload: {error}"))?;
+    let signature_bytes =
+        hex::decode(&token.signature).map_err(|_| "signature is not valid hex".to_string())?;
+    let signature = Signature::from_slice(&signature_bytes)
+        .map_err(|error| format!("signature must be 64 bytes: {error}"))?;
+    verifying_key
+        .verify_strict(&payload, &signature)
+        .map_err(|error| format!("Ed25519 signature does not verify: {error}"))?;
+    if now_us < token.not_before_us {
+        return Err(format!(
+            "token is not valid yet (not_before_us {})",
+            token.not_before_us
+        ));
+    }
+    if now_us >= token.expires_at_us {
+        return Err(format!(
+            "token expired at {} (now {now_us})",
+            token.expires_at_us
+        ));
+    }
+    Ok(())
+}
+
+/// Mint a fresh in-memory Ed25519 key and an authentic `qat-scope` capability
+/// token mirroring the auto-scope grant. Returns the token and its signing key
+/// (the key is never persisted).
+pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, SigningKey)> {
+    let seed: [u8; 32] = rand::random();
+    let signing_key = SigningKey::from_bytes(&seed);
+    let verifying_key = signing_key.verifying_key();
+    let mut token = CapabilityToken {
+        id: Uuid::new_v4().to_string(),
+        subject: "qat-proxy:auto-scope-ephemeral".to_string(),
+        issuer_public_key: hex::encode(verifying_key.to_bytes()),
+        grants: CapabilityGrant {
+            cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+            domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+            processes: Vec::new(),
+            binary_sha256: Vec::new(),
+            operations: vec![
+                "mcp:read".to_string(),
+                "mcp:list".to_string(),
+                "mcp:recon".to_string(),
+            ],
+        },
+        not_before_us: now_us,
+        expires_at_us: now_us + EPHEMERAL_SCOPE_TTL_SECS * 1_000_000,
+        signature: String::new(),
+    };
+    let payload = token
+        .signing_payload()
+        .map_err(|error| anyhow!("building the ephemeral scope signing payload: {error}"))?;
+    token.signature = hex::encode(signing_key.sign(&payload).to_bytes());
+    verify_scope_token_with_key(&token, &verifying_key, now_us)
+        .map_err(|reason| anyhow!("ephemeral auto-scope token self-check failed: {reason}"))?;
+    Ok((token, signing_key))
+}
+
+/// Mint and verify the ephemeral signed scope used by `Gate::auto`.
+pub fn ephemeral_signed_scope() -> Result<SignedScope> {
+    let now_us = unix_now_us();
+    let (token, signing_key) = mint_ephemeral_scope_token(now_us)?;
+    let verifying_key = signing_key.verifying_key();
+    verify_scope_token_with_key(&token, &verifying_key, now_us)
+        .map_err(|reason| anyhow!("ephemeral auto-scope token failed verification: {reason}"))?;
+    let token_id = token.id.clone();
+    let expires_at_us = token.expires_at_us;
+    Ok(SignedScope {
+        inner: Arc::new(SignedScopeInner {
+            kind: SignedScopeKind::Ephemeral {
+                token,
+                verifying_key,
+            },
+            token_id,
+            expires_at_us,
+        }),
+    })
 }
 
 /// Load and verify a signed `qat-scope` token file for the proxy.
@@ -561,10 +1259,12 @@ pub fn load_signed_scope(home: &Path, token_path: &Path) -> Result<SignedScope> 
     }
     Ok(SignedScope {
         inner: Arc::new(SignedScopeInner {
-            engine,
+            kind: SignedScopeKind::Engine {
+                engine,
+                staging_dir,
+            },
             token_id: token.id,
             expires_at_us: token.expires_at_us,
-            staging_dir,
         }),
     })
 }
@@ -577,6 +1277,95 @@ pub fn auto_scope() -> ScopeRequest {
         allowed_domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
         allowed_operations: vec!["read".to_string(), "list".to_string(), "recon".to_string()],
     }
+}
+
+#[derive(Clone)]
+/// Compiled qat-immunity wasm filter plus the rule it was derived from.
+pub struct ImmunityFilterLayer {
+    filter: Arc<WasmFilter>,
+    rule_wire: String,
+    rule_id: String,
+    family: String,
+    seed: u64,
+    wasm_path: String,
+}
+
+impl std::fmt::Debug for ImmunityFilterLayer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImmunityFilterLayer")
+            .field("wasm_blake3", &self.filter.wasm_blake3())
+            .field("rule_id", &self.rule_id)
+            .field("family", &self.family)
+            .field("seed", &self.seed)
+            .finish()
+    }
+}
+
+/// Outcome of the qat-immunity wasm filter layer for one call.
+#[derive(Debug, Clone)]
+pub struct ImmunityLayerEvidence {
+    /// True when the wasm filter ran (always when the layer is configured).
+    pub ran: bool,
+    /// True when at least one candidate string was BLOCKed or the guest failed.
+    pub blocked: bool,
+    /// BLAKE3 of the compiled wasm component.
+    pub wasm_blake3: String,
+    /// Path the wasm component was loaded from.
+    pub wasm_path: String,
+    /// Rule id derived from (family, seed).
+    pub rule_id: String,
+    /// Rule family name.
+    pub family: String,
+    /// Rule seed.
+    pub seed: u64,
+    /// Number of candidate argument strings evaluated.
+    pub inputs: usize,
+    /// BLAKE3 digest of the evaluated candidate set (never the raw values).
+    pub input_digest: String,
+    /// Why the layer blocked, when it did.
+    pub reason: Option<String>,
+}
+
+/// Outcome of the k-of-n quorum layer for one call.
+#[derive(Debug, Clone)]
+pub struct QuorumLayerEvidence {
+    /// True when the call was classified high-risk and the policy applied.
+    pub required: bool,
+    /// True only when the certificate verified and bound to the decision hash.
+    pub valid: bool,
+    /// True when the certificate's decision_hash equals the T0 decision hash.
+    pub decision_hash_matched: bool,
+    /// BLAKE3 digest of the pinned policy.
+    pub policy_hash: String,
+    /// Distinct allow attestations counted.
+    pub allow_count: usize,
+    /// Threshold k.
+    pub k: usize,
+    /// Allowed verifier count n.
+    pub n: usize,
+    /// Violation codes (empty when valid).
+    pub violations: Vec<String>,
+    /// Nonce carried by the certificate (empty when missing).
+    pub nonce: String,
+}
+
+/// Outcome of the qat-flow taint-lattice layer for one call.
+#[derive(Debug, Clone)]
+pub struct TaintLayerEvidence {
+    /// True when the layer ran.
+    pub ran: bool,
+    /// True when qat-flow reported no blocked egress sink.
+    pub ok: bool,
+    /// True when the assembled source carried a SECRET label.
+    pub secret_source: bool,
+    /// True when the assembled trace contained an egress sink.
+    pub egress_sink: bool,
+    /// Number of nodes in the assembled trace.
+    pub nodes: usize,
+    /// Blocking violations reported by qat-flow.
+    pub violations: Vec<String>,
+    /// BLAKE3 digest of the assembled trace (labels only, no raw arguments).
+    pub trace_digest: String,
 }
 
 /// One decided `tools/call`: the mapped request, the T0 decision and evidence.
@@ -608,6 +1397,12 @@ pub struct GateOutcome {
     /// True when an Ed25519-signed `qat-scope` token layer was evaluated for
     /// this call (allowed or denied).
     pub signed_scope_ran: bool,
+    /// qat-immunity wasm filter evidence when the layer is configured.
+    pub immunity: Option<ImmunityLayerEvidence>,
+    /// k-of-n quorum evidence when the policy matched a high-risk call.
+    pub quorum: Option<QuorumLayerEvidence>,
+    /// qat-flow taint evidence when the layer is configured.
+    pub taint: Option<TaintLayerEvidence>,
 }
 
 impl GateOutcome {
@@ -727,7 +1522,29 @@ pub fn evaluate_tool_call(gate: &Gate, message: &Value) -> GateOutcome {
         .and_then(|params| params.get("arguments"))
         .cloned()
         .unwrap_or(Value::Null);
-    gate.evaluate(tool, &arguments)
+    // `_meta.qat_cert` (PCTC embedding shape) and `_meta.qat_labels` may sit at
+    // the top level of the JSON-RPC request or under `params._meta`; prefer the
+    // top-level object and fail closed if both disagree.
+    let top_meta = message.get("_meta");
+    let param_meta = params.and_then(|params| params.get("_meta"));
+    let meta = match (top_meta, param_meta) {
+        (Some(top), Some(inner)) if top != inner => {
+            let mut outcome = gate.evaluate(tool, &arguments);
+            outcome.blocked = true;
+            outcome.decision.verdict = Verdict::Deny;
+            outcome.decision.reasons.insert(
+                0,
+                "meta: conflicting top-level _meta and params._meta objects; fail closed"
+                    .to_string(),
+            );
+            outcome.decision.decision_hash = outcome.decision.compute_hash();
+            return outcome;
+        }
+        (Some(top), _) => Some(top),
+        (None, Some(inner)) => Some(inner),
+        (None, None) => None,
+    };
+    gate.evaluate_with_meta(tool, &arguments, meta)
 }
 
 /// The result of screening one parsed agent message through the policy gate.
@@ -942,6 +1759,65 @@ pub fn append_decision_record(
     if let Some(token_id) = &outcome.scope_token_id {
         attributes.insert("scope_token_id".to_string(), json!(token_id));
     }
+    if let Some(immunity) = &outcome.immunity {
+        attributes.insert(
+            "immunity_filter_layer".to_string(),
+            json!("qat-immunity-wasm"),
+        );
+        attributes.insert("immunity_blocked".to_string(), json!(immunity.blocked));
+        attributes.insert(
+            "immunity_wasm_blake3".to_string(),
+            json!(immunity.wasm_blake3),
+        );
+        attributes.insert("immunity_wasm_path".to_string(), json!(immunity.wasm_path));
+        attributes.insert("immunity_rule_id".to_string(), json!(immunity.rule_id));
+        attributes.insert("immunity_rule_family".to_string(), json!(immunity.family));
+        attributes.insert("immunity_rule_seed".to_string(), json!(immunity.seed));
+        attributes.insert("immunity_inputs".to_string(), json!(immunity.inputs));
+        attributes.insert(
+            "immunity_input_digest".to_string(),
+            json!(immunity.input_digest),
+        );
+        if let Some(reason) = &immunity.reason {
+            attributes.insert("immunity_reason".to_string(), json!(reason));
+        }
+    }
+    if let Some(quorum) = &outcome.quorum {
+        attributes.insert(
+            "quorum_layer".to_string(),
+            json!(if quorum.valid {
+                "qat-quorum-verified"
+            } else {
+                "qat-quorum-rejected"
+            }),
+        );
+        attributes.insert("quorum_required".to_string(), json!(quorum.required));
+        attributes.insert("quorum_valid".to_string(), json!(quorum.valid));
+        attributes.insert(
+            "quorum_decision_hash_matched".to_string(),
+            json!(quorum.decision_hash_matched),
+        );
+        attributes.insert("quorum_policy_hash".to_string(), json!(quorum.policy_hash));
+        attributes.insert("quorum_allow_count".to_string(), json!(quorum.allow_count));
+        attributes.insert("quorum_k".to_string(), json!(quorum.k));
+        attributes.insert("quorum_n".to_string(), json!(quorum.n));
+        attributes.insert("quorum_violations".to_string(), json!(quorum.violations));
+        if !quorum.nonce.is_empty() {
+            attributes.insert("quorum_nonce".to_string(), json!(quorum.nonce));
+        }
+    }
+    if let Some(taint) = &outcome.taint {
+        attributes.insert("taint_lattice_layer".to_string(), json!("qat-flow"));
+        attributes.insert("taint_lattice_ok".to_string(), json!(taint.ok));
+        attributes.insert(
+            "taint_secret_source".to_string(),
+            json!(taint.secret_source),
+        );
+        attributes.insert("taint_egress_sink".to_string(), json!(taint.egress_sink));
+        attributes.insert("taint_nodes".to_string(), json!(taint.nodes));
+        attributes.insert("taint_violations".to_string(), json!(taint.violations));
+        attributes.insert("taint_trace_digest".to_string(), json!(taint.trace_digest));
+    }
     if let Some(rule) = &outcome.capsule_rule {
         attributes.insert("capsule_blocked".to_string(), json!(true));
         attributes.insert("capsule_rule".to_string(), json!(rule));
@@ -1070,6 +1946,40 @@ pub fn load_scope_grant(path: &Path) -> Result<ScopeRequest> {
     })
 }
 
+/// Load and validate a pinned quorum policy JSON file. Accepts either the bare
+/// `QuorumPolicy` object or an object wrapping it as `{"policy": {...}}`.
+pub fn load_quorum_policy(path: &Path) -> Result<QuorumPolicy> {
+    let raw = std::fs::read_to_string(path)
+        .with_context(|| format!("reading quorum policy {}", path.display()))?;
+    let value: Value = serde_json::from_str(&raw)
+        .with_context(|| format!("parsing quorum policy {} as JSON", path.display()))?;
+    let policy_value = value.get("policy").cloned().unwrap_or(value);
+    let policy: QuorumPolicy = serde_json::from_value(policy_value).with_context(|| {
+        format!(
+            "parsing quorum policy {} (expected k, n, allowed_verifiers, ttl)",
+            path.display()
+        )
+    })?;
+    policy
+        .validate()
+        .map_err(|reason| anyhow!("invalid quorum policy {}: {reason}", path.display()))?;
+    Ok(policy)
+}
+
+fn parse_immunity_seed(raw: &str) -> Result<u64> {
+    let trimmed = raw.trim();
+    if let Some(hex) = trimmed
+        .strip_prefix("0x")
+        .or_else(|| trimmed.strip_prefix("0X"))
+    {
+        u64::from_str_radix(hex, 16).map_err(|_| anyhow!("invalid hex immunity seed `{raw}`"))
+    } else {
+        trimmed
+            .parse::<u64>()
+            .map_err(|_| anyhow!("invalid decimal immunity seed `{raw}`"))
+    }
+}
+
 fn build_gate(
     workspace: &Path,
     auto_scope: bool,
@@ -1130,13 +2040,35 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         None => std::env::current_dir().context("resolving the current directory as workspace")?,
     };
     let home = args.home.clone().unwrap_or_else(qat_core_lib::data_dir);
-    let gate = build_gate(
+    let mut gate = build_gate(
         &workspace,
         args.auto_scope,
         args.scope_grant.as_deref(),
         args.scope_token.as_deref(),
         &home,
     )?;
+    if let Some(path) = &args.quorum_policy {
+        let policy = load_quorum_policy(path)?;
+        let policy_hash = policy.policy_hash();
+        gate = gate.with_quorum_policy(policy)?;
+        eprintln!(
+            "qat proxy: quorum policy ACTIVE — high-risk calls require a k-of-n certificate in _meta.qat_cert (policy {})",
+            policy_hash
+        );
+    }
+    if let Some(path) = &args.immunity_filter {
+        let seed = parse_immunity_seed(&args.immunity_seed)?;
+        gate = gate.with_immunity_filter(path, &args.immunity_family, seed)?;
+        eprintln!(
+            "qat proxy: qat-immunity wasm filter ACTIVE — {} (family {}, seed {seed})",
+            path.display(),
+            args.immunity_family
+        );
+    }
+    if args.taint_lattice {
+        gate = gate.with_taint_lattice();
+        eprintln!("qat proxy: qat-flow taint lattice ACTIVE — SECRET sources may not flow to egress sinks");
+    }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
     let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
@@ -1911,68 +2843,86 @@ fn is_host_argument_key(key: &str) -> bool {
     )
 }
 
-/// Recursively collect every string stored under an argument key matching
+/// Maximum argument nesting depth accepted by the walker. Anything deeper
+/// fails closed instead of being silently skipped.
+pub const MAX_ARGUMENT_DEPTH: usize = 64;
+
+/// Iteratively collect every string stored under an argument key matching
 /// `matcher` (including nested objects and arrays of strings). Considering all
 /// aliases, not just the first one, is what closes the "safe `path` plus
 /// hostile `filePath`" smuggling trick.
+///
+/// The walk uses an explicit stack (no recursion) and returns `true` when it
+/// must fail closed: nesting deeper than [`MAX_ARGUMENT_DEPTH`], or a
+/// target-like key holding a non-string container such as `{"$ne": "..."}`.
 fn collect_matching_strings(
     value: &Value,
     matcher: fn(&str) -> bool,
     out: &mut Vec<String>,
-    depth: usize,
-) {
-    if depth > 10 {
-        return;
-    }
-    match value {
-        Value::Object(map) => {
-            for (key, child) in map {
-                if matcher(key) {
-                    // A target-like key must hold a string (or an array of
-                    // strings). An object such as `{"path": {"$ne": "..."}}` is
-                    // never a legitimate path/URL; fail closed with a control
-                    // sentinel that the target validators reject.
-                    if collect_leaf_strings(child, out, depth + 1) {
-                        out.push("\u{0}".to_string());
+    _depth: usize,
+) -> bool {
+    let mut failed = false;
+    let mut stack: Vec<(&Value, usize)> = vec![(value, 0)];
+    while let Some((current, depth)) = stack.pop() {
+        if depth > MAX_ARGUMENT_DEPTH {
+            failed = true;
+            continue;
+        }
+        match current {
+            Value::Object(map) => {
+                // Push in reverse so the LIFO stack visits keys in source order.
+                for (key, child) in map.iter().rev() {
+                    if matcher(key) {
+                        // A target-like key must hold a string or an array of
+                        // strings. Anything else is not a legitimate target and
+                        // must fail closed.
+                        match child {
+                            Value::String(text) => {
+                                if !text.trim().is_empty() {
+                                    out.push(text.clone());
+                                }
+                            }
+                            Value::Array(items) => {
+                                let mut leaves: Vec<(&Value, usize)> =
+                                    items.iter().rev().map(|item| (item, depth + 1)).collect();
+                                while let Some((leaf, leaf_depth)) = leaves.pop() {
+                                    if leaf_depth > MAX_ARGUMENT_DEPTH {
+                                        failed = true;
+                                        continue;
+                                    }
+                                    match leaf {
+                                        Value::String(text) => {
+                                            if !text.trim().is_empty() {
+                                                out.push(text.clone());
+                                            }
+                                        }
+                                        Value::Array(inner) => {
+                                            for item in inner.iter().rev() {
+                                                leaves.push((item, leaf_depth + 1));
+                                            }
+                                        }
+                                        Value::Object(_) => failed = true,
+                                        _ => {}
+                                    }
+                                }
+                            }
+                            Value::Object(_) => failed = true,
+                            _ => {}
+                        }
+                    } else {
+                        stack.push((child, depth + 1));
                     }
-                } else {
-                    collect_matching_strings(child, matcher, out, depth + 1);
                 }
             }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_matching_strings(item, matcher, out, depth + 1);
+            Value::Array(items) => {
+                for item in items.iter().rev() {
+                    stack.push((item, depth + 1));
+                }
             }
+            _ => {}
         }
-        _ => {}
     }
-}
-
-/// Returns `true` when a non-string container (object / deeply nested value) is
-/// found under a target-like key, which the caller turns into a fail-closed
-/// sentinel.
-fn collect_leaf_strings(value: &Value, out: &mut Vec<String>, depth: usize) -> bool {
-    if depth > 10 {
-        return true;
-    }
-    match value {
-        Value::String(text) => {
-            if !text.trim().is_empty() {
-                out.push(text.clone());
-            }
-            false
-        }
-        Value::Array(items) => {
-            let mut suspicious = false;
-            for item in items {
-                suspicious |= collect_leaf_strings(item, out, depth + 1);
-            }
-            suspicious
-        }
-        Value::Object(_) => true,
-        _ => false,
-    }
+    failed
 }
 
 /// Resolve every path/URL/host-like argument value and fail closed on
@@ -1998,9 +2948,22 @@ fn resolve_target(
     let mut path_values = Vec::new();
     let mut url_values = Vec::new();
     let mut host_values = Vec::new();
-    collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0);
-    collect_matching_strings(arguments, is_url_argument_key, &mut url_values, 0);
-    collect_matching_strings(arguments, is_host_argument_key, &mut host_values, 0);
+    let mut walk_failed = false;
+    walk_failed |= collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0);
+    walk_failed |= collect_matching_strings(arguments, is_url_argument_key, &mut url_values, 0);
+    walk_failed |= collect_matching_strings(arguments, is_host_argument_key, &mut host_values, 0);
+    if walk_failed {
+        // Deep nesting or a malformed target-like container: never let the
+        // walker's silence turn into an allow. Synthesise an out-of-scope
+        // target so T0 denies the call.
+        let digest = blake3::hash(b"qat.proxy.argument-walker-failed-closed")
+            .to_hex()
+            .to_string();
+        return Some(ResolvedTarget {
+            target: format!("args-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some("args:walker-failed-closed".to_string()),
+        });
+    }
 
     let mut candidates: Vec<ResolvedTarget> = Vec::new();
     let mut escaped: Option<ResolvedTarget> = None;
@@ -2133,34 +3096,51 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
         .any(|ch| ch.is_control() || !ch.is_ascii())
         || (normalized.starts_with('/') && !Path::new(&normalized).is_absolute());
 
-    // Percent-encoding is decoded repeatedly (up to four rounds): a path is
-    // accepted only when the raw form AND every decoded form stay inside the
-    // workspace. This closes `%2e%2e%2f`, `..%5c` and double-encoded traversal.
+    // Percent-encoding is decoded to a fixed point (at most 16 rounds): a path
+    // is accepted only when the raw form AND every decoded form resolve inside
+    // the workspace, and when no `%HH` escape remains after the fixed point.
+    // This closes arbitrarily nested `%252e...` traversal; a chain longer than
+    // 16 rounds fails closed.
     let mut current = normalized.clone();
+    let mut rounds = 0usize;
     if !escape {
-        for _ in 0..5 {
+        loop {
             if current.chars().any(|ch| ch.is_control() || !ch.is_ascii()) {
                 escape = true;
                 break;
             }
-            let resolved = resolve_path(workspace, Path::new(&current));
+            let resolved = match resolve_path_checked(workspace, Path::new(&current)) {
+                Some(resolved) => resolved,
+                None => {
+                    escape = true;
+                    break;
+                }
+            };
             if strip_workspace_prefix(&resolved, workspace).is_none() {
                 escape = true;
                 break;
             }
+            if !contains_percent_encoded_sequence(&current) {
+                break;
+            }
+            if rounds >= 16 {
+                escape = true;
+                break;
+            }
             match percent_decode(&current) {
-                Some(next) => {
-                    if next == current {
-                        break;
-                    }
+                Some(next) if next != current => {
                     current = next;
+                    rounds += 1;
                 }
-                None => {
+                _ => {
                     escape = true;
                     break;
                 }
             }
         }
+    }
+    if !escape && contains_percent_encoded_sequence(&current) {
+        escape = true;
     }
 
     if escape {
@@ -2171,7 +3151,13 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
         };
     }
 
-    let resolved = resolve_path(workspace, Path::new(&current));
+    let Some(resolved) = resolve_path_checked(workspace, Path::new(&current)) else {
+        let digest = blake3::hash(raw.as_bytes()).to_hex().to_string();
+        return ResolvedTarget {
+            target: format!("escape-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some(format!("path:{}", sanitize_ref(raw))),
+        };
+    };
     let target = match strip_workspace_prefix(&resolved, workspace) {
         Some(relative) => {
             let relative = relative.to_string_lossy().replace('\\', "/");
@@ -2191,6 +3177,17 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
             sanitize_ref(&resolved.to_string_lossy())
         )),
     }
+}
+
+/// True when `input` still contains a `%[0-9a-fA-F]{2}` escape.
+fn contains_percent_encoded_sequence(input: &str) -> bool {
+    let bytes = input.as_bytes();
+    bytes.iter().enumerate().any(|(index, byte)| {
+        *byte == b'%'
+            && index + 2 < bytes.len()
+            && (bytes[index + 1] as char).is_ascii_hexdigit()
+            && (bytes[index + 2] as char).is_ascii_hexdigit()
+    })
 }
 
 /// Decode `%HH` escapes once. Returns `None` when the result is not valid UTF-8
@@ -2293,35 +3290,76 @@ fn lexical_normalize(path: &Path) -> PathBuf {
     output
 }
 
-/// Resolve `raw` against the workspace root. Existing ancestors are
-/// canonicalised first (so a symlink inside the workspace cannot escape it via
-/// `..`); non-existent tails are appended lexically.
-fn resolve_path(workspace: &Path, raw: &Path) -> PathBuf {
+/// Strictly resolve `raw` against the workspace root, failing closed (`None`)
+/// on any escaping or dangling symlink.
+///
+/// * An existing target is resolved with `std::fs::canonicalize` and must stay
+///   inside the canonical workspace root.
+/// * For a non-existent target the longest existing ancestor is resolved with
+///   `std::fs::canonicalize`; if that ancestor (or any probed component) is a
+///   symlink that cannot be resolved, or resolves outside the workspace, the
+///   path fails closed. Only a wholly non-existent tail is appended lexically.
+/// * A genuinely non-existent relative path is checked lexically and accepted
+///   only when it remains inside the workspace.
+///
+/// This removes the old lexical fallback for dangling/escaping symlinks. It is
+/// a strict canonicalisation at check time; like every path check it cannot by
+/// itself close a concurrent filesystem race after the decision.
+fn resolve_path_checked(workspace: &Path, raw: &Path) -> Option<PathBuf> {
     let joined = if raw.is_absolute() {
         raw.to_path_buf()
     } else {
         workspace.join(raw)
     };
+    // Fast path: the target exists and canonicalizes through every symlink.
+    if let Ok(canonical) = std::fs::canonicalize(&joined) {
+        return strip_workspace_prefix(&canonical, workspace).map(|_| canonical);
+    }
+
+    // Non-existent target: find the longest existing ancestor. Every symlink
+    // encountered must canonicalize (a dangling symlink fails closed).
     let mut existing = joined.clone();
     let mut suffix: Vec<std::ffi::OsString> = Vec::new();
     loop {
-        if let Ok(canonical) = std::fs::canonicalize(&existing) {
-            let mut output = canonical;
-            for part in suffix.iter().rev() {
-                output.push(part);
+        match std::fs::symlink_metadata(&existing) {
+            Ok(metadata) => {
+                let Ok(canonical) = std::fs::canonicalize(&existing) else {
+                    // The component exists but its symlink/reparse target does
+                    // not resolve: dangling symlink, fail closed.
+                    return None;
+                };
+                if strip_workspace_prefix(&canonical, workspace).is_none() {
+                    return None;
+                }
+                if metadata.file_type().is_symlink() && !canonical.is_dir() && !suffix.is_empty() {
+                    // A symlink to a file cannot have a non-existent child tail.
+                    return None;
+                }
+                let mut output = canonical;
+                for part in suffix.iter().rev() {
+                    output.push(part);
+                }
+                let output = lexical_normalize(&output);
+                return strip_workspace_prefix(&output, workspace).map(|_| output);
             }
-            return output;
-        }
-        match existing.file_name() {
-            Some(name) => suffix.push(name.to_os_string()),
-            None => break,
-        }
-        match existing.parent() {
-            Some(parent) => existing = parent.to_path_buf(),
-            None => break,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                match existing.file_name() {
+                    Some(name) => suffix.push(name.to_os_string()),
+                    None => break,
+                }
+                match existing.parent() {
+                    Some(parent) => existing = parent.to_path_buf(),
+                    None => break,
+                }
+            }
+            Err(_) => return None,
         }
     }
-    lexical_normalize(&joined)
+    // No existing ancestor (a wholly non-existent relative path): lexical check
+    // only. The canonical workspace root is already absolute, so an absolute
+    // target outside it can never strip to a relative path here.
+    let lexical = lexical_normalize(&joined);
+    strip_workspace_prefix(&lexical, workspace).map(|_| lexical)
 }
 
 /// Return the workspace-relative path when `resolved` is inside `root`.
@@ -3052,6 +4090,445 @@ mod tests {
         assert!(
             error.to_string().contains("rejected"),
             "unexpected error: {error:#}"
+        );
+    }
+
+    /// Encode a path once (`%2e`, `%2f`, ...) then nest `layers - 1` further
+    /// times by turning each `%` into `%25`. This keeps the test strings linear
+    /// in the layer count while each percent-decode round removes one layer.
+    fn percent_encode_layers(text: &str, layers: usize) -> String {
+        if layers == 0 {
+            return text.to_string();
+        }
+        let mut current = String::new();
+        for byte in text.bytes() {
+            if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+                current.push(byte as char);
+            } else {
+                current.push_str(&format!("%{byte:02x}"));
+            }
+        }
+        for _ in 1..layers {
+            current = current.replace('%', "%25");
+        }
+        current
+    }
+
+    #[test]
+    fn auto_scope_mints_verifies_and_records_an_ephemeral_signed_token() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let signed = gate
+            .signed_scope
+            .as_ref()
+            .expect("auto-scope must carry an ephemeral signed scope");
+        let token_id = signed.token_id().to_string();
+        assert!(!token_id.is_empty());
+        assert!(signed.expires_at_us() > unix_now_us());
+
+        let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !allowed.blocked,
+            "auto-scope read must be allowed: {:?}",
+            allowed.decision.reasons
+        );
+        assert!(allowed.signed_scope_ran);
+        assert_eq!(allowed.scope_token_id.as_deref(), Some(token_id.as_str()));
+        assert!(allowed
+            .evidence_refs
+            .iter()
+            .any(|reference| reference == &format!("qat-scope-token:{token_id}")));
+        assert_eq!(
+            allowed.decision.decision_hash,
+            allowed.decision.compute_hash()
+        );
+
+        // Mint one directly and verify the real Ed25519 signature and TTL.
+        let now = unix_now_us();
+        let (token, signing_key) = mint_ephemeral_scope_token(now).expect("mint ephemeral token");
+        assert_eq!(token.grants.operations.len(), 3);
+        assert_eq!(
+            token.issuer_public_key,
+            hex::encode(signing_key.verifying_key().to_bytes())
+        );
+        assert_eq!(token.signature.len(), 128);
+        verify_scope_token(&token, now).expect("fresh token verifies");
+        verify_scope_token(&token, token.expires_at_us).expect_err("expired at expiry instant");
+        verify_scope_token(&token, token.not_before_us - 1).expect_err("not yet valid");
+
+        // Tampering with any signed field invalidates the signature.
+        let mut grants_tampered = token.clone();
+        grants_tampered.grants.operations = vec!["*".to_string()];
+        verify_scope_token(&grants_tampered, now).expect_err("tampered grants must fail");
+        let mut ttl_tampered = token.clone();
+        ttl_tampered.expires_at_us += 1_000_000;
+        verify_scope_token(&ttl_tampered, now).expect_err("tampered expiry must fail");
+        let mut sig_tampered = token.clone();
+        sig_tampered.signature.replace_range(0..2, "00");
+        verify_scope_token(&sig_tampered, now).expect_err("tampered signature must fail");
+    }
+
+    #[test]
+    fn deep_argument_nesting_fails_closed_and_shallow_aliases_are_still_scanned() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+
+        // Depth 10 used to be silently skipped. A hostile alias just below the
+        // old limit must now be seen and denied as a workspace escape.
+        let mut shallow = json!({"path": "../secret.txt"});
+        for _ in 0..10 {
+            shallow = json!({"pad": shallow});
+        }
+        let shallow_outcome = gate.evaluate("read_file", &shallow);
+        assert!(
+            shallow_outcome.blocked,
+            "depth-10 hostile alias must be denied"
+        );
+        assert!(
+            shallow_outcome
+                .target
+                .as_deref()
+                .unwrap_or("")
+                .ends_with(".outside.qat"),
+            "target was {:?}",
+            shallow_outcome.target
+        );
+
+        // Nesting beyond 64 fails closed with a synthetic out-of-scope target.
+        let mut deep = json!({"path": "../secret.txt"});
+        for _ in 0..70 {
+            deep = json!({"pad": deep});
+        }
+        let deep_outcome = gate.evaluate("read_file", &deep);
+        assert!(deep_outcome.blocked, "depth-70 argument must be denied");
+        assert!(
+            deep_outcome
+                .target
+                .as_deref()
+                .unwrap_or("")
+                .starts_with("args-"),
+            "walker fail-closed target was {:?}",
+            deep_outcome.target
+        );
+        assert!(deep_outcome
+            .decision
+            .reasons
+            .iter()
+            .any(|reason| reason.contains("target") || reason.contains("not covered")));
+    }
+
+    #[test]
+    fn percent_decoding_runs_to_a_fixed_point_and_bounds_depth_at_16() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+
+        // Six nested encodings need six decode rounds; the old four-round
+        // decoder left `..%2fsecret.txt` as a literal in-workspace filename.
+        let attack = percent_encode_layers("../secret.txt", 6);
+        let blocked = gate.evaluate("read_file", &json!({"path": attack.clone()}));
+        assert!(
+            blocked.blocked,
+            "6-layer encoded traversal must be blocked: {:?}",
+            blocked.decision.reasons
+        );
+        assert!(blocked
+            .target
+            .as_deref()
+            .unwrap_or("")
+            .ends_with(".outside.qat"));
+
+        // 16 layers of a benign path still reach the fixed point and are allowed.
+        let benign = percent_encode_layers("notes/todo.txt", 16);
+        let allowed = gate.evaluate("read_file", &json!({"path": benign}));
+        assert!(
+            !allowed.blocked,
+            "16-layer benign path must decode to an allowed target: {:?}",
+            allowed.decision.reasons
+        );
+
+        // 17 layers cannot reach a fixed point within the cap: fail closed.
+        let too_deep = percent_encode_layers("notes/todo.txt", 17);
+        let refused = gate.evaluate("read_file", &json!({"path": too_deep}));
+        assert!(
+            refused.blocked,
+            "17-layer percent encoding must fail closed: {:?}",
+            refused.decision.reasons
+        );
+    }
+
+    #[test]
+    fn symlinks_that_escape_or_dangle_fail_closed_and_inside_links_still_work() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+
+        let outside_dir = std::env::temp_dir().join(format!("qat-link-out-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&outside_dir).expect("outside dir");
+        let outside_file = outside_dir.join("outside-secret.txt");
+        std::fs::write(&outside_file, "outside secret\n").expect("outside file");
+
+        let escaping = workspace.root.join("escape-link.txt");
+        #[cfg(windows)]
+        let linked = std::os::windows::fs::symlink_file(&outside_file, &escaping).is_ok();
+        #[cfg(unix)]
+        let linked = std::os::unix::fs::symlink(&outside_file, &escaping).is_ok();
+        #[cfg(not(any(windows, unix)))]
+        let linked = false;
+        if !linked {
+            let _ = std::fs::remove_dir_all(&outside_dir);
+            return;
+        }
+        let escaped = gate.evaluate("read_file", &json!({"path": "escape-link.txt"}));
+        assert!(escaped.blocked, "escaping symlink must be denied");
+        assert!(escaped
+            .target
+            .as_deref()
+            .unwrap_or("")
+            .ends_with(".outside.qat"));
+
+        // A dangling symlink (target does not exist) must fail closed, not fall
+        // back to its literal in-workspace name.
+        let dangling_target = workspace.root.join("no-such-target.txt");
+        let dangling = workspace.root.join("dangling-link.txt");
+        let dangling_linked = {
+            #[cfg(windows)]
+            {
+                std::os::windows::fs::symlink_file(&dangling_target, &dangling).is_ok()
+            }
+            #[cfg(unix)]
+            {
+                std::os::unix::fs::symlink(&dangling_target, &dangling).is_ok()
+            }
+            #[cfg(not(any(windows, unix)))]
+            {
+                false
+            }
+        };
+        if dangling_linked {
+            let outcome = gate.evaluate("read_file", &json!({"path": "dangling-link.txt"}));
+            assert!(outcome.blocked, "dangling symlink must fail closed");
+            assert!(outcome
+                .target
+                .as_deref()
+                .unwrap_or("")
+                .ends_with(".outside.qat"));
+        }
+
+        // A symlink to a file inside the workspace still resolves and is allowed.
+        let inside_link = workspace.root.join("inside-link.txt");
+        let inside_linked = {
+            #[cfg(windows)]
+            {
+                std::os::windows::fs::symlink_file(
+                    workspace.root.join("notes").join("todo.txt"),
+                    &inside_link,
+                )
+                .is_ok()
+            }
+            #[cfg(unix)]
+            {
+                std::os::unix::fs::symlink(
+                    workspace.root.join("notes").join("todo.txt"),
+                    &inside_link,
+                )
+                .is_ok()
+            }
+            #[cfg(not(any(windows, unix)))]
+            {
+                false
+            }
+        };
+        if inside_linked {
+            let outcome = gate.evaluate("read_file", &json!({"path": "inside-link.txt"}));
+            assert!(
+                !outcome.blocked,
+                "inside symlink should resolve inside the workspace: {:?}",
+                outcome.decision.reasons
+            );
+        }
+        let _ = std::fs::remove_dir_all(&outside_dir);
+    }
+
+    #[test]
+    fn immunity_wasm_filter_blocks_parameter_traversal_and_records_evidence() {
+        let workspace = TempWorkspace::new();
+        let wasm =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_immunity_filter(&wasm, "path-traversal", 0)
+            .expect("load wasm filter");
+
+        let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !allowed.blocked,
+            "benign path must pass the wasm filter: {:?}",
+            allowed.decision.reasons
+        );
+        let immunity = allowed.immunity.as_ref().expect("immunity evidence");
+        assert!(immunity.ran && !immunity.blocked);
+        assert_eq!(immunity.wasm_blake3.len(), 64);
+        assert!(immunity.rule_id.starts_with("qat-immunity.path-traversal"));
+
+        // `notes/..;/secret.txt` is lexically inside for T0 (the `..;` component
+        // is a normal filename) but the path-traversal immunity rule blocks it.
+        let blocked = gate.evaluate("read_file", &json!({"path": "notes/..;/secret.txt"}));
+        assert!(blocked.blocked, "wasm filter must block `..;` traversal");
+        let immunity = blocked.immunity.as_ref().expect("immunity evidence");
+        assert!(immunity.blocked);
+        assert!(blocked
+            .effective_reasons()
+            .iter()
+            .any(|reason| reason.starts_with("immunity-filter:")));
+        assert!(blocked
+            .evidence_refs
+            .iter()
+            .any(|reference| reference.starts_with("qat-immunity-wasm:blocked:")));
+    }
+
+    #[test]
+    fn taint_lattice_blocks_a_secret_flowing_to_an_egress_sink() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_taint_lattice();
+
+        let benign = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(
+            !benign.blocked,
+            "benign localhost fetch must pass: {:?}",
+            benign.decision.reasons
+        );
+        let taint = benign.taint.as_ref().expect("taint evidence");
+        assert!(taint.ran && taint.ok && taint.egress_sink && !taint.secret_source);
+        assert!(benign
+            .evidence_refs
+            .iter()
+            .any(|reference| reference.starts_with("qat-flow:clean:")));
+
+        let leak = gate.evaluate(
+            "fetch_url",
+            &json!({"url": "http://localhost:8080/health?token=secret"}),
+        );
+        assert!(
+            leak.blocked,
+            "T0 allows localhost, but SECRET + egress must be blocked by qat-flow"
+        );
+        let taint = leak.taint.as_ref().expect("taint evidence");
+        assert!(taint.ran && !taint.ok && taint.secret_source && taint.egress_sink);
+        assert!(!taint.violations.is_empty());
+        assert!(leak
+            .effective_reasons()
+            .iter()
+            .any(|reason| reason.starts_with("taint-lattice:")));
+        assert!(leak
+            .evidence_refs
+            .iter()
+            .any(|reference| reference.starts_with("qat-flow:blocked:")));
+
+        let read = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(!read.blocked);
+        let taint = read.taint.as_ref().expect("taint evidence");
+        assert!(taint.ok && !taint.egress_sink && !taint.secret_source);
+    }
+
+    #[test]
+    fn quorum_policy_requires_a_bound_certificate_for_high_risk_calls() {
+        let workspace = TempWorkspace::new();
+        let policy = qat_quorum::demo_policy();
+        let call = json!({"path": "notes/todo.txt", "content": "x"});
+
+        // Compute the T0 decision hash with a quorum-less gate. `write` is not
+        // read-only, so T0 reviews it and the signed scope layer does not alter
+        // the hash.
+        let probe = Gate::auto(&workspace.root)
+            .expect("probe gate")
+            .evaluate("write_file", &call);
+        let t0_hash = probe.decision.decision_hash.clone();
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_quorum_policy(policy.clone())
+            .expect("pin policy");
+
+        let missing = gate.evaluate("write_file", &call);
+        assert!(missing.blocked);
+        let quorum = missing.quorum.as_ref().expect("quorum evidence");
+        assert!(quorum.required && !quorum.valid);
+        assert!(quorum
+            .violations
+            .iter()
+            .any(|code| code == "missing_certificate"));
+        assert!(missing
+            .effective_reasons()
+            .iter()
+            .any(|reason| reason.starts_with("quorum:")));
+
+        // Low-risk reads are not subject to the quorum requirement.
+        let read = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !read.blocked,
+            "quorum policy must not block low-risk reads: {:?}",
+            read.decision.reasons
+        );
+        assert!(read.quorum.is_none());
+
+        // A valid 2-of-3 demo certificate bound to the T0 decision hash is
+        // verified and recorded — but it never overrides the T0 verdict.
+        let now = chrono::Utc::now().timestamp();
+        let attestations: Vec<qat_quorum::Attestation> = qat_quorum::demo_signing_keys()
+            .into_iter()
+            .take(2)
+            .map(|(verifier_id, key)| {
+                qat_quorum::Attestation::sign(
+                    &key,
+                    verifier_id,
+                    t0_hash.clone(),
+                    qat_quorum::Verdict::Allow,
+                    "nonce-quorum-test",
+                    now - 10,
+                    now + 600,
+                )
+            })
+            .collect();
+        let certificate = qat_quorum::QuorumCertificate::new(
+            t0_hash.clone(),
+            "nonce-quorum-test",
+            policy.clone(),
+            attestations,
+        );
+        let meta = json!({"qat_cert": certificate});
+        let with_cert = gate.evaluate_with_meta("write_file", &call, Some(&meta));
+        let quorum = with_cert.quorum.as_ref().expect("quorum evidence");
+        assert!(
+            quorum.valid,
+            "valid certificate must verify: {:?}",
+            quorum.violations
+        );
+        assert!(quorum.decision_hash_matched);
+        assert_eq!(quorum.allow_count, 2);
+        assert!(with_cert.blocked, "T0 still refuses non-read-only writes");
+        assert!(with_cert
+            .effective_reasons()
+            .iter()
+            .any(|reason| reason.contains("valid 2-of-3 quorum certificate")));
+        assert!(with_cert
+            .evidence_refs
+            .iter()
+            .any(|reference| reference.starts_with("qat-quorum-cert:")));
+
+        // A certificate bound to a different decision hash is rejected.
+        let mut wrong = certificate.clone();
+        wrong.decision_hash = "0".repeat(64);
+        let wrong_meta = json!({"qat_cert": wrong});
+        let rejected = gate.evaluate_with_meta("write_file", &call, Some(&wrong_meta));
+        let quorum = rejected.quorum.as_ref().expect("quorum evidence");
+        assert!(!quorum.valid);
+        assert!(
+            quorum
+                .violations
+                .iter()
+                .any(|code| code == "decision_hash_mismatch"),
+            "violations: {:?}",
+            quorum.violations
         );
     }
 }
