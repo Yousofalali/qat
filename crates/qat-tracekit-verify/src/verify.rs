@@ -832,10 +832,14 @@ fn version_tuple(text: &str) -> (u64, u64, u64) {
 }
 
 fn check_manifest(manifest: &Value, files: &BTreeMap<String, Vec<u8>>) -> Option<String> {
-    let listed = manifest.get("files")?.as_object()?;
+    let Some(listed) = manifest.get("files").and_then(Value::as_object) else {
+        return Some("manifest files is missing or not an object".to_string());
+    };
     let mut expected = BTreeMap::new();
     for (name, hash) in listed {
-        let hash = hash.as_str()?;
+        let Some(hash) = hash.as_str() else {
+            return Some(format!("manifest hash for {name} is not a string"));
+        };
         expected.insert(name.clone(), hash.to_string());
     }
     for (name, bytes) in files {
@@ -1357,6 +1361,10 @@ fn check_keys(
                 problem = Some("key.retire last_seq is not an integer".to_string());
                 break;
             };
+            if last_seq < 0 {
+                problem = Some("key.retire last_seq is negative".to_string());
+                break;
+            }
             let Some(state) = keys.iter_mut().find(|state| state.kid == kid) else {
                 problem = Some("key.retire names a key that was not declared".to_string());
                 break;
@@ -1805,7 +1813,9 @@ fn check_run_set(
             let named = registered
                 .keys()
                 .chain(finals.keys())
-                .any(|(_, run_id)| run_id == &records[0].run_id);
+                .any(|(named_tenant, run_id)| {
+                    named_tenant == tenant && run_id == &records[0].run_id
+                });
             if !named {
                 return RunSetOutcome {
                     problem: Some(format!(
@@ -2023,4 +2033,24 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = if m <= 2 { y + 1 } else { y };
     (y, m as u32, d as u32)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::json;
+
+    #[test]
+    fn manifest_without_a_file_map_is_rejected() {
+        let manifest = json::parse(r#"{"files":[]}"#).unwrap();
+        let problem = check_manifest(&manifest, &BTreeMap::new()).unwrap();
+        assert!(problem.contains("files"), "{problem}");
+    }
+
+    #[test]
+    fn manifest_hash_that_is_not_a_string_is_rejected() {
+        let manifest = json::parse(r#"{"files":{"run.jsonl":1}}"#).unwrap();
+        let problem = check_manifest(&manifest, &BTreeMap::new()).unwrap();
+        assert!(problem.contains("not a string"), "{problem}");
+    }
 }
