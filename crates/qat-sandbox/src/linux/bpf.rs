@@ -172,6 +172,8 @@ mod loaded {
     #[derive(Clone, Copy)]
     struct Config {
         cgroup_id: u64,
+        pidns_dev: u64,
+        pidns_ino: u64,
         loopback: u8,
         allow_process: u8,
         audit_connect: u8,
@@ -239,6 +241,13 @@ mod loaded {
             .map_err(|e| format!("cgroup id: {e}"))
     }
 
+    fn pid_namespace_ids() -> Result<(u64, u64), String> {
+        use std::os::unix::fs::MetadataExt;
+        let meta =
+            std::fs::metadata("/proc/self/ns/pid").map_err(|e| format!("pid namespace: {e}"))?;
+        Ok((meta.dev(), meta.ino()))
+    }
+
     pub fn load_and_attach(
         cgroup: &Path,
         policy: &SandboxPolicy,
@@ -247,6 +256,7 @@ mod loaded {
         let mut ebpf = Ebpf::load(BPF_OBJECT).map_err(|e| format!("loading BPF object: {e}"))?;
         let btf = Btf::from_sys_fs().map_err(|e| format!("kernel BTF: {e}"))?;
         let id = cgroup_id(cgroup)?;
+        let (pidns_dev, pidns_ino) = pid_namespace_ids()?;
 
         {
             let map = ebpf.map_mut("qat_config").ok_or("missing qat_config map")?;
@@ -257,6 +267,8 @@ mod loaded {
                     0,
                     &Config {
                         cgroup_id: id,
+                        pidns_dev,
+                        pidns_ino,
                         loopback: u8::from(policy.loopback_tcp),
                         allow_process: u8::from(policy.allow_process_create),
                         audit_connect: 1,
@@ -272,6 +284,9 @@ mod loaded {
             let mut paths: HashMap<_, PathKey, u8> =
                 HashMap::try_from(map).map_err(|e| format!("qat_paths: {e}"))?;
             for rule in &policy.paths {
+                if crate::policy::path_is_hidden(&rule.path, &policy.hidden_paths) {
+                    continue;
+                }
                 let Some(key) = path_key(&rule.path) else {
                     continue;
                 };
@@ -288,6 +303,20 @@ mod loaded {
                 paths
                     .insert(&key, &bits, 0)
                     .map_err(|e| format!("qat_paths insert: {e}"))?;
+            }
+        }
+
+        {
+            let map = ebpf.map_mut("qat_hidden").ok_or("missing qat_hidden map")?;
+            let mut hidden: HashMap<_, PathKey, u8> =
+                HashMap::try_from(map).map_err(|e| format!("qat_hidden: {e}"))?;
+            for path in &policy.hidden_paths {
+                let Some(key) = path_key(path) else {
+                    continue;
+                };
+                hidden
+                    .insert(&key, &1u8, 0)
+                    .map_err(|e| format!("qat_hidden insert: {e}"))?;
             }
         }
 

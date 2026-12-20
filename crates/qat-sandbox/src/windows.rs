@@ -18,7 +18,7 @@ use windows_sys::Win32::Foundation::{
     HANDLE_FLAG_INHERIT, INVALID_HANDLE_VALUE, WAIT_OBJECT_0,
 };
 use windows_sys::Win32::Security::Authorization::{
-    GetNamedSecurityInfoW, SetEntriesInAclW, SetNamedSecurityInfoW, EXPLICIT_ACCESS_W,
+    GetNamedSecurityInfoW, SetEntriesInAclW, SetNamedSecurityInfoW, DENY_ACCESS, EXPLICIT_ACCESS_W,
     GRANT_ACCESS, REVOKE_ACCESS, SE_FILE_OBJECT, TRUSTEE_IS_SID, TRUSTEE_IS_UNKNOWN, TRUSTEE_W,
 };
 use windows_sys::Win32::Security::Isolation::{
@@ -33,6 +33,7 @@ use windows_sys::Win32::Storage::FileSystem::{
     FILE_GENERIC_READ, FILE_GENERIC_WRITE, OPEN_EXISTING, PIPE_ACCESS_INBOUND,
     PIPE_ACCESS_OUTBOUND,
 };
+use windows_sys::Win32::System::Environment::{FreeEnvironmentStringsW, GetEnvironmentStringsW};
 use windows_sys::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
     SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
@@ -45,9 +46,10 @@ use windows_sys::Win32::System::Pipes::{
 use windows_sys::Win32::System::Threading::{
     CreateProcessW, DeleteProcThreadAttributeList, GetExitCodeProcess,
     InitializeProcThreadAttributeList, ResumeThread, TerminateProcess, UpdateProcThreadAttribute,
-    WaitForSingleObject, CREATE_NO_WINDOW, CREATE_SUSPENDED, EXTENDED_STARTUPINFO_PRESENT,
-    LPPROC_THREAD_ATTRIBUTE_LIST, PROCESS_INFORMATION, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
-    PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, STARTF_USESTDHANDLES, STARTUPINFOEXW,
+    WaitForSingleObject, CREATE_NO_WINDOW, CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT,
+    EXTENDED_STARTUPINFO_PRESENT, LPPROC_THREAD_ATTRIBUTE_LIST, PROCESS_INFORMATION,
+    PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,
+    STARTF_USESTDHANDLES, STARTUPINFOEXW,
 };
 
 use crate::probe::HostCapabilities;
@@ -140,6 +142,8 @@ pub(crate) struct Child {
     workspace_granted: bool,
     /// Extra paths granted so the server binary can start (revoked on drop).
     extra_grants: Vec<PathBuf>,
+    /// Hidden paths that received a deny ACE (revoked on drop).
+    hidden_denies: Vec<PathBuf>,
 }
 
 // SAFETY: kernel handles and SIDs may be used from any thread; the struct
@@ -215,6 +219,9 @@ impl Drop for Child {
         for path in &self.extra_grants {
             let _ = set_workspace_ace(path, self.sid, 0, REVOKE_ACCESS);
         }
+        for path in &self.hidden_denies {
+            let _ = set_workspace_ace(path, self.sid, 0, REVOKE_ACCESS);
+        }
         // SAFETY: handles and SID are owned by this struct.
         unsafe {
             CloseHandle(self.process);
@@ -262,6 +269,67 @@ fn quote(arg: &OsStr) -> Vec<u16> {
 
 fn last_error(context: &str) -> SandboxError {
     SandboxError::Spawn(format!("{context}: {}", io::Error::last_os_error()))
+}
+
+/// Parent environment with `QAT_HOME` removed. The block is UTF-16 and ends
+/// with a double NUL, as `CreateProcessW` requires with
+/// `CREATE_UNICODE_ENVIRONMENT`.
+fn environment_without_qat_home() -> Vec<u16> {
+    // SAFETY: the returned block is owned until FreeEnvironmentStringsW.
+    let raw = unsafe { GetEnvironmentStringsW() };
+    let mut out = Vec::new();
+    if raw.is_null() {
+        out.push(0);
+        out.push(0);
+        return out;
+    }
+    let mut cursor = raw;
+    loop {
+        // SAFETY: environment strings are NUL-separated and double-NUL terminated.
+        let mut len = 0usize;
+        unsafe {
+            while *cursor.add(len) != 0 {
+                len += 1;
+            }
+        }
+        if len == 0 {
+            break;
+        }
+        let entry = unsafe { std::slice::from_raw_parts(cursor, len) };
+        let skip = entry.len() >= 9 && {
+            const NAME: [u16; 9] = [
+                b'Q' as u16,
+                b'A' as u16,
+                b'T' as u16,
+                b'_' as u16,
+                b'H' as u16,
+                b'O' as u16,
+                b'M' as u16,
+                b'E' as u16,
+                b'=' as u16,
+            ];
+            entry[..9].iter().zip(NAME).all(|(got, want)| {
+                let upper = if (b'a' as u16..=b'z' as u16).contains(got) {
+                    got - 32
+                } else {
+                    *got
+                };
+                upper == want
+            })
+        };
+        if !skip {
+            out.extend_from_slice(entry);
+            out.push(0);
+        }
+        cursor = unsafe { cursor.add(len + 1) };
+    }
+    // SAFETY: raw came from GetEnvironmentStringsW.
+    unsafe { FreeEnvironmentStringsW(raw) };
+    out.push(0);
+    if out.len() == 1 {
+        out.push(0);
+    }
+    out
 }
 
 /// Grant or revoke the AppContainer SID's access to the workspace.
@@ -498,7 +566,27 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         }
     }
 
-    match spawn_in_container(spec, sid, &profile_name, &workspace, &extra_grants) {
+    // A workspace grant would otherwise cover a QAT home that lives inside
+    // it. Deny the AppContainer SID on each hidden path that exists.
+    let mut hidden_denies = Vec::new();
+    let deny = FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE;
+    for path in &spec.policy.hidden_paths {
+        if path == &workspace {
+            continue;
+        }
+        if path.exists() && set_workspace_ace(path, sid, deny, DENY_ACCESS).is_ok() {
+            hidden_denies.push(path.clone());
+        }
+    }
+
+    match spawn_in_container(
+        spec,
+        sid,
+        &profile_name,
+        &workspace,
+        &extra_grants,
+        &hidden_denies,
+    ) {
         Ok((child, mut report)) => {
             report.policy_id = policy_id;
             Ok((child, report))
@@ -506,6 +594,9 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         Err(error) => {
             let _ = set_workspace_ace(&workspace, sid, 0, REVOKE_ACCESS);
             for path in &extra_grants {
+                let _ = set_workspace_ace(path, sid, 0, REVOKE_ACCESS);
+            }
+            for path in &hidden_denies {
                 let _ = set_workspace_ace(path, sid, 0, REVOKE_ACCESS);
             }
             // SAFETY: cleanup on failure.
@@ -524,6 +615,7 @@ fn spawn_in_container(
     profile_name: &[u16],
     workspace: &Path,
     extra_grants: &[PathBuf],
+    hidden_denies: &[PathBuf],
 ) -> Result<(Child, ConfinementReport), SandboxError> {
     // Job object.
     // SAFETY: unnamed job with default security.
@@ -630,10 +722,12 @@ fn spawn_in_container(
     command_line.push(0);
     let cwd = spec.cwd.clone().unwrap_or_else(|| workspace.to_path_buf());
     let cwd_wide = wide(cwd.as_os_str());
+    let mut environment = environment_without_qat_home();
 
     let mut info = PROCESS_INFORMATION::default();
     // SAFETY: all pointers reference live buffers; the child is created
-    // suspended so it joins the job before running.
+    // suspended so it joins the job before running. The environment block
+    // omits QAT_HOME so the child cannot locate the key directory by name.
     let ok = unsafe {
         CreateProcessW(
             application.as_ptr(),
@@ -641,8 +735,11 @@ fn spawn_in_container(
             ptr::null(),
             ptr::null(),
             1,
-            EXTENDED_STARTUPINFO_PRESENT | CREATE_SUSPENDED | CREATE_NO_WINDOW,
-            ptr::null(),
+            EXTENDED_STARTUPINFO_PRESENT
+                | CREATE_SUSPENDED
+                | CREATE_NO_WINDOW
+                | CREATE_UNICODE_ENVIRONMENT,
+            environment.as_mut_ptr() as *mut c_void,
             cwd_wide.as_ptr(),
             &startup as *const _ as *const _,
             &mut info,
@@ -734,6 +831,7 @@ fn spawn_in_container(
             workspace: workspace.to_path_buf(),
             workspace_granted: true,
             extra_grants: extra_grants.to_vec(),
+            hidden_denies: hidden_denies.to_vec(),
         },
         report,
     ))

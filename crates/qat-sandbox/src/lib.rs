@@ -17,16 +17,18 @@
 //!   new processes (`clone` without `CLONE_THREAD`, `clone3`, `fork`,
 //!   `vfork`, `execve`, `execveat`) unless the scope grants `execute`, and
 //!   always denies `ptrace`, `bpf`, `perf_event_open`, `userfaultfd`, kernel
-//!   module, mount, namespace and kexec syscalls. Landlock cannot filter by
-//!   IP address, so on this backend an IP/CIDR grant opens the TCP ports the
-//!   policy lists for every address; [`SandboxPolicy::limitations`] says so.
+//!   module, mount, namespace and kexec syscalls, and `AF_INET`/`AF_INET6`
+//!   datagram sockets. Landlock cannot filter by IP address, so on this
+//!   backend an IP/CIDR grant opens the TCP ports the policy lists for every
+//!   address; [`SandboxPolicy::limitations`] says so. The QAT home is hidden
+//!   and `QAT_HOME` is removed from the child environment.
 //! * **Linux, privileged** ([`Backend::LinuxLandlockSeccompBpfLsm`], root or
 //!   `CAP_BPF`+`CAP_MAC_ADMIN`+`CAP_PERFMON`, kernel with the `bpf` LSM and
 //!   BTF): in addition, the child is placed in its own cgroup and BPF-LSM
 //!   programs (`file_open`, `socket_connect`, `bprm_check_security`) plus a
 //!   cgroup `connect4`/`connect6` filter are attached. These programs act
 //!   **only** on processes in that cgroup, enforce the IP/CIDR grants by
-//!   address, deny `AF_PACKET` sockets, and report every denied operation
+//!   address, deny `AF_PACKET` and UDP sockets, hide the QAT home, and report every denied operation
 //!   (and every allowed TCP connect) through a ring buffer so the caller can
 //!   record it. The GPL-2.0-only BPF object is embedded in this crate.
 //! * **Windows** ([`Backend::WindowsAppContainerJob`]): the server runs in an

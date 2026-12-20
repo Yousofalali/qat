@@ -14,7 +14,7 @@
  *   lsm/socket_connect       deny AF_PACKET-style families (TCP is decided by
  *                            the cgroup connect programs, which see the address)
  *   lsm/bprm_check_security  deny exec unless the policy allows processes
- *   lsm/socket_create        deny AF_PACKET sockets
+ *   lsm/socket_create        deny AF_PACKET and UDP sockets
  *   cgroup/connect4,6        allow loopback / granted CIDRs and ports, else deny
  *
  * Denials (and allowed TCP connects) are reported on `qat_events`.
@@ -55,6 +55,8 @@ char LICENSE[] SEC("license") = "GPL";
 
 struct qat_config {
 	__u64 cgroup_id;
+	__u64 pidns_dev;
+	__u64 pidns_ino;
 	__u8 loopback;
 	__u8 allow_process;
 	__u8 audit_connect;
@@ -99,6 +101,13 @@ struct {
 	__type(key, struct qat_path_key);
 	__type(value, __u8);
 } qat_paths SEC(".maps");
+
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 8);
+	__type(key, struct qat_path_key);
+	__type(value, __u8);
+} qat_hidden SEC(".maps");
 
 struct {
 	__uint(type, BPF_MAP_TYPE_LPM_TRIE);
@@ -369,6 +378,132 @@ static __always_inline __u8 qat_path_access(const char *path)
 	return granted;
 }
 
+/* Same prefix walk as qat_path_access, against the hidden-path map. */
+static __always_inline int qat_path_hidden(const char *path)
+{
+	__u32 zero = 0;
+	struct qat_path_key *key = bpf_map_lookup_elem(&qat_scratch, &zero);
+	struct qat_walk walk;
+	int pos;
+
+	(void)path;
+	if (!key)
+		return 0;
+	bpf_loop(sizeof(*key), qat_zero_key, 0, 0);
+	walk.depth = 0;
+	walk.col = 0;
+	walk.fail = 0;
+	bpf_loop(QAT_PATH_MAX, qat_walk_byte, &walk, 0);
+	if (walk.fail)
+		return 0;
+	if (walk.col > 0)
+		walk.depth++;
+	if (walk.depth > QAT_MAX_COMPONENTS)
+		return 0;
+	{
+		__u32 depth = walk.depth;
+
+		asm volatile("%0 &= 31" : "+r"(depth));
+		if (depth > QAT_MAX_COMPONENTS)
+			return 0;
+		walk.depth = depth;
+	}
+	for (pos = (int)walk.depth; pos >= 0; pos--) {
+		__u8 *hit;
+		int slot;
+		int col;
+
+		if (pos > QAT_MAX_COMPONENTS)
+			continue;
+		asm volatile("%0 &= 31" : "+r"(pos));
+		key->depth = (__u32)pos;
+		hit = bpf_map_lookup_elem(&qat_hidden, key);
+		if (hit)
+			return 1;
+		if (pos == 0)
+			break;
+		slot = pos - 1;
+		if (slot < 0 || slot >= QAT_MAX_COMPONENTS)
+			break;
+		asm volatile("%0 &= 15" : "+r"(slot));
+		for (col = 0; col < QAT_COMPONENT_LEN; col++)
+			key->components[slot][col] = 0;
+	}
+	return 0;
+}
+
+/* /proc paths use the pid namespace's pid. bpf_get_current_pid_tgid returns
+ * the initial namespace pid, which does not match those paths here. */
+static __always_inline __u32 qat_current_ns_tgid(void)
+{
+	struct qat_config *cfg = qat_current_config();
+	struct bpf_pidns_info info = {};
+
+	if (cfg && cfg->pidns_dev &&
+	    bpf_get_ns_current_pid_tgid(cfg->pidns_dev, cfg->pidns_ino, &info,
+					sizeof(info)) == 0)
+		return info.tgid;
+	return (__u32)(bpf_get_current_pid_tgid() >> 32);
+}
+
+/* Allow /proc/<current-pid>/... and deny every other numeric /proc entry. */
+static __always_inline int qat_foreign_proc(const char *path)
+{
+	__u32 pid;
+	__u32 value = 0;
+	int i;
+
+	if (!path || path[0] != '/' || path[1] != 'p' || path[2] != 'r' ||
+	    path[3] != 'o' || path[4] != 'c' || path[5] != '/')
+		return 0;
+	if (path[6] < '0' || path[6] > '9')
+		return 0;
+	pid = qat_current_ns_tgid();
+	for (i = 6; i < 16; i++) {
+		char c = path[i];
+
+		if (c == '/' || c == 0)
+			return value != pid;
+		if (c < '0' || c > '9')
+			return 0;
+		value = value * 10 + (__u32)(c - '0');
+	}
+	return 1;
+}
+
+static __always_inline int qat_own_proc(const char *path)
+{
+	__u32 pid;
+	__u32 value = 0;
+	int i;
+
+	if (!path || path[0] != '/' || path[1] != 'p' || path[2] != 'r' ||
+	    path[3] != 'o' || path[4] != 'c' || path[5] != '/')
+		return 0;
+	/* /proc/self and /proc/thread-self name the current task. */
+	if (path[6] == 's' && path[7] == 'e' && path[8] == 'l' && path[9] == 'f' &&
+	    (path[10] == '/' || path[10] == 0))
+		return 1;
+	if (path[6] == 't' && path[7] == 'h' && path[8] == 'r' && path[9] == 'e' &&
+	    path[10] == 'a' && path[11] == 'd' && path[12] == '-' && path[13] == 's' &&
+	    path[14] == 'e' && path[15] == 'l' && path[16] == 'f' &&
+	    (path[17] == '/' || path[17] == 0))
+		return 1;
+	if (path[6] < '0' || path[6] > '9')
+		return 0;
+	pid = qat_current_ns_tgid();
+	for (i = 6; i < 16; i++) {
+		char c = path[i];
+
+		if (c == '/' || c == 0)
+			return value == pid;
+		if (c < '0' || c > '9')
+			return 0;
+		value = value * 10 + (__u32)(c - '0');
+	}
+	return 0;
+}
+
 SEC("lsm/file_open")
 int BPF_PROG(qat_file_open, struct file *file, int ret)
 {
@@ -405,6 +540,10 @@ int BPF_PROG(qat_file_open, struct file *file, int ret)
 	if (need == 0)
 		need = QAT_ALLOW_READ;
 
+	if (qat_path_hidden(path) || qat_foreign_proc(path))
+		return ret != 0 ? ret : -EACCES;
+	if (qat_own_proc(path))
+		return ret;
 	granted = qat_path_access(path);
 	if ((granted & need) == need)
 		return ret;
@@ -445,6 +584,12 @@ int BPF_PROG(qat_observe_file_open, struct file *file)
 	if (need == 0)
 		need = QAT_ALLOW_READ;
 
+	if (qat_path_hidden(path) || qat_foreign_proc(path)) {
+		qat_emit(QAT_EV_FILE_OPEN, 1, 0, 0, path);
+		return 0;
+	}
+	if (qat_own_proc(path))
+		return 0;
 	granted = qat_path_access(path);
 	if ((granted & need) != need)
 		qat_emit(QAT_EV_FILE_OPEN, 1, 0, 0, path);
@@ -462,6 +607,11 @@ int BPF_PROG(qat_socket_create, int family, int type, int protocol, int kern, in
 	if (!cfg)
 		return 0;
 	if (family == QAT_AF_PACKET) {
+		qat_emit(QAT_EV_SOCKET_CREATE, 1, (__u16)family, 0, 0);
+		return -EPERM;
+	}
+	if ((family == QAT_AF_INET || family == QAT_AF_INET6) &&
+	    (type & 0xf) == 2) {
 		qat_emit(QAT_EV_SOCKET_CREATE, 1, (__u16)family, 0, 0);
 		return -EPERM;
 	}

@@ -59,6 +59,11 @@ const BPF_RET: u16 = 0x06;
 // Offsets in `struct seccomp_data`.
 const OFF_NR: u32 = 0;
 const OFF_ARCH: u32 = 4;
+const OFF_ARG0: u32 = 16;
+const OFF_ARG1: u32 = 24;
+const BPF_ALU: u16 = 0x04;
+const BPF_AND: u16 = 0x50;
+const SOCK_TYPE_MASK: u32 = 0xf;
 
 #[cfg(target_arch = "x86_64")]
 const AUDIT_ARCH: u32 = 0xC000_003E;
@@ -191,6 +196,28 @@ pub fn program(policy: &SandboxPolicy) -> Result<Vec<libc::sock_filter>, Sandbox
             filter.push(stmt(BPF_RET | BPF_K, SECCOMP_RET_USER_NOTIF));
         }
     }
+    // Landlock does not filter UDP. Deny AF_INET/AF_INET6 datagram sockets.
+    // socket(domain, type, protocol): type may carry SOCK_NONBLOCK/CLOEXEC.
+    filter.push(stmt(BPF_LD | BPF_W | BPF_ABS, OFF_NR));
+    filter.push(jump(
+        BPF_JMP | BPF_JEQ | BPF_K,
+        libc::SYS_socket as u32,
+        0,
+        8,
+    ));
+    filter.push(stmt(BPF_LD | BPF_W | BPF_ABS, OFF_ARG0));
+    filter.push(jump(BPF_JMP | BPF_JEQ | BPF_K, libc::AF_INET as u32, 1, 0));
+    filter.push(jump(BPF_JMP | BPF_JEQ | BPF_K, libc::AF_INET6 as u32, 0, 4));
+    filter.push(stmt(BPF_LD | BPF_W | BPF_ABS, OFF_ARG1));
+    filter.push(stmt(BPF_ALU | BPF_AND | BPF_K, SOCK_TYPE_MASK));
+    filter.push(jump(
+        BPF_JMP | BPF_JEQ | BPF_K,
+        libc::SOCK_DGRAM as u32,
+        0,
+        1,
+    ));
+    filter.push(stmt(BPF_RET | BPF_K, deny));
+    filter.push(stmt(BPF_LD | BPF_W | BPF_ABS, OFF_NR));
     filter.push(stmt(BPF_RET | BPF_K, SECCOMP_RET_ALLOW));
     if filter.len() > u16::MAX as usize {
         return Err(SandboxError::Policy("seccomp filter too long".into()));
@@ -446,5 +473,7 @@ mod tests {
         // Dangerous syscalls stay denied either way.
         assert!(mentions(&allowed, libc::SYS_ptrace));
         assert!(mentions(&allowed, libc::SYS_bpf));
+        assert!(mentions(&allowed, libc::SYS_socket));
+        assert!(mentions(&denied, libc::SYS_socket));
     }
 }

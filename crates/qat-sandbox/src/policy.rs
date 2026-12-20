@@ -73,6 +73,49 @@ pub struct SandboxPolicy {
     pub allow_process_create: bool,
     /// Statements of what this policy cannot express, for the ledger.
     pub limitations: Vec<String>,
+    /// Paths the confined child must not read, even when a parent directory
+    /// is granted. The QAT home is always listed when it can be resolved.
+    #[serde(default)]
+    pub hidden_paths: Vec<PathBuf>,
+}
+
+/// Directory that holds the ledger signing key and other QAT state.
+/// `QAT_HOME` wins; otherwise `~/.qat` (`%USERPROFILE%\.qat` on Windows).
+pub fn qat_home_dir() -> PathBuf {
+    if let Some(explicit) = std::env::var_os("QAT_HOME") {
+        if !explicit.is_empty() {
+            return absolute_existing_or_joined(PathBuf::from(explicit));
+        }
+    }
+    let home = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    absolute_existing_or_joined(home.join(".qat"))
+}
+
+fn absolute_existing_or_joined(path: PathBuf) -> PathBuf {
+    if let Ok(canonical) = std::fs::canonicalize(&path) {
+        return canonical;
+    }
+    if path.is_absolute() {
+        if let (Some(parent), Some(name)) = (path.parent(), path.file_name()) {
+            if let Ok(canonical_parent) = std::fs::canonicalize(parent) {
+                return canonical_parent.join(name);
+            }
+        }
+        return path;
+    }
+    std::env::current_dir()
+        .map(|cwd| cwd.join(&path))
+        .unwrap_or(path)
+}
+
+/// True when `path` is `hidden` or lies beneath it.
+pub fn path_is_hidden(path: &Path, hidden: &[PathBuf]) -> bool {
+    hidden
+        .iter()
+        .any(|root| path == root || path.starts_with(root))
 }
 
 /// Operation names that permit writing inside the workspace.
@@ -122,7 +165,17 @@ fn runtime_rules(extra_read: &[PathBuf]) -> Vec<PathRule> {
         }
         for path in [
             "/etc",
-            "/proc",
+            // Not the whole `/proc` tree: other processes' status, cmdline
+            // and environ stay unreadable. The child adds `/proc/<pid>` for
+            // itself after fork. These files are host facts, not process data.
+            "/proc/cpuinfo",
+            "/proc/meminfo",
+            "/proc/stat",
+            "/proc/uptime",
+            "/proc/loadavg",
+            "/proc/filesystems",
+            "/proc/mounts",
+            "/proc/version",
             "/sys/devices/system/cpu",
             "/usr/local/share/ca-certificates",
         ] {
@@ -330,8 +383,21 @@ impl SandboxPolicy {
             ));
         }
         limitations.push(
-            "UDP (including DNS) is not filtered by Landlock; the privileged BPF backend denies DNS to non-loopback resolvers only when no egress is granted".to_string(),
+            "UDP sockets are denied; Landlock does not filter UDP, so the sandbox refuses AF_INET and AF_INET6 datagram sockets".to_string(),
         );
+        limitations.push(
+            "other processes' /proc entries are not granted; the child may read host fact files under /proc and its own /proc/<pid>".to_string(),
+        );
+        if loopback_tcp || !egress.is_empty() {
+            limitations.push(
+                "unprivileged Landlock filters TCP by port, not by address: a loopback or CIDR grant opens the allowed ports to every address; only the privileged BPF backend restricts destinations by IP".to_string(),
+            );
+        }
+        let home = qat_home_dir();
+        limitations.push(format!(
+            "QAT home {} is not readable by the confined child, and QAT_HOME is removed from its environment",
+            home.display()
+        ));
 
         let policy = Self {
             schema: POLICY_SCHEMA.to_string(),
@@ -341,6 +407,7 @@ impl SandboxPolicy {
             egress,
             allow_process_create,
             limitations,
+            hidden_paths: vec![home],
         };
         policy.validate()?;
         Ok(policy)
@@ -373,6 +440,14 @@ impl SandboxPolicy {
         for rule in &self.egress {
             if rule.ports.contains(&0) {
                 return Err(SandboxError::Policy("port 0 is not a valid grant".into()));
+            }
+        }
+        for path in &self.hidden_paths {
+            if !path.is_absolute() {
+                return Err(SandboxError::Policy(format!(
+                    "hidden path {} is not absolute",
+                    path.display()
+                )));
             }
         }
         Ok(())
@@ -408,6 +483,8 @@ impl SandboxPolicy {
 mod tests {
     use super::*;
 
+    static HOME_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     fn auto_scope() -> GrantScope {
         GrantScope {
             allowed_operations: vec!["read".into(), "list".into(), "recon".into()],
@@ -418,6 +495,7 @@ mod tests {
 
     #[test]
     fn auto_scope_derives_read_only_workspace_loopback_and_no_processes() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let policy =
             SandboxPolicy::derive(dir.path(), Some(&auto_scope()), &OsString::from("sh"), &[])
@@ -442,6 +520,7 @@ mod tests {
 
     #[test]
     fn write_and_execute_grants_widen_only_their_own_dimension() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let mut scope = auto_scope();
         scope.allowed_operations.push("write".into());
@@ -470,6 +549,7 @@ mod tests {
 
     #[test]
     fn no_scope_is_the_narrowest_policy() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let policy = SandboxPolicy::derive(dir.path(), None, &OsString::from("sh"), &[]).unwrap();
         assert!(!policy.loopback_tcp);
@@ -485,6 +565,7 @@ mod tests {
 
     #[test]
     fn non_loopback_cidr_opens_default_ports_and_domains_are_listed_as_limits() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let scope = GrantScope {
             allowed_operations: vec!["recon".into()],
@@ -508,16 +589,49 @@ mod tests {
 
     #[test]
     fn home_directories_are_not_runtime_paths() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let policy = SandboxPolicy::derive(dir.path(), None, &OsString::from("sh"), &[]).unwrap();
         if let Some(home) = std::env::var_os("HOME") {
             let home = PathBuf::from(home);
             assert!(!policy.paths.iter().any(|rule| rule.path == home));
         }
+        assert!(!policy
+            .paths
+            .iter()
+            .any(|rule| rule.path == Path::new("/proc")));
+        assert!(policy
+            .hidden_paths
+            .iter()
+            .any(|path| path == &qat_home_dir()));
+    }
+
+    #[test]
+    fn qat_home_inside_the_workspace_is_listed_as_hidden() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("qat-home");
+        std::fs::create_dir(&home).unwrap();
+        let previous = std::env::var_os("QAT_HOME");
+        std::env::set_var("QAT_HOME", &home);
+        let policy = SandboxPolicy::derive(dir.path(), None, &OsString::from("sh"), &[]);
+        match previous {
+            Some(value) => std::env::set_var("QAT_HOME", value),
+            None => std::env::remove_var("QAT_HOME"),
+        }
+        let policy = policy.unwrap();
+        let canonical = std::fs::canonicalize(&home).unwrap();
+        assert!(policy.hidden_paths.contains(&canonical));
+        assert!(path_is_hidden(
+            &canonical.join("keys"),
+            &policy.hidden_paths
+        ));
+        assert!(!path_is_hidden(dir.path(), &policy.hidden_paths));
     }
 
     #[test]
     fn validation_rejects_relative_workspace_and_port_zero() {
+        let _guard = HOME_LOCK.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let mut policy =
             SandboxPolicy::derive(dir.path(), None, &OsString::from("sh"), &[]).unwrap();
