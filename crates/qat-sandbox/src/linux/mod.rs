@@ -250,6 +250,7 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         command.current_dir(cwd);
     }
     command.env("TMPDIR", &scratch);
+    command.env_remove("QAT_HOME");
     let cgroup_procs = bpf_guard.as_ref().map(|guard| guard.procs_path());
     let ruleset_for_child = ruleset.clone();
     let filter_for_child = filter.clone();
@@ -265,6 +266,7 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
             if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0 {
                 return Err(io::Error::last_os_error());
             }
+            ruleset_for_child.allow_own_proc_raw()?;
             ruleset_for_child.restrict_self_raw()?;
             let listener = seccomp::install_raw(&filter_for_child, notify)?;
             if let Some(fd) = listener {

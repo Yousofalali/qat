@@ -10,14 +10,29 @@ verified it. Host capability alone never sets `enforced`.
 Unprivileged, every user, Landlock ABI 1 or later plus seccomp:
 
 - Filesystem: the child may read the workspace and the runtime paths listed
-  in the policy (`/usr`, `/lib`, `/lib64`, `/bin`, `/sbin`, `/etc`, `/proc`,
-  selected `/dev` nodes, the server binary). The workspace is writable only
+  in the policy (`/usr`, `/lib`, `/lib64`, `/bin`, `/sbin`, `/etc`, selected
+  `/dev` nodes, the server binary). Host facts under `/proc` (`cpuinfo`,
+  `meminfo`, `stat`, `uptime`, `loadavg`, `filesystems`, `mounts`, `version`)
+  stay readable, and the child may read its own `/proc/<pid>`. Other
+  processes' `/proc` entries are not granted. The workspace is writable only
   when the scope grants `write`, `delete` or `*`. There is no blanket `/tmp`
   grant; scratch space is a private per-session directory exposed as `TMPDIR`.
+- QAT home: `QAT_HOME` is removed from the child environment. The home
+  directory (`QAT_HOME`, otherwise `~/.qat`) is listed in `hidden_paths`.
+  Landlock cannot deny a child of a granted parent, so a home that sits
+  inside the workspace is enforced by granting the workspace's other
+  children and listing the workspace directory itself. If that home does
+  not exist at spawn and the workspace is writable, the child can create
+  the directory; the next spawn hides it.
 - TCP: from Landlock ABI 4 (Linux 6.7) `bind` and `connect` are limited by
   **port**. A loopback grant opens every TCP port. Landlock cannot filter by
-  IP address, so a non-loopback CIDR grant opens the policy ports
-  (53, 80, 443 unless the grant names ports) to every address.
+  IP address, so once auto-scope opens ports, an unprivileged child can
+  connect to a non-loopback address on those ports. A non-loopback CIDR
+  grant opens the policy ports (53, 80, 443 unless the grant names ports)
+  to every address. Only the privileged BPF backend restricts destinations
+  by IP.
+- UDP: Landlock does not filter UDP. Seccomp denies `socket` for
+  `AF_INET`/`AF_INET6` datagram sockets, including DNS.
 - Processes: unless the scope grants `execute` or `*`, seccomp denies
   `clone` without `CLONE_THREAD`, `fork`, `vfork`, `execve` and `execveat`.
   Thread creation stays allowed. `ptrace`, `bpf`, `perf_event_open`,
@@ -25,23 +40,23 @@ Unprivileged, every user, Landlock ABI 1 or later plus seccomp:
 - Reporting: a denied `exec`/`clone` is returned by the seccomp supervisor.
   Landlock file and network denials are enforced and are not reported per
   operation on this backend.
-- UDP, including DNS, is not filtered by Landlock.
 
 Privileged, in addition, when the process is root or has `CAP_BPF`,
 `CAP_PERFMON` and `CAP_MAC_ADMIN`, the kernel lists the `bpf` LSM, and BTF
 is present:
 
 - The child is placed in its own cgroup before `exec`.
-- BPF-LSM `file_open` denies reads and writes outside the policy paths.
+- BPF-LSM `file_open` denies reads and writes outside the policy paths,
+  denies `hidden_paths`, and denies other processes' `/proc/<pid>` entries.
   Landlock runs earlier in the LSM list, so a file open that Landlock already
   refused never reaches that hook. An `fentry` observer on
   `security_file_open` records the denial.
 - cgroup `connect4`/`connect6` allow loopback only when the scope grants it,
   and otherwise allow only the granted CIDRs and ports. Denied and allowed
   TCP connects are reported.
-- `AF_PACKET` sockets are denied. `bprm_check_security` denies a later
-  `exec` unless the scope grants process creation; the server's own binary
-  is allowed to start.
+- `AF_PACKET` sockets and `AF_INET`/`AF_INET6` UDP sockets are denied.
+  `bprm_check_security` denies a later `exec` unless the scope grants process
+  creation; the server's own binary is allowed to start.
 - Programs ignore tasks outside the session cgroup.
 
 macOS and other Unix systems have no backend. `Requirement::Required`
@@ -62,6 +77,9 @@ What this enforces:
   connect from inside the AppContainer.
 - No read of user files outside the workspace, except locations already
   open to ALL APPLICATION PACKAGES.
+- `QAT_HOME` is removed from the child environment. A QAT home that exists
+  receives a deny ACE for the AppContainer SID, including when that home
+  sits inside the workspace.
 - No second process unless the scope grants `execute`.
 
 What this does not do: per-operation denial records. Windows audit-log
@@ -71,8 +89,10 @@ itself is enforced.
 ## What `qat doctor` reports
 
 Doctor probes the host. It does not start a confined child, so it never
-reports a session as enforced. It reports the backend the host can apply
-and the limits above.
+reports a session as enforced. `linux_ring0.status` stays `UNVERIFIED`
+because doctor does not execute the Ring-0 eBPF runtime. The confinement
+backend the host can apply is reported under `sandbox.best_backend`, not as
+a Ring-0 result.
 
 ## QB-07
 

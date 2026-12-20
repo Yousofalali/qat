@@ -177,8 +177,11 @@ impl Ruleset {
         // SAFETY: the syscall returned a fresh fd.
         let fd = unsafe { OwnedFd::from_raw_fd(raw as RawFd) };
 
-        for rule in &policy.paths {
-            add_path_rule(fd.as_raw_fd(), rule, handled_fs)?;
+        for rule in landlock_rules(policy) {
+            add_path_rule(fd.as_raw_fd(), &rule, handled_fs)?;
+        }
+        for path in list_only_dirs(policy) {
+            add_list_rule(fd.as_raw_fd(), &path, handled_fs)?;
         }
 
         if handled_net != 0 {
@@ -201,6 +204,65 @@ impl Ruleset {
         })
     }
 
+    /// Allow this process to read its own `/proc/<pid>` tree. Must run in the
+    /// child before [`restrict_self_raw`](Self::restrict_self_raw): `/proc/self`
+    /// in the parent resolves to the parent pid.
+    /// Async-signal-safe.
+    pub fn allow_own_proc_raw(&self) -> io::Result<()> {
+        let pid = unsafe { libc::getpid() };
+        let mut path = [0u8; 32];
+        let prefix = b"/proc/";
+        path[..prefix.len()].copy_from_slice(prefix);
+        let mut n = pid as u32;
+        let mut digits = [0u8; 10];
+        let mut len = 0usize;
+        if n == 0 {
+            digits[0] = b'0';
+            len = 1;
+        } else {
+            while n > 0 {
+                digits[len] = b'0' + (n % 10) as u8;
+                n /= 10;
+                len += 1;
+            }
+        }
+        for i in 0..len {
+            path[prefix.len() + i] = digits[len - 1 - i];
+        }
+        let end = prefix.len() + len;
+        path[end] = 0;
+        // SAFETY: path is a NUL-terminated stack buffer.
+        let parent = unsafe {
+            libc::open(
+                path.as_ptr() as *const libc::c_char,
+                libc::O_PATH | libc::O_CLOEXEC,
+            )
+        };
+        if parent < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let allowed = FS_READ_FILE | FS_READ_DIR;
+        let attr = PathBeneathAttr {
+            allowed_access: allowed,
+            parent_fd: parent,
+        };
+        // SAFETY: attr is valid; ruleset fd is still open and not yet restricted.
+        let result = unsafe {
+            libc::syscall(
+                libc::SYS_landlock_add_rule,
+                self.fd.as_raw_fd(),
+                RULE_PATH_BENEATH,
+                &attr as *const PathBeneathAttr,
+                0u32,
+            )
+        };
+        unsafe { libc::close(parent) };
+        if result != 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(())
+    }
+
     /// Apply the ruleset to the calling thread. Async-signal-safe.
     pub fn restrict_self_raw(&self) -> io::Result<()> {
         // SAFETY: valid ruleset fd; flags 0.
@@ -211,6 +273,119 @@ impl Ruleset {
         }
         Ok(())
     }
+}
+
+/// Drop grants that cover a hidden path, and replace a granted ancestor with
+/// its children except the hidden subtree.
+fn landlock_rules(policy: &SandboxPolicy) -> Vec<PathRule> {
+    let mut out = Vec::new();
+    for rule in &policy.paths {
+        if crate::policy::path_is_hidden(&rule.path, &policy.hidden_paths) {
+            continue;
+        }
+        if policy
+            .hidden_paths
+            .iter()
+            .any(|hidden| hidden.starts_with(&rule.path) && hidden != &rule.path)
+        {
+            expand_around_hidden(rule, &policy.hidden_paths, &mut out);
+        } else {
+            out.push(rule.clone());
+        }
+    }
+    out
+}
+
+fn list_only_dirs(policy: &SandboxPolicy) -> Vec<std::path::PathBuf> {
+    let mut dirs = Vec::new();
+    for rule in &policy.paths {
+        if policy
+            .hidden_paths
+            .iter()
+            .any(|hidden| hidden.starts_with(&rule.path) && hidden != &rule.path)
+        {
+            dirs.push(rule.path.clone());
+        }
+    }
+    dirs
+}
+
+fn expand_around_hidden(rule: &PathRule, hidden: &[std::path::PathBuf], out: &mut Vec<PathRule>) {
+    let entries = match std::fs::read_dir(&rule.path) {
+        Ok(entries) => entries,
+        Err(_) => return,
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let canonical = std::fs::canonicalize(&path).unwrap_or(path);
+        if crate::policy::path_is_hidden(&canonical, hidden) {
+            continue;
+        }
+        if hidden
+            .iter()
+            .any(|root| root.starts_with(&canonical) && root != &canonical)
+        {
+            let nested = PathRule {
+                path: canonical,
+                read: rule.read,
+                write: rule.write,
+                execute: rule.execute,
+            };
+            expand_around_hidden(&nested, hidden, out);
+        } else {
+            out.push(PathRule {
+                path: canonical,
+                read: rule.read,
+                write: rule.write,
+                execute: rule.execute,
+            });
+        }
+    }
+}
+
+fn add_list_rule(ruleset: RawFd, path: &Path, handled: u64) -> Result<(), SandboxError> {
+    match std::fs::metadata(path) {
+        Ok(metadata) if metadata.is_dir() => {}
+        _ => return Ok(()),
+    }
+    let allowed = FS_READ_DIR & handled;
+    if allowed == 0 {
+        return Ok(());
+    }
+    add_raw_path_rule(ruleset, path, allowed)
+}
+
+fn add_raw_path_rule(ruleset: RawFd, path: &Path, allowed: u64) -> Result<(), SandboxError> {
+    let c_path = std::ffi::CString::new(path.as_os_str().as_encoded_bytes())
+        .map_err(|_| SandboxError::Policy(format!("path {} contains NUL", path.display())))?;
+    // SAFETY: valid C string; O_PATH fd used only as a Landlock parent.
+    let parent = unsafe { libc::open(c_path.as_ptr(), libc::O_PATH | libc::O_CLOEXEC) };
+    if parent < 0 {
+        return Err(SandboxError::Io(io::Error::last_os_error()));
+    }
+    let attr = PathBeneathAttr {
+        allowed_access: allowed,
+        parent_fd: parent,
+    };
+    // SAFETY: attr is a valid path_beneath attribute.
+    let result = unsafe {
+        libc::syscall(
+            libc::SYS_landlock_add_rule,
+            ruleset,
+            RULE_PATH_BENEATH,
+            &attr as *const PathBeneathAttr,
+            0u32,
+        )
+    };
+    unsafe { libc::close(parent) };
+    if result != 0 {
+        return Err(SandboxError::Unavailable(format!(
+            "landlock_add_rule {}: {}",
+            path.display(),
+            io::Error::last_os_error()
+        )));
+    }
+    Ok(())
 }
 
 fn add_path_rule(ruleset: RawFd, rule: &PathRule, handled: u64) -> Result<(), SandboxError> {

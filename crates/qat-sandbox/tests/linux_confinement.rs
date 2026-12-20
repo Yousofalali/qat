@@ -46,6 +46,13 @@ fn helper_child() -> ! {
                     .join(" ")
             })
             .unwrap_or_else(|e| format!("STATUS_ERR {e}")),
+        "env" => match std::env::var("QAT_HOME") {
+            Ok(value) => format!("ENV_SET {value}"),
+            Err(_) => "ENV_UNSET".to_string(),
+        },
+        "udp" => std::net::UdpSocket::bind("127.0.0.1:0")
+            .map(|_| "UDP_OK".to_string())
+            .unwrap_or_else(|e| format!("UDP_ERR {e}")),
         other => format!("UNKNOWN {other}"),
     };
     println!("{result}");
@@ -141,6 +148,29 @@ fn run(
     let result = run_confined(workspace, scope, action, arg, prefer_bpf);
     std::env::remove_var(HELPER_ENV);
     std::env::remove_var("QAT_SANDBOX_TEST_ARG");
+    result
+}
+
+fn run_with_qat_home(
+    workspace: &Path,
+    scope: Option<&GrantScope>,
+    action: &str,
+    arg: &str,
+    home: &Path,
+    prefer_bpf: bool,
+) -> Run {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let previous = std::env::var_os("QAT_HOME");
+    std::env::set_var("QAT_HOME", home);
+    std::env::set_var(HELPER_ENV, action);
+    std::env::set_var("QAT_SANDBOX_TEST_ARG", arg);
+    let result = run_confined(workspace, scope, action, arg, prefer_bpf);
+    std::env::remove_var(HELPER_ENV);
+    std::env::remove_var("QAT_SANDBOX_TEST_ARG");
+    match previous {
+        Some(value) => std::env::set_var("QAT_HOME", value),
+        None => std::env::remove_var("QAT_HOME"),
+    }
     result
 }
 
@@ -414,6 +444,90 @@ fn first_non_loopback_ipv4() -> Option<String> {
         .split_whitespace()
         .find(|ip| ip.contains('.') && !ip.starts_with("127."))
         .map(str::to_string)
+}
+
+#[test]
+fn unprivileged_backend_hides_qat_home_proc_and_udp() {
+    if std::env::var_os(HELPER_ENV).is_some() {
+        return;
+    }
+    if !landlock_ready() && skip_or_fail("Landlock or seccomp unavailable") {
+        return;
+    }
+    let workspace = tempfile::tempdir().unwrap();
+    let home = workspace.path().join("qat-home");
+    std::fs::create_dir(&home).unwrap();
+    let secret = home.join("signing.key");
+    std::fs::write(&secret, "home-secret").unwrap();
+    let visible = workspace.path().join("inside.txt");
+    std::fs::write(&visible, "inside-data").unwrap();
+    let scope = auto_scope();
+
+    assert_home_proc_and_udp_hidden(
+        workspace.path(),
+        &scope,
+        &home,
+        visible.to_str().unwrap(),
+        secret.to_str().unwrap(),
+        false,
+    );
+
+    let caps = probe();
+    if caps.bpf_privileged && caps.cgroup_delegation && libc_geteuid() == 0 {
+        assert_home_proc_and_udp_hidden(
+            workspace.path(),
+            &scope,
+            &home,
+            visible.to_str().unwrap(),
+            secret.to_str().unwrap(),
+            true,
+        );
+    }
+}
+
+fn assert_home_proc_and_udp_hidden(
+    workspace: &Path,
+    scope: &GrantScope,
+    home: &Path,
+    visible: &str,
+    secret: &str,
+    prefer_bpf: bool,
+) {
+    let readable = run_with_qat_home(workspace, Some(scope), "read", visible, home, prefer_bpf);
+    assert!(
+        readable.stdout.contains("READ_OK inside-data"),
+        "{}",
+        readable.stdout
+    );
+    if prefer_bpf {
+        assert_eq!(
+            readable.report.backend,
+            Backend::LinuxLandlockSeccompBpfLsm,
+            "{:?}",
+            readable.report
+        );
+    }
+
+    let hidden = run_with_qat_home(workspace, Some(scope), "read", secret, home, prefer_bpf);
+    assert!(hidden.stdout.contains("READ_ERR"), "{}", hidden.stdout);
+    assert!(!hidden.stdout.contains("home-secret"));
+
+    let env = run_with_qat_home(workspace, Some(scope), "env", "", home, prefer_bpf);
+    assert!(env.stdout.contains("ENV_UNSET"), "{}", env.stdout);
+    assert!(!env.stdout.contains("ENV_SET"));
+
+    let own = run(workspace, Some(scope), "status", "", prefer_bpf);
+    assert!(
+        own.stdout.contains("NoNewPrivs"),
+        "child must still read its own /proc/self/status: {}",
+        own.stdout
+    );
+    let foreign = run(workspace, Some(scope), "read", "/proc/1/status", prefer_bpf);
+    assert!(foreign.stdout.contains("READ_ERR"), "{}", foreign.stdout);
+
+    let udp = run(workspace, Some(scope), "udp", "", prefer_bpf);
+    assert!(udp.stdout.contains("UDP_ERR"), "{}", udp.stdout);
+    assert!(!udp.stdout.contains("UDP_OK"));
 }
 
 #[test]

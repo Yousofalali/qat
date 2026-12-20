@@ -28,6 +28,10 @@ fn helper_child() -> ! {
             .status()
             .map(|s| format!("SPAWN_OK {s}"))
             .unwrap_or_else(|e| format!("SPAWN_ERR {e}")),
+        "env" => match std::env::var("QAT_HOME") {
+            Ok(value) => format!("ENV_SET {value}"),
+            Err(_) => "ENV_UNSET".to_string(),
+        },
         other => format!("UNKNOWN {other}"),
     };
     println!("{result}");
@@ -161,6 +165,54 @@ fn appcontainer_denies_outside_read_connect_and_process_create() {
         spawned.events
     );
     assert!(!denied.report.denial_reporting);
+}
+
+#[test]
+fn appcontainer_hides_qat_home_inside_the_workspace() {
+    if std::env::var_os(HELPER_ENV).is_some() {
+        return;
+    }
+    let caps = probe();
+    if !caps.appcontainer && skip_or_fail(&format!("AppContainer unavailable: {}", caps.detail)) {
+        return;
+    }
+    let workspace = tempfile::tempdir().unwrap();
+    let home = workspace.path().join("qat-home");
+    std::fs::create_dir(&home).unwrap();
+    let secret = home.join("signing.key");
+    std::fs::write(&secret, "home-secret").unwrap();
+    let visible = workspace.path().join("inside.txt");
+    std::fs::write(&visible, "inside-data").unwrap();
+
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let previous = std::env::var_os("QAT_HOME");
+    std::env::set_var("QAT_HOME", &home);
+    let readable = run(
+        workspace.path(),
+        Some(&auto_scope()),
+        "read",
+        visible.to_str().unwrap(),
+    );
+    let hidden = run(
+        workspace.path(),
+        Some(&auto_scope()),
+        "read",
+        secret.to_str().unwrap(),
+    );
+    let env = run(workspace.path(), Some(&auto_scope()), "env", "");
+    match previous {
+        Some(value) => std::env::set_var("QAT_HOME", value),
+        None => std::env::remove_var("QAT_HOME"),
+    }
+
+    assert!(
+        readable.stdout.contains("READ_OK inside-data"),
+        "{}",
+        readable.stdout
+    );
+    assert!(hidden.stdout.contains("READ_ERR"), "{}", hidden.stdout);
+    assert!(!hidden.stdout.contains("home-secret"));
+    assert!(env.stdout.contains("ENV_UNSET"), "{}", env.stdout);
 }
 
 #[test]
