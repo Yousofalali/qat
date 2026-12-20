@@ -38,3 +38,6 @@ identifiers:
   - type: url
     value: "https://github.com/Yousofalali/qat"
     description: "QAT repository"
+  - type: doi
+    value: "10.5281/zenodo.25463794"
+    description: "Zenodo archive of QAT v2.4.0 (version DOI; concept DOI 10.5281/zenodo.25463793)"
