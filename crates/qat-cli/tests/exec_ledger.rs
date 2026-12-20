@@ -74,6 +74,43 @@ fn qat_exec_records_the_report_in_the_ledger() {
 }
 
 #[test]
+fn qat_exec_propagates_a_nonzero_guest_exit_and_still_records_the_ledger() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let home = dir.path().join("home");
+    let output = qat()
+        .args([
+            "exec",
+            "--wasm",
+            fixture("fs_probe.wat").to_str().unwrap(),
+            "--home",
+            home.to_str().unwrap(),
+        ])
+        .output()
+        .expect("spawn qat exec");
+    assert_eq!(
+        output.status.code(),
+        Some(8),
+        "fs_probe must keep the WASI errno exit\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).expect("exec JSON");
+    assert_eq!(report["ok"], false);
+    assert_eq!(report["report"]["outcome"]["kind"], "exit");
+    assert_eq!(report["report"]["outcome"]["code"], 8);
+    let node_id = report["ledger_node"].as_str().expect("ledger node id");
+    let list = qat()
+        .env("QAT_HOME", &home)
+        .args(["ledger", "list", "--json"])
+        .output()
+        .expect("ledger list");
+    assert!(
+        String::from_utf8_lossy(&list.stdout).contains(node_id),
+        "nonzero guest exit must still be recorded as evidence"
+    );
+}
+
+#[test]
 fn qat_exec_missing_module_does_not_succeed() {
     let dir = tempfile::tempdir().expect("tempdir");
     let missing = dir.path().join("no-such.wasm");

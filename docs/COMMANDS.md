@@ -47,7 +47,7 @@ of coverage — see [THREAT_MODEL.md](THREAT_MODEL.md).
 | `qat escrow revoke --escrow FILE [--reason TEXT] [--json]` | Permanently revoke a locked escrow. | [ESCROW.md](ESCROW.md) |
 | `qat mesh serve --bind 127.0.0.1:4443 [--once 1]` | One-shot local QUIC listener: answers `--once` join requests, then exits. No peer discovery. | [MESH.md](MESH.md) |
 | `qat mesh join <peer> [--server-name localhost] [--message TEXT]` | One mTLS QUIC hello to a known address. Certificates name localhost. | [MESH.md](MESH.md) |
-| `qat exec --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--home DIR]` | Run one module through `qat-exec` and append the report digest to the signed ledger. | [EXEC.md](EXEC.md) |
+| `qat exec --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--home DIR]` | Run one module through `qat-exec` and append the report digest to the signed ledger. A nonzero WASI guest exit is recorded and then returned as the process status. | [EXEC.md](EXEC.md) |
 | `qat help [COMMAND]` | Print help. | — |
 
 Internal, hidden: `qat wargame-child` is the stdio MCP child used by

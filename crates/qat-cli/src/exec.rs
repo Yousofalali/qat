@@ -11,7 +11,7 @@ use anyhow::{anyhow, Context, Result};
 use clap::Args;
 use qat_core_lib::ledger::{EvidenceClass, NodeDraft, NodeKind};
 use qat_core_lib::QatRuntime;
-use qat_exec::{execute, ExecLimits, ExecReport};
+use qat_exec::{execute, ExecLimits, ExecReport, RunOutcome};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
@@ -62,15 +62,28 @@ pub fn run_exec(args: &ExecArgs) -> Result<()> {
         .map_err(|error| anyhow!(error.to_string()))?;
     let home = args.home.clone().unwrap_or_else(qat_core_lib::data_dir);
     let node_id = record_exec_report(&home, &args.wasm, &report)?;
+    let guest_exit = guest_exit_code(&report.outcome);
     println!(
         "{}",
         serde_json::to_string_pretty(&json!({
-            "ok": true,
+            "ok": guest_exit == 0,
             "ledger_node": node_id,
             "report": report,
         }))?
     );
+    if guest_exit != 0 {
+        // The ledger record is already written. Propagate the guest status so
+        // shells and CI do not treat a nonzero WASI exit as success.
+        std::process::exit(guest_exit);
+    }
     Ok(())
+}
+
+fn guest_exit_code(outcome: &RunOutcome) -> i32 {
+    match outcome {
+        RunOutcome::Return { .. } => 0,
+        RunOutcome::Exit { code } => (*code).clamp(0, 255),
+    }
 }
 
 fn record_exec_report(
