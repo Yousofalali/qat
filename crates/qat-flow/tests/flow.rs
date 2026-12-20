@@ -589,3 +589,61 @@ fn large_path_counts_stay_exact_and_scores_stay_bounded() {
     let total_score: f64 = blame.entries.iter().map(|entry| entry.score).sum();
     assert!((total_score - 1.0).abs() < 1e-9, "score sum {total_score}");
 }
+
+#[test]
+fn session_flow_record_does_not_rejoin_secret_ancestry() {
+    let proof = parse_records(vec![
+        node_record(
+            "read",
+            "operator_decision",
+            &[],
+            json!({"confidentiality": "SECRET", "sink": false}),
+            "observed",
+        ),
+        node_record(
+            "egress",
+            "operator_decision",
+            &["read"],
+            json!({
+                "confidentiality": "INTERNAL",
+                "integrity": "UNTRUSTED_EXTERNAL",
+                "sink": true,
+                "taint_flow": {"schema": "qat-taint-flow/1", "blocked": false}
+            }),
+            "observed",
+        ),
+    ])
+    .expect("parse");
+    let report = analyze(&proof).expect("analyse");
+    assert!(
+        report.ok,
+        "a proxy session record must replay from its recorded label: {report:?}"
+    );
+
+    let joined = parse_records(vec![
+        node_record(
+            "read",
+            "operator_decision",
+            &[],
+            json!({"confidentiality": "SECRET", "sink": false}),
+            "observed",
+        ),
+        node_record(
+            "egress",
+            "operator_decision",
+            &["read"],
+            json!({
+                "confidentiality": "INTERNAL",
+                "integrity": "UNTRUSTED_EXTERNAL",
+                "sink": true
+            }),
+            "observed",
+        ),
+    ])
+    .expect("parse");
+    let joined_report = analyze(&joined).expect("analyse");
+    assert!(
+        !joined_report.ok,
+        "without a session-flow record, ancestor SECRET still joins"
+    );
+}

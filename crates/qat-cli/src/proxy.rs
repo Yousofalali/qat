@@ -80,6 +80,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
@@ -2128,6 +2129,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // `tool_result` records at session end.
     let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
     let stdout_for_capture = Arc::clone(&captured_stdout);
+    // Taint observation is independent of the 4 MiB audit capture. A SECRET
+    // result that arrives after that cap must still enter SessionFlow.
+    let (taint_tx, taint_rx) = mpsc::channel::<Vec<u8>>();
+    let observe_taint_stdout = args.taint_lattice;
     let stdout_handle = thread::spawn(move || {
         let mut reader = BufReader::new(child_stdout);
         let mut buffer = Vec::new();
@@ -2136,6 +2141,9 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             match reader.read_until(b'\n', &mut buffer) {
                 Ok(0) => break,
                 Ok(_) => {
+                    if observe_taint_stdout {
+                        let _ = taint_tx.send(buffer.clone());
+                    }
                     if let Ok(mut store) = stdout_for_capture.lock() {
                         let stored: usize = store.iter().map(Vec::len).sum();
                         if stored + buffer.len() <= 4 * 1024 * 1024 {
@@ -2197,9 +2205,8 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // Forwarded tools/call requests awaiting a child response, keyed by the
     // canonical JSON encoding of the JSON-RPC id.
     let mut pending_calls: BTreeMap<String, ForwardedCall> = BTreeMap::new();
-    // Session taint: how many captured child stdout lines have already been
-    // folded into the session state.
-    let mut taint_observed_lines = 0usize;
+    // Session taint observes child stdout from a dedicated channel, not from
+    // the bounded audit capture.
 
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
@@ -2252,12 +2259,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         // calls are visible to this one. Results that have not arrived yet are
         // covered by the high-water mark raised at forward time.
         if args.taint_lattice {
-            taint_observed_lines = observe_taint_results(
-                &gate,
-                &captured_stdout,
-                &pending_calls,
-                taint_observed_lines,
-            );
+            observe_taint_results(&gate, &taint_rx, &pending_calls);
         }
 
         {
@@ -2383,6 +2385,9 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     };
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
+    if args.taint_lattice {
+        observe_taint_results(&gate, &taint_rx, &pending_calls);
+    }
 
     // Commit a signed `tool_result` for every relayed child response that
     // answers a forwarded tools/call (best-effort correlation by JSON-RPC id).
@@ -2559,23 +2564,17 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     })
 }
 
-/// Fold newly captured child responses into the session taint state. Returns
-/// the number of captured lines processed so far. Responses are correlated to
-/// forwarded calls by JSON-RPC id, exactly like the end-of-session
-/// `tool_result` records.
+/// Fold newly relayed child responses into the session taint state. Responses
+/// are correlated to forwarded calls by JSON-RPC id, exactly like the
+/// end-of-session `tool_result` records. The lines come from a channel fed by
+/// the stdout relay, so a full 4 MiB audit capture cannot hide a later result.
 fn observe_taint_results(
     gate: &Gate,
-    captured_stdout: &Arc<Mutex<Vec<Vec<u8>>>>,
+    taint_rx: &Receiver<Vec<u8>>,
     pending_calls: &BTreeMap<String, ForwardedCall>,
-    already_observed: usize,
-) -> usize {
-    let lines: Vec<Vec<u8>> = match captured_stdout.lock() {
-        Ok(store) => store.iter().skip(already_observed).cloned().collect(),
-        Err(_) => return already_observed,
-    };
-    let processed = already_observed + lines.len();
-    for raw in &lines {
-        let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(raw)) else {
+) {
+    while let Ok(raw) = taint_rx.try_recv() {
+        let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(&raw)) else {
             continue;
         };
         let Some(object) = response.as_object() else {
@@ -2603,7 +2602,6 @@ fn observe_taint_results(
             }
         }
     }
-    processed
 }
 
 fn ledger_failure_response(id: &Value, outcome: &GateOutcome, error: &anyhow::Error) -> Value {

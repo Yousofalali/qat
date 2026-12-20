@@ -449,7 +449,11 @@ more.
 
 Every decision record written with the layer enabled carries the standard
 `qat-flow` labels, so `qat-flow check --proof FILE` on the session proof
-reproduces the proxy's verdicts:
+reproduces the proxy's verdicts. A record that carries `taint_flow.schema =
+qat-taint-flow/1` is replayed from that recorded label alone: the proxy has
+already applied session matching, the high-water mark, fingerprint-only, and
+operator declassification, and re-joining a SECRET ancestor would undo those
+allows.
 
 | attribute | value |
 | --- | --- |
@@ -518,9 +522,11 @@ What the layer does not do:
 * Byte matching is exact: a secret re-encoded by the model is caught by the
   high-water mark under the default policy, and not at all under
   `fingerprint-only`.
-* Results are observed from the child's stdout as they arrive; a result that
-  never arrives contributes nothing to byte matching, and the high-water mark
-  raised at forward time stands in for it.
+* Results are observed from the child's stdout as they arrive, on a path
+  independent of the 4 MiB audit capture, so a result after that cap still
+  enters session state. A result that never arrives contributes nothing to
+  byte matching, and the high-water mark raised at forward time stands in
+  for it.
 * Session state is capped (8192 sources, 65536 fingerprints); exceeding a cap
   denies every later call.
 
@@ -552,11 +558,14 @@ What the layer does not do:
   as `grants`, `authorizes` or `reads` do not create taint edges. Only node
   parent links do. There is no field-level, byte-level, temporal, control-flow
   or implicit-flow analysis.
-* **No declassification or sanitisation operators.** An explicit label is local;
-  ancestor taint cannot be removed. There is no "sanitized" marker. If a proof
-  marks an egress sink's `integrity` as `TRUSTED`, the sink is allowed even with
-  secret ancestry; that override is intentional so a trusted channel can be
-  modelled, but it is a clear bypass if labels are untrusted.
+* **No declassification or sanitisation operators** on ordinary proof nodes.
+  An explicit label is local; ancestor taint cannot be removed. There is no
+  "sanitized" marker. If a proof marks an egress sink's `integrity` as
+  `TRUSTED`, the sink is allowed even with secret ancestry; that override is
+  intentional so a trusted channel can be modelled, but it is a clear bypass
+  if labels are untrusted. Proxy session records are the exception: their
+  `taint_flow` label already includes operator declassification, so replay
+  does not re-join ancestors for those nodes.
 * **Sink detection is a heuristic.** Hosts, services, edge relations and unknown
   tools are not inferred as sinks. An unlisted egress method is missed unless
   explicitly tagged. An explicit `sink: false` suppresses the tool heuristic.

@@ -8,6 +8,12 @@
 //! earlier record, one forward pass is a topological evaluation. The join only
 //! adds taint, so a child cannot declassify its ancestry.
 //!
+//! Exception: a node whose `taint_flow.schema` is `qat-taint-flow/1` was
+//! labelled by `qat proxy --taint-lattice` after the session decision, including
+//! operator declassification and the fingerprint-only policy. That recorded
+//! label is already the session verdict, so replay uses it as the effective
+//! label and does not re-join ancestors.
+//!
 //! # Blame
 //!
 //! For each flagged egress sink `s`, let `paths(v, s)` be the number of
@@ -26,6 +32,7 @@
 use num_bigint::BigUint;
 use num_traits::{ToPrimitive, Zero};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::labels::classify_node;
 use crate::lattice::{Taint, TaintDecision};
@@ -177,8 +184,13 @@ pub fn analyze(proof: &Proof) -> Result<AnalysisReport, FlowError> {
     for (index, node) in proof.nodes.iter().enumerate() {
         let label = &labels[index];
         let mut effective_taint = label.taint;
-        for &parent in &node.parents {
-            effective_taint = effective_taint.join(nodes[parent].effective_taint);
+        // Proxy session records already carry the post-policy label. Re-joining
+        // a SECRET ancestor would undo declassification and fingerprint-only
+        // allows, so `qat-flow check` would disagree with the proxy.
+        if !session_flow_recorded(node) {
+            for &parent in &node.parents {
+                effective_taint = effective_taint.join(nodes[parent].effective_taint);
+            }
         }
         nodes.push(NodeAnalysis {
             record: node.record,
@@ -322,6 +334,15 @@ fn blame_for_sink(
         total_path_incidences: denominator.to_string(),
         entries,
     }
+}
+
+/// True when the proxy already recorded a session-flow decision on this node.
+fn session_flow_recorded(node: &crate::proof::Node) -> bool {
+    node.attributes
+        .get("taint_flow")
+        .and_then(|value| value.get("schema"))
+        .and_then(Value::as_str)
+        == Some(crate::session::FLOW_SCHEMA)
 }
 
 /// Convert an exact integer ratio to `f64` without overflowing when both

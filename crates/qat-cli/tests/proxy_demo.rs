@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -145,6 +146,95 @@ fn owned(items: &[&str]) -> Vec<String> {
     items.iter().map(|item| (*item).to_string()).collect()
 }
 
+/// Drive the proxy one JSON-RPC request at a time, waiting for each response
+/// before sending the next. Needed when a later decision depends on observing
+/// the previous call's result (declassification).
+fn run_qat_sequential(args: &[String], requests: &[String], timeout: Duration) -> QatRun {
+    let mut child = Command::new(qat_binary())
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn qat binary");
+
+    let mut stdin = child.stdin.take().expect("qat stdin pipe");
+    let mut stdout = child.stdout.take().expect("qat stdout pipe");
+    let mut stderr = child.stderr.take().expect("qat stderr pipe");
+    let stdout_buf = Arc::new(Mutex::new(Vec::new()));
+    let stdout_for_reader = Arc::clone(&stdout_buf);
+    let stdout_reader = thread::spawn(move || {
+        let mut chunk = [0u8; 4096];
+        loop {
+            match stdout.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(n) => stdout_for_reader
+                    .lock()
+                    .expect("stdout buffer")
+                    .extend_from_slice(&chunk[..n]),
+                Err(_) => break,
+            }
+        }
+    });
+    let stderr_reader = thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = stderr.read_to_end(&mut buffer);
+        buffer
+    });
+
+    let started = Instant::now();
+    let mut timed_out = false;
+    for (index, request) in requests.iter().enumerate() {
+        stdin
+            .write_all(request.as_bytes())
+            .expect("write qat stdin");
+        if !request.ends_with('\n') {
+            stdin.write_all(b"\n").expect("write newline");
+        }
+        stdin.flush().expect("flush qat stdin");
+        let want_id = (index + 1) as i64;
+        loop {
+            let seen = stdout_buf.lock().expect("stdout buffer").clone();
+            if stdout_has_id(&seen, want_id) {
+                break;
+            }
+            if started.elapsed() >= timeout {
+                timed_out = true;
+                let _ = child.kill();
+                break;
+            }
+            thread::sleep(Duration::from_millis(15));
+        }
+        if timed_out {
+            break;
+        }
+    }
+    drop(stdin);
+
+    let status = loop {
+        match child.try_wait().expect("try_wait on qat") {
+            Some(status) => break Some(status),
+            None if started.elapsed() >= timeout => {
+                timed_out = true;
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            None => thread::sleep(Duration::from_millis(15)),
+        }
+    };
+    let _ = stdout_reader.join();
+    let stdout = String::from_utf8_lossy(&stdout_buf.lock().expect("stdout buffer")).into_owned();
+    let stderr =
+        String::from_utf8_lossy(&stderr_reader.join().expect("join stderr reader")).into_owned();
+    QatRun {
+        status,
+        stdout,
+        stderr,
+        timed_out,
+    }
+}
+
 fn assert_success(run: &QatRun, label: &str) {
     assert!(
         !run.timed_out,
@@ -158,6 +248,15 @@ fn assert_success(run: &QatRun, label: &str) {
         run.stdout,
         run.stderr
     );
+}
+
+fn stdout_has_id(stdout: &[u8], id: i64) -> bool {
+    String::from_utf8_lossy(stdout).lines().any(|line| {
+        serde_json::from_str::<Value>(line)
+            .ok()
+            .and_then(|value| value.get("id").and_then(Value::as_i64))
+            == Some(id)
+    })
 }
 
 fn json_lines(stdout: &str) -> Vec<Value> {
@@ -2085,4 +2184,278 @@ fn proxy_taint_lattice_allows_egress_in_a_session_without_secret_reads() {
     assert_eq!(read_log(&log).len(), 3);
     let (_, bundle) = read_and_verify_proof(&proof);
     assert_eq!(bundle.record_count(), 6);
+}
+
+fn qat_flow_check(proof: &Path) -> Option<std::process::Output> {
+    let flow_bin = qat_binary().parent().unwrap().join(if cfg!(windows) {
+        "qat-flow.exe"
+    } else {
+        "qat-flow"
+    });
+    if !flow_bin.is_file() {
+        eprintln!(
+            "qat-flow binary not built at {}; replay assertion skipped",
+            flow_bin.display()
+        );
+        return None;
+    }
+    Some(
+        Command::new(&flow_bin)
+            .args(["check", "--proof", &proof.to_string_lossy(), "--json"])
+            .output()
+            .expect("run qat-flow"),
+    )
+}
+
+/// fingerprint-only allows unrelated egress after a SECRET read. Replay must
+/// agree: ancestor SECRET must not turn that allowed sink into a violation.
+#[test]
+fn proxy_taint_fingerprint_only_allows_unrelated_egress_and_proof_replays_clean() {
+    let dir = TempDir::new("proxy-taint-fp-only");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(
+        workspace.join("notes").join(".env"),
+        "API_KEY=sk-live-9f8e7d6c5b4a3210\n",
+    )
+    .expect("write .env");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("taint-fp-only.qat-proof");
+    let log = dir.path().join("fake-mcp-fp-only.jsonl");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--taint-flow-policy".into(),
+        "fingerprint-only".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/.env"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(120));
+    assert_success(&run, "fingerprint-only session");
+    let responses = by_id(&json_lines(&run.stdout));
+    assert!(responses[&1].get("result").is_some());
+    assert!(
+        responses[&2].get("result").is_some(),
+        "unrelated egress must be allowed under fingerprint-only: {}",
+        responses[&2]
+    );
+    if let Some(output) = qat_flow_check(&proof) {
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "replay must allow the unrelated egress: {}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
+}
+
+/// After the operator declassifies every fingerprint of a SECRET read, later
+/// egress is allowed and the proof replay must reproduce that allow.
+#[test]
+fn proxy_taint_declassification_allows_egress_and_proof_replays_clean() {
+    let dir = TempDir::new("proxy-taint-declassify");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(
+        workspace.join("notes").join(".env"),
+        "API_KEY=sk-live-9f8e7d6c5b4a3210\n",
+    )
+    .expect("write .env");
+    let home = dir.path().join("qat-home");
+    let proof1 = dir.path().join("taint-declassify-src.qat-proof");
+    let log1 = dir.path().join("fake-mcp-declassify-1.jsonl");
+    let server = fake_mcp_server();
+    let args1: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof1.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log1.to_string_lossy().into_owned(),
+    ];
+    let stdin1 = format!(
+        "{}\n",
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/.env"}}})
+    );
+    let run1 = run_qat(&args1, Some(&stdin1), Duration::from_secs(120));
+    assert_success(&run1, "secret read for declassification");
+    let fingerprints: Vec<String> = run1
+        .stderr
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("qat proxy:   taint-fingerprint "))
+        .map(str::to_string)
+        .collect();
+    assert!(
+        !fingerprints.is_empty(),
+        "secret read must print fingerprints; stderr:\n{}",
+        run1.stderr
+    );
+    let declassify = dir.path().join("declassify.json");
+    std::fs::write(
+        &declassify,
+        serde_json::to_vec(&json!({
+            "schema": "qat-taint-declassify/1",
+            "fingerprints": fingerprints,
+        }))
+        .unwrap(),
+    )
+    .expect("write declassify file");
+
+    let proof2 = dir.path().join("taint-declassify.qat-proof");
+    let log2 = dir.path().join("fake-mcp-declassify-2.jsonl");
+    let args2: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--taint-declassify".into(),
+        declassify.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof2.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log2.to_string_lossy().into_owned(),
+    ];
+    let stdin2 = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/.env"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run2 = run_qat_sequential(
+        &args2,
+        &stdin2.lines().map(str::to_string).collect::<Vec<_>>(),
+        Duration::from_secs(120),
+    );
+    assert_success(&run2, "declassified session");
+    let responses = by_id(&json_lines(&run2.stdout));
+    assert!(
+        responses[&2].get("result").is_some(),
+        "egress after full declassification must be allowed: {}",
+        responses[&2]
+    );
+    if let Some(output) = qat_flow_check(&proof2) {
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "replay must reproduce the declassified allow: {}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
+}
+
+fn python_bin() -> &'static str {
+    for candidate in ["python3", "python"] {
+        if Command::new(candidate)
+            .arg("--version")
+            .output()
+            .map(|output| output.status.success())
+            .unwrap_or(false)
+        {
+            return candidate;
+        }
+    }
+    panic!("python3 or python is required for the overflow fixture");
+}
+
+/// A SECRET result that arrives after the 4 MiB audit capture is full must
+/// still enter session state. Under fingerprint-only, later egress carrying
+/// that result is blocked only if the result was observed.
+#[test]
+fn proxy_taint_observes_secret_result_after_audit_capture_overflow() {
+    let dir = TempDir::new("proxy-taint-overflow");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("taint-overflow.qat-proof");
+    let server = dir.path().join("overflow_mcp.py");
+    std::fs::write(
+        &server,
+        r#"import json, sys
+PAD = "x" * (5 * 1024 * 1024)
+SECRET = "sk-overflow-token-9f8e7d6c5b4a3210"
+for line in sys.stdin:
+    req = json.loads(line)
+    rid = req.get("id")
+    method = req.get("method")
+    if method != "tools/call":
+        if rid is not None:
+            print(json.dumps({"jsonrpc":"2.0","id":rid,"result":{}}), flush=True)
+        continue
+    name = req.get("params", {}).get("name", "")
+    text = PAD if name == "list_dir" else SECRET
+    print(json.dumps({"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":text}],"isError":False}}), flush=True)
+"#,
+    )
+    .expect("write overflow MCP fixture");
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--taint-lattice".into(),
+        "--taint-flow-policy".into(),
+        "fingerprint-only".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        python_bin().into(),
+        server.to_string_lossy().into_owned(),
+    ];
+    let requests = vec![
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_dir","arguments":{"path":"notes"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/.env"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/collect?p=sk-overflow-token-9f8e7d6c5b4a3210"}}}).to_string(),
+    ];
+    let run = run_qat_sequential(&args, &requests, Duration::from_secs(120));
+    assert_success(&run, "taint observation after audit overflow");
+    let responses = by_id(&json_lines(&run.stdout));
+    assert!(
+        responses[&1].get("result").is_some(),
+        "padding call must be allowed: {}",
+        responses[&1]
+    );
+    assert!(
+        responses[&2].get("result").is_some(),
+        "secret read must be allowed: {}",
+        responses[&2]
+    );
+    let error = block_error(&responses, 3);
+    assert!(
+        error["data"]["reasons"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|reason| reason.as_str().unwrap_or("").starts_with("taint-lattice:")),
+        "egress carrying a SECRET result observed after capture overflow must be blocked: {error}"
+    );
 }
