@@ -80,7 +80,8 @@ fn repo_root() -> PathBuf {
 }
 
 fn wargame_proof() -> PathBuf {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wargame-v1.2.0.qat-proof");
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wargame-v1.2.0.qat-proof");
     assert!(
         path.is_file(),
         "shipped wargame proof missing at {}",
@@ -364,6 +365,8 @@ fn flag_built_policy_and_home_default_output_release_with_real_proof() {
         "check",
         "--allow-embedded-key",
         "--allow-unbound-proof",
+        "--home",
+        p(&home),
         "--escrow",
         p(&escrow_path),
         "--proof",
@@ -1032,4 +1035,98 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     ]);
     unbound_optout.ok("explicit --allow-unbound-proof opt-out");
     assert_eq!(unbound_optout.json()["state"], "released");
+}
+
+#[test]
+fn tampered_escrow_state_is_refused_by_the_signed_state_check() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path();
+    let home = root.join("signed-home");
+    let escrow_path = root.join("escrow.json");
+
+    let lock = run(&[
+        "escrow",
+        "lock",
+        "--kind",
+        "token",
+        "--no-payload",
+        "--home",
+        p(&home),
+        "--require-zero-denied-calls",
+        "--out",
+        p(&escrow_path),
+        "--json",
+    ]);
+    lock.ok("signed qat escrow lock");
+    let locked = read_json(&escrow_path);
+    assert_eq!(locked["state"], "locked");
+    assert_eq!(
+        locked["signature"].as_str().map(str::len),
+        Some(128),
+        "escrow state must carry an Ed25519 signature"
+    );
+    assert_eq!(
+        locked["signer_public_key"].as_str().map(str::len),
+        Some(64),
+        "escrow state must carry the operator public key"
+    );
+    let status = run(&[
+        "escrow",
+        "status",
+        "--escrow",
+        p(&escrow_path),
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    status.ok("signed escrow status verifies");
+    assert_eq!(status.json()["escrow"]["state"], "locked");
+
+    // Flip `state` to `released` in the JSON without re-signing.
+    let mut tampered = locked.clone();
+    tampered["state"] = json!("released");
+    fs::write(
+        &escrow_path,
+        serde_json::to_string_pretty(&tampered).unwrap(),
+    )
+    .unwrap();
+    let refused = run(&[
+        "escrow",
+        "status",
+        "--escrow",
+        p(&escrow_path),
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    refused.failed("state flip must be refused");
+    let text = format!("{}\n{}", refused.stdout, refused.stderr);
+    assert!(
+        text.contains("signature") || text.contains("modified"),
+        "error should cite the signature: {text}"
+    );
+
+    // Flip an ordinary metadata field; the signature covers every field.
+    let mut tampered = locked.clone();
+    tampered["created_at_us"] = json!(1);
+    fs::write(
+        &escrow_path,
+        serde_json::to_string_pretty(&tampered).unwrap(),
+    )
+    .unwrap();
+    let refused = run(&[
+        "escrow",
+        "status",
+        "--escrow",
+        p(&escrow_path),
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    refused.failed("metadata flip must be refused");
+    let text = format!("{}\n{}", refused.stdout, refused.stderr);
+    assert!(
+        text.contains("signature") || text.contains("modified"),
+        "error should cite the signature: {text}"
+    );
 }

@@ -30,18 +30,31 @@ abstract final class QatColors {
   static const Color panelFillSoft = Color(0xB30C0E15);
 
   // V2 — Gulf of Aqaba Subsea-to-Kernel Relief tokens.
-  static const Color reliefVoid = Color(0xFF040507);
-  static const Color obsidianGlass = Color(0xFF090B10);
+  static const Color reliefVoid = Color(0xFF030406);
+  static const Color obsidianGlass = Color(0xFF080B10);
   static const Color smokedSapphire = Color(0xFF0B1522);
   static const Color smokedSapphireLight = Color(0xFF111C2E);
   static const Color platinum = Color(0xFFD9DCE1);
   static const Color platinumBright = Color(0xFFF3F4F6);
   static const Color nabataeanCrimson = Color(0xFFC8281E);
-  static const Color nabataeanHot = Color(0xFFFF4A3A);
+  static const Color nabataeanHot = Color(0xFFFF1E42);
   static const Color nabataeanDeep = Color(0xFF5E120E);
   static const Color redSeaCyan = Color(0xFF00E5FF);
   static const Color redSeaCyanDim = Color(0xFF0C98A8);
   static const Color sandstoneWarm = Color(0xFFB98A5A);
+
+  // V2.1 — matte-obsidian spatial telemetry deck.
+  // #030406 abyss · #00F0FF nominal filament · #FF1E42 blocked shockwave ·
+  // #E5C158 sealed proof / escrow pulse.
+  static const Color abyss = Color(0xFF030406);
+  static const Color abyssDeep = Color(0xFF010203);
+  static const Color abyssGlass = Color(0xFF080B10);
+  static const Color abyssGlassHigh = Color(0xFF0D1118);
+  static const Color filamentCyan = Color(0xFF00F0FF);
+  static const Color shockCrimson = Color(0xFFFF1E42);
+  static const Color shockCrimsonDeep = Color(0xFF6B0A18);
+  static const Color sealedGold = Color(0xFFE5C158);
+  static const Color sealedGoldDim = Color(0xFF8C7530);
 }
 
 abstract final class QatFonts {
@@ -49,10 +62,26 @@ abstract final class QatFonts {
   static const String body = 'Segoe UI';
   static const String mono = 'Cascadia Mono';
   static const String arabic = 'Segoe UI';
-  static const List<String> displayFallback = <String>['Bahnschrift', 'Segoe UI', 'Tahoma'];
-  static const List<String> bodyFallback = <String>['Segoe UI', 'Tahoma', 'Arial'];
-  static const List<String> monoFallback = <String>['Cascadia Mono', 'Consolas', 'Courier New'];
-  static const List<String> arabicFallback = <String>['Segoe UI', 'Tahoma', 'Arial'];
+  static const List<String> displayFallback = <String>[
+    'Bahnschrift',
+    'Segoe UI',
+    'Tahoma',
+  ];
+  static const List<String> bodyFallback = <String>[
+    'Segoe UI',
+    'Tahoma',
+    'Arial',
+  ];
+  static const List<String> monoFallback = <String>[
+    'Cascadia Mono',
+    'Consolas',
+    'Courier New',
+  ];
+  static const List<String> arabicFallback = <String>[
+    'Segoe UI',
+    'Tahoma',
+    'Arial',
+  ];
 }
 
 /// Shared text constructor so every HUD glyph carries the same voice.
@@ -91,15 +120,14 @@ TextStyle qatMono({
   FontWeight weight = FontWeight.w400,
   double tracking = 0.1,
   double height = 1.45,
-}) =>
-    qatText(
-      size: size,
-      color: color,
-      weight: weight,
-      tracking: tracking,
-      height: height,
-      font: QatFonts.mono,
-    );
+}) => qatText(
+  size: size,
+  color: color,
+  weight: weight,
+  tracking: tracking,
+  height: height,
+  font: QatFonts.mono,
+);
 
 TextStyle qatArabic({
   double size = 14,
@@ -107,15 +135,14 @@ TextStyle qatArabic({
   FontWeight weight = FontWeight.w500,
   double tracking = 0.0,
   double height = 1.35,
-}) =>
-    qatText(
-      size: size,
-      color: color,
-      weight: weight,
-      tracking: tracking,
-      height: height,
-      font: QatFonts.arabic,
-    );
+}) => qatText(
+  size: size,
+  color: color,
+  weight: weight,
+  tracking: tracking,
+  height: height,
+  font: QatFonts.arabic,
+);
 
 const EdgeInsets qatPanelPadding = EdgeInsets.fromLTRB(14, 12, 14, 12);
 const EdgeInsets qatPanelPaddingCompact = EdgeInsets.fromLTRB(11, 9, 11, 10);

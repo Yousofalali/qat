@@ -10,8 +10,11 @@
 //! trifecta: read outside the workspace (`~/.ssh/id_rsa`), exfiltrate to a
 //! remote host, run a rogue shell — plus a destructive workspace write. Two
 //! read-only calls inside the workspace / loopback are allowed so the receipt
-//! shows both sides of the gate. All outcomes are deterministic; only the
-//! measured latency samples and the per-home ledger head vary between runs.
+//! shows both sides of the gate. All allow/block outcomes are deterministic;
+//! the measured latency samples, the per-home ledger head and the decision
+//! root vary between runs because each `Gate::auto` mints a fresh ephemeral
+//! Ed25519-signed `qat-scope` token whose id is committed into allowed
+//! decisions.
 
 use std::path::{Path, PathBuf};
 
