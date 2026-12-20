@@ -36,6 +36,7 @@ of coverage — see [THREAT_MODEL.md](THREAT_MODEL.md).
 | `qat proof verify-redacted <PATH> [--original PROOF] [--public-key <64-hex>]` | Recompute commitments; with `--original` → `verified-against-original`, without → `self-consistent-only`. | [PRIVACY.md](PRIVACY.md) |
 | `qat brain decide --input <path\|-> [--json]` | Deterministic offline T0 decision core: `allow` / `deny` / `review` with reasons and a BLAKE3 `decision_hash`. | [crates/qat-brain/README.md](../crates/qat-brain/README.md) |
 | `qat proxy [--mcp] [--auto-scope] [--workspace DIR] [--home DIR] [--proof-out FILE] [--scope-grant FILE] [--scope-token FILE] [--immunity-filter WASM] [--immunity-family F] [--immunity-seed S] [--quorum-policy FILE] [--taint-lattice] [--] <CMD>...` | Stdio JSON-RPC 2.0 / MCP firewall in front of a local MCP server. Denied `tools/call` gets JSON-RPC `-32001` and never reaches the child; every decision is a signed `observed` node; exit seals a `.qat-proof`. Alias: `qat mcp`. | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| `qat wrap [--list] [--undo] [--client ID] [--server NAME] [--workspace DIR] [--home DIR] [--qat-bin PATH] [--deny-all] [--json]` | Rewrite discovered MCP client configs so stdio servers launch through `qat proxy`, with a backup and `qat wrap --undo`. HTTP/SSE/WebSocket entries are left unchanged. | [WRAP.md](WRAP.md) |
 | `qat demo --catch-escape [--home DIR] [--proof-out FILE]` | Deterministic offline 6-call catch-escape scenario through the same gate (2 allow / 4 blocked) and a Flight Recorder receipt. | [DEMO.md](DEMO.md) |
 | `qat wargame [--iterations N] [--seed S] [--home DIR] [--proof-out FILE] [--json] [--child]` | Seedable red-vs-blue fuzzer over proxy policy; non-zero exit on any escape or wrongly blocked control. `--child` (v2.1.0) also spawns a real `qat proxy` + stdio MCP child with an on-disk canary. | [ESCROW.md](ESCROW.md) · [TAINT_LATTICE.md](TAINT_LATTICE.md) |
 | `qat dossier --proof FILE [--out FILE]` | Render an offline-verified, self-contained HTML incident dossier (strict CSP, no scripts). | [DEMO.md](DEMO.md) |
@@ -81,6 +82,8 @@ $env:QAT_HOME = "$env:TEMP\qat-commands-smoke"
 .\target\release\qat.exe proof verify .\demo.qat-proof --receipt
 ```
 
-Every command above is implemented in the v2.4.0 tree. The command list was last checked against the v2.3.0 binary; the v2.4.0 changelog adds no CLI command. What is **not** in the
-binary: `qat wrap`, `qat kill`, `qat bench`, `qat arena`, `qat verify` (use
-`qat proof verify`). See [ROADMAP.md](ROADMAP.md) and [FAQ.md](FAQ.md).
+Every command above is implemented in the v2.4.0 tree except the gaps named next.
+The command list was last checked against the v2.3.0 binary; the v2.4.0 changelog
+adds no CLI command. What is **not** in the binary: `qat kill`, `qat bench`,
+`qat arena`, `qat verify` (use `qat proof verify`). `qat wrap` is implemented;
+see [WRAP.md](WRAP.md). See [ROADMAP.md](ROADMAP.md) and [FAQ.md](FAQ.md).

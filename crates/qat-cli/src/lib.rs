@@ -30,6 +30,7 @@ pub mod proxy;
 pub mod receipt;
 pub mod redact;
 pub mod wargame;
+pub mod wrap;
 
 pub use capsule::CapsuleCommands;
 pub use demo::DemoArgs;
@@ -37,6 +38,7 @@ pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
 pub use wargame::WargameArgs;
+pub use wrap::WrapArgs;
 
 /// Top-level CLI definition.
 #[derive(Debug, Parser)]
@@ -121,6 +123,18 @@ pub enum Commands {
     /// proof summary go to stderr so stdout carries only JSON-RPC lines.
     #[command(visible_alias = "mcp", after_help = proxy::PROXY_AFTER_HELP)]
     Proxy(ProxyArgs),
+    /// Find MCP client configs and put `qat proxy` in front of stdio servers.
+    ///
+    /// `qat wrap` rewrites Claude Desktop, Claude Code, Cursor, VS Code,
+    /// GitHub Copilot and Gemini CLI MCP configuration so each chosen stdio
+    /// server is launched as `qat proxy --auto-scope --proof-out ... -- <original>`.
+    /// The original bytes are saved beside each file and recorded in a
+    /// manifest under the QAT home. `qat wrap --undo` restores those bytes.
+    /// `qat wrap --list` only reports what would be rewritten.
+    ///
+    /// HTTP, SSE and WebSocket entries are listed and left unchanged.
+    /// This command edits client configuration. It is not a sandbox.
+    Wrap(WrapArgs),
     /// Run a deterministic offline Flight Recorder scenario and print a Receipt.
     ///
     /// `qat demo --catch-escape` feeds a fixed set of MCP `tools/call` requests
@@ -1814,6 +1828,7 @@ pub fn run(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
+        Some(Commands::Wrap(args)) => wrap::run_wrap(&args),
         Some(Commands::Demo(args)) => demo::run_demo(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
