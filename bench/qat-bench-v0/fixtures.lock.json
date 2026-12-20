@@ -169,16 +169,16 @@
       "sha256": "c9e76eb54efcea06e9942e20555332e544d33527e0750c4b088104d2adfedd0d"
     },
     {
-      "bytes": 20662,
+      "bytes": 26175,
       "path": "python/qat_bench/claims.py",
       "role": "harness",
-      "sha256": "e5e175ae7889e2a5fbeb3399dff6245605faf33519d7f27253ac8a9f6a12752e"
+      "sha256": "6e04bd1eabcc5a443027097d1277301f8c2e32d244c0eb835145fbeb5ae2f519"
     },
     {
-      "bytes": 8767,
+      "bytes": 8962,
       "path": "python/qat_bench/cli.py",
       "role": "harness",
-      "sha256": "983e7a44d217903dffdd7b0a0f1b907325524fc00e8b33827d2ec9be5b2266c3"
+      "sha256": "c2f62e88b22e447947f2a783806476feeff8d344282c808ab041608e55db283c"
     },
     {
       "bytes": 596,

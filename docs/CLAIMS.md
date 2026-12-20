@@ -77,12 +77,17 @@ Windows host, suite version and date; timings are not comparable across hosts.
 - Every quantitative token in a claim text must be covered by an assertion in
   the same claim (fractions such as `5/5`, counts with units, `n=…`, `x`).
 - The claim surfaces (`docs/CLAIMS.md`, `docs/BENCHMARKS.md`,
-  `bench/qat-bench-v0/README.md`) are scanned line by line. A line with a claim
-  id may carry numbers backed by that claim; a line without one may not contain
-  a quantitative token. Superlatives are rejected unless the line cites an L3+
-  claim, and no such claim exists. Fenced code, explicit ignore-comment lines
-  and ignore-comment blocks (registration parameters and normative policy, never
-  measured claims) are skipped. Unknown claim ids are violations.
+  `bench/qat-bench-v0/README.md`) are scanned line by line. The default check
+  also scans `docs/*.html`, `docs/ENTERPRISE.md` and `CHANGELOG.md`. HTML is
+  scanned as visible text; `style` and `script` bodies are skipped. A line with
+  a claim id may carry numbers backed by that claim; a line without one may not
+  contain a quantitative token. Superlatives are rejected unless the line cites
+  an L3+ claim, and no such claim exists. Fenced code, explicit ignore-comment
+  lines and ignore-comment blocks (registration parameters and normative policy,
+  never measured claims) are skipped. Unknown claim ids are violations.
+  Pre-existing HTML, enterprise-brief and changelog lines are listed in
+  `claims/SITE_SCAN_BASELINE.json` and do not fail the check. A new line does.
+  Passing `--paths` scans only those files and does not apply the baseline.
 <!-- claims:ignore:end -->
 
 The checker validates evidence hashes and claim assertions; it is **not** an
