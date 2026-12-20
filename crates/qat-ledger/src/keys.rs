@@ -271,15 +271,25 @@ fn windows_restrict_key_path(path: &Path) -> Result<(), String> {
         return Err("cannot resolve the current Windows account".to_string());
     }
     let grant = format!("{account}:(F)");
-    let status = std::process::Command::new("icacls")
+    // Capture icacls output. Inheriting stdout would write "processed file: ..."
+    // onto the proxy JSON-RPC stream and onto `qat wargame --json`.
+    let output = std::process::Command::new("icacls")
         .arg(path)
         .args(["/inheritance:r", "/grant:r", &grant])
-        .status()
+        .output()
         .map_err(|error| format!("cannot restrict ACL of {}: {error}", path.display()))?;
-    if !status.success() {
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr);
+        let detail = detail.trim();
         return Err(format!(
-            "cannot restrict ACL of {}; icacls exited {status}",
-            path.display()
+            "cannot restrict ACL of {}; icacls exited {}{}",
+            path.display(),
+            output.status,
+            if detail.is_empty() {
+                String::new()
+            } else {
+                format!(": {detail}")
+            }
         ));
     }
     Ok(())
