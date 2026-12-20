@@ -4,6 +4,8 @@
 # updated together with the claim register).
 bench/qat-bench-v0/** -text
 bench/results/** -text
+# The ProofBench receipt records SHA-256 of RESULTS.json and the baseline proof.
+bench/proofbench/** -text
 python/qat_bench/** -text
 schemas/** -text
 # Verifier fixtures are hashed as exact bytes in tests; keep their LF line endings.

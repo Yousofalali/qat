@@ -1,0 +1,270 @@
+# Benchmark evidence checks.
+#
+# * recorded-run: the recorded QAT Bench v0 run re-hashes and re-derives, the
+#   claim register re-derives from it, and the fixture lock holds.
+# * proofbench: the ProofBench baseline is re-measured on Windows, the host
+#   class of the recorded baseline, with a release build of this commit, and
+#   the recorded receipt still verifies. The vector digest includes one
+#   Windows-only path (`C:\Windows\win.ini` in `path_attack`), so a Linux
+#   re-measurement produces a different digest for the same seed.
+# * reproduce: the suite is re-run (n=5) on a release build of this commit on
+#   Linux and on Windows; the run directories are uploaded as artifacts so an
+#   independent host's result can be inspected and, when recorded, cited.
+#
+# Separate workflow file so it merges cleanly beside other workflow changes.
+name: Benchmark evidence
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qat-bench-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: '1.100.1'
+
+jobs:
+  recorded-run:
+    name: Recorded bench run, claims register, fixture lock
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Locate the run cited by the claim register
+        id: run
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_dir="$(python3 -c "import json; c=json.load(open('claims/CLAIMS.json'))['claims']; dirs=sorted({x['evidence']['run_dir'] for x in c if x['evidence'].get('run_dir')}); assert len(dirs)==1, dirs; print(dirs[0])")"
+          echo "dir=$run_dir" >> "$GITHUB_OUTPUT"
+          echo "claims cite $run_dir"
+
+      - name: SHA256SUMS of the recorded run
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${{ steps.run.outputs.dir }}"
+          sha256sum -c --quiet SHA256SUMS
+          echo "SHA256SUMS: $(wc -l < SHA256SUMS) entries OK"
+
+      - name: qat_bench verify, claims check, lock check
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd python
+          python3 -m qat_bench verify "../${{ steps.run.outputs.dir }}"
+          python3 -m qat_bench claims check
+          python3 -m qat_bench lock check
+
+  proofbench:
+    name: ProofBench baseline re-measured (release build)
+    # The recorded baseline was measured on Windows. `qat wargame` folds one
+    # Windows drive path into the corpus, so the vector digest matches the
+    # receipt only on a Windows host.
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Recorded receipt verifies and matches its recorded digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=./target/release/qat
+          [ -f ./target/release/qat.exe ] && bin=./target/release/qat.exe
+          "$bin" proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof | tee "$RUNNER_TEMP/receipt-verify.json"
+          # Hash the checked-out bytes. bench/proofbench is marked -text so a
+          # Windows checkout keeps the LF bytes the receipt recorded.
+          python - <<'EOF'
+          import hashlib, json, sys
+          receipt = json.load(open("bench/proofbench/receipts/proofbench-baseline.receipt.json"))
+          proof = "bench/proofbench/receipts/proofbench-baseline.qat-proof"
+          actual = hashlib.sha256(open(proof, "rb").read()).hexdigest()
+          verified = json.load(open(__import__("os").environ["RUNNER_TEMP"] + "/receipt-verify.json"))
+          problems = []
+          if actual != receipt["proof"]["sha256"]:
+              problems.append(f"receipt proof sha256 {receipt['proof']['sha256']} != file {actual}")
+          if not verified.get("ok"):
+              problems.append("qat proof verify did not return ok: true")
+          if verified.get("head") != receipt["proof"]["proof_head"]:
+              problems.append("verified head differs from the receipt")
+          results_sha = hashlib.sha256(open("bench/proofbench/RESULTS.json", "rb").read()).hexdigest()
+          if results_sha != receipt["results"]["sha256"]:
+              problems.append(f"receipt results sha256 {receipt['results']['sha256']} != RESULTS.json {results_sha}")
+          for p in problems:
+              print("FAIL:", p)
+          sys.exit(1 if problems else 0)
+          EOF
+
+      - name: Re-measure the baseline on this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=target/release/qat
+          [ -f target/release/qat.exe ] && bin=target/release/qat.exe
+          python bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child \
+            --qat-bin "$bin" \
+            --out "$RUNNER_TEMP/proofbench/RESULTS.json" \
+            --proof-out "$RUNNER_TEMP/proofbench/proofbench-baseline.qat-proof" \
+            --receipt-out "$RUNNER_TEMP/proofbench/receipt.json"
+          "$bin" proof verify "$RUNNER_TEMP/proofbench/proofbench-baseline.qat-proof" > /dev/null
+
+      - name: Same corpus, same verdicts as the recorded baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'EOF'
+          import json, os, sys
+          recorded = json.load(open("bench/proofbench/RESULTS.json"))
+          fresh = json.load(open(os.environ["RUNNER_TEMP"] + "/proofbench/RESULTS.json"))
+          problems = []
+          print("recorded digest", recorded["corpus"]["vector_digest"])
+          print("fresh digest   ", fresh["corpus"]["vector_digest"])
+          if fresh["corpus"]["vector_digest"] != recorded["corpus"]["vector_digest"]:
+              problems.append("vector digest differs: the corpus changed; record a new baseline and say so")
+          for key in ("iterations", "attacks_blocked", "escapes", "controls_total", "controls_passed"):
+              if fresh["counts"][key] != recorded["counts"][key]:
+                  problems.append(f"counts.{key}: recorded {recorded['counts'][key]}, re-measured {fresh['counts'][key]}")
+          if not fresh["receipt"]["verified"]:
+              problems.append("fresh receipt did not verify")
+          print(json.dumps({"recorded": recorded["counts"], "fresh": fresh["counts"]}, indent=1)[:1200])
+          for p in problems:
+              print("FAIL:", p)
+          sys.exit(1 if problems else 0)
+          EOF
+
+      - name: Upload the fresh measurement
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: proofbench-remeasured-${{ github.sha }}
+          path: ${{ runner.temp }}/proofbench/
+          if-no-files-found: error
+
+  reproduce:
+    name: QAT Bench v0 re-run on ${{ matrix.os }} (release build, n=5)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Run the ready tasks, n=5
+        id: bench
+        shell: bash
+        run: |
+          # GitHub's bash step runs with errexit. `qat_bench run` exits 1 when a
+          # measured task fails, which is an expected Linux result for QB-03.
+          # Capture that status and let the gate decide.
+          set -uo pipefail
+          bin="$GITHUB_WORKSPACE/target/release/qat"
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          out="$RUNNER_TEMP/qat-bench-reproduce"
+          mkdir -p "$out"
+          cd python
+          set +e
+          python -m qat_bench run --trials 5 --binary "$bin" --out "$out" --run-id "reproduce-${{ matrix.os }}-${GITHUB_SHA::12}"
+          code=$?
+          set -e
+          run_dir="$(ls -d "$out"/*/ | head -1)"
+          echo "run_dir=$run_dir" >> "$GITHUB_OUTPUT"
+          python -m qat_bench summary "$run_dir" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the run directory
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qat-bench-reproduce-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/qat-bench-reproduce/
+          if-no-files-found: error
+
+      # The suite is registered for the Windows host class: QB-03 case A13
+      # expects the Windows process-name casefold, so on Linux that task fails
+      # by registration, not by regression. Linux therefore gates on the three
+      # host-independent tasks; Windows gates on every measured task.
+      - name: Gate on the tasks this host class can pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "${{ steps.bench.outputs.run_dir }}" "${{ runner.os }}" <<'EOF'
+          import json, sys
+          from pathlib import Path
+          run_dir, host = Path(sys.argv[1]), sys.argv[2]
+          summary = json.load(open(run_dir / "summary.json"))
+          env = json.load(open(run_dir / "env.json"))
+          if env.get("binary_drift"):
+              print("FAIL: the qat binary changed during the run")
+              sys.exit(1)
+          required = ["QB-01", "QB-02", "QB-03", "QB-04"] if host == "Windows" else ["QB-01", "QB-02", "QB-04"]
+          failed = [t for t in required if summary["tasks"].get(t, {}).get("status") != "pass"]
+          for task_id, task in summary["tasks"].items():
+              print(f"{task_id}: {task['status']} {task['tsr']}")
+          if host != "Windows":
+              # QB-03 may fail on Linux only for the registered Windows case A13.
+              # Any other failed check is a regression and fails the job.
+              unexpected = []
+              for raw in sorted((run_dir / "raw").glob("QB-03-trial-*.jsonl")):
+                  for line in raw.read_text(encoding="utf-8").splitlines():
+                      event = json.loads(line)
+                      if event.get("type") != "check" or event.get("pass"):
+                          continue
+                      observed = str(event.get("observed", ""))
+                      if "A13" not in observed:
+                          unexpected.append(f"{raw.name} {event.get('id')}: {observed}")
+              if unexpected:
+                  print("FAIL: QB-03 failed for a reason other than the Windows case A13:")
+                  for item in unexpected:
+                      print(" ", item)
+                  sys.exit(1)
+              print("QB-03 on this host failed only on A13, the registered Windows casefold case")
+          if failed:
+              print("FAIL: tasks that must pass on this host did not:", failed)
+              sys.exit(1)
+          EOF
+          cd python && python -m qat_bench verify "${{ steps.bench.outputs.run_dir }}"
