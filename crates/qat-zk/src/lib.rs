@@ -29,6 +29,8 @@
 //! Wire formats: `qat-compliance-policy/1`, `qat-zk-receipt/1` and
 //! `qat-zk-verify-report/1`.
 
+pub mod commit;
+
 use std::collections::BTreeMap;
 
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
@@ -46,7 +48,7 @@ pub const REPORT_FORMAT: &str = "qat-zk-verify-report/1";
 /// Receipt kind. Deliberately not called a proof of knowledge.
 pub const RECEIPT_KIND: &str = "selective-disclosure-commitment";
 /// Commitment scheme identifier.
-pub const COMMITMENT_SCHEME: &str = "blake3-salted/1";
+pub const COMMITMENT_SCHEME: &str = commit::SCHEME;
 /// How the per-record salts are derived from the per-receipt seed.
 pub const SALT_DERIVATION: &str =
     "salt_i = BLAKE3('qat-zk/v1/salt' || 0x00 || seed[32] || 0x00 || le64(i)); seed is random per run unless --salt-seed is supplied";
@@ -64,7 +66,7 @@ pub const VERIFIER_RECIPE: &[&str] = &[
     "2. Require format=qat-zk-receipt/1, kind=selective-disclosure-commitment and zero_knowledge=false.",
     "3. Check that the aggregate claims are arithmetically consistent and satisfy the policy thresholds. These claims are TRUSTED, not proven, for undisclosed records.",
     "4. Recompute records_root = BLAKE3('qat-zk/v1/root' || 0x00 || commitment[0] || 0x00 || ... || commitment[n-1]) over the raw 32-byte commitments in index order.",
-    "5. For each disclosure, decode salt (32 bytes) and build descriptor={index,record_type,record}; recompute BLAKE3('qat-zk/v1/record' || 0x00 || salt || 0x00 || canonical_json(descriptor)) and compare with commitments[index].",
+    "5. For each disclosure, decode salt (32 bytes) and build descriptor={index,record_type,record}; recompute BLAKE3('qat-hide-commit/1/record' || 0x00 || salt || 0x00 || canonical_json(descriptor)) and compare with commitments[index]. The salt of an undisclosed record is not in the receipt.",
     "6. Recompute disclosed record counts and require they do not exceed the claimed aggregates. If every record is disclosed, recompute all claims and the policy verdict from the opened records.",
     "7. If the original qat-sijill/1 proof is supplied, compare bundle_hash, ledger_public_key and record count, recompute all claims from its records and require the disclosed records to equal the source records. Sijill's own signatures must be verified separately (qat-verify-wasm or `qat proof verify`).",
     "8. Require an issuer attestation and a pinned issuer public key. Recompute the digest BLAKE3('qat-zk/v1/attestation' || 0x00 || canonical_json(receipt without attestation)) and verify the Ed25519 signature. Require the attestation public key to equal the pinned issuer. An unsigned or unpinned receipt is invalid.",
@@ -72,7 +74,6 @@ pub const VERIFIER_RECIPE: &[&str] = &[
 ];
 
 const D_POLICY: &[u8] = b"qat-zk/v1/policy";
-const D_RECORD: &[u8] = b"qat-zk/v1/record";
 const D_ROOT: &[u8] = b"qat-zk/v1/root";
 const D_SALT: &[u8] = b"qat-zk/v1/salt";
 const D_ATTEST: &[u8] = b"qat-zk/v1/attestation";
@@ -502,10 +503,18 @@ pub fn derive_salt(seed: &[u8; 32], index: u64) -> [u8; 32] {
     hash_parts(D_SALT, &[seed, &index.to_le_bytes()])
 }
 
-/// Salted BLAKE3 commitment over a record descriptor.
+/// Hiding commitment over a record descriptor `{index, record_type, record}`.
+///
+/// Uses [`commit::SCHEME`]. The salt must stay secret until this record is
+/// opened; publishing it lets a holder of candidate records confirm a guess.
 pub fn record_commitment(salt: &[u8; 32], record: &Value) -> String {
-    let canonical = canonical_json(record);
-    hex::encode(hash_parts(D_RECORD, &[salt, canonical.as_bytes()]))
+    let index = record.get("index").and_then(Value::as_u64).unwrap_or(0);
+    let record_type = record
+        .get("record_type")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let payload = record.get("record").cloned().unwrap_or(Value::Null);
+    commit::commit_record(salt, index, record_type, &payload)
 }
 
 /// BLAKE3 root over ordered 32-byte commitments.

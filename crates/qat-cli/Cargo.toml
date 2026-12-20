@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 qat-brain = { workspace = true }
+qat-zk = { path = "../qat-zk" }
 qat-core = { workspace = true }
 qat-exec = { path = "../qat-exec" }
 qat-flow = { path = "../qat-flow" }

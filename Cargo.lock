@@ -1960,6 +1960,7 @@ dependencies = [
  "qat-flow",
  "qat-immunity",
  "qat-quorum",
+ "qat-zk",
  "rand 0.8.8",
  "serde",
  "serde_json",

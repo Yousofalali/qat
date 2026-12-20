@@ -387,7 +387,7 @@ pub enum ProofCommands {
     ///
     /// The original proof's BLAKE3 chain and Ed25519 signatures are verified
     /// first. Selected field values are replaced by salted BLAKE3 commitments
-    /// in a separate `qat.redacted-proof/1` document; the original signature
+    /// in a separate `qat.redacted-proof/2` document; the original signature
     /// covers the ORIGINAL proof only and is never claimed to cover the
     /// redacted projection.
     ///
@@ -409,7 +409,7 @@ pub enum ProofCommands {
         /// Signed `.qat-proof` to redact.
         #[arg(long)]
         proof: PathBuf,
-        /// Write the `qat.redacted-proof/1` JSON projection here.
+        /// Write the `qat.redacted-proof/2` JSON projection here. Holder salts are written beside it with the extension replaced by `.salts.json`, and must not be published with the projection.
         #[arg(long)]
         out: PathBuf,
         /// Field selectors to redact (repeatable, comma-separated).
@@ -419,7 +419,7 @@ pub enum ProofCommands {
         #[arg(long, value_delimiter = ',', value_name = "SELECTOR")]
         reveal: Vec<String>,
     },
-    /// Verify a `qat.redacted-proof/1` projection, ideally with its original proof.
+    /// Verify a `qat.redacted-proof/2` projection. A pass requires `--original` and `--public-key`. Hidden commitments are checked with the sibling salts file.
     ///
     /// Recomputes every salted BLAKE3 field commitment and every opening. With
     /// `--original <proof>` it also verifies the original Sijill proof end to
@@ -1762,6 +1762,10 @@ pub fn run(cli: Cli) -> Result<()> {
                 }
                 std::fs::write(&out, format!("{pretty}\n"))
                     .with_context(|| format!("writing {}", out.display()))?;
+                let salts_path = out.with_extension("salts.json");
+                let salts_json = serde_json::to_string_pretty(&document.holder_salts)?;
+                std::fs::write(&salts_path, format!("{salts_json}\n"))
+                    .with_context(|| format!("writing {}", salts_path.display()))?;
                 let redaction_count = document.redactions.len();
                 let revealed = document.openings.len();
                 println!(
@@ -1809,8 +1813,22 @@ pub fn run(cli: Cli) -> Result<()> {
                     .as_deref()
                     .map(str::trim)
                     .filter(|key| !key.is_empty());
-                let report =
-                    redact::verify_redacted_document(&document, original_raw.as_deref(), pinned);
+                let salts_path = path.with_extension("salts.json");
+                let salts = if salts_path.exists() {
+                    let text = std::fs::read_to_string(&salts_path)
+                        .with_context(|| format!("reading {}", salts_path.display()))?;
+                    Some(serde_json::from_str(&text).with_context(|| {
+                        format!("parsing holder salts {}", salts_path.display())
+                    })?)
+                } else {
+                    None
+                };
+                let report = redact::verify_redacted_document_with_salts(
+                    &document,
+                    original_raw.as_deref(),
+                    pinned,
+                    salts.as_ref(),
+                );
                 println!("{}", serde_json::to_string_pretty(&report)?);
                 if report.ok {
                     Ok(())
@@ -2352,5 +2370,13 @@ mod tests {
         let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
         assert!(!unpinned.ok);
         assert!(!unpinned.anchored);
+        let public = serde_json::to_string(&document).expect("serialize");
+        assert!(
+            !public.contains("\"salt\"")
+                || document["openings"]
+                    .as_array()
+                    .map(|items| !items.is_empty())
+                    .unwrap_or(false)
+        );
     }
 }

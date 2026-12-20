@@ -61,11 +61,16 @@ AND `out_of_scope_records <= max_out_of_scope`. The policy hash is
 * `claims`: total / observed / inferred / in-scope / out-of-scope counts and
   policy flags, including `compliant`. **These are issuer claims unless every
   record is disclosed or the source proof is supplied to `verify`.**
-* `commitments`: one salted BLAKE3 commitment per record, in index order:
-  `BLAKE3("qat-zk/v1/record" || 0x00 || salt[32] || 0x00 ||
-  canonical_json({index, record_type, record}))`. Salts come from a per-receipt
-  seed: `salt_i = BLAKE3("qat-zk/v1/salt" || 0x00 || seed[32] || 0x00 ||
+* `commitments`: one `qat-hide-commit/1` commitment per record, in index order:
+  `BLAKE3("qat-hide-commit/1/record" || 0x00 || salt[32] || 0x00 ||
+  canonical_json({index, record_type, record}))`. The same scheme commits
+  redacted fields, with domain `qat-hide-commit/1/field` and descriptor
+  `{path, value}`. Salts come from a per-receipt seed:
+  `salt_i = BLAKE3("qat-zk/v1/salt" || 0x00 || seed[32] || 0x00 ||
   le64(i))`. The seed is secret; only disclosed records reveal their salt.
+  While the salt stays secret, a reader cannot confirm a guess of an
+  undisclosed record by hashing candidates. The receipt still does not prove
+  that an undisclosed commitment belongs to a signed chain.
 * `records_root`: `BLAKE3("qat-zk/v1/root" || 0x00 || commitment[0] || ... ||
   commitment[n-1])` over the raw 32-byte commitments.
 * `disclosures`: zero or more `{index, record_type, salt, record}` openings.
