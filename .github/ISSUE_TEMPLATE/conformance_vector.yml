@@ -1,0 +1,85 @@
+name: Conformance vector
+description: Propose a clean or tampered .qat-proof vector for the verifier conformance suite.
+title: "[conformance] "
+labels: ["conformance", "vector"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a new `.qat-proof` vector, a tamper case, or a disagreement about what a verifier should do. The suite is a public draft: [CONFORMANCE.md](https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md) and [vectors/manifest.json](https://github.com/Yousofalali/qat/blob/main/standards/conformance/vectors/manifest.json).
+
+        **Do not paste secrets, keys, personal data or real target names.** Fixtures must be synthetic or already public.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I checked the existing manifest and this vector is not already covered.
+          required: true
+        - label: The fixture contains no secret, key, personal data or real target. I have the right to share it.
+          required: true
+        - label: This is not a security vulnerability report (those go through private reporting).
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Vector kind
+      options:
+        - Clean proof that MUST verify (accept)
+        - Tampered proof that MUST be rejected
+        - Malformed / structurally invalid input that MUST be rejected
+        - Verifier behaviour disagreement (two verifiers disagree)
+        - New fixture pointer / coverage gap
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Format and version
+      description: The bundle format and any verifier version you tested.
+      placeholder: "qat-sijill/1 · conformance 1.0 · verifier commit ..."
+    validations:
+      required: true
+  - type: textarea
+    id: mutation
+    attributes:
+      label: What is the vector?
+      description: Describe the proof or the exact mutation and which covered field/byte/check it targets.
+      placeholder: "Flip the signature hex of record N ... expected first_invalid = ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: Should the verifier accept or reject? Name the check that should fail (exit code, `ok`, `first_invalid`, error class).
+      placeholder: "Reject; exit 1; ok=false; first_invalid names record ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: A command, generator script or fixture path. If you can, include the computed hash of the fixture.
+      render: shell
+      placeholder: |
+        python standards/conformance/conformance.py
+        node crates/qat-verify-wasm/scripts/headless_smoke.cjs
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Spec reference
+      description: Which section of the proof spec or Sijill wire spec makes this the expected behaviour? Quote the requirement, not a summary.
+      placeholder: "docs/QAT_PROOF_SPEC.md §..."
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Fixture
+      description: Path or attachment (keep it small), or a short script that derives it deterministically. Say if it must be added to `vectors/manifest.json` and `standards/conformance/CONFORMANCE.md`.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Why it matters
+      description: What false accept or false reject would this catch in a third-party verifier?

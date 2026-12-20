@@ -1,72 +1,86 @@
 # Contributing to QAT
 
-**QAT (قَطّ) · Agent Flight Recorder · v1.0.0 · 2026-12-20**
+**QAT (قَطّ) · Agent Flight Recorder · v2.3.0**
 
-Thanks for reading. QAT is small on purpose: an open, local Agent Flight Recorder
-with a signed proof anyone can check offline. Contributions that make the evidence
-**more checkable, more honest or more reproducible** are the ones we want most.
+Thanks for reading. QAT is small on purpose: a local, open **Agent Flight Recorder**
+— a signed scope that bounds what an agent may touch, a tamper-evident ledger of
+what it actually did, and a portable `.qat-proof` anyone can check offline.
+Contributions that make the evidence **more checkable, more honest or more
+reproducible** are the ones we want most. So are corrections: if a claim outruns
+its evidence, tell us.
 
-- Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- Security reports: [SECURITY.md](SECURITY.md) — never a public issue
-- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- What is measured vs preview: [README.md](README.md) · [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-- Claim policy: [docs/CLAIMS.md](docs/CLAIMS.md)
+**Quick links**
+
+- [Code of conduct](CODE_OF_CONDUCT.md) · [Security disclosure](SECURITY.md) · [Governance](GOVERNANCE.md)
+- [Good first issues](https://github.com/Yousofalali/qat/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Call for review — issue #1](https://github.com/Yousofalali/qat/issues/1)
+- [Labels](docs/LABELS.md) · [Glossary](docs/GLOSSARY.md) · [Problem → solution map](docs/PROBLEM_SOLUTIONS.md)
+- [Claim policy](docs/CLAIMS.md) · [Threat model](docs/THREAT_MODEL.md) · [Architecture](docs/ARCHITECTURE.md)
+- [Command reference](docs/COMMANDS.md) · [Quickstart](docs/QUICKSTART.md) · [Glossary of project docs](README.md#docs-map)
 
 ---
 
-## 1. The rules that are not negotiable
+## 1. Good first issues — start here
 
-1. **Evidence or it is not a claim.** A behavioural claim needs a command, its exit
-   code, the output or log path, the commit and the UTC date. If it is not measured,
-   write "not measured" or leave it out. No invented numbers, no unmeasured
-   superlatives, no "#1", "unhackable", "production-ready", "zero-trust", "secure",
-   "air-gapped".
+These are scoped, real, and ready to take. Comment on the issue (or open a draft
+PR) saying which one you want. If you are unsure where you fit, read the
+[contribution map in the README](README.md#contribution-map) and open an issue
+with what you can do.
+
+| Issue | On-ramp | Good for |
+|---|---|---|
+| [#1](https://github.com/Yousofalali/qat/issues/1) | **Call for review** — read the proof/claims and tell us where they overreach | reviewers, sceptics |
+| [#2](https://github.com/Yousofalali/qat/issues/2) | **Tampered-signature vector** — add a conformance vector for a signature tamper | Rust, proof format, testing |
+| [#3](https://github.com/Yousofalali/qat/issues/3) | **Arabic PRIVACY translation** — translate `docs/PRIVACY.md` with a native-speaker review | Arabic + English, privacy |
+| [#4](https://github.com/Yousofalali/qat/issues/4) | **Registry manifest** — MCP/registry discovery metadata that matches the shipped surface | metadata, JSON, distribution |
+| [#5](https://github.com/Yousofalali/qat/issues/5) | **GLOSSARY** — one clear definition and a resolving link per QAT term | docs, technical writing |
+| [#6](https://github.com/Yousofalali/qat/issues/6) | **PROBLEM_SOLUTIONS** — question → answer → command → artefact map | docs, product, security |
+| [#7](https://github.com/Yousofalali/qat/issues/7) | **ProofBench entry** — run a harness and submit a reproducible entry | benchmarks, agent harnesses |
+
+Also useful at any time: a second independent verifier (Python/Go/JS), a new
+adversarial test for scope/TTL/revocation/proof canonicalisation, a reproducible
+benchmark run on another host, an Arabic docs/UI correction, or a broken link.
+
+Label meanings — `good first issue`, `help wanted`, `vector`, `conformance`,
+`docs`, `spec`, `arabic` — are defined in [docs/LABELS.md](docs/LABELS.md).
+
+## 2. The rules that are not negotiable
+
+1. **Evidence or it is not a claim.** A behavioural claim needs a command, its
+   exit code, the output or log path, the commit and the UTC date. If it is not
+   measured, write "not measured" or leave it out. No invented numbers, no
+   unmeasured superlatives, no "#1", "unhackable", "production-ready",
+   "zero-trust", "secure" or "air-gapped".
 2. **No copied upstream code.** QAT is clean-room. Do not paste source, tests,
    fixtures, models, fonts, images or playbooks from another project. Read
-   [docs/PROVENANCE.md](docs/PROVENANCE.md) and [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md)
-   before adding or adapting code. New dependencies need a licence review.
+   [docs/PROVENANCE.md](docs/PROVENANCE.md) and
+   [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md) before adding or
+   adapting code. New dependencies need a licence review.
 3. **Respect the licence boundary.** QAT's original code is Apache-2.0. The one
    GPL-2.0-only carve-out is the eBPF program
    (`crates/qat-ring0-ebpf/bpf/qat_lsm.bpf.c` and the eBPF source emitted by
-   `codegen.rs`); it must remain a separate, kernel-loaded artifact and must not be
-   linked into Apache-2.0 binaries. Do not add AGPL/GPL/noncommercial code anywhere
-   else. Record new third-party components in `THIRD_PARTY_NOTICES.md` (ask first if
-   you are unsure).
-4. **No abuse surface, no default offence.** Do not add attack defaults, C2, exploit
-   generation, credential attacks, public targets or unrequested dual-use features.
-   Active operations must be scope-gated through `runtime.authorize(...)`.
+   `codegen.rs`); it must remain a separate, kernel-loaded artifact and must not
+   be linked into Apache-2.0 binaries. Do not add AGPL/GPL/noncommercial code
+   anywhere else. Record new third-party components in
+   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (ask first if unsure).
+4. **No abuse surface, no default offence.** Do not add attack defaults, C2,
+   exploit generation, credential attacks, public targets or unrequested
+   dual-use features. Active operations must be scope-gated through
+   `runtime.authorize(...)`.
 5. **No secrets, personal data or real targets.** Not in code, tests, fixtures,
    issues, logs or proofs. Bench data is synthetic (RFC 5737 addresses, RFC 2606
    names). A proof is plaintext; never paste a real credential into one.
-6. **Do not edit a published proof, benchmark run or claim.** A correction is a new
-   run directory or a dated correction note — never a silent edit. Never change a
-   golden to make a test pass.
+6. **Do not edit a published proof, benchmark run or claim.** A correction is a
+   new run directory or a dated correction note — never a silent edit. Never
+   change a golden to make a test pass.
 7. **Say what it does not do.** New limits belong in the docs and
    [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), not in a footnote.
-
-## 2. Where your help matters most
-
-| Area | Where | What "good" looks like |
-|---|---|---|
-| **Independent proof verifier** | new code + `docs/QAT_PROOF_SPEC.md` | A second implementation (Python, Go, JS…) that accepts the recorded clean proof and rejects the recorded tampered proof, without importing QAT's Rust verifier |
-| **Adversarial tests** | `crates/qat-scope/tests`, `crates/qat-ledger/tests`, `bench/qat-bench-v0` | New boundary cases for scope matching, TTL, revocation, proof canonicalisation/tampering; pre-registered as new benchmark cards or suite versions |
-| **Linux runner / QB-07** | CI, a dedicated Linux VM with BPF-LSM | Run `qat-ring0` on a real Linux host; report `-EPERM` results honestly; close QB-07 or keep it blocked |
-| **Reproducible benchmark runs** | `bench/results/qat-bench-v0/` | New `<run-id>` on another host, with the same suite and lock; failures included |
-| **Arabic docs / UI copy** | `README.md`, `docs/`, `app/` | Careful Arabic translations or corrections; RTL review; no machine-translated marketing |
-| **Docs and gaps** | `docs/` | Turn a vague claim into a tested statement; add a missing limit; fix a broken link |
-| **CLI ergonomics** | `crates/qat-cli` | Safer defaults, better errors, no new unverified claims |
-| **QAT Labs Preview** | `crates/qat-{re,forge,strike,ring0,rsi,hud}` | Honest tests for existing behaviour; keep provenance and scope-gating intact |
-| **QA / bug reports** | issues | Minimal reproduction, expected vs actual, environment, log/command |
-
-"Good first issues" are whatever matches the list above; there is no maintained label
-yet. Open an issue (or a draft PR) saying what you want to take.
 
 ## 3. Set up
 
 Reference toolchain (Windows 11 x64, 2026-12-20): Rust **1.100.1** (workspace
-`rust-version = 1.92`), Cargo 1.100.1, Visual Studio Build Tools 2022 (MSVC), Python
-3.13+, Flutter **3.50.3** / Dart 3.14.3 for the HUD, `wasm32-wasip2` target,
-`flutter_rust_bridge_codegen` 2.13.0. Node 24 is optional (Frida JS syntax check).
+`rust-version = 1.92`), Cargo 1.100.1, Visual Studio Build Tools 2022 (MSVC),
+Python 3.13+, Node 24 (wasm smoke + conformance), Flutter **3.50.3** / Dart
+3.14.3 for the HUD, and the `wasm32-wasip2` target.
 
 ```powershell
 git clone https://github.com/Yousofalali/qat
@@ -75,109 +89,188 @@ cd qat
 # core
 cargo build -p qat-cli
 cargo check --workspace
-cargo test --workspace        # 492 passed, 0 failed on the reference host (2026-12-20)
+cargo test --workspace
 
 # HUD (optional)
 cd app
-flutter analyze               # No issues found
-flutter test                  # 68 passed
+flutter analyze
+flutter test
 flutter build windows --release
 cd ..
-
-# benchmark harness (from python/)
-python -m qat_bench lock check
-python -m qat_bench claims check
 ```
 
-The workspace test run passed on 2026-12-20; a cold build is longer. The
-`wasm32-wasip2` target is needed for `qat-rsi` tests and for a green `qat doctor`.
-Benchmark runs need a built CLI (`target\debug\qat.exe` or `target\release\qat.exe`,
-or `QAT_BIN`).
+Notes:
 
-## 4. Making a change
+- `rustup target add wasm32-wasip2` is needed for `qat-rsi` tests and for a green
+  `qat doctor`. A cold build is longer than the incremental one.
+- Benchmark runs need a built CLI (`target\debug\qat.exe` or
+  `target\release\qat.exe`, or `QAT_BIN`).
+- Keep `QAT_HOME` away from the agent you are recording — it contains signing
+  keys. Use an isolated `$env:TEMP\qat-...` home for every experiment.
+- Do not commit `target/`, `app/build/`, `dist/`, `.state/build/`, `*.db`, `.env`,
+  local keys, or unrelated `.state/` working files.
 
-1. **Open an issue first** for anything non-trivial (new dependency, new command,
-   schema/proof change, benchmark change, new engine hook). Small docs/test fixes can
-   go straight to a PR.
-2. **Keep the claim surface separate from preview.** If it is not part of the v1.0.0
-   trust spine, label it QAT Labs Preview and do not imply it is benchmarked or
-   shipped.
-3. **Write the test that would fail without your change.** Prefer a deterministic
-   integration test over a comment. For behaviour that cannot be tested here, say so.
-4. **Run the gates** that apply, and paste them in the PR:
-   - `cargo fmt --check` (a `rustfmt.toml` is at the root);
-   - `cargo test --workspace` (or the affected crates);
-   - `cargo check --workspace`;
-   - `flutter analyze` / `flutter test` if `app/` changed;
-   - `python -m qat_bench lock check` / `claims check` if bench or claims changed;
-   - `cargo audit` if dependencies changed (record the advisory snapshot; do not
-     claim "clean" without the log).
-5. **Add the evidence line** to docs where you add a claim: command, exit code / key
-   output, log path (`.state/evidence/<name>.log`), commit, UTC date. Where a doc
-   cites a `.state/evidence/*.log` gate, save the log there and mention it in the PR.
-   (These log files are local build-host artefacts and currently match the `*.log`
-   ignore rule; do not commit unrelated logs or secrets.)
-6. **Update the docs** — especially [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and
-   the README "honest limits" if the change affects a limit, and
-   [docs/OWASP_MAPPING.md](docs/OWASP_MAPPING.md) if a control/test changes.
-7. **Benchmark/claim changes:** never edit a published run; bump
-   `suite_version`, re-lock fixtures (`python -m qat_bench lock check`), record a new
-   run `<run-id>`, and update `claims/CLAIMS.json` with assertions that
-   `claims check` can re-derive. Read [docs/CLAIMS.md](docs/CLAIMS.md) first.
-8. **Sign-off:** code contributions are accepted under Apache-2.0; **no CLA**. Please
-   add a Developer Certificate of Origin sign-off (`git commit -s`, DCO 1.1:
-   <https://developercertificate.org/>). If you cannot sign off, say so in the PR.
+## 4. Tests and gates
 
-### Commit and PR shape
+Run the gates that apply; paste the command, exit code and (if relevant) log path
+in the PR. Do **not** copy pass counts from another host or another run — report
+exactly what your run printed. CI runs the same commands.
 
-- One logical change per PR. Explain **what**, **why**, **how you tested it**, and
-  **what you did not test**.
-- Include the commands and output (or log path) for the gates. Screenshots are not
-  evidence; a command is.
-- Keep generated files out unless they are the artifact under review. Do not commit
-  `target/`, `app/build/`, `dist/`, `.state/build/`, `*.db`, `.env` or keys.
-- The pull request template (when present) will prompt for the above; if it is
-  missing, put a short **Evidence** section in the PR body.
-- Review is best-effort by maintainers. We may ask for a narrower claim, a test, or a
-  rebased branch. A rejected PR gets a reason.
+```powershell
+# always (Rust changes)
+cargo fmt --all -- --check
+cargo check --workspace
+cargo test --workspace
 
-## 5. Style and scope
+# claims register: run from python/ so the package resolves
+cd python
+uv run python -m qat_bench claims check
+uv run python -m qat_bench lock check     # if bench fixtures/suite changed
+cd ..
 
-- Match the existing Rust style; run `cargo fmt`. Prefer clear types and explicit
-  errors over clever code. `#![forbid(unsafe_code)]` is used in the core crates; keep
-  it that way unless there is a reviewed reason.
-- No `todo!()`, `unimplemented!()`, fake test assertions, stub handlers or placeholder
-  output. If something cannot be done, return a typed error and say so.
-- Errors should be honest: `ModelUnavailable` beats an invented transcript; a failed
-  check beats a green lie.
-- Defaults are conservative: no network, no telemetry, no silent fallback, no
-  wildcard grant unless the operator asked for it.
-- Prefer "preview"/"not implemented" over an ambitious stub.
-- English is the source language; Arabic docs and UI copy are welcome (and read by
-  native speakers before merge). Do not machine-translate legal or safety statements
-  without review.
-- AI-assisted contributions are welcome if you have run the result, understand it,
-  and can defend the evidence. Do not paste unreviewed generated code.
+# wasm smoke: the shipped qat_verify.wasm through the same WASI shim the browser uses
+node crates/qat-verify-wasm/scripts/headless_smoke.cjs
 
-## 6. Security and conduct
+# verifier conformance suite (optional, Python 3.9+ and Node 18+, no Rust needed)
+python standards/conformance/conformance.py
 
-- Report vulnerabilities privately through [SECURITY.md](SECURITY.md); do not open a
-  public issue with an exploit. Do not test third-party systems.
-- Be decent. [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) applies to every project space.
-- If a finding involves another vendor, follow coordinated disclosure. QAT is not
-  your disclosure authority or legal adviser.
+# HUD changes
+cd app; flutter analyze; flutter test; cd ..
 
-## 7. Licensing and provenance
+# dependency changes
+cargo audit --file Cargo.lock
+```
 
-- By contributing, you agree your contribution is licensed under **Apache-2.0**
-  (inbound = outbound), unless a file explicitly says otherwise (the eBPF carve-out
-  stays GPL-2.0-only; the brand artwork is separate).
-- No new dependency, copied snippet or asset without recording its origin, licence
-  and obligation (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
-  [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md)). A file-level provenance
-  row beats a promise.
-- Do not imply endorsement by an upstream project, maintainer, employer or customer.
-- "Clean-room" is an engineering declaration; keep it true: write it yourself from
-  behaviour/interface notes, not from upstream source.
+- **Docs-only PR:** `cargo fmt/test` is not required; say so. Do run a relative-link
+  check and parse every YAML/JSON you touched.
+- **Claims/bench changes:** read [docs/CLAIMS.md](docs/CLAIMS.md). Never edit a
+  published run; bump `suite_version`, re-lock fixtures, record a new run, and
+  update `claims/CLAIMS.json` with assertions `claims check` can re-derive.
+- **Wasm/verifier changes** must also keep the conformance suite and the
+  conformance report in sync.
+- The wasm smoke writes its summary to
+  `.state/evidence/verify-wasm-headless-summary.json`; that local evidence path
+  is not committed.
+
+## 5. Issue standards
+
+- Use the forms: [bug report](https://github.com/Yousofalali/qat/issues/new?template=bug_report.yml),
+  [feature request](https://github.com/Yousofalali/qat/issues/new?template=feature_request.yml),
+  [conformance vector](https://github.com/Yousofalali/qat/issues/new?template=conformance_vector.yml).
+  For a claim that a log does not support, use the existing claim-correction
+  template. Do not open a blank issue.
+- One problem per issue. Give the exact commands, version/commit, platform,
+  expected vs actual, and the smallest evidence you can share.
+- Redact secrets, keys, tokens, personal data and real target details. For a
+  proof, share the hash or a minimal synthetic fixture rather than a real bundle.
+- **Security vulnerabilities go through [SECURITY.md](SECURITY.md) only** —
+  private vulnerability reporting, never a public issue or PR.
+- A feature request should say what the thing does **not** do and how it could be
+  tested. "Not measured" is an acceptable answer.
+- Good first issues are scoped and unowned; comment before starting so we do not
+  duplicate work. Stale or resolved issues are closed with a reason.
+
+## 6. Pull-request standards
+
+- One logical change per PR. Link the issue (`Closes #N` or `Refs #N`), then
+  complete the [pull request template](.github/pull_request_template.md).
+- Explain **what**, **why**, **how you tested it**, and **what you did not
+  test**. Include the commands and output (or log path) for the gates.
+- Write the test that would fail without your change. Prefer a deterministic
+  integration test over a comment. If behaviour cannot be tested here, say so.
+- Keep generated files out unless they are the artefact under review.
+- Screenshots are not evidence; a command is. For UI changes, attach a capture
+  with no personal data, but do not claim behaviour the test does not check.
+- AI-assisted contributions are welcome if you have run the result, understand
+  it and can defend the evidence. Do not paste unreviewed generated code.
+- Match the existing Rust style; `#![forbid(unsafe_code)]` in core crates stays.
+  No `todo!()`, `unimplemented!()`, fake test assertions or placeholder output.
+  A typed error is better than an invented transcript or a green lie.
+- Review is best-effort by maintainers. We may ask for a narrower claim, a test,
+  or a rebased branch. A rejected PR gets a reason.
+
+## 7. Claim rules and the evidence register
+
+The **claim and evidence register** is the machine-readable
+[claims/CLAIMS.json](claims/CLAIMS.json) plus its human view
+[docs/CLAIMS.md](docs/CLAIMS.md). It is the single source of truth for what QAT
+publicly claims, and it links every registered claim to the recorded run,
+command and artefact that supports it; only evidence-backed L0/L1 claims are
+registered. `python -m qat_bench claims check` re-derives each assertion from the
+recorded run and re-hashes the evidence.
+
+- **Evidence line format:** command · exit code · log/run path · commit · UTC date.
+  Save new logs under `.state/evidence/<name>.log` when a doc cites them; do not
+  commit unrelated logs or secrets.
+- **Unmeasured = not claimed.** Use "not measured", "not run", "BLOCKED" for
+  anything you did not execute. Do not upgrade a preview into a shipped claim.
+- **Never edit a published proof, benchmark run or registered claim.** A
+  correction is a new dated note or a new run (`suite_version`, re-lock, new
+  `<run-id>`), with failures included.
+- **Claim levels and limits:** see [docs/CLAIMS.md](docs/CLAIMS.md). Every claim
+  carries its caveats (host, n, profile, what was not compared). No baseline
+  means no comparative or superlative claim.
+- **Docs claims are checked too:** `claims check` scans docs for unregistered
+  numbers; use `<!-- claims:ignore -->` only for non-claims such as version
+  strings or upstream facts.
+
+## 8. Security disclosure
+
+Read [SECURITY.md](SECURITY.md) before testing. In short:
+
+- Report vulnerabilities in QAT **privately** through GitHub's private
+  vulnerability reporting:
+  <https://github.com/Yousofalali/qat/security/advisories/new>. Do not open a
+  public issue, discussion or PR for a live exploit.
+- **There is no security email address.** If private reporting is unavailable,
+  open a minimal public issue asking for a private channel and include no
+  details.
+- Include version/commit, impact, the threat-model assumption broken, a
+  reproduction, and redacted logs.
+- There is no SLA and no bug bounty. We aim to acknowledge within 3 working
+  days and default to coordinated disclosure 90 days after acknowledgement, or
+  sooner by agreement.
+- Only test QAT code and systems you own or are authorised to test. Do not test
+  third parties. Safe-harbour terms and the in/out-of-scope list are in
+  [SECURITY.md](SECURITY.md).
+- A finding produced by an agent run under QAT is not your disclosure authority
+  or legal advice; follow coordinated disclosure for the affected vendor.
+
+## 9. Conduct
+
+Participation in every QAT space (issues, PRs, discussions, reviews) is covered
+by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), adapted from Contributor Covenant
+2.1. Report conduct concerns privately as described there — never in a public
+issue.
+
+## 10. DCO sign-off and licence
+
+- Code contributions are accepted under **Apache-2.0**, inbound = outbound. There
+  is **no CLA**.
+- Every commit must carry a [Developer Certificate of Origin 1.1](https://developercertificate.org/)
+  sign-off: commit with `git commit -s`, which appends
+  `Signed-off-by: Your Name <you@example.com>` (use an identity you can be
+  contacted at; a GitHub noreply address is fine). By signing off you certify the
+  DCO terms. If you cannot sign off, say so in the PR before review.
+- Brand assets in `assets/brand/` are © 2026 Yousof Almalkawi and are not covered
+  by the Apache-2.0 code licence. The eBPF carve-out stays GPL-2.0-only.
+- No new dependency, snippet or asset without its origin, licence and obligation
+  recorded — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),
+  [CREDITS.md](CREDITS.md) and [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md).
+- Do not imply endorsement by an upstream project, maintainer, employer or
+  customer.
+
+## 11. Where help matters most
+
+| Area | Where | What "good" looks like |
+|---|---|---|
+| Independent proof verifier | new code + [docs/QAT_PROOF_SPEC.md](docs/QAT_PROOF_SPEC.md) | a second implementation that accepts clean proofs and rejects tampered ones without importing the Rust verifier |
+| Adversarial tests / vectors | `crates/qat-scope/tests`, `crates/qat-ledger/tests`, `standards/conformance/` | a new boundary case, a clean accept and a tampered reject, with the spec section it tests |
+| Linux runner / QB-07 | CI, a Linux VM with BPF-LSM | an honest `-EPERM` result or "still blocked" — never a Windows proxy for Linux |
+| Reproducible benchmark runs | `bench/qat-bench-v0`, `bench/proofbench` | a new `<run-id>` on another host, same suite and lock, failures included |
+| Arabic docs / UI / translation review | `README.md`, `docs/`, `app/` | careful translation, RTL review, no machine-translated legal/safety text |
+| Docs, glossary, links | `docs/` | a tested statement, a missing limit, a fixed link |
+| MCP / agent mediation | `crates/qat-cli`, `mcp/` | honest tests for existing behaviour; default-deny and scope-gating intact |
+| QA / bug reports | issues | minimal reproduction, expected vs actual, environment, log/command |
 
 Thanks for helping make agent actions checkable.
