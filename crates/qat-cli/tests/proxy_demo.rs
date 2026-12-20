@@ -2300,6 +2300,10 @@ fn proxy_answers_pending_calls_when_the_child_response_is_oversized() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
