@@ -1,0 +1,43 @@
+{
+  "schema": "qat-paper-metadata/1",
+  "title": "QAT: Offline-Verifiable Receipts for Autonomous Agent Actions",
+  "abstract": "Autonomous agents act through tools, but evidence of those actions is usually a mutable log held by the operator that ran the agent. This paper describes QAT, an open-source evidence layer combining signed scopes, a deterministic T0 decision core, an Ed25519-signed BLAKE3/SHA-256 chain and parent DAG, and a portable `.qat-proof` bundle a third party can verify offline. We specify the format and trust boundaries, state five propositions about what a receipt can and cannot prove, and report measurements from one Windows host: a deterministic reference policy contained 128/128 seeded attacks and allowed 6/6 benign controls at 0.023 ms median screen latency; 0/11 hostile payloads reached a real proxied child server; the reference verifier passed 36/36 conformance cases; and QAT Bench v0 passed 4/12 registered tasks. These first-party, single-host results lack an LLM attacker, baseline, and independent audit; QAT is evidence for QAT-mediated actions, not a sandbox or safety certificate.",
+  "keywords": [
+    "agent evidence",
+    "verifiable receipts",
+    "AI agent security",
+    "offline verification",
+    "SCITT",
+    "AI control",
+    "auditability"
+  ],
+  "authors": [
+    {
+      "name": "Yousof Almalkawi",
+      "affiliation": "STEADYWORK",
+      "location": "Aqaba, Jordan",
+      "corresponding": true
+    }
+  ],
+  "date": "2026-12-20",
+  "version": "0.1.0-draft",
+  "language": "en",
+  "status": "draft",
+  "submission": {
+    "arxiv": {
+      "submitted": false,
+      "id": null,
+      "suggested_primary_category": "cs.CR",
+      "suggested_cross_list": [
+        "cs.AI"
+      ]
+    },
+    "zenodo": {
+      "submitted": false,
+      "doi": null
+    }
+  },
+  "license": null,
+  "repository": "https://github.com/Yousofalali/qat",
+  "notes": "Draft for public review; not submitted to arXiv or Zenodo; not peer reviewed. The author maintains QAT. All QAT-specific measurements are first-party."
+}
