@@ -2119,11 +2119,11 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let custody = crate::custody::prepare_proxy_deny(&home)?;
     let launcher = std::env::current_exe().context("resolving qat executable for key custody")?;
     let mut command = Command::new(&launcher);
-    command
-        .arg("custody-exec")
-        .arg("--deny")
-        .arg(&home)
-        .env_remove("QAT_HOME");
+    command.arg("custody-exec");
+    for path in crate::custody::custody_deny_paths(&home) {
+        command.arg("--deny").arg(path);
+    }
+    command.env_remove("QAT_HOME");
     if let Some(guard) = custody.as_ref() {
         if let Some(sid) = guard.sid() {
             command.env("QAT_CUSTODY_SID", sid);

@@ -1934,7 +1934,7 @@ fn custody_probe() -> PathBuf {
     candidate
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 #[test]
 fn custody_exec_cannot_read_the_denied_home() {
     let dir = TempDir::new("custody-exec");
@@ -2026,6 +2026,54 @@ fn proxy_mcp_child_cannot_open_the_ledger_key() {
     assert!(
         std::fs::read(&key).is_ok(),
         "the operator account can still read the key"
+    );
+}
+
+#[test]
+fn proxy_mcp_child_cannot_open_a_sibling_compatibility_key() {
+    let dir = TempDir::new("custody-proxy-sibling");
+    let home = dir.path().join("qat-home");
+    let sibling_dir = dir.path().join("keys");
+    std::fs::create_dir_all(&sibling_dir).expect("sibling keys");
+    let sibling = sibling_dir.join("ledger.ed25519");
+    std::fs::write(
+        &sibling,
+        br#"{"format":"qat-ledger-key/1","algorithm":"ed25519","secret_key":"3333333333333333333333333333333333333333333333333333333333333333","public_key":"17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce","created_at_us":1}"#,
+    )
+    .expect("write sibling key");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&sibling, std::fs::Permissions::from_mode(0o600))
+            .expect("sibling key mode");
+    }
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        custody_probe().to_string_lossy().into_owned(),
+        "read".into(),
+        sibling.to_string_lossy().into_owned(),
+    ];
+    let run = run_qat(&args, Some(""), Duration::from_secs(90));
+    assert!(
+        run.stdout.contains("READ_DENIED") || run.stderr.contains("READ_DENIED"),
+        "spawned server must be denied the sibling compatibility key\nstdout:\n{}\nstderr:\n{}",
+        run.stdout,
+        run.stderr
+    );
+    assert!(
+        !run.stdout.contains("READ_OK") && !run.stderr.contains("READ_OK"),
+        "spawned server read the sibling compatibility key\nstdout:\n{}\nstderr:\n{}",
+        run.stdout,
+        run.stderr
+    );
+    assert!(
+        std::fs::read(&sibling).is_ok(),
+        "the operator account can still read the sibling key"
     );
 }
 

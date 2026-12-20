@@ -1,6 +1,8 @@
 //! Windows same-account custody: a deny ACE for a fresh SID, plus a restricted
-//! token that carries that SID as deny-only. The proxy process keeps its own
-//! token, so it can still read the home. The MCP server cannot.
+//! token whose restricting SID list contains that SID. `CreateRestrictedToken`
+//! ignores a deny-only SID that is not already in the source token, so the
+//! fresh SID is installed as a restricting SID. The proxy process keeps its
+//! own token, so it can still read the home. The MCP server cannot.
 
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
@@ -23,6 +25,7 @@ const DISABLE_MAX_PRIVILEGE: Dword = 0x1;
 const SE_FILE_OBJECT: Dword = 1;
 const SE_KERNEL_OBJECT: Dword = 6;
 const DACL_SECURITY_INFORMATION: Dword = 0x0000_0004;
+const GRANT_ACCESS: i32 = 1;
 const DENY_ACCESS: i32 = 3;
 const REVOKE_ACCESS: i32 = 4;
 const SUB_CONTAINERS_AND_OBJECTS_INHERIT: Dword = 0x3;
@@ -280,9 +283,13 @@ extern "system" {
 }
 
 static RESTRICTED_TOKEN: Mutex<Option<isize>> = Mutex::new(None);
+static CUSTODY_SID: Mutex<Option<String>> = Mutex::new(None);
+static DENY_PATHS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+static GRANTED_PATHS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+static SELF_GUARD: Mutex<Option<ProxyDenyGuard>> = Mutex::new(None);
 
 pub struct ProxyDenyGuard {
-    home: PathBuf,
+    paths: Vec<PathBuf>,
     sid: String,
     sid_ptr: *mut std::ffi::c_void,
 }
@@ -290,30 +297,36 @@ pub struct ProxyDenyGuard {
 unsafe impl Send for ProxyDenyGuard {}
 
 impl ProxyDenyGuard {
-    pub fn install(home: &Path) -> Result<Self> {
+    pub fn install(paths: &[PathBuf]) -> Result<Self> {
         let sid_ptr = fresh_sid()?;
         let sid = sid_to_string(sid_ptr)?;
-        if let Err(error) = add_ace(
-            home,
-            sid_ptr,
-            DENY_ACCESS,
-            FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE,
-            SUB_CONTAINERS_AND_OBJECTS_INHERIT,
-        ) {
-            unsafe {
-                FreeSid(sid_ptr);
+        let mut denied: Vec<PathBuf> = Vec::new();
+        for path in paths {
+            if !path.exists() {
+                continue;
             }
-            return Err(error);
+            if let Err(error) = deny_tree(path, sid_ptr) {
+                for done in &denied {
+                    let _ = revoke_tree(done, sid_ptr);
+                }
+                unsafe {
+                    FreeSid(sid_ptr);
+                }
+                return Err(error);
+            }
+            denied.push(path.clone());
         }
         if let Err(error) = deny_parent_memory(sid_ptr) {
-            let _ = add_ace(home, sid_ptr, REVOKE_ACCESS, 0, 0);
+            for done in &denied {
+                let _ = revoke_tree(done, sid_ptr);
+            }
             unsafe {
                 FreeSid(sid_ptr);
             }
             return Err(error);
         }
         Ok(Self {
-            home: home.to_path_buf(),
+            paths: denied,
             sid,
             sid_ptr,
         })
@@ -326,26 +339,47 @@ impl ProxyDenyGuard {
 
 impl Drop for ProxyDenyGuard {
     fn drop(&mut self) {
-        let _ = add_ace(&self.home, self.sid_ptr, REVOKE_ACCESS, 0, 0);
+        for path in &self.paths {
+            revoke_tree_best_effort(path, self.sid_ptr);
+        }
         unsafe {
             FreeSid(self.sid_ptr);
         }
     }
 }
 
-pub fn restrict(_deny: &[PathBuf]) -> Result<()> {
-    let sid = std::env::var("QAT_CUSTODY_SID")
-        .map_err(|_| anyhow!("custody-exec on Windows requires QAT_CUSTODY_SID from the proxy"))?;
+pub fn restrict(deny: &[PathBuf]) -> Result<()> {
+    *DENY_PATHS.lock().expect("custody deny lock") = deny.to_vec();
+    let sid = match std::env::var("QAT_CUSTODY_SID") {
+        Ok(sid) => sid,
+        Err(_) => {
+            let guard = ProxyDenyGuard::install(deny)?;
+            let sid = guard.sid.clone();
+            *SELF_GUARD.lock().expect("custody guard lock") = Some(guard);
+            sid
+        }
+    };
     let sid_ptr = parse_sid(&sid)?;
-    let token = restricted_token(sid_ptr)?;
+    let token = match restricted_token(sid_ptr) {
+        Ok(token) => token,
+        Err(error) => {
+            unsafe {
+                LocalFree(sid_ptr);
+            }
+            return Err(error);
+        }
+    };
     unsafe {
-        FreeSid(sid_ptr);
+        LocalFree(sid_ptr);
     }
+    *CUSTODY_SID.lock().expect("custody sid lock") = Some(sid);
     *RESTRICTED_TOKEN.lock().expect("custody token lock") = Some(token as isize);
     Ok(())
 }
 
 pub fn spawn_restricted(command: &[String]) -> Result<()> {
+    grant_launch_paths(command)?;
+    reapply_denies()?;
     let token = RESTRICTED_TOKEN
         .lock()
         .expect("custody token lock")
@@ -382,6 +416,8 @@ pub fn spawn_restricted(command: &[String]) -> Result<()> {
         unsafe {
             CloseHandle(job);
         }
+        revoke_grants();
+        drop_self_guard();
         return Err(anyhow!(
             "starting the MCP server under the custody token failed: {}",
             unsafe { GetLastError() }
@@ -398,6 +434,8 @@ pub fn spawn_restricted(command: &[String]) -> Result<()> {
         CloseHandle(info.process);
         CloseHandle(job);
     }
+    revoke_grants();
+    drop_self_guard();
     std::process::exit(code as i32);
 }
 
@@ -520,6 +558,156 @@ fn parse_sid(text: &str) -> Result<*mut std::ffi::c_void> {
         return Err(anyhow!("parsing custody SID failed"));
     }
     Ok(sid)
+}
+
+fn deny_mask() -> Dword {
+    FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE
+}
+
+fn grant_mask() -> Dword {
+    FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE
+}
+
+fn deny_tree(path: &Path, sid: *mut std::ffi::c_void) -> Result<()> {
+    apply_tree(path, sid, DENY_ACCESS, deny_mask())
+}
+
+fn revoke_tree(path: &Path, sid: *mut std::ffi::c_void) -> Result<()> {
+    apply_tree(path, sid, REVOKE_ACCESS, 0)
+}
+
+fn revoke_tree_best_effort(path: &Path, sid: *mut std::ffi::c_void) {
+    if !path.exists() {
+        return;
+    }
+    let _ = add_ace(path, sid, REVOKE_ACCESS, 0, 0);
+    if path.is_dir() {
+        if let Ok(entries) = std::fs::read_dir(path) {
+            for entry in entries.flatten() {
+                revoke_tree_best_effort(&entry.path(), sid);
+            }
+        }
+    }
+}
+
+fn apply_tree(
+    path: &Path,
+    sid: *mut std::ffi::c_void,
+    mode: i32,
+    permissions: Dword,
+) -> Result<()> {
+    if !path.exists() {
+        return Ok(());
+    }
+    let inheritance = if path.is_dir() {
+        SUB_CONTAINERS_AND_OBJECTS_INHERIT
+    } else {
+        0
+    };
+    add_ace(path, sid, mode, permissions, inheritance)?;
+    if path.is_dir() {
+        let entries = std::fs::read_dir(path)
+            .with_context(|| format!("listing custody path {}", path.display()))?;
+        for entry in entries {
+            let entry =
+                entry.with_context(|| format!("listing custody path {}", path.display()))?;
+            apply_tree(&entry.path(), sid, mode, permissions)?;
+        }
+    }
+    Ok(())
+}
+
+fn grant_launch_paths(command: &[String]) -> Result<()> {
+    let sid = CUSTODY_SID
+        .lock()
+        .expect("custody sid lock")
+        .clone()
+        .ok_or_else(|| anyhow!("custody SID was not recorded"))?;
+    let sid_ptr = parse_sid(&sid)?;
+    let mut granted: Vec<PathBuf> = Vec::new();
+    let mut paths: Vec<PathBuf> = Vec::new();
+    if let Some(program) = command.first() {
+        let program = PathBuf::from(program);
+        paths.push(program.clone());
+        if let Some(parent) = program.parent() {
+            if !parent.as_os_str().is_empty() {
+                paths.push(parent.to_path_buf());
+            }
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        paths.push(cwd);
+    }
+    paths.push(std::env::temp_dir());
+    let result = (|| {
+        for path in paths {
+            if !path.exists() {
+                continue;
+            }
+            let inheritance = if path.is_dir() {
+                SUB_CONTAINERS_AND_OBJECTS_INHERIT
+            } else {
+                0
+            };
+            add_ace(&path, sid_ptr, GRANT_ACCESS, grant_mask(), inheritance)?;
+            granted.push(path);
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        for path in &granted {
+            let _ = add_ace(path, sid_ptr, REVOKE_ACCESS, 0, 0);
+        }
+        granted.clear();
+    }
+    unsafe {
+        LocalFree(sid_ptr);
+    }
+    *GRANTED_PATHS.lock().expect("custody grant lock") = granted;
+    result
+}
+
+fn reapply_denies() -> Result<()> {
+    let sid = CUSTODY_SID
+        .lock()
+        .expect("custody sid lock")
+        .clone()
+        .ok_or_else(|| anyhow!("custody SID was not recorded"))?;
+    let sid_ptr = parse_sid(&sid)?;
+    let paths = DENY_PATHS.lock().expect("custody deny lock").clone();
+    let result = (|| {
+        for path in paths {
+            if path.exists() {
+                deny_tree(&path, sid_ptr)?;
+            }
+        }
+        Ok(())
+    })();
+    unsafe {
+        LocalFree(sid_ptr);
+    }
+    result
+}
+
+fn revoke_grants() {
+    let sid = CUSTODY_SID.lock().expect("custody sid lock").clone();
+    let Some(sid) = sid else {
+        return;
+    };
+    let Ok(sid_ptr) = parse_sid(&sid) else {
+        return;
+    };
+    let granted = std::mem::take(&mut *GRANTED_PATHS.lock().expect("custody grant lock"));
+    for path in granted {
+        let _ = add_ace(&path, sid_ptr, REVOKE_ACCESS, 0, 0);
+    }
+    unsafe {
+        LocalFree(sid_ptr);
+    }
+}
+
+fn drop_self_guard() {
+    let _ = SELF_GUARD.lock().expect("custody guard lock").take();
 }
 
 fn add_ace(
@@ -666,23 +854,57 @@ fn restricted_token(sid: *mut std::ffi::c_void) -> Result<Handle> {
             GetLastError()
         }));
     }
-    let disable = SidAndAttributes { sid, attributes: 0 };
+    // A fresh SID is not in the source token. CreateRestrictedToken ignores
+    // such a SID in SidsToDisable, so the deny ACE would never match. A
+    // restricting SID is kept even when it was absent from the source token.
+    // The well-known SIDs let the child load system images that already grant
+    // them. The home deny ACE for the fresh SID still fails the restricted
+    // check.
+    let mut restricting_ptrs = vec![sid];
+    for text in ["S-1-1-0", "S-1-5-11", "S-1-5-32-545", "S-1-5-32-544"] {
+        match parse_sid(text) {
+            Ok(parsed) => restricting_ptrs.push(parsed),
+            Err(error) => {
+                unsafe {
+                    CloseHandle(token);
+                }
+                for extra in restricting_ptrs.iter().skip(1) {
+                    unsafe {
+                        LocalFree(*extra);
+                    }
+                }
+                return Err(error);
+            }
+        }
+    }
+    let restricting: Vec<SidAndAttributes> = restricting_ptrs
+        .iter()
+        .map(|ptr| SidAndAttributes {
+            sid: *ptr,
+            attributes: 0,
+        })
+        .collect();
     let mut restricted = ptr::null_mut();
     let ok = unsafe {
         CreateRestrictedToken(
             token,
             DISABLE_MAX_PRIVILEGE,
-            1,
-            &disable,
             0,
             ptr::null(),
             0,
             ptr::null(),
+            restricting.len() as Dword,
+            restricting.as_ptr(),
             &mut restricted,
         )
     };
     unsafe {
         CloseHandle(token);
+    }
+    for extra in restricting_ptrs.iter().skip(1) {
+        unsafe {
+            LocalFree(*extra);
+        }
     }
     if ok == 0 {
         return Err(anyhow!("CreateRestrictedToken failed: {}", unsafe {

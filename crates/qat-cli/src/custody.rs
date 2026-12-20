@@ -82,20 +82,42 @@ pub fn canonical_deny_list(deny: &[PathBuf]) -> Result<Vec<PathBuf>> {
     Ok(out)
 }
 
+/// Directories and compatibility key files the spawned server must not open.
+///
+/// The ledger key normally lives in `<home>/keys`. An existing key at the
+/// sibling compatibility location `<home>/../keys` is also adopted, and that
+/// directory sits outside `--home`.
+pub fn custody_deny_paths(home: &Path) -> Vec<PathBuf> {
+    let mut paths = vec![home.to_path_buf()];
+    if let Some(parent) = home.parent() {
+        let sibling_keys = parent.join("keys");
+        if sibling_keys.exists() && sibling_keys != home.join("keys") {
+            paths.push(sibling_keys);
+        }
+    }
+    paths
+}
+
 /// Refuse to record a session when a signing key has another directory entry.
 /// A hard link outside the denied home would otherwise stay readable.
 pub fn refuse_extra_key_links(home: &Path) -> Result<()> {
-    for name in ["ledger.ed25519", "scope.ed25519"] {
-        let path = home.join("keys").join(name);
-        if !path.is_file() {
-            continue;
-        }
-        let links = key_link_count(&path)?;
-        if links > 1 {
-            return Err(anyhow!(
-                "refusing to start: {} has {links} directory entries; a signing key must have exactly one",
-                path.display()
-            ));
+    let mut dirs = vec![home.join("keys")];
+    if let Some(parent) = home.parent() {
+        dirs.push(parent.join("keys"));
+    }
+    for dir in dirs {
+        for name in ["ledger.ed25519", "scope.ed25519"] {
+            let path = dir.join(name);
+            if !path.is_file() {
+                continue;
+            }
+            let links = key_link_count(&path)?;
+            if links > 1 {
+                return Err(anyhow!(
+                    "refusing to start: {} has {links} directory entries; a signing key must have exactly one",
+                    path.display()
+                ));
+            }
         }
     }
     Ok(())
@@ -170,14 +192,15 @@ fn restrict_current_process(deny: &[PathBuf]) -> Result<()> {
 
 /// Prepare OS state the proxy must install before the child starts.
 ///
-/// On Windows this adds a deny ACE for a fresh SID and returns that SID so
-/// the child can place it on its restricted token. On Unix the child applies
-/// Landlock itself, and this returns `None`.
+/// On Windows this adds a deny ACE for a fresh SID on the home and on the
+/// sibling compatibility key directory, and returns that SID so the child
+/// can place it on its restricted token. On Unix the child hides those paths
+/// itself, and this returns `None`.
 pub fn prepare_proxy_deny(home: &Path) -> Result<Option<ProxyDenyGuard>> {
     refuse_extra_key_links(home)?;
     #[cfg(windows)]
     {
-        let guard = windows::ProxyDenyGuard::install(home)?;
+        let guard = windows::ProxyDenyGuard::install(&custody_deny_paths(home))?;
         Ok(Some(ProxyDenyGuard { inner: guard }))
     }
     #[cfg(not(windows))]
