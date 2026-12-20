@@ -10,7 +10,7 @@ adversarial vectors are welcome through the repository issue tracker.
 | Format under test | `.qat-proof` bundle, `qat-sijill/1` (see [`docs/specs/draft-almalkawi-qat-sijill-00.md`](../../docs/specs/draft-almalkawi-qat-sijill-00.md)) |
 | Machine-readable vectors | [`vectors/manifest.json`](vectors/manifest.json) (`qat-conformance-vectors/1`, 1.0.0) |
 | Reference verifier | [`docs/wasm/qat_verify.wasm`](../../docs/wasm/qat_verify.wasm), driven through [`docs/wasm/verify_shim.js`](../../docs/wasm/verify_shim.js) |
-| Reference wasm SHA-256 | `1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2` (407,999 bytes, `qat-verify-wasm 2.4.0`) |
+| Reference wasm SHA-256 | `27d78e54217a15267295dc302fb1f5db7da2673be7f8b373c70cb7e570692cb8` (410,810 bytes, `qat-verify-wasm 2.4.0`) |
 | Reference report schema | `qat-verify-report/1` |
 | Conformance report schema | `qat-conformance-report/1` |
 | Runner | [`conformance.py`](conformance.py) — Python 3.9+ stdlib and Node 18+ only |
@@ -195,7 +195,7 @@ integrity failure instead of a pass.
   "manifest": { "path": "...", "sha256": "...", "schema": "qat-conformance-vectors/1", "version": "1.0.0", "date": "2026-12-20" },
   "verifier": {
     "name": "qat-verify-wasm", "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256_expected": "...", "wasm_sha256_actual": "...", "wasm_bytes": 407999,
+    "wasm_sha256_expected": "...", "wasm_sha256_actual": "...", "wasm_bytes": 410810,
     "shim": "docs/wasm/verify_shim.js", "shim_sha256_expected": "...", "shim_sha256_actual": "...",
     "report_schema": "qat-verify-report/1", "node": "...", "node_version": "v24.20.0"
   },

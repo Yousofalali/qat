@@ -8,8 +8,8 @@
   "reference_verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256": "1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2",
-    "wasm_bytes": 407999,
+    "wasm_sha256": "27d78e54217a15267295dc302fb1f5db7da2673be7f8b373c70cb7e570692cb8",
+    "wasm_bytes": 410810,
     "shim": "docs/wasm/verify_shim.js",
     "shim_sha256": "36866a7f9e43453264099afbf73fd9d12a6199e0ebdb334cadedfae53eb72c3b",
     "report_schema": "qat-verify-report/1",
