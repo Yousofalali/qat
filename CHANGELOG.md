@@ -9,6 +9,27 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.2.0] - 2026-12-20
+
+**Objective close-out: hardware honesty, selective disclosure, timelines.** On top of v2.1.0:
+
+- **`qat doctor` hardware attestation reporting** (`attestation.rs`): bounded probes (`tpmtool`, `Get-Tpm` fallback) → `tpm: ready|present|absent|unknown`, `signing_key: software-ed25519 (not hardware-bound)`, `hardware_attestation: {performed:false, status:"not_performed"}`; JSON fields + honest text. This host: TPM 2.0 present/ready (Intel), no hardware attestation performed.
+- **`qat proof redact` + `qat proof verify-redacted`** (`redact.rs`): verified-original → `qat.redacted-proof/1` projection with salted BLAKE3 per-field commitments, selective openings, fixed recipe/notice; verify recomputes commitments; with `--original` → `verified-against-original` (full Ed25519+BLAKE3 + exact projection equality), without → `self-consistent-only`. Not signed, not encryption; `docs/PRIVACY.md`.
+- **Escrow & immunity timelines**: `docs/verify.html` drawer (palette + rail card, scrubber, released/refused scenarios) and THE RELIEF HUD Sijill lane with LIVE node from the feed; SIMULATION banner; 4 screenshots.
+- Docs updated: `PRIVACY.md`, `FAQ.md`, `OWASP_MAPPING.md`, `THREAT_MODEL.md`, `AGENT_FLIGHT_RECORDER.md`, `QAT_PROOF_SPEC.md`.
+
+## [2.1.0] - 2026-12-20
+
+**Unlocker + spatial release.** On top of v2.0.0:
+
+- **Signed auto-scope**: `qat proxy --auto-scope` mints a fresh in-memory Ed25519 `qat-scope` capability token, verifies signature+TTL on every call, commits the token id into evidence.
+- **Signed escrow state**: escrow files are Ed25519-signed by the operator key and verified on load — flipping `state`/any field fails closed.
+- **Parser hardening**: iterative stack arg walker (fails closed past depth 64), fixed-point percent-decode (<=16 rounds, fail closed on residual `%XX`), strict canonicalize with dangling/escaping symlink fail-closed.
+- **Live layers in the proxy**: `--immunity-filter <wasm>`, `--quorum-policy <file>`, `--taint-lattice` enforced on real tool calls and recorded in the ledger.
+- **Real child-process wargame**: `qat wargame --child` spawns a real `qat proxy` + stdio MCP child with an on-disk canary; hostile payloads never reach the child (`hostile_reached_child=0`, `canary_read=false`).
+- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Aqaba bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets.
+- **CI**: ubuntu-24.04 `linux-verify` job green (build + demo + wargame + proof verify + ring0 crate check); escrow tests now use an in-repo wargame proof fixture.
+
 ## [2.0.0] - 2026-12-20
 
 **The capability-safe kernel release.** On top of v1.2.0:
