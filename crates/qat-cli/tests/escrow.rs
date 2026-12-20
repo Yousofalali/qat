@@ -80,7 +80,7 @@ fn repo_root() -> PathBuf {
 }
 
 fn wargame_proof() -> PathBuf {
-    let path = repo_root().join("dist/wargame-v1.2.0.qat-proof");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wargame-v1.2.0.qat-proof");
     assert!(
         path.is_file(),
         "shipped wargame proof missing at {}",
