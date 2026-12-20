@@ -90,6 +90,9 @@ Rust `wasm32-wasip2` target (see [Doctor expectations](#doctor-expectations)).
 ```text
 qat.exe                  CLI (doctor, scope, replay, mesh, ledger, proof, ui)
 qat-hud.exe              Flutter Windows release runner, renamed from qat.exe
+qat-exec.exe, qat-flow.exe, qat-quorum.exe, qat-zk.exe, qat-immunity.exe, qat_verify.exe
+                         companion binaries listed in COMMANDS.md
+mcp\                     stdio MCP server (`qat_mcp_server.py`, `configure.py`, `README.md`)
 qat_core.dll             Rust FFI/engine library used by the HUD
 flutter_windows.dll      Flutter engine
 data\                    Flutter assets (app.so, icudtl.dat, flutter_assets\, ...)

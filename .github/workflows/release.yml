@@ -550,7 +550,7 @@ jobs:
 
           ### Assets
 
-          - \`qat-v${VERSION}-windows-x64.zip\` — portable tree: CLI \`qat.exe\`, Flutter HUD \`qat-hud.exe\`, \`qat_core.dll\`, \`flutter_windows.dll\`, \`data/\`, bundled \`tools/zword.exe\`, licences, \`manifest.json\`, \`SHA256SUMS.txt\`.
+          - \`qat-v${VERSION}-windows-x64.zip\` — portable tree: CLI \`qat.exe\`, Flutter HUD \`qat-hud.exe\`, companion binaries \`qat-exec.exe\`, \`qat-flow.exe\`, \`qat-quorum.exe\`, \`qat-zk.exe\`, \`qat-immunity.exe\`, \`qat_verify.exe\`, \`mcp/\`, \`qat_core.dll\`, \`flutter_windows.dll\`, \`data/\`, bundled \`tools/zword.exe\`, licences, \`manifest.json\`, \`SHA256SUMS.txt\`.
           - \`qat-v${VERSION}-windows-x64-setup.exe\` — per-user Inno Setup installer (Start Menu shortcuts, user PATH, uninstaller).
           - \`qat-v${VERSION}-linux-x64.tar.gz\` — Linux CLI tarball (consumed by \`install.sh\`; \`.deb\` and \`.AppImage\` when built).
           - \`qat_${VERSION}_amd64.deb\` and \`qat-v${VERSION}-linux-x64.AppImage\` — Linux packages when produced by the CI job.

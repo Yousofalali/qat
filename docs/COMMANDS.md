@@ -54,8 +54,10 @@ Internal, hidden: `qat wargame-child` is the stdio MCP child used by
 
 ## Companion binaries (not `qat` subcommands)
 
-These ship as their own executables from the same workspace. They are new in
-the v2.0.0 capability-safe kernel line; each has a full guide.
+These ship as their own executables in the Windows zip and the per-user
+installer, next to `qat.exe`. They are new in the v2.0.0 capability-safe
+kernel line; each has a full guide. The stdio MCP server ships as
+`mcp/qat_mcp_server.py` in that same tree.
 
 | Binary | One-liner | Docs |
 |---|---|---|
@@ -65,7 +67,8 @@ the v2.0.0 capability-safe kernel line; each has a full guide.
 | `qat-zk prove --proof FILE --policy FILE --out FILE [--reveal none\|all\|INDICES] [--sign-key FILE]` / `qat-zk verify <RECEIPT> [--issuer-public-key HEX]` | Commitment-based selective-disclosure compliance receipts — **not** zero-knowledge (`zero_knowledge: false` is enforced). | [ZK_STATUS.md](ZK_STATUS.md) |
 | `qat-immunity demo --seed N --out DIR` / `verify` / `evaluate` / `keygen` | Self-healing WASI immunity loop: derive a filter, run the mutation corpus, Ed25519-sign, verify the wasm filter under Wasmtime. | [IMMUNITY.md](IMMUNITY.md) |
 | `qat_verify` (crate `qat-verify-wasm`) | Native CLI build of the WASM Sijill verifier: reads one `.qat-proof` JSON document from **stdin**, prints one JSON report. | [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md) |
-| `qat-mesh`, `qat-router`, `qat-re`, `qat-forge`, `qat-strike`, `qat-ring0`, `qat-rsi`, `qat-cybernetics`, `qat-hud` | QAT Labs Preview crates (outside the QAT Bench v0 claim surface). | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| `qat-hud` | Flutter HUD runner shipped as `qat-hud.exe`. | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| `qat-mesh`, `qat-router`, `qat-re`, `qat-forge`, `qat-strike`, `qat-ring0`, `qat-rsi`, `qat-cybernetics` | QAT Labs Preview crates (outside the QAT Bench v0 claim surface). These crates are libraries; the Windows zip does not ship a separate executable for each of them. `qat mesh` is a `qat` subcommand. | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 ## Minimal smoke sequence
 

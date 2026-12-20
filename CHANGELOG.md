@@ -9,6 +9,10 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **Windows zip companions** — the Windows package now includes `mcp/` and the companion binaries `qat-exec`, `qat-flow`, `qat-quorum`, `qat-zk`, `qat-immunity`, and `qat_verify`.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:
