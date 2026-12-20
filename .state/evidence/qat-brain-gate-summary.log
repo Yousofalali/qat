@@ -1,5 +1,5 @@
-QAT qat-brain T0 final gate summary — 2026-12-20T18:28:07.5763904+03:00 — host DESKTOP-SQC5678
-workspace: C:\Users\Yousof\Desktop\QATT\qat
+QAT qat-brain T0 final gate summary — 2026-12-20T18:28:07.5763904+03:00 — host EXAMPLE-HOST
+workspace: C:\Users\example\Desktop\QATT\qat
 
 ### cargo fmt --all -- --check
 exit_code=0
@@ -19,17 +19,17 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ### cargo test -p qat-cli --lib
 exit_code=0
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
     Finished `test` profile [optimized] target(s) in 5.24s
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 ### cargo build --release -p qat-cli
 exit_code=0
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
     Finished `release` profile [optimized] target(s) in 14.23s
 
 GATE_PASS=True
