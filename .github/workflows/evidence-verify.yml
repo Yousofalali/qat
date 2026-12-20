@@ -27,7 +27,7 @@ jobs:
           targets: wasm32-wasip1
 
       - name: Test the common verifier
-        run: cargo test -p qat-evidence-verify --locked
+        run: cargo test -p qat-evidence-verify -p qat-scitt-air-verify --locked
 
       - name: Build the wasm32-wasip1 verifier
         run: cargo build -p qat-evidence-verify --bin qat-evidence-verify --target wasm32-wasip1 --release --locked

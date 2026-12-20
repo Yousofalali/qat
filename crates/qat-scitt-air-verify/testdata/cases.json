@@ -1,0 +1,112 @@
+{
+ "key": {
+  "alg": "ES256",
+  "x": "7cedf0394221ca10e222e1e53b5f81205e39ec2145df78ed5e2f6ed7da11b17b",
+  "y": "a047c50ec3c7c3ff6bd0efcc1ac1674296441b3fd52fec7763373ea704b0ef0b",
+  "recipe": "sha256(\"agent-evidence-ietf-agent-record-drafts-test-key/air-operator/v1\")"
+ },
+ "cases": [
+  {
+   "slug": "air-third-follows",
+   "file": "cases/v059494e0bdc24d98.json",
+   "kind": "accept",
+   "expected": "valid",
+   "codes": []
+  },
+  {
+   "slug": "air-two-records-one-position",
+   "file": "cases/v1c3e1aeefe89445a.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "chain-position-equivocation"
+   ]
+  },
+  {
+   "slug": "air-header-payload-time-differ",
+   "file": "cases/v27bcb59c03bb551a.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "header-payload-disagree"
+   ]
+  },
+  {
+   "slug": "air-genesis",
+   "file": "cases/v619036653b6d7369.json",
+   "kind": "accept",
+   "expected": "valid",
+   "codes": []
+  },
+  {
+   "slug": "air-timestamp-before-predecessor",
+   "file": "cases/v7ed4d3fdd37eef96.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "timestamp-regression"
+   ]
+  },
+  {
+   "slug": "air-content-hash-mismatch",
+   "file": "cases/v8e112d2716472d27.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "content-hash-mismatch"
+   ]
+  },
+  {
+   "slug": "air-follows",
+   "file": "cases/v8eb997c4e82b6312.json",
+   "kind": "accept",
+   "expected": "valid",
+   "codes": []
+  },
+  {
+   "slug": "air-signed-by-other-key",
+   "file": "cases/v9af0955e6f118541.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "signature-invalid"
+   ]
+  },
+  {
+   "slug": "air-prev-chain-hash-mismatch",
+   "file": "cases/vab2f9e4fc1ca6b44.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "prev-chain-hash-mismatch"
+   ]
+  },
+  {
+   "slug": "air-chain-hash-mismatch",
+   "file": "cases/vd3794ac0671808f2.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "chain-hash-mismatch"
+   ]
+  },
+  {
+   "slug": "air-sequence-gap",
+   "file": "cases/vdc35eea744fd7224.json",
+   "kind": "reject",
+   "expected": "invalid",
+   "codes": [
+    "sequence-gap"
+   ]
+  },
+  {
+   "slug": "air-cwt-sub-missing",
+   "file": "cases/veb528a11595d1920.json",
+   "kind": "reject",
+   "expected": "malformed",
+   "codes": [
+    "cose-malformed"
+   ]
+  }
+ ]
+}

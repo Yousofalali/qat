@@ -218,6 +218,73 @@ fn tampered_audit_trail_fails_the_signature() {
 }
 
 #[test]
+fn scitt_air_genesis_verifies_with_the_issuer_key() {
+    let keys = read("crates/qat-scitt-air-verify/testdata/issuer.json");
+    let report = verify(
+        &read("crates/qat-scitt-air-verify/testdata/cases/v619036653b6d7369.json"),
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(
+        report.format,
+        Some("draft-emirdag-scitt-ai-agent-execution-01")
+    );
+    assert_eq!(report.verdict, "verified");
+    assert!(report.established.signer.established);
+    assert!(report.established.key_pinned.established);
+    assert!(!report.established.log_complete.established);
+    assert!(!report.established.time_externally_witnessed.established);
+}
+
+#[test]
+fn scitt_air_content_hash_mismatch_fails() {
+    let keys = read("crates/qat-scitt-air-verify/testdata/issuer.json");
+    let report = verify(
+        &read("crates/qat-scitt-air-verify/testdata/cases/v8e112d2716472d27.json"),
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(report.verdict, "failed");
+    assert!(
+        report.detail.contains("content-hash-mismatch"),
+        "{}",
+        report.detail
+    );
+    assert!(!report.established.signer.established);
+}
+
+#[test]
+fn scitt_air_invalid_hex_candidate_is_not_verified() {
+    let keys = read("crates/qat-scitt-air-verify/testdata/issuer.json");
+    let mut case: serde_json::Value = serde_json::from_slice(&read(
+        "crates/qat-scitt-air-verify/testdata/cases/v619036653b6d7369.json",
+    ))
+    .unwrap();
+    case["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::Value::String("not hex".to_string()));
+    let evidence = serde_json::to_vec(&case).unwrap();
+    let report = verify(
+        &evidence,
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(report.verdict, "unverifiable");
+    assert!(report.detail.contains("not valid hex"), "{}", report.detail);
+    assert!(!report.established.signer.established);
+}
+
+#[test]
 fn unknown_bytes_are_not_verified() {
     let report = verify(b"not evidence", &Options::default());
     assert_eq!(report.verdict, "unknown");
