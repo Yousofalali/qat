@@ -27,6 +27,7 @@ pub mod dossier;
 pub mod escrow;
 pub mod flight;
 pub mod proxy;
+pub mod proxy_http;
 pub mod receipt;
 pub mod redact;
 pub mod wargame;
@@ -36,6 +37,7 @@ pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
+pub use proxy_http::ProxyHttpArgs;
 pub use wargame::WargameArgs;
 
 /// Top-level CLI definition.
@@ -121,6 +123,17 @@ pub enum Commands {
     /// proof summary go to stderr so stdout carries only JSON-RPC lines.
     #[command(visible_alias = "mcp", after_help = proxy::PROXY_AFTER_HELP)]
     Proxy(ProxyArgs),
+    /// Gate an MCP server reached over Streamable HTTP.
+    ///
+    /// The agent speaks newline-delimited JSON-RPC on stdio, the same as
+    /// `qat proxy`. Each message is screened by the same gate. Allowed
+    /// messages are POSTed to `--url`. A blocked `tools/call` is answered
+    /// with JSON-RPC error -32001 and is not sent upstream. Decisions are
+    /// signed ledger records, and `--proof-out` writes a proof at exit.
+    ///
+    /// This command does not listen as an HTTP server, does not speak the
+    /// deprecated HTTP+SSE transport, and does not perform OAuth.
+    ProxyHttp(ProxyHttpArgs),
     /// Run a deterministic offline Flight Recorder scenario and print a Receipt.
     ///
     /// `qat demo --catch-escape` feeds a fixed set of MCP `tools/call` requests
@@ -1812,6 +1825,10 @@ pub fn run(cli: Cli) -> Result<()> {
                 // Transparent proxy: propagate the wrapped server's exit code.
                 std::process::exit(report.exit_code);
             }
+            Ok(())
+        }
+        Some(Commands::ProxyHttp(args)) => {
+            proxy_http::run_proxy_http(&args)?;
             Ok(())
         }
         Some(Commands::Demo(args)) => demo::run_demo(&args),
