@@ -57,8 +57,14 @@ jobs:
         shell: bash
         run: cargo test --workspace
 
+      - name: Build debug CLI for Python contract tests
+        shell: bash
+        run: cargo build -p qat-cli
+
       - name: Python tests (QAT Bench + CLI contract)
         shell: bash
+        env:
+          QAT_BIN: ${{ github.workspace }}/target/debug/qat.exe
         run: |
           set -euo pipefail
           python -m venv .venv-ci

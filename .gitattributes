@@ -1,0 +1,6 @@
+# Locked benchmark artefacts are verified by SHA-256 over exact bytes. Keep
+# LF endings on every checkout so Windows CI matches the committed digests.
+bench/qat-bench-v0/** -text
+bench/results/** -text
+python/qat_bench/** -text
+schemas/** -text
