@@ -110,37 +110,37 @@ warning: workspace (manifest) generated 11 warnings
    Compiling object v0.37.3
    Compiling digest v0.10.7
    Compiling sha2 v0.10.9
-   Compiling qat-ring0-ebpf v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0-ebpf)
+   Compiling qat-ring0-ebpf v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0-ebpf)
    Compiling digest v0.11.3
    Compiling sha2 v0.11.3
    Compiling curve25519-dalek v5.1.0
    Compiling ed25519-dalek v3.0.0
-   Compiling qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
-   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
+   Compiling qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
    Compiling tokio-rustls v0.26.6
    Compiling quinn-proto v0.11.19
    Compiling hyper-rustls v0.27.11
    Compiling reqwest v0.12.28
    Compiling wasmtime-environ v36.0.25
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
    Compiling quinn v0.11.12
    Compiling cranelift-codegen v0.123.25
-   Compiling qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
-   Compiling qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
-   Compiling qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
-   Compiling qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
-   Compiling qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
-   Compiling qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+   Compiling qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-re v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-re)
+   Compiling qat-strike v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-strike)
+   Compiling qat-forge v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-forge)
+   Compiling qat-ring0 v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0)
+   Compiling qat-hud v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-hud)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-cybernetics v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cybernetics)
    Compiling cranelift-native v0.123.25
    Compiling cranelift-frontend v0.123.25
    Compiling wasmtime-internal-unwinder v36.0.25
    Compiling wasmtime-internal-cranelift v36.0.25
    Compiling wasmtime v36.0.25
-   Compiling qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
-   Compiling qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+   Compiling qat-rsi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-rsi)
+   Compiling qat-ffi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ffi)
     Finished `test` profile [optimized] target(s) in 1m 11s
      Running unittests src\lib.rs (target\debug\build\qat-cli/93c58f02588c795f\out\qat_cli-93c58f02588c795f.exe)
 
