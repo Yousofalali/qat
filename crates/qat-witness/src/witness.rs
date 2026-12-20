@@ -121,7 +121,9 @@ impl Witness {
         }
         let body = serde_json::to_vec_pretty(&Value::Object(object))
             .map_err(|error| format!("state JSON: {error}"))?;
-        fs::write(path, body).map_err(|error| format!("cannot write state: {error}"))
+        let temporary = path.with_extension("tmp");
+        fs::write(&temporary, body).map_err(|error| format!("cannot write state: {error}"))?;
+        fs::rename(&temporary, path).map_err(|error| format!("cannot replace state: {error}"))
     }
 
     /// Handle one `add-checkpoint` body. On success the new checkpoint is

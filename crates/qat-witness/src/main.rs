@@ -1,7 +1,7 @@
 //! Local witness commands. No network listener is started.
 //!
 //! ```text
-//! qat-witness cosign --name <name> --seed <32-byte-hex> --log-vkey <vkey> [--state state.json]
+//! qat-witness cosign --name <name> --seed <32-byte-hex> --log-vkey <vkey> --state state.json
 //! qat-witness verify --log-vkey <vkey> --witness-vkey <vkey> <note>
 //! ```
 //!
@@ -24,7 +24,7 @@ fn main() {
         Some("verify") => verify_note(&args[1..]),
         _ => {
             eprintln!(
-                "usage: qat-witness cosign --name <name> --seed <hex> --log-vkey <vkey> [--state path]\n       qat-witness verify --log-vkey <vkey> --witness-vkey <vkey> <note>"
+                "usage: qat-witness cosign --name <name> --seed <hex> --log-vkey <vkey> --state path\n       qat-witness verify --log-vkey <vkey> --witness-vkey <vkey> <note>"
             );
             2
         }
@@ -51,8 +51,9 @@ fn cosign(args: &[String]) -> i32 {
         }
         index += 1;
     }
-    let (Some(name), Some(seed), Some(log_vkey)) = (name, seed, log_vkey) else {
-        eprintln!("cosign needs --name, --seed, and --log-vkey");
+    let (Some(name), Some(seed), Some(log_vkey), Some(state)) = (name, seed, log_vkey, state)
+    else {
+        eprintln!("cosign needs --name, --seed, --log-vkey, and --state");
         return 2;
     };
     let seed = match parse_seed(&seed) {
@@ -67,11 +68,17 @@ fn cosign(args: &[String]) -> i32 {
         eprintln!("{detail}");
         return 2;
     }
-    if let Some(state) = state.as_deref() {
-        if let Err(detail) = witness.load_state(PathBuf::from(state).as_path()) {
+    let state_path = PathBuf::from(&state);
+    let _lock = match StateLock::acquire(&state_path) {
+        Ok(lock) => lock,
+        Err(detail) => {
             eprintln!("{detail}");
             return 2;
         }
+    };
+    if let Err(detail) = witness.load_state(state_path.as_path()) {
+        eprintln!("{detail}");
+        return 2;
     }
     let mut request = Vec::new();
     if std::io::stdin().read_to_end(&mut request).is_err() {
@@ -80,11 +87,9 @@ fn cosign(args: &[String]) -> i32 {
     }
     match witness.add_checkpoint(&request) {
         Ok(line) => {
-            if let Some(state) = state.as_deref() {
-                if let Err(detail) = witness.save_state(PathBuf::from(state).as_path()) {
-                    eprintln!("{detail}");
-                    return 2;
-                }
+            if let Err(detail) = witness.save_state(state_path.as_path()) {
+                eprintln!("{detail}");
+                return 2;
             }
             let _ = std::io::stdout().write_all(line.as_bytes());
             0
@@ -149,6 +154,36 @@ fn take(args: &[String], index: &mut usize, flag: &str) -> Option<String> {
             eprintln!("{flag} needs a value");
             None
         }
+    }
+}
+
+struct StateLock {
+    path: PathBuf,
+}
+
+impl StateLock {
+    fn acquire(state: &std::path::Path) -> Result<Self, String> {
+        let path = state.with_extension("lock");
+        for _ in 0..100 {
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+            {
+                Ok(_) => return Ok(Self { path }),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                Err(error) => return Err(format!("cannot lock state: {error}")),
+            }
+        }
+        Err("state file is locked by another cosign".to_string())
+    }
+}
+
+impl Drop for StateLock {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
     }
 }
 

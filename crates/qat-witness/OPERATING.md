@@ -12,7 +12,7 @@ network, and this repository does not stand up a public service.
    for that origin, or zero if the origin is new.
 4. Verify the RFC 6962 consistency proof from that stored checkpoint
    to the new one.
-5. Persist the new checkpoint, then return a type 0x04 cosignature.
+5. Persist the new checkpoint to the `--state` file, then return a type 0x04 cosignature. `cosign` requires `--state`, locks that file for the check and the write, and refuses a later request whose old size does not match the stored checkpoint.
 6. Verify a cosignature later from the note and the witness verifier
    key, with no network.
 

@@ -138,3 +138,70 @@ fn published_tracekit_checkpoint_cosignature_verifies_offline() {
     );
     assert!(refused.is_err(), "edited checkpoint body must fail");
 }
+
+#[test]
+fn cosign_requires_state_and_remembers_the_checkpoint() {
+    let bin = env!("CARGO_BIN_EXE_qat-witness");
+    let dir = std::env::temp_dir().join(format!("qat-witness-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let state = dir.join("state.json");
+    let seed = "09".repeat(32);
+    let log_vkey = format_vkey(ORIGIN, 0x01, &log_key().verifying_key().to_bytes());
+    let note = signed_note(&leaves(1));
+    let body = request(0, &[], &note);
+
+    let missing = std::process::Command::new(bin)
+        .args([
+            "cosign",
+            "--name",
+            WITNESS,
+            "--seed",
+            &seed,
+            "--log-vkey",
+            &log_vkey,
+        ])
+        .stdin(std::process::Stdio::piped())
+        .output()
+        .unwrap();
+    assert_eq!(missing.status.code(), Some(2));
+
+    let first = run_cosign(bin, &seed, &log_vkey, &state, &body);
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let again = run_cosign(bin, &seed, &log_vkey, &state, &body);
+    assert_eq!(again.status.code(), Some(1));
+    assert_eq!(String::from_utf8_lossy(&again.stderr).trim(), "1");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+fn run_cosign(
+    bin: &str,
+    seed: &str,
+    log_vkey: &str,
+    state: &std::path::Path,
+    body: &[u8],
+) -> std::process::Output {
+    use std::io::Write;
+    let mut child = std::process::Command::new(bin)
+        .args([
+            "cosign",
+            "--name",
+            WITNESS,
+            "--seed",
+            seed,
+            "--log-vkey",
+            log_vkey,
+            "--state",
+            state.to_str().unwrap(),
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.as_mut().unwrap().write_all(body).unwrap();
+    child.wait_with_output().unwrap()
+}
