@@ -20,10 +20,13 @@ members = [
     "crates/qat-ffi",
     "crates/qat-cli",
     "crates/qat-verify-wasm",
+    "crates/qat-tracekit-verify",
+    "crates/qat-evidence-verify",
     "crates/qat-zk",
     "crates/qat-flow",
     "crates/qat-quorum",
     "crates/qat-exec",
+    "crates/qat-sandbox",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
