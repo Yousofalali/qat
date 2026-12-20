@@ -172,7 +172,12 @@ async fn deepseek_worker_uses_hybrid_router_complete_and_source_builds() {
     assert_eq!(outcome.backend, SynthesisBackend::DeepSeek);
     assert_eq!(outcome.model.as_deref(), Some("deepseek-rsi-test"));
     assert!(outcome.fallback_reason.is_none());
-    assert_eq!(outcome.source, source.trim());
+    // `include_str!` / render_source keep the checkout's line endings (CRLF on
+    // GitHub Windows runners); the worker normalises to LF. Compare normalised.
+    assert_eq!(
+        outcome.source.replace("\r\n", "\n"),
+        source.trim().replace("\r\n", "\n")
+    );
     assert!(outcome
         .notes
         .iter()
