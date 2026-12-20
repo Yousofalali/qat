@@ -1,6 +1,14 @@
-# QAT roadmap — after v1.0.0
+# QAT roadmap — after v1.0.0 (historical; current release v2.2.0)
 
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
+
+> **Current state (v2.2.0):** This page is kept as the post-v1.0.0 planning record. Since
+> it was written, `qat brain`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`,
+> `qat capsule`, `qat escrow`, `qat proof redact` / `verify-redacted` and
+> `qat proof verify --public-key` shipped, along with the `qat-exec`, `qat-flow`,
+> `qat-quorum`, `qat-zk` and `qat-immunity` companion binaries. See
+> [COMMANDS.md](COMMANDS.md) and [CHANGELOG.md](../CHANGELOG.md). Items below still
+> marked **NOT BUILT** remain unbuilt.
 
 > **Post-v1.0.0 `main` (unreleased, not in the v1.0.0 tag/binaries):** `crates/qat-brain`
 > **T0** is now built and tested (18 unit + 2 golden integration + 6 CLI tests; 15/15
@@ -80,12 +88,13 @@ These are known gaps from [docs/THREAT_MODEL.md](THREAT_MODEL.md) and
 
 - scope tokens have **no call, byte, wall-clock or spend budget**, no rate limit
   and no global CLI kill;
-- `qat proof verify` trusts the embedded key — there is **no CLI `--public-key`
-  pinning**, external timestamp, transparency log, witness, revocation or coverage
-  field;
+- `qat proof verify` trusts the embedded key unless pinned — the CLI `--public-key`
+  pinning shipped in v2.0.0; there is still no external timestamp, transparency log,
+  witness, revocation or coverage field;
 - enforcement holds only for code paths that call `authorize`; QAT is **not a
   sandbox** and there is no general mediator (`qat wrap`);
-- Linux CLI and eBPF / Ring-0 remain **UNVERIFIED** until a Linux host runs them;
+- Linux CLI is built and smoke-tested in CI, but eBPF / Ring-0 remains **UNVERIFIED**
+  until a Linux host runs it;
 - no formal external security audit and no independent reproduction exist.
 
 ## 5. How the roadmap is governed

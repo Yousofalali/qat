@@ -1,5 +1,12 @@
 # Hardware and verification matrix
 
+> **v2.2.0 note (2026-12-20):** This matrix preserves the recorded **v1.0.0** doctor run
+> below as dated evidence. Since v2.2.0, `qat doctor` also reports TPM presence/readiness
+> and hardware-attestation honesty (`tpm`, `signing_key: software-ed25519 (not
+> hardware-bound)`, `hardware_attestation: {performed:false, status:"not_performed"}`);
+> see [PRIVACY.md](PRIVACY.md) §6. No hardware attestation is claimed or performed, and
+> no Linux/Ring-0 runtime verification has been added since this run.
+
 **Host:** `DESKTOP-SQC5678` · Windows 11 Pro for Workstations Insider Preview, x64 (OS build 10.0.26340)  
 **Build:** QAT `1.0.0` (`target\release\qat.exe`)  
 **Doctor run:** 2026-12-20T15:42:10Z

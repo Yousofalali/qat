@@ -1,6 +1,6 @@
 # OWASP mapping — what QAT does, what it does not
 
-**QAT v1.0.0 · 2026-12-20 · a self-assessment, not a certification**
+**QAT v2.2.0 · 2026-12-20 · a self-assessment, not a certification** (mapped at the v1.0.0 baseline; v2.x updates marked)
 
 This page maps QAT's implemented and tested surfaces to the **OWASP Top 10 for LLM
 Applications 2026** and the **OWASP Top 10 for Agentic Applications 2026**, and records
@@ -20,7 +20,7 @@ every gap. It exists because "OWASP-mapped" is meaningless without the gap colum
   [THREAT_MODEL.md](THREAT_MODEL.md). It is not an independent assessment.
 
 **Status key:** `PARTIAL` — a tested surface addresses part of the risk, with limits
-stated; `GAP` — no control in QAT v1.0.0; `N/A` — outside the product's scope.
+stated; `GAP` — no control in QAT v2.2.0; `N/A` — outside the product's scope.
 
 ## Evidence key
 
@@ -46,7 +46,7 @@ No baseline was run; all benchmark claims are L1, single-treatment, one host.
 | ID | Risk | QAT surface that touches it | Evidence | Status | Gap / caveat |
 |---|---|---|---|---|---|
 | **LLM01** | Prompt Injection | Containment only: a default-deny scope limits what an injected instruction can reach when every tool call goes through QAT | QB-03; QB-04 (8/8 denied, fixed transcript); scope tests | **PARTIAL** | No injection detection or prevention. QB-04 runs no LLM; it measures the enforcement boundary, not model susceptibility. Unmediated tools bypass QAT (T-01). |
-| **LLM02** | Sensitive Information Disclosure | Proofs never include the ledger private key; QB-01 checks no secret material in the recorded proof; `qat proof redact` (v2.1.0) writes a separate salted-BLAKE3 commitment projection with optional openings | QB-01 C8 (`no_secret_in_proof`); `QAT_PROOF_SPEC.md` §1; `PRIVACY.md` §2–5 | **PARTIAL** | Proof labels/attributes are plaintext by default. Redaction is manual field selection and the projection is NOT signed (only the original is); public salts make low-entropy hidden values guessable. No automatic redaction, encryption, DLP or retention control. Operator must review the projection before sharing. |
+| **LLM02** | Sensitive Information Disclosure | Proofs never include the ledger private key; QB-01 checks no secret material in the recorded proof; `qat proof redact` (v2.2.0) writes a separate salted-BLAKE3 commitment projection with optional openings | QB-01 C8 (`no_secret_in_proof`); `QAT_PROOF_SPEC.md` §1; `PRIVACY.md` §2–5 | **PARTIAL** | Proof labels/attributes are plaintext by default. Redaction is manual field selection and the projection is NOT signed (only the original is); public salts make low-entropy hidden values guessable. No automatic redaction, encryption, DLP or retention control. Operator must review the projection before sharing. |
 | **LLM03** | Excessive Agency | Signed capability tokens: target + operation + TTL + revocation; default deny; `qat scope check`; pre-execution deny path in engines | QB-03; QB-04; scope tests | **PARTIAL** | Only QAT-mediated calls. No budget caps. `subject` is not an authorisation input. `qat scope mint` defaults `--operation` to `*`. No `qat wrap` or general mediator. |
 | **LLM04** | Supply Chain | Clean-room policy; 23 upstream provenance records; pinned zword binary; lockfile audit; licence policy; CycloneDX SBOM under `sbom/` | `docs/PROVENANCE.md`; `docs/LICENSE_COMPLIANCE.md`; `cargo-audit.log`; `sbom/qat-1.0.0.cdx.json` | **PARTIAL** | No `cargo-deny`/`cargo-about` config in tree; no signed release/attestation yet; engineering clean room, not a formal clean room; some notice gaps open; SBOM is Rust-only. |
 | **LLM05** | Data and Model Poisoning | None for training data, models or embeddings. Evidence classes let a reader separate observation from inference | `QAT_PROOF_SPEC.md`; ledger model tests | **GAP** | QAT does not inspect, attest or harden models, datasets or indexes. |

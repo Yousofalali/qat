@@ -153,11 +153,11 @@ checks, in implementation order, are:
 5. Recompute `bundle_hash` and the Ed25519 bundle signature from the canonical
    payload; both must verify with `ledger_public_key`.
 
-`verify_json` is the same as `verify`: it **trusts the public key embedded in
-the bundle**. A self-consistent bundle signed by any key therefore passes. To
-bind a bundle to a known ledger identity, pin the expected public key out of
-band and use `SijillBundle::verify_with_public_key` (library API; CLI v0 has no
-`--public-key` flag). The QB-01/QB-02 checks verify the recorded proof from an
+`verify_json` is the same as `verify`: without a pin it **trusts the public key
+embedded in the bundle**. A self-consistent bundle signed by any key therefore
+passes. To bind a bundle to a known ledger identity, pin the expected public key
+with `qat proof verify <path> --public-key <64-hex>` (v2.0.0+) or
+`SijillBundle::verify_with_public_key` in code. The QB-01/QB-02 checks verify the recorded proof from an
 unrelated QAT_HOME and compare its `ledger_public_key` against the emitting
 ledger's key; they do not claim that CLI verification alone authenticates
 identity.

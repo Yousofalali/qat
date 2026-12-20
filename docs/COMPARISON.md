@@ -1,6 +1,6 @@
 # How QAT compares — by category, not by logo
 
-**QAT v1.0.0 · 2026-12-20 · product-shape comparison, not competitive research**
+**QAT v2.2.0 · 2026-12-20 · product-shape comparison, not competitive research** (written at the v1.0.0 launch)
 
 QAT is an **Agent Flight Recorder**: a local, action-level, scope-enforcing record
 whose proof anyone can verify offline. Adjacent tools solve adjacent problems, and
@@ -19,7 +19,7 @@ QAT) on evidence rather than adjectives.
 
 ## 1. The one-line difference
 
-| | Typical answer | QAT v1.0.0 |
+| | Typical answer | QAT v2.2.0 |
 |---|---|---|
 | **Authority** | prompt instruction, API key, dashboard policy | signed, default-deny, expiring capability token checked by QAT code before a mediated action |
 | **Evidence** | logs, spans, narrative report, screenshots | content-addressed, Ed25519-signed hash chain + parent DAG with required `observed` / `inferred` classes |
@@ -87,7 +87,7 @@ Choose something else, or pair QAT with something else, if you need:
   legal hold, SSO, RBAC, or fleet dashboard. No coverage guarantee.
 - **A compliance certificate.** OWASP mapping only; no EU AI Act conformity claim.
 - **Independent third-party attestation of identity.** `qat proof verify` trusts the
-  embedded key unless you pin it; no timestamp authority or transparency log.
+  embedded key unless you pin it with `--public-key <64-hex>`; no timestamp authority or transparency log.
 - **Local natural-language reasoning.** No local LLM. Cloud routing needs an endpoint
   and key; the offline fallback is a deterministic brief, not a model.
 - **A hosted service or managed retention.** QAT is local-first by design.

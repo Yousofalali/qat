@@ -1,6 +1,11 @@
 # Architecture
 
-**QAT v1.0.0 · 2026-12-20 · what is wired, how the evidence flows, and where the trust boundaries are**
+**QAT v2.2.0 · 2026-12-20 · what is wired, how the evidence flows, and where the trust boundaries are**
+
+> **Scope note.** The core architecture and component test counts were written for the
+> v1.0.0 baseline. The current v2.2.0 command surface is indexed in
+> [COMMANDS.md](COMMANDS.md); v2.x additions (escrow, exec, flow, quorum, zk, immunity,
+> redaction, TPM reporting) are listed in [CHANGELOG.md](../CHANGELOG.md).
 
 QAT is a Rust workspace (15 crates), a Flutter Windows HUD, and a pre-registered
 benchmark harness. The v1.0.0 release claim is deliberately narrow: **the Agent
@@ -51,7 +56,7 @@ definition and [BENCHMARKS.md](BENCHMARKS.md) for what was measured.
 
 - **The boundary is outside the agent.** The operator mints scope; the operator's
   ledger key signs records. An agent that only receives mediated tools cannot mint
-  authority or write evidence. In v1.0.0 all components are local processes sharing a
+  authority or write evidence. In the default local deployment all components are local processes sharing a
   `QAT_HOME`, so this holds only if the agent cannot read that directory. See
   [THREAT_MODEL.md](THREAT_MODEL.md).
 - **Everything evidence-shaped goes through `qat-ledger`.** Engines use
@@ -173,10 +178,11 @@ parents/edges, mirror maps, head/as_of consistency, bundle hash and bundle signa
 It exits 0 (`{"ok": true, "records": N, "head": ...}`) or 1 (`{"ok": false,
 "error": ...}`).
 
-**Key-trust limit:** `verify` trusts the public key embedded in the bundle. Pinning a
-known ledger identity uses `SijillBundle::verify_with_public_key` (library API). CLI
-v0 has no `--public-key` flag, no external timestamp/transparency anchor, no
-revocation or freshness, and no coverage field.
+**Key-trust limit:** without a pin, `verify` trusts the public key embedded in the
+bundle. Pin a known ledger identity with `qat proof verify <proof> --public-key
+<64-hex>` (v2.0.0+) or `SijillBundle::verify_with_public_key` in code. There is no
+external timestamp/transparency anchor, no revocation or freshness, and no coverage
+field.
 
 ## 3. Components
 
@@ -195,7 +201,7 @@ The full workspace run (`cargo test --workspace`, 2026-12-20) is **492 passed, 0
 failed** (`wave2-workspace-tests.log`). `cargo check --workspace` finished clean
 (`wave1-workspace-check.log`).
 
-### 3.2 CLI surface (what is actually in the binary)
+### 3.2 CLI surface (v1.0.0 baseline; current = [COMMANDS.md](COMMANDS.md))
 
 ```
 qat                          launch the HUD (no-arg form; finds app/build/... or qat-hud.exe)
@@ -216,14 +222,16 @@ qat mesh serve --bind 127.0.0.1:4443 [--once 1]
 qat mesh join <peer> [--server-name localhost] [--message TEXT]
 ```
 
-`qat --version` prints `qat 1.0.0`. `qat doctor`'s required checks are
+`qat --version` prints the workspace version (`qat 2.2.0`). `qat doctor`'s required checks are
 `ledger_integrity` and the Rust `wasm32-wasip2` target; `flutter_toolchain`, `zword`,
 `hud_release` and `wsl2` are non-required checks/warnings. Its exit code is non-zero
 when a required check fails.
 
-**Not in the binary:** `qat wrap`, `qat kill`, `qat demo`, `qat bench`, `qat mcp`,
-`qat verify` (the command is `qat proof verify`). Design notes that mention these are
-plans, not the v1.0.0 interface.
+**Not in the binary:** `qat wrap`, `qat kill`, `qat bench`, `qat arena`, `qat verify`
+(the command is `qat proof verify`). Added after v1.0.0 and present in v2.2.0:
+`qat demo`, `qat proxy` (alias `mcp`), `qat wargame`, `qat dossier`, `qat capsule`,
+`qat escrow`, `qat proof redact` / `verify-redacted`, and `qat proof verify
+--public-key`. See [COMMANDS.md](COMMANDS.md) for the complete list.
 
 ### 3.3 Desktop HUD and FFI
 
@@ -368,7 +376,7 @@ record fields + prev_hash + public_key
 - **Operator → keys.** The operator's local files are the trust root. Whoever can read
   `QAT_HOME/keys` can sign. There is no HSM/KMS/remote signer and no separate recorder
   principal in v1.0.0.
-- **Verifier → signer identity.** `qat proof verify` trusts the embedded public key.
+- **Verifier → signer identity.** `qat proof verify` trusts the embedded public key unless pinned with `--public-key`.
   Pin a key out of band for identity; no external timestamp, transparency log or
   witness exists.
 - **Windows → kernel.** No kernel enforcement occurs on Windows. `qat-ring0` marks

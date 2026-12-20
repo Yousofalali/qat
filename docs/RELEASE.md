@@ -1,5 +1,14 @@
 # Release engineering — QAT 1.0.0
 
+> **v2.2.0 note (2026-12-20):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v2.2.0**;
+> its assets are published on the
+> [v2.2.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.2.0)
+> (`qat-v2.2.0-windows-x64-setup.exe`, `qat-v2.2.0-windows-x64.zip`,
+> `qat-v2.2.0-linux-x64.tar.gz`, `qat-v2.2.0-linux-x64.AppImage`,
+> `qat_2.2.0_amd64.deb`, `qat-2.2.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
+> hashes and sizes below as that recorded build only, not as current downloads.
+
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)
 **Last local validation:** 2026-12-20 (Windows host, Asia/Amman). Windows artifacts were built and
 smoke-tested; Linux packaging/CI is configuration only on this host (no WSL2 — see

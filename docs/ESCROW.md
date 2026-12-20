@@ -186,7 +186,8 @@ edits; they are integrity checks, not authentication (see below).
 * **Self-contained proofs prove possession of the embedded key.** `qat proof
   verify` / `SijillBundle::verify_json` checks internal consistency and the
   embedded Ed25519 key, as documented in `docs/QAT_PROOF_SPEC.md`. Trusting the
-  identity requires pinning `ledger_public_key` (surfaced in the check report
+  identity requires pinning `ledger_public_key` — `qat proof verify --public-key
+  <64-hex>` (v2.0.0+), as `escrow check` itself requires — (surfaced in the check report
   and release receipt) obtained out of band.
 * **Payloads are stored base64, not encrypted.** Escrow files that embed a
   payload are sensitive local artefacts. Use `--no-payload` for commitment-only

@@ -1,7 +1,8 @@
-# ZK Status — QAT v2.0.0
+# ZK Status — QAT v2.2.0
 
 **Date:** 2026-12-20
-**Short version:** QAT v2.0.0 does **not** ship a zero-knowledge prover or an
+**Status unchanged since v2.0.0; re-checked at v2.2.0.**
+**Short version:** QAT v2.2.0 does **not** ship a zero-knowledge prover or an
 in-browser zero-knowledge verifier. It ships **commitment-based
 selective-disclosure compliance receipts** (`qat-zk`) with optional Ed25519
 issuer attestation. Calling that "ZK" would be false. This page records what

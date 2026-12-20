@@ -1,6 +1,6 @@
 # Privacy: redacted proof projections and hardware-attestation honesty
 
-**Applies to:** QAT v2.1.0 (`qat proof redact`, `qat proof verify-redacted`,
+**Applies to:** QAT v2.2.0 (`qat proof redact`, `qat proof verify-redacted`,
 `qat doctor`).
 
 This page states exactly what the redaction tooling and the doctor hardware
@@ -227,7 +227,7 @@ omitted, and identity requires pinning the ledger key out of band.
   protect it separately. `proof_sha256` binds the exact original bytes, so a
   pretty-printed or re-saved original fails the SHA-256 check (fail closed).
 * **No re-signing and no issuer attestation of the projection.** An owner may
-  sign the projection separately with their own key, but QAT v2.1.0 does not do
+  sign the projection separately with their own key, but QAT v2.2.0 does not do
   that, and that signature would attest the projection, not the ledger's
   original evidence. `qat-zk` is a separate, record-level compliance-receipt
   tool; it is also commitment-based, not zero-knowledge.
