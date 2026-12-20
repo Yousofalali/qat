@@ -32,6 +32,9 @@ Not part of the v1.0.0 tag or its binaries/release assets. No new version tag ye
   unconditionally; DirectML native libraries are Windows-only. `qat-router` now enables
   `directml` only in `[target.'cfg(windows)'.dependencies]`; Windows feature tree still
   contains `ort feature "directml"`, Linux no longer requests it.
+- **Linux release runner** — ONNX Runtime's x86_64 Linux binary needs glibc 2.38+ /
+  newer libstdc++ symbols; `ubuntu-22.04` fails to link it. `linux-x64` now uses
+  `ubuntu-24.04` (Linux eBPF/Ring-0 remains **UNVERIFIED**; this only fixes the CLI link).
 - **Flaky ledger test** — `unique_prefix` now also checks non-node record ids (the edge),
   so a random edge-prefix collision no longer breaks `checkout_accepts_...`.
 - **LICENSE detection** — `LICENSE` is now the verbatim Apache-2.0 text; the scope preamble
