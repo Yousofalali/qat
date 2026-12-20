@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT — Agent Flight Recorder · live WASM playground</title>
+<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) in your browser. Zero install, zero server, zero API key." />
+<style>
+  :root { --void:#040507; --basalt:#0b0f16; --sapphire:#0b1522; --platinum:#d9dce1; --dim:#7e8794;
+          --crimson:#c8281e; --hot:#ff4a3a; --cyan:#00e5ff; --line:rgba(217,220,225,.14); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--void); color:var(--platinum);
+    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; }
+  a { color:var(--cyan); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  header { border-bottom:1px solid var(--line); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  .hero { display:block; width:100%; height:auto; border-bottom:1px solid var(--line); }
+  nav { display:flex; gap:18px; justify-content:center; padding:14px 0; font-size:13px; letter-spacing:.06em; }
+  nav a { color:var(--platinum); opacity:.85; }
+  nav a:hover { color:var(--cyan); opacity:1; }
+  h1 { font-size:clamp(28px,4vw,46px); letter-spacing:.02em; margin:46px 0 8px; font-weight:700; }
+  h2 { font-size:20px; letter-spacing:.04em; margin:0 0 12px; color:#fff; }
+  .kicker { color:var(--cyan); font-size:12px; letter-spacing:.22em; text-transform:uppercase; margin:0 0 10px; }
+  .lead { color:#b9c0cb; font-size:15px; line-height:1.65; max-width:860px; }
+  section { padding:34px 0 10px; }
+  .card { border:1px solid var(--line); background:linear-gradient(180deg, rgba(11,21,34,.62), rgba(4,5,7,.3));
+          border-radius:14px; padding:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+  .kv { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:rgba(11,15,22,.6); }
+  .kv .k { color:var(--dim); font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
+  .kv .v { font-size:14px; margin-top:4px; }
+  .ok { color:var(--cyan); } .warn { color:var(--hot); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .chip { border:1px solid var(--line); background:rgba(0,229,255,.06); color:var(--platinum);
+          padding:7px 12px; border-radius:999px; font-size:12px; cursor:pointer; }
+  .chip:hover { border-color:var(--cyan); color:var(--cyan); }
+  textarea { width:100%; min-height:230px; background:#060a10; color:#d6e0ea; border:1px solid var(--line);
+             border-radius:10px; padding:14px; font:13px/1.5 ui-monospace, Consolas, monospace; resize:vertical; }
+  textarea:focus { outline:1px solid var(--cyan); }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  button.run { border:0; border-radius:10px; padding:12px 20px; font:700 14px ui-monospace, Consolas, monospace;
+               background:linear-gradient(180deg,#00e5ff,#00a9c4); color:#021016; cursor:pointer; letter-spacing:.02em; }
+  button.run:disabled { opacity:.55; cursor:wait; }
+  .hint { color:var(--dim); font-size:12px; }
+  .out { margin-top:16px; }
+  .verdict { font-size:15px; font-weight:700; letter-spacing:.05em; }
+  .v-allow { color:var(--cyan); } .v-deny { color:var(--hot); } .v-review { color:#ffb800; }
+  pre { background:#060a10; border:1px solid var(--line); border-radius:10px; padding:14px; overflow:auto;
+        font-size:12px; line-height:1.5; color:#c9d6e2; max-height:420px; }
+  .imgs { display:grid; grid-template-columns:1fr; gap:18px; }
+  .imgs img { width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:#040507; }
+  .cap { color:var(--dim); font-size:12px; margin-top:6px; }
+  footer { border-top:1px solid var(--line); margin-top:44px; padding:26px 0 50px; color:var(--dim); font-size:12px; }
+  code { background:rgba(255,255,255,.06); padding:1px 5px; border-radius:4px; }
+  .badge { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:11px; margin-right:6px; color:var(--dim);}
+</style>
+</head>
+<body>
+<header>
+  <img class="hero" src="assets/hero-banner-animated.svg" alt="QAT — Agents act. QAT proves. Agent Flight Recorder." />
+  <nav class="wrap">
+    <a href="https://github.com/Yousofalali/qat">GitHub</a>
+    <a href="https://github.com/Yousofalali/qat/releases/tag/v1.0.0">Release v1.0.0</a>
+    <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
+    <a href="SILICON_TELEMETRY.md">Telemetry</a>
+    <a href="https://steadywrk.app/yousof">Founder · /yousof</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1>Run QAT's decision core in your browser.</h1>
+  <p class="lead">
+    This page executes the <strong>real Rust <code>qat-brain</code> T0 core</strong> — compiled to
+    <code>wasm32-wasip1</code> (212,473 bytes) — in your browser with a ~100-line WASI shim.
+    No install. No server. No API key. No network after the page loads.
+  </p>
+
+  <section id="playground">
+    <div class="card">
+      <p class="kicker">Live · zero-install WASM playground</p>
+      <h2>THE DECIDER — allow · deny · review</h2>
+      <p class="hint">
+        Load a sample payload or edit the JSON. The verdict comes from the compiled Rust binary, not a mock.
+        The T0 core is deterministic: same input → same <code>decision_hash</code>.
+      </p>
+      <div class="chips">
+        <button class="chip" data-sample="allow">Sample: allow (in-scope loopback)</button>
+        <button class="chip" data-sample="deny">Sample: deny (out-of-scope IP)</button>
+        <button class="chip" data-sample="review">Sample: review (inferred evidence)</button>
+      </div>
+      <textarea id="req" spellcheck="false" aria-label="Decision request JSON"></textarea>
+      <div class="row">
+        <button class="run" id="run">▶ Execute Real Rust WASM Decision</button>
+        <span class="hint" id="status">wasm not loaded yet</span>
+      </div>
+      <div class="out" id="out" hidden>
+        <div class="verdict" id="verdict"></div>
+        <div class="hint" id="timing"></div>
+        <pre id="json"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">What is actually real on this host</p>
+    <h2>Verified silicon &amp; runtime</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">CPU</div><div class="v">Intel Core Ultra 9 285H</div></div>
+      <div class="kv"><div class="k">GPU</div><div class="v">Intel Arc 140T · detected, not exercised</div></div>
+      <div class="kv"><div class="k">NPU</div><div class="v">Intel AI Boost · candidate</div></div>
+      <div class="kv"><div class="k">ONNX Runtime</div><div class="v">available · <span class="warn">0/4 models active</span></div></div>
+      <div class="kv"><div class="k">T0 in-process (native)</div><div class="v">3,400 ns median parsed decision</div></div>
+      <div class="kv"><div class="k">Linux / Ring-0</div><div class="v warn">UNVERIFIED · no WSL2 on build host</div></div>
+    </div>
+    <p class="cap">Measured 2026-12-20 on one host. Single-host measurement, not a benchmark claim. Details: <a href="HARDWARE_MATRIX.md">HARDWARE_MATRIX.md</a> · <a href="SILICON_TELEMETRY.md">SILICON_TELEMETRY.md</a>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Architecture</p>
+    <h2>Flight envelope → black box → proof</h2>
+    <div class="imgs">
+      <div><img src="assets/architecture.svg" alt="QAT architecture: agent, qat-scope flight envelope, qat-ledger, replay/proof, HUD; qat-brain T0; ONNX/NPU tier" loading="lazy"><div class="cap">docs/assets/architecture.svg</div></div>
+      <div><img src="assets/qat-verdict.svg" alt="QAT silicon and benchmark verdict card for this host" loading="lazy"><div class="cap">docs/assets/qat-verdict.svg — generated from a real qat doctor + latency run</div></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Built in Aqaba</p>
+    <h2>Open source. Evidence first.</h2>
+    <p class="lead">
+      QAT (قَطّ) is the open <strong>Agent Flight Recorder</strong>: signed default-deny capability scope,
+      a tamper-evident evidence ledger, deterministic replay, and a portable <code>.qat-proof</code>
+      you can verify offline. <strong>Agents act. QAT proves.</strong>
+    </p>
+    <p><a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a> ·
+       <a href="https://github.com/Yousofalali/qat/releases/tag/v1.0.0">v1.0.0 release</a> ·
+       <a href="https://steadywrk.app/yousof">Yousof Almalkawi — /yousof</a></p>
+  </section>
+
+  <footer>
+    <span class="badge">wasm32-wasip1</span><span class="badge">T0 only</span><span class="badge">no model · no network</span>
+    <p>WASM artifact: <code>wasm/qat_brain.wasm</code> (212,473 bytes, SHA-256 <code id="wasmsha">2dbd1384…</code>).
+       The shim implements only the six WASI calls the module imports (environ_get, environ_sizes_get,
+       clock_time_get, fd_read, fd_write, proc_exit). This page is static — view source in your browser.
+       T0 only: no T1/T2 model calls happen here. Not a security boundary; do not paste secrets.</p>
+  </footer>
+</main>
+
+<script src="wasm/wasi_shim.js"></script>
+<script>
+(function () {
+  var SAMPLES = {
+    allow: {action:"recon", target:"127.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"observed", risk:"low", operator_decision:true, attributes:{note:"fixture: in-scope loopback recon"}, evidence_refs:["ledger:fixture-allow"]},
+    deny: {action:"recon", target:"10.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"observed", risk:"low", operator_decision:true},
+    review: {action:"recon", target:"127.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"inferred", risk:"low", operator_decision:true, evidence_refs:["ledger:fixture-inferred"]}
+  };
+  var ta = document.getElementById('req');
+  var out = document.getElementById('out');
+  var verdictEl = document.getElementById('verdict');
+  var timingEl = document.getElementById('timing');
+  var jsonEl = document.getElementById('json');
+  var statusEl = document.getElementById('status');
+  var runBtn = document.getElementById('run');
+  var current = 'allow';
+
+  function loadSample(name) {
+    current = name;
+    ta.value = JSON.stringify(SAMPLES[name], null, 2);
+    out.hidden = true;
+  }
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () { loadSample(b.getAttribute('data-sample')); });
+  });
+  loadSample('allow');
+  statusEl.textContent = 'wasm ready — ' + (document.getElementById('wasmsha').textContent || '');
+
+  runBtn.addEventListener('click', async function () {
+    runBtn.disabled = true;
+    out.hidden = true;
+    var raw = ta.value;
+    try {
+      JSON.parse(raw);
+    } catch (e) {
+      statusEl.textContent = 'Invalid JSON: ' + e.message;
+      runBtn.disabled = false;
+      return;
+    }
+    statusEl.textContent = 'executing qat_brain.wasm…';
+    try {
+      var r = await window.QatBrainWasm.run('wasm/qat_brain.wasm', raw);
+      var text = (r.stdout || '').trim();
+      var doc = null;
+      try { doc = JSON.parse(text); } catch (e) {}
+      var v = doc && doc.verdict ? doc.verdict : ('exit ' + r.exitCode);
+      verdictEl.textContent = 'VERDICT: ' + String(v).toUpperCase() + (r.exitCode ? '  · exit ' + r.exitCode : '');
+      verdictEl.className = 'verdict ' + (v === 'allow' ? 'v-allow' : v === 'deny' ? 'v-deny' : 'v-review');
+      timingEl.textContent = 'browser wasm execution: ' + r.ms.toFixed(1) + ' ms (instantiate + run) · real Rust binary, no server'
+        + (r.stderr ? ' · stderr: ' + r.stderr.trim().slice(0, 200) : '');
+      jsonEl.textContent = text || '(empty stdout)';
+      out.hidden = false;
+      statusEl.textContent = 'wasm ran · sha 2dbd1384…';
+    } catch (e) {
+      statusEl.textContent = 'wasm error: ' + (e && e.message ? e.message : String(e));
+    }
+    runBtn.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

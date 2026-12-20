@@ -1,0 +1,7 @@
+# QAT Stream Studio telemetry bridge (Python 3.10+)
+# Required for telemetry_ws.py and the live HUD WebSocket feed.
+websockets>=12
+
+# Optional machine sensors for CPU/memory. The bridge still runs without it
+# and the HUD shows CPU/MEM as "—" with an event-log warning.
+psutil>=5.9

@@ -51,6 +51,18 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 - [CITATION.cff](https://github.com/Yousofalali/qat/blob/main/CITATION.cff): citation metadata; no DOI is claimed yet.
 - Contributing & conduct: [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](https://github.com/Yousofalali/qat/blob/main/CODE_OF_CONDUCT.md)
 
+## MCP server & agent integration
+
+- [mcp/README.md](https://github.com/Yousofalali/qat/blob/main/mcp/README.md): stdio **MCP server** (stdlib Python, no deps, no network) exposing `qat_doctor`, `qat_brain_decide`, `qat_scope_check`, `qat_ledger_verify`, `qat_proof_verify`; JSON-RPC 2.0 newline-delimited, protocol `2025-06-18`.
+- Run: `python mcp/qat_mcp_server.py` (auto-detects `target/release/qat.exe`, `dist/qat/qat.exe` or `QAT_BIN`). Claude Code: `claude mcp add qat -- python <repo>/mcp/qat_mcp_server.py`.
+- `qat brain decide --input <file|->`: deterministic offline T0 decision core — allow / deny / review with reasons + BLAKE3 decision hash; no model, no API key.
+
+## Silicon & benchmark receipts
+
+- [docs/HARDWARE_MATRIX.md](https://github.com/Yousofalali/qat/blob/main/docs/HARDWARE_MATRIX.md): `qat doctor` truth — Intel Core Ultra 9 285H, Arc 140T, Intel AI Boost NPU candidate; ONNX Runtime available but **0 ONNX models active**; DirectML build-supported, not active; WSL2 absent → **Linux / Ring-0 UNVERIFIED**.
+- [benchmarks/RESULTS.json](https://github.com/Yousofalali/qat/blob/main/benchmarks/RESULTS.json): single-host silicon shootout (not a QAT Bench claim) — T0 CPU in-process ~3.4 µs median parsed decision, CLI round-trip ~18.5 ms, wasm32-wasip1 under wasmtime ~24.7 ms; ONNX/NPU not benchmarked (no model active).
+- [docs/SILICON_TELEMETRY.md](https://github.com/Yousofalali/qat/blob/main/docs/SILICON_TELEMETRY.md) · [docs/assets/qat-verdict.svg](https://github.com/Yousofalali/qat/blob/main/docs/assets/qat-verdict.svg) — verdict card from the same measurements.
+
 ## Optional
 
 - [RELEASE](https://github.com/Yousofalali/qat/blob/main/docs/RELEASE.md) — release process, artefacts, checksums, verification.

@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>QAT Stream Studio — Broadcast HUD</title>
+  <style>
+    :root {
+      --ink: #040507;
+      --ink-2: #0B1522;
+      --cyan: #00E5FF;
+      --crimson: #C8281E;
+      --platinum: #D9DCE1;
+      --white: #F2F5F7;
+      --muted: #8C9AA9;
+      --line: rgba(217, 220, 225, 0.14);
+      --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+      --display: "Bahnschrift", "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+    }
+
+    body {
+      color: var(--platinum);
+      font-family: var(--display);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Optional browser-preview backdrop. OBS uses the default transparent page. */
+    body.preview-bg {
+      background:
+        radial-gradient(1100px 700px at 12% 0%, rgba(0, 229, 255, 0.11), transparent 65%),
+        radial-gradient(900px 700px at 96% 100%, rgba(200, 40, 30, 0.12), transparent 64%),
+        linear-gradient(140deg, #040507 0%, #07101A 55%, #0B1522 100%);
+    }
+
+    body.preview-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(217, 220, 225, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 220, 225, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black, transparent 82%);
+      mask-image: radial-gradient(ellipse at 50% 45%, black, transparent 82%);
+    }
+
+    .hud {
+      position: relative;
+      z-index: 1;
+      width: 1920px;
+      height: 1080px;
+      padding: 40px 54px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .glass {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(4, 5, 7, 0.94) 0%, rgba(7, 13, 21, 0.91) 48%, rgba(11, 21, 34, 0.86) 100%);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      backdrop-filter: blur(18px) saturate(120%);
+      overflow: hidden;
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.65) 18%, rgba(217, 220, 225, 0.35) 55%, transparent);
+      opacity: 0.8;
+    }
+
+    /* ── top bar ───────────────────────────────────────────── */
+    .topbar {
+      flex: 0 0 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.18));
+    }
+
+    .brand-line {
+      display: flex;
+      align-items: baseline;
+      gap: 11px;
+      line-height: 1;
+    }
+
+    .brand-name {
+      color: var(--white);
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-slash {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .brand-sub {
+      color: var(--platinum);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+    }
+
+    .brand-tag {
+      margin-top: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.19em;
+      white-space: nowrap;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid rgba(200, 40, 30, 0.74);
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(135deg, rgba(200, 40, 30, 0.22) 0 6px, rgba(200, 40, 30, 0.08) 6px 12px);
+      color: #FFD7D1;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      box-shadow: 0 0 26px rgba(200, 40, 30, 0.18);
+    }
+
+    .demo-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px rgba(200, 40, 30, 0.9);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(11, 21, 34, 0.78);
+      color: #C8D2DB;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 rgba(0, 229, 255, 0);
+    }
+
+    .status-chip[data-state="live"] {
+      border-color: rgba(0, 229, 255, 0.34);
+      color: #DFFCFF;
+      background: rgba(0, 229, 255, 0.07);
+    }
+
+    .status-chip[data-state="live"] .status-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.9);
+      animation: live-pulse 2.2s ease-in-out infinite;
+    }
+
+    .status-chip[data-state="demo"] {
+      border-color: rgba(200, 40, 30, 0.56);
+      color: #FFD7D1;
+      background: rgba(200, 40, 30, 0.13);
+    }
+
+    .status-chip[data-state="demo"] .status-dot {
+      background: var(--crimson);
+      box-shadow: 0 0 10px rgba(200, 40, 30, 0.9);
+    }
+
+    .status-chip[data-state="connecting"] .status-dot,
+    .status-chip[data-state="reconnecting"] .status-dot {
+      background: var(--platinum);
+      animation: live-pulse 1.1s ease-in-out infinite;
+    }
+
+    .status-chip[data-state="reconnecting"] {
+      border-color: rgba(200, 40, 30, 0.5);
+      color: #FFCFC9;
+    }
+
+    .status-chip[data-state="reconnecting"] .status-dot {
+      background: var(--crimson);
+    }
+
+    @keyframes live-pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.82); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    .top-rule {
+      width: 1px;
+      height: 34px;
+      margin: 0 4px;
+      background: var(--line);
+    }
+
+    .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      min-width: 126px;
+    }
+
+    #clock {
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    #date {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* ── main grid ─────────────────────────────────────────── */
+    .layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.43fr) minmax(0, 0.93fr);
+      gap: 22px;
+    }
+
+    .stage-col {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #AEBDCA;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.21em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .eyebrow .idx {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow .idx::after {
+      content: "/";
+      margin-left: 8px;
+      color: rgba(217, 220, 225, 0.32);
+    }
+
+    /* ── mission banner ────────────────────────────────────── */
+    .mission-panel {
+      flex: 0 0 auto;
+      min-height: 186px;
+      padding: 23px 30px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 28px;
+      align-items: center;
+    }
+
+    .mission-panel::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 38px;
+      height: 38px;
+      border-right: 1px solid rgba(217, 220, 225, 0.16);
+      border-bottom: 1px solid rgba(217, 220, 225, 0.16);
+      pointer-events: none;
+    }
+
+    .mission-copy { min-width: 0; }
+
+    .mission-title {
+      margin: 10px 0 0;
+      max-width: 760px;
+      color: var(--white);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .countdown-block {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      min-width: 206px;
+      padding-left: 28px;
+      border-left: 1px solid var(--line);
+    }
+
+    .countdown {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 72px;
+      font-weight: 600;
+      line-height: 0.92;
+      letter-spacing: -0.065em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 34px rgba(0, 229, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    .countdown.is-long { font-size: 55px; letter-spacing: -0.055em; }
+    .countdown.is-zero { color: var(--crimson); text-shadow: 0 0 28px rgba(200, 40, 30, 0.28); }
+
+    .countdown-label {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .mission-progress {
+      grid-column: 1 / -1;
+      position: relative;
+      height: 3px;
+      margin-top: 18px;
+      border-radius: 999px;
+      background: rgba(217, 220, 225, 0.1);
+      overflow: hidden;
+    }
+
+    .mission-progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(200, 40, 30, 0.85) 0%, var(--cyan) 18%, #B6F8FF 78%, var(--platinum) 100%);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+      transition: width 0.35s linear;
+    }
+
+    /* ── signal panel ──────────────────────────────────────── */
+    .signal-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 19px 26px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .signal-readout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.13em;
+      white-space: nowrap;
+    }
+
+    .signal-readout .sep { opacity: 0.35; }
+
+    .signal-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #B9C7D4;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+
+    .signal-mode::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .signal-mode[data-state="live"] { color: var(--cyan); }
+    .signal-mode[data-state="live"]::before { background: var(--cyan); box-shadow: 0 0 9px rgba(0, 229, 255, 0.9); }
+    .signal-mode[data-state="requesting"] { color: var(--platinum); }
+    .signal-mode[data-state="requesting"]::before { background: var(--platinum); animation: live-pulse 1s infinite; }
+    .signal-mode[data-state="demo"] { color: #FFC9C2; }
+    .signal-mode[data-state="demo"]::before { background: var(--crimson); box-shadow: 0 0 9px rgba(200, 40, 30, 0.8); }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin: 10px 0 12px;
+      border: 1px solid rgba(217, 220, 225, 0.075);
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 43%, rgba(0, 229, 255, 0.075), transparent 45%),
+        linear-gradient(180deg, rgba(4, 5, 7, 0.52), rgba(11, 21, 34, 0.28));
+    }
+
+    #waveform {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-tag {
+      position: absolute;
+      z-index: 1;
+      color: rgba(217, 220, 225, 0.44);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.18em;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    .canvas-tag.left { left: 16px; top: 14px; }
+    .canvas-tag.right { right: 16px; top: 14px; }
+
+    .signal-foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .mic-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 17px;
+      border: 1px solid rgba(0, 229, 255, 0.44);
+      border-radius: 11px;
+      background: rgba(0, 229, 255, 0.08);
+      color: #E2FCFF;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .mic-btn:hover:not(:disabled) {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: rgba(0, 229, 255, 0.8);
+    }
+
+    .mic-btn:active:not(:disabled) { transform: translateY(1px); }
+    .mic-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .mic-btn[aria-pressed="true"] {
+      border-color: rgba(200, 40, 30, 0.72);
+      background: rgba(200, 40, 30, 0.16);
+      color: #FFE0DB;
+    }
+
+    .mic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-color: var(--line);
+      background: rgba(11, 21, 34, 0.55);
+      color: #C0CAD3;
+    }
+
+    .mic-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+
+    .mic-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .mic-state {
+      color: #D6DEE6;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      line-height: 1.2;
+    }
+
+    .mic-state[data-status="live"] { color: var(--cyan); }
+    .mic-state[data-status="requesting"] { color: var(--platinum); }
+    .mic-state[data-status="demo"] { color: #FFB5AC; }
+
+    .mic-detail {
+      min-height: 25px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.42;
+      letter-spacing: 0.015em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .privacy-note {
+      flex: 0 0 auto;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+      color: rgba(217, 220, 225, 0.43);
+      font-family: var(--mono);
+      font-size: 8px;
+      line-height: 1.65;
+      letter-spacing: 0.13em;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ── telemetry panel ───────────────────────────────────── */
+    .telemetry-panel {
+      min-width: 0;
+      min-height: 0;
+      padding: 23px 24px 17px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .telemetry-panel::after {
+      content: "";
+      position: absolute;
+      right: 13px;
+      bottom: 13px;
+      width: 34px;
+      height: 34px;
+      border-right: 1px solid rgba(217, 220, 225, 0.15);
+      border-bottom: 1px solid rgba(217, 220, 225, 0.15);
+      pointer-events: none;
+    }
+
+    .telemetry-panel > :not(.demo-watermark) { position: relative; z-index: 1; }
+
+    .demo-watermark {
+      position: absolute;
+      z-index: 0;
+      right: -10px;
+      bottom: 56px;
+      color: rgba(200, 40, 30, 0.105);
+      font-family: var(--display);
+      font-size: 164px;
+      font-weight: 800;
+      letter-spacing: -0.08em;
+      line-height: 1;
+      transform: rotate(-6deg);
+      transform-origin: right bottom;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .panel-title {
+      margin: 8px 0 0;
+      color: var(--white);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: 0.015em;
+    }
+
+    .mode-badge {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      white-space: nowrap;
+    }
+
+    .mode-badge[data-state="live"] {
+      border-color: rgba(0, 229, 255, 0.36);
+      background: rgba(0, 229, 255, 0.07);
+      color: #D9FBFF;
+    }
+
+    .mode-badge[data-state="demo"] {
+      border-color: rgba(200, 40, 30, 0.62);
+      background: rgba(200, 40, 30, 0.14);
+      color: #FFD0CA;
+    }
+
+    .mode-badge[data-state="reconnecting"] {
+      border-color: rgba(200, 40, 30, 0.4);
+      color: #FFC9C2;
+    }
+
+    .host-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 10px 0 11px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    #host {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #CDD7E0;
+      letter-spacing: 0.06em;
+      font-size: 10px;
+    }
+
+    .host-rule {
+      flex: 1 1 auto;
+      height: 1px;
+      margin: 0 3px;
+      background: rgba(217, 220, 225, 0.1);
+    }
+
+    .local-pill {
+      flex: 0 0 auto;
+      color: rgba(0, 229, 255, 0.72);
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+
+    .tile-grid {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .tile {
+      position: relative;
+      min-width: 0;
+      min-height: 112px;
+      padding: 13px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(217, 220, 225, 0.095);
+      border-radius: 13px;
+      background:
+        radial-gradient(130px 90px at 15% 0%, rgba(0, 229, 255, 0.08), transparent 70%),
+        rgba(11, 21, 34, 0.58);
+      overflow: hidden;
+    }
+
+    .tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 13px;
+      width: 22px;
+      height: 2px;
+      background: var(--cyan);
+      opacity: 0.65;
+    }
+
+    .tile-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #9EADBC;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.19em;
+      line-height: 1.1;
+    }
+
+    .tile-code {
+      color: rgba(217, 220, 225, 0.24);
+      font-size: 7.5px;
+      letter-spacing: 0.06em;
+    }
+
+    .tile-value {
+      display: flex;
+      align-items: center;
+      height: 40px;
+      margin-top: 5px;
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-value.is-text {
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+    }
+
+    .tile-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      line-height: 1.42;
+      letter-spacing: 0.015em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+      min-height: 24px;
+    }
+
+    .tile.is-missing .tile-value { color: rgba(217, 220, 225, 0.42); }
+
+    .events-block {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-top: 15px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .events-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .events-title {
+      color: #A7B6C4;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.19em;
+    }
+
+    .events-title span { color: rgba(0, 229, 255, 0.62); }
+
+    .events-count {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    #events { color: #D5DEE7; font-size: 10px; }
+
+    .events-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0 3px 0 0;
+      list-style: none;
+      overflow: hidden;
+    }
+
+    .event-item {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr);
+      column-gap: 10px;
+      padding: 9px 0 10px;
+      border-bottom: 1px solid rgba(217, 220, 225, 0.065);
+    }
+
+    .event-item:last-child { border-bottom: 0; }
+
+    .event-rail {
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .event-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--platinum);
+      box-shadow: 0 0 0 3px rgba(217, 220, 225, 0.06);
+    }
+
+    .event-item[data-level="warn"] .event-dot {
+      background: #FFB24D;
+      box-shadow: 0 0 0 3px rgba(255, 178, 77, 0.09);
+    }
+
+    .event-item[data-level="error"] .event-dot {
+      background: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(200, 40, 30, 0.12);
+    }
+
+    .event-item[data-level="info"] .event-dot { background: var(--cyan); }
+
+    .event-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 4px;
+      min-width: 0;
+    }
+
+    .event-source {
+      color: #D5E0E9;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-time {
+      color: rgba(217, 220, 225, 0.36);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .event-msg {
+      color: #B9C5D0;
+      font-family: var(--display);
+      font-size: 13px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .event-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 110px;
+      color: rgba(217, 220, 225, 0.32);
+      font-family: var(--mono);
+      font-size: 22px;
+      letter-spacing: 0.1em;
+    }
+
+    .event-empty.is-absent { flex-direction: column; gap: 8px; font-size: 14px; }
+    .event-empty.is-absent::after {
+      content: "NO EVENTS REPORTED";
+      font-size: 8px;
+      letter-spacing: 0.18em;
+    }
+
+    .telemetry-foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .sync-mark {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .telemetry-panel[data-feed="live"] .sync-mark {
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.75);
+    }
+
+    .telemetry-panel[data-feed="demo"] .sync-mark {
+      background: var(--crimson);
+      box-shadow: 0 0 8px rgba(200, 40, 30, 0.7);
+    }
+
+    #telemetry-updated {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #telemetry-source {
+      flex: 0 0 auto;
+      color: rgba(217, 220, 225, 0.36);
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .telemetry-panel.is-stale .tile-value,
+    .telemetry-panel.is-stale .events-list { opacity: 0.6; }
+
+    /* ── ticker ────────────────────────────────────────────── */
+    .ticker-strip {
+      flex: 0 0 56px;
+      display: flex;
+      align-items: stretch;
+      border-radius: 14px;
+    }
+
+    .ticker-strip::before { left: 18px; right: 18px; }
+    .ticker-strip::after { display: none; }
+
+    .ticker-label {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 21px 0 22px;
+      border-right: 1px solid var(--line);
+      color: #D7E2EB;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    .ticker-light {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+    }
+
+    .ticker-viewport {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+      animation: ticker-scroll 58s linear infinite;
+    }
+
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .ticker-half {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 19px;
+      white-space: nowrap;
+    }
+
+    .ticker-key {
+      color: rgba(217, 220, 225, 0.48);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+    }
+
+    .ticker-val {
+      color: #E8EEF3;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.015em;
+    }
+
+    .ticker-demo {
+      padding: 2px 5px;
+      border: 1px solid rgba(200, 40, 30, 0.58);
+      border-radius: 4px;
+      color: #FFBDB5;
+      font-family: var(--mono);
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+    }
+
+    .ticker-sep {
+      color: rgba(0, 229, 255, 0.55);
+      font-size: 7px;
+      margin-left: 19px;
+      transform: translateY(-1px);
+    }
+
+    .ticker-mode {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      border-left: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+      white-space: nowrap;
+    }
+
+    .ticker-mode.is-demo { color: #FFBDB5; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation-duration: 150s; }
+      .status-chip[data-state="live"] .status-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hud" id="hud" aria-label="QAT stream broadcast overlay">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" role="presentation">
+            <defs>
+              <linearGradient id="star-fill" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#00E5FF" stop-opacity="0.22"/>
+                <stop offset="0.55" stop-color="#0B1522" stop-opacity="0.45"/>
+                <stop offset="1" stop-color="#D9DCE1" stop-opacity="0.14"/>
+              </linearGradient>
+              <linearGradient id="star-line" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#D9DCE1"/>
+                <stop offset="0.42" stop-color="#00E5FF"/>
+                <stop offset="1" stop-color="#8EB8C4"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" stroke="#D9DCE1" stroke-opacity="0.15"/>
+            <circle cx="32" cy="32" r="24" stroke="#00E5FF" stroke-opacity="0.2" stroke-dasharray="1 5"/>
+            <polygon points="32,5 36,22.3 51.8,12.2 41.7,28 59,32 41.7,36 51.8,51.8 36,41.7 32,59 28,41.7 12.2,51.8 22.3,36 5,32 22.3,28 12.2,12.2 28,22.3"
+                     fill="url(#star-fill)" stroke="url(#star-line)" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="32" cy="32" r="5.5" fill="#040507" stroke="#00E5FF" stroke-width="1.2"/>
+            <circle cx="32" cy="32" r="1.8" fill="#00E5FF"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-line">
+            <span class="brand-name">QAT</span>
+            <span class="brand-slash">//</span>
+            <span class="brand-sub">STREAM STUDIO</span>
+          </div>
+          <div class="brand-tag">AGENT FLIGHT RECORDER · FROM AQABA, WITH PROOF</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="demo-badge" id="demo-badge" hidden>DEMO · SYNTHETIC TELEMETRY</div>
+        <div class="status-chip" id="ws-chip" data-state="connecting" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="ws-state">CONNECTING</span>
+        </div>
+        <div class="top-rule" aria-hidden="true"></div>
+        <div class="clock">
+          <span id="clock">--:--:--</span>
+          <span id="date">—</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="stage-col">
+        <section class="mission-panel glass" aria-labelledby="mission">
+          <div class="mission-copy">
+            <div class="eyebrow"><span class="idx">01</span> Current mission</div>
+            <h1 class="mission-title" id="mission">QAT LIVE · PROOF OR IT DIDN’T HAPPEN</h1>
+          </div>
+          <div class="countdown-block">
+            <div class="eyebrow">T-minus</div>
+            <div class="countdown" id="countdown" aria-live="off">15:00</div>
+            <div class="countdown-label" id="countdown-label">STARTS IN</div>
+          </div>
+          <div class="mission-progress" aria-hidden="true">
+            <div class="mission-progress-fill" id="countdown-progress"></div>
+          </div>
+        </section>
+
+        <section class="signal-panel glass" aria-labelledby="signal-heading">
+          <div class="panel-head">
+            <div class="eyebrow" id="signal-heading"><span class="idx">02</span> Voice / signal</div>
+            <div class="signal-readout">
+              <span class="signal-mode" id="signal-mode" data-state="off">IDLE</span>
+              <span class="sep">/</span>
+              <span>LOCAL AUDIO ONLY</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="waveform" role="img" aria-label="Audio-reactive waveform and orbital visualiser. Microphone is off until enabled."></canvas>
+            <span class="canvas-tag left">SPECTRAL ORB</span>
+            <span class="canvas-tag right" id="canvas-tag">IDLE</span>
+          </div>
+
+          <div class="signal-foot">
+            <button type="button" class="mic-btn" id="mic-toggle" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2.5" width="6" height="12" rx="3"/>
+                <path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8.5 22h7"/>
+              </svg>
+              <span id="mic-toggle-label">ENABLE MICROPHONE</span>
+            </button>
+            <div class="mic-readout" aria-live="polite">
+              <span class="mic-state" id="mic-state" data-status="off">MIC OFF</span>
+              <span class="mic-detail" id="mic-detail">Click to allow microphone access. Audio stays in this browser.</span>
+            </div>
+            <div class="privacy-note" id="privacy-note">LOCAL ONLY<br>NO RECORDING · NO UPLOAD</div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="telemetry-panel glass" id="telemetry" data-feed="connecting" aria-labelledby="telemetry-heading">
+        <div class="demo-watermark" id="demo-watermark" hidden aria-hidden="true">DEMO</div>
+
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow" id="telemetry-heading"><span class="idx">03</span> System telemetry</div>
+            <h2 class="panel-title" id="telemetry-title">LIVE MACHINE STATE</h2>
+          </div>
+          <div class="mode-badge" id="telemetry-mode" data-state="connecting">AWAITING FEED</div>
+        </div>
+
+        <div class="host-row">
+          <span>HOST</span>
+          <span id="host">—</span>
+          <span class="host-rule" aria-hidden="true"></span>
+          <span class="local-pill">LOCALHOST ONLY</span>
+        </div>
+
+        <div class="tile-grid">
+          <div class="tile" id="tile-cpu">
+            <div class="tile-label"><span>CPU</span><span class="tile-code">01</span></div>
+            <div class="tile-value" id="cpu">—</div>
+            <div class="tile-sub" id="cpu-sub">awaiting local sample</div>
+          </div>
+          <div class="tile" id="tile-mem">
+            <div class="tile-label"><span>MEM</span><span class="tile-code">02</span></div>
+            <div class="tile-value" id="mem">—</div>
+            <div class="tile-sub" id="mem-sub">awaiting local sample</div>
+          </div>
+          <div class="tile" id="tile-gpu">
+            <div class="tile-label"><span>GPU</span><span class="tile-code">03</span></div>
+            <div class="tile-value" id="gpu">—</div>
+            <div class="tile-sub" id="gpu-sub">awaiting local report</div>
+          </div>
+          <div class="tile" id="tile-npu">
+            <div class="tile-label"><span>NPU</span><span class="tile-code">04</span></div>
+            <div class="tile-value" id="npu">—</div>
+            <div class="tile-sub" id="npu-sub">awaiting local report</div>
+          </div>
+          <div class="tile" id="tile-backend">
+            <div class="tile-label"><span>BACKEND</span><span class="tile-code">05</span></div>
+            <div class="tile-value is-text" id="backend">—</div>
+            <div class="tile-sub" id="backend-sub">awaiting local report</div>
+          </div>
+          <div class="tile" id="tile-release">
+            <div class="tile-label"><span>RELEASE</span><span class="tile-code">06</span></div>
+            <div class="tile-value is-text" id="release">—</div>
+            <div class="tile-sub" id="release-sub">awaiting local report</div>
+          </div>
+        </div>
+
+        <div class="events-block">
+          <div class="events-head">
+            <div class="events-title">EVENT LOG <span>//</span> LATEST</div>
+            <div class="events-count"><span id="events">—</span> REPORTED</div>
+          </div>
+          <ul class="events-list" id="events-list" aria-live="polite">
+            <li class="event-empty is-absent">—</li>
+          </ul>
+        </div>
+
+        <div class="telemetry-foot">
+          <span class="sync-mark" aria-hidden="true"></span>
+          <span id="telemetry-updated">AWAITING TELEMETRY</span>
+          <span id="telemetry-source">ws://localhost:8765</span>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="ticker-strip glass" id="ticker" aria-label="Telemetry ticker">
+      <div class="ticker-label">
+        <span class="ticker-light" aria-hidden="true"></span>
+        <span>QAT // SIGNAL</span>
+      </div>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="ticker-track">
+          <div class="ticker-half" id="ticker-a"></div>
+          <div class="ticker-half" id="ticker-b" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ticker-mode" id="ticker-mode">LOCAL</div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const WS_URL = 'ws://localhost:8765';
+      const EMPTY = '—';
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(window.location.search);
+      const truthy = (value) => value === '1' || value === 'true' || value === 'yes' || value === 'on';
+      const localDemo = truthy(params.get('demo'));
+      const previewBg = truthy(params.get('bg'));
+
+      if (previewBg) document.body.classList.add('preview-bg');
+
+      const hud = $('hud');
+      const demoBadge = $('demo-badge');
+      const demoWatermark = $('demo-watermark');
+      const wsChip = $('ws-chip');
+      const wsStateEl = $('ws-state');
+      const telemetryPanel = $('telemetry');
+      const telemetryMode = $('telemetry-mode');
+      const telemetryTitleEl = $('telemetry-title');
+      const missionEl = $('mission');
+      const countdownEl = $('countdown');
+      const countdownLabelEl = $('countdown-label');
+      const countdownFill = $('countdown-progress');
+      const hostEl = $('host');
+      const eventsCountEl = $('events');
+      const eventsListEl = $('events-list');
+      const tickerModeEl = $('ticker-mode');
+      const tickerA = $('ticker-a');
+      const tickerB = $('ticker-b');
+      const telemetryUpdatedEl = $('telemetry-updated');
+      const telemetrySourceEl = $('telemetry-source');
+      const micButton = $('mic-toggle');
+      const micButtonLabel = $('mic-toggle-label');
+      const micStateEl = $('mic-state');
+      const micDetailEl = $('mic-detail');
+      const signalModeEl = $('signal-mode');
+      const canvasTagEl = $('canvas-tag');
+      const canvas = $('waveform');
+      const canvasWrap = canvas.parentElement;
+
+      let demoActive = localDemo;
+      let hasTelemetry = false;
+      let lastData = null;
+      let lastTelemetryLocal = 0;
+      let feedState = localDemo ? 'demo' : 'connecting';
+      let retryAttempt = 0;
+      let retryTimer = null;
+      let socket = null;
+      let demoTimer = null;
+      let demoStarted = Date.now();
+      let demoSequence = 0;
+
+      /* ── query-parameter controls ─────────────────────────── */
+      const defaultMission = localDemo
+        ? 'DEMO · QAT LIVE EVIDENCE WALKTHROUGH'
+        : 'QAT LIVE · PROOF OR IT DIDN’T HAPPEN';
+      const missionParam = params.get('mission');
+      missionEl.textContent = missionParam && missionParam.trim() ? missionParam.trim() : defaultMission;
+      if (localDemo) document.title = 'DEMO · QAT Stream Studio — Broadcast HUD';
+
+      function parseCountdown(raw) {
+        const fallbackSeconds = 15 * 60;
+        if (raw === null || raw === undefined || raw.trim() === '') {
+          return { targetMs: Date.now() + fallbackSeconds * 1000, totalMs: fallbackSeconds * 1000 };
+        }
+        const value = raw.trim();
+        if (/^\d+(?:\.\d+)?$/.test(value)) {
+          const seconds = Math.max(0, Number(value));
+          return { targetMs: Date.now() + seconds * 1000, totalMs: seconds * 1000 };
+        }
+        const clock = value.match(/^(\d{1,3}):(\d{2})(?::(\d{2}))?$/);
+        if (clock) {
+          let h = 0;
+          let m = 0;
+          let s = 0;
+          if (clock[3] !== undefined) {
+            h = Number(clock[1]);
+            m = Number(clock[2]);
+            s = Number(clock[3]);
+          } else {
+            m = Number(clock[1]);
+            s = Number(clock[2]);
+          }
+          if (m < 60 && s < 60) {
+            const seconds = h * 3600 + m * 60 + s;
+            return { targetMs: Date.now() + seconds * 1000, totalMs: seconds * 1000 };
+          }
+        }
+        const parsed = Date.parse(value);
+        if (Number.isFinite(parsed)) {
+          return { targetMs: parsed, totalMs: Math.max(0, parsed - Date.now()) };
+        }
+        return { targetMs: Date.now() + fallbackSeconds * 1000, totalMs: fallbackSeconds * 1000 };
+      }
+
+      const countdown = parseCountdown(params.get('countdown'));
+
+      function formatCountdown(ms) {
+        const seconds = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function tickCountdown() {
+        const remaining = Math.max(0, countdown.targetMs - Date.now());
+        const text = formatCountdown(remaining);
+        countdownEl.textContent = text;
+        countdownEl.classList.toggle('is-long', text.length > 5);
+        countdownEl.classList.toggle('is-zero', remaining <= 0);
+        const fraction = countdown.totalMs > 0 ? Math.max(0, Math.min(1, remaining / countdown.totalMs)) : 0;
+        countdownFill.style.width = `${(fraction * 100).toFixed(2)}%`;
+        if (remaining <= 0) {
+          countdownLabelEl.textContent = 'WINDOW CLOSED';
+        } else {
+          countdownLabelEl.textContent = localDemo ? 'DEMO TIMER' : 'STARTS IN';
+        }
+      }
+
+      function tickClock() {
+        const now = new Date();
+        $('clock').textContent = now.toLocaleTimeString('en-GB', { hour12: false });
+        $('date').textContent = `${now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()} · LOCAL`;
+      }
+
+      /* ── preview fit (only with ?bg=1) ─────────────────────── */
+      function fitPreview() {
+        if (!previewBg) return;
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const left = Math.max(0, (window.innerWidth - 1920 * scale) / 2);
+        const top = Math.max(0, (window.innerHeight - 1080 * scale) / 2);
+        hud.style.position = 'absolute';
+        hud.style.left = `${left}px`;
+        hud.style.top = `${top}px`;
+        hud.style.transformOrigin = 'top left';
+        hud.style.transform = `scale(${scale})`;
+      }
+      if (previewBg) {
+        fitPreview();
+        window.addEventListener('resize', fitPreview);
+      }
+
+      /* ── helpers ───────────────────────────────────────────── */
+      const num = (value) => {
+        if (typeof value === 'number' && Number.isFinite(value)) return value;
+        if (typeof value === 'string' && value.trim() !== '') {
+          const parsed = Number(value);
+          if (Number.isFinite(parsed)) return parsed;
+        }
+        return null;
+      };
+      const nonEmpty = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+      const pct = (value) => `${value.toFixed(1)}%`;
+      const firstDefined = (...values) => values.find((value) => value !== null && value !== undefined && value !== '');
+      const setTile = (id, value, isText) => {
+        const valueEl = $(id);
+        valueEl.textContent = value === null || value === undefined || value === '' ? EMPTY : String(value);
+        valueEl.classList.toggle('is-text', Boolean(isText));
+        const tile = valueEl.closest('.tile');
+        if (tile) tile.classList.toggle('is-missing', value === null || value === undefined || value === '');
+      };
+      const setSub = (id, text) => { $(id).textContent = text; };
+      const asArray = (value) => (Array.isArray(value) ? value : null);
+      const tsToMs = (value) => {
+        if (typeof value === 'number' && Number.isFinite(value)) return value < 1e12 ? value * 1000 : value;
+        if (typeof value === 'string') {
+          const parsed = Date.parse(value);
+          if (Number.isFinite(parsed)) return parsed;
+        }
+        return null;
+      };
+      const hhmmss = (value) => {
+        const ms = tsToMs(value);
+        if (ms === null) return '';
+        return new Date(ms).toLocaleTimeString('en-GB', { hour12: false });
+      };
+      const isDemoPayload = (payload) =>
+        payload.demo === true ||
+        String(payload.mode || '').toLowerCase() === 'demo' ||
+        String(payload.source || '').toLowerCase() === 'synthetic';
+
+      function normalizePayload(payload) {
+        const source = payload && typeof payload === 'object' ? payload : {};
+        const m = source.metrics && typeof source.metrics === 'object' ? source.metrics : {};
+        const rawEvents = asArray(source.events) ?? asArray(m.events);
+        const metric = (...keys) => {
+          for (const key of keys) {
+            if (m[key] !== undefined && m[key] !== null) return m[key];
+            if (source[key] !== undefined && source[key] !== null) return source[key];
+          }
+          return null;
+        };
+        return {
+          host: nonEmpty(source.host),
+          cpuPct: num(metric('cpu_pct', 'cpu_percent', 'cpu')),
+          cpuCount: num(metric('cpu_count', 'cpu_logical', 'logical_cpus')),
+          memPct: num(metric('mem_pct', 'memory_pct', 'memory_percent')),
+          memUsed: num(metric('mem_used_gb')),
+          memTotal: num(metric('mem_total_gb')),
+          gpuPct: num(metric('gpu_pct', 'gpu_percent')),
+          gpu: nonEmpty(metric('gpu', 'gpu_name')),
+          npuPct: num(metric('npu_pct', 'npu_percent')),
+          npu: nonEmpty(metric('npu', 'npu_name')),
+          backend: nonEmpty(metric('backend')),
+          backendDetail: nonEmpty(metric('backend_detail')),
+          release: nonEmpty(metric('release', 'version')),
+          stars: num(metric('stars')) ?? nonEmpty(metric('stars')),
+          events: rawEvents,
+        };
+      }
+
+      function normalizeEvent(event, index) {
+        if (typeof event === 'string') {
+          return { source: 'EVENT', time: '', level: 'info', message: event, key: `s-${index}` };
+        }
+        if (!event || typeof event !== 'object') {
+          return { source: 'EVENT', time: '', level: 'info', message: EMPTY, key: `x-${index}` };
+        }
+        const levelRaw = String(event.level || event.severity || '').toLowerCase();
+        let level = 'info';
+        if (levelRaw === 'warn' || levelRaw === 'warning') level = 'warn';
+        else if (levelRaw === 'error' || levelRaw === 'fail' || levelRaw === 'fatal' || event.ok === false) level = 'error';
+        if (event.ok === true && !levelRaw) level = 'info';
+        const message = firstDefined(event.message, event.text, event.summary, event.title, event.detail, EMPTY);
+        const source = firstDefined(event.source, event.kind, event.name, 'EVENT');
+        const ts = firstDefined(event.ts, event.time, event.timestamp);
+        return {
+          source: String(source).toUpperCase(),
+          time: ts !== null && ts !== undefined ? hhmmss(ts) : '',
+          level,
+          message: typeof message === 'string' ? message : JSON.stringify(message),
+          key: String(event.id ?? `${index}-${message}`),
+        };
+      }
+
+      function setFeedState(state) {
+        feedState = state;
+        wsChip.dataset.state = state;
+        telemetryMode.dataset.state = state;
+        telemetryPanel.dataset.feed = state;
+        const wsLabel = {
+          connecting: 'CONNECTING',
+          reconnecting: 'RECONNECTING',
+          live: 'FEED LIVE',
+          demo: 'DEMO FEED',
+        }[state] || 'OFFLINE';
+        const feedLabel = {
+          connecting: 'AWAITING FEED',
+          reconnecting: 'RECONNECTING',
+          live: 'LIVE FEED',
+          demo: 'DEMO FEED',
+        }[state] || 'OFFLINE';
+        wsStateEl.textContent = wsLabel;
+        telemetryMode.textContent = feedLabel;
+        telemetryPanel.classList.toggle('is-stale', hasTelemetry && (state === 'reconnecting' || state === 'connecting'));
+        telemetryPanel.classList.toggle('is-waiting', !hasTelemetry);
+        updateFreshness();
+      }
+
+      function updateDemoUI() {
+        document.body.classList.toggle('is-demo', demoActive);
+        demoBadge.hidden = !demoActive;
+        demoWatermark.hidden = !demoActive;
+        telemetryTitleEl.textContent = demoActive ? 'DEMO MACHINE STATE' : 'LIVE MACHINE STATE';
+        tickerModeEl.textContent = demoActive ? 'DEMO' : 'LOCAL';
+        tickerModeEl.classList.toggle('is-demo', demoActive);
+        telemetrySourceEl.textContent = localDemo
+          ? 'LOCAL DEMO · NO NETWORK'
+          : demoActive
+            ? 'ws://localhost:8765 · DEMO'
+            : 'ws://localhost:8765';
+        if (localDemo) document.title = 'DEMO · QAT Stream Studio — Broadcast HUD';
+      }
+
+      function updateFreshness() {
+        if (!hasTelemetry) {
+          telemetryUpdatedEl.textContent = 'AWAITING TELEMETRY';
+          return;
+        }
+        const age = Math.max(0, (Date.now() - lastTelemetryLocal) / 1000);
+        if (demoActive) {
+          telemetryUpdatedEl.textContent = `DEMO SAMPLE · ${age.toFixed(1)}s AGO`;
+        } else if (feedState === 'reconnecting' || feedState === 'connecting') {
+          telemetryUpdatedEl.textContent = `LAST DATA · ${Math.floor(age)}s AGO · RETRYING`;
+        } else {
+          telemetryUpdatedEl.textContent = `SYNCED · ${age < 1 ? 'JUST NOW' : `${age.toFixed(1)}s AGO`}`;
+        }
+      }
+
+      function renderTelemetry(data) {
+        hostEl.textContent = data.host || EMPTY;
+
+        if (data.cpuPct !== null) {
+          setTile('cpu', pct(data.cpuPct));
+          const count = data.cpuCount !== null ? `${Math.round(data.cpuCount)} logical threads` : 'host sample · psutil';
+          setSub('cpu-sub', demoActive ? `synthetic · ${count}` : count);
+        } else {
+          setTile('cpu', EMPTY);
+          setSub('cpu-sub', demoActive ? 'synthetic sensor offline' : 'unavailable · see event log');
+        }
+
+        if (data.memPct !== null) {
+          setTile('mem', pct(data.memPct));
+          const detail = data.memUsed !== null && data.memTotal !== null
+            ? `${data.memUsed.toFixed(1)} / ${data.memTotal.toFixed(1)} GB`
+            : 'host memory';
+          setSub('mem-sub', demoActive ? `synthetic · ${detail}` : detail);
+        } else {
+          setTile('mem', EMPTY);
+          setSub('mem-sub', demoActive ? 'synthetic sensor offline' : 'unavailable · see event log');
+        }
+
+        if (data.gpuPct !== null) {
+          setTile('gpu', pct(data.gpuPct));
+          setSub('gpu-sub', data.gpu ? `${data.gpu}` : (demoActive ? 'synthetic GPU sensor' : 'reported util'));
+        } else if (data.gpu) {
+          setTile('gpu', 'DETECTED');
+          setSub('gpu-sub', data.gpu);
+        } else {
+          setTile('gpu', EMPTY);
+          setSub('gpu-sub', demoActive ? 'synthetic report missing' : 'no GPU reported');
+        }
+
+        if (data.npuPct !== null) {
+          setTile('npu', pct(data.npuPct));
+          setSub('npu-sub', data.npu || (demoActive ? 'synthetic NPU sensor' : 'reported util'));
+        } else if (data.npu) {
+          setTile('npu', 'DETECTED');
+          setSub('npu-sub', data.npu);
+        } else {
+          setTile('npu', EMPTY);
+          setSub('npu-sub', demoActive ? 'synthetic report missing' : 'no NPU reported');
+        }
+
+        if (data.backend) {
+          setTile('backend', data.backend, data.backend.length > 6);
+          setSub('backend-sub', data.backendDetail || (demoActive ? 'synthetic backend label' : 'reported route'));
+        } else {
+          setTile('backend', EMPTY, false);
+          setSub('backend-sub', demoActive ? 'synthetic report missing' : 'no backend reported');
+        }
+
+        if (data.release) {
+          const releaseText = /^\d/.test(data.release) ? `v${data.release}` : data.release;
+          setTile('release', releaseText, releaseText.length > 6);
+          setSub('release-sub', demoActive ? 'synthetic version string' : 'QAT core version');
+        } else {
+          setTile('release', EMPTY, false);
+          setSub('release-sub', demoActive ? 'synthetic report missing' : 'no release reported');
+        }
+
+        if (data.events === null) {
+          eventsCountEl.textContent = EMPTY;
+          const item = document.createElement('li');
+          item.className = 'event-empty is-absent';
+          item.textContent = EMPTY;
+          eventsListEl.replaceChildren(item);
+        } else {
+          eventsCountEl.textContent = String(data.events.length);
+          if (data.events.length === 0) {
+            const item = document.createElement('li');
+            item.className = 'event-empty is-absent';
+            item.textContent = EMPTY;
+            eventsListEl.replaceChildren(item);
+          } else {
+            const items = data.events.slice(0, 5).map((event, index) => {
+              const info = normalizeEvent(event, index);
+              const li = document.createElement('li');
+              li.className = 'event-item';
+              li.dataset.level = info.level;
+              const rail = document.createElement('span');
+              rail.className = 'event-rail';
+              const dot = document.createElement('span');
+              dot.className = 'event-dot';
+              rail.append(dot);
+              const body = document.createElement('div');
+              const meta = document.createElement('div');
+              meta.className = 'event-meta';
+              const sourceEl = document.createElement('span');
+              sourceEl.className = 'event-source';
+              sourceEl.textContent = info.source;
+              const timeEl = document.createElement('span');
+              timeEl.className = 'event-time';
+              timeEl.textContent = info.time;
+              meta.append(sourceEl, timeEl);
+              const messageEl = document.createElement('div');
+              messageEl.className = 'event-msg';
+              messageEl.textContent = info.message;
+              body.append(meta, messageEl);
+              li.append(rail, body);
+              return li;
+            });
+            eventsListEl.replaceChildren(...items);
+          }
+        }
+
+        telemetryPanel.classList.remove('is-waiting', 'is-stale');
+        updateFreshness();
+      }
+
+      function tickerItems(data) {
+        const release = data && data.release ? data.release : null;
+        const stars = data ? data.stars : null;
+        const starsText = typeof stars === 'number'
+          ? new Intl.NumberFormat('en-US').format(stars)
+          : (stars || null);
+        const gpu = data && data.gpuPct !== null ? pct(data.gpuPct) : null;
+        return [
+          { key: 'RELEASE', value: release || EMPTY },
+          { key: 'STARS', value: starsText || EMPTY },
+          { key: 'CPU', value: data && data.cpuPct !== null ? pct(data.cpuPct) : EMPTY },
+          { key: 'MEM', value: data && data.memPct !== null ? pct(data.memPct) : EMPTY },
+          { key: 'GPU', value: gpu || (data && data.gpu ? 'DETECTED' : EMPTY) },
+          { key: 'BACKEND', value: data && data.backend ? data.backend : EMPTY },
+          { key: 'EVENTS', value: data && data.events !== null ? String(data.events.length) : EMPTY },
+          { key: 'HOST', value: data && data.host ? data.host : EMPTY },
+        ];
+      }
+
+      function makeTickerHalf(items) {
+        const fragment = document.createDocumentFragment();
+        items.forEach((item, index) => {
+          const wrap = document.createElement('span');
+          wrap.className = 'ticker-item';
+          const key = document.createElement('span');
+          key.className = 'ticker-key';
+          key.textContent = item.key;
+          const value = document.createElement('span');
+          value.className = 'ticker-val';
+          value.textContent = item.value;
+          wrap.append(key, value);
+          if (demoActive) {
+            const marker = document.createElement('span');
+            marker.className = 'ticker-demo';
+            marker.textContent = 'DEMO';
+            wrap.append(marker);
+          }
+          fragment.append(wrap);
+          if (index < items.length - 1) {
+            const sep = document.createElement('span');
+            sep.className = 'ticker-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            sep.textContent = '◆';
+            fragment.append(sep);
+          }
+        });
+        return fragment;
+      }
+
+      function renderTicker(data) {
+        const items = tickerItems(data);
+        tickerA.replaceChildren(makeTickerHalf(items));
+        tickerB.replaceChildren(makeTickerHalf(items));
+      }
+
+      /* ── WebSocket telemetry ──────────────────────────────── */
+      function connectSocket() {
+        if (localDemo) return;
+        clearTimeout(retryTimer);
+        setFeedState(retryAttempt === 0 && !hasTelemetry ? 'connecting' : 'connecting');
+        let ws;
+        try {
+          ws = new WebSocket(WS_URL);
+        } catch (error) {
+          scheduleReconnect();
+          return;
+        }
+        socket = ws;
+
+        ws.addEventListener('open', () => {
+          if (socket !== ws) return;
+          retryAttempt = 0;
+          setFeedState('connecting');
+        });
+
+        ws.addEventListener('message', (event) => {
+          if (socket !== ws) return;
+          let payload;
+          try {
+            payload = JSON.parse(event.data);
+          } catch (error) {
+            return;
+          }
+          if (!payload || typeof payload !== 'object' || payload.type !== 'telemetry') return;
+          applyTelemetry(payload);
+        });
+
+        ws.addEventListener('close', () => {
+          if (socket !== ws) return;
+          setFeedState('reconnecting');
+          scheduleReconnect();
+        });
+
+        ws.addEventListener('error', () => {
+          /* The close event that follows owns scheduling the retry. */
+        });
+      }
+
+      function scheduleReconnect() {
+        if (localDemo) return;
+        clearTimeout(retryTimer);
+        const delay = Math.min(15000, 1000 * Math.pow(1.8, Math.min(retryAttempt, 5))) + Math.random() * 250;
+        retryAttempt += 1;
+        setFeedState('reconnecting');
+        retryTimer = window.setTimeout(connectSocket, delay);
+      }
+
+      function applyTelemetry(payload) {
+        const data = normalizePayload(payload);
+        hasTelemetry = true;
+        lastData = data;
+        lastTelemetryLocal = Date.now();
+
+        if (!localDemo) {
+          const payloadDemo = isDemoPayload(payload);
+          setDemoMode(payloadDemo);
+          setFeedState(payloadDemo ? 'demo' : 'live');
+        } else {
+          setFeedState('demo');
+        }
+
+        renderTelemetry(data);
+        renderTicker(data);
+      }
+
+      /* ── local ?demo=1 preview (no WS, no mic, no real data) ── */
+      function makeDemoPayload() {
+        const now = Date.now() / 1000;
+        const t = (Date.now() - demoStarted) / 1000;
+        const cpu = 39 + 13 * Math.sin(t * 0.55) + 4 * Math.sin(t * 1.8 + 0.6);
+        const mem = 61 + 2.8 * Math.sin(t * 0.23);
+        const gpu = 44 + 19 * Math.sin(t * 0.42 + 1.2);
+        const eventSet = [
+          { ts: now - 1, level: 'info', source: 'DEMO', message: 'Synthetic heartbeat — no machine was read.' },
+          { ts: now - 9, level: 'info', source: 'DEMO', message: 'Synthetic evidence event — not a QAT ledger record.' },
+          { ts: now - 18, level: 'warn', source: 'DEMO', message: 'Synthetic warning to preview the event-log layout.' },
+          { ts: now - 31, level: 'info', source: 'DEMO', message: 'All values in this preview are invented for layout testing.' },
+        ];
+        const rotated = eventSet.slice(demoSequence % 3).concat(eventSet.slice(0, demoSequence % 3));
+        return {
+          type: 'telemetry',
+          ts: now,
+          host: 'DEMO-HOST',
+          mode: 'demo',
+          demo: true,
+          metrics: {
+            cpu_pct: Math.max(0, cpu),
+            cpu_count: 8,
+            mem_pct: Math.max(0, mem),
+            mem_used_gb: 9.8,
+            mem_total_gb: 16.0,
+            gpu: 'DEMO GPU · synthetic sensor',
+            gpu_pct: Math.max(0, gpu),
+            npu: 'DEMO NPU · synthetic sensor',
+            backend: 'demo:synthetic',
+            backend_detail: 'Synthetic feed · not a real QAT run',
+            release: '1.0.0-demo',
+            stars: 1284,
+          },
+          events: rotated,
+        };
+      }
+
+      function startLocalDemo() {
+        setDemoMode(true);
+        setFeedState('demo');
+        const emit = () => {
+          applyTelemetry(makeDemoPayload());
+          demoSequence += 1;
+        };
+        emit();
+        demoTimer = window.setInterval(emit, 1000);
+      }
+
+      function setDemoMode(active) {
+        const next = Boolean(active);
+        if (next === demoActive) {
+          updateDemoUI();
+          return;
+        }
+        demoActive = next;
+        if (next) {
+          if (micStateName === 'live' || micStateName === 'requesting') {
+            cleanupAudio();
+          }
+          micStateName = 'demo';
+          audioMode = 'demo';
+        } else if (micStateName === 'demo') {
+          micStateName = 'off';
+          audioMode = 'off';
+        }
+        updateDemoUI();
+        renderMicUI();
+        renderTicker(hasTelemetry ? lastData : null);
+      }
+
+      /* ── microphone + Web Audio analyser ──────────────────── */
+      const DEFAULT_MIC_DETAIL = 'Click to allow microphone access. Audio stays in this browser.';
+      let micStateName = localDemo ? 'demo' : 'off';
+      let micErrorDetail = '';
+      let micRequestId = 0;
+      let audioMode = localDemo ? 'demo' : 'off';
+      let audioStream = null;
+      let audioCtx = null;
+      let audioSource = null;
+      let audioAnalyser = null;
+      let waveData = null;
+      let freqData = null;
+
+      function renderMicUI() {
+        if (micStateName === 'demo') {
+          micStateEl.textContent = 'DEMO SIGNAL';
+          micStateEl.dataset.status = 'demo';
+          micDetailEl.textContent = 'Synthetic waveform · no microphone access in preview.';
+          micButtonLabel.textContent = 'MIC OFF IN DEMO';
+          micButton.disabled = true;
+          micButton.setAttribute('aria-pressed', 'false');
+          signalModeEl.textContent = 'DEMO SIGNAL';
+          signalModeEl.dataset.state = 'demo';
+          canvasTagEl.textContent = 'DEMO SIGNAL';
+          return;
+        }
+        micButton.disabled = false;
+        if (micStateName === 'live') {
+          micStateEl.textContent = 'MIC LIVE';
+          micStateEl.dataset.status = 'live';
+          micDetailEl.textContent = 'Real input · processed locally · never recorded or uploaded.';
+          micButtonLabel.textContent = 'TURN MICROPHONE OFF';
+          micButton.setAttribute('aria-pressed', 'true');
+          signalModeEl.textContent = 'MIC LIVE';
+          signalModeEl.dataset.state = 'live';
+          canvasTagEl.textContent = 'MIC LIVE';
+        } else if (micStateName === 'requesting') {
+          micStateEl.textContent = 'MIC REQUESTING';
+          micStateEl.dataset.status = 'requesting';
+          micDetailEl.textContent = 'Waiting for browser permission…';
+          micButtonLabel.textContent = 'WAITING FOR PERMISSION…';
+          micButton.disabled = true;
+          micButton.setAttribute('aria-pressed', 'false');
+          signalModeEl.textContent = 'REQUESTING';
+          signalModeEl.dataset.state = 'requesting';
+          canvasTagEl.textContent = 'REQUESTING';
+        } else {
+          micStateEl.textContent = 'MIC OFF';
+          micStateEl.dataset.status = 'off';
+          micDetailEl.textContent = micErrorDetail || DEFAULT_MIC_DETAIL;
+          micButtonLabel.textContent = micErrorDetail ? 'RETRY MICROPHONE' : 'ENABLE MICROPHONE';
+          micButton.setAttribute('aria-pressed', 'false');
+          signalModeEl.textContent = 'IDLE';
+          signalModeEl.dataset.state = 'off';
+          canvasTagEl.textContent = 'IDLE';
+        }
+      }
+
+      function cleanupAudio() {
+        micRequestId += 1;
+        if (audioSource) {
+          try { audioSource.disconnect(); } catch (error) { /* noop */ }
+        }
+        if (audioStream) {
+          try { audioStream.getTracks().forEach((track) => track.stop()); } catch (error) { /* noop */ }
+        }
+        if (audioCtx) {
+          try { audioCtx.close(); } catch (error) { /* noop */ }
+        }
+        audioSource = null;
+        audioStream = null;
+        audioCtx = null;
+        audioAnalyser = null;
+        waveData = null;
+        freqData = null;
+      }
+
+      function micErrorMessage(error) {
+        const name = error && error.name;
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          return 'Permission denied. Allow microphone access in this browser, then click retry.';
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          return 'No microphone was found. Connect an input device, then click retry.';
+        }
+        if (name === 'NotReadableError' || name === 'TrackStartError') {
+          return 'The microphone is busy or unavailable. Close other apps using it, then click retry.';
+        }
+        return 'Microphone unavailable. Check browser permission and input device, then click retry.';
+      }
+
+      async function enableMicrophone() {
+        if (demoActive || micStateName === 'live' || micStateName === 'requesting') return;
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          micStateName = 'off';
+          micErrorDetail = 'Microphone API is unavailable in this browser context.';
+          renderMicUI();
+          return;
+        }
+        if (typeof window.AudioContext !== 'function' && typeof window.webkitAudioContext !== 'function') {
+          micStateName = 'off';
+          micErrorDetail = 'Web Audio API is unavailable in this browser.';
+          renderMicUI();
+          return;
+        }
+
+        micErrorDetail = '';
+        micStateName = 'requesting';
+        renderMicUI();
+        const requestId = ++micRequestId;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+          });
+          if (requestId !== micRequestId || demoActive || micStateName !== 'requesting') {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          audioStream = stream;
+          const Context = window.AudioContext || window.webkitAudioContext;
+          const context = new Context();
+          audioCtx = context;
+          if (context.state === 'suspended') await context.resume();
+          if (requestId !== micRequestId || demoActive) {
+            cleanupAudio();
+            micStateName = demoActive ? 'demo' : 'off';
+            renderMicUI();
+            return;
+          }
+          const source = context.createMediaStreamSource(stream);
+          const analyser = context.createAnalyser();
+          analyser.fftSize = 2048;
+          analyser.smoothingTimeConstant = 0.82;
+          analyser.minDecibels = -88;
+          analyser.maxDecibels = -18;
+          source.connect(analyser);
+          audioSource = source;
+          audioAnalyser = analyser;
+          waveData = new Uint8Array(analyser.fftSize);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          audioMode = 'live';
+          micStateName = 'live';
+          renderMicUI();
+        } catch (error) {
+          const activeRequest = requestId === micRequestId;
+          cleanupAudio();
+          if (!activeRequest || demoActive) return;
+          audioMode = 'off';
+          micStateName = 'off';
+          micErrorDetail = micErrorMessage(error);
+          renderMicUI();
+        }
+      }
+
+      function disableMicrophone() {
+        cleanupAudio();
+        audioMode = demoActive ? 'demo' : 'off';
+        micStateName = demoActive ? 'demo' : 'off';
+        micErrorDetail = '';
+        renderMicUI();
+      }
+
+      micButton.addEventListener('click', () => {
+        if (demoActive) return;
+        if (micStateName === 'live') disableMicrophone();
+        else if (micStateName === 'off') enableMicrophone();
+      });
+
+      /* ── canvas: spectral orb + waveform ──────────────────── */
+      const ctx = canvas.getContext('2d');
+      let cw = 0;
+      let ch = 0;
+      let canvasDpr = 1;
+      let smoothedEnergy = 0.04;
+      const BAR_COUNT = 84;
+      const barLevels = new Float32Array(BAR_COUNT);
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        cw = rect.width;
+        ch = rect.height;
+        canvasDpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.max(1, Math.round(cw * canvasDpr));
+        canvas.height = Math.max(1, Math.round(ch * canvasDpr));
+        ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(resizeCanvas).observe(canvasWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function sampleSignal(t) {
+        let energy = 0;
+        let liveWave = null;
+        let liveFreq = null;
+        if (audioMode === 'live' && audioAnalyser && waveData && freqData) {
+          audioAnalyser.getByteTimeDomainData(waveData);
+          audioAnalyser.getByteFrequencyData(freqData);
+          liveWave = waveData;
+          liveFreq = freqData;
+          let sum = 0;
+          for (let i = 0; i < waveData.length; i += 4) {
+            const v = (waveData[i] - 128) / 128;
+            sum += v * v;
+          }
+          energy = Math.min(1.25, Math.sqrt(sum / (waveData.length / 4)) * 3.2);
+        } else if (audioMode === 'demo') {
+          energy = 0.34 + 0.14 * Math.sin(t * 1.6) + 0.07 * Math.sin(t * 3.2 + 1.1);
+          energy = Math.max(0.08, Math.min(0.68, energy));
+        } else {
+          energy = 0.052 + 0.018 * Math.sin(t * 1.25);
+        }
+        smoothedEnergy += (energy - smoothedEnergy) * 0.11;
+        return { energy: smoothedEnergy, liveWave, liveFreq };
+      }
+
+      function targetBarLevel(index, t, liveFreq) {
+        const pos = index / BAR_COUNT;
+        if (liveFreq) {
+          const bin = Math.min(liveFreq.length - 1, 2 + Math.floor(Math.pow(pos, 1.55) * liveFreq.length * 0.62));
+          return Math.min(1, liveFreq[bin] / 205);
+        }
+        if (audioMode === 'demo') {
+          return 0.14 + 0.5 * Math.pow(Math.abs(Math.sin(t * 1.9 + index * 0.37) * Math.cos(t * 0.75 + index * 0.11)), 1.5);
+        }
+        return 0.05 + 0.045 * Math.abs(Math.sin(t * 1.15 + index * 0.33));
+      }
+
+      function drawStar(cx, cy, outer, inner, fill, stroke, lineWidth, rotation) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotation);
+        ctx.beginPath();
+        for (let i = 0; i < 16; i += 1) {
+          const radius = i % 2 === 0 ? outer : inner;
+          const angle = -Math.PI / 2 + (i * Math.PI) / 8;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFrame(now) {
+        window.requestAnimationFrame(drawFrame);
+        if (!cw || !ch) return;
+        const t = now / 1000;
+        const { energy, liveWave, liveFreq } = sampleSignal(t);
+        ctx.clearRect(0, 0, cw, ch);
+
+        const cx = cw * 0.5;
+        const cy = ch * 0.435;
+        const radius = Math.min(106, Math.max(64, ch * 0.235));
+
+        // Soft atmosphere around the orb.
+        const halo = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 2.15);
+        halo.addColorStop(0, `rgba(0, 229, 255, ${0.105 + energy * 0.13})`);
+        halo.addColorStop(0.45, 'rgba(11, 21, 34, 0.34)');
+        halo.addColorStop(1, 'rgba(4, 5, 7, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Orbital tick rings.
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 0.027);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.92, 0, Math.PI * 2);
+        ctx.setLineDash([2, 11]);
+        ctx.strokeStyle = 'rgba(217, 220, 225, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([34, 16, 5, 16]);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.67, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.18)';
+        ctx.stroke();
+        ctx.restore();
+
+        // Radial spectrum bars.
+        const baseAngle = -Math.PI / 2 + t * 0.045;
+        for (let i = 0; i < BAR_COUNT; i += 1) {
+          const target = targetBarLevel(i, t, liveFreq);
+          barLevels[i] += (target - barLevels[i]) * 0.19;
+          const level = Math.max(0.015, Math.min(1, barLevels[i]));
+          const angle = baseAngle + (i / BAR_COUNT) * Math.PI * 2;
+          const innerR = radius * 1.055 + 5;
+          const length = 5 + level * radius * 0.63;
+          const x1 = cx + Math.cos(angle) * innerR;
+          const y1 = cy + Math.sin(angle) * innerR;
+          const x2 = cx + Math.cos(angle) * (innerR + length);
+          const y2 = cy + Math.sin(angle) * (innerR + length);
+          const accent = i % 14 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineCap = 'round';
+          ctx.lineWidth = accent ? 2.2 : 2.0;
+          ctx.strokeStyle = accent
+            ? `rgba(217, 220, 225, ${0.3 + level * 0.5})`
+            : `rgba(0, 229, 255, ${0.22 + level * 0.65})`;
+          ctx.stroke();
+          if (i % 6 === 0) {
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(angle) * (innerR + length + 8), cy + Math.sin(angle) * (innerR + length + 8), 1, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0, 229, 255, ${0.18 + level * 0.42})`;
+            ctx.fill();
+          }
+        }
+
+        // Orbital body.
+        const pulsingRadius = radius * (1 + smoothedEnergy * 0.105 + 0.012 * Math.sin(t * 2.1));
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 229, 255, 0.35)';
+        ctx.shadowBlur = 26 + smoothedEnergy * 34;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulsingRadius, 0, Math.PI * 2);
+        const body = ctx.createRadialGradient(
+          cx - pulsingRadius * 0.30,
+          cy - pulsingRadius * 0.34,
+          pulsingRadius * 0.04,
+          cx,
+          cy,
+          pulsingRadius
+        );
+        body.addColorStop(0, `rgba(24, 58, 76, ${0.9 + smoothedEnergy * 0.05})`);
+        body.addColorStop(0.48, 'rgba(8, 22, 34, 0.96)');
+        body.addColorStop(1, 'rgba(4, 5, 7, 0.99)');
+        ctx.fillStyle = body;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(0, 229, 255, ${0.38 + smoothedEnergy * 0.34})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner rim + rotating star core.
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulsingRadius * 0.86, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(217, 220, 225, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        drawStar(
+          cx,
+          cy,
+          pulsingRadius * (0.57 + smoothedEnergy * 0.11),
+          pulsingRadius * 0.235,
+          'rgba(0, 229, 255, 0.075)',
+          `rgba(217, 220, 225, ${0.62 + smoothedEnergy * 0.22})`,
+          1.3,
+          t * 0.065
+        );
+        drawStar(
+          cx,
+          cy,
+          pulsingRadius * (0.28 + smoothedEnergy * 0.07),
+          pulsingRadius * 0.125,
+          `rgba(0, 229, 255, ${0.18 + smoothedEnergy * 0.24})`,
+          'rgba(0, 229, 255, 0.82)',
+          1.0,
+          -t * 0.11
+        );
+
+        const corePulse = 0.55 + 0.35 * Math.sin(t * 2.4) + smoothedEnergy * 0.4;
+        const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulsingRadius * 0.26);
+        core.addColorStop(0, `rgba(225, 253, 255, ${Math.min(1, 0.6 + corePulse * 0.3)})`);
+        core.addColorStop(0.4, `rgba(0, 229, 255, ${0.28 + smoothedEnergy * 0.25})`);
+        core.addColorStop(1, 'rgba(0, 229, 255, 0)');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulsingRadius * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Horizontal waveform at the foot of the canvas.
+        const wy = ch * 0.865;
+        const wx0 = 30;
+        const wx1 = cw - 30;
+        const points = 190;
+        const half = Math.min(32, ch * 0.066);
+        const drawWave = [];
+        for (let i = 0; i <= points; i += 1) {
+          const f = i / points;
+          const x = wx0 + (wx1 - wx0) * f;
+          let s = 0;
+          if (liveWave) {
+            const idx = Math.min(liveWave.length - 1, Math.floor(f * (liveWave.length - 1)));
+            s = (liveWave[idx] - 128) / 128;
+          } else if (audioMode === 'demo') {
+            s = (
+              Math.sin(f * 26 + t * 4.7) * 0.38 +
+              Math.sin(f * 11 - t * 2.9 + 1.4) * 0.28 +
+              Math.sin(f * 53 + t * 7.1) * 0.16
+            ) * (0.42 + smoothedEnergy * 0.7);
+          } else {
+            s = Math.sin(f * 15 + t * 1.5) * 0.10 * (0.7 + 0.3 * Math.sin(t * 0.7));
+          }
+          drawWave.push({ x, y: wy - s * half });
+        }
+
+        const area = ctx.createLinearGradient(0, wy - half, 0, wy + half);
+        area.addColorStop(0, 'rgba(0, 229, 255, 0.13)');
+        area.addColorStop(0.5, 'rgba(0, 229, 255, 0.025)');
+        area.addColorStop(1, 'rgba(0, 229, 255, 0)');
+        ctx.beginPath();
+        ctx.moveTo(drawWave[0].x, wy + half);
+        drawWave.forEach((point) => ctx.lineTo(point.x, point.y));
+        ctx.lineTo(drawWave[drawWave.length - 1].x, wy + half);
+        ctx.closePath();
+        ctx.fillStyle = area;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(wx0, wy);
+        ctx.lineTo(wx1, wy);
+        ctx.strokeStyle = 'rgba(217, 220, 225, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        drawWave.forEach((point, index) => {
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        ctx.strokeStyle = liveWave ? 'rgba(0, 229, 255, 0.9)' : 'rgba(0, 229, 255, 0.58)';
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = 'rgba(0, 229, 255, 0.55)';
+        ctx.shadowBlur = 8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Small end caps and measurement ticks.
+        ctx.fillStyle = 'rgba(217, 220, 225, 0.28)';
+        ctx.fillRect(wx0, wy - 3, 1, 6);
+        ctx.fillRect(wx1 - 1, wy - 3, 1, 6);
+        for (let i = 1; i < 8; i += 1) {
+          const x = wx0 + ((wx1 - wx0) * i) / 8;
+          ctx.fillStyle = i === 4 ? 'rgba(0, 229, 255, 0.38)' : 'rgba(217, 220, 225, 0.12)';
+          ctx.fillRect(x, wy + half + 12, 1, i === 4 ? 6 : 3);
+        }
+      }
+
+      /* ── boot ──────────────────────────────────────────────── */
+      function boot() {
+        tickClock();
+        tickCountdown();
+        window.setInterval(tickClock, 1000);
+        window.setInterval(tickCountdown, 250);
+        window.setInterval(updateFreshness, 500);
+
+        updateDemoUI();
+        renderMicUI();
+        renderTicker(null);
+        resizeCanvas();
+        window.requestAnimationFrame(drawFrame);
+
+        if (localDemo) {
+          startLocalDemo();
+        } else {
+          updateFreshness();
+          connectSocket();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

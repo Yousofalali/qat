@@ -1,0 +1,88 @@
+{
+  "schema": "qat.silicon-shootout.v1",
+  "generated_utc": "2026-12-20T15:48:40Z",
+  "host": {
+    "machine": "AMD64",
+    "os": "Windows",
+    "release": "11",
+    "python": "3.12.14",
+    "node": null
+  },
+  "note": "single host, single run; not a QAT Bench claim; no baseline; Linux/Ring-0 UNVERIFIED",
+  "measurements": {
+    "cpu_t0_inprocess": {
+      "status": "measured",
+      "source": "target/release/examples/measure_latency.exe crates/qat-brain/fixtures/allow.json",
+      "artifact_sha256": "438fdfdf4fa1e1a7f9fbbc606df64d0fcced027c0ce898d9999c05d9d013aadc",
+      "host": {
+        "arch": "x86_64",
+        "family": "windows",
+        "hostname": "DESKTOP-SQC5678",
+        "os": "windows"
+      },
+      "measured_at_utc": "2026-12-20T15:48:40.263Z",
+      "iterations": 20000,
+      "warmup_iterations": 2000,
+      "profile": "release",
+      "tier": "T0",
+      "verdict": "allow",
+      "policy_version": "qat-brain.t0/1.0.0",
+      "decision_hash": "258a5e22e196b6f658eb5d4bf6094d7f1c1a5a40dfe60ef7d7126fcae5d43fd8",
+      "decide_parsed_request_ns": {
+        "max": 69700,
+        "mean": 3478.205,
+        "median": 3400,
+        "min": 3100,
+        "p95": 3700,
+        "p99": 3900
+      },
+      "decide_json_parse_plus_decide_ns": {
+        "max": 126500,
+        "mean": 5623.21,
+        "median": 5600,
+        "min": 4900,
+        "p95": 6100,
+        "p99": 6800
+      },
+      "elapsed_ns_parsed": 69564100,
+      "elapsed_ns_json": 112464200
+    },
+    "cli_roundtrip": {
+      "status": "measured",
+      "source": "qat.exe brain decide --input <fixture> × 20",
+      "iterations": 20,
+      "median_ms": 18.47,
+      "min_ms": 17.59,
+      "max_ms": 20.95
+    },
+    "wasm32_wasip1_wasmtime": {
+      "status": "measured",
+      "source": "wasmtime-py: instantiate wasm32-wasip1 wasm_cli + run T0 decide",
+      "iterations": 20,
+      "median_ms": 24.71,
+      "min_ms": 20.88,
+      "max_ms": 28.86,
+      "verdict_output_ok": true,
+      "output_head": "{\"tier\":\"T0\",\"verdict\":\"allow\",\"reasons\":[\"scope: operation 'recon' matched scope.allowed_operations entry 'recon'\",\"scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'\",\""
+    },
+    "onnx_npu": {
+      "status": "not benchmarked (no ONNX model active)",
+      "ort_runtime_available": true,
+      "ort_version": "ort 2.0.0-rc.15 / ONNX Runtime API 31.x",
+      "directml_build_supported": true,
+      "directml_active": false,
+      "embedding_model": "absent",
+      "anomaly_model": "absent",
+      "embedding_backend": "hashing-trick:blake3-384",
+      "anomaly_backend": "statistical:online-token-rarity",
+      "gpus": [
+        "Intel(R) Arc(TM) 140T GPU (16GB)"
+      ],
+      "npus": [
+        "Intel(R) AI Boost",
+        "Microsoft Input Configuration Device"
+      ],
+      "note": "doctor: no optional ONNX model is active; embeddings use hashing-trick, anomaly is statistical."
+    }
+  }
+}

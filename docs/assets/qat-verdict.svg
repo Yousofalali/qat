@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- QAT Silicon & Benchmark Verdict Card. Generated from local evidence by scripts/verdict_card.py at 2026-12-20T15:52:38Z. Single-host measurement, not a benchmark claim. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1400" viewBox="0 0 1600 1400" role="img" aria-labelledby="qat-vc-title qat-vc-desc" data-host="DESKTOP-SQC5678" data-utc-date="2026-12-20" data-doctor-generated-utc="2026-12-20T15:52:39.744Z" data-latency-measured-utc="2026-12-20T15:27:21.982Z" data-t0-parsed-median-ns="4000" data-t0-json-median-ns="6300">
+<title id="qat-vc-title">QAT — Silicon &amp; Benchmark Verdict Card — DESKTOP-SQC5678 — 2026-12-20 UTC</title>
+<desc id="qat-vc-desc">Single-host measurement, not a benchmark claim. Host DESKTOP-SQC5678, UTC date 2026-12-20. CPU: Intel(R) Core(TM) Ultra 9 285H (MEASURED). GPU: Intel(R) Arc(TM) 140T GPU (16GB) (DETECTED · NOT EXERCISED). NPU: Intel(R) AI Boost · Microsoft Input Configuration Device (DETECTED · NOT EXERCISED). ONNX Runtime: available; ONNX models: 0 / 4 loaded. qat-brain T0 parsed-request median: 4,000 ns; JSON parse + decide median: 6,300 ns. WSL2: unavailable · exit code 50; Linux Ring-0: UNVERIFIED. Sources: target/release/qat.exe doctor --json and .state/evidence/qat-brain-latency.log.</desc>
+<defs><pattern id="qat-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#D9DCE1" stroke-opacity="0.045" stroke-width="1"/></pattern><radialGradient id="qat-glow-cyan" cx="90%" cy="0%" r="72%"><stop offset="0%" stop-color="#00E5FF" stop-opacity="0.13"/><stop offset="48%" stop-color="#00E5FF" stop-opacity="0.035"/><stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/></radialGradient><radialGradient id="qat-glow-red" cx="0%" cy="92%" r="70%"><stop offset="0%" stop-color="#C8281E" stop-opacity="0.12"/><stop offset="55%" stop-color="#C8281E" stop-opacity="0.03"/><stop offset="100%" stop-color="#C8281E" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="1400" fill="#040507"/>
+<rect width="1600" height="1400" fill="url(#qat-grid)"/>
+<rect width="1600" height="1400" fill="url(#qat-glow-cyan)"/>
+<rect width="1600" height="1400" fill="url(#qat-glow-red)"/>
+<rect x="64" y="46" width="58" height="58" rx="13" fill="#D9DCE1" fill-opacity="0.035" stroke="#D9DCE1" stroke-opacity="0.22" stroke-width="1"/>
+<path d="M78 95 L108 54" fill="none" stroke="#00E5FF" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.9"/>
+<polygon points="93.00,56.50 96.30,68.15 107.46,63.47 100.41,73.31 111.04,79.12 98.94,79.74 101.03,91.67 93.00,82.60 84.97,91.67 87.06,79.74 74.96,79.12 85.59,73.31 78.54,63.47 89.70,68.15" fill="#D9DCE1" fill-opacity="0.95"/>
+<polygon points="93.00,65.40 94.69,71.49 100.51,69.01 96.80,74.13 102.36,77.14 96.05,77.43 97.17,83.65 93.00,78.90 88.83,83.65 89.95,77.43 83.64,77.14 89.20,74.13 85.49,69.01 91.31,71.49" fill="#C8281E"/>
+<text x="139" y="85" font-size="35" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="6">QAT</text>
+<text x="140" y="107" font-size="10.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55" letter-spacing="1.7">AGENT FLIGHT RECORDER · HOST EVIDENCE</text>
+<text x="1536" y="76" font-size="13" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" text-anchor="end" letter-spacing="1">HOST / DESKTOP-SQC5678</text>
+<text x="1536" y="99" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55" text-anchor="end" letter-spacing="0.8">UTC 2026-12-20 · QAT v1.0.0 · EVIDENCE CARD</text>
+<line x1="64" y1="126" x2="1536" y2="126" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="64" y="153" width="26" height="2" fill="#00E5FF"/>
+<text x="100" y="167" font-size="12" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="2.1">SILICON &amp; BENCHMARK VERDICT CARD</text>
+<text x="64" y="229" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="58" font-weight="700" fill="#D9DCE1" letter-spacing="-0.8">What this host <tspan fill="#00E5FF">measured.</tspan></text>
+<text x="64" y="265" font-size="16" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.78">qat doctor silicon + runtime state, and qat-brain T0 latency from one host.</text>
+<text x="64" y="291" font-size="13.5" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.64">single-host measurement, not a benchmark claim.</text>
+<rect x="1208" y="156" width="328" height="124" rx="12" fill="#D9DCE1" fill-opacity="0.028" stroke="#00E5FF" stroke-opacity="0.5" stroke-width="1"/>
+<text x="1232" y="183" font-size="9.2" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">MEASUREMENT SEAL</text>
+<text x="1232" y="214" font-size="16" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="0.5">SINGLE-HOST RESULT</text>
+<text x="1232" y="238" font-size="16" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" letter-spacing="0.5">NOT A BENCHMARK CLAIM</text>
+<text x="1232" y="262" font-size="9.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.56" letter-spacing="0.8">1 HOST · 2 LOCAL SOURCES · 0 RANKINGS</text>
+<polygon points="1494.00,174.00 1496.00,180.86 1502.60,178.14 1498.48,183.98 1504.72,187.45 1497.60,187.87 1498.77,194.91 1494.00,189.60 1489.23,194.91 1490.40,187.87 1483.28,187.45 1489.52,183.98 1485.40,178.14 1492.00,180.86" fill="#00E5FF" fill-opacity="0.9"/>
+<circle cx="1494" cy="185" r="2.3" fill="#C8281E"/>
+<text x="64" y="337" font-size="11" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">01 — SILICON</text>
+<text x="190" y="337" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.45" letter-spacing="1">HOST HARDWARE AS REPORTED BY qat doctor</text>
+<text x="1536" y="337" font-size="10" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.45" text-anchor="end" letter-spacing="0.7">CPU: MEASURED · GPU: DETECTED, NOT EXERCISED · NPU: DETECTED, NOT EXERCISED</text>
+<rect x="64" y="352" width="476" height="232" rx="14" fill="#D9DCE1" fill-opacity="0.028" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="90" y="353" width="424" height="2" rx="1" fill="#00E5FF" fill-opacity="0.9"/>
+<text x="90" y="393" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.6">01 / CPU</text>
+<g><rect x="440.8" y="375.0" width="73.2" height="23" rx="11.5" fill="#00E5FF" fill-opacity="0.10" stroke="#00E5FF" stroke-opacity="0.72" stroke-width="1"/><text x="477.4" y="390.6" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="0.7" fill="#00E5FF">MEASURED</text></g>
+<text x="90" y="438" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">Intel(R) Core(TM) Ultra 9 285H</text>
+<text x="90" y="463" font-size="10.6" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.58">qat-brain T0 timing host · latency log header</text>
+<line x1="90" y1="499" x2="514" y2="499" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="90" y="522" font-size="9.5" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.5" letter-spacing="1.25">T0 MEDIAN · PARSED REQUEST</text>
+<text x="90" y="560" font-size="27" fill="#00E5FF" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">4,000 ns</text>
+<text x="514" y="559" font-size="10.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55" text-anchor="end">20,000 iterations</text>
+<rect x="562" y="352" width="476" height="232" rx="14" fill="#D9DCE1" fill-opacity="0.028" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="588" y="353" width="424" height="2" rx="1" fill="#C8281E" fill-opacity="0.85"/>
+<text x="588" y="393" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.6">02 / GPU</text>
+<g><rect x="840.4" y="375.0" width="171.6" height="23" rx="11.5" fill="#C8281E" fill-opacity="0.10" stroke="#C8281E" stroke-opacity="0.72" stroke-width="1"/><text x="926.2" y="390.6" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="0.7" fill="#D9DCE1">DETECTED · NOT EXERCISED</text></g>
+<text x="588" y="438" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">Intel(R) Arc(TM) 140T GPU (16GB)</text>
+<text x="588" y="463" font-size="10.6" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.58">DirectML · build=true · attempted=false · active=false</text>
+<line x1="588" y1="499" x2="1012" y2="499" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="588" y="522" font-size="9.5" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.5" letter-spacing="1.25">GPU INFERENCE</text>
+<text x="588" y="560" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">not measured</text>
+<text x="1012" y="559" font-size="10.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55" text-anchor="end">DIRECTML ACTIVE: false</text>
+<rect x="1060" y="352" width="476" height="232" rx="14" fill="#D9DCE1" fill-opacity="0.028" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="1086" y="353" width="424" height="2" rx="1" fill="#C8281E" fill-opacity="0.85"/>
+<text x="1086" y="393" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.6">03 / NPU</text>
+<g><rect x="1338.4" y="375.0" width="171.6" height="23" rx="11.5" fill="#C8281E" fill-opacity="0.10" stroke="#C8281E" stroke-opacity="0.72" stroke-width="1"/><text x="1424.2" y="390.6" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="0.7" fill="#D9DCE1">DETECTED · NOT EXERCISED</text></g>
+<text x="1086" y="438" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">Intel(R) AI Boost · Microsoft</text>
+<text x="1086" y="465" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">Input Configuration Device</text>
+<text x="1086" y="490" font-size="10.6" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.58">intel_npu_candidate: true · 2 listed by doctor</text>
+<line x1="1086" y1="499" x2="1510" y2="499" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="1086" y="522" font-size="9.5" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.5" letter-spacing="1.25">NPU INFERENCE</text>
+<text x="1086" y="560" font-size="22" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">not measured</text>
+<text x="1510" y="559" font-size="10.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55" text-anchor="end">NOT EXERCISED</text>
+<rect x="64" y="616" width="884" height="344" rx="14" fill="#D9DCE1" fill-opacity="0.028" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="90" y="617" width="832" height="2" rx="1" fill="#00E5FF" fill-opacity="0.9"/>
+<text x="92" y="650" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">04 / QAT-BRAIN T0 LATENCY</text>
+<g><rect x="848.8" y="633.0" width="73.2" height="23" rx="11.5" fill="#00E5FF" fill-opacity="0.10" stroke="#00E5FF" stroke-opacity="0.72" stroke-width="1"/><text x="885.4" y="648.6" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="0.7" fill="#00E5FF">MEASURED</text></g>
+<text x="92" y="692" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.52" letter-spacing="1.1">DECIDE · PARSED REQUEST</text>
+<text x="92" y="750" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="700" fill="#00E5FF">4,000<tspan font-size="18" font-weight="600" fill="#D9DCE1" fill-opacity="0.62" dx="8">ns</tspan></text>
+<text x="92" y="776" font-size="12.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.66">p95 4,300 ns · p99 4,900 ns</text>
+<text x="498" y="692" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.52" letter-spacing="1.1">DECIDE_JSON · PARSE + DECIDE</text>
+<text x="498" y="750" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="700" fill="#00E5FF">6,300<tspan font-size="18" font-weight="600" fill="#D9DCE1" fill-opacity="0.62" dx="8">ns</tspan></text>
+<text x="498" y="776" font-size="12.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.66">p95 6,500 ns · p99 8,400 ns</text>
+<line x1="474" y1="678" x2="474" y2="786" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="92" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="start" letter-spacing="0.9">PATH</text>
+<text x="422" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">MIN</text>
+<text x="526" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">MEDIAN</text>
+<text x="666" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">MEAN</text>
+<text x="754" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">P95</text>
+<text x="836" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">P99</text>
+<text x="920" y="806" font-size="9" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.42" text-anchor="end" letter-spacing="0.9">MAX</text>
+<line x1="92" y1="814" x2="920" y2="814" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="92" y="838" font-size="12" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.82">decide · parsed request</text>
+<text x="422" y="838" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">3,100</text>
+<text x="526" y="838" font-size="11.2" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.95" font-weight="700" text-anchor="end">4,000</text>
+<text x="666" y="838" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">4,125.795</text>
+<text x="754" y="838" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">4,300</text>
+<text x="836" y="838" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">4,900</text>
+<text x="920" y="838" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">152,800</text>
+<text x="92" y="864" font-size="12" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.82">decide_json · parse + decide</text>
+<text x="422" y="864" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">5,000</text>
+<text x="526" y="864" font-size="11.2" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.95" font-weight="700" text-anchor="end">6,300</text>
+<text x="666" y="864" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">6,408.085</text>
+<text x="754" y="864" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">6,500</text>
+<text x="836" y="864" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">8,400</text>
+<text x="920" y="864" font-size="11.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.72" text-anchor="end">127,500</text>
+<line x1="92" y1="876" x2="920" y2="876" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="92" y="900" font-size="10.3" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">release · tier T0 · policy qat-brain.t0/1.0.0 · crate 1.0.0 · fixture allow.json · 20,000 iterations · 2,000 warmup</text>
+<text x="92" y="921" font-size="10.073" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">measured_at_utc 2026-12-20T15:27:21.982Z · verdict allow · decision_hash 258a5e22e196b6f658eb5d4bf6094d7f1c1a5a40dfe60ef7d7126fcae5d43fd8</text>
+<text x="92" y="942" font-size="10.3" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">Per-decision timing excludes fixture file I/O. Values are nanoseconds on this host and run only.</text>
+<rect x="972" y="616" width="564" height="344" rx="14" fill="#D9DCE1" fill-opacity="0.028" stroke="#D9DCE1" stroke-opacity="0.14" stroke-width="1"/>
+<rect x="998" y="617" width="512" height="2" rx="1" fill="#00E5FF" fill-opacity="0.9"/>
+<text x="1000" y="650" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">05 / ONNX · ORT · DIRECTML</text>
+<g><rect x="1406.0" y="633.0" width="104.0" height="23" rx="11.5" fill="#00E5FF" fill-opacity="0.10" stroke="#00E5FF" stroke-opacity="0.72" stroke-width="1"/><text x="1458.0" y="648.6" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="0.7" fill="#00E5FF">ORT AVAILABLE</text></g>
+<text x="1000" y="690" font-size="9.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.46" letter-spacing="1.2">ONNX RUNTIME</text>
+<text x="1508" y="690" font-size="14.6" fill="#00E5FF" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="end">available</text>
+<text x="1000" y="709" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.57">ort 2.0.0-rc.15 / ONNX Runtime API 31.x</text>
+<line x1="1000" y1="721" x2="1508" y2="721" stroke="#D9DCE1" stroke-opacity="0.11" stroke-width="1"/>
+<text x="1000" y="743" font-size="9.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.46" letter-spacing="1.2">ONNX MODELS</text>
+<text x="1508" y="743" font-size="14.6" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="end">0 / 4 loaded</text>
+<text x="1000" y="762" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.57">absent · embedding, anomaly, whisper encoder, whisper decoder</text>
+<line x1="1000" y1="774" x2="1508" y2="774" stroke="#D9DCE1" stroke-opacity="0.11" stroke-width="1"/>
+<text x="1000" y="796" font-size="9.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.46" letter-spacing="1.2">BACKENDS IN USE</text>
+<text x="1000" y="815" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.57">embedding  hashing-trick:blake3-384</text>
+<text x="1000" y="833" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.57">anomaly    statistical:online-token-rarity</text>
+<line x1="1000" y1="845" x2="1508" y2="845" stroke="#D9DCE1" stroke-opacity="0.11" stroke-width="1"/>
+<text x="1000" y="867" font-size="9.4" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.46" letter-spacing="1.2">DIRECTML</text>
+<text x="1508" y="867" font-size="14.6" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700" text-anchor="end">supported · not attempted</text>
+<text x="1000" y="886" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.57">build=true · attempted=false · active=false · cpu_fallback=false</text>
+<line x1="1000" y1="898" x2="1508" y2="898" stroke="#D9DCE1" stroke-opacity="0.11" stroke-width="1"/>
+<text x="1000" y="925" font-size="10.6" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.62">ORT available · 0 / 4 loaded · no GPU/NPU inference measured.</text>
+<rect x="64" y="982" width="1472" height="176" rx="14" fill="#C8281E" fill-opacity="0.055" stroke="#C8281E" stroke-opacity="0.38" stroke-width="1"/>
+<rect x="64" y="1010" width="3" height="120" rx="1.5" fill="#C8281E" fill-opacity="0.9"/>
+<text x="92" y="1014" font-size="11.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">06 / LINUX · WSL2 · RING-0</text>
+<text x="92" y="1075" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="700" fill="#D9DCE1">WSL2 / RING-0 — <tspan fill="#C8281E" letter-spacing="1.2">UNVERIFIED</tspan></text>
+<text x="92" y="1105" font-size="12.2" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.62">Not verified on this host. No Linux or Ring-0 runtime result is claimed.</text>
+<text x="700" y="1017" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.48" font-weight="700" letter-spacing="1.4">WSL2</text>
+<text x="784" y="1017" font-size="13.6" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">unavailable · exit code 50</text>
+<text x="700" y="1038" font-size="11.6" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.64">Windows Subsystem for Linux is not installed on this host</text>
+<text x="700" y="1073" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.48" font-weight="700" letter-spacing="1">linux_ring0</text>
+<text x="808" y="1073" font-size="13.6" fill="#C8281E" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="700">UNVERIFIED</text>
+<text x="700" y="1094" font-size="11.6" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.64">WSL2 is not installed on this host</text>
+<text x="700" y="1120" font-size="10.8" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.5">WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and</text>
+<text x="700" y="1137" font-size="10.8" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.5">host-neutral checks remain usable.</text>
+<rect x="64" y="1178" width="1472" height="160" rx="14" fill="#D9DCE1" fill-opacity="0.022" stroke="#D9DCE1" stroke-opacity="0.12" stroke-width="1"/>
+<text x="92" y="1207" font-size="11" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">SOURCES · LOCAL EVIDENCE</text>
+<text x="92" y="1237" font-size="10.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700">01</text>
+<text x="122" y="1237" font-size="12.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700">target/release/qat.exe doctor --json</text>
+<text x="122" y="1258" font-size="10" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">generated_utc 2026-12-20T15:52:39.744Z · QAT 1.0.0 · doctor ok=true · 5/6 checks ok · warning: wsl2</text>
+<text x="92" y="1289" font-size="10.5" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700">02</text>
+<text x="122" y="1289" font-size="12.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700">.state/evidence/qat-brain-latency.log</text>
+<text x="122" y="1310" font-size="9.8" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">measured_at_utc 2026-12-20T15:27:21.982Z · exit_code 0 · harness qat-brain/examples/measure_latency.rs</text>
+<text x="122" y="1329" font-size="9.8" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.55">fixture crates/qat-brain/fixtures/allow.json · decision_hash 258a5e22e196b6f658eb5d4bf6094d7f1c1a5a40dfe60ef7d7126fcae5d43fd8 · verdict allow</text>
+<line x1="980" y1="1200" x2="980" y2="1316" stroke="#D9DCE1" stroke-opacity="0.11" stroke-width="1"/>
+<text x="1006" y="1207" font-size="11" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="1.8">HOW TO READ</text>
+<rect x="1006" y="1227.5" width="4" height="4" fill="#00E5FF" fill-opacity="0.8"/>
+<text x="1019" y="1235" font-size="10.7744" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.68">Per-decision nanoseconds; fixture file I/O excluded. This host and this run only.</text>
+<rect x="1006" y="1248.5" width="4" height="4" fill="#00E5FF" fill-opacity="0.8"/>
+<text x="1019" y="1256" font-size="11.2" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.68">GPU/NPU detected, not exercised. GPU/NPU inference: not measured.</text>
+<rect x="1006" y="1269.5" width="4" height="4" fill="#00E5FF" fill-opacity="0.8"/>
+<text x="1019" y="1277" font-size="11.2" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.68">ONNX models absent. ONNX Runtime present. Fallback backends active.</text>
+<rect x="1006" y="1290.5" width="4" height="4" fill="#00E5FF" fill-opacity="0.8"/>
+<text x="1019" y="1298" font-size="11.2" fill="#D9DCE1" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="0.68">Missing values print as not measured / unavailable. No cross-host ranking.</text>
+<rect x="1006" y="1311.5" width="4" height="4" fill="#00E5FF" fill-opacity="0.8"/>
+<text x="1019" y="1319" font-size="11.2" fill="#00E5FF" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" fill-opacity="1" font-weight="700">single-host measurement, not a benchmark claim.</text>
+<line x1="64" y1="1349" x2="1536" y2="1349" stroke="#D9DCE1" stroke-opacity="0.10" stroke-width="1"/>
+<text x="64" y="1375" font-size="13" fill="#00E5FF" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" font-weight="700" letter-spacing="2.4">QAT</text>
+<text x="112" y="1375" font-size="10.2" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.5" letter-spacing="0.4">AGENT FLIGHT RECORDER · Agents act. QAT proves. From Aqaba, with proof.</text>
+<text x="1536" y="1375" font-size="9.6" fill="#D9DCE1" font-family="'Cascadia Mono', 'Consolas', 'SFMono-Regular', Menlo, monospace" fill-opacity="0.48" text-anchor="end">Generated 2026-12-20T15:52:38Z · single-host measurement, not a benchmark claim</text>
+</svg>
