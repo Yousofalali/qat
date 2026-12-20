@@ -9,6 +9,10 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **Attestation verify without a GitHub login** — `docs/INSTALL.md` and `docs/RELEASE.md` document the public attestation-bundle commands. `gh attestation verify --repo` and `gh attestation download` exit 4 when `gh` is not logged in.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:
