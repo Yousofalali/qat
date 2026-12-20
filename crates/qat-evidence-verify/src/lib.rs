@@ -1,7 +1,8 @@
 //! One call that detects an evidence format and verifies it.
 //!
-//! Supported inputs are a QAT Sijill proof (`qat-sijill/1`) and a Tracekit
-//! bundle (`tracekit.bundle.v2`). The report says whether verification
+//! Supported inputs are a QAT Sijill proof (`qat-sijill/1`), a Tracekit
+//! bundle (`tracekit.bundle.v2`), and an Agent Audit Trail session from
+//! draft-sharif-agent-audit-trail-12. The report says whether verification
 //! succeeded and, separately, which of four claims the check established:
 //! who signed, whether the key was pinned, whether the log is complete, and
 //! whether time was externally witnessed.
@@ -30,6 +31,8 @@ pub struct Options<'a> {
     /// When absent, a valid proof still verifies and the key is reported as
     /// not pinned.
     pub pinned_key: Option<&'a str>,
+    /// Agent Audit Trail public keys, as a JWK array or `{"keys":[...]}`.
+    pub keys: Option<&'a [u8]>,
 }
 
 /// Whether one claim was established by this check.
@@ -80,9 +83,10 @@ pub fn verify(evidence: &[u8], options: &Options<'_>) -> Report {
     match detect(evidence) {
         Format::QatSijill => verify_qat(evidence, options),
         Format::Tracekit => verify_tracekit(evidence, options),
-        Format::Unknown => {
-            unknown("input is neither a qat-sijill/1 proof nor a tracekit.bundle.v2 bundle")
-        }
+        Format::Aat => verify_aat(evidence, options),
+        Format::Unknown => unknown(
+            "input is not a qat-sijill/1 proof, a tracekit.bundle.v2 bundle, or an Agent Audit Trail session",
+        ),
     }
 }
 
@@ -90,6 +94,7 @@ pub fn verify(evidence: &[u8], options: &Options<'_>) -> Report {
 enum Format {
     QatSijill,
     Tracekit,
+    Aat,
     Unknown,
 }
 
@@ -100,14 +105,35 @@ fn detect(evidence: &[u8]) -> Format {
     let Ok(text) = std::str::from_utf8(evidence) else {
         return Format::Unknown;
     };
-    let Ok(value) = serde_json::from_str::<Value>(text) else {
-        return Format::Unknown;
-    };
-    match value.get("format").and_then(Value::as_str) {
-        Some("qat-sijill/1") => Format::QatSijill,
-        Some("tracekit.bundle.v2") => Format::Tracekit,
-        _ => Format::Unknown,
+    if let Ok(value) = serde_json::from_str::<Value>(text) {
+        if looks_like_aat(&value) {
+            return Format::Aat;
+        }
+        return match value.get("format").and_then(Value::as_str) {
+            Some("qat-sijill/1") => Format::QatSijill,
+            Some("tracekit.bundle.v2") => Format::Tracekit,
+            _ => Format::Unknown,
+        };
     }
+    if let Some(first) = text.lines().find(|line| !line.trim().is_empty()) {
+        if let Ok(line) = serde_json::from_str::<Value>(first) {
+            if looks_like_aat(&line) {
+                return Format::Aat;
+            }
+        }
+    }
+    Format::Unknown
+}
+
+fn looks_like_aat(value: &Value) -> bool {
+    let record = if let Some(first) = value.as_array().and_then(|items| items.first()) {
+        first
+    } else {
+        value
+    };
+    record.get("record_id").is_some()
+        && record.get("session_id").is_some()
+        && record.get("prev_hash").is_some()
 }
 
 fn verify_qat(evidence: &[u8], options: &Options<'_>) -> Report {
@@ -419,6 +445,68 @@ fn unestablished_tracekit(signer: &str, pin: &str) -> Established {
             value: None,
             detail: "no pinned witness cosignature was established for this checkpoint".to_string(),
         },
+    }
+}
+
+fn verify_aat(evidence: &[u8], options: &Options<'_>) -> Report {
+    let keys = options.keys.unwrap_or(b"");
+    let checked = qat_aat_verify::verify(evidence, keys);
+    let signer = if checked.key_pinned {
+        Claim {
+            established: true,
+            value: checked.signers.first().cloned(),
+            detail: "each signed record verifies under the supplied key named by signer_kid"
+                .to_string(),
+        }
+    } else {
+        Claim {
+            established: false,
+            value: None,
+            detail: if checked.verdict == "verified" {
+                "the chain verifies, and no signature established a signer".to_string()
+            } else {
+                checked.detail.clone()
+            },
+        }
+    };
+    let established = Established {
+        signer,
+        key_pinned: Claim {
+            established: checked.key_pinned,
+            value: checked.signers.first().cloned(),
+            detail: if checked.key_pinned {
+                "each signer_kid matched a supplied public key".to_string()
+            } else {
+                "signing keys were not pinned by this check".to_string()
+            },
+        },
+        log_complete: Claim {
+            established: checked.log_complete,
+            value: None,
+            detail: if checked.log_complete {
+                "the last record closes the session and session_hash matches".to_string()
+            } else {
+                "the session is not closed, so the tail is unverifiable".to_string()
+            },
+        },
+        time_externally_witnessed: Claim {
+            established: false,
+            value: None,
+            detail: "record timestamps are signer-written; RFC 3161 tokens are not checked"
+                .to_string(),
+        },
+    };
+    let verdict = match checked.verdict.as_str() {
+        "verified" => "verified",
+        "unverifiable" => "unverifiable",
+        _ => "failed",
+    };
+    Report {
+        schema: REPORT_SCHEMA,
+        format: Some("draft-sharif-agent-audit-trail-12"),
+        verdict,
+        detail: checked.detail,
+        established,
     }
 }
 

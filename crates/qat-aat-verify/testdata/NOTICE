@@ -1,0 +1,11 @@
+These vectors were generated for qat-aat-verify. They are synthetic
+Agent Audit Trail sessions written to draft-sharif-agent-audit-trail-12.
+
+closed.jsonl is a signed three-record session that ends with session_end.
+open.jsonl is the same session without the close record.
+tampered-signature.jsonl changes a signed field and must fail signature verification.
+tampered-prev-hash.jsonl breaks the hash chain.
+tampered-timestamp.jsonl moves a timestamp earlier than the previous record.
+tampered-phase.jsonl records a denied decision after execution.
+
+keys.json contains only the public P-256 key. The signing scalar is not stored here.
