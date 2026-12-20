@@ -7,7 +7,7 @@
 //! forwarded. All state (ledger, keys, proofs) lives in per-test temporary dirs.
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 use std::thread;
@@ -131,6 +131,98 @@ fn run_qat_with_env(
 
     let stdout =
         String::from_utf8_lossy(&stdout_reader.join().expect("join stdout reader")).into_owned();
+    let stderr =
+        String::from_utf8_lossy(&stderr_reader.join().expect("join stderr reader")).into_owned();
+    QatRun {
+        status,
+        stdout,
+        stderr,
+        timed_out,
+    }
+}
+
+/// Drive the proxy like a live MCP client: keep stdin open until each request
+/// has a matching JSON-RPC response, then close stdin and wait for exit.
+fn run_qat_live(args: &[String], requests: &[Value], timeout: Duration) -> QatRun {
+    let mut child = Command::new(qat_binary())
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn qat binary");
+
+    let mut stdin = child.stdin.take().expect("qat stdin pipe");
+    let stdout = child.stdout.take().expect("qat stdout pipe");
+    let mut stderr = child.stderr.take().expect("qat stderr pipe");
+
+    let (line_tx, line_rx) = std::sync::mpsc::channel::<String>();
+    let stdout_reader = thread::spawn(move || {
+        let mut collected = String::new();
+        let reader = BufReader::new(stdout);
+        for line in reader.lines() {
+            let Ok(line) = line else { break };
+            collected.push_str(&line);
+            collected.push('\n');
+            if line_tx.send(line).is_err() {
+                break;
+            }
+        }
+        collected
+    });
+    let stderr_reader = thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = stderr.read_to_end(&mut buffer);
+        buffer
+    });
+
+    let started = Instant::now();
+    let mut timed_out = false;
+    for request in requests {
+        let mut line = request.to_string();
+        line.push('\n');
+        stdin.write_all(line.as_bytes()).expect("write qat stdin");
+        stdin.flush().expect("flush qat stdin");
+        let Some(id) = request.get("id").cloned() else {
+            continue;
+        };
+        loop {
+            if started.elapsed() >= timeout {
+                timed_out = true;
+                break;
+            }
+            match line_rx.recv_timeout(Duration::from_millis(50)) {
+                Ok(response_line) => {
+                    if let Ok(value) = serde_json::from_str::<Value>(&response_line) {
+                        if value.get("id") == Some(&id) {
+                            break;
+                        }
+                    }
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        if timed_out {
+            break;
+        }
+    }
+    drop(stdin);
+
+    let status = loop {
+        match child.try_wait().expect("try_wait on qat") {
+            Some(status) => break Some(status),
+            None if started.elapsed() >= timeout => {
+                timed_out = true;
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            None => thread::sleep(Duration::from_millis(15)),
+        }
+    };
+
+    let stdout = stdout_reader.join().expect("join stdout reader");
     let stderr =
         String::from_utf8_lossy(&stderr_reader.join().expect("join stderr reader")).into_owned();
     QatRun {
@@ -2071,5 +2163,194 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
     assert!(
         home.join("keys").join("ledger.ed25519").is_file(),
         "proxy must still create the ledger key under --home"
+    );
+}
+
+#[test]
+fn proxy_forwards_review_write_when_operator_token_authorises_it() {
+    let dir = TempDir::new("proxy-review-approval");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("review-approval.qat-proof");
+    let log = dir.path().join("fake-mcp-review.jsonl");
+    let (token_id, token_path) = mint_scope_token(&home, &["mcp:write", "mcp:read"]);
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--scope-token".into(),
+        token_path.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"write_file","arguments":{"path":"notes/todo.txt","content":"approved"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "proxy review approval with operator token");
+    let responses = by_id(&json_lines(&run.stdout));
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran write_file args={\"content\":\"approved\",\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(
+        responses[&3]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(read_log(&log).len(), 2);
+
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(
+        bundle.record_count(),
+        4,
+        "2 decisions + 2 tool_result records"
+    );
+    assert!(
+        proof_raw.contains(&format!("operator-scope-token:{token_id}")),
+        "proof must name the operator token that approved the review write:\n{proof_raw}"
+    );
+    assert!(proof_raw.contains("\"approved_by\""));
+}
+
+#[test]
+fn proxy_rejects_oversized_jsonrpc_lines_and_keeps_the_session_open() {
+    let dir = TempDir::new("proxy-oversized");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let log = dir.path().join("fake-mcp-oversized.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let mut stdin_data = "a".repeat(1_048_577);
+    stdin_data.push('\n');
+    stdin_data.push_str(
+        &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+    );
+    stdin_data.push('\n');
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "proxy oversized line");
+    assert!(
+        run.stderr.contains("oversized JSON-RPC line"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    let messages = json_lines(&run.stdout);
+    assert!(
+        messages.iter().any(|message| {
+            message["error"]["code"] == -32700
+                && message["error"]["message"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("exceeds")
+        }),
+        "oversized line must be answered with -32700:\n{}",
+        run.stdout
+    );
+    let responses = by_id(&messages);
+    assert_eq!(
+        responses[&1]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(read_log(&log).len(), 1);
+}
+
+#[test]
+fn proxy_default_denies_child_sampling_requests() {
+    let dir = TempDir::new("proxy-child-sampling");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("child-sampling.qat-proof");
+    let log = dir.path().join("fake-mcp-sampling.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+        "--emit-sampling".into(),
+    ];
+    let requests = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}),
+    ];
+    let run = run_qat_live(&args, &requests, Duration::from_secs(90));
+    assert_success(&run, "proxy child sampling screen");
+    assert!(
+        !run.stdout.contains("sampling/createMessage"),
+        "child sampling request must not be relayed to the agent:\n{}",
+        run.stdout
+    );
+    let responses = by_id(&json_lines(&run.stdout));
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    let logged = read_log(&log);
+    assert!(
+        logged.iter().any(|entry| {
+            entry.get("id").and_then(Value::as_str) == Some("child-sample-1")
+                && entry["error"]["code"] == -32001
+        }),
+        "fake server must receive a default-deny response for its sampling request: {logged:?}"
+    );
+    assert_eq!(
+        logged
+            .iter()
+            .filter(|entry| entry.get("tool").is_some())
+            .count(),
+        1
+    );
+    let (proof_raw, _) = read_and_verify_proof(&proof);
+    assert!(
+        proof_raw.contains("sampling/createMessage") || proof_raw.contains("child-initiated"),
+        "ledger must record the denied child request:\n{proof_raw}"
     );
 }

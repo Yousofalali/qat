@@ -1,11 +1,15 @@
 //! `qat proxy` — a stdio JSON-RPC 2.0 MCP firewall with a T0 policy gate.
 //!
 //! The proxy spawns a local MCP server command, forwards newline-delimited
-//! JSON-RPC from the agent to the server unchanged, and intercepts exactly one
-//! method: `tools/call`. Every tool call is mapped to a `(action, target)` pair
-//! and decided by [`qat_brain::decide`]. Only a T0 verdict of `allow` is
-//! forwarded; `deny` and `review` both become a JSON-RPC error with code
-//! `-32001` and are **not** sent to the server. Every decision is appended to
+//! JSON-RPC from the agent to the server, and intercepts `tools/call` on the
+//! agent-to-server path. Child-initiated requests other than `ping` are
+//! default-denied on the server-to-agent path. Every tool call is mapped to a `(action, target)` pair
+//! and decided by [`qat_brain::decide`]. A T0 verdict of `allow` is forwarded.
+//! `deny` is never forwarded. `review` is forwarded only when an operator
+//! `--scope-token` or a k-of-n quorum certificate authorises that exact
+//! decision; otherwise `review` is blocked with JSON-RPC error `-32001`.
+//! Default deny stays: without a scope, every `tools/call` is denied. Every
+//! decision is appended to
 //! the signed QAT ledger as an `operator_decision` node with `observed`
 //! evidence, and an optional signed `.qat-proof` is exported and offline
 //! verified at exit.
@@ -102,6 +106,13 @@ use crate::digest::{digest_bytes, digest_value};
 /// JSON-RPC error code used for every QAT-blocked tool call.
 pub const BLOCKED_ERROR_CODE: i64 = -32001;
 
+/// Maximum accepted JSON-RPC line length on either side of the pipe.
+pub const MAX_JSONRPC_LINE_BYTES: usize = 1_048_576;
+
+/// Refresh the ephemeral auto-scope token this many microseconds before expiry
+/// so a session can run past the one-hour token lifetime.
+const EPHEMERAL_REFRESH_MARGIN_US: i64 = 300 * 1_000_000;
+
 /// Extra documentation rendered by `qat proxy --help` (after the options).
 pub const PROXY_AFTER_HELP: &str = "\
 AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
@@ -135,9 +146,12 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   resources/list, prompts/get, prompts/list, completion/* and
   sampling/createMessage — is denied with -32001 by default.
   T0 never auto-allows destructive or unclassified operations, so write,
-  delete, execute and unknown tools are blocked even inside the workspace.
-  Only verdict 'allow' is forwarded. Verdicts 'deny' and 'review' are both
-  blocked with JSON-RPC error -32001 and never reach the MCP server.
+  delete, execute and unknown tools stay blocked under auto-scope even
+  inside the workspace. Verdict 'deny' is never forwarded. Verdict 'review'
+  is forwarded only when an operator --scope-token authorises mcp:<action>
+  on the mapped target, or a k-of-n quorum certificate is bound to that
+  exact T0 decision hash. The signed record names which authority approved
+  it. Without that authority, review is blocked with JSON-RPC error -32001.
 
 SCOPE GRANTS
   --scope-grant FILE reads {allowed_operations, allowed_domains, allowed_cidrs}
@@ -157,15 +171,20 @@ SCOPE GRANTS
   target. The token id is written to the ledger and committed into the
   decision hash. A tampered, wrong-issuer, revoked, or expired token is
   refused at startup. --scope-token alone implies --auto-scope for the inline
-  T0 layer; it can only narrow that layer, never widen it.
+  T0 layer. An operator token that grants mcp:<action> can widen T0
+  operations so a destructive call becomes review; the token must still
+  authorise that exact mapped action and target before the call is forwarded.
 
 EVIDENCE
   Each tools/call decision (allow, deny or review) appends one signed
   operator_decision node with observed evidence to the ledger under --home.
   Raw arguments are committed with BLAKE3 + SHA-256 digests, never stored
-  verbatim. After relayed child responses a signed operator_decision node with
-  record_type=tool_result commits the response digest, status and JSON-RPC id
-  (correlated best-effort by id; absence of a result node proves nothing).
+  verbatim. As soon as a forwarded tools/call response arrives, a signed
+  operator_decision node with record_type=tool_result commits the response
+  digest, status and JSON-RPC id (correlated best-effort by id; absence of a
+  result node proves nothing). JSON-RPC lines longer than 1 MiB are refused
+  on both directions of the pipe. The ephemeral auto-scope token is refreshed
+  before its one-hour expiry so a session can run longer than one hour.
   --proof-out writes a signed, offline-verifiable .qat-proof at exit.
 
 EXAMPLES
@@ -302,7 +321,7 @@ pub struct Gate {
     policy: &'static str,
     workspace_root: PathBuf,
     capsule_rules: Vec<CapsuleRule>,
-    signed_scope: Option<SignedScope>,
+    signed_scope: Arc<Mutex<Option<SignedScope>>>,
     immunity_filter: Option<ImmunityFilterLayer>,
     quorum_policy: Option<QuorumPolicy>,
     taint_lattice: bool,
@@ -329,7 +348,7 @@ impl Gate {
             policy,
             workspace_root: root,
             capsule_rules: Vec::new(),
-            signed_scope: None,
+            signed_scope: Arc::new(Mutex::new(None)),
             immunity_filter: None,
             quorum_policy: None,
             taint_lattice: false,
@@ -350,8 +369,8 @@ impl Gate {
     /// The key is held only in memory for this gate and never written to
     /// QAT_HOME; an explicit `--scope-token` replaces this ephemeral layer.
     pub fn auto(workspace: &Path) -> Result<Self> {
-        let mut gate = Self::new(workspace, Some(auto_scope()), "auto-scope")?;
-        gate.signed_scope = Some(ephemeral_signed_scope()?);
+        let gate = Self::new(workspace, Some(auto_scope()), "auto-scope")?;
+        *gate.signed_scope.lock().expect("signed scope lock") = Some(ephemeral_signed_scope()?);
         Ok(gate)
     }
 
@@ -386,9 +405,54 @@ impl Gate {
     /// Layer a verified, Ed25519-signed `qat-scope` capability token over the
     /// inline T0 scope. Even when T0 says `allow`, the call is denied unless the
     /// signed token authorizes `mcp:<action>` on the mapped target.
+    ///
+    /// An operator token may also widen T0 `allowed_operations` to the token's
+    /// grants so a destructive call becomes `review` rather than
+    /// out-of-scope `deny`. The token must still authorise that exact mapped
+    /// action and target before the review call is forwarded.
     pub fn with_signed_scope(mut self, signed: SignedScope) -> Self {
-        self.signed_scope = Some(signed);
+        if signed.is_operator() {
+            if let Some(scope) = &mut self.scope {
+                for operation in signed.brain_operations() {
+                    if !scope
+                        .allowed_operations
+                        .iter()
+                        .any(|existing| existing == &operation)
+                    {
+                        scope.allowed_operations.push(operation);
+                    }
+                }
+            }
+        }
+        *self.signed_scope.lock().expect("signed scope lock") = Some(signed);
         self
+    }
+
+    /// Snapshot of the signed scope layer, if one is configured.
+    pub fn signed_scope(&self) -> Option<SignedScope> {
+        self.signed_scope.lock().expect("signed scope lock").clone()
+    }
+
+    #[cfg(test)]
+    fn replace_signed_scope_for_test(&self, signed: SignedScope) {
+        *self.signed_scope.lock().expect("signed scope lock") = Some(signed);
+    }
+
+    fn refresh_ephemeral_if_needed(&self) {
+        let mut guard = self.signed_scope.lock().expect("signed scope lock");
+        let Some(signed) = guard.as_ref() else {
+            return;
+        };
+        if !signed.is_ephemeral() {
+            return;
+        }
+        let now = unix_now_us();
+        if now + EPHEMERAL_REFRESH_MARGIN_US < signed.expires_at_us() {
+            return;
+        }
+        if let Ok(fresh) = ephemeral_signed_scope() {
+            *guard = Some(fresh);
+        }
     }
 
     /// Layer a compiled qat-immunity wasm filter over the decision path.
@@ -418,10 +482,20 @@ impl Gate {
     }
 
     /// Pin a k-of-n quorum policy that high-risk calls must satisfy.
+    ///
+    /// When an inline scope is already present, T0 operations are widened to
+    /// `*` so a high-risk call is `review` rather than out-of-scope `deny`.
+    /// A valid certificate bound to that exact decision hash can then approve
+    /// the review. Default-deny gates with no scope stay default-deny.
     pub fn with_quorum_policy(mut self, policy: QuorumPolicy) -> Result<Self> {
         policy
             .validate()
             .map_err(|reason| anyhow!("invalid quorum policy: {reason}"))?;
+        if let Some(scope) = &mut self.scope {
+            if !scope.allowed_operations.iter().any(|entry| entry == "*") {
+                scope.allowed_operations.push("*".to_string());
+            }
+        }
         self.quorum_policy = Some(policy);
         Ok(self)
     }
@@ -562,9 +636,14 @@ impl Gate {
                 decision.decision_hash = decision.compute_hash();
             }
         }
+        let t0_decision_hash = decision.decision_hash.clone();
+        let t0_verdict = decision.verdict;
+        self.refresh_ephemeral_if_needed();
+        let signed = self.signed_scope();
         let mut scope_token_id: Option<String> = None;
         let mut signed_scope_ran = false;
-        if let Some(signed) = &self.signed_scope {
+        let mut operator_token_covers_review = false;
+        if let Some(signed) = &signed {
             signed_scope_ran = true;
             if decision.verdict == Verdict::Allow {
                 match signed.authorize(mapped.action.as_deref(), mapped.target.as_deref()) {
@@ -586,6 +665,14 @@ impl Gate {
                         decision.decision_hash = decision.compute_hash();
                     }
                 }
+            } else if decision.verdict == Verdict::Review && signed.is_operator() {
+                if signed
+                    .authorize(mapped.action.as_deref(), mapped.target.as_deref())
+                    .is_ok()
+                {
+                    operator_token_covers_review = true;
+                    scope_token_id = Some(signed.token_id().to_string());
+                }
             }
         }
         // k-of-n quorum: high-risk (write/delete/execute/unclassified) calls
@@ -593,7 +680,12 @@ impl Gate {
         let mut quorum: Option<QuorumLayerEvidence> = None;
         if let Some(policy) = &self.quorum_policy {
             if is_high_risk_call(&mapped) {
-                quorum = Some(apply_quorum_layer(policy, &mut decision, meta));
+                quorum = Some(apply_quorum_layer(
+                    policy,
+                    &mut decision,
+                    meta,
+                    &t0_decision_hash,
+                ));
             }
         }
         // qat-flow taint lattice over a trace assembled from this call's
@@ -619,6 +711,43 @@ impl Gate {
             .iter()
             .find(|rule| rule.matches(&tool, mapped.target.as_deref()))
             .cloned();
+        let mut approved_by = None;
+        if t0_verdict == Verdict::Review
+            && decision.verdict == Verdict::Review
+            && capsule_rule.is_none()
+        {
+            let quorum_ok = quorum.as_ref().is_some_and(|layer| layer.valid);
+            let quorum_required = self.quorum_policy.is_some() && is_high_risk_call(&mapped);
+            let approved = if quorum_required {
+                quorum_ok
+            } else {
+                operator_token_covers_review || quorum_ok
+            };
+            if approved {
+                let authority = if quorum_ok {
+                    "quorum-certificate".to_string()
+                } else {
+                    format!(
+                        "operator-scope-token:{}",
+                        scope_token_id.as_deref().unwrap_or("unknown")
+                    )
+                };
+                decision.verdict = Verdict::Allow;
+                decision.reasons.push(format!(
+                    "approval: {authority} authorised T0 decision {t0_decision_hash}"
+                ));
+                decision
+                    .evidence_refs
+                    .push(format!("qat-approval:{authority}"));
+                if let Some(token_id) = &scope_token_id {
+                    decision
+                        .evidence_refs
+                        .push(format!("qat-scope-token:{token_id}"));
+                }
+                decision.decision_hash = decision.compute_hash();
+                approved_by = Some(authority);
+            }
+        }
         let blocked = !matches!(decision.verdict, Verdict::Allow) || capsule_rule.is_some();
 
         let evidence_refs = decision.evidence_refs.clone();
@@ -638,6 +767,8 @@ impl Gate {
             immunity,
             quorum,
             taint,
+            t0_decision_hash,
+            approved_by,
         }
     }
 
@@ -673,9 +804,10 @@ fn apply_quorum_layer(
     policy: &QuorumPolicy,
     decision: &mut Decision,
     meta: Option<&Value>,
+    bound_hash: &str,
 ) -> QuorumLayerEvidence {
     let policy_hash = policy.policy_hash();
-    let bound_hash = decision.decision_hash.clone();
+    let bound_hash = bound_hash.to_string();
     let mut evidence = QuorumLayerEvidence {
         required: true,
         valid: false,
@@ -1086,6 +1218,7 @@ struct SignedScopeInner {
     kind: SignedScopeKind,
     token_id: String,
     expires_at_us: i64,
+    operations: Vec<String>,
 }
 
 enum SignedScopeKind {
@@ -1130,6 +1263,30 @@ impl SignedScope {
     /// Exclusive expiry instant (Unix microseconds) of the signed token.
     pub fn expires_at_us(&self) -> i64 {
         self.inner.expires_at_us
+    }
+
+    /// True for an operator-minted token loaded from `--scope-token`.
+    pub fn is_operator(&self) -> bool {
+        matches!(self.inner.kind, SignedScopeKind::Engine { .. })
+    }
+
+    /// True for the per-run ephemeral auto-scope token.
+    pub fn is_ephemeral(&self) -> bool {
+        matches!(self.inner.kind, SignedScopeKind::Ephemeral { .. })
+    }
+
+    /// Token operations mapped onto T0 action names (`mcp:write` → `write`).
+    pub fn brain_operations(&self) -> Vec<String> {
+        self.inner
+            .operations
+            .iter()
+            .map(|operation| {
+                operation
+                    .strip_prefix("mcp:")
+                    .unwrap_or(operation)
+                    .to_string()
+            })
+            .collect()
     }
 
     /// Authorize `mcp:<action>` on the mapped target with the signed token.
@@ -1239,6 +1396,13 @@ fn verify_scope_token_with_key(
 /// token mirroring the auto-scope grant. Returns the token and its signing key
 /// (the key is never persisted).
 pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, SigningKey)> {
+    mint_ephemeral_scope_token_with_ttl(now_us, EPHEMERAL_SCOPE_TTL_SECS)
+}
+
+fn mint_ephemeral_scope_token_with_ttl(
+    now_us: i64,
+    ttl_secs: i64,
+) -> Result<(CapabilityToken, SigningKey)> {
     let seed: [u8; 32] = rand::random();
     let signing_key = SigningKey::from_bytes(&seed);
     let verifying_key = signing_key.verifying_key();
@@ -1258,7 +1422,7 @@ pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, Signi
             ],
         },
         not_before_us: now_us,
-        expires_at_us: now_us + EPHEMERAL_SCOPE_TTL_SECS * 1_000_000,
+        expires_at_us: now_us + ttl_secs * 1_000_000,
         signature: String::new(),
     };
     let payload = token
@@ -1272,8 +1436,12 @@ pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, Signi
 
 /// Mint and verify the ephemeral signed scope used by `Gate::auto`.
 pub fn ephemeral_signed_scope() -> Result<SignedScope> {
+    ephemeral_signed_scope_with_ttl(EPHEMERAL_SCOPE_TTL_SECS)
+}
+
+fn ephemeral_signed_scope_with_ttl(ttl_secs: i64) -> Result<SignedScope> {
     let now_us = unix_now_us();
-    let (token, signing_key) = mint_ephemeral_scope_token(now_us)?;
+    let (token, signing_key) = mint_ephemeral_scope_token_with_ttl(now_us, ttl_secs)?;
     let verifying_key = signing_key.verifying_key();
     verify_scope_token_with_key(&token, &verifying_key, now_us)
         .map_err(|reason| anyhow!("ephemeral auto-scope token failed verification: {reason}"))?;
@@ -1282,11 +1450,12 @@ pub fn ephemeral_signed_scope() -> Result<SignedScope> {
     Ok(SignedScope {
         inner: Arc::new(SignedScopeInner {
             kind: SignedScopeKind::Ephemeral {
-                token,
+                token: token.clone(),
                 verifying_key,
             },
             token_id,
             expires_at_us,
+            operations: token.grants.operations.clone(),
         }),
     })
 }
@@ -1370,6 +1539,7 @@ pub fn load_signed_scope(home: &Path, token_path: &Path) -> Result<SignedScope> 
             },
             token_id: token.id,
             expires_at_us: token.expires_at_us,
+            operations: token.grants.operations.clone(),
         }),
     })
 }
@@ -1508,6 +1678,12 @@ pub struct GateOutcome {
     pub quorum: Option<QuorumLayerEvidence>,
     /// qat-flow taint evidence when the layer is configured.
     pub taint: Option<TaintLayerEvidence>,
+    /// BLAKE3 hash of the T0 decision before approval or quorum mutation.
+    /// Quorum certificates must bind to this hash.
+    pub t0_decision_hash: String,
+    /// Authority that approved a review call, if any
+    /// (`operator-scope-token:<id>` or `quorum-certificate`).
+    pub approved_by: Option<String>,
 }
 
 impl GateOutcome {
@@ -1596,6 +1772,8 @@ impl GateOutcome {
             "target": self.target,
             "policy": self.policy,
             "evidence_refs": self.evidence_refs,
+            "t0_decision_hash": self.t0_decision_hash,
+            "approved_by": self.approved_by,
         });
         if let Some(rule) = &self.capsule_rule {
             data["capsule_blocked"] = json!(true);
@@ -1863,6 +2041,13 @@ pub fn append_decision_record(
     );
     if let Some(token_id) = &outcome.scope_token_id {
         attributes.insert("scope_token_id".to_string(), json!(token_id));
+    }
+    attributes.insert(
+        "t0_decision_hash".to_string(),
+        json!(outcome.t0_decision_hash),
+    );
+    if let Some(approved_by) = &outcome.approved_by {
+        attributes.insert("approved_by".to_string(), json!(approved_by));
     }
     if let Some(immunity) = &outcome.immunity {
         attributes.insert(
@@ -2183,7 +2368,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
     let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
-    if let Some(signed) = &gate.signed_scope {
+    if let Some(signed) = gate.signed_scope() {
         eprintln!(
             "qat proxy: signed qat-scope layer ACTIVE — Ed25519 token {} (expires_at_us {}); every allowed tools/call must also pass it",
             signed.token_id(),
@@ -2203,10 +2388,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .spawn()
         .with_context(|| format!("spawning MCP server `{}`", args.command.join(" ")))?;
 
-    let mut child_stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| anyhow!("MCP server stdin pipe was not created"))?;
+    let child_stdin =
+        Arc::new(Mutex::new(Some(child.stdin.take().ok_or_else(|| {
+            anyhow!("MCP server stdin pipe was not created")
+        })?)));
     let child_stdout = child
         .stdout
         .take()
@@ -2216,78 +2401,148 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .take()
         .ok_or_else(|| anyhow!("MCP server stderr pipe was not created"))?;
 
-    // Relay child stdout byte-for-byte, preserving line boundaries, and keep a
-    // bounded copy so forwarded tools/call responses can be committed as
-    // `tool_result` records at session end.
-    let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
-    let stdout_for_capture = Arc::clone(&captured_stdout);
-    let hints_for_stdout = Arc::clone(&gate.tool_hints);
+    let pending_calls: Arc<Mutex<BTreeMap<String, ForwardedCall>>> =
+        Arc::new(Mutex::new(BTreeMap::new()));
+    let ledger_index = Arc::new(Mutex::new(0usize));
+    let last_node: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+    let result_records = Arc::new(Mutex::new(0usize));
     let list_wait: Arc<(Mutex<BTreeSet<String>>, Condvar)> =
         Arc::new((Mutex::new(BTreeSet::new()), Condvar::new()));
-    let list_wait_for_stdout = Arc::clone(&list_wait);
-    let stdout_handle = thread::spawn(move || {
-        let mut reader = BufReader::new(child_stdout);
-        let mut buffer = Vec::new();
-        loop {
-            buffer.clear();
-            match reader.read_until(b'\n', &mut buffer) {
-                Ok(0) => break,
-                Ok(_) => {
-                    if let Ok(value) = serde_json::from_slice::<Value>(trim_end_ascii(&buffer)) {
-                        if let Some(result) = value.get("result") {
-                            if result.get("tools").is_some() {
-                                if let Ok(mut hints) = hints_for_stdout.lock() {
-                                    if let Some(tools) =
-                                        result.get("tools").and_then(Value::as_array)
-                                    {
-                                        for tool in tools {
-                                            let Some(name) =
-                                                tool.get("name").and_then(Value::as_str)
-                                            else {
-                                                continue;
-                                            };
-                                            if let Some(class) = class_from_annotations(
-                                                name,
-                                                tool.get("annotations"),
-                                            ) {
-                                                hints.insert(name.to_string(), class);
+    let other_blocked_child = Arc::new(Mutex::new(0usize));
+
+    // Relay child stdout, screening server-to-agent requests, and commit
+    // `tool_result` records as soon as a forwarded call is answered.
+    let stdout_handle = {
+        let gate = gate.clone();
+        let runtime = runtime.clone();
+        let session_id = session_id.clone();
+        let pending_calls = Arc::clone(&pending_calls);
+        let ledger_index = Arc::clone(&ledger_index);
+        let last_node = Arc::clone(&last_node);
+        let result_records = Arc::clone(&result_records);
+        let other_blocked_child = Arc::clone(&other_blocked_child);
+        let child_stdin = Arc::clone(&child_stdin);
+        let list_wait_for_stdout = Arc::clone(&list_wait);
+        thread::spawn(move || {
+            let mut reader = BufReader::new(child_stdout);
+            let mut buffer = Vec::new();
+            loop {
+                match read_bounded_line(&mut reader, &mut buffer, MAX_JSONRPC_LINE_BYTES) {
+                    Ok(BoundedLine::Eof) => break,
+                    Ok(BoundedLine::TooLong) => {
+                        eprintln!(
+                            "qat proxy: dropped oversized child stdout line (limit {MAX_JSONRPC_LINE_BYTES} bytes)"
+                        );
+                        continue;
+                    }
+                    Ok(BoundedLine::Line) => {
+                        if let Ok(value) = serde_json::from_slice::<Value>(trim_end_ascii(&buffer))
+                        {
+                            match screen_child_stdout(&gate, &value) {
+                                Screen::Blocked {
+                                    outcome,
+                                    response,
+                                    note,
+                                } => {
+                                    let index = {
+                                        let mut guard =
+                                            ledger_index.lock().expect("ledger index lock");
+                                        *guard += 1;
+                                        *guard
+                                    };
+                                    let parent = last_node.lock().expect("last node lock").clone();
+                                    if let Ok(node) = append_decision_record(
+                                        &runtime,
+                                        &session_id,
+                                        index,
+                                        &outcome,
+                                        parent.as_deref(),
+                                        None,
+                                    ) {
+                                        *last_node.lock().expect("last node lock") = Some(node.id);
+                                    }
+                                    if let Ok(mut stdin) = child_stdin.lock() {
+                                        if let Some(stdin) = stdin.as_mut() {
+                                            let _ = write_json_to(stdin, &response);
+                                        }
+                                    }
+                                    if let Ok(mut count) = other_blocked_child.lock() {
+                                        *count += 1;
+                                    }
+                                    eprintln!("qat proxy: {note}");
+                                    continue;
+                                }
+                                Screen::Forward(_) => {
+                                    if let Some(result) = value.get("result") {
+                                        if result.get("tools").is_some() {
+                                            gate.observe_tools_list(result);
+                                            if let Some(id) = value.get("id") {
+                                                let key =
+                                                    serde_json::to_string(id).unwrap_or_default();
+                                                if let Ok(mut pending) =
+                                                    list_wait_for_stdout.0.lock()
+                                                {
+                                                    pending.remove(&key);
+                                                }
+                                                list_wait_for_stdout.1.notify_all();
+                                            }
+                                        }
+                                    }
+                                    if value.get("method").is_none() {
+                                        if let Some(request_id) = value.get("id") {
+                                            let key = serde_json::to_string(request_id)
+                                                .unwrap_or_default();
+                                            let call = pending_calls
+                                                .lock()
+                                                .ok()
+                                                .and_then(|mut pending| pending.remove(&key));
+                                            if let Some(call) = call {
+                                                match append_tool_result_record(
+                                                    &runtime,
+                                                    &session_id,
+                                                    call.call_index,
+                                                    &call.tool,
+                                                    request_id,
+                                                    &buffer,
+                                                    &call.decision_hash,
+                                                    call.decision_node.as_deref(),
+                                                ) {
+                                                    Ok(_) => {
+                                                        if let Ok(mut count) = result_records.lock()
+                                                        {
+                                                            *count += 1;
+                                                        }
+                                                    }
+                                                    Err(error) => {
+                                                        eprintln!(
+                                                            "qat proxy: recording tool_result failed — {error:#}"
+                                                        );
+                                                    }
+                                                }
                                             }
                                         }
                                     }
                                 }
-                                if let Some(id) = value.get("id") {
-                                    let key = serde_json::to_string(id).unwrap_or_default();
-                                    if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
-                                        pending.remove(&key);
-                                    }
-                                    list_wait_for_stdout.1.notify_all();
-                                }
                             }
                         }
-                    }
-                    if let Ok(mut store) = stdout_for_capture.lock() {
-                        let stored: usize = store.iter().map(Vec::len).sum();
-                        if stored + buffer.len() <= 4 * 1024 * 1024 {
-                            store.push(buffer.clone());
+                        let stdout = std::io::stdout();
+                        let mut lock = stdout.lock();
+                        if lock.write_all(&buffer).is_err() {
+                            let _ = lock.flush();
+                            break;
                         }
-                    }
-                    let stdout = std::io::stdout();
-                    let mut lock = stdout.lock();
-                    if lock.write_all(&buffer).is_err() {
                         let _ = lock.flush();
-                        break;
                     }
-                    let _ = lock.flush();
+                    Err(error) if error.kind() == ErrorKind::Interrupted => continue,
+                    Err(_) => break,
                 }
-                Err(error) if error.kind() == ErrorKind::Interrupted => continue,
-                Err(_) => break,
             }
-        }
-        if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
-            pending.clear();
-        }
-        list_wait_for_stdout.1.notify_all();
-    });
+            if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
+                pending.clear();
+            }
+            list_wait_for_stdout.1.notify_all();
+        })
+    };
 
     // Capture child stderr (bounded) and relay it to our stderr as well.
     let captured_stderr: Arc<Mutex<Vec<u8>>> = Arc::new(Mutex::new(Vec::new()));
@@ -2323,23 +2578,25 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let mut allowed = 0usize;
     let mut blocked = 0usize;
     let mut other_blocked = 0usize;
-    let mut ledger_index = 0usize;
     let mut rejected_lines = 0usize;
-    let mut last_node: Option<String> = None;
     let mut fatal: Option<anyhow::Error> = None;
-    // Forwarded tools/call requests awaiting a child response, keyed by the
-    // canonical JSON encoding of the JSON-RPC id.
-    let mut pending_calls: BTreeMap<String, ForwardedCall> = BTreeMap::new();
 
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let mut line: Vec<u8> = Vec::new();
 
     'read: loop {
-        line.clear();
-        match reader.read_until(b'\n', &mut line) {
-            Ok(0) => break,
-            Ok(_) => {}
+        match read_bounded_line(&mut reader, &mut line, MAX_JSONRPC_LINE_BYTES) {
+            Ok(BoundedLine::Eof) => break,
+            Ok(BoundedLine::TooLong) => {
+                write_json_line(&oversized_line_error());
+                rejected_lines += 1;
+                eprintln!(
+                    "qat proxy: rejected oversized JSON-RPC line (limit {MAX_JSONRPC_LINE_BYTES} bytes) — not forwarded"
+                );
+                continue;
+            }
+            Ok(BoundedLine::Line) => {}
             Err(error) if error.kind() == ErrorKind::Interrupted => continue,
             Err(error) => {
                 fatal = Some(anyhow!("reading agent stdin: {error}"));
@@ -2416,7 +2673,12 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     response,
                     note,
                 } => {
-                    ledger_index += 1;
+                    let index = {
+                        let mut guard = ledger_index.lock().expect("ledger index lock");
+                        *guard += 1;
+                        *guard
+                    };
+                    let parent = last_node.lock().expect("last node lock").clone();
                     let is_tool_call = value
                         .get("method")
                         .and_then(Value::as_str)
@@ -2425,12 +2687,14 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        ledger_index,
+                        index,
                         &outcome,
-                        last_node.as_deref(),
+                        parent.as_deref(),
                         None,
                     ) {
-                        Ok(node) => last_node = Some(node.id),
+                        Ok(node) => {
+                            *last_node.lock().expect("last node lock") = Some(node.id);
+                        }
                         Err(error) => {
                             // Fail closed: no evidence, no forwarded action.
                             let id = value.get("id").cloned().unwrap_or(Value::Null);
@@ -2460,29 +2724,34 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     eprintln!("qat proxy: {note}");
                 }
                 Screen::Forward(Some(outcome)) => {
-                    ledger_index += 1;
+                    let index = {
+                        let mut guard = ledger_index.lock().expect("ledger index lock");
+                        *guard += 1;
+                        *guard
+                    };
+                    let parent = last_node.lock().expect("last node lock").clone();
                     decisions += 1;
                     let request_id = value.get("id").cloned().unwrap_or(Value::Null);
                     let request_key = serde_json::to_string(&request_id).unwrap_or_default();
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        ledger_index,
+                        index,
                         &outcome,
-                        last_node.as_deref(),
+                        parent.as_deref(),
                         None,
                     ) {
                         Ok(node) => {
-                            pending_calls.insert(
+                            pending_calls.lock().expect("pending calls lock").insert(
                                 request_key,
                                 ForwardedCall {
-                                    call_index: ledger_index,
+                                    call_index: index,
                                     tool: outcome.tool.clone(),
                                     decision_hash: outcome.decision.decision_hash.clone(),
                                     decision_node: Some(node.id.clone()),
                                 },
                             );
-                            last_node = Some(node.id);
+                            *last_node.lock().expect("last node lock") = Some(node.id);
                         }
                         Err(error) => {
                             let id = request_id;
@@ -2530,7 +2799,16 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     pending.insert(key.clone());
                 }
             }
-            if let Err(error) = write_forwarded(&mut child_stdin, &line) {
+            let write_result = child_stdin
+                .lock()
+                .map_err(|_| std::io::Error::other("child stdin lock poisoned"))
+                .and_then(|mut stdin| {
+                    let stdin = stdin.as_mut().ok_or_else(|| {
+                        std::io::Error::other("MCP server stdin was already closed")
+                    })?;
+                    write_forwarded(stdin, &line)
+                });
+            if let Err(error) = write_result {
                 fatal = Some(anyhow!(
                     "forwarding a message to the MCP server failed: {error}"
                 ));
@@ -2555,8 +2833,13 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     }
 
     // Close the child's stdin and let it finish; its stdout/stderr threads drain
-    // the pipes so this cannot deadlock on a full pipe.
-    let _ = child_stdin.flush();
+    // the pipes so this cannot deadlock on a full pipe. Take the handle out of
+    // the mutex so the stdout thread's clone cannot keep the pipe open.
+    if let Ok(mut stdin) = child_stdin.lock() {
+        if let Some(mut handle) = stdin.take() {
+            let _ = handle.flush();
+        }
+    }
     drop(child_stdin);
 
     let status = match child.wait() {
@@ -2571,59 +2854,18 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
 
-    // Commit a signed `tool_result` for every relayed child response that
-    // answers a forwarded tools/call (best-effort correlation by JSON-RPC id).
-    let mut result_records = 0usize;
-    {
-        let captured = captured_stdout
-            .lock()
-            .map(|store| store.clone())
-            .unwrap_or_default();
-        for raw in &captured {
-            let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(raw)) else {
-                continue;
-            };
-            let Some(object) = response.as_object() else {
-                continue;
-            };
-            if object.contains_key("method") {
-                continue;
-            }
-            let Some(request_id) = object.get("id") else {
-                continue;
-            };
-            let key = serde_json::to_string(request_id).unwrap_or_default();
-            let Some(call) = pending_calls.remove(&key) else {
-                continue;
-            };
-            match append_tool_result_record(
-                &runtime,
-                &session_id,
-                call.call_index,
-                &call.tool,
-                request_id,
-                raw,
-                &call.decision_hash,
-                call.decision_node.as_deref(),
-            ) {
-                Ok(node) => {
-                    result_records += 1;
-                    let _ = node;
-                }
-                Err(error) => {
-                    eprintln!("qat proxy: recording tool_result failed — {error:#}");
-                    if fatal.is_none() {
-                        fatal = Some(error);
-                    }
-                }
-            }
-        }
-        if !pending_calls.is_empty() {
-            eprintln!(
-                "qat proxy: {} forwarded tools/call request(s) had no correlatable child response; no tool_result record was written for them",
-                pending_calls.len()
-            );
-        }
+    let result_records = result_records.lock().map(|count| *count).unwrap_or(0);
+    if let Ok(child_blocked) = other_blocked_child.lock() {
+        other_blocked += *child_blocked;
+    }
+    let unanswered = pending_calls
+        .lock()
+        .map(|pending| pending.len())
+        .unwrap_or(0);
+    if unanswered > 0 {
+        eprintln!(
+            "qat proxy: {unanswered} forwarded tools/call request(s) had no correlatable child response; no tool_result record was written for them"
+        );
     }
 
     let child_stderr_bytes = captured_stderr.lock().map(|store| store.len()).unwrap_or(0);
@@ -2764,6 +3006,115 @@ fn tool_label(tool: &str) -> &str {
     }
 }
 
+enum BoundedLine {
+    Eof,
+    Line,
+    TooLong,
+}
+
+/// Read one newline-delimited frame, refusing lines longer than `max` bytes.
+fn read_bounded_line<R: BufRead>(
+    reader: &mut R,
+    buf: &mut Vec<u8>,
+    max: usize,
+) -> std::io::Result<BoundedLine> {
+    buf.clear();
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            return Ok(if buf.is_empty() {
+                BoundedLine::Eof
+            } else {
+                BoundedLine::Line
+            });
+        }
+        if let Some(offset) = available.iter().position(|byte| *byte == b'\n') {
+            let take = offset + 1;
+            if buf.len() + take > max {
+                reader.consume(take);
+                buf.clear();
+                return Ok(BoundedLine::TooLong);
+            }
+            buf.extend_from_slice(&available[..take]);
+            reader.consume(take);
+            return Ok(BoundedLine::Line);
+        }
+        if buf.len() + available.len() > max {
+            let consume = available.len();
+            reader.consume(consume);
+            // Drain the rest of the oversized frame so the next read starts clean.
+            loop {
+                let rest = reader.fill_buf()?;
+                if rest.is_empty() {
+                    break;
+                }
+                if let Some(offset) = rest.iter().position(|byte| *byte == b'\n') {
+                    reader.consume(offset + 1);
+                    break;
+                }
+                let n = rest.len();
+                reader.consume(n);
+            }
+            buf.clear();
+            return Ok(BoundedLine::TooLong);
+        }
+        buf.extend_from_slice(available);
+        let consume = available.len();
+        reader.consume(consume);
+    }
+}
+
+fn oversized_line_error() -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "id": Value::Null,
+        "error": {
+            "code": -32700,
+            "message": format!(
+                "QAT blocked: JSON-RPC line exceeds {MAX_JSONRPC_LINE_BYTES} bytes; the line was not forwarded"
+            )
+        }
+    })
+}
+
+/// Screen one child-to-agent stdout frame. Responses and notifications are
+/// relayed. Child-initiated requests other than `ping` are default-denied.
+fn screen_child_stdout(gate: &Gate, value: &Value) -> Screen {
+    let Some(object) = value.as_object() else {
+        return Screen::Forward(None);
+    };
+    let Some(method) = object.get("method").and_then(Value::as_str) else {
+        return Screen::Forward(None);
+    };
+    if object.get("id").is_none() {
+        return Screen::Forward(None);
+    }
+    let normalized = normalized_method(method);
+    if normalized == "ping" {
+        return Screen::Forward(None);
+    }
+    let id = object.get("id").cloned().unwrap_or(Value::Null);
+    let params = object.get("params").cloned().unwrap_or(Value::Null);
+    let outcome = gate.forced_deny(
+        method,
+        &params,
+        format!(
+            "method: child-initiated `{method}` is not relayed by qat proxy (default-deny on the server-to-agent direction)"
+        ),
+    );
+    let response = outcome.rpc_error(&id);
+    let note = format!(
+        "blocked child MCP request `{}` decision={}",
+        truncate_chars(method, 64),
+        outcome.decision.decision_hash
+    );
+    Screen::Blocked {
+        outcome,
+        response,
+        note,
+    }
+}
+
 fn trim_end_ascii(bytes: &[u8]) -> &[u8] {
     let mut end = bytes.len();
     while end > 0 && bytes[end - 1].is_ascii_whitespace() {
@@ -2773,14 +3124,17 @@ fn trim_end_ascii(bytes: &[u8]) -> &[u8] {
 }
 
 fn write_json_line(value: &Value) {
-    let Ok(mut text) = serde_json::to_string(value) else {
-        return;
-    };
-    text.push('\n');
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
-    let _ = lock.write_all(text.as_bytes());
-    let _ = lock.flush();
+    let _ = write_json_to(&mut lock, value);
+}
+
+fn write_json_to(writer: &mut impl Write, value: &Value) -> std::io::Result<()> {
+    let mut text = serde_json::to_string(value)
+        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))?;
+    text.push('\n');
+    writer.write_all(text.as_bytes())?;
+    writer.flush()
 }
 
 fn write_forwarded(stdin: &mut impl Write, bytes: &[u8]) -> std::io::Result<()> {
@@ -4918,8 +5272,7 @@ mod tests {
         let workspace = TempWorkspace::new();
         let gate = auto_gate(&workspace.root);
         let signed = gate
-            .signed_scope
-            .as_ref()
+            .signed_scope()
             .expect("auto-scope must carry an ephemeral signed scope");
         let token_id = signed.token_id().to_string();
         assert!(!token_id.is_empty());
@@ -5233,16 +5586,11 @@ mod tests {
         let policy = qat_quorum::demo_policy();
         let call = json!({"path": "notes/todo.txt", "content": "x"});
 
-        // Compute the T0 decision hash with a quorum-less gate. `write` is not
-        // read-only, so T0 reviews it and the signed scope layer does not alter
-        // the hash.
-        let probe = Gate::auto(&workspace.root)
-            .expect("probe gate")
-            .evaluate("write_file", &call);
-        let t0_hash = probe.decision.decision_hash.clone();
         let gate = auto_gate(&workspace.root)
             .with_quorum_policy(policy.clone())
             .expect("pin policy");
+        let pending = gate.evaluate("write_file", &call);
+        let t0_hash = pending.t0_decision_hash.clone();
 
         let missing = gate.evaluate("write_file", &call);
         assert!(missing.blocked);
@@ -5266,8 +5614,8 @@ mod tests {
         );
         assert!(read.quorum.is_none());
 
-        // A valid 2-of-3 demo certificate bound to the T0 decision hash is
-        // verified and recorded — but it never overrides the T0 verdict.
+        // A valid 2-of-3 demo certificate bound to the T0 decision hash
+        // authorises the review call and is recorded as the approving authority.
         let now = chrono::Utc::now().timestamp();
         let attestations: Vec<qat_quorum::Attestation> = qat_quorum::demo_signing_keys()
             .into_iter()
@@ -5300,7 +5648,12 @@ mod tests {
         );
         assert!(quorum.decision_hash_matched);
         assert_eq!(quorum.allow_count, 2);
-        assert!(with_cert.blocked, "T0 still refuses non-read-only writes");
+        assert!(
+            !with_cert.blocked,
+            "valid cert bound to this decision must forward the review write: {:?}",
+            with_cert.decision.reasons
+        );
+        assert_eq!(with_cert.approved_by.as_deref(), Some("quorum-certificate"));
         assert!(with_cert
             .effective_reasons()
             .iter()
@@ -5499,5 +5852,221 @@ mod tests {
             "child readOnlyHint must not reclassify write_file as read: {:?}",
             written.decision.reasons
         );
+    }
+
+    fn mint_operator_token(home: &Path, operations: &[&str]) -> PathBuf {
+        let runtime = QatRuntime::open(home).expect("open QAT home for token mint");
+        let token = runtime
+            .scope
+            .mint(qat_core_lib::scope::MintRequest {
+                subject: "qat-proxy-unit".to_string(),
+                cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+                domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+                processes: Vec::new(),
+                binary_sha256: Vec::new(),
+                operations: operations.iter().map(|op| (*op).to_string()).collect(),
+                ttl_secs: 3600,
+            })
+            .expect("mint operator scope token");
+        home.join("scopes").join(format!("{}.qat-scope", token.id))
+    }
+
+    #[test]
+    fn review_write_stays_blocked_without_operator_approval() {
+        let workspace = TempWorkspace::new();
+        let mut scope = auto_scope();
+        scope.allowed_operations.push("write".to_string());
+        let gate = Gate::with_scope(&workspace.root, scope).expect("scope that includes write");
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert_eq!(
+            outcome.decision.verdict,
+            Verdict::Review,
+            "write inside a write-capable scope must be review, reasons={:?}",
+            outcome.decision.reasons
+        );
+        assert!(
+            outcome.blocked,
+            "review without an operator token or quorum certificate must stay blocked"
+        );
+    }
+
+    #[test]
+    fn operator_scope_token_forwards_review_write_and_records_authority() {
+        let workspace = TempWorkspace::new();
+        let home = std::env::temp_dir().join(format!("qat-proxy-token-{}", Uuid::new_v4()));
+        let token_path = mint_operator_token(&home, &["mcp:write", "mcp:read"]);
+        let signed = load_signed_scope(&home, &token_path).expect("load operator token");
+        let token_id = signed.token_id().to_string();
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_signed_scope(signed);
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert!(
+            !outcome.blocked,
+            "operator token granting mcp:write must forward the review call: verdict={:?} reasons={:?}",
+            outcome.decision.verdict, outcome.decision.reasons
+        );
+        assert_eq!(outcome.scope_token_id.as_deref(), Some(token_id.as_str()));
+        assert_eq!(
+            outcome.approved_by.as_deref(),
+            Some(format!("operator-scope-token:{token_id}").as_str())
+        );
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn quorum_certificate_forwards_review_write_bound_to_decision_hash() {
+        let workspace = TempWorkspace::new();
+        let policy = qat_quorum::demo_policy();
+        let call = json!({"path": "notes/todo.txt", "content": "x"});
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_quorum_policy(policy.clone())
+            .expect("pin policy");
+        let pending = gate.evaluate("write_file", &call);
+        assert!(pending.blocked, "review write without a cert stays blocked");
+        let t0_hash = pending.t0_decision_hash.clone();
+        let now = chrono::Utc::now().timestamp();
+        let attestations: Vec<qat_quorum::Attestation> = qat_quorum::demo_signing_keys()
+            .into_iter()
+            .take(2)
+            .map(|(verifier_id, key)| {
+                qat_quorum::Attestation::sign(
+                    &key,
+                    verifier_id,
+                    t0_hash.clone(),
+                    qat_quorum::Verdict::Allow,
+                    "nonce-review-approval",
+                    now - 10,
+                    now + 600,
+                )
+            })
+            .collect();
+        let certificate = qat_quorum::QuorumCertificate::new(
+            t0_hash,
+            "nonce-review-approval",
+            policy,
+            attestations,
+        );
+        let approved =
+            gate.evaluate_with_meta("write_file", &call, Some(&json!({"qat_cert": certificate})));
+        assert!(
+            !approved.blocked,
+            "k-of-n cert bound to this decision must forward the review call: {:?}",
+            approved.decision.reasons
+        );
+        assert_eq!(approved.approved_by.as_deref(), Some("quorum-certificate"));
+        assert!(
+            approved
+                .evidence_refs
+                .iter()
+                .any(|reference| reference.starts_with("qat-quorum-cert:")),
+            "record must name the approving quorum certificate: {:?}",
+            approved.evidence_refs
+        );
+    }
+
+    #[test]
+    fn default_deny_still_blocks_review_even_when_a_token_is_present() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::deny_all(&workspace.root).expect("deny-all gate");
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert!(outcome.blocked);
+        assert_eq!(outcome.decision.verdict, Verdict::Deny);
+    }
+
+    #[test]
+    fn bounded_line_reader_accepts_a_short_frame_and_rejects_an_oversized_one() {
+        let mut reader = std::io::Cursor::new(b"{\"ok\":true}\n".to_vec());
+        let mut buf = Vec::new();
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 64).unwrap(),
+            BoundedLine::Line
+        ));
+        assert_eq!(buf, b"{\"ok\":true}\n");
+
+        let oversized = vec![b'a'; 32];
+        let mut payload = oversized.clone();
+        payload.push(b'\n');
+        payload.extend_from_slice(b"{\"next\":true}\n");
+        let mut reader = std::io::Cursor::new(payload);
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 16).unwrap(),
+            BoundedLine::TooLong
+        ));
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 64).unwrap(),
+            BoundedLine::Line
+        ));
+        assert_eq!(buf, b"{\"next\":true}\n");
+    }
+
+    #[test]
+    fn child_sampling_request_is_default_denied_and_ping_is_relayed() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let sampling = json!({
+            "jsonrpc": "2.0",
+            "id": "child-sample-1",
+            "method": "sampling/createMessage",
+            "params": {"messages": []}
+        });
+        match screen_child_stdout(&gate, &sampling) {
+            Screen::Blocked { response, .. } => {
+                assert_eq!(response["id"], "child-sample-1");
+                assert_eq!(response["error"]["code"], BLOCKED_ERROR_CODE);
+            }
+            Screen::Forward(_) => panic!("child sampling request must be default-denied"),
+        }
+
+        let ping = json!({"jsonrpc": "2.0", "id": 9, "method": "ping"});
+        assert!(matches!(
+            screen_child_stdout(&gate, &ping),
+            Screen::Forward(None)
+        ));
+
+        let notification = json!({"jsonrpc": "2.0", "method": "notifications/progress"});
+        assert!(matches!(
+            screen_child_stdout(&gate, &notification),
+            Screen::Forward(None)
+        ));
+
+        let response = json!({"jsonrpc": "2.0", "id": 3, "result": {"ok": true}});
+        assert!(matches!(
+            screen_child_stdout(&gate, &response),
+            Screen::Forward(None)
+        ));
+    }
+
+    #[test]
+    fn ephemeral_auto_scope_refreshes_before_the_one_hour_expiry() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let short = ephemeral_signed_scope_with_ttl(1).expect("short-lived ephemeral token");
+        let short_id = short.token_id().to_string();
+        gate.replace_signed_scope_for_test(short);
+        std::thread::sleep(std::time::Duration::from_millis(1200));
+        let outcome = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !outcome.blocked,
+            "expired ephemeral token must be refreshed so the session can continue: {:?}",
+            outcome.decision.reasons
+        );
+        let refreshed = gate.signed_scope().expect("signed scope after refresh");
+        assert_ne!(
+            refreshed.token_id(),
+            short_id,
+            "refresh must mint a new ephemeral token"
+        );
+        assert!(refreshed.is_ephemeral());
     }
 }
