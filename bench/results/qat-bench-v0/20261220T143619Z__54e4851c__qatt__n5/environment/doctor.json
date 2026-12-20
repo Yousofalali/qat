@@ -19,13 +19,13 @@
       "required": false
     },
     {
-      "detail": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe",
+      "detail": "C:\\Users\\example\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe",
       "name": "zword",
       "ok": true,
       "required": false
     },
     {
-      "detail": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
+      "detail": "C:\\Users\\example\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
       "name": "hud_release",
       "ok": true,
       "required": false
@@ -42,7 +42,7 @@
     }
   ],
   "component": "qat-doctor",
-  "data_dir": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home",
+  "data_dir": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home",
   "fixes": [],
   "generated_utc": "2026-12-20T14:36:22.188Z",
   "hardware": {
@@ -70,7 +70,7 @@
   },
   "runtime": {
     "head": null,
-    "hud": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
+    "hud": "C:\\Users\\example\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
     "ledger_issues": [],
     "ledger_valid": true,
     "local_backend": {
@@ -81,7 +81,7 @@
         "file": "anomaly.onnx",
         "inputs": [],
         "outputs": [],
-        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\anomaly.onnx",
+        "path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\anomaly.onnx",
         "state": "absent"
       },
       "anomaly_backend": "statistical:online-token-rarity",
@@ -97,13 +97,13 @@
         "file": "embedding.onnx",
         "inputs": [],
         "outputs": [],
-        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\embedding.onnx",
+        "path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\embedding.onnx",
         "state": "absent"
       },
       "embedding_backend": "hashing-trick:blake3-384",
-      "model_dir": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models",
+      "model_dir": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models",
       "notes": [
-        "no optional ONNX model is active in `C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models`; using deterministic hashing embeddings and the online statistical anomaly model"
+        "no optional ONNX model is active in `C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models`; using deterministic hashing embeddings and the online statistical anomaly model"
       ],
       "ort_runtime_available": true,
       "ort_runtime_error": null,
@@ -116,7 +116,7 @@
         "file": "whisper_decoder.onnx",
         "inputs": [],
         "outputs": [],
-        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_decoder.onnx",
+        "path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_decoder.onnx",
         "state": "absent"
       },
       "whisper_encoder": {
@@ -126,7 +126,7 @@
         "file": "whisper_encoder.onnx",
         "inputs": [],
         "outputs": [],
-        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_encoder.onnx",
+        "path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_encoder.onnx",
         "state": "absent"
       }
     },
@@ -138,13 +138,13 @@
     "route_label": "local:ForcedLocal",
     "scope_issuer": "3141a31003907576d3f696bfcf41ad01667a5a906bedf1a5aedc5f5f7ccbb26f",
     "scope_tokens": 0,
-    "zword": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe"
+    "zword": "C:\\Users\\example\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe"
   },
   "toolchain": {
     "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
     "flutter": "Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git | Framework • revision 493b58a7f9 (10 days ago) • 2026-12-10 11:52:49 -0800 | Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (10 days ago) • 2026-12-10 00:27:21.000Z | Tools • Dart 3.14.3 • DevTools 2.61.0",
     "flutter_path": "C:\\flutter\\bin\\flutter.bat",
-    "flutter_rust_bridge_codegen": "C:\\Users\\Yousof\\.cargo\\bin\\flutter_rust_bridge_codegen.exe",
+    "flutter_rust_bridge_codegen": "C:\\Users\\example\\.cargo\\bin\\flutter_rust_bridge_codegen.exe",
     "git": "git version 2.56.1.windows.1",
     "node": "v24.20.0",
     "python": "Python 3.14.10",

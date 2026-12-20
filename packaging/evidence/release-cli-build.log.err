@@ -240,18 +240,18 @@ warning: workspace (manifest) generated 11 warnings
    Compiling rcgen v0.14.12
    Compiling strsim v0.11.1
    Compiling clap_lex v1.1.2
-   Compiling qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
+   Compiling qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
    Compiling quinn v0.11.12
    Compiling clap_builder v4.6.10
    Compiling hyper-rustls v0.27.11
    Compiling clap_derive v4.6.9
    Compiling reqwest v0.12.28
-   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
-   Compiling qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
    Compiling clap v4.6.10
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
 warning: unused variable: `binaries`
    --> crates\qat-cli\src\lib.rs:992:25
     |

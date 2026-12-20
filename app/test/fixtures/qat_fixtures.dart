@@ -424,7 +424,7 @@ Map<String, dynamic> qatSampleSnapshot() {
       'version': '0.1.0',
       'platform': 'windows',
       'arch': 'x86_64',
-      'data_dir': 'C:\\Users\\Yousof\\AppData\\Local\\qat',
+      'data_dir': 'C:\\Users\\example\\AppData\\Local\\qat',
       'ledger_ok': true,
       'ledger_issues': <String>[],
       'local_backend': <String, dynamic>{'backend': 'statistical:online-token-rarity'},

@@ -17,7 +17,7 @@
     "os": "Windows-11-10.0.26340-SP0",
     "cpu": "Intel(R) Core(TM) Ultra 9 285H",
     "ram_gb": 31.4,
-    "hostname": "DESKTOP-SQC5678",
+    "hostname": "EXAMPLE-HOST",
     "python": "3.14.10",
     "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
     "qat_version": "qat 1.0.0",
@@ -37,7 +37,7 @@
       "--out",
       "..\\bench\\results\\qat-bench-v0"
     ],
-    "cwd": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\python",
+    "cwd": "C:\\Users\\example\\Desktop\\QATT\\qat\\python",
     "shell": "python -m qat_bench run --task QB-01 QB-02 QB-03 QB-04 --trials 5 --out '..\\bench\\results\\qat-bench-v0'"
   },
   "tasks": {

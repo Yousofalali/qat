@@ -57,12 +57,12 @@
     "head": "4d815d6c459f55056572cde8d27a2ebc2984c8119887214b3d6b1f06169cd19f",
     "ledger_public_key": "86ee5e4bf1ca835aa8a1888bd90f0fcce18dee49e3da5eef23eaf4adac16f0a0",
     "ok": true,
-    "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-QB-02-03-z7zflv3_\\portable\\portable.qat-proof",
+    "path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-bench-QB-02-03-z7zflv3_\\portable\\portable.qat-proof",
     "records": 124
   },
   "tampered_proof": {
     "error": "sijill proof verification failed: snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error: Verification equation was not satisfied",
     "ok": false,
-    "path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\bench\\results\\qat-bench-v0\\20261220T143619Z__54e4851c__qatt__n5\\artifacts\\QB-02\\trial-03\\tampered-proof.qat-proof"
+    "path": "C:\\Users\\example\\Desktop\\QATT\\qat\\bench\\results\\qat-bench-v0\\20261220T143619Z__54e4851c__qatt__n5\\artifacts\\QB-02\\trial-03\\tampered-proof.qat-proof"
   }
 }

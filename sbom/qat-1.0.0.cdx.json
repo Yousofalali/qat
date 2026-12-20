@@ -29,7 +29,7 @@
   "components": [
     {
       "type": "application",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cli#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cli#1.0.0",
       "name": "qat-cli",
       "version": "1.0.0",
       "description": "QAT unified CLI: doctor, scope, replay, mesh, bench and HUD bootstrap",
@@ -43,7 +43,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cli#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cli#1.0.0 bin-target-0",
           "name": "qat_cli",
           "version": "1.0.0",
           "licenses": [
@@ -55,7 +55,7 @@
         },
         {
           "type": "application",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cli#1.0.0 bin-target-1",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cli#1.0.0 bin-target-1",
           "name": "qat",
           "version": "1.0.0",
           "licenses": [
@@ -69,7 +69,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
       "name": "qat-core",
       "version": "1.0.0",
       "scope": "required",
@@ -82,7 +82,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
       "name": "qat-cybernetics",
       "version": "1.0.0",
       "description": "QAT closed-loop cybernetics: discovery → RE → forge → validation → ring0 → HUD",
@@ -96,7 +96,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
       "name": "qat-ffi",
       "version": "1.0.0",
       "description": "QAT Flutter-facing service layer and dashboard projection",
@@ -110,7 +110,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ffi#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ffi#1.0.0 bin-target-0",
           "name": "qat_ffi",
           "version": "1.0.0",
           "licenses": [
@@ -124,7 +124,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-forge#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-forge#1.0.0",
       "name": "qat-forge",
       "version": "1.0.0",
       "scope": "required",
@@ -137,7 +137,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-hud#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-hud#1.0.0",
       "name": "qat-hud",
       "version": "1.0.0",
       "scope": "required",
@@ -150,7 +150,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
       "name": "qat-ledger",
       "version": "1.0.0",
       "description": "QAT tamper-evident evidence ledger: SQLite WAL, Ed25519-signed BLAKE3/SHA-256 hash chain, rkyv record bodies, and signed Sijill proof export.",
@@ -164,7 +164,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
       "name": "qat-mesh",
       "version": "1.0.0",
       "description": "QAT zero-copy mesh transport: rkyv frames, tokio broadcast bus and mutual-TLS QUIC",
@@ -178,7 +178,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-re#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-re#1.0.0",
       "name": "qat-re",
       "version": "1.0.0",
       "scope": "required",
@@ -191,7 +191,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
       "name": "qat-ring0",
       "version": "1.0.0",
       "scope": "required",
@@ -204,7 +204,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
       "name": "qat-ring0-ebpf",
       "version": "1.0.0",
       "scope": "required",
@@ -217,7 +217,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
       "name": "qat-router",
       "version": "1.0.0",
       "description": "Hybrid DeepSeek cloud / local ONNX inference router for PROJECT QAT",
@@ -231,7 +231,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
       "name": "qat-rsi",
       "version": "1.0.0",
       "description": "QAT recursive self-improvement: WIT Wasm component tools, sandboxed hot-swap registry, synthesis workers, and Ed25519-signed skill distillation.",
@@ -245,7 +245,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
       "name": "qat-scope",
       "version": "1.0.0",
       "description": "Default-deny, Ed25519-signed capability scope engine for PROJECT QAT",
@@ -259,7 +259,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-strike#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-strike#1.0.0",
       "name": "qat-strike",
       "version": "1.0.0",
       "description": "QAT Strike — scope-gated recon, swarm planning, MCP routing, operator control and bilingual guardrail red-teaming",
@@ -11638,12 +11638,12 @@
   ],
   "dependencies": [
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cli#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cli#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#anyhow@1.0.105",
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
         "registry+https://github.com/rust-lang/crates.io-index#clap@4.6.10",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#tokio@1.54.2",
@@ -11651,12 +11651,12 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
       "dependsOn": [
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#thiserror@2.0.21",
@@ -11664,31 +11664,31 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
       "dependsOn": [
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-forge#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-re#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-strike#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-forge#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-re#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-strike#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#thiserror@2.0.21"
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-forge#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-hud#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-re#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-strike#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-forge#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-hud#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-re#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-strike#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#sha2@0.10.9",
@@ -11697,11 +11697,11 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-forge#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-forge#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#sha2@0.10.9",
@@ -11710,9 +11710,9 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-hud#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-hud#1.0.0",
       "dependsOn": [
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#sha2@0.10.9",
@@ -11723,7 +11723,7 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#blake3@1.8.9",
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
@@ -11739,7 +11739,7 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#bytes@1.12.2",
         "registry+https://github.com/rust-lang/crates.io-index#quinn@0.11.12",
@@ -11753,13 +11753,13 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-re#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-re#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
         "registry+https://github.com/rust-lang/crates.io-index#sha2@0.10.9",
@@ -11767,11 +11767,11 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#rand@0.8.8",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
@@ -11780,7 +11780,7 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#aya@0.16.0",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
@@ -11791,7 +11791,7 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#blake3@1.8.9",
         "registry+https://github.com/rust-lang/crates.io-index#ort@2.0.0-rc.15",
@@ -11803,13 +11803,13 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#blake3@1.8.9",
         "registry+https://github.com/rust-lang/crates.io-index#ed25519-dalek@3.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#rand@0.8.8",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
         "registry+https://github.com/rust-lang/crates.io-index#serde_json@1.0.157",
@@ -11822,7 +11822,7 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#ed25519-dalek@3.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
@@ -11835,13 +11835,13 @@
       ]
     },
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-strike#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-strike#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#blake3@1.8.9",
         "registry+https://github.com/rust-lang/crates.io-index#chrono@0.4.46",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",
         "registry+https://github.com/rust-lang/crates.io-index#ipnet@2.12.3",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#rand@0.8.8",
         "registry+https://github.com/rust-lang/crates.io-index#reqwest@0.12.28",
         "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.230",
@@ -11854,21 +11854,21 @@
     {
       "ref": "qat@1.0.0",
       "dependsOn": [
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cli#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-core#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-forge#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-hud#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-re#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
-        "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-strike#1.0.0"
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cli#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-core#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-cybernetics#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ffi#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-forge#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-hud#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ledger#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-re#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-rsi#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+        "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-strike#1.0.0"
       ]
     },
     {

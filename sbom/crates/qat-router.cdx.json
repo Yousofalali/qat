@@ -14,7 +14,7 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
       "name": "qat-router",
       "version": "1.0.0",
       "description": "Hybrid DeepSeek cloud / local ONNX inference router for PROJECT QAT",
@@ -28,7 +28,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0 bin-target-0",
           "name": "qat_router",
           "version": "1.0.0",
           "licenses": [
@@ -5408,7 +5408,7 @@
   ],
   "dependencies": [
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-router#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-router#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#blake3@1.8.9",
         "registry+https://github.com/rust-lang/crates.io-index#ort@2.0.0-rc.15",

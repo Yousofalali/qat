@@ -58,7 +58,7 @@ void main() {
       expect(snapshot.killSwitch.generation, 7);
       expect(snapshot.killSwitch.triggered, isFalse);
       expect(snapshot.killSwitch.stateLabel, 'ARMED');
-      expect(snapshot.doctor.dataDir, 'C:\\Users\\Yousof\\AppData\\Local\\qat');
+      expect(snapshot.doctor.dataDir, 'C:\\Users\\example\\AppData\\Local\\qat');
       expect(snapshot.commands, hasLength(8));
       expect(snapshot.coreVersionLabel, 'v0.1.0');
     });

@@ -1,7 +1,7 @@
 # QAT Credits — upstream repositories, licences and usage
 
 **Snapshot:** 2026-12-20 (Asia/Amman). **Scope:** the 23 upstream source
-repositories unpacked under `C:\Users\Yousof\Desktop\QATT\raw`, which were
+repositories unpacked under `C:\Users\example\Desktop\QATT\raw`, which were
 triaged into `qat/.state/triage/` and mapped in `qat/.state/SOURCE_MAP.json`.
 
 QAT's original code is Apache-2.0 (`LICENSE`), except the deliberate

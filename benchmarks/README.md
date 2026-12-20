@@ -11,7 +11,7 @@ cargo build --release -p qat-brain --example measure_latency
 python benchmarks/run_shootout.py --iterations 20
 ```
 
-## Results (2026-12-20, host DESKTOP-SQC5678, Intel Core Ultra 9 285H)
+## Results (2026-12-20, host EXAMPLE-HOST, Intel Core Ultra 9 285H)
 
 | Path | Median | Notes |
 |---|---:|---|

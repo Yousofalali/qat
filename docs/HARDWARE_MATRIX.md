@@ -7,7 +7,7 @@
 > see [PRIVACY.md](PRIVACY.md) §6. No hardware attestation is claimed or performed, and
 > no Linux/Ring-0 runtime verification has been added since this run.
 
-**Host:** `DESKTOP-SQC5678` · Windows 11 Pro for Workstations Insider Preview, x64 (OS build 10.0.26340)  
+**Host:** `EXAMPLE-HOST` · Windows 11 Pro for Workstations Insider Preview, x64 (OS build 10.0.26340)  
 **Build:** QAT `1.0.0` (`target\release\qat.exe`)  
 **Doctor run:** 2026-12-20T15:42:10Z
 
@@ -65,12 +65,12 @@ Architecture diagram: [`docs/assets/architecture.svg`](assets/architecture.svg) 
 - **No DirectML runtime verification.** `directml_build_supported: true` is a build capability; `directml_attempted` and `directml_active` are both `false`.
 - **No Linux / Ring-0 verification.** WSL2 is absent and the doctor's `linux_ring0.status` is `UNVERIFIED`. On Windows, `qat-ring0` is advisory only (`enforced=false`).
 - **No hash-identical rerun of the smoke.** The end-to-end smoke predates the current binary; it is cited as corroboration, while the current doctor output above is the primary evidence for current-run rows.
-- **No universal hardware support list.** CPU/GPU/NPU entries describe this one host (`DESKTOP-SQC5678`) at one point in time.
+- **No universal hardware support list.** CPU/GPU/NPU entries describe this one host (`EXAMPLE-HOST`) at one point in time.
 
 ## Reproduce
 
 ```powershell
-cd C:\Users\Yousof\Desktop\QATT\qat
+cd C:\Users\example\Desktop\QATT\qat
 .\target\release\qat.exe doctor --json
 Get-FileHash .\target\release\qat.exe -Algorithm SHA256
 ```

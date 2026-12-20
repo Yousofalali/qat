@@ -14,7 +14,7 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
       "name": "qat-mesh",
       "version": "1.0.0",
       "description": "QAT zero-copy mesh transport: rkyv frames, tokio broadcast bus and mutual-TLS QUIC",
@@ -28,7 +28,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0 bin-target-0",
           "name": "qat_mesh",
           "version": "1.0.0",
           "licenses": [
@@ -3772,7 +3772,7 @@
   ],
   "dependencies": [
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-mesh#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#bytes@1.12.2",
         "registry+https://github.com/rust-lang/crates.io-index#quinn@0.11.12",

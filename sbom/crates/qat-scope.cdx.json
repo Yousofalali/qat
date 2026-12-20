@@ -14,7 +14,7 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
       "name": "qat-scope",
       "version": "1.0.0",
       "description": "Default-deny, Ed25519-signed capability scope engine for PROJECT QAT",
@@ -28,7 +28,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0 bin-target-0",
           "name": "qat_scope",
           "version": "1.0.0",
           "licenses": [
@@ -1946,7 +1946,7 @@
   ],
   "dependencies": [
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-scope#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-scope#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#ed25519-dalek@3.0.0",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",

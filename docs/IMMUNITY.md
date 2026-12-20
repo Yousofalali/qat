@@ -50,7 +50,7 @@ wrong rule is rejected.
 ## Quick start
 
 ```powershell
-cd C:\Users\Yousof\Desktop\QATT\qat
+cd C:\Users\example\Desktop\QATT\qat
 
 # 1. (first time only) build the wasm32-wasip2 guest
 cargo build --manifest-path crates/qat-immunity/guest/Cargo.toml --target wasm32-wasip2 --release

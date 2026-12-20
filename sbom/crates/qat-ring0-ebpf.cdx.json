@@ -14,7 +14,7 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+      "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
       "name": "qat-ring0-ebpf",
       "version": "1.0.0",
       "scope": "required",
@@ -27,7 +27,7 @@
       "components": [
         {
           "type": "library",
-          "bom-ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0 bin-target-0",
+          "bom-ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0 bin-target-0",
           "name": "qat_ring0_ebpf",
           "version": "1.0.0",
           "licenses": [
@@ -1217,7 +1217,7 @@
   ],
   "dependencies": [
     {
-      "ref": "path+file:///C:/Users/Yousof/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
+      "ref": "path+file:///C:/Users/example/Desktop/QATT/qat/crates/qat-ring0-ebpf#1.0.0",
       "dependsOn": [
         "registry+https://github.com/rust-lang/crates.io-index#aya@0.16.0",
         "registry+https://github.com/rust-lang/crates.io-index#hex@0.4.3",

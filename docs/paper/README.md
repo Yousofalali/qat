@@ -15,7 +15,7 @@ This folder is a self-contained paper draft for public review. Nothing here has 
 | [`paper-metadata.json`](paper-metadata.json) | Machine-readable title, abstract, authors, keywords, version, and submission status. |
 | [`README.md`](README.md) | This status and submission guide. |
 
-The paper was written against the QAT repository at `C:\Users\Yousof\Desktop\QATT\qat` on 2026-12-20. No repository edits or git operations were made while producing this package. The evidence date is 2026-12-20. "L1" in the paper follows the QAT claim register: a measured, dated, raw-backed result scoped to a recorded commit, suite, host, and n; it is not an independent reproduction.
+The paper was written against the QAT repository at `C:\Users\example\Desktop\QATT\qat` on 2026-12-20. No repository edits or git operations were made while producing this package. The evidence date is 2026-12-20. "L1" in the paper follows the QAT claim register: a measured, dated, raw-backed result scoped to a recorded commit, suite, host, and n; it is not an independent reproduction.
 
 ## Evidence anchors and claim checks
 
