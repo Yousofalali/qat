@@ -218,7 +218,8 @@ mod tests {
                     || *key == "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"
                     || *key == "CARGO_TARGET_I686_PC_WINDOWS_MSVC_LINKER"
             });
-            let (_, Some(path)) = linker.expect("confined build must pin the MSVC linker");
+            let (_, path) = linker.expect("confined build must pin the MSVC linker");
+            let path = path.expect("pinned MSVC linker path must be set");
             let path = std::path::Path::new(path);
             assert!(
                 path.is_file(),
