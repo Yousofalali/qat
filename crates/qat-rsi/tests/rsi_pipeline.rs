@@ -88,6 +88,8 @@ async fn synthesize_compile_mount_invoke_hot_swap_and_distill_signed_skill() {
     assert!(v1.synthesis.source.contains("qat_helpers::normalize_json"));
     assert!(v1.synthesis.source.contains("#![no_std]"));
     assert_eq!(v1.mount.descriptor.tests_passed, v1.mount.sandbox.cases);
+    assert_eq!(v1.mount.descriptor.tests_total, v1.mount.sandbox.cases);
+    assert_ne!(v1.mount.descriptor.tests_total, 0);
 
     assert_eq!(
         engine.invoke(TOOL, SAMPLE_INPUT).expect("invoke v1"),
