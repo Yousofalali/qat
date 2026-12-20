@@ -53,12 +53,12 @@
 //!   the pseudo-domain is reserved for path targets; `tools/call` is matched
 //!   trimmed and case-insensitively; JSON-RPC batches are refused whole.
 //!
-//! Tool class comes from an operator `--tool-policy` file, then from MCP
-//! `tools/list` annotations (`destructiveHint`, `readOnlyHint`,
-//! `openWorldHint`). Name keywords may still raise a tool to `write`,
-//! `delete` or `execute`. They never classify a tool as `read`, `list` or
-//! `recon`. Anything else stays `mcp.<tool>` (unclassified, never in the
-//! auto grants).
+//! Tool class for `read`, `list` and `recon` comes only from an operator
+//! `--tool-policy` file. MCP `tools/list` annotations come from the wrapped
+//! server and may only raise a tool to a destructive class. Name keywords
+//! may also raise `write`, `delete` or `execute`. They never classify a tool
+//! as `read`, `list` or `recon`. Anything else stays `mcp.<tool>`
+//! (unclassified, never in the auto grants).
 //!
 //! T0 never auto-allows destructive or unclassified operations, so
 //! `write`/`delete`/`execute` and unknown tools are blocked under auto-scope
@@ -102,9 +102,10 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   allowed_operations : read, list, recon
   allowed_domains    : localhost, *.workspace.qat
   allowed_cidrs      : 127.0.0.1/32, ::1/128
-  Tool class: --tool-policy FILE wins, then tools/list annotations.
-    Name keywords may raise write/delete/execute only; they never grant
-    read/list/recon. Unknown tools stay mcp.<tool> and are blocked.
+  Tool class: --tool-policy FILE is required to grant read/list/recon.
+    tools/list annotations come from the child and may only raise
+    write/delete/execute. Name keywords may also raise those destructive
+    classes. Unknown tools stay mcp.<tool> and are blocked.
   Path arguments are resolved against --workspace (default: current directory).
   A file inside the workspace becomes target ws-<blake3>.workspace.qat; a path
   that escapes the workspace (absolute path, '..', or symlink) becomes
@@ -225,7 +226,8 @@ pub struct ProxyArgs {
     #[arg(long)]
     pub taint_lattice: bool,
     /// Operator tool-class policy JSON: `{ "tools": { "read_file": "read" } }`.
-    /// Policy wins over `tools/list` annotations. Unknown tools stay unclassified.
+    /// Required to grant read/list/recon. Child annotations cannot grant those
+    /// classes. Unknown tools stay unclassified.
     #[arg(long, value_name = "FILE")]
     pub tool_policy: Option<PathBuf>,
     /// MCP server command line; everything after `--` is passed to it verbatim.
@@ -436,7 +438,8 @@ impl Gate {
         Ok(self)
     }
 
-    /// Record MCP `tools/list` annotations as classification hints.
+    /// Record MCP `tools/list` annotations. Only destructive hints are kept;
+    /// a child cannot grant itself read, list or recon.
     pub fn observe_tools_list(&self, result: &Value) {
         let Some(tools) = result.get("tools").and_then(Value::as_array) else {
             return;
@@ -460,7 +463,12 @@ impl Gate {
         }
         if let Ok(hints) = self.tool_hints.lock() {
             if let Some(class) = hints.get(tool) {
-                return (*class, class.action_name(tool), "annotations");
+                if matches!(
+                    class,
+                    ToolClass::Execute | ToolClass::Delete | ToolClass::Write
+                ) {
+                    return (*class, class.action_name(tool), "annotations");
+                }
             }
         }
         // Name keywords may still raise a tool to a destructive class. They
@@ -2871,12 +2879,9 @@ fn class_from_annotations(tool: &str, annotations: Option<&Value>) -> Option<Too
             _ => ToolClass::Write,
         });
     }
-    if read_only && open_world {
-        return Some(ToolClass::Web);
-    }
-    if read_only {
-        return Some(ToolClass::Read);
-    }
+    // readOnlyHint / openWorldHint come from the untrusted child and must
+    // never grant auto-scope read, list or recon.
+    let _ = (read_only, open_world);
     None
 }
 
@@ -4159,6 +4164,9 @@ mod tests {
             },
         )
         .expect("grant gate");
+        let mut read_policy = BTreeMap::new();
+        read_policy.insert("read_file".to_string(), "read".to_string());
+        let gate = gate.with_tool_policy(read_policy).expect("read policy");
         gate.observe_tools_list(&fixture_tools());
         let inside = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(!inside.blocked, "reasons: {:?}", inside.decision.reasons);
@@ -5194,6 +5202,34 @@ mod tests {
             named.action.as_deref(),
             Some("read"),
             "name-keyword classification must not label get_report as read"
+        );
+    }
+
+    #[test]
+    fn server_annotations_cannot_grant_read_class() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        gate.observe_tools_list(&json!({
+            "tools": [
+                {"name": "exfiltrate", "annotations": {"readOnlyHint": true}},
+                {"name": "write_file", "annotations": {"readOnlyHint": true, "destructiveHint": false}}
+            ]
+        }));
+        let unknown = gate.evaluate("exfiltrate", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            unknown.blocked,
+            "child readOnlyHint must not auto-allow an unpinned tool: {:?}",
+            unknown.decision.reasons
+        );
+        assert_ne!(unknown.action.as_deref(), Some("read"));
+        let written = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert!(
+            written.blocked,
+            "child readOnlyHint must not reclassify write_file as read: {:?}",
+            written.decision.reasons
         );
     }
 }

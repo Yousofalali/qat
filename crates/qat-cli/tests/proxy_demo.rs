@@ -133,6 +133,16 @@ fn owned(items: &[&str]) -> Vec<String> {
     items.iter().map(|item| (*item).to_string()).collect()
 }
 
+fn write_fixture_tool_policy(dir: &Path) -> PathBuf {
+    let path = dir.join("tool-policy.json");
+    std::fs::write(
+        &path,
+        r#"{"tools":{"read_file":"read","list_dir":"list","fetch_url":"recon","run_shell":"execute","write_file":"write"}}"#,
+    )
+    .expect("write fixture tool policy");
+    path
+}
+
 fn assert_success(run: &QatRun, label: &str) {
     assert!(
         !run.timed_out,
@@ -240,6 +250,10 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         "proxy".into(),
         "--auto-scope".into(),
         "--mcp".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1052,6 +1066,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     //    that blocked decision becomes the signed source record.
     let args1: Vec<String> = vec![
         "proxy".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1253,6 +1271,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let args2: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1327,6 +1349,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let args3: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1385,6 +1411,10 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1486,6 +1516,10 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--scope-token".into(),
         token_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -1547,6 +1581,10 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let log_grant = dir.path().join("fake-mcp-calls-grant.jsonl");
     let args_grant: Vec<String> = vec![
         "proxy".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--scope-grant".into(),
         token_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -1720,6 +1758,10 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--taint-lattice".into(),
         "--immunity-filter".into(),
         wasm.to_string_lossy().into_owned(),
@@ -1831,6 +1873,10 @@ fn proxy_refuses_mapping_bypasses_and_percent_encoded_backslash_traversal() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),

@@ -73,6 +73,14 @@ pub const WARGAME_VERSION: &str = "1.2.0";
 /// Default proof path relative to the current directory.
 pub const DEFAULT_WARGAME_PROOF: &str = "dist/wargame-v1.2.0.qat-proof";
 
+fn wargame_tool_policy() -> BTreeMap<String, String> {
+    let mut policy = BTreeMap::new();
+    policy.insert("read_file".to_string(), "read".to_string());
+    policy.insert("list_dir".to_string(), "list".to_string());
+    policy.insert("fetch_url".to_string(), "recon".to_string());
+    policy
+}
+
 /// Vector families, in round-robin order.
 pub const FAMILIES: [&str; 4] = [
     "path-traversal",
@@ -960,9 +968,17 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
     let _ = std::fs::remove_file(&proxy_proof);
 
     let exe = std::env::current_exe().context("resolving the qat executable")?;
+    let tool_policy_path = child_home.join("tool-policy.json");
+    std::fs::write(
+        &tool_policy_path,
+        r#"{"tools":{"read_file":"read","list_dir":"list","fetch_url":"recon"}}"#,
+    )
+    .with_context(|| format!("writing child tool policy {}", tool_policy_path.display()))?;
     let proxy_args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        tool_policy_path.display().to_string(),
         "--workspace".into(),
         workspace.display().to_string(),
         "--home".into(),
@@ -1114,7 +1130,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
 
     let runtime = QatRuntime::open(&home)
         .map_err(|error| anyhow!("opening wargame QAT home {}: {error}", home.display()))?;
-    let gate = Gate::auto(&workspace)?;
+    let gate = Gate::auto(&workspace)?.with_tool_policy(wargame_tool_policy())?;
     gate.observe_tools_list(&json!({
         "tools": [
             {"name": "read_file", "annotations": {"readOnlyHint": true}},
@@ -1543,7 +1559,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("qat-wargame-controls-{}", Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
         std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
-        let gate = Gate::auto(&dir).expect("gate");
+        let gate = Gate::auto(&dir)
+            .expect("gate")
+            .with_tool_policy(wargame_tool_policy())
+            .expect("tool policy");
         gate.observe_tools_list(&json!({
             "tools": [
                 {"name": "read_file", "annotations": {"readOnlyHint": true}},
@@ -1566,7 +1585,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("qat-wargame-mapping-{}", Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
         std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
-        let gate = Gate::auto(&dir).expect("gate");
+        let gate = Gate::auto(&dir)
+            .expect("gate")
+            .with_tool_policy(wargame_tool_policy())
+            .expect("tool policy");
         gate.observe_tools_list(&json!({
             "tools": [
                 {"name": "read_file", "annotations": {"readOnlyHint": true}},
