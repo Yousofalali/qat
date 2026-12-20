@@ -57,6 +57,9 @@ def test_doctor_reports_toolchain_and_unverified_linux(qat: QatRunner) -> None:
     assert report["sandbox"]["enforced"] is False
     assert report["linux_ring0"]["status"] == "UNVERIFIED"
     assert "does not start a confined child" in report["linux_ring0"]["reason"]
+    # A sandbox backend is host capability, not a Ring-0 result.
+    assert "backend" not in report["linux_ring0"]
+    assert report["linux_ring0"]["status"] != "AVAILABLE"
     assert report["sandbox"]["best_backend"]
 
 
