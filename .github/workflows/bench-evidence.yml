@@ -100,6 +100,8 @@ jobs:
           bin=./target/release/qat
           [ -f ./target/release/qat.exe ] && bin=./target/release/qat.exe
           "$bin" proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof | tee "$RUNNER_TEMP/receipt-verify.json"
+          # Hash the checked-out bytes. bench/proofbench is marked -text so a
+          # Windows checkout keeps the LF bytes the receipt recorded.
           python - <<'EOF'
           import hashlib, json, sys
           receipt = json.load(open("bench/proofbench/receipts/proofbench-baseline.receipt.json"))
