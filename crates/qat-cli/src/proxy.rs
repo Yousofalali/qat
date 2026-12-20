@@ -6043,15 +6043,34 @@ mod tests {
     }
 
     #[test]
-    fn default_deny_still_blocks_review_even_when_a_token_is_present() {
+    fn review_write_stays_blocked_when_operator_token_does_not_grant_write() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::deny_all(&workspace.root).expect("deny-all gate");
+        let home = TempHome::new("review-narrow-token");
+        let token_path = mint_operator_token(&home.0, &["mcp:read"]);
+        let signed = load_signed_scope(&home.0, &token_path).expect("load operator token");
+        let mut scope = auto_scope();
+        scope.allowed_operations.push("write".to_string());
+        let gate = Gate::with_scope(&workspace.root, scope)
+            .expect("scope that includes write")
+            .with_signed_scope(signed);
         let outcome = gate.evaluate(
             "write_file",
             &json!({"path": "notes/todo.txt", "content": "x"}),
         );
-        assert!(outcome.blocked);
-        assert_eq!(outcome.decision.verdict, Verdict::Deny);
+        assert_eq!(
+            outcome.decision.verdict,
+            Verdict::Review,
+            "a token that grants only mcp:read must leave the write as review, reasons={:?}",
+            outcome.decision.reasons
+        );
+        assert!(
+            outcome.blocked,
+            "review must stay blocked when the operator token does not grant mcp:write"
+        );
+        assert!(
+            outcome.approved_by.is_none(),
+            "a token that does not grant the action must not be recorded as the approving authority"
+        );
     }
 
     #[test]
