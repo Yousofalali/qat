@@ -385,17 +385,54 @@ async fn decoy_mesh_records_http_hits_and_token_replay_on_ledger_and_bus() {
     assert_eq!(hits[1].token.as_deref(), Some(api_token.id.as_str()));
     assert_eq!(hits[1].severity, TrapSeverity::Critical);
     assert_eq!(hits[1].response_source, "local-template");
-
-    // Two more bus frames and two observed DecoyNode ledger records now exist.
+    // The replayed credential is matched by token id, but its header value is
+    // redacted before the hit reaches memory, the ledger or the bus.
+    assert_eq!(
+        hits[1].headers.get("x-api-key").map(String::as_str),
+        Some(qat_ring0::REDACTED_HEADER_VALUE)
+    );
     assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP);
     assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP_HTTP);
+
+    // A request carrying a real-looking Authorization and Cookie header: the
+    // ledger node and the bus announcement must not contain either value.
+    let (status, _head, _body) = http_request(
+        addr,
+        b"GET /admin HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer ledger-secret-77\r\nCookie: sid=cookie-secret-88\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP);
+    let credential_frame = recv_frame(&mut subscriber);
+    assert_eq!(credential_frame.topic, TOPIC_TRAP_HTTP);
+    let credential_announcement: TrapAnnouncement =
+        credential_frame.json_payload().expect("trap decodes");
+    let announcement_json = serde_json::to_string(&credential_announcement).expect("json");
+    assert!(
+        !announcement_json.contains("ledger-secret-77"),
+        "{announcement_json}"
+    );
+    assert!(
+        !announcement_json.contains("cookie-secret-88"),
+        "{announcement_json}"
+    );
+    assert!(announcement_json.contains(qat_ring0::REDACTED_HEADER_VALUE));
+    let snapshot = runtime.ledger.checkout("").expect("checkout");
+    for node in snapshot.nodes.values() {
+        let node_json = serde_json::to_string(&node.attributes).expect("json");
+        assert!(!node_json.contains("ledger-secret-77"), "{node_json}");
+        assert!(!node_json.contains("cookie-secret-88"), "{node_json}");
+        assert!(!node_json.contains(&api_token.value), "{node_json}");
+    }
+
+    // Three observed DecoyNode ledger records now exist.
     let snapshot = runtime.ledger.checkout("").expect("checkout");
     let observed: Vec<_> = snapshot
         .nodes
         .values()
         .filter(|candidate| candidate.kind == NodeKind::DecoyNode)
         .collect();
-    assert_eq!(observed.len(), 2);
+    assert_eq!(observed.len(), 3);
     assert!(observed
         .iter()
         .all(|candidate| candidate.evidence == EvidenceClass::Observed));
