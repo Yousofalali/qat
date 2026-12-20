@@ -1,0 +1,67 @@
+name: Feature request
+description: Propose a capability, doc, integration or benchmark addition to QAT.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        QAT is evidence-first: a feature is only shipped when it can be tested and its limits can be stated. Tell us the problem first, then the smallest thing that solves it.
+
+        **Security vulnerabilities do not belong here** — use [private vulnerability reporting](https://github.com/Yousofalali/qat/security/advisories/new). No offensive defaults, C2, exploit generation or unrequested dual-use features.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and the roadmap, and this is not already proposed.
+          required: true
+        - label: I have read the threat model and this request does not assume a boundary QAT does not claim.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has this problem, what do they do today, and why is it not good enough? Be concrete.
+      placeholder: "Today an operator cannot ... They work around it by ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Smallest proposed solution
+      description: What should QAT do, and what should it explicitly not do? A command sketch or a link to a spec section is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing commands, docs or external tools that come close, and why they fall short.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Trust spine (ledger, scope, proof, replay, verifier)
+        - MCP proxy / agent mediation
+        - Capability kernel (qat-exec, qat-flow, qat-quorum, qat-immunity, qat-zk)
+        - QAT Labs Preview (re, forge, strike, ring0, rsi, mesh, router, HUD)
+        - Docs, glossary, translation or standards conformance
+        - Benchmark (QAT Bench v0, ProofBench)
+        - Distribution, packaging or CI
+    validations:
+      required: true
+  - type: textarea
+    id: claim-impact
+    attributes:
+      label: Evidence and claim impact
+      description: How could this be tested or benchmarked, which claim would it change, and what must remain "not claimed"? A number without a command and log is not a claim.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request for this (say so if you need help scoping it).

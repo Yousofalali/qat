@@ -1,5 +1,14 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Start here — good first issues
+    url: https://github.com/Yousofalali/qat/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
+    about: Six scoped on-ramps — tampered-signature vector, Arabic PRIVACY translation, registry manifest, glossary, problem→solution map, ProofBench entry.
+  - name: Read CONTRIBUTING.md first
+    url: https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md
+    about: Dev setup, required gates, claim rules, DCO sign-off and PR standards.
+  - name: Call for review — issue #1
+    url: https://github.com/Yousofalali/qat/issues/1
+    about: Tell us what would make the proof more checkable, or where the claims outrun the evidence.
   - name: Security vulnerability — private report
     url: https://github.com/Yousofalali/qat/security/advisories/new
     about: Do not open a public issue for a vulnerability. Use private vulnerability reporting (see SECURITY.md).

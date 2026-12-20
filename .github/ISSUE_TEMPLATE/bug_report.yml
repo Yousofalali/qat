@@ -1,0 +1,84 @@
+name: Bug report
+description: Something in QAT is wrong, crashes, or disagrees with the documented behaviour.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not open a public issue for a security vulnerability** — use [private vulnerability reporting](https://github.com/Yousofalali/qat/security/advisories/new) as described in [SECURITY.md](https://github.com/Yousofalali/qat/blob/main/SECURITY.md).
+
+        Please do not paste keys, tokens, personal data, or real target details. Redact proof labels and attributes before sharing.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (those go through private reporting, not this form).
+          required: true
+        - label: I removed secrets, keys and real target data from everything I am about to paste.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: QAT version and commit
+      description: Output of `qat --version` and `git rev-parse --short HEAD`.
+      placeholder: "2.3.0 @ 1d8acce"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Windows 11 x64 is the verified host. Linux CLI is CI smoke-tested; Linux/Ring-0 runtime is unverified.
+      options:
+        - Windows 11 x64
+        - Linux x64 (CLI / CI)
+        - macOS or other (not a verified host)
+        - Not platform-specific (docs, proof format, benchmark)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Expected behaviour vs actual behaviour, in one or two sentences.
+      placeholder: "Expected ... but observed ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Exact commands in order, starting from a clean `QAT_HOME`. Include any proof hash or ledger head that identifies the artefact.
+      render: powershell
+      placeholder: |
+        $env:QAT_HOME = "$env:TEMP\qat-repro"
+        cargo build --release -p qat-cli --locked
+        .\target\release\qat.exe ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Exit codes, error text, log path (`.state/evidence/...`), proof hash, or a minimal `.qat-proof` fixture. Text is better than screenshots.
+      render: text
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Does this affect scope enforcement, ledger integrity, proof verification, or only a docs claim?
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Rust/Cargo version, build profile, and the relevant part of `qat doctor` output.
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request for this fix with a test that fails before it.
