@@ -794,9 +794,13 @@ mod tests {
 
     fn rendered(operation: ToolOperation) -> String {
         let request = SynthesisRequest::new("demo-tool", "demo description", operation);
+        // `include_str!` embeds the checkout's line endings. GitHub's Windows
+        // runners check text files out with CRLF, so normalise before making
+        // exact LF-based assertions about the top of the generated source.
         TemplateSynthesizer::new()
             .render_source(&request)
             .expect("template synthesis")
+            .replace("\r\n", "\n")
     }
 
     #[test]
