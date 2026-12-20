@@ -58,6 +58,7 @@ pub mod analysis;
 pub mod labels;
 pub mod lattice;
 pub mod proof;
+pub mod session;
 
 pub use analysis::{
     analyze, AnalysisReport, BlameEntry, BlameReport, NodeAnalysis, ProofSummary, Violation,
@@ -69,3 +70,7 @@ pub use lattice::{
     NON_EGRESS_RULE,
 };
 pub use proof::{FlowError, Node, Proof};
+pub use session::{
+    collect_strings, fingerprint, Declassifications, FlowDecision, FlowMatch, FlowPolicy,
+    SecretRead, SessionFlow, DECLASSIFY_SCHEMA, FLOW_SCHEMA, MIN_FINGERPRINT_LEN,
+};

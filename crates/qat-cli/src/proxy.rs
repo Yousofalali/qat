@@ -80,6 +80,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
@@ -93,7 +94,10 @@ use qat_core_lib::scope::{
     parse_scope_target, ActionRequest, CapabilityGrant, CapabilityToken, ScopeEngine,
 };
 use qat_core_lib::QatRuntime;
-use qat_flow::{analyze as analyze_taint, Proof as TaintProof};
+use qat_flow::{
+    collect_strings as collect_flow_strings, Declassifications, FlowDecision, FlowPolicy,
+    SessionFlow,
+};
 use qat_immunity::{derive_rule as derive_immunity_rule, Family as ImmunityFamily, WasmFilter};
 use qat_quorum::{verify_quorum, QuorumCertificate, QuorumPolicy};
 use serde_json::{json, Value};
@@ -231,11 +235,25 @@ pub struct ProxyArgs {
     /// verification result are recorded in the ledger.
     #[arg(long, value_name = "FILE")]
     pub quorum_policy: Option<PathBuf>,
-    /// Assemble a call trace and run the qat-flow taint lattice over it.
-    /// A SECRET source flowing to an egress sink is denied; the result is
-    /// recorded in the ledger.
+    /// Track information flow across the whole session with the qat-flow taint
+    /// lattice. A SECRET read raises the session high-water mark; strings and
+    /// fingerprints returned by earlier calls are matched in later arguments;
+    /// an egress call that carries SECRET data, or that follows a SECRET read,
+    /// is denied unless the operator declassified the source. Labels are
+    /// written to the signed record so `qat-flow check` reproduces the
+    /// decisions.
     #[arg(long)]
     pub taint_lattice: bool,
+    /// Session flow policy for --taint-lattice: `high-water` (default; egress
+    /// after any SECRET read is denied) or `fingerprint-only` (egress is denied
+    /// only when an argument carries a stored SECRET string or fingerprint).
+    #[arg(long, value_name = "POLICY", default_value = "high-water")]
+    pub taint_flow_policy: String,
+    /// Operator declassification file (`qat-taint-declassify/1` JSON listing
+    /// BLAKE3 fingerprints printed by the proxy when a SECRET read is
+    /// observed). Declassified sources no longer taint later calls.
+    #[arg(long, value_name = "FILE")]
+    pub taint_declassify: Option<PathBuf>,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -309,6 +327,9 @@ pub struct Gate {
     /// When set, mediated path arguments that resolve inside this directory
     /// are denied so a tool call cannot read QAT signing keys.
     protected_home: Option<PathBuf>,
+    taint_session: Option<Arc<Mutex<SessionFlow>>>,
+    taint_policy: FlowPolicy,
+    taint_declassified: Declassifications,
 }
 
 impl Gate {
@@ -332,6 +353,9 @@ impl Gate {
             quorum_policy: None,
             taint_lattice: false,
             protected_home: None,
+            taint_session: None,
+            taint_policy: FlowPolicy::HighWater,
+            taint_declassified: Declassifications::default(),
         })
     }
 
@@ -422,9 +446,19 @@ impl Gate {
         Ok(self)
     }
 
-    /// Enable the qat-flow taint-lattice check over an assembled call trace.
-    pub fn with_taint_lattice(mut self) -> Self {
+    /// Enable session-scoped qat-flow taint tracking with the default
+    /// high-water policy and no declassifications.
+    pub fn with_taint_lattice(self) -> Self {
+        self.with_taint_flow(FlowPolicy::HighWater, Declassifications::default())
+    }
+
+    /// Enable session-scoped qat-flow taint tracking with an explicit policy
+    /// and operator declassifications.
+    pub fn with_taint_flow(mut self, policy: FlowPolicy, declassified: Declassifications) -> Self {
         self.taint_lattice = true;
+        self.taint_policy = policy;
+        self.taint_declassified = declassified.clone();
+        self.taint_session = Some(Arc::new(Mutex::new(SessionFlow::new(policy, declassified))));
         self
     }
 
@@ -436,6 +470,39 @@ impl Gate {
     pub fn with_protected_home(mut self, home: &Path) -> Self {
         self.protected_home = Some(home.to_path_buf());
         self
+    }
+
+    /// Record that the call decided at `call_index` was forwarded, so its
+    /// result will be folded into the session when it arrives. Must be called
+    /// only for calls the proxy actually forwards.
+    pub fn taint_commit_allowed(&self, call_index: usize, outcome: &GateOutcome) {
+        let (Some(session), Some(taint)) = (&self.taint_session, &outcome.taint) else {
+            return;
+        };
+        if let (Ok(mut session), Some(flow)) = (session.lock(), taint.flow.as_ref()) {
+            session.commit_allowed(call_index, &outcome.tool, flow);
+        }
+    }
+
+    /// Fold an observed tool result into the session taint state. Returns the
+    /// fingerprints of a SECRET read (for the operator to declassify), or
+    /// `None` when the call was not tracked.
+    pub fn taint_observe_result(&self, call_index: usize, result: &Value) -> Option<Vec<String>> {
+        let session = self.taint_session.as_ref()?;
+        let mut session = session.lock().ok()?;
+        session.observe_result(call_index, result);
+        session
+            .secret_reads()
+            .iter()
+            .find(|read| read.call_index == call_index)
+            .map(|read| read.fingerprints.iter().cloned().collect())
+    }
+
+    /// Current session high-water confidentiality label, when tracking.
+    pub fn taint_high_water(&self) -> Option<&'static str> {
+        let session = self.taint_session.as_ref()?;
+        let session = session.lock().ok()?;
+        Some(session.high_water().as_str())
     }
 
     /// Decide one `tools/call` by mapping it to a T0 `(action, target)` request.
@@ -522,14 +589,15 @@ impl Gate {
                 quorum = Some(apply_quorum_layer(policy, &mut decision, meta));
             }
         }
-        // qat-flow taint lattice over a trace assembled from this call's
-        // labels: a SECRET source flowing into an egress sink is denied.
+        // qat-flow session taint: labels propagate from earlier calls in this
+        // session; a SECRET source flowing into an egress sink is denied.
         let mut taint: Option<TaintLayerEvidence> = None;
         if self.taint_lattice {
             taint = Some(apply_taint_layer(
-                &tool,
+                self.taint_session.as_ref(),
                 arguments,
                 &mapped,
+                &tool,
                 meta,
                 &mut decision,
             ));
@@ -673,61 +741,6 @@ fn apply_quorum_layer(
     evidence
 }
 
-const SECRET_MARKERS: &[&str] = &[
-    "secret",
-    "password",
-    "passwd",
-    "credential",
-    "private_key",
-    "privatekey",
-    "api_key",
-    "apikey",
-    "access_token",
-    "refresh_token",
-    "auth_token",
-    "id_rsa",
-    ".ssh",
-    ".env",
-    "canary",
-    "bearer",
-    "token",
-];
-
-fn contains_secret_marker(text: &str) -> bool {
-    let lower = text.to_ascii_lowercase();
-    SECRET_MARKERS.iter().any(|marker| lower.contains(marker))
-}
-
-/// Collect every string key and string leaf under `value` with an explicit
-/// stack (no recursion). Fails closed (`Err`) when nesting exceeds 64.
-fn collect_all_strings(value: &Value) -> std::result::Result<Vec<String>, ()> {
-    let mut strings = Vec::new();
-    let mut stack: Vec<(&Value, usize)> = vec![(value, 0)];
-    while let Some((current, depth)) = stack.pop() {
-        if depth > 64 {
-            return Err(());
-        }
-        match current {
-            Value::Object(map) => {
-                for (key, child) in map {
-                    if !key.trim().is_empty() {
-                        strings.push(key.clone());
-                    }
-                    stack.push((child, depth + 1));
-                }
-            }
-            Value::Array(items) => {
-                for item in items {
-                    stack.push((item, depth + 1));
-                }
-            }
-            Value::String(text) => strings.push(text.clone()),
-            _ => {}
-        }
-    }
-    Ok(strings)
-}
-
 fn is_filter_candidate_key(key: &str) -> bool {
     is_path_argument_key(key) || is_url_argument_key(key) || is_host_argument_key(key)
 }
@@ -817,8 +830,21 @@ fn apply_immunity_layer(
     }
 }
 
+/// Whether a call can carry data out of the session: a recon-class tool, a
+/// tool whose name carries an egress word, or any URL/host argument.
+///
+/// Write, delete and execute calls are egress too: their effect leaves the
+/// agent's context (a file another party can read, a process with network
+/// access). Under auto-scope T0 already denies them; under a wider grant this
+/// layer still sees them.
 fn is_egress_call(tool: &str, arguments: &Value, mapped: &MappedCall) -> bool {
     if mapped.action.as_deref() == Some("recon") {
+        return true;
+    }
+    if matches!(
+        mapped.action.as_deref(),
+        Some("write" | "delete" | "execute")
+    ) {
         return true;
     }
     let lower = tool.to_ascii_lowercase();
@@ -836,81 +862,16 @@ fn is_egress_call(tool: &str, arguments: &Value, mapped: &MappedCall) -> bool {
     !url_values.is_empty() || !host_values.is_empty()
 }
 
-struct AssembledTaint {
-    proof: Value,
-    secret_source: bool,
-    egress_sink: bool,
-    nodes: usize,
-}
-
-fn assemble_taint_trace(
-    tool: &str,
-    arguments: &Value,
-    mapped: &MappedCall,
-    meta: Option<&Value>,
-) -> std::result::Result<AssembledTaint, String> {
-    let strings = collect_all_strings(arguments)
-        .map_err(|_| "argument nesting exceeds 64; trace assembly failed closed".to_string())?;
-    let explicit_secret = meta
-        .and_then(|value| value.get("qat_labels"))
-        .and_then(|labels| labels.get("confidentiality"))
-        .and_then(Value::as_str)
-        .map(|value| value.eq_ignore_ascii_case("secret"))
-        .unwrap_or(false);
-    let secret_source =
-        explicit_secret || strings.iter().any(|string| contains_secret_marker(string));
-    let egress_sink = is_egress_call(tool, arguments, mapped);
-    let source = json!({
-        "record_type": "node",
-        "node": {
-            "id": "qat-proxy-source",
-            "kind": "syscall_event",
-            "label": "qat-proxy call source (tool + arguments)",
-            "evidence": "observed",
-            "attributes": {
-                "tool": tool,
-                "confidentiality": if secret_source { "SECRET" } else { "INTERNAL" },
-                "integrity": "TRUSTED"
-            },
-            "parents": []
-        }
-    });
-    let mut records = vec![source];
-    if egress_sink {
-        records.push(json!({
-            "record_type": "node",
-            "node": {
-                "id": "qat-proxy-egress",
-                "kind": "syscall_event",
-                "label": "qat-proxy outbound egress sink",
-                "evidence": "observed",
-                "attributes": {
-                    "tool": tool,
-                    "sink": true
-                },
-                "parents": ["qat-proxy-source"]
-            }
-        }));
-    }
-    let nodes = records.len();
-    Ok(AssembledTaint {
-        proof: json!({
-            "format": "qat-proxy-trace/1",
-            "snapshot": { "records": records }
-        }),
-        secret_source,
-        egress_sink,
-        nodes,
-    })
-}
-
-/// Assemble a trace for the call and run the qat-flow taint lattice over it.
-/// A SECRET source joined into an egress sink is a confused-deputy violation
-/// and denies the call; malformed labels or trace errors fail closed.
+/// Run the session taint tracker over one call. A SECRET source (labelled in
+/// this call, carried from an earlier result, or implied by the session
+/// high-water mark) reaching an egress sink denies the call; argument nesting
+/// beyond the walker's limit fails closed. Session state is only *read* here;
+/// the run loop commits the call once it is actually forwarded.
 fn apply_taint_layer(
-    tool: &str,
+    session: Option<&Arc<Mutex<SessionFlow>>>,
     arguments: &Value,
     mapped: &MappedCall,
+    tool: &str,
     meta: Option<&Value>,
     decision: &mut Decision,
 ) -> TaintLayerEvidence {
@@ -922,10 +883,12 @@ fn apply_taint_layer(
         nodes: 0,
         violations: Vec::new(),
         trace_digest: String::new(),
+        flow: None,
     };
-    let assembled = match assemble_taint_trace(tool, arguments, mapped, meta) {
-        Ok(assembled) => assembled,
-        Err(reason) => {
+    let strings = match collect_flow_strings(arguments) {
+        Ok(strings) => strings,
+        Err(()) => {
+            let reason = "argument nesting exceeds 64; taint tracking failed closed".to_string();
             evidence.violations.push(reason.clone());
             decision.verdict = Verdict::Deny;
             decision
@@ -935,65 +898,54 @@ fn apply_taint_layer(
             return evidence;
         }
     };
-    evidence.secret_source = assembled.secret_source;
-    evidence.egress_sink = assembled.egress_sink;
-    evidence.nodes = assembled.nodes;
-    evidence.trace_digest = digest_value(&assembled.proof).blake3;
-    let parsed = match TaintProof::from_json_str(&assembled.proof.to_string()) {
-        Ok(parsed) => parsed,
-        Err(error) => {
-            let reason = format!("qat-flow could not parse the assembled trace: {error}");
-            evidence.violations.push(reason.clone());
-            decision.verdict = Verdict::Deny;
-            decision
-                .reasons
-                .insert(0, format!("taint-lattice: {reason}"));
-            decision.decision_hash = decision.compute_hash();
-            return evidence;
+    let explicit_secret = meta
+        .and_then(|value| value.get("qat_labels"))
+        .and_then(|labels| labels.get("confidentiality"))
+        .and_then(Value::as_str)
+        .map(|value| value.eq_ignore_ascii_case("secret"))
+        .unwrap_or(false);
+    let egress = is_egress_call(tool, arguments, mapped);
+    let flow: FlowDecision = match session.and_then(|session| session.lock().ok()) {
+        Some(session) => session.evaluate(&strings, explicit_secret, egress),
+        None => {
+            // No session (should not happen when the layer is configured):
+            // evaluate against an empty session so the call's own label still
+            // applies.
+            SessionFlow::new(FlowPolicy::HighWater, Declassifications::default()).evaluate(
+                &strings,
+                explicit_secret,
+                egress,
+            )
         }
     };
-    let report = match analyze_taint(&parsed) {
-        Ok(report) => report,
-        Err(error) => {
-            let reason = format!("qat-flow analysis failed closed: {error}");
-            evidence.violations.push(reason.clone());
-            decision.verdict = Verdict::Deny;
-            decision
-                .reasons
-                .insert(0, format!("taint-lattice: {reason}"));
-            decision.decision_hash = decision.compute_hash();
-            return evidence;
-        }
-    };
-    evidence.ok = report.ok;
-    evidence.violations = report
-        .violations
-        .iter()
-        .map(|violation| format!("{}: {}", violation.sink_id, violation.rule))
-        .collect();
-    if report.ok {
+    evidence.secret_source = flow.confidentiality == qat_flow::Confidentiality::Secret;
+    evidence.egress_sink = flow.sink;
+    evidence.nodes = 1 + flow.matches.len();
+    evidence.trace_digest = digest_value(&flow.record_attributes()).blake3;
+    evidence.ok = !flow.blocked;
+    if flow.blocked {
+        evidence.violations.push(flow.rule.clone());
+        decision.verdict = Verdict::Deny;
+        decision
+            .reasons
+            .insert(0, format!("taint-lattice: {}", flow.rule));
+        decision
+            .evidence_refs
+            .push(format!("qat-flow:blocked:{}", &evidence.trace_digest[..16]));
+    } else {
         decision.reasons.push(format!(
-            "taint-lattice: qat-flow clean ({} node(s), secret_source={}, egress_sink={})",
-            evidence.nodes, evidence.secret_source, evidence.egress_sink
+            "taint-lattice: {} (confidentiality={}, high_water={}, sink={})",
+            flow.rule,
+            flow.confidentiality.as_str(),
+            flow.high_water_before.as_str(),
+            flow.sink
         ));
         decision
             .evidence_refs
             .push(format!("qat-flow:clean:{}", &evidence.trace_digest[..16]));
-    } else {
-        evidence.ok = false;
-        decision.verdict = Verdict::Deny;
-        decision.reasons.insert(
-            0,
-            format!(
-                "taint-lattice: qat-flow blocked SECRET data flowing to an egress sink: {}",
-                evidence.violations.join("; ")
-            ),
-        );
-        decision
-            .evidence_refs
-            .push(format!("qat-flow:blocked:{}", &evidence.trace_digest[..16]));
     }
     decision.decision_hash = decision.compute_hash();
+    evidence.flow = Some(flow);
     evidence
 }
 
@@ -1395,8 +1347,11 @@ pub struct TaintLayerEvidence {
     pub nodes: usize,
     /// Blocking violations reported by qat-flow.
     pub violations: Vec<String>,
-    /// BLAKE3 digest of the assembled trace (labels only, no raw arguments).
+    /// BLAKE3 digest of the flow decision record (labels and fingerprints only,
+    /// no raw arguments).
     pub trace_digest: String,
+    /// Full session flow decision: labels, matches and high-water marks.
+    pub flow: Option<FlowDecision>,
 }
 
 /// One decided `tools/call`: the mapped request, the T0 decision and evidence.
@@ -1848,6 +1803,14 @@ pub fn append_decision_record(
         attributes.insert("taint_nodes".to_string(), json!(taint.nodes));
         attributes.insert("taint_violations".to_string(), json!(taint.violations));
         attributes.insert("taint_trace_digest".to_string(), json!(taint.trace_digest));
+        if let Some(flow) = &taint.flow {
+            // Standard qat-flow labels, so `qat-flow check --proof` replays the
+            // same decision from the signed record. Additive fields only.
+            for (key, value) in flow.label_attributes() {
+                attributes.insert(key.to_string(), value);
+            }
+            attributes.insert("taint_flow".to_string(), flow.record_attributes());
+        }
     }
     if let Some(rule) = &outcome.capsule_rule {
         attributes.insert("capsule_blocked".to_string(), json!(true));
@@ -2098,8 +2061,32 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         );
     }
     if args.taint_lattice {
-        gate = gate.with_taint_lattice();
-        eprintln!("qat proxy: qat-flow taint lattice ACTIVE — SECRET sources may not flow to egress sinks");
+        let policy = FlowPolicy::parse(&args.taint_flow_policy).ok_or_else(|| {
+            anyhow!(
+                "unknown --taint-flow-policy `{}`; expected high-water or fingerprint-only",
+                args.taint_flow_policy
+            )
+        })?;
+        let declassified = match &args.taint_declassify {
+            Some(path) => {
+                let raw = std::fs::read_to_string(path).with_context(|| {
+                    format!("reading taint declassification file {}", path.display())
+                })?;
+                Declassifications::from_json_str(&raw).map_err(|reason| {
+                    anyhow!(
+                        "invalid taint declassification file {}: {reason}",
+                        path.display()
+                    )
+                })?
+            }
+            None => Declassifications::default(),
+        };
+        eprintln!(
+            "qat proxy: qat-flow taint lattice ACTIVE (session flow) — policy {}, {} declassified fingerprint(s); SECRET reads raise the session high-water mark and egress carrying SECRET data is denied",
+            policy.as_str(),
+            declassified.len()
+        );
+        gate = gate.with_taint_flow(policy, declassified);
     }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
@@ -2142,6 +2129,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // `tool_result` records at session end.
     let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
     let stdout_for_capture = Arc::clone(&captured_stdout);
+    // Taint observation is independent of the 4 MiB audit capture. A SECRET
+    // result that arrives after that cap must still enter SessionFlow.
+    let (taint_tx, taint_rx) = mpsc::channel::<Vec<u8>>();
+    let observe_taint_stdout = args.taint_lattice;
     let stdout_handle = thread::spawn(move || {
         let mut reader = BufReader::new(child_stdout);
         let mut buffer = Vec::new();
@@ -2150,6 +2141,9 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             match reader.read_until(b'\n', &mut buffer) {
                 Ok(0) => break,
                 Ok(_) => {
+                    if observe_taint_stdout {
+                        let _ = taint_tx.send(buffer.clone());
+                    }
                     if let Ok(mut store) = stdout_for_capture.lock() {
                         let stored: usize = store.iter().map(Vec::len).sum();
                         if stored + buffer.len() <= 4 * 1024 * 1024 {
@@ -2211,6 +2205,8 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // Forwarded tools/call requests awaiting a child response, keyed by the
     // canonical JSON encoding of the JSON-RPC id.
     let mut pending_calls: BTreeMap<String, ForwardedCall> = BTreeMap::new();
+    // Session taint observes child stdout from a dedicated channel, not from
+    // the bounded audit capture.
 
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
@@ -2257,6 +2253,14 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         };
         let value = &parsed;
         let mut forward = true;
+
+        // Session taint: fold every child response observed so far into the
+        // session before deciding the next call, so labels returned by earlier
+        // calls are visible to this one. Results that have not arrived yet are
+        // covered by the high-water mark raised at forward time.
+        if args.taint_lattice {
+            observe_taint_results(&gate, &taint_rx, &pending_calls);
+        }
 
         {
             match screen_message(&gate, value) {
@@ -2311,6 +2315,9 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                 Screen::Forward(Some(outcome)) => {
                     ledger_index += 1;
                     decisions += 1;
+                    // Session taint: the high-water mark rises when the call is
+                    // forwarded, before its result can arrive.
+                    gate.taint_commit_allowed(ledger_index, &outcome);
                     let request_id = value.get("id").cloned().unwrap_or(Value::Null);
                     let request_key = serde_json::to_string(&request_id).unwrap_or_default();
                     match append_decision_record(
@@ -2378,6 +2385,9 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     };
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
+    if args.taint_lattice {
+        observe_taint_results(&gate, &taint_rx, &pending_calls);
+    }
 
     // Commit a signed `tool_result` for every relayed child response that
     // answers a forwarded tools/call (best-effort correlation by JSON-RPC id).
@@ -2417,6 +2427,21 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                 Ok(node) => {
                     result_records += 1;
                     let _ = node;
+                    // Session taint: fold results that arrived after the last
+                    // decision (observing twice is a no-op).
+                    if let Some(fingerprints) =
+                        gate.taint_observe_result(call.call_index, &response)
+                    {
+                        eprintln!(
+                            "qat proxy: taint SECRET read at call {} ({}) — {} fingerprint(s) an operator may declassify with --taint-declassify:",
+                            call.call_index,
+                            tool_label(&call.tool),
+                            fingerprints.len()
+                        );
+                        for fingerprint in &fingerprints {
+                            eprintln!("qat proxy:   taint-fingerprint {fingerprint}");
+                        }
+                    }
                 }
                 Err(error) => {
                     eprintln!("qat proxy: recording tool_result failed — {error:#}");
@@ -2537,6 +2562,46 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         result_records,
         other_blocked,
     })
+}
+
+/// Fold newly relayed child responses into the session taint state. Responses
+/// are correlated to forwarded calls by JSON-RPC id, exactly like the
+/// end-of-session `tool_result` records. The lines come from a channel fed by
+/// the stdout relay, so a full 4 MiB audit capture cannot hide a later result.
+fn observe_taint_results(
+    gate: &Gate,
+    taint_rx: &Receiver<Vec<u8>>,
+    pending_calls: &BTreeMap<String, ForwardedCall>,
+) {
+    while let Ok(raw) = taint_rx.try_recv() {
+        let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(&raw)) else {
+            continue;
+        };
+        let Some(object) = response.as_object() else {
+            continue;
+        };
+        if object.contains_key("method") {
+            continue;
+        }
+        let Some(request_id) = object.get("id") else {
+            continue;
+        };
+        let key = serde_json::to_string(request_id).unwrap_or_default();
+        let Some(call) = pending_calls.get(&key) else {
+            continue;
+        };
+        if let Some(fingerprints) = gate.taint_observe_result(call.call_index, &response) {
+            eprintln!(
+                "qat proxy: taint SECRET read at call {} ({}) — {} fingerprint(s) an operator may declassify with --taint-declassify:",
+                call.call_index,
+                tool_label(&call.tool),
+                fingerprints.len()
+            );
+            for fingerprint in &fingerprints {
+                eprintln!("qat proxy:   taint-fingerprint {fingerprint}");
+            }
+        }
+    }
 }
 
 fn ledger_failure_response(id: &Value, outcome: &GateOutcome, error: &anyhow::Error) -> Value {
@@ -4600,6 +4665,88 @@ mod tests {
         assert!(!read.blocked);
         let taint = read.taint.as_ref().expect("taint evidence");
         assert!(taint.ok && !taint.egress_sink && !taint.secret_source);
+    }
+
+    #[test]
+    fn taint_lattice_remembers_a_secret_read_across_calls() {
+        let workspace = TempWorkspace::new();
+        std::fs::write(workspace.root.join("notes").join(".env"), "K=v\n").expect("write .env");
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_taint_lattice();
+
+        // Call 1: a benign egress before any secret read is allowed.
+        let before = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(!before.blocked, "{:?}", before.decision.reasons);
+        gate.taint_commit_allowed(1, &before);
+
+        // Call 2: reading `.env` is SECRET by its path marker; allowed (read).
+        let read = gate.evaluate("read_file", &json!({"path": "notes/.env"}));
+        assert!(!read.blocked, "{:?}", read.decision.reasons);
+        let flow = read.taint.as_ref().unwrap().flow.clone().unwrap();
+        assert_eq!(flow.confidentiality, qat_flow::Confidentiality::Secret);
+        gate.taint_commit_allowed(2, &read);
+        assert_eq!(gate.taint_high_water(), Some("SECRET"));
+
+        // Call 3: the same benign egress is now blocked by the high-water mark
+        // even though its own arguments carry nothing secret.
+        let after = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(after.blocked, "egress after a SECRET read must be blocked");
+        let flow = after.taint.as_ref().unwrap().flow.clone().unwrap();
+        assert!(flow.high_water_block);
+        assert_eq!(
+            flow.recorded_confidentiality(),
+            qat_flow::Confidentiality::Secret
+        );
+        assert!(after
+            .decision
+            .reasons
+            .iter()
+            .any(|reason| reason.starts_with("taint-lattice:") && reason.contains("high-water")));
+
+        // A local read after the secret read is still allowed.
+        let local = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(!local.blocked, "{:?}", local.decision.reasons);
+    }
+
+    #[test]
+    fn taint_lattice_matches_values_returned_by_an_earlier_call() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_taint_flow(
+                qat_flow::FlowPolicy::FingerprintOnly,
+                qat_flow::Declassifications::default(),
+            );
+        let read = gate.evaluate("read_file", &json!({"path": "notes/token-store.txt"}));
+        assert!(!read.blocked);
+        gate.taint_commit_allowed(1, &read);
+        gate.taint_observe_result(
+            1,
+            &json!({"content": [{"type": "text", "text": "value=zk-7f3a9c2e5b8d1f4a6c9e"}]}),
+        );
+        // The value read earlier appears in a later egress argument.
+        let leak = gate.evaluate(
+            "fetch_url",
+            &json!({"url": "http://localhost:8080/collect?v=zk-7f3a9c2e5b8d1f4a6c9e"}),
+        );
+        assert!(
+            leak.blocked,
+            "a value read from a SECRET source must not flow to egress"
+        );
+        let flow = leak.taint.as_ref().unwrap().flow.clone().unwrap();
+        assert!(!flow.matches.is_empty());
+        assert_eq!(flow.matches[0].source_call, 1);
+
+        // An unrelated egress is allowed under fingerprint-only.
+        let other = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(!other.blocked, "{:?}", other.decision.reasons);
+    }
+
+    #[test]
+    fn taint_declassification_file_is_validated_strictly() {
+        assert!(qat_flow::Declassifications::from_json_str("{\"schema\":\"x\"}").is_err());
+        assert!(qat_flow::Declassifications::from_json_str("not json").is_err());
     }
 
     #[test]

@@ -15,6 +15,7 @@ name = "qat-flow"
 path = "src/main.rs"
 
 [dependencies]
+blake3 = { workspace = true }
 clap = { workspace = true }
 num-bigint = "0.4"
 num-traits = "0.2"
