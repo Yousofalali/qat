@@ -104,8 +104,10 @@ pub struct EvidenceExportArgs {
     #[arg(long, value_name = "HEX")]
     pub public_key: String,
     /// Directory containing `qat_verify.wasm` and `verify_shim.js`.
-    #[arg(long, value_name = "DIR", default_value = "docs/wasm")]
-    pub wasm_dir: PathBuf,
+    /// When omitted, the command looks in `docs/wasm`, then beside the
+    /// running binary, then uses the verifier embedded in this build.
+    #[arg(long, value_name = "DIR")]
+    pub wasm_dir: Option<PathBuf>,
     /// Kit directory to create.
     #[arg(long, value_name = "DIR")]
     pub out: PathBuf,
@@ -116,6 +118,44 @@ pub struct EvidenceVerifyArgs {
     /// Kit directory written by `qat evidence-room export`.
     #[arg(long, value_name = "DIR")]
     pub kit: PathBuf,
+}
+
+const EMBEDDED_WASM: &[u8] = include_bytes!("../../../docs/wasm/qat_verify.wasm");
+const EMBEDDED_SHIM: &[u8] = include_bytes!("../../../docs/wasm/verify_shim.js");
+
+enum VerifierSource {
+    Directory(PathBuf),
+    Embedded,
+}
+
+fn directory_has_verifier(dir: &Path) -> bool {
+    dir.join("qat_verify.wasm").is_file() && dir.join("verify_shim.js").is_file()
+}
+
+fn resolve_verifier(wasm_dir: Option<&Path>, exe: &Path) -> Result<VerifierSource> {
+    if let Some(dir) = wasm_dir {
+        if directory_has_verifier(dir) {
+            return Ok(VerifierSource::Directory(dir.to_path_buf()));
+        }
+        bail!(
+            "wasm verifier not found in {}; pass a directory that contains qat_verify.wasm and verify_shim.js",
+            dir.display()
+        );
+    }
+    let mut candidates = vec![PathBuf::from("docs/wasm")];
+    if let Some(parent) = exe.parent() {
+        candidates.push(parent.join("wasm"));
+        candidates.push(parent.join("docs/wasm"));
+    }
+    for dir in candidates {
+        if directory_has_verifier(&dir) {
+            return Ok(VerifierSource::Directory(dir));
+        }
+    }
+    if EMBEDDED_WASM.is_empty() || EMBEDDED_SHIM.is_empty() {
+        bail!("wasm verifier is not embedded in this build; pass --wasm-dir");
+    }
+    Ok(VerifierSource::Embedded)
 }
 
 fn normalize_key(value: &str) -> Result<String> {
@@ -186,15 +226,8 @@ fn export_kit(args: &EvidenceExportArgs) -> Result<()> {
         .verify_with_public_key(&public_key)
         .map_err(|error| anyhow!("proof does not match the pinned key: {error}"))?;
 
-    let wasm = args.wasm_dir.join("qat_verify.wasm");
-    let shim = args.wasm_dir.join("verify_shim.js");
-    if !wasm.is_file() || !shim.is_file() {
-        bail!(
-            "wasm verifier not found in {}; pass --wasm-dir",
-            args.wasm_dir.display()
-        );
-    }
     let exe = std::env::current_exe().context("locating the running qat binary")?;
+    let verifier = resolve_verifier(args.wasm_dir.as_deref(), &exe)?;
 
     if args.out.exists() {
         bail!("kit directory {} already exists", args.out.display());
@@ -217,8 +250,22 @@ fn export_kit(args: &EvidenceExportArgs) -> Result<()> {
         std::fs::set_permissions(&bin, perms)?;
     }
     std::fs::create_dir_all(args.out.join("wasm"))?;
-    std::fs::copy(&wasm, args.out.join("wasm/qat_verify.wasm"))?;
-    std::fs::copy(&shim, args.out.join("wasm/verify_shim.js"))?;
+    match verifier {
+        VerifierSource::Directory(dir) => {
+            std::fs::copy(
+                dir.join("qat_verify.wasm"),
+                args.out.join("wasm/qat_verify.wasm"),
+            )?;
+            std::fs::copy(
+                dir.join("verify_shim.js"),
+                args.out.join("wasm/verify_shim.js"),
+            )?;
+        }
+        VerifierSource::Embedded => {
+            write_file(&args.out.join("wasm/qat_verify.wasm"), EMBEDDED_WASM)?;
+            write_file(&args.out.join("wasm/verify_shim.js"), EMBEDDED_SHIM)?;
+        }
+    }
     write_file(&args.out.join("verify.html"), KIT_HTML.as_bytes())?;
     write_file(&args.out.join("README.txt"), KIT_README.as_bytes())?;
 

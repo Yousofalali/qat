@@ -108,3 +108,66 @@ fn export_refuses_a_key_that_did_not_sign_the_proof() {
     assert!(!kit.exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn export_without_wasm_dir_works_outside_the_repository() {
+    let dir = std::env::temp_dir().join(format!("qat-kit-embed-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (proof, key) = demo_proof(&dir);
+    let kit = dir.join("kit");
+    let output = Command::new(qat())
+        .current_dir(&dir)
+        .args([
+            "evidence-room",
+            "export",
+            "--proof",
+            &proof.to_string_lossy(),
+            "--public-key",
+            &key,
+            "--out",
+            &kit.to_string_lossy(),
+        ])
+        .output()
+        .expect("spawn qat");
+    assert_eq!(
+        output.status.code().unwrap_or(1),
+        0,
+        "export failed: {}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let shipped = std::fs::read(repo_root().join("docs/wasm/qat_verify.wasm")).unwrap();
+    assert_eq!(
+        std::fs::read(kit.join("wasm/qat_verify.wasm")).unwrap(),
+        shipped
+    );
+    let (code, stdout, stderr) = run(&["evidence-room", "verify", "--kit", &kit.to_string_lossy()]);
+    assert_eq!(code, 0, "verify failed: {stdout}\n{stderr}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn explicit_wasm_dir_that_is_missing_fails() {
+    let dir = std::env::temp_dir().join(format!("qat-kit-missing-wasm-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (proof, key) = demo_proof(&dir);
+    let kit = dir.join("kit");
+    let (code, _, stderr) = run(&[
+        "evidence-room",
+        "export",
+        "--proof",
+        &proof.to_string_lossy(),
+        "--public-key",
+        &key,
+        "--wasm-dir",
+        &dir.join("no-wasm").to_string_lossy(),
+        "--out",
+        &kit.to_string_lossy(),
+    ]);
+    assert_ne!(code, 0, "missing explicit wasm dir must fail");
+    assert!(stderr.contains("wasm verifier not found"), "{stderr}");
+    assert!(!kit.exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}

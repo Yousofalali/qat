@@ -16,12 +16,13 @@ The kit contains:
 qat evidence-room export \
   --proof session.qat-proof \
   --public-key <64-hex> \
-  --wasm-dir docs/wasm \
   --out evidence-room
 qat evidence-room verify --kit evidence-room
 ```
 
 `--public-key` is required. The export refuses a proof that does not match that key.
+
+If `--wasm-dir` is omitted, export uses `docs/wasm` when that directory is present, then `wasm/` or `docs/wasm/` beside the running binary. If neither is present, it writes the `qat_verify.wasm` and `verify_shim.js` embedded in this build. An installed CLI can export a kit without a separate copy of those files. `--wasm-dir` still selects a specific directory, and export fails if that directory does not contain both files.
 
 `verify` recomputes every checksum, verifies the proof against the pinned key, and rejects a `verify.html` that contains an `http://` or `https://` URL.
 
