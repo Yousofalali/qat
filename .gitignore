@@ -14,3 +14,7 @@ app/windows/flutter/ephemeral/
 node_modules/
 __pycache__/
 .venv/
+
+# Internal session hand-off note (local paths, session ids, local agent control
+# endpoints). It must never be published; keep it out of the public tree.
+/RESUME.md
