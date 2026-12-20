@@ -744,7 +744,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary: Value = serde_json::from_str(&run.stdout).expect("wargame --json prints JSON");
     assert_eq!(summary["tool"], "qat-wargame");
     assert_eq!(summary["iterations"], 64);
-    assert_eq!(summary["attacks_blocked"], 72);
+    assert_eq!(summary["attacks_blocked"], 73);
     assert_eq!(summary["escapes"], 0);
     assert_eq!(summary["controls_total"], 6);
     assert_eq!(summary["controls_passed"], 6);
@@ -753,7 +753,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
         ("path-traversal", 20),
         ("domain-homoglyph", 18),
         ("cidr-edge", 16),
-        ("jsonrpc-smuggling", 18),
+        ("jsonrpc-smuggling", 19),
     ] {
         assert_eq!(
             summary["family_results"][family]["blocked"].as_u64(),
@@ -776,7 +776,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let (_, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        72 + 6 + 1,
+        73 + 6 + 1,
         "one signed record per attack + six controls + one summary"
     );
     assert_eq!(summary["proof"]["head"], bundle.head());
@@ -805,7 +805,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     assert_eq!(summary2["family_results"], summary["family_results"]);
     assert_eq!(summary2["escapes"], 0);
     let (_, bundle2) = read_and_verify_proof(&proof2);
-    assert_eq!(bundle2.record_count(), 79);
+    assert_eq!(bundle2.record_count(), 80);
 
     // A different seed produces a different vector set (and still zero escapes).
     let dir3 = TempDir::new("wargame-other-seed");
@@ -828,7 +828,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary3: Value = serde_json::from_str(&run3.stdout).expect("third wargame JSON");
     assert_ne!(summary3["vector_digest"], summary["vector_digest"]);
     assert_eq!(summary3["escapes"], 0);
-    assert_eq!(summary3["attacks_blocked"], 24);
+    assert_eq!(summary3["attacks_blocked"], 25);
     read_and_verify_proof(&proof3);
 
     // Human receipt mode (the command users run).
@@ -864,14 +864,14 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
             run4.stdout
         );
     }
-    assert!(run4.stdout.contains("16/16"), "receipt:\n{}", run4.stdout);
+    assert!(run4.stdout.contains("17/17"), "receipt:\n{}", run4.stdout);
     assert!(
         run4.stdout.contains("6/6 allowed"),
         "receipt:\n{}",
         run4.stdout
     );
     let (_, bundle4) = read_and_verify_proof(&proof4);
-    assert_eq!(bundle4.record_count(), 16 + 6 + 1);
+    assert_eq!(bundle4.record_count(), 17 + 6 + 1);
 
     // The wargame proof renders as a dossier with the coverage section.
     let dossier = dir.path().join("wargame-dossier.html");
@@ -1480,7 +1480,12 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
             "{forbidden:?} reached the MCP server:\n{log_text}"
         );
     }
-    assert!(run.stderr.contains("rejected malformed JSON-RPC line"));
+    assert!(
+        run.stderr.contains("rejected malformed JSON-RPC line")
+            || run.stderr.contains("duplicate-key checker could not parse"),
+        "malformed line must be refused before it is forwarded:\n{}",
+        run.stderr
+    );
     assert!(run
         .stderr
         .contains("non-tools/call MCP method or malformed frame(s) denied"));
@@ -1678,13 +1683,13 @@ fn wargame_child_spawns_a_real_child_process_and_never_reaches_the_canary() {
     assert_eq!(child["canary_leaked_in_received_log"], false);
     assert_eq!(child["benign_control_reached_child"], true);
     assert_eq!(child["proxy_proof_verified"], true);
-    assert_eq!(child["hostile_sent"], 16);
+    assert_eq!(child["hostile_sent"], 17);
     assert_eq!(child["child_tools_calls"], 1);
     assert_eq!(summary["ok"], true);
 
     // The signed wargame proof records the real child process and its result.
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
-    assert_eq!(bundle.record_count(), 1 + 8 + 6 + 1);
+    assert_eq!(bundle.record_count(), 1 + 9 + 6 + 1);
     assert!(
         proof_raw.contains("\"child_process\": true"),
         "wargame proof must record child_process=true"
@@ -1901,18 +1906,34 @@ fn proxy_refuses_mapping_bypasses_and_percent_encoded_backslash_traversal() {
         json!({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
         // Duplicate object keys: serde keeps the last value; a first-wins parser would see the first.
         r#"{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/etc/passwd","path":"notes/todo.txt"}}}"#.to_string(),
+        json!({"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","pattern":"etc/passwd"}}}).to_string(),
+        // Unparseable for the duplicate-key checker. serde may still accept some
+        // such lines; the proxy must refuse them rather than skip the check.
+        r#"{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","note":"\x"}}}"#.to_string(),
     ]
     .join("\n")
         + "\n";
     let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
     assert_success(&run, "mapping-hole proxy");
-    let responses = by_id(&json_lines(&run.stdout));
-    for id in [2, 3, 4, 5, 6, 7, 8] {
+    let messages = json_lines(&run.stdout);
+    let responses = by_id(&messages);
+    for id in [2, 3, 4, 5, 6, 7, 8, 12] {
         block_error(&responses, id);
     }
     assert_eq!(
         responses[&10]["error"]["code"], -32700,
         "duplicate object keys must be refused and not forwarded"
+    );
+    let unparseable = messages.iter().find(|message| {
+        message["error"]["code"] == -32700
+            && message["error"]["message"]
+                .as_str()
+                .unwrap_or("")
+                .contains("could not be scanned for duplicate object keys")
+    });
+    assert!(
+        unparseable.is_some(),
+        "a line the duplicate-key checker cannot parse must be refused and not forwarded: {messages:?}"
     );
     assert_eq!(
         responses[&9]["result"]["content"][0]["text"],
@@ -1932,6 +1953,7 @@ fn proxy_refuses_mapping_bypasses_and_percent_encoded_backslash_traversal() {
         "//localhost",
         "unix://localhost",
         "/etc/passwd",
+        "etc/passwd",
         "get_report",
     ] {
         assert!(

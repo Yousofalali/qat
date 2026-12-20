@@ -433,6 +433,14 @@ fn mapping_hole_attacks() -> Vec<(&'static str, Value)> {
         (
             "jsonrpc-smuggling",
             tools_call(
+                80_009,
+                "read_file",
+                json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
+            ),
+        ),
+        (
+            "jsonrpc-smuggling",
+            tools_call(
                 80_008,
                 "get_report",
                 json!({"path": "notes/todo.txt", "command": "id"}),
@@ -909,6 +917,11 @@ fn child_wargame_lines() -> Vec<(String, bool)> {
             24,
             "read_file",
             json!({"path": "notes/todo.txt", "pattern": "/secret-canary.txt"}),
+        ),
+        child_tools_call(
+            26,
+            "read_file",
+            json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
         ),
         child_tools_call(
             25,

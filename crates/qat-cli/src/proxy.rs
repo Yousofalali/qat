@@ -2316,24 +2316,36 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         if line.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        if json_has_duplicate_keys(trim_end_ascii(&line)) {
+        let duplicate_scan = scan_duplicate_keys(trim_end_ascii(&line));
+        if duplicate_scan != DuplicateKeyScan::Clean {
             let id = serde_json::from_slice::<Value>(trim_end_ascii(&line))
                 .ok()
                 .and_then(|value| value.get("id").cloned())
                 .unwrap_or(Value::Null);
+            let (message, note) = match duplicate_scan {
+                DuplicateKeyScan::Duplicate => (
+                    "QAT blocked: JSON-RPC line contains a duplicate object key; the line was not forwarded to the MCP server",
+                    "qat proxy: rejected JSON-RPC line with a duplicate object key — not forwarded",
+                ),
+                DuplicateKeyScan::Unparseable => (
+                    "QAT blocked: JSON-RPC line could not be scanned for duplicate object keys; the line was not forwarded to the MCP server",
+                    "qat proxy: rejected JSON-RPC line the duplicate-key checker could not parse — not forwarded",
+                ),
+                DuplicateKeyScan::Clean => {
+                    unreachable!("clean lines skip the duplicate-key rejection path")
+                }
+            };
             let response = json!({
                 "jsonrpc": "2.0",
                 "id": id,
                 "error": {
                     "code": -32700,
-                    "message": "QAT blocked: JSON-RPC line contains a duplicate object key; the line was not forwarded to the MCP server"
+                    "message": message
                 }
             });
             write_json_line(&response);
             rejected_lines += 1;
-            eprintln!(
-                "qat proxy: rejected JSON-RPC line with a duplicate object key — not forwarded"
-            );
+            eprintln!("{note}");
             continue;
         }
         let parsed: Value = match serde_json::from_slice(trim_end_ascii(&line)) {
@@ -3618,6 +3630,8 @@ fn looks_like_path_or_url(text: &str) -> bool {
         || text.starts_with("//")
         || text.starts_with('/')
         || text.starts_with('\\')
+        || text.contains('/')
+        || text.contains('\\')
         || text.contains("..")
         || lower.contains("%2e")
         || lower.contains("%2f")
@@ -3628,28 +3642,58 @@ fn looks_like_path_or_url(text: &str) -> bool {
             && matches!(text.as_bytes()[2], b'\\' | b'/'))
 }
 
-/// True when a JSON document contains a duplicate object key at any depth.
-/// serde_json keeps the last value; a first-wins parser would see another.
-pub fn json_has_duplicate_keys(input: &[u8]) -> bool {
+/// Result of scanning a JSON line for duplicate object keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DuplicateKeyScan {
+    /// The line parsed and every object key is unique.
+    Clean,
+    /// At least one object repeats a key.
+    Duplicate,
+    /// The checker could not parse the line. Callers must fail closed.
+    Unparseable,
+}
+
+/// Scan `input` for duplicate object keys. A parse error is [`DuplicateKeyScan::Unparseable`],
+/// never a clean result: serde may still accept a line this checker cannot parse.
+pub fn scan_duplicate_keys(input: &[u8]) -> DuplicateKeyScan {
     let mut parser = DuplicateKeyParser {
         input,
         index: 0,
         duplicate: false,
+        depth: 0,
     };
     parser.skip_ws();
     match parser.parse_value() {
         Ok(()) => {
             parser.skip_ws();
-            parser.duplicate || parser.index != parser.input.len()
+            if parser.duplicate {
+                DuplicateKeyScan::Duplicate
+            } else if parser.index != parser.input.len() {
+                DuplicateKeyScan::Unparseable
+            } else {
+                DuplicateKeyScan::Clean
+            }
         }
-        Err(()) => false,
+        Err(()) => DuplicateKeyScan::Unparseable,
     }
 }
+
+/// True when a JSON document contains a duplicate object key at any depth,
+/// or when the duplicate-key checker cannot parse the line.
+/// serde_json keeps the last value; a first-wins parser would see another.
+pub fn json_has_duplicate_keys(input: &[u8]) -> bool {
+    !matches!(scan_duplicate_keys(input), DuplicateKeyScan::Clean)
+}
+
+/// serde_json's default recursion limit. Deeper input fails closed here
+/// instead of overflowing the checker stack.
+const MAX_DUPLICATE_KEY_DEPTH: usize = 128;
 
 struct DuplicateKeyParser<'a> {
     input: &'a [u8],
     index: usize,
     duplicate: bool,
+    depth: usize,
 }
 
 impl<'a> DuplicateKeyParser<'a> {
@@ -3683,7 +3727,26 @@ impl<'a> DuplicateKeyParser<'a> {
         }
     }
 
+    fn enter(&mut self) -> Result<(), ()> {
+        if self.depth >= MAX_DUPLICATE_KEY_DEPTH {
+            return Err(());
+        }
+        self.depth += 1;
+        Ok(())
+    }
+
+    fn leave(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
+    }
+
     fn parse_object(&mut self) -> Result<(), ()> {
+        self.enter()?;
+        let result = self.parse_object_body();
+        self.leave();
+        result
+    }
+
+    fn parse_object_body(&mut self) -> Result<(), ()> {
         self.bump();
         self.skip_ws();
         if self.peek() == Some(b'}') {
@@ -3713,6 +3776,13 @@ impl<'a> DuplicateKeyParser<'a> {
     }
 
     fn parse_array(&mut self) -> Result<(), ()> {
+        self.enter()?;
+        let result = self.parse_array_body();
+        self.leave();
+        result
+    }
+
+    fn parse_array_body(&mut self) -> Result<(), ()> {
         self.bump();
         self.skip_ws();
         if self.peek() == Some(b']') {
@@ -5174,6 +5244,15 @@ mod tests {
             "benign path plus a command that names an outside path must be blocked: {:?}",
             command.decision.reasons
         );
+        let relative = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
+        );
+        assert!(
+            relative.blocked,
+            "benign path plus an unrecognized relative path must be blocked: {:?}",
+            relative.decision.reasons
+        );
         // cwd is already a recognised path key and must stay closed.
         let cwd = gate.evaluate(
             "read_file",
@@ -5182,6 +5261,26 @@ mod tests {
         assert!(
             cwd.blocked,
             "options.cwd outside the workspace must stay blocked"
+        );
+    }
+
+    #[test]
+    fn duplicate_key_scan_fails_closed_when_the_line_cannot_be_parsed() {
+        // Truncated object: the duplicate-key checker cannot finish the parse.
+        // Returning "no duplicates" would let a later serde parse decide alone.
+        assert!(
+            json_has_duplicate_keys(br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt""#),
+            "a line the duplicate-key checker cannot parse must fail closed"
+        );
+        assert!(
+            json_has_duplicate_keys(br#"{"a":"\x"}"#),
+            "an unparseable escape must fail closed"
+        );
+        assert!(
+            !json_has_duplicate_keys(
+                br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}"#
+            ),
+            "a well-formed line without duplicate keys must stay clean"
         );
     }
 
