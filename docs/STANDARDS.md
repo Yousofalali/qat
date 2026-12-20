@@ -20,7 +20,7 @@ standards document's vocabulary: `IMPLEMENTED`, `IN PROGRESS`, `ABSENT`,
 |---|---|---|---|
 | S1 | Agent Skills (`SKILL.md`) | ABSENT (not claimed) | No skill artefact is produced or validated here. |
 | S2 | AG-UI 1.0 | ABSENT (not claimed) | No event stream, producer adapter or golden AG-UI stream exists. |
-| S3 | MCP (revision 2026-07-28) | ABSENT (not claimed) | No MCP server/conformance run; QB-04's `operator_decision` ledger nodes are bench evidence, not an MCP implementation. |
+| S3 | MCP (revision 2026-07-28) | PARTIAL | `mcp/qat_mcp_server.py` is a stdio MCP server, and `qat proxy` gates stdio MCP `tools/call`. No conformance run against revision 2026-07-28 is claimed. QB-04's `operator_decision` ledger nodes are bench evidence, not that conformance run. |
 | S4 | A2A v1.0 | ABSENT (not claimed) | No Agent Card, server or TCK run. |
 | S5 | JSON Schema 2020-12 | IN PROGRESS (bench artefacts) | Four schema documents under [`schemas/`](../schemas): Sijill proof, scope token, operator_decision, per-trial bench result. They declare the 2020-12 `$schema` URI and are validated by a **stdlib-only structural subset validator** (`python/qat_bench/schema.py`) plus tests on real artefacts. Full draft 2020-12 metaschema validation with a conforming implementation has **not** been run, so this is not a full conformance claim. No OpenAPI document: the benchmark adds no HTTP API. |
 | S6 | SPDX 3.0.1 + LICENSE/NOTICE | NOT AUDITED HERE | License/provenance review is tracked separately in [`LICENSE_COMPLIANCE.md`](LICENSE_COMPLIANCE.md), [`PROVENANCE.md`](PROVENANCE.md) and the root `LICENSE`/`NOTICE`/`CREDITS.md`/`THIRD_PARTY_NOTICES.md`. This bench makes no independent provenance or license claim; its own fixtures are synthetic and bench-owned. |

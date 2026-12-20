@@ -1,7 +1,7 @@
 # QAT — composite GitHub Action for offline proof verification.
 #
 # Usage:
-#   - uses: Yousofalali/qat@v1.2.0
+#   - uses: Yousofalali/qat@v2.4.0
 #     with:
 #       command: audit                         # verify (default) | audit
 #       proof: dist/session.qat-proof
@@ -38,9 +38,13 @@ inputs:
   qat-version:
     description: "QAT release tag to download when QAT_BIN is not set (for example v1.2.0)."
     required: false
-    default: v1.2.0
+    default: v2.4.0
   dossier-out:
     description: "audit only: output path for the self-contained HTML dossier. Defaults to $RUNNER_TEMP/qat-incident-dossier.html."
+    required: false
+    default: ""
+  public-key:
+    description: "Optional 64-hex ledger Ed25519 public key. When set, qat proof verify --public-key pins that key."
     required: false
     default: ""
 
@@ -95,10 +99,10 @@ runs:
         fi
 
         # 2. Normalize and validate the release tag before using it in paths/URLs.
-        raw_version="${QAT_VERSION:-v1.2.0}"
+        raw_version="${QAT_VERSION:-v2.4.0}"
         version="${raw_version#v}"
         if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-          echo "::error::Invalid qat-version '${raw_version}'. Pass a release tag such as v1.2.0."
+          echo "::error::Invalid qat-version '${raw_version}'. Pass a release tag such as v2.4.0."
           exit 1
         fi
         tag="v${version}"
@@ -195,6 +199,7 @@ runs:
         QAT_COMMAND: ${{ inputs.command }}
         QAT_PROOF: ${{ inputs.proof }}
         QAT_DOSSIER_OUT: ${{ inputs.dossier-out }}
+        QAT_PUBLIC_KEY: ${{ inputs.public-key }}
       run: |
         set -euo pipefail
 
@@ -215,7 +220,16 @@ runs:
 
         result_file="${RUNNER_TEMP}/qat-proof-verify.json"
         set +e
-        "${QAT_BIN}" proof verify "${QAT_PROOF}" | tee "${result_file}"
+        verify_args=(proof verify "${QAT_PROOF}")
+        public_key="$(printf '%s' "${QAT_PUBLIC_KEY}" | tr -d '[:space:]')"
+        if [ -n "${QAT_PUBLIC_KEY}" ] && [ -z "${public_key}" ]; then
+          echo "::error::public-key is blank. Omit the input to verify without a pin."
+          exit 2
+        fi
+        if [ -n "${public_key}" ]; then
+          verify_args+=(--public-key "${public_key}")
+        fi
+        "${QAT_BIN}" "${verify_args[@]}" | tee "${result_file}"
         verify_status=${PIPESTATUS[0]}
         set -e
         if [ "${verify_status}" -ne 0 ]; then
