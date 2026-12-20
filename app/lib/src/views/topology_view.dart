@@ -400,7 +400,7 @@ class _FieldDossier extends StatelessWidget {
                 const SizedBox(height: 2),
               ],
               if (mesh.peers.isEmpty)
-                const HudInlineEmpty(text: 'No mesh peers reported. The local bus is the only transport in this snapshot.', arabic: 'لا يوجد أقران في الشبكة')
+                const HudInlineEmpty(text: 'No mesh peers in this HUD snapshot. The HUD does not discover peers. `qat mesh serve` / `qat mesh join` perform one mTLS QUIC request on loopback; they are not a live mesh.', arabic: 'لا يوجد أقران في الشبكة')
               else
                 for (final QatMeshPeer peer in mesh.peers) _MeshPeerEntry(peer: peer),
               const SizedBox(height: 10),

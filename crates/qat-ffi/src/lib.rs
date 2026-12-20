@@ -533,9 +533,10 @@ fn rsi_synthesize(state: &AppState) -> Result<Value, String> {
                 "sha256": descriptor.wasm_sha256,
                 "status": "mounted",
                 "tests_passed": descriptor.tests_passed,
-                "tests_total": descriptor.tests_passed,
+                "tests_total": descriptor.tests_total,
                 "mounted": true,
-                "description": "Compiled, sandbox-verified Wasm component",
+                "description": "Built-in HUD request: compile, sandbox-test and hot-mount the hex-decode tool",
+                "builtin_request": "hex-decode",
                 "generation": descriptor.generation,
             })
         })
@@ -661,7 +662,13 @@ fn build_snapshot(state: &AppState) -> Value {
         "rsi": rsi,
         "workbench": workbench,
         "traps": traps,
-        "mesh": {"peers": [], "local_bus_sequence": state.runtime.bus.next_sequence()},
+        "mesh": {
+            "peers": [],
+            "local_bus_sequence": state.runtime.bus.next_sequence(),
+            "discovery": "none",
+            "hud_joined": false,
+            "note": "The HUD does not discover or join mesh peers. `qat mesh serve` and `qat mesh join` perform one mTLS QUIC request; certificates name localhost."
+        },
         "kill_switch": {"armed": armed, "generation": generation, "triggered": triggered},
         "doctor": doctor_view(state),
         "commands": [
@@ -1060,7 +1067,7 @@ pub fn qat_arm_kill_switch() -> String {
                 "armed": armed,
                 "generation": generation,
                 "triggered": triggered,
-                "output": "WH_KEYBOARD_LL hook armed · Esc ×2 within 900 ms halts active engines",
+                "output": "WH_KEYBOARD_LL hook armed · Esc ×2 within 900 ms gates HUD-initiated analysis and synthesis",
             });
             state.push_event("hud.killswitch.armed", value.clone());
             value.to_string()
@@ -1128,6 +1135,13 @@ mod tests {
 
         let snapshot2: Value = serde_json::from_str(&qat_snapshot()).expect("snapshot2 JSON");
         assert_eq!(snapshot2["stats"]["active_tokens"], 1);
+        assert_eq!(snapshot2["mesh"]["peers"], json!([]));
+        assert_eq!(snapshot2["mesh"]["discovery"], "none");
+        assert_eq!(snapshot2["mesh"]["hud_joined"], false);
+        assert!(snapshot2["mesh"]["note"]
+            .as_str()
+            .unwrap_or("")
+            .contains("does not discover"));
 
         let checkout = qat_checkout(String::new());
         let checkout_value: Value = serde_json::from_str(&checkout).expect("checkout JSON");
@@ -1141,6 +1155,68 @@ mod tests {
         let path = proof_value["data"]["path"].as_str().expect("proof path");
         assert!(std::path::Path::new(path).exists());
         assert!(path.starts_with(proof_dir.to_string_lossy().as_ref()));
+
+        let armed: Value = serde_json::from_str(&qat_arm_kill_switch()).expect("kill switch JSON");
+        if armed["ok"] == true {
+            let output = armed["output"].as_str().unwrap_or("");
+            assert!(
+                output.contains("gates HUD-initiated analysis and synthesis"),
+                "kill switch text must describe the actual gate, got {output}"
+            );
+            assert!(
+                !output.contains("halts active engines"),
+                "kill switch must not claim to halt engines it does not stop"
+            );
+        } else {
+            assert!(
+                armed["error"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("requires Windows")
+                    || armed["error"]
+                        .as_str()
+                        .unwrap_or("")
+                        .contains("kill switch"),
+                "non-Windows hosts must refuse to pretend the hook is armed: {armed}"
+            );
+        }
+        std::env::remove_var("QAT_FORCE_LOCAL");
+    }
+
+    #[test]
+    fn rsi_snapshot_reports_sandbox_case_counts_separately() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::env::set_var("QAT_FORCE_LOCAL", "1");
+        let snapshot: Value =
+            serde_json::from_str(&qat_init(Some(dir.path().display().to_string())))
+                .expect("snapshot JSON");
+        assert_eq!(snapshot["ok"], true);
+        assert_eq!(snapshot["rsi"]["tools"], json!([]));
+
+        let synthesized: Value = serde_json::from_str(&qat_rsi_synthesize()).expect("rsi JSON");
+        if synthesized["ok"] != true {
+            // Hosts without the wasm32-wasip2 target cannot compile the tool;
+            // the HUD must surface that failure rather than invent counts.
+            assert!(synthesized["error"].as_str().unwrap_or("").len() > 0);
+            std::env::remove_var("QAT_FORCE_LOCAL");
+            return;
+        }
+        let tools = synthesized["rsi"]["tools"].as_array().expect("tools");
+        assert!(!tools.is_empty());
+        for tool in tools {
+            let passed = tool["tests_passed"].as_u64().expect("tests_passed");
+            let total = tool["tests_total"].as_u64().expect("tests_total");
+            assert!(total >= passed);
+            assert_eq!(tool["builtin_request"], "hex-decode");
+        }
+        let cases = synthesized["rsi"]["last"]["sandbox"]["cases"]
+            .as_u64()
+            .expect("sandbox cases");
+        let passed = synthesized["rsi"]["last"]["sandbox"]["passed"]
+            .as_u64()
+            .expect("sandbox passed");
+        assert_eq!(tools[0]["tests_total"].as_u64(), Some(cases));
+        assert_eq!(tools[0]["tests_passed"].as_u64(), Some(passed));
         std::env::remove_var("QAT_FORCE_LOCAL");
     }
 }
