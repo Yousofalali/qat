@@ -497,8 +497,10 @@ fn shipped_proofs_are_clean_under_the_documented_rules() {
         assert!(node.parents.iter().all(|parent| *parent < index));
     }
 
-    let wargame = Proof::from_file(&repo_path("crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof"))
-        .expect("wargame proof should parse");
+    let wargame = Proof::from_file(&repo_path(
+        "crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof",
+    ))
+    .expect("wargame proof should parse");
     let wargame_report = analyze(&wargame).expect("wargame proof should analyse");
     assert_eq!(wargame.format, "qat-sijill/1");
     assert_eq!(wargame.records, 135);
