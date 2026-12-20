@@ -154,6 +154,7 @@ class QatGuard:
                     timeout=self._timeout,
                     events_file=self._events_file_arg,
                     allow_review=self._allow_review,
+                    proof_out=self.proof_out,
                 )
             raise TypeError(
                 "QatGuard must decorate a callable; use @QatGuard(...) or "

@@ -5,8 +5,9 @@ Run from anywhere with::
 
     python packaging/integrations/test_integrations.py
 
-No pytest, LangChain, OpenAI Agents SDK, CrewAI, or qat binary is required.
+No pytest, LangChain, OpenAI Agents SDK, or CrewAI is required.
 A fake qat executable supplies deterministic ``brain decide`` decisions.
+The signed-proof test runs only when ``QAT_BIN`` or a built ``qat`` binary is present.
 """
 
 from __future__ import annotations
@@ -316,7 +317,7 @@ def test_crewai_callback_and_existing_callback_decorator():
         assert decorated_rows[0]["payload_sha256"] == hashlib.sha256(b"x").hexdigest()
 
 
-def _real_qat() -> Path:
+def _real_qat():
     env = os.environ.get("QAT_BIN")
     if env and Path(env).is_file():
         return Path(env)
@@ -324,11 +325,24 @@ def _real_qat() -> Path:
     for candidate in (root / "target" / "debug" / "qat", root / "target" / "release" / "qat"):
         if candidate.is_file():
             return candidate
-    raise AssertionError("signed adapter tests need a built qat binary or QAT_BIN")
+    return None
+
+
+def test_openai_decorator_keeps_proof_out():
+    proof = Path("/tmp/qat-decorator-proof.qat-proof")
+
+    @openai_agents_qat.QatGuard(proof_out=proof, qat_cmd=["qat"])
+    def lookup() -> str:
+        return "ok"
+
+    assert lookup.proof_out == proof
 
 
 def test_adapters_write_signed_records_and_a_verifying_proof():
     qat = _real_qat()
+    if qat is None:
+        print("SKIP test_adapters_write_signed_records_and_a_verifying_proof: no qat binary")
+        return
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         home = tmp / "qat-home"
@@ -384,6 +398,7 @@ TESTS = [
     test_openai_guard_deny_review_and_qatguard_decorator,
     test_openai_guard_request_factory_and_missing_binary,
     test_crewai_callback_and_existing_callback_decorator,
+    test_openai_decorator_keeps_proof_out,
     test_adapters_write_signed_records_and_a_verifying_proof,
 ]
 
