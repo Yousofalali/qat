@@ -1,0 +1,311 @@
+QAT time-travel audit
+target:       (head)
+head:         8086a403ef40c02623f729667067c8f84e692c70a7c18b4010dbe69e85bcb8f6
+as_of_us:     1767225600299000
+as_of_utc:    2026-01-01T00:00:00.299Z
+records:      300
+nodes:        250
+edges:        50
+integrity:    VALID (0 issue(s))
+
+OBSERVED / INFERRED STATE
+  #206  binary         OBSERVED   0141a2185def  bench-binary-005
+  #23   host           OBSERVED   02599c41b53c  bench-host-022
+  #38   host           OBSERVED   02cc88894171  bench-host-037
+  #137  service        OBSERVED   03a121a0a6f5  bench-service-036
+  #160  service        OBSERVED   03b09d2b249a  bench-service-059
+  #63   host           OBSERVED   04cceff0c170  bench-host-062
+  #14   host           OBSERVED   07d039e2b168  bench-host-013
+  #238  binary         OBSERVED   09cc6252102e  bench-binary-037
+  #6    host           OBSERVED   0a9ebfab587f  bench-host-005
+  #227  binary         OBSERVED   0af97e3e7b60  bench-binary-026
+  #244  binary         OBSERVED   0b09b6ed9b44  bench-binary-043
+  #150  service        OBSERVED   0c4a824f91c2  bench-service-049
+  #190  service        OBSERVED   0c68dfe4940e  bench-service-089
+  #77   host           OBSERVED   0cc3788c0482  bench-host-076
+  #73   host           OBSERVED   0d2a6732c23a  bench-host-072
+  #35   host           OBSERVED   0eb20efba040  bench-host-034
+  #130  service        OBSERVED   0f0263b7cda0  bench-service-029
+  #120  service        OBSERVED   0fc2b83dca19  bench-service-019
+  #129  service        OBSERVED   0fffca1baf1a  bench-service-028
+  #187  service        OBSERVED   1029abb75d44  bench-service-086
+  #123  service        OBSERVED   1104d683fcaf  bench-service-022
+  #151  service        OBSERVED   113941c54cd3  bench-service-050
+  #175  service        OBSERVED   120f3e1421ca  bench-service-074
+  #189  service        OBSERVED   139cc86a4789  bench-service-088
+  #184  service        OBSERVED   13ec663e6ea6  bench-service-083
+  #199  service        OBSERVED   149e50d4bfb1  bench-service-098
+  #183  service        OBSERVED   1552b77991af  bench-service-082
+  #45   host           OBSERVED   155a6c48bc6a  bench-host-044
+  #225  binary         OBSERVED   1560622b9c21  bench-binary-024
+  #165  service        OBSERVED   1596c1725df7  bench-service-064
+  #4    host           OBSERVED   171e2ffc4942  bench-host-003
+  #198  service        OBSERVED   19a73c0bfd8c  bench-service-097
+  #173  service        OBSERVED   1c4df7576c4e  bench-service-072
+  #226  binary         OBSERVED   1c59724875b7  bench-binary-025
+  #141  service        OBSERVED   1c73145f77f9  bench-service-040
+  #29   host           OBSERVED   20857518bb39  bench-host-028
+  #142  service        OBSERVED   20cf9f6ecf93  bench-service-041
+  #236  binary         OBSERVED   21ac4fc9221a  bench-binary-035
+  #243  binary         OBSERVED   21d696bc5c53  bench-binary-042
+  #196  service        OBSERVED   220147af825f  bench-service-095
+  #18   host           OBSERVED   22d9b2246101  bench-host-017
+  #25   host           OBSERVED   232bd1bb2e9e  bench-host-024
+  #170  service        OBSERVED   240d07c17652  bench-service-069
+  #19   host           OBSERVED   26ce4d5023a4  bench-host-018
+  #146  service        OBSERVED   2832ae30d524  bench-service-045
+  #181  service        OBSERVED   283aeb6406e2  bench-service-080
+  #64   host           OBSERVED   29801604362b  bench-host-063
+  #71   host           OBSERVED   2984287c1641  bench-host-070
+  #248  binary         OBSERVED   29f1f6fea587  bench-binary-047
+  #229  binary         OBSERVED   2a81be01063b  bench-binary-028
+  #54   host           OBSERVED   2cb545e1305a  bench-host-053
+  #94   host           OBSERVED   2cba070f30b8  bench-host-093
+  #105  service        OBSERVED   2cd23c9f5010  bench-service-004
+  #102  service        OBSERVED   2cdcca73aabd  bench-service-001
+  #36   host           OBSERVED   2d6415e33a38  bench-host-035
+  #59   host           OBSERVED   2f4038b64c41  bench-host-058
+  #103  service        OBSERVED   32557cb6094d  bench-service-002
+  #28   host           OBSERVED   32bc2d7c7535  bench-host-027
+  #93   host           OBSERVED   32c18cb2ffd6  bench-host-092
+  #117  service        OBSERVED   357c8cc4ab6a  bench-service-016
+  #95   host           OBSERVED   359ec431360f  bench-host-094
+  #9    host           OBSERVED   35ebd7a2c8e3  bench-host-008
+  #158  service        OBSERVED   361bdaeab347  bench-service-057
+  #2    host           OBSERVED   372dad6102c5  bench-host-001
+  #80   host           OBSERVED   374f7c57797d  bench-host-079
+  #60   host           OBSERVED   3864f389e003  bench-host-059
+  #171  service        OBSERVED   39b83df06815  bench-service-070
+  #33   host           OBSERVED   3bf998363c36  bench-host-032
+  #188  service        OBSERVED   3e64a777c05f  bench-service-087
+  #249  binary         OBSERVED   409f526716bc  bench-binary-048
+  #3    host           OBSERVED   4188d88f61b5  bench-host-002
+  #167  service        OBSERVED   4196290524d6  bench-service-066
+  #118  service        OBSERVED   42ab6d40d628  bench-service-017
+  #41   host           OBSERVED   42afb2a60106  bench-host-040
+  #205  binary         OBSERVED   43101cd9bb09  bench-binary-004
+  #86   host           OBSERVED   43481b5a0dab  bench-host-085
+  #144  service        OBSERVED   4361da2f3607  bench-service-043
+  #72   host           OBSERVED   4380ad3dcbdf  bench-host-071
+  #242  binary         OBSERVED   43c341444598  bench-binary-041
+  #138  service        OBSERVED   45678a7fdf92  bench-service-037
+  #42   host           OBSERVED   4600a0b3e5b7  bench-host-041
+  #43   host           OBSERVED   478e8975ea2b  bench-host-042
+  #62   host           OBSERVED   4840f750d559  bench-host-061
+  #83   host           OBSERVED   49c3662490fa  bench-host-082
+  #159  service        OBSERVED   4a6bd6c5360d  bench-service-058
+  #122  service        OBSERVED   4aa510be46b0  bench-service-021
+  #134  service        OBSERVED   4bb66c91f4e3  bench-service-033
+  #164  service        OBSERVED   4ccb5afa78c2  bench-service-063
+  #48   host           OBSERVED   4d09fafb89d1  bench-host-047
+  #172  service        OBSERVED   4d7dd0730d1a  bench-service-071
+  #22   host           OBSERVED   4e6677906d55  bench-host-021
+  #85   host           OBSERVED   4f18dab60f90  bench-host-084
+  #174  service        OBSERVED   4f3ff9d63338  bench-service-073
+  #209  binary         OBSERVED   50bf9cd369a4  bench-binary-008
+  #56   host           OBSERVED   515cc752ed49  bench-host-055
+  #136  service        OBSERVED   51678d0c5313  bench-service-035
+  #49   host           OBSERVED   54b0322c9b73  bench-host-048
+  #112  service        OBSERVED   55117d52db98  bench-service-011
+  #51   host           OBSERVED   554a9cd54b3d  bench-host-050
+  #89   host           OBSERVED   55e4daa734ea  bench-host-088
+  #218  binary         OBSERVED   55fda9e3dd9b  bench-binary-017
+  #139  service        OBSERVED   560293911257  bench-service-038
+  #44   host           OBSERVED   566f94a13932  bench-host-043
+  #145  service        OBSERVED   582782c0f0bc  bench-service-044
+  #68   host           OBSERVED   584f743e5d04  bench-host-067
+  #55   host           OBSERVED   592ce6d36e78  bench-host-054
+  #75   host           OBSERVED   5ab6e5095863  bench-host-074
+  #50   host           OBSERVED   5aed268a6f55  bench-host-049
+  #208  binary         OBSERVED   5be2cb60bf8c  bench-binary-007
+  #97   host           OBSERVED   5c784c1943bc  bench-host-096
+  #119  service        OBSERVED   5d47cb6c3453  bench-service-018
+  #113  service        OBSERVED   5e5c460b1dde  bench-service-012
+  #162  service        OBSERVED   5eb50614e884  bench-service-061
+  #27   host           OBSERVED   5eb7de3d5979  bench-host-026
+  #232  binary         OBSERVED   5f0aa73fb4a3  bench-binary-031
+  #39   host           OBSERVED   5f12149a5613  bench-host-038
+  #15   host           OBSERVED   60add36597e0  bench-host-014
+  #153  service        OBSERVED   61e6619dc560  bench-service-052
+  #69   host           OBSERVED   632c7d28ebdd  bench-host-068
+  #110  service        OBSERVED   64ae6421ea04  bench-service-009
+  #90   host           OBSERVED   66129f760701  bench-host-089
+  #163  service        OBSERVED   66a316869253  bench-service-062
+  #34   host           OBSERVED   67221a5bcc4d  bench-host-033
+  #135  service        OBSERVED   6a4e4dd9b63c  bench-service-034
+  #204  binary         OBSERVED   6ac9318b8e4b  bench-binary-003
+  #32   host           OBSERVED   6b168bb84562  bench-host-031
+  #10   host           OBSERVED   6b6eb159f7fd  bench-host-009
+  #237  binary         OBSERVED   6cfca49b66d8  bench-binary-036
+  #53   host           OBSERVED   6d81d57e7271  bench-host-052
+  #46   host           OBSERVED   6dbc42d751b0  bench-host-045
+  #216  binary         OBSERVED   6f4514868aee  bench-binary-015
+  #241  binary         OBSERVED   6fbe6bfd526d  bench-binary-040
+  #65   host           OBSERVED   6ff23f59c38b  bench-host-064
+  #147  service        OBSERVED   704949c8a539  bench-service-046
+  #91   host           OBSERVED   70846f3384c6  bench-host-090
+  #98   host           OBSERVED   71ae8cd22cf5  bench-host-097
+  #197  service        OBSERVED   71bddcaebfa2  bench-service-096
+  #1    host           OBSERVED   71e6f5175baf  bench-host-000
+  #245  binary         OBSERVED   7246536c4b83  bench-binary-044
+  #179  service        OBSERVED   72bdb847a9fd  bench-service-078
+  #12   host           OBSERVED   7393b45ad9cc  bench-host-011
+  #17   host           OBSERVED   761c68bacd31  bench-host-016
+  #156  service        OBSERVED   775b5d3386b0  bench-service-055
+  #79   host           OBSERVED   78176c6fd346  bench-host-078
+  #211  binary         OBSERVED   7d541c300fc3  bench-binary-010
+  #66   host           OBSERVED   7eb5ed242909  bench-host-065
+  #250  binary         OBSERVED   8082ca504b46  bench-binary-049
+  #133  service        OBSERVED   80c1629c4746  bench-service-032
+  #222  binary         OBSERVED   80c990c95591  bench-binary-021
+  #157  service        OBSERVED   8126c9998aa0  bench-service-056
+  #224  binary         OBSERVED   818ca3b08af4  bench-binary-023
+  #214  binary         OBSERVED   81e2d2dbf231  bench-binary-013
+  #126  service        OBSERVED   820eeeb9c6bd  bench-service-025
+  #231  binary         OBSERVED   83391cc3c9ad  bench-binary-030
+  #191  service        OBSERVED   835d00e6d8d7  bench-service-090
+  #47   host           OBSERVED   841a9cd433f5  bench-host-046
+  #192  service        OBSERVED   8497b45b0a8d  bench-service-091
+  #16   host           OBSERVED   860a879ef27a  bench-host-015
+  #114  service        OBSERVED   86e87b9b0f22  bench-service-013
+  #115  service        OBSERVED   896d2f862226  bench-service-014
+  #74   host           OBSERVED   89e3b9ace0b3  bench-host-073
+  #109  service        OBSERVED   89e4947ac07a  bench-service-008
+  #104  service        OBSERVED   8c7717b6ab74  bench-service-003
+  #111  service        OBSERVED   8e45f776f1fb  bench-service-010
+  #221  binary         OBSERVED   8ea41b921f92  bench-binary-020
+  #108  service        OBSERVED   8efccdee07ec  bench-service-007
+  #215  binary         OBSERVED   8f2055fc283a  bench-binary-014
+  #26   host           OBSERVED   90ae709b302c  bench-host-025
+  #96   host           OBSERVED   90c32c67f647  bench-host-095
+  #230  binary         OBSERVED   986531d5694f  bench-binary-029
+  #106  service        OBSERVED   99443b396cfd  bench-service-005
+  #88   host           OBSERVED   99e7f906294d  bench-host-087
+  #124  service        OBSERVED   9af05ffb011d  bench-service-023
+  #99   host           OBSERVED   9cc8ae133d03  bench-host-098
+  #220  binary         OBSERVED   9f9217e9e758  bench-binary-019
+  #233  binary         OBSERVED   a15553c655ba  bench-binary-032
+  #217  binary         OBSERVED   a2a71dca9fb0  bench-binary-016
+  #155  service        OBSERVED   a339a80f68be  bench-service-054
+  #58   host           OBSERVED   a6076b0b4c28  bench-host-057
+  #92   host           OBSERVED   a8ed85a23818  bench-host-091
+  #132  service        OBSERVED   aa833b8bdb63  bench-service-031
+  #202  binary         OBSERVED   aaf0792a0053  bench-binary-001
+  #11   host           OBSERVED   abc2779d38ae  bench-host-010
+  #131  service        OBSERVED   afa1568d0bdf  bench-service-030
+  #40   host           OBSERVED   afef47d482f3  bench-host-039
+  #219  binary         OBSERVED   b016ec32ec7b  bench-binary-018
+  #57   host           OBSERVED   b03a84303851  bench-host-056
+  #193  service        OBSERVED   b25c9537e174  bench-service-092
+  #37   host           OBSERVED   b42b2aba2b37  bench-host-036
+  #182  service        OBSERVED   b431f8a2416f  bench-service-081
+  #176  service        OBSERVED   b4445a53a7ea  bench-service-075
+  #240  binary         OBSERVED   b4c0e1d63811  bench-binary-039
+  #169  service        OBSERVED   b62612337221  bench-service-068
+  #101  service        OBSERVED   bab92580f1f2  bench-service-000
+  #234  binary         OBSERVED   bc4a018361f0  bench-binary-033
+  #212  binary         OBSERVED   bd3101ba1db0  bench-binary-011
+  #61   host           OBSERVED   bdd95e087574  bench-host-060
+  #13   host           OBSERVED   bddebb4fce5c  bench-host-012
+  #52   host           OBSERVED   c11303cd277e  bench-host-051
+  #213  binary         OBSERVED   c3c108de2f47  bench-binary-012
+  #87   host           OBSERVED   c54c8879f281  bench-host-086
+  #246  binary         OBSERVED   c5d4189f0997  bench-binary-045
+  #168  service        OBSERVED   c684da4ff0ed  bench-service-067
+  #195  service        OBSERVED   c7c8e21014e0  bench-service-094
+  #228  binary         OBSERVED   c8a51d35262f  bench-binary-027
+  #7    host           OBSERVED   c99035a93297  bench-host-006
+  #210  binary         OBSERVED   cbf6641a4f91  bench-binary-009
+  #178  service        OBSERVED   cc59fc81d97d  bench-service-077
+  #247  binary         OBSERVED   cd1406ec1a87  bench-binary-046
+  #31   host           OBSERVED   cea31084d8bb  bench-host-030
+  #185  service        OBSERVED   cf120adf3671  bench-service-084
+  #194  service        OBSERVED   d004e0bf6f6d  bench-service-093
+  #84   host           OBSERVED   d11198fabbfa  bench-host-083
+  #166  service        OBSERVED   d17eb42e246a  bench-service-065
+  #125  service        OBSERVED   d35eed21688c  bench-service-024
+  #207  binary         OBSERVED   d482017b6525  bench-binary-006
+  #8    host           OBSERVED   d5bf09f1072c  bench-host-007
+  #70   host           OBSERVED   d6acf35e7bd4  bench-host-069
+  #161  service        OBSERVED   d8473e7aa503  bench-service-060
+  #201  binary         OBSERVED   db58b870b97e  bench-binary-000
+  #100  host           OBSERVED   dbd472bf0585  bench-host-099
+  #24   host           OBSERVED   dc2d15b9df59  bench-host-023
+  #116  service        OBSERVED   dd0dc88a657c  bench-service-015
+  #30   host           OBSERVED   dd7c842eee8d  bench-host-029
+  #128  service        OBSERVED   de351afdac03  bench-service-027
+  #235  binary         OBSERVED   de7d2031cfd7  bench-binary-034
+  #82   host           OBSERVED   e1b3bbfcb2d7  bench-host-081
+  #223  binary         OBSERVED   e22b034bb7f1  bench-binary-022
+  #107  service        OBSERVED   e29a4ab6e7de  bench-service-006
+  #127  service        OBSERVED   e2b155e01cbc  bench-service-026
+  #177  service        OBSERVED   e4e0c1c57a3e  bench-service-076
+  #21   host           OBSERVED   e5d4778cf774  bench-host-020
+  #154  service        OBSERVED   e5eb11e05820  bench-service-053
+  #186  service        OBSERVED   e681ecad1cc3  bench-service-085
+  #81   host           OBSERVED   e68b17778e0b  bench-host-080
+  #200  service        OBSERVED   e6b9fc8e2c67  bench-service-099
+  #140  service        OBSERVED   e6cc67af0d8f  bench-service-039
+  #149  service        OBSERVED   e874d15b4f80  bench-service-048
+  #67   host           OBSERVED   ecb80ff7c974  bench-host-066
+  #203  binary         OBSERVED   f1e2987c9b46  bench-binary-002
+  #143  service        OBSERVED   f2d9c9b35f96  bench-service-042
+  #152  service        OBSERVED   f4d903123424  bench-service-051
+  #121  service        OBSERVED   f6839702677e  bench-service-020
+  #239  binary         OBSERVED   f83c08bb7944  bench-binary-038
+  #148  service        OBSERVED   fab447f2e575  bench-service-047
+  #20   host           OBSERVED   fbbf5de89d80  bench-host-019
+  #5    host           OBSERVED   fbe542609d85  bench-host-004
+  #180  service        OBSERVED   fcc52fde3942  bench-service-079
+  #78   host           OBSERVED   fe89f8fe48b4  bench-host-077
+  #76   host           OBSERVED   fe9fd9afde6b  bench-host-075
+  #295  Edge           OBSERVED   7246536c4b → 55117d52db
+  #262  Edge           OBSERVED   bd3101ba1d → 283aeb6406
+  #273  Edge           OBSERVED   e22b034bb7 → 361bdaeab3
+  #268  Edge           OBSERVED   55fda9e3dd → 1104d683fc
+  #267  Edge           OBSERVED   a2a71dca9f → dd0dc88a65
+  #263  Edge           INFERRED   c3c108de2f → 3e64a777c0
+  #292  Edge           OBSERVED   43c3414445 → 835d00e6d8
+  #287  Edge           INFERRED   6cfca49b66 → 775b5d3386
+  #299  Edge           INFERRED   409f526716 → e6cc67af0d
+  #254  Edge           INFERRED   6ac9318b8e → d35eed2168
+  #293  Edge           INFERRED   21d696bc5c → 19a73c0bfd
+  #294  Edge           OBSERVED   0b09b6ed9b → 2cd23c9f50
+  #270  Edge           OBSERVED   9f9217e9e7 → 03a121a0a6
+  #283  Edge           OBSERVED   a15553c655 → de351afdac
+  #265  Edge           OBSERVED   8f2055fc28 → 2cdcca73aa
+  #258  Edge           OBSERVED   5be2cb60bf → 61e6619dc5
+  #297  Edge           OBSERVED   cd1406ec1a → 820eeeb9c6
+  #276  Edge           OBSERVED   1c59724875 → 72bdb847a9
+  #274  Edge           OBSERVED   818ca3b08a → 1596c1725d
+  #253  Edge           OBSERVED   f1e2987c9b → 42ab6d40d6
+  #278  Edge           INFERRED   c8a51d3526 → b25c9537e1
+  #272  Edge           INFERRED   80c990c955 → 113941c54c
+  #261  Edge           OBSERVED   7d541c300f → 4f3ff9d633
+  #259  Edge           OBSERVED   50bf9cd369 → 03b09d2b24
+  #291  Edge           OBSERVED   6fbe6bfd52 → 13ec663e6e
+  #252  Edge           OBSERVED   aaf0792a00 → 8e45f776f1
+  #290  Edge           INFERRED   b4c0e1d638 → e4e0c1c57a
+  #300  Edge           OBSERVED   8082ca504b → 704949c8a5
+  #279  Edge           OBSERVED   2a81be0106 → e6b9fc8e2c
+  #289  Edge           OBSERVED   f83c08bb79 → 240d07c176
+  #284  Edge           INFERRED   bc4a018361 → 6a4e4dd9b6
+  #288  Edge           OBSERVED   09cc625210 → 66a3168692
+  #277  Edge           OBSERVED   0af97e3e7b → e681ecad1c
+  #260  Edge           INFERRED   cbf6641a4f → 4196290524
+  #285  Edge           OBSERVED   de7d2031cf → 20cf9f6ecf
+  #280  Edge           OBSERVED   986531d569 → e29a4ab6e7
+  #264  Edge           OBSERVED   81e2d2dbf2 → c7c8e21014
+  #271  Edge           OBSERVED   8ea41b921f → 4361da2f36
+  #296  Edge           INFERRED   c5d4189f09 → 5d47cb6c34
+  #298  Edge           OBSERVED   29f1f6fea5 → 80c1629c47
+  #282  Edge           OBSERVED   5f0aa73fb4 → f683970267
+  #281  Edge           INFERRED   83391cc3c9 → 86e87b9b0f
+  #257  Edge           INFERRED   d482017b65 → 2832ae30d5
+  #269  Edge           INFERRED   b016ec32ec → 0f0263b7cd
+  #255  Edge           OBSERVED   43101cd9bb → aa833b8bdb
+  #256  Edge           OBSERVED   0141a2185d → 5602939112
+  #275  Edge           INFERRED   1560622b9c → 4d7dd0730d
+  #251  Edge           INFERRED   db58b870b9 → 8c7717b6ab
+  #266  Edge           INFERRED   6f4514868a → 89e4947ac0
+  #286  Edge           OBSERVED   21ac4fc922 → e874d15b4f
