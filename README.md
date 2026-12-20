@@ -253,6 +253,8 @@ Agent identity and observability are crowded categories. **Action-level, scope-b
 
 No model, no network, no target. A deterministic tour of the evidence path — scope → record → replay → proof → tamper.
 
+On a fresh Windows machine, `qat.exe` does not start until the Microsoft Visual C++ 2015–2022 x64 Redistributable is installed. [docs/INSTALL.md](docs/INSTALL.md) lists the same prerequisite.
+
 ```powershell
 $env:QAT_HOME = "$env:TEMP\qat-demo"
 qat doctor

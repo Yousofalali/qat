@@ -91,7 +91,8 @@ class QatLiveEvent {
   bool get allowed =>
       !blocked && (kind == 'decision' || kind == 'allowed') && (verdict.isEmpty || _allowedVerdicts.contains(verdict));
 
-  /// A non-blocked `proof` event raises the Relief seal.
+  /// A non-blocked `proof` line in the unsigned local feed. The HUD may show
+  /// it on the live-feed lane; it does not raise the PROOF VERIFIED seal.
   bool get seal => kind == 'proof' && !blocked;
 
   String get kindLabel => switch (kind) {

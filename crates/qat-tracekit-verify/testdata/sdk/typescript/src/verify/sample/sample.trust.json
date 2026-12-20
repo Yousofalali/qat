@@ -1,0 +1,10 @@
+{
+ "logs": [
+  "tracekit.local/k969108e3d55ee28a277a762de634ea2edd28a6e0459ec60dc41d98585048a36d+4092f0f9+AUSAF5IdrTuCCSkoJEqVTOrM/437scqZrBZq9EH5aP8C"
+ ],
+ "witnesses": [],
+ "algs": [
+  "ed25519"
+ ],
+ "witnesses_required": 0
+}

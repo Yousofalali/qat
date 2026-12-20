@@ -11,7 +11,8 @@
 //!
 //! Sections: executive summary, chain of custody, blocked actions, allowed
 //! actions, wargame coverage (when the proof contains `qat wargame` records),
-//! the full ledger replay, per-decision evidence, and verification
+//! the full ledger replay, per-decision evidence, a control-mapping section
+//! generated from `standards/controls/mapping.json`, and verification
 //! instructions plus an explicit "what this does not prove" panel.
 
 use std::fmt::Write as _;
@@ -793,6 +794,18 @@ pub fn render_dossier(bundle: &SijillBundle, proof_label: &str) -> String {
         html.push_str(&evidence_details(&rows.iter().collect::<Vec<_>>()));
     }
     html.push_str("</section>");
+
+    // Control mapping, generated from the embedded mapping file.
+    match crate::controls::dossier_section(bundle) {
+        Ok(section) => html.push_str(&section),
+        Err(error) => {
+            let _ = write!(
+                html,
+                "<section><h2>Control mapping</h2><p class=\"note\">The control mapping could not be rendered: {}</p></section>",
+                esc(&error.to_string())
+            );
+        }
+    }
 
     // Verify + limits.
     html.push_str("<section><h2>Verify this dossier</h2>");
