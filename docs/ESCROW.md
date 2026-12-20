@@ -182,7 +182,9 @@ earlier signed copy fails the ledger freshness check.
   Every lock/check/revoke write signs the whole escrow object with the operator
   key in the QAT home (`escrow-signing.key`). Load verifies that signature.
   The SHA-256 of the written file is then appended to the QAT ledger as an
-  `escrow_state` record. Restoring an earlier, genuinely signed copy (for
+  `escrow_state` record (`SkillArtifact`, not an `operator_decision`, so it
+  cannot satisfy `min_observed_receipts`). If that ledger append fails, the
+  escrow file is restored to the previous signed copy. Restoring an earlier, genuinely signed copy (for
   example to undo a revoke or a release) is refused because the file digest no
   longer matches the latest ledger record. An attacker who can replace both
   the operator key and the ledger is outside this boundary. The proof remains

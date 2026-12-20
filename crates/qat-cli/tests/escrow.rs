@@ -1248,3 +1248,65 @@ fn unbound_mode_cannot_satisfy_a_whole_session_denial_policy() {
     );
     assert_eq!(read_json(&escrow_path)["state"], "locked");
 }
+
+#[test]
+fn escrow_state_records_cannot_satisfy_min_observed_receipts() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path();
+    let home = root.join("home");
+    let escrow_path = root.join("escrow.json");
+    let proof_path = root.join("bookkeeping.qat-proof");
+
+    let lock = run(&[
+        "escrow",
+        "lock",
+        "--kind",
+        "token",
+        "--no-payload",
+        "--home",
+        p(&home),
+        "--policy",
+        r#"{"min_observed_receipts":1}"#,
+        "--out",
+        p(&escrow_path),
+        "--json",
+    ]);
+    lock.ok("lock escrow whose home only has escrow bookkeeping");
+
+    let export = Command::new(env!("CARGO_BIN_EXE_qat"))
+        .env("QAT_HOME", &home)
+        .args(["replay", "--proof", p(&proof_path)])
+        .output()
+        .expect("export proof from the escrow home");
+    assert!(
+        export.status.success(),
+        "proof export failed\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&export.stdout),
+        String::from_utf8_lossy(&export.stderr)
+    );
+    let proof = read_json(&proof_path);
+    let key = proof["ledger_public_key"]
+        .as_str()
+        .expect("exported proof embeds a ledger key")
+        .to_string();
+
+    let check = run(&[
+        "escrow",
+        "check",
+        "--escrow",
+        p(&escrow_path),
+        "--proof",
+        p(&proof_path),
+        "--public-key",
+        &key,
+        "--allow-unbound-proof",
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    check.failed("escrow bookkeeping must not count as an observed decision receipt");
+    let report = check.json();
+    assert_eq!(report["ok"], false);
+    assert_eq!(report["evaluation"]["observed_receipts"], 0);
+    assert_eq!(read_json(&escrow_path)["state"], "locked");
+}
