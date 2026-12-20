@@ -80,8 +80,8 @@ archive SHA-256 and the in-archive `SHA256SUMS.txt`, installs to `~/.local/qat`,
 `qat doctor`. Pass `--add-path` to append a managed block to `~/.profile`, or `--prefix /opt/qat`
 (run with `sudo`) for a system-wide install (links `/usr/local/bin/qat`).
 
-Before the first `qat doctor` on Linux, note that the doctor's required checks include the
-Rust `wasm32-wasip2` target (see [Doctor expectations](#doctor-expectations)).
+Before the first `qat doctor` on Linux, note that `wasm32-wasip2` is reported and is
+not required for the installed CLI (see [Doctor expectations](#doctor-expectations)).
 
 ## What gets installed
 
@@ -220,15 +220,16 @@ about an unsigned installer.
 ## Doctor expectations
 
 `qat doctor` reports required and optional checks. Its exit code is non-zero when a **required**
-check fails: the signed ledger must verify and the Rust `wasm32-wasip2` target must be
-installed (the doctor checks the local Rust toolchain). Typical output on a clean machine:
+check fails: the signed ledger must verify. The Rust `wasm32-wasip2` target is reported and
+is not required to run the installed CLI. Typical output on a clean machine:
 
 - `ledger_integrity` — required; passes (an empty, signed ledger is valid).
-- `wasm32_wasip2` — required; fails if Rust/rustup or the target is missing. Fix with Rust
-  installed: `rustup target add wasm32-wasip2` (or `qat doctor --fix`).
+- `wasm32_wasip2` — optional; warns if Rust/rustup or the target is missing. The preview Wasm
+  tool builder needs it. Install with `rustup target add wasm32-wasip2` (or `qat doctor --fix`).
 - `flutter_toolchain`, `hud_release`, `zword` — optional warnings if absent.
-- `wsl2` — optional warning on this project's Windows host and on Linux (WSL2 is not installed
-  and is not required to use the CLI).
+- `wsl2` — optional warning when WSL is not installed. `wsl --status` counts as available only
+  when it exits 0 and names a default distribution or default version. A missing install, a
+  disabled optional component, or a stub that does not confirm WSL is reported unavailable.
 - `linux_ring0` — always `UNVERIFIED` here; Linux eBPF enforcement is not exercised by the
   doctor or by CI.
 
@@ -258,7 +259,7 @@ image). On Linux, install Rust first if you want a green doctor; the CLI itself 
 | Missing `VCRUNTIME140.dll` / `MSVCP140.dll` | Install the Microsoft Visual C++ 2015–2022 x64 Redistributable. |
 | Older version left at `%LOCALAPPDATA%\.qat-old-*` | The HUD or CLI was running during upgrade. Close it and delete that folder. |
 | `install.ps1` blocked by execution policy | Run with `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 ...` after reviewing the script. |
-| `qat doctor` fails `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2`; the install itself succeeded. |
+| `qat doctor` warns `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2` if you need the preview Wasm tool builder. The installed CLI does not require it. |
 | `install.sh`: `~/.local/bin/qat exists and is not a symlink` | Move/remove that file, or pass `--no-path` / `--bin-dir <dir>`. The script will not overwrite a regular file. |
 | Linux binary needs newer glibc | The CI .deb/tarball are built on `ubuntu-24.04` and target glibc **2.39+** because the ONNX Runtime Linux binary needs newer symbols; rebuild from source on an older distro if needed. |
 | `zword` warning on Linux | The pinned upstream asset was unavailable when the artifact was built; install zword separately or set `QAT_ZWORD_BIN` to a binary. The release manifest records whether zword was bundled. |

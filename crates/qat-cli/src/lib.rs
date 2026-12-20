@@ -610,24 +610,42 @@ fn powershell_rows(script: &str) -> Vec<String> {
 
 fn wsl_status() -> Value {
     match run_capture("wsl", &["--status"]) {
-        Some((code, stdout, stderr)) => {
-            let combined = format!("{stdout}\n{stderr}");
-            let normalized = combined.to_ascii_lowercase();
-            if normalized.contains("not installed") {
-                json!({
-                    "state": "unavailable",
-                    "reason": "Windows Subsystem for Linux is not installed on this host",
-                    "exit_code": code,
-                })
-            } else {
-                json!({
-                    "state": "available",
-                    "detail": first_line(&combined),
-                    "exit_code": code,
-                })
-            }
-        }
+        Some((code, stdout, stderr)) => classify_wsl_status(code, &format!("{stdout}\n{stderr}")),
         None => json!({"state": "unavailable", "reason": "wsl executable not found"}),
+    }
+}
+
+/// WSL is available only when `wsl --status` exits 0 and the text names a
+/// default distribution or default version. A missing install, a disabled
+/// optional component, a non-zero exit, or output that does not confirm WSL
+/// is reported as unavailable. The previous check treated any text that did
+/// not contain "not installed" as available.
+fn classify_wsl_status(exit_code: i32, output: &str) -> Value {
+    let normalized = output.to_ascii_lowercase();
+    let missing = normalized.contains("not installed")
+        || normalized.contains("not enabled")
+        || normalized.contains("optional component")
+        || normalized.contains("wsl --install")
+        || normalized.contains("wsl.exe --install");
+    let confirmed =
+        normalized.contains("default version") || normalized.contains("default distribution");
+    if exit_code == 0 && confirmed && !missing {
+        json!({
+            "state": "available",
+            "detail": first_line(output),
+            "exit_code": exit_code,
+        })
+    } else {
+        let reason = if missing || exit_code != 0 || output.trim().is_empty() {
+            "Windows Subsystem for Linux is not installed on this host"
+        } else {
+            "wsl --status did not confirm that WSL is installed"
+        };
+        json!({
+            "state": "unavailable",
+            "reason": reason,
+            "exit_code": exit_code,
+        })
     }
 }
 
@@ -782,7 +800,7 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
     }
     let checks = vec![
         json!({"name": "ledger_integrity", "ok": ledger_valid, "required": true, "detail": ledger_issues}),
-        json!({"name": "wasm32_wasip2", "ok": wasm_ok, "required": true, "detail": "rustup target"}),
+        json!({"name": "wasm32_wasip2", "ok": wasm_ok, "required": false, "detail": "rustup target; needed to build preview Wasm tools, not to run the installed CLI"}),
         json!({"name": "flutter_toolchain", "ok": flutter_ok, "required": false, "detail": toolchain["flutter"]}),
         json!({"name": "zword", "ok": zword.is_some(), "required": false, "detail": zword.as_ref().map(|p| p.display().to_string())}),
         json!({"name": "hud_release", "ok": hud.is_some(), "required": false, "detail": hud.as_ref().map(|p| p.display().to_string())}),
@@ -794,7 +812,7 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
             "detail": format!("state={tpm_state}; {} (presence/readiness probe only, not attestation)", attestation["tpm"]["detail"].as_str().unwrap_or(""))
         }),
     ];
-    let ok = ledger_valid && wasm_ok;
+    let ok = ledger_valid;
     json!({
         "ok": ok,
         "component": "qat-doctor",
@@ -2283,5 +2301,26 @@ mod tests {
         assert!(report.ok);
         assert_eq!(report.verdict, "self-consistent-only");
         assert!(!report.anchored);
+    }
+
+    #[test]
+    fn wsl_status_requires_a_confirmed_install() {
+        let missing = classify_wsl_status(
+            1,
+            "The Windows Subsystem for Linux is not installed. You can install by running 'wsl.exe --install'.",
+        );
+        assert_eq!(missing["state"], "unavailable");
+
+        let disabled = classify_wsl_status(
+            1,
+            "The Windows Subsystem for Linux optional component is not enabled.",
+        );
+        assert_eq!(disabled["state"], "unavailable");
+
+        let stub = classify_wsl_status(0, "Usage: wsl.exe [Argument]");
+        assert_eq!(stub["state"], "unavailable");
+
+        let present = classify_wsl_status(0, "Default Distribution: Ubuntu\nDefault Version: 2");
+        assert_eq!(present["state"], "available");
     }
 }

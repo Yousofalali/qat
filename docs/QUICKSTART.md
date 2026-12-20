@@ -30,11 +30,11 @@ cd app; flutter build windows --release; cd ..
 The debug binary works too (`target\debug\qat.exe`). If you use it, add
 `target\debug` to `PATH` or call it by path. `qat --version` prints `qat 1.0.0`.
 
-**Prerequisites note:** `qat doctor` has two **required** checks — the local ledger
-must verify, and the Rust `wasm32-wasip2` target must be installed (used by the
-preview Wasm tool builder). On a machine without Rust, run
-`rustup target add wasm32-wasip2` (or `qat doctor --fix` with rustup present) for a
-green doctor. The installers only warn on a non-green doctor.
+**Prerequisites note:** `qat doctor` requires the local ledger to verify. The Rust
+`wasm32-wasip2` target is reported for the preview Wasm tool builder and is not
+required to run the installed CLI. On a machine without that target, doctor warns
+and still exits 0 when the ledger is valid. `rustup target add wasm32-wasip2`
+(or `qat doctor --fix` with rustup present) clears the warning.
 
 ## 1. Isolate the lab and check the host
 
@@ -287,7 +287,7 @@ Use `--json` on `scope list`, `ledger append`, `ledger verify`, `ledger list`,
 | Symptom | Fix |
 |---|---|
 | `qat` is not recognised | New terminal (PATH), or call the full path / `target\debug\qat.exe`. |
-| `qat doctor` fails `wasm32_wasip2` | `rustup target add wasm32-wasip2` (or `qat doctor --fix`). The CLI still works; doctor's required check is strict. |
+| `qat doctor` warns `wasm32_wasip2` | `rustup target add wasm32-wasip2` (or `qat doctor --fix`) if you need the preview Wasm tool builder. The installed CLI does not require it. |
 | `no Flutter HUD binary found` | `cd app; flutter build windows --release`, or install the Windows bundle, or set `QAT_HUD_BIN`. |
 | `qat scope check` exits 0 on a denied action | Expected. Read `ALLOW`/`DENY` or `--json` → `allowed`. |
 | `qat proof verify` fails after editing JSON | You changed a signed value. Formatting/whitespace changes are allowed; covered-field changes are the tamper case. |

@@ -9,6 +9,10 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **`qat doctor` on a fresh install** — `wasm32-wasip2` is an optional warning, so a machine without the Rust Wasm target can still exit 0 when the ledger verifies. WSL is reported available only when `wsl --status` exits 0 and names a default distribution or default version.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:
