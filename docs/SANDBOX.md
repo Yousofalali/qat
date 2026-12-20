@@ -78,8 +78,9 @@ What this enforces:
 - No read of user files outside the workspace, except locations already
   open to ALL APPLICATION PACKAGES.
 - `QAT_HOME` is removed from the child environment. A QAT home that exists
-  has the AppContainer grant revoked and receives a deny ACE, including
-  every file already inside that home when the home sits in the workspace.
+  stops inheriting the workspace grant: its DACL is protected, the
+  AppContainer grant is revoked, and the AppContainer SID is denied on the
+  home and every file already inside it.
 - No second process unless the scope grants `execute`.
 
 What this does not do: per-operation denial records. Windows audit-log
