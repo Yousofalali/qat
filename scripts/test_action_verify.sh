@@ -20,5 +20,13 @@ if "$qat" proof verify "$tmp/session.qat-proof" --public-key "$(printf '0%.0s' {
   exit 1
 fi
 grep -q 'public-key' "$root/action.yml"
+grep -q 'public-key is blank' "$root/action.yml"
 grep -q 'v2.4.0' "$root/action.yml"
+blank="$(printf '   ' | tr -d '[:space:]')"
+if [ -n "   " ] && [ -z "$blank" ]; then
+  :
+else
+  echo "whitespace pin check failed" >&2
+  exit 1
+fi
 echo "action verify pin check passed"

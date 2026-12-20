@@ -221,8 +221,13 @@ runs:
         result_file="${RUNNER_TEMP}/qat-proof-verify.json"
         set +e
         verify_args=(proof verify "${QAT_PROOF}")
-        if [ -n "${QAT_PUBLIC_KEY}" ]; then
-          verify_args+=(--public-key "${QAT_PUBLIC_KEY}")
+        public_key="$(printf '%s' "${QAT_PUBLIC_KEY}" | tr -d '[:space:]')"
+        if [ -n "${QAT_PUBLIC_KEY}" ] && [ -z "${public_key}" ]; then
+          echo "::error::public-key is blank. Omit the input to verify without a pin."
+          exit 2
+        fi
+        if [ -n "${public_key}" ]; then
+          verify_args+=(--public-key "${public_key}")
         fi
         "${QAT_BIN}" "${verify_args[@]}" | tee "${result_file}"
         verify_status=${PIPESTATUS[0]}
