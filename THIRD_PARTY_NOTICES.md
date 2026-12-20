@@ -89,25 +89,50 @@ code is linked into QAT. zword is distributed unmodified; the copy was built
 from the pinned upstream checkout. An independent reproducible-build
 comparison was not performed.
 
-**Outstanding notice action for zword.** zword's README states that its
-release archives include `THIRD-PARTY-NOTICES.txt` for zword's own bundled
-crates/headers, generated from `scripts/generate-third-party-notices.py`.
-That generated file is not present in the raw upstream checkout and is not
-bundled yet. Before shipping a release that contains `tools/zword.exe`,
-generate the matching notice from the pinned zword source and bundle it:
+**zword's own third-party notice.** `tools/zword.THIRD-PARTY-NOTICES.txt`
+(2,030,858 bytes, SHA-256
+`98F94B256B9E527CC02CDAE5619DA0607FC990743C104A85A0AFEE6FF4D5A8FC`) carries
+the licence and notice texts for zword's 214 locked Cargo dependencies, its
+embedded prototype data and the Rust standard library. It was generated on
+2026-12-20 by zword's own `scripts/generate-third-party-notices.py`, unmodified,
+from the pinned source, for the configuration `tools/zword.exe` was built with:
+
+| Input | Value | How it was established |
+| --- | --- | --- |
+| Source | commit `1d2f55fbc66bf86f6896452122d0f94e26955190` | Upstream tag `v0.2.3` (`41a9c7fbc4d738779546a662b7bb1fbc5971f9d8`) plus one commit that changes one line of `README.md`; `Cargo.lock`, `Cargo.toml`, `src/`, `licenses/` and the generator are identical at both commits |
+| `Cargo.lock` | SHA-256 `FFEA6BB1834F28F8918E23A882C91C53B444CC5326399D7D1F52E92D7FB5AF6A` (LF) | Recorded in the notice header; the same value is in the notices of upstream's v0.2.3 release archives |
+| Target | `x86_64-pc-windows-msvc` | `tools/zword.exe --version` |
+| Cargo features | default | The binary contains no `mimalloc` and no `ZWORD_BENCH_` strings (zword's two optional features) |
+| Rust toolchain | rustc 1.100.1 (`20ddd0171 2026-11-25`) | The binary embeds `/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf` source paths |
+
+The file is byte-identical to the `THIRD-PARTY-NOTICES.txt` in upstream's
+`zword-v0.2.3-x86_64-pc-windows-msvc.zip` (SHA-256
+`ADBA8A6A1FE73BC2C37092E14F0B4D012FC9A79ABA7F87133E262915549AA383`) up to the
+`Rust standard library` heading. The rest differs because upstream builds its
+release with Rust 1.98.1 and `tools/zword.exe` was built with Rust 1.100.1, so
+this file reproduces the standard-library notices of 1.100.1. All 50 crate
+directories named in the binary's embedded source paths are among the 214
+packages listed.
+
+The Windows packager (`scripts/package-release.ps1`) stages the file as
+`tools/zword.THIRD-PARTY-NOTICES.txt` and stops recording the zword entry in
+`notice_gaps`. Windows archives built from commits that predate this file (every
+tag up to and including v2.4.0) do not contain it.
+
+To regenerate, on Windows, in a checkout of the pinned zword commit:
 
 ```powershell
-# In the pinned zword source checkout (raw/zword), with its locked dependencies available:
+$env:RUSTUP_TOOLCHAIN = '1.100.1'   # the toolchain that built tools\zword.exe
 python scripts/generate-third-party-notices.py `
   --target x86_64-pc-windows-msvc `
-  --output ..\..\THIRD_PARTY_NOTICES-ZWORD.txt
+  --output zword.THIRD-PARTY-NOTICES.txt
 # If the build used non-default Cargo features, add: --features <feature-list>
 ```
 
-The zword README says release archives generated this way contain the
-notice; alternatively copy `THIRD-PARTY-NOTICES.txt` from the matching
-v0.2.3 release archive and verify its list against the binary's build
-features. Record the resulting file hash here when added.
+On Linux or macOS the generator writes the embedded prototype notices in a
+different order (it sorts paths, and only Windows compares them without regard
+to case); the content is the same. Regenerate and update the hash above
+whenever `tools/zword.exe` is rebuilt or replaced.
 
 ## 3. ONNX Runtime 1.31.0 and DirectML (Windows)
 
@@ -387,6 +412,7 @@ also ship a generated Dart/native notice file).
 .\tools\zword.exe --version
 Get-FileHash .\tools\zword.exe       -Algorithm SHA256
 Get-FileHash .\tools\zword.LICENSE   -Algorithm SHA256
+Get-FileHash .\tools\zword.THIRD-PARTY-NOTICES.txt -Algorithm SHA256
 Get-Content  .\tools\zword.BUILD_COMMIT.txt
 ```
 

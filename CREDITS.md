@@ -193,9 +193,9 @@ file:
   apply.
 - **redamon-master** — MIT + `THIRD-PARTY-LICENSES.md`.
 - **zword** — Apache-2.0; bundled as an external v0.2.3 binary, with
-  `tools/zword.LICENSE`, commit record, version and SHA-256. Upstream
-  releases include a `THIRD-PARTY-NOTICES.txt` for its own dependencies;
-  see `THIRD_PARTY_NOTICES.md` for the outstanding notice action.
+  `tools/zword.LICENSE`, commit record, version and SHA-256. The notices
+  for its own dependencies are in `tools/zword.THIRD-PARTY-NOTICES.txt`,
+  generated from the pinned source; see `THIRD_PARTY_NOTICES.md` §2.
 
 ## What is not copied, and what is bundled
 

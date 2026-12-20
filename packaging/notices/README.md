@@ -5,8 +5,8 @@ README) into a `licenses/` directory inside `dist/qat/` (Windows) and the Linux
 staging tree, and record its SHA-256 in the release manifest. Use this to ship
 the full notice texts that `THIRD_PARTY_NOTICES.md` says are still missing.
 
-As of the 2026-12-20 post-release snapshot the packagers still warn about the
-zword notice gate; the manifest records any remaining gate under `notice_gaps`:
+Both notice texts below are now checked in, so the packagers no longer warn
+about them; the manifest records any remaining gate under `notice_gaps`:
 
 1. **ONNX Runtime `ThirdPartyNotices.txt` (v1.31.0)** — **CHECKED IN** at the
    path below. It was downloaded from
@@ -23,9 +23,13 @@ zword notice gate; the manifest records any remaining gate under `notice_gaps`:
 
    (The MIT licence text itself is already covered by `THIRD_PARTY_NOTICES.md`.)
 
-2. **zword dependency notices (Windows)** — the bundled `tools/zword.exe`
-   needs the `THIRD-PARTY-NOTICES.txt` generated from the pinned zword source
-   (see `THIRD_PARTY_NOTICES.md` §2). Put it at either of:
+2. **zword dependency notices (Windows)** — **CHECKED IN** at
+   `tools/zword.THIRD-PARTY-NOTICES.txt` (2,030,858 bytes; SHA-256
+   `98f94b256b9e527cc02cdae5619da0607fc990743c104a85a0afee6ff4d5a8fc`). The
+   bundled `tools/zword.exe` needs the `THIRD-PARTY-NOTICES.txt` generated
+   from the pinned zword source; `THIRD_PARTY_NOTICES.md` §2 records how this
+   one was generated and how to regenerate it. The packager reads it from
+   either of:
 
    ```text
    tools/zword.THIRD-PARTY-NOTICES.txt                  (canonical; outside packaging scope)

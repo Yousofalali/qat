@@ -39,6 +39,7 @@ QAT ships one third-party executable:
   Commit:      1d2f55fbc66bf86f6896452122d0f94e26955190
   Licence:     Apache License 2.0
   Licence file: tools/zword.LICENSE (canonical Apache-2.0 text)
+  Notices:     tools/zword.THIRD-PARTY-NOTICES.txt (zword's dependencies)
   Build record: tools/zword.BUILD_COMMIT.txt
 
 `tools/zword.exe --version` reports: "zword 0.2.3 (commit 1d2f55fbc66b,
@@ -47,10 +48,10 @@ checkout at the commit above (the build artefact in
 .state/build/zword-target/release/zword.exe has the same SHA-256). It is
 distributed unmodified and executed as a separate process; QAT does not
 link zword's code into its own binaries. The upstream checkout has no root
-NOTICE file; upstream releases ship a THIRD-PARTY-NOTICES.txt for zword's
-own dependencies. That notice must be generated from the matching zword
-source and bundled with any distribution of this binary. See
-THIRD_PARTY_NOTICES.md, section 2.
+NOTICE file. The licence and notice texts for zword's own dependencies are
+in tools/zword.THIRD-PARTY-NOTICES.txt, generated from the same source
+commit with zword's own generator; that file must accompany any
+distribution of this binary. See THIRD_PARTY_NOTICES.md, section 2.
 
 Other third-party components
 ----------------------------
