@@ -358,14 +358,16 @@ impl ArtifactRouter {
         timeout: Duration,
     ) -> Result<ToolOutput, ReError> {
         validate_tool_args(tool, extra_args)?;
-        let absolute = process::validate_input_file(path)?;
-        let (sha256, _) = crate::util::sha256_file(&absolute)?;
-        runtime.authorize("analyze", ScopeTarget::BinarySha256(sha256))?;
+        let snapshot = crate::util::snapshot_input(path)?;
+        runtime.authorize(
+            "analyze",
+            ScopeTarget::BinarySha256(snapshot.sha256.clone()),
+        )?;
         let program = locate_tool(tool).ok_or_else(|| ReError::ToolUnavailable {
             tool: tool.as_str().to_string(),
             hint: tool.install_hint().to_string(),
         })?;
-        let argv = build_argv(tool, &absolute, extra_args)?;
+        let argv = build_argv(tool, &snapshot.path, extra_args)?;
         let arguments: Vec<OsString> = argv.iter().map(OsString::from).collect();
         let output = process::run_bounded(
             tool.as_str(),

@@ -90,9 +90,11 @@ fallbacks. `plan` emits the ordered leanrea matrix:
 | Electron | asar, zword, binwalk |
 | unknown | binwalk, zword, objdump |
 
-`run_tool` validates arguments and the path **before** spawning, then calls
-`runtime.authorize("analyze", ScopeTarget::BinarySha256(<file sha256>))`.
-Default-deny returns `ReError::ScopeDenied` and no subprocess starts. Per-tool
+`run_tool` validates arguments and the path **before** spawning, copies the
+input to a private snapshot, then calls
+`runtime.authorize("analyze", ScopeTarget::BinarySha256(<snapshot sha256>))`.
+The tool opens that snapshot, not the original path. Default-deny returns
+`ReError::ScopeDenied` and no subprocess starts. Per-tool
 allowlists reject non-read-only/dangerous switches (`binwalk -e`, `tshark -X`,
 rizin `!`, redirects, `e cmd.*`, unknown flags), option-looking values, and
 control characters. The input path is made absolute and must be a regular

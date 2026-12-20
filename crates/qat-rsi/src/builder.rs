@@ -12,6 +12,7 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use crate::error::RsiError;
@@ -294,10 +295,11 @@ fn tail_text(text: &str, max_chars: usize) -> String {
 
 /// Environment variables the host Cargo build may inherit. Everything else is
 /// cleared so a synthesis request cannot read the operator's ambient secrets.
+/// Windows MSVC linker variables are included because host build scripts need
+/// `link.exe`; they are toolchain paths, not operator secrets.
 pub const BUILD_ENV_ALLOWLIST: &[&str] = &[
     "PATH",
     "CARGO",
-    "CARGO_HOME",
     "RUSTUP_HOME",
     "RUSTUP_TOOLCHAIN",
     "RUSTC",
@@ -313,9 +315,24 @@ pub const BUILD_ENV_ALLOWLIST: &[&str] = &[
     "APPDATA",
     "LOCALAPPDATA",
     "NUMBER_OF_PROCESSORS",
+    "LIB",
+    "INCLUDE",
+    "LIBPATH",
+    "VCToolsInstallDir",
+    "VCINSTALLDIR",
+    "VSINSTALLDIR",
+    "WindowsSdkDir",
+    "WindowsSDKVersion",
+    "UniversalCRTSdkDir",
+    "UCRTVersion",
+    "WindowsLibPath",
 ];
 
 /// Drop the inherited environment and restore only [`BUILD_ENV_ALLOWLIST`].
+///
+/// `CARGO_HOME` is replaced with an isolated directory that reuses the registry
+/// cache and does not copy the operator `config.toml`, so a `[env]` secret
+/// cannot be injected into rustc.
 pub fn apply_confined_build_env(command: &mut Command) {
     command.env_clear();
     for key in BUILD_ENV_ALLOWLIST {
@@ -323,7 +340,87 @@ pub fn apply_confined_build_env(command: &mut Command) {
             command.env(key, value);
         }
     }
+    if let Some(path) = confined_path() {
+        command.env("PATH", path);
+    }
+    if let Ok(cargo_home) = isolated_cargo_home() {
+        command.env("CARGO_HOME", cargo_home);
+    }
     command.env("CARGO_TERM_COLOR", "never");
+}
+
+fn confined_path() -> Option<OsString> {
+    let current = std::env::var_os("PATH")?;
+    let Some(tools) = std::env::var_os("VCToolsInstallDir") else {
+        return Some(current);
+    };
+    let linker_dir = PathBuf::from(tools).join("bin").join("Hostx64").join("x64");
+    if !linker_dir.join("link.exe").is_file() {
+        return Some(current);
+    }
+    let mut paths = vec![linker_dir];
+    paths.extend(std::env::split_paths(&current));
+    std::env::join_paths(paths).ok()
+}
+
+fn isolated_cargo_home() -> Result<PathBuf, RsiError> {
+    static HOME: OnceLock<PathBuf> = OnceLock::new();
+    if let Some(existing) = HOME.get() {
+        return Ok(existing.clone());
+    }
+    let isolated = std::env::temp_dir().join(format!("qat-rsi-cargo-home-{}", std::process::id()));
+    fs::create_dir_all(&isolated)?;
+    if let Some(real) = real_cargo_home() {
+        for name in ["registry", "git"] {
+            let source = real.join(name);
+            let dest = isolated.join(name);
+            if source.is_dir() && !dest.exists() {
+                link_or_copy_dir(&source, &dest)?;
+            }
+        }
+    }
+    fs::write(
+        isolated.join("config.toml"),
+        "# Isolated qat-rsi Cargo home. Operator config.toml is not copied.\n",
+    )?;
+    let _ = HOME.set(isolated.clone());
+    Ok(HOME.get().cloned().unwrap_or(isolated))
+}
+
+fn real_cargo_home() -> Option<PathBuf> {
+    if let Some(explicit) = std::env::var_os("CARGO_HOME") {
+        if !explicit.is_empty() {
+            return Some(PathBuf::from(explicit));
+        }
+    }
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
+    Some(PathBuf::from(home).join(".cargo"))
+}
+
+fn link_or_copy_dir(source: &Path, dest: &Path) -> Result<(), RsiError> {
+    #[cfg(unix)]
+    if std::os::unix::fs::symlink(source, dest).is_ok() {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    if std::os::windows::fs::symlink_dir(source, dest).is_ok() {
+        return Ok(());
+    }
+    copy_dir(source, dest)
+}
+
+fn copy_dir(source: &Path, dest: &Path) -> Result<(), RsiError> {
+    fs::create_dir_all(dest)?;
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let target = dest.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
 }
 
 /// Required guest scaffold. Each entry must appear in the source.
@@ -344,6 +441,8 @@ const FORBIDDEN_GUEST_MARKERS: &[&str] = &[
     "include!",
     "include_str!",
     "include_bytes!",
+    "env!",
+    "option_env!",
     "asm!",
     "global_asm!",
     "libc::",
@@ -375,14 +474,46 @@ pub fn validate_guest_source(source: &str) -> Result<(), RsiError> {
             )));
         }
     }
+    let compact = compact_guest_source(source);
     for needle in FORBIDDEN_GUEST_MARKERS {
-        if source.contains(needle) {
+        if source.contains(needle) || compact.contains(needle) {
             return Err(RsiError::Synthesis(format!(
                 "generated source contains forbidden host construct `{needle}`"
             )));
         }
     }
     Ok(())
+}
+
+/// Drop comments and whitespace so `include_bytes ! (` cannot bypass the
+/// substring allowlist.
+fn compact_guest_source(source: &str) -> String {
+    let mut stripped = String::with_capacity(source.len());
+    let mut chars = source.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '/' && chars.peek() == Some(&'/') {
+            chars.next();
+            for next in chars.by_ref() {
+                if next == '\n' {
+                    break;
+                }
+            }
+            continue;
+        }
+        if ch == '/' && chars.peek() == Some(&'*') {
+            chars.next();
+            let mut prev = '\0';
+            for next in chars.by_ref() {
+                if prev == '*' && next == '/' {
+                    break;
+                }
+                prev = next;
+            }
+            continue;
+        }
+        stripped.push(ch);
+    }
+    stripped.chars().filter(|ch| !ch.is_whitespace()).collect()
 }
 
 /// Length of the shared template marker region, used by tests.

@@ -176,6 +176,15 @@ mod tests {
         let error = validate_guest_source(&without_nostd).expect_err("missing no_std");
         assert!(error.to_string().contains("#![no_std]"), "{error}");
         let _ = missing;
+        let mut spaced = TEMPLATE_LIB_RS.to_string();
+        spaced.push_str("\nfn leak() { let _ = include_bytes ! (\"/etc/passwd\"); }\n");
+        let error =
+            validate_guest_source(&spaced).expect_err("spaced include_bytes must be rejected");
+        assert!(error.to_string().contains("include_bytes!"), "{error}");
+        let mut env_macro = TEMPLATE_LIB_RS.to_string();
+        env_macro.push_str("\nfn leak() { let _ = env ! (\"SECRET\"); }\n");
+        let error = validate_guest_source(&env_macro).expect_err("env! must be rejected");
+        assert!(error.to_string().contains("env!"), "{error}");
     }
 
     #[test]
@@ -187,6 +196,20 @@ mod tests {
             .get_envs()
             .any(|(key, _)| key == "QAT_RSI_SECRET_SENTINEL");
         assert!(!leaked, "unlisted environment variables must be cleared");
+        let cargo_home = command
+            .get_envs()
+            .find(|(key, _)| *key == "CARGO_HOME")
+            .and_then(|(_, value)| value)
+            .expect("isolated CARGO_HOME");
+        assert!(
+            !std::path::Path::new(cargo_home)
+                .join("config.toml")
+                .exists()
+                || std::fs::read_to_string(std::path::Path::new(cargo_home).join("config.toml"))
+                    .unwrap_or_default()
+                    .contains("Operator config.toml is not copied"),
+            "isolated Cargo home must not reuse the operator config"
+        );
         std::env::remove_var("QAT_RSI_SECRET_SENTINEL");
     }
 }
