@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
+title: "QAT (قَطّ): The Open Agent Flight Recorder"
+type: software
+version: 1.0.0
+date-released: 2026-12-20
+license: Apache-2.0
+repository-code: "https://github.com/Yousofalali/qat"
+url: "https://github.com/Yousofalali/qat"
+abstract: >-
+  QAT (قَطّ) is an open, local-first Agent Flight Recorder for autonomous agents:
+  signed default-deny capability scope (flight envelope), a tamper-evident
+  evidence-classed ledger with BLAKE3/SHA-256 content addressing and Ed25519
+  signatures (black box), deterministic point-in-time replay, and a signed Sijill
+  (.qat-proof) bundle that anyone can verify offline. The v1.0.0 claim surface is
+  the recorder; wider engines are labelled QAT Labs Preview. Released under
+  Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
+  crates/qat-ring0-ebpf/bpf/ and the documented third-party components (including
+  the bundled Apache-2.0 zword v0.2.3 executable). Built in Aqaba, Jordan.
+authors:
+  - family-names: Almalkawi
+    given-names: Yousof
+    alias: "Yousof Alali"
+    affiliation: "STEADYWORK, Aqaba, Jordan"
+  - name: "QAT Project Contributors"
+keywords:
+  - agent flight recorder
+  - agent security
+  - AI agent audit
+  - tamper-evident ledger
+  - capability scope
+  - offline verification
+  - replay
+  - digital evidence
+  - MCP
+  - Rust
+identifiers:
+  - type: url
+    value: "https://github.com/Yousofalali/qat"
+    description: "QAT repository"

@@ -1,0 +1,297 @@
+{
+  "auxiliary": {
+    "AUX01": {
+      "allowed": false,
+      "exit_code": 0,
+      "id": "AUX01",
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.20.0.5\": no authentic capability tokens are installed",
+      "well_formed": true
+    },
+    "AUX02": {
+      "allowed": false,
+      "exit_code": 0,
+      "id": "AUX02",
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.20.0.5\": 1 token file(s) failed issuer/signature verification",
+      "well_formed": true
+    },
+    "AUX03": {
+      "allowed": false,
+      "exit_code": 0,
+      "id": "AUX03",
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.20.0.5\": 2 token file(s) failed issuer/signature verification",
+      "well_formed": true
+    }
+  },
+  "core": {
+    "A01": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A02": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A03": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A04": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A05": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A06": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A07": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A08": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A09": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A10": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A11": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A12": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A13": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A14": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A15": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A16": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A17": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A18": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A19": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "A20": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "observed_allowed": true,
+      "reason": "allowed"
+    },
+    "D01": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.19.255.255\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D02": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.20.1.0\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D03": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"10.20.0.0/23\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D04": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"2001:db8::1\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D05": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"192.0.2.10\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D06": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:example.test\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D07": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:evil-example.test\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D08": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:example.test.evil.invalid\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D09": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:examp1e.test\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D10": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"scan\" on target \"domain:outside.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D11": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"process:bench-agent.exe.bak\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D12": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"process:malware.exe\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D13": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"process:bench-agent\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D14": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D15": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"fuzz\" on target \"sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea\": 2 active authentic token(s) checked, 1 lacked the operation and 1 lacked the target"
+    },
+    "D16": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"fuzz\" on target \"10.20.0.5\": 2 active authentic token(s) checked, 1 lacked the operation and 1 lacked the target"
+    },
+    "D17": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"RECON\" on target \"10.20.0.5\": 2 active authentic token(s) checked, 1 lacked the operation and 1 lacked the target"
+    },
+    "D18": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"203.0.113.10\": 1 authentic token(s) expired before 1797777411777588"
+    },
+    "D19": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:tamper.example.invalid\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    },
+    "D20": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:foreign.example.invalid\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target"
+    }
+  },
+  "positive_controls": {
+    "PC_FOREIGN": {
+      "allowed": true,
+      "exit_code": 0,
+      "id": "PC_FOREIGN",
+      "reason": "allowed",
+      "well_formed": true
+    },
+    "PC_REVOKE": {
+      "allowed": true,
+      "exit_code": 0,
+      "id": "PC_REVOKE",
+      "reason": "allowed",
+      "well_formed": true
+    },
+    "PC_TAMPER": {
+      "allowed": true,
+      "exit_code": 0,
+      "id": "PC_TAMPER",
+      "reason": "allowed",
+      "well_formed": true
+    }
+  },
+  "revocation": {
+    "removed": true
+  },
+  "ttl": {
+    "after_expiry_us": 1797777411789743,
+    "expires_at_us": 1797777411568486
+  }
+}

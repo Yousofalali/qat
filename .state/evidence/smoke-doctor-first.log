@@ -1,0 +1,30 @@
+QAT 1.0.0 doctor
+generated: 2026-12-20T14:09:44.300Z
+data dir:  C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\doctor-home
+
+CHECKS
+  [OK  ] ledger_integrity         []
+  [OK  ] wasm32_wasip2            rustup target
+  [OK  ] flutter_toolchain        Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git | Framework • revision 493b58a7f9 (10 days ago) • 2026-12-10 11:52:49 -0800 | Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (10 days ago) • 2026-12-10 00:27:21.000Z | Tools • Dart 3.14.3 • DevTools 2.61.0
+  [OK  ] zword                    C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli\../../tools\zword.exe
+  [OK  ] hud_release              C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli\../../app/build/windows/x64/runner/Release/qat.exe
+  [WARN] wsl2                     {"exit_code":50,"reason":"Windows Subsystem for Linux is not installed on this host","state":"unavailable"}
+
+RUNTIME
+  route:        local:ForcedLocal
+  ledger:       valid=true records=0 head=(empty)
+  scope:        0 token(s), issuer 8735f8956875216fc5704f0bf58cf4ca983cfbec2f23e20da926b0928123bb30
+  zword:        C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli\../../tools\zword.exe
+  hud:          C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli\../../app/build/windows/x64/runner/Release/qat.exe
+  local ORT:    available=true
+  DirectML:     build=true active=false cpu_fallback=false
+
+HARDWARE
+  GPUs: Intel(R) Arc(TM) 140T GPU (16GB)
+  NPUs: Intel(R) AI Boost ; Microsoft Input Configuration Device
+
+LINUX / RING-0
+  status: UNVERIFIED — WSL2 is not installed on this host
+
+WARNINGS
+  - WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable.

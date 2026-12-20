@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qat.example/schemas/scope-token.schema.json",
+  "title": "QAT capability token (scope grant)",
+  "description": "Signed default-deny scope token printed by `qat scope mint --json` and persisted under QAT_HOME/scopes/<id>.qat-scope. Every grants list is default-deny.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "subject",
+    "issuer_public_key",
+    "grants",
+    "not_before_us",
+    "expires_at_us",
+    "signature"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "subject": {"type": "string", "minLength": 1},
+    "issuer_public_key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "grants": {"$ref": "#/$defs/grants"},
+    "not_before_us": {"type": "integer"},
+    "expires_at_us": {"type": "integer"},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{128}$"}
+  },
+  "$defs": {
+    "stringList": {"type": "array", "items": {"type": "string"}},
+    "grants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cidrs", "domains", "processes", "binary_sha256", "operations"],
+      "properties": {
+        "cidrs": {"$ref": "#/$defs/stringList"},
+        "domains": {"$ref": "#/$defs/stringList"},
+        "processes": {"$ref": "#/$defs/stringList"},
+        "binary_sha256": {"$ref": "#/$defs/stringList"},
+        "operations": {"$ref": "#/$defs/stringList"}
+      }
+    }
+  }
+}

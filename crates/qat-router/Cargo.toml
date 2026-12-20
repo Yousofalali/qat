@@ -1,0 +1,25 @@
+[package]
+name = "qat-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hybrid DeepSeek cloud / local ONNX inference router for PROJECT QAT"
+
+[lib]
+name = "qat_router"
+path = "src/lib.rs"
+
+[dependencies]
+blake3.workspace = true
+# `tls-native` completes the workspace `download-binaries` feature: ort-sys uses
+# ureq to fetch the ONNX Runtime archive at build time and ureq needs a TLS
+# backend selected by the consuming crate.
+ort = { workspace = true, features = ["tls-native"] }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

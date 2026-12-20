@@ -1,0 +1,137 @@
+{
+  "schema": "qat.wave-state.v1",
+  "campaign": "PROJECT QAT (قَطّ)",
+  "version": "1.0.0",
+  "current_wave": 5,
+  "started_utc": "2026-12-20T13:43:00.9672976Z",
+  "waves": {
+    "0": {
+      "status": "complete",
+      "gate": "toolchain verified",
+      "completed_utc": "2026-12-20T13:57:58.6520246Z",
+      "evidence": [
+        "qat/.state/evidence/wave0-toolchain.log"
+      ]
+    },
+    "1": {
+      "status": "complete",
+      "gate": "cargo check --workspace; cargo test -p qat-core",
+      "completed_utc": "2026-12-20T14:36:58.3075604Z",
+      "evidence": [
+        "qat/.state/evidence/wave0-toolchain.log",
+        "qat/.state/evidence/wave1-base-tests.log",
+        "qat/.state/evidence/wave1-router-tests.log",
+        "qat/.state/evidence/wave1-core-test-first.log",
+        "qat/.state/evidence/wave1-workspace-check.log",
+        "qat/.state/WAVE_1_HANDOFF.md"
+      ],
+      "note": "cargo check --workspace exit 0; base tests green; full workspace test 492 passed / 0 failed."
+    },
+    "2": {
+      "status": "complete",
+      "gate": "cargo test --workspace; pytest",
+      "completed_utc": "2026-12-20T15:11:46.673281Z",
+      "evidence": [
+        "qat/.state/evidence/wave2-workspace-tests.log",
+        "qat/.state/evidence/wave2-pytest-first.log",
+        "qat/.state/evidence/wave2-cybernetics-first.log",
+        "qat/.state/evidence/wave2-ledger-cybernetics-retest.log",
+        "qat/.state/WAVE_2_HANDOFF.md",
+        "qat/.state/evidence/wave2-pytest-first.log",
+        "qat/.state/evidence/cargo-audit.log"
+      ],
+      "note": "cargo test --workspace: 492 passed, 0 failed; pytest 54 passed; QAT Bench v0 QB-01..04 20/20 trials (4/12 measured; QB-07 BLOCKED no WSL2)."
+    },
+    "3": {
+      "status": "complete",
+      "gate": "qat-rsi wasm synthesis integration test",
+      "completed_utc": "2026-12-20T14:36:58.3075604Z",
+      "evidence": [
+        "qat/.state/evidence/wave3-rsi-tests.log",
+        "qat/.state/evidence/smoke-ffi-engine.log",
+        "qat/.state/WAVE_3_HANDOFF.md"
+      ]
+    },
+    "4": {
+      "status": "complete",
+      "gate": "flutter analyze; flutter test (88); flutter build windows --release; HUD THE RELIEF V2",
+      "completed_utc": "2026-12-20T15:11:46.6798767Z",
+      "evidence": [
+        "qat/.state/evidence/wave4-flutter-analyze.log",
+        "qat/.state/evidence/wave4-flutter-tests.log",
+        "qat/.state/evidence/wave4-baseline-build.log",
+        "qat/.state/WAVE_4_HANDOFF.md",
+        "qat/.state/evidence/final-flutter-analyze.log",
+        "qat/.state/evidence/final-flutter-tests.log",
+        "qat/.state/evidence/final-flutter-release-build.log",
+        "qat/.state/evidence/final-hud-window.png",
+        "qat/.state/WAVE_5_HANDOFF.md"
+      ],
+      "note": "THE RELIEF default; 88/88 Flutter tests; analyze clean; 2904x1768 DPI-aware live capture."
+    },
+    "5": {
+      "status": "complete",
+      "gate": "release build + installers + README + E2E smoke",
+      "completed_utc": "2026-12-20T15:11:46.7676356Z",
+      "evidence": [
+        "qat/.state/evidence/final-release-cli-build.log",
+        "qat/.state/evidence/final-flutter-release-build.log",
+        "qat/.state/evidence/final-package-release.log",
+        "qat/.state/evidence/final-smoke.log",
+        "qat/.state/evidence/final-smoke-summary.json",
+        "qat/.state/evidence/final-hud-window.png",
+        "qat/.state/evidence/cargo-audit.log",
+        "qat/.state/evidence/sbom-cyclonedx.log",
+        "qat/.state/FINAL_BUILD_MANIFEST.json",
+        "qat/.state/WAVE_5_HANDOFF.md"
+      ],
+      "note": "Final CLI/HUD/zip/installer staged; final smoke 8/8; manifest + SBOM; README/HUD docs updated."
+    }
+  },
+  "toolchain": {
+    "rustc": "1.100.1",
+    "cargo": "1.100.1",
+    "rustup": "1.29.3",
+    "targets": [
+      "x86_64-pc-windows-msvc",
+      "wasm32-wasip2"
+    ],
+    "flutter": "3.50.3",
+    "dart": "3.14.3",
+    "python": "3.13.17",
+    "uv": "0.13.9",
+    "node": "24.20.0",
+    "visual_studio": "BuildTools 2022 17.14.45 (MSVC 14.44.35207, Windows SDK 10.0.26100.0)",
+    "flutter_rust_bridge_codegen": "2.13.0",
+    "wsl2": "UNVERIFIED - Windows Subsystem for Linux is not installed on this host",
+    "zword": "built from raw/zword v0.2.3 (Apache-2.0): qat/.state/build/zword-target/release/zword.exe"
+  },
+  "handoffs": [
+    "WAVE_5_HANDOFF.md"
+  ],
+  "updated_utc": "2026-12-20T15:11:46.778036Z",
+  "linux_ring0_status": "UNVERIFIED: WSL2 is not installed; Linux eBPF modules are cfg-gated and excluded from Windows claims",
+  "handoff_files": [
+    "qat/.state/WAVE_1_HANDOFF.md",
+    "qat/.state/WAVE_2_HANDOFF.md",
+    "qat/.state/WAVE_3_HANDOFF.md",
+    "qat/.state/WAVE_4_HANDOFF.md",
+    "qat/.state/WAVE_5_HANDOFF.md"
+  ],
+  "test_totals": {
+    "workspace_passed": 492,
+    "workspace_failed": 0,
+    "flutter_tests": 88,
+    "pytest_baseline": 54,
+    "rsi_tests": 39,
+    "hud_live": 6
+  },
+  "final_smoke": {
+    "ok": true,
+    "steps": 8,
+    "evidence": "qat/.state/evidence/final-smoke.log",
+    "summary": "qat/.state/evidence/final-smoke-summary.json"
+  },
+  "final_build_manifest": "qat/.state/FINAL_BUILD_MANIFEST.json",
+  "release_version": "1.0.0"
+}

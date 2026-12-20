@@ -1,0 +1,10 @@
+[OK] doctor - ledger valid=True; route=local:ForcedLocal; WSL2=unavailable
+[OK] scope - default-deny -> mint 4137afd2-ff23-439c-98ec-afe96bf46ec6 -> allow localhost -> deny outside
+[OK] ledger-write-verify - 3 records; head 42077d09d21c68c1; blake3/sha256/ed25519 valid
+[OK] time-travel - prefix 62f6898c9e97 -> 1 node; head -> 3 nodes
+[OK] sijill-proof - clean proof verifies; one-label tamper rejected (exit 1); Markdown exported=2162 bytes
+[OK] ledger-tamper - signature mutation on sequence 1 detected; verify exit 1; localised
+[OK] rsi-wasm-pipeline - real cargo build wasm32-wasip2 + sandbox + hot-mount + invoke + hot-swap + signed skill; log C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\final\07-rsi-pipeline.log
+[OK] hud-launch - qat.exe pid 32524 title 'QAT | قَطّ — Agent Flight Recorder'; qat_core.dll loaded; screenshot C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\final\08-hud-window.png
+
+SMOKE_OK=True summary=C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\final\smoke-summary.json

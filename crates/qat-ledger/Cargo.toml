@@ -1,0 +1,26 @@
+[package]
+name = "qat-ledger"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT tamper-evident evidence ledger: SQLite WAL, Ed25519-signed BLAKE3/SHA-256 hash chain, rkyv record bodies, and signed Sijill proof export."
+
+[lib]
+name = "qat_ledger"
+path = "src/lib.rs"
+
+[dependencies]
+blake3.workspace = true
+chrono.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+rand.workspace = true
+rkyv.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

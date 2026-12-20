@@ -1,0 +1,222 @@
+warning: unused workspace dependency `anyhow`
+  --> Cargo.toml:43:1
+   |
+43 | anyhow = "1.0"
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `anyhow`
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `clap`
+  --> Cargo.toml:49:1
+   |
+49 | clap = { version = "4.5", features = ["derive", "env"] }
+   | ^^^^
+   |
+help: consider removing the workspace dependency `clap`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `qat-cybernetics`
+  --> Cargo.toml:42:1
+   |
+42 | qat-cybernetics = { path = "crates/qat-cybernetics" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-cybernetics`
+warning: unused workspace dependency `qat-forge`
+  --> Cargo.toml:38:1
+   |
+38 | qat-forge = { path = "crates/qat-forge" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-forge`
+warning: unused workspace dependency `qat-hud`
+  --> Cargo.toml:36:1
+   |
+36 | qat-hud = { path = "crates/qat-hud" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-hud`
+warning: unused workspace dependency `qat-re`
+  --> Cargo.toml:37:1
+   |
+37 | qat-re = { path = "crates/qat-re" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `qat-re`
+warning: unused workspace dependency `qat-ring0`
+  --> Cargo.toml:40:1
+   |
+40 | qat-ring0 = { path = "crates/qat-ring0" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-ring0`
+warning: unused workspace dependency `qat-rsi`
+  --> Cargo.toml:41:1
+   |
+41 | qat-rsi = { path = "crates/qat-rsi" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-rsi`
+warning: unused workspace dependency `qat-strike`
+  --> Cargo.toml:39:1
+   |
+39 | qat-strike = { path = "crates/qat-strike" }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-strike`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=30.0.0"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/qat-os/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 20 warnings
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+    Finished `test` profile [optimized] target(s) in 5.58s
+     Running unittests src\lib.rs (target\debug\build\qat-router/8681a48796d16376\out\qat_router-8681a48796d16376.exe)
+
+running 28 tests
+test anomaly::tests::tokenizer_does_not_rewrite_non_ipv4_dotted_numbers ... ok
+test anomaly::tests::lcs_similarity_is_one_for_identical_and_zero_for_disjoint ... ok
+test anomaly::tests::tokenizer_normalizes_numbers_ips_hex_and_uuids ... ok
+test config::tests::completions_url_accepts_base_and_full_forms ... ok
+test config::tests::default_config_uses_contract_defaults ... ok
+test config::tests::loopback_detection_and_credentials ... ok
+test config::tests::probe_addr_is_derived_from_endpoint_when_unset ... ok
+test config::tests::probe_target_accepts_url_form ... ok
+test config::tests::qat_key_takes_precedence_over_generic_key ... ok
+test config::tests::from_lookup_reads_all_documented_variables ... ok
+test anomaly::tests::empty_lines_score_zero_and_are_not_anomalies ... ok
+test embedding::tests::empty_and_punctuation_only_inputs_produce_unit_vectors ... ok
+test embedding::tests::hashing_embedding_is_deterministic_and_normalized ... ok
+test anomaly::tests::score_is_bounded_and_backend_is_identified ... ok
+test embedding::tests::normalize_vector_handles_zero_and_non_finite ... ok
+test anomaly::tests::obvious_anomalies_are_flagged ... ok
+test anomaly::tests::online_learning_absorbs_normal_formats_but_not_anomalies ... ok
+test embedding::tests::vector_from_output_handles_rank_two_three_and_bad_shapes ... ok
+test embedding::tests::related_texts_are_closer_than_unrelated_texts ... ok
+test anomaly::tests::baseline_lines_are_not_anomalies ... ok
+test whisper::tests::byte_level_decoder_round_trips_gpt2_style_tokens ... ok
+test whisper::tests::meta_defaults_follow_whisper_conventions ... ok
+test whisper::tests::features_validate_dimensions_and_finiteness ... ok
+test whisper::tests::argmax_ignores_non_finite_values ... ok
+test embedding::tests::wordpiece_tokenizer_matches_bert_style_vocab ... ok
+test embedding::tests::wordpiece_truncates_to_max_length ... ok
+test whisper::tests::whisper_vocab_decodes_ids_and_skips_special_tokens ... ok
+test whisper::tests::missing_models_construct_but_transcribe_reports_model_unavailable ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\onnx_fixtures.rs (target\debug\build\qat-router/1d25446fd06ac2bf\out\onnx_fixtures-1d25446fd06ac2bf.exe)
+
+running 3 tests
+test token_mode_embedding_runs_wordpiece_and_mean_pooling ... ok
+test invalid_model_contract_falls_back_without_failing_construction ... ok
+test feature_embedding_anomaly_and_whisper_sessions_execute ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\router_integration.rs (target\debug\build\qat-router/d361ddb1e4ed117c\out\router_integration-d361ddb1e4ed117c.exe)
+
+running 20 tests
+test cloud_request_builder_validates_inputs ... ok
+test prefix_digest_covers_leading_system_messages_and_ignores_later_system_turns ... ok
+test cloud_request_builder_sorts_tools_and_prepends_system_prompt ... ok
+test config_from_lookup_matches_documented_environment_variables ... ok
+test content_parts_legacy_function_call_and_missing_fields_are_parsed ... ok
+test parallel_tool_call_parsing_and_usage_extraction ... ok
+test prefix_digest_is_insensitive_to_tool_schema_key_order ... ok
+test prefix_digest_is_stable_across_turns_tool_order_and_generation_controls ... ok
+test wire_types_serialize_with_documented_shapes_and_round_trip ... ok
+test invalid_requests_are_rejected_before_routing ... ok
+test router_is_send_and_sync_for_arc_runtime_sharing ... ok
+test local_backends_fallback_to_hashing_and_statistical_without_models ... ok
+test protocol_error_falls_back_to_local_survival ... ok
+test http_error_falls_back_to_local_survival_and_keeps_connectivity ... ok
+test cloud_route_sends_openai_request_and_parses_parallel_tool_calls ... ok
+test construction_tolerates_corrupt_model_files ... ok
+test air_gap_switch_blocks_cloud_and_connectivity_probe ... ok
+test forced_local_route_skips_network_and_returns_deterministic_brief ... ok
+test connectivity_probe_reports_reachable_then_closed_targets ... ok
+test transport_failure_marks_offline_and_falls_back ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+
+   Doc-tests qat_router
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

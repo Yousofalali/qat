@@ -1,0 +1,148 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=36.0.8"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project Contributors"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/Yousofalali/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 11 warnings
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
+    Finished `test` profile [optimized] target(s) in 7.57s
+     Running unittests src\lib.rs (target\debug\build\qat-rsi/9ac71fbe47a0f490\out\qat_rsi-9ac71fbe47a0f490.exe)
+
+running 24 tests
+test operations::tests::hex_decode_matches_reference_cases ... ok
+test operations::tests::expression_parser_validates_types_and_evaluates ... ok
+test operations::tests::key_value_parser_is_canonical_and_reports_line_numbers ... ok
+test operations::tests::merged_test_cases_keep_caller_expectations_first ... ok
+test operations::tests::names_and_versions_are_strict ... ok
+test operations::tests::json_normalizer_sorts_keys_and_preserves_numbers ... ok
+test synthesizer::deepseek::tests::fenced_code_extraction_prefers_rust_blocks ... ok
+test synthesizer::deepseek::tests::fenced_code_extraction_rejects_missing_or_unclosed_fences ... ok
+test synthesizer::deepseek::tests::prompts_carry_wit_scaffold_semantics_and_examples ... ok
+test synthesizer::template::tests::generated_source_keeps_scaffold_and_markers_removed ... ok
+test synthesizer::template::tests::expression_codegen_emits_unique_temporaries_and_literals ... ok
+test synthesizer::template::tests::every_operation_renders_its_helpers ... ok
+test synthesizer::template::tests::invalid_expression_is_rejected_before_generation ... ok
+test tests::host_and_template_wit_are_identical ... ok
+test synthesizer::template::tests::synthesis_outcome_reports_template_backend_honestly ... ok
+test tests::template_body_markers_are_present_and_ordered ... ok
+test tests::template_lock_pins_wit_bindgen ... ok
+test util::tests::canonical_json_sorts_nested_object_keys ... ok
+test skill::tests::invalid_inputs_are_rejected ... ok
+test util::tests::hashes_are_lowercase_hex_of_expected_length ... ok
+test tests::on_disk_template_matches_embedded_copies ... ok
+test skill::tests::signing_key_is_persisted_and_reused ... ok
+test skill::tests::distill_writes_expected_bundle_and_verifies ... ok
+test skill::tests::tampering_with_skill_md_wasm_manifest_or_source_is_detected ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\deepseek_worker.rs (target\debug\build\qat-rsi/7942dc9dc9727482\out\deepseek_worker-7942dc9dc9727482.exe)
+
+running 2 tests
+test auto_synthesizer_falls_back_to_template_when_router_is_local ... ok
+test deepseek_worker_uses_hybrid_router_complete_and_source_builds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests\rsi_pipeline.rs (target\debug\build\qat-rsi/ffa41bd49a084b77\out\rsi_pipeline-ffa41bd49a084b77.exe)
+
+running 2 tests
+test synthesize_compile_mount_invoke_hot_swap_and_distill_signed_skill ... ok
+test every_template_operation_compiles_runs_and_matches_host_semantics ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.63s
+
+     Running tests\sandbox_limits.rs (target\debug\build\qat-rsi/139c5304af08bc9f\out\sandbox_limits-139c5304af08bc9f.exe)
+
+running 3 tests
+test input_output_and_configuration_limits_are_enforced ... ok
+test registry_mounts_only_after_every_sandbox_case_passes ... ok
+test fuel_and_epoch_limits_stop_a_hostile_infinite_loop_guest ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+   Doc-tests qat_rsi
+
+running 1 test
+test crates\qat-rsi\src\lib.rs - (line 29) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+

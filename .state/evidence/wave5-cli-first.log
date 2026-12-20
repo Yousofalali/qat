@@ -1,0 +1,155 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `qat-cybernetics`
+  --> Cargo.toml:42:1
+   |
+42 | qat-cybernetics = { path = "crates/qat-cybernetics" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-cybernetics`
+warning: unused workspace dependency `qat-forge`
+  --> Cargo.toml:38:1
+   |
+38 | qat-forge = { path = "crates/qat-forge" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-forge`
+warning: unused workspace dependency `qat-hud`
+  --> Cargo.toml:36:1
+   |
+36 | qat-hud = { path = "crates/qat-hud" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-hud`
+warning: unused workspace dependency `qat-re`
+  --> Cargo.toml:37:1
+   |
+37 | qat-re = { path = "crates/qat-re" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `qat-re`
+warning: unused workspace dependency `qat-ring0`
+  --> Cargo.toml:40:1
+   |
+40 | qat-ring0 = { path = "crates/qat-ring0" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-ring0`
+warning: unused workspace dependency `qat-rsi`
+  --> Cargo.toml:41:1
+   |
+41 | qat-rsi = { path = "crates/qat-rsi" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-rsi`
+warning: unused workspace dependency `qat-strike`
+  --> Cargo.toml:39:1
+   |
+39 | qat-strike = { path = "crates/qat-strike" }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-strike`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=30.0.0"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/qat-os/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 18 warnings
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+    Finished `test` profile [optimized] target(s) in 6.10s
+     Running unittests src\lib.rs (target\debug\build\qat-cli/8d666556cd356dc3\out\qat_cli-8d666556cd356dc3.exe)
+
+running 2 tests
+test tests::cli_definition_is_consistent ... ok
+test tests::scope_mint_parses_repeatable_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\qat-cli/58d20daa6513a627\out\qat-58d20daa6513a627.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_cli
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

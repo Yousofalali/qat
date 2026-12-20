@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- QAT original vector brand asset (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag; it is not an official state insignia and implies no government endorsement. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
+  <title id="title">QAT · قَطّ — Agent Flight Recorder</title>
+  <desc id="desc">QAT English and Arabic wordmark with a seven-pointed star, crimson ring and cyan blade. Original QAT vector artwork, 2026-12-20. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag. It is not an official state insignia and implies no government endorsement or affiliation. Brand assets (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0.</desc>
+  <defs>
+    <linearGradient id="l-pt" x1="8%" y1="0%" x2="86%" y2="100%">
+      <stop offset="0%" stop-color="#3C4754"/>
+      <stop offset="38%" stop-color="#1E252F"/>
+      <stop offset="100%" stop-color="#080B10"/>
+    </linearGradient>
+    <linearGradient id="l-cr" x1="10%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#D63A2D"/>
+      <stop offset="45%" stop-color="#C8281E"/>
+      <stop offset="100%" stop-color="#8E150E"/>
+    </linearGradient>
+    <linearGradient id="l-ob" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDF1F5"/>
+    </linearGradient>
+    <linearGradient id="l-blade" gradientUnits="userSpaceOnUse" x1="-86" y1="0" x2="252" y2="0">
+      <stop offset="0%" stop-color="#006E7E" stop-opacity="0.35"/>
+      <stop offset="26%" stop-color="#008CA0"/>
+      <stop offset="62%" stop-color="#00B9CF"/>
+      <stop offset="88%" stop-color="#4FE6F5"/>
+      <stop offset="100%" stop-color="#0FA9BD"/>
+    </linearGradient>
+    <filter id="l-shadow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="l-glow" x="-70%" y="-140%" width="240%" height="380%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <clipPath id="l-starclip"><path d="M 0 -150 L 30.59 -63.52 L 117.27 -93.52 L 68.73 -15.69 L 146.24 33.38 L 55.12 43.96 L 65.08 135.15 L 0 70.5 L -65.08 135.15 L -55.12 43.96 L -146.24 33.38 L -68.73 -15.69 L -117.27 -93.52 L -30.59 -63.52 Z"/></clipPath>
+    
+    <linearGradient id="l-word" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#151B24"/>
+      <stop offset="100%" stop-color="#090C11"/>
+    </linearGradient>
+    <linearGradient id="l-ar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CE3125"/>
+      <stop offset="100%" stop-color="#9B1810"/>
+    </linearGradient>
+    <linearGradient id="l-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B9C1CA"/>
+      <stop offset="72%" stop-color="#B9C1CA" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#B9C1CA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="l-div" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A8B1BC" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#A8B1BC" stop-opacity="0.75"/>
+      <stop offset="78%" stop-color="#A8B1BC" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#A8B1BC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(164 200) scale(0.84)">
+    <g transform="translate(0 7)" opacity="0.20" filter="url(#l-shadow)">
+      <path d="M 0 -150 L 30.59 -63.52 L 117.27 -93.52 L 68.73 -15.69 L 146.24 33.38 L 55.12 43.96 L 65.08 135.15 L 0 70.5 L -65.08 135.15 L -55.12 43.96 L -146.24 33.38 L -68.73 -15.69 L -117.27 -93.52 L -30.59 -63.52 Z" fill="#0B1016"/>
+    </g>
+    <path d="M 0 -150 L 30.59 -63.52 L 117.27 -93.52 L 68.73 -15.69 L 146.24 33.38 L 55.12 43.96 L 65.08 135.15 L 0 70.5 L -65.08 135.15 L -55.12 43.96 L -146.24 33.38 L -68.73 -15.69 L -117.27 -93.52 L -30.59 -63.52 Z" fill="url(#l-pt)"/>
+    <g clip-path="url(#l-starclip)">
+      <path d="M 0 0 L 0 -150 L -30.59 -63.52 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L 117.27 -93.52 L 30.59 -63.52 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L 146.24 33.38 L 68.73 -15.69 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L 65.08 135.15 L 55.12 43.96 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L -65.08 135.15 L 0 70.5 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L -146.24 33.38 L -55.12 43.96 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L -117.27 -93.52 L -68.73 -15.69 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+      <path d="M 0 0 L 0 -150 L 30.59 -63.52 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L 117.27 -93.52 L 68.73 -15.69 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L 146.24 33.38 L 55.12 43.96 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L 65.08 135.15 L 0 70.5 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L -65.08 135.15 L -55.12 43.96 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L -146.24 33.38 L -68.73 -15.69 Z" fill="#000000" fill-opacity="0.10"/>
+      <path d="M 0 0 L -117.27 -93.52 L -30.59 -63.52 Z" fill="#000000" fill-opacity="0.10"/>
+    </g>
+    <path d="M 0 -150 L 30.59 -63.52 L 117.27 -93.52 L 68.73 -15.69 L 146.24 33.38 L 55.12 43.96 L 65.08 135.15 L 0 70.5 L -65.08 135.15 L -55.12 43.96 L -146.24 33.38 L -68.73 -15.69 L -117.27 -93.52 L -30.59 -63.52 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    <path d="M 0 -118.5 L 24.17 -50.18 L 92.65 -73.88 L 54.3 -12.39 L 115.53 26.37 L 43.54 34.73 L 51.42 106.76 L 0 55.7 L -51.42 106.76 L -43.54 34.73 L -115.53 26.37 L -54.3 -12.39 L -92.65 -73.88 L -24.17 -50.18 Z" fill="url(#l-cr)" stroke="#FF8B79" stroke-opacity="0.35" stroke-width="1.1"/>
+    <path d="M 0 -93.75 L 19.12 -39.7 L 73.3 -58.45 L 42.96 -9.8 L 91.4 20.86 L 34.45 27.47 L 40.68 84.47 L 0 44.06 L -40.68 84.47 L -34.45 27.47 L -91.4 20.86 L -42.96 -9.8 L -73.3 -58.45 L -19.12 -39.7 Z" fill="url(#l-ob)"/>
+    <path d="M 0 -93.75 L 19.12 -39.7 L 73.3 -58.45 L 42.96 -9.8 L 91.4 20.86 L 34.45 27.47 L 40.68 84.47 L 0 44.06 L -40.68 84.47 L -34.45 27.47 L -91.4 20.86 L -42.96 -9.8 L -73.3 -58.45 L -19.12 -39.7 Z" fill="none" stroke="#0B0E13" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M 0 -60.75 L 12.39 -25.72 L 47.5 -37.88 L 27.84 -6.35 L 59.23 13.52 L 22.32 17.8 L 26.36 54.73 L 0 28.55 L -26.36 54.73 L -22.32 17.8 L -59.23 13.52 L -27.84 -6.35 L -47.5 -37.88 L -12.39 -25.72 Z" fill="none" stroke="#0B0E13" stroke-opacity="0.28" stroke-width="1.2"/>
+    <g transform="rotate(-44)">
+      <g filter="url(#l-glow)" opacity="0.50"><path d="M -86 0 C -48 -5.2 16 -8.2 68 -6.2 C 128 -4 200 -1.6 252 0 C 200 1.6 128 4 68 6.2 C 16 8.2 -48 5.2 -86 0 Z" fill="#00C6DD"/></g>
+      <path d="M -86 0 C -48 -5.2 16 -8.2 68 -6.2 C 128 -4 200 -1.6 252 0 C 200 1.6 128 4 68 6.2 C 16 8.2 -48 5.2 -86 0 Z" fill="#F7F9FB" stroke="#F7F9FB" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M -86 0 C -48 -5.2 16 -8.2 68 -6.2 C 128 -4 200 -1.6 252 0 C 200 1.6 128 4 68 6.2 C 16 8.2 -48 5.2 -86 0 Z" fill="url(#l-blade)" stroke="#044E5B" stroke-opacity="0.45" stroke-width="1"/>
+      <path d="M -82 0 C -36 0.8 96 0.7 246 0" fill="none" stroke="#F4FEFF" stroke-opacity="0.95" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="338" y="212" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="7" fill="url(#l-word)">QAT</text>
+  <rect x="836" y="86" width="2" height="154" fill="url(#l-div)"/>
+  <text x="884" y="216" font-family="Tahoma, 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Arial, sans-serif" font-size="172" font-weight="700" fill="url(#l-ar)">قَطّ</text>
+  <rect x="338" y="276" width="858" height="1.2" fill="url(#l-rule)"/>
+  <text x="338" y="320" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="8.4" fill="#47525E">AGENT FLIGHT RECORDER</text>
+  <circle cx="1008" cy="313" r="3.2" fill="#C8281E"/>
+  <text x="1024" y="319" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace" font-size="14.5" font-weight="400" letter-spacing="3.4" fill="#6A7581">AQABA · JORDAN</text>
+</svg>

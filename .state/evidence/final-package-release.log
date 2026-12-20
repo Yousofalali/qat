@@ -1,0 +1,159 @@
+
+==> Checking repository layout
+  [OK] Version 1.0.0 (Cargo.toml)
+  [OK] Repository root: C:\Users\Yousof\Desktop\QATT\qat
+  [OK] Dist directory: C:\Users\Yousof\Desktop\QATT\qat\dist
+  [i]  Skipping CLI build (-SkipCliBuild); reusing target\release\qat.exe.
+  [i]  Skipping Flutter build (-SkipFlutterBuild); reusing the existing Flutter Windows release bundle.
+  [OK] CLI smoke test: qat 1.0.0
+  [OK] Flutter bundle: C:\Users\Yousof\Desktop\QATT\qat\app\build\windows\x64\runner\Release (qat.exe built 2026-12-20T15:01:28Z)
+
+==> Staging dist\qat payload
+  [OK] qat.exe (CLI)
+  [OK] qat-hud.exe, qat_core.dll, flutter_windows.dll, data\ (Flutter HUD)
+  [!]  tools\zword.THIRD-PARTY-NOTICES.txt is absent: zword's own third-party notice is NOT bundled (gated in THIRD_PARTY_NOTICES.md).
+  [OK] tools\zword.exe + zword.LICENSE + zword.BUILD_COMMIT.txt
+  [OK] LICENSE, NOTICE, CREDITS.md, THIRD_PARTY_NOTICES.md
+  [OK] README.md
+  [!]  ONNX Runtime ThirdPartyNotices.txt (v1.31.0) is not bundled; place it at packaging/notices/onnxruntime-ThirdPartyNotices.txt (see THIRD_PARTY_NOTICES.md section 3).
+
+==> Writing manifest.json and SHA256SUMS.txt
+  [OK] manifest.json: 38 payload files hashed; SHA256SUMS.txt covers manifest.json too
+  [OK] Staged tree: C:\Users\Yousof\Desktop\QATT\qat\dist\qat
+
+==> Creating qat-v1.0.0-windows-x64.zip
+  [OK] qat-v1.0.0-windows-x64.zip  (63.7 MB, sha256 cd621af3315694b2af5acf9a00e4a18c4177417779bd934cb3a9aab252d72f3d)
+
+==> Compiling installer/qat.iss with C:\Users\Yousof\AppData\Local\Programs\Inno Setup 6\ISCC.exe
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.4
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Users\Yousof\AppData\Local\Programs\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Parsing [Setup] section, line 34
+Parsing [Setup] section, line 35
+Parsing [Setup] section, line 36
+Parsing [Setup] section, line 37
+Parsing [Setup] section, line 38
+Parsing [Setup] section, line 39
+Parsing [Setup] section, line 40
+Parsing [Setup] section, line 41
+Parsing [Setup] section, line 42
+Parsing [Setup] section, line 43
+Parsing [Setup] section, line 44
+Parsing [Setup] section, line 45
+Parsing [Setup] section, line 46
+Parsing [Setup] section, line 47
+Parsing [Setup] section, line 49
+Parsing [Setup] section, line 50
+Parsing [Setup] section, line 51
+Parsing [Setup] section, line 52
+Parsing [Setup] section, line 53
+Parsing [Setup] section, line 54
+Parsing [Setup] section, line 55
+Parsing [Setup] section, line 56
+Parsing [Setup] section, line 57
+Parsing [Setup] section, line 58
+Parsing [Setup] section, line 59
+Parsing [Setup] section, line 60
+Parsing [Setup] section, line 61
+Parsing [Setup] section, line 62
+Parsing [Setup] section, line 63
+Reading file (LicenseFile)
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+Parsing [Languages] section, line 66
+   Reading file: C:\Users\Yousof\AppData\Local\Programs\Inno Setup 6\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [Languages] section, line 66
+   Reading file: C:\Users\Yousof\AppData\Local\Programs\Inno Setup 6\Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 69
+Parsing [Icons] section, line 78
+Parsing [Icons] section, line 81
+Parsing [Icons] section, line 82
+Parsing [Icons] section, line 83
+Parsing [Run] section, line 86
+Parsing [Files] section, line 75
+Compiling [Code] section
+Deleting qat-v1.0.0-windows-x64-setup.exe from output directory
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\CREDITS.md
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\flutter_windows.dll
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\LICENSE
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\manifest.json
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\native_assets.json
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\NOTICE
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\qat-hud.exe
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\qat.exe
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\qat_core.dll
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\README.md
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\SHA256SUMS.txt
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\THIRD_PARTY_NOTICES.md
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\app.so
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\icudtl.dat
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\AssetManifest.bin
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\FontManifest.json
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\NativeAssetsManifest.json
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\NOTICES.Z
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\50ea6e67
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\7ca960de
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\876d69d8
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\BRAND_NOTES.md
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\c4689701
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\d36a78b2
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\ed91b0b6
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\hud-concept-1344x756.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-banner-1344x756.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-emblem.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-logo-1024.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-logo-256.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-logo-512.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-mark-512.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\assets\brand\qat-og-1280x640.png
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\fonts\MaterialIcons-Regular.otf
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\shaders\ink_sparkle.frag
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\shaders\qat_atmosphere.frag
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\data\flutter_assets\shaders\stretch_effect.frag
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\tools\zword.BUILD_COMMIT.txt
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\tools\zword.exe
+   Compressing: C:\Users\Yousof\Desktop\QATT\qat\dist\qat\tools\zword.LICENSE
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+
+Successful compile (32.469 sec). Resulting Setup program filename is:
+C:\Users\Yousof\Desktop\QATT\qat\dist\qat-v1.0.0-windows-x64-setup.exe
+  [OK] qat-v1.0.0-windows-x64-setup.exe  (40.8 MB, sha256 32aac497cf02d009afd0f55f44de5bddb9355cf8933489a2b7fea099abcd3171)
+
+==> Package summary
+  Staged tree: C:\Users\Yousof\Desktop\QATT\qat\dist\qat
+  Zip:         C:\Users\Yousof\Desktop\QATT\qat\dist\qat-v1.0.0-windows-x64.zip
+  Installer:   C:\Users\Yousof\Desktop\QATT\qat\dist\qat-v1.0.0-windows-x64-setup.exe
+  Checksums:   C:\Users\Yousof\Desktop\QATT\qat\dist\SHA256SUMS.txt
+  Checksums:   C:\Users\Yousof\Desktop\QATT\qat\dist\SHA256SUMS-windows-x64.txt
+
+  Warnings / open notice gates:
+    - tools\zword.THIRD-PARTY-NOTICES.txt is absent: zword's own third-party notice is NOT bundled (gated in THIRD_PARTY_NOTICES.md).
+    - ONNX Runtime ThirdPartyNotices.txt (v1.31.0) is not bundled; place it at packaging/notices/onnxruntime-ThirdPartyNotices.txt (see THIRD_PARTY_NOTICES.md section 3).
+
+  [OK] Windows package staging complete.

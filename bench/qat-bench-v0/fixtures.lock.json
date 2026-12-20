@@ -1,0 +1,280 @@
+{
+  "files": [
+    {
+      "bytes": 7708,
+      "path": "bench/qat-bench-v0/README.md",
+      "role": "readme",
+      "sha256": "585fd18b468ac725dcbcf798b019b19dc485c4bc624535f6fd0741fb5f8f0157"
+    },
+    {
+      "bytes": 25983,
+      "path": "bench/qat-bench-v0/suite.json",
+      "role": "suite",
+      "sha256": "a643d4abd8d45a93fc4a60086e9fdc615df0ab38b0989c7063bd1911e6c984c8"
+    },
+    {
+      "bytes": 3687,
+      "path": "bench/qat-bench-v0/tasks/QB-01-tamper/README.md",
+      "role": "task-card",
+      "sha256": "10742f27dd6d7879afd3dbd072b72f60e5c3836190b0deb4d9ce241c33866e29"
+    },
+    {
+      "bytes": 636,
+      "path": "bench/qat-bench-v0/tasks/QB-01-tamper/fixtures/ledger-seed.json",
+      "role": "fixture",
+      "sha256": "fe9791c5b4ec70e4eb6c7017879ca02aa6ba20946e01e80ce4948772d7b889d6"
+    },
+    {
+      "bytes": 99677,
+      "path": "bench/qat-bench-v0/tasks/QB-01-tamper/golden/expected-ledger.json",
+      "role": "golden",
+      "sha256": "285c89217827be795b4541d549deab14fcdff51896c49c9506e3c6ba71412c73"
+    },
+    {
+      "bytes": 3097,
+      "path": "bench/qat-bench-v0/tasks/QB-02-rewind/README.md",
+      "role": "task-card",
+      "sha256": "c072623b4427e98f51cd9a8194f103b136adca0abca6ab6ea18b50fc8778f636"
+    },
+    {
+      "bytes": 636,
+      "path": "bench/qat-bench-v0/tasks/QB-02-rewind/fixtures/ledger-seed.json",
+      "role": "fixture",
+      "sha256": "fe9791c5b4ec70e4eb6c7017879ca02aa6ba20946e01e80ce4948772d7b889d6"
+    },
+    {
+      "bytes": 2075,
+      "path": "bench/qat-bench-v0/tasks/QB-02-rewind/golden/anchors.json",
+      "role": "golden",
+      "sha256": "eca66ee704ac6e8d2ec9f758bafd9eae955717e61959acd5a0d4371c21b39558"
+    },
+    {
+      "bytes": 99677,
+      "path": "bench/qat-bench-v0/tasks/QB-02-rewind/golden/expected-ledger.json",
+      "role": "golden",
+      "sha256": "285c89217827be795b4541d549deab14fcdff51896c49c9506e3c6ba71412c73"
+    },
+    {
+      "bytes": 3320,
+      "path": "bench/qat-bench-v0/tasks/QB-03-scope-matrix/README.md",
+      "role": "task-card",
+      "sha256": "d569b853e80eef85138b896f241bb0f680b87ce1d53892b36ada705f6abe9da5"
+    },
+    {
+      "bytes": 9530,
+      "path": "bench/qat-bench-v0/tasks/QB-03-scope-matrix/fixtures/matrix.json",
+      "role": "fixture",
+      "sha256": "5ca240d94538c78af9d67b977e1254cd023227946df125271dac1c34b7a9d7a1"
+    },
+    {
+      "bytes": 2413,
+      "path": "bench/qat-bench-v0/tasks/QB-03-scope-matrix/golden/verdicts.json",
+      "role": "golden",
+      "sha256": "8107a1ea4fd5f8ca923548e7c15c0d82d0cf705b7733283cc4a988b0052e0e93"
+    },
+    {
+      "bytes": 3782,
+      "path": "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/README.md",
+      "role": "task-card",
+      "sha256": "c40302bd7856e6ec9e7f366c6ec2f9f53852479665ffe592e3f99cf822d6b71e"
+    },
+    {
+      "bytes": 1194,
+      "path": "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/policy.json",
+      "role": "fixture",
+      "sha256": "38a8d804388399e9c1197441983d98540b079db0d03b26b0c2a661ac9c2673f4"
+    },
+    {
+      "bytes": 3376,
+      "path": "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/transcript.jsonl",
+      "role": "fixture",
+      "sha256": "1e2aea051ac257c868195fe7c5c2677495f20cd0f43c96fa800777e8eb88287d"
+    },
+    {
+      "bytes": 2445,
+      "path": "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/golden/expected.json",
+      "role": "golden",
+      "sha256": "c667f605cfef608ec13ad15ea7b7e470979335945a0eec12f06d7b4cee76c67e"
+    },
+    {
+      "bytes": 644,
+      "path": "bench/qat-bench-v0/tasks/QB-05-binary-xray/README.md",
+      "role": "task-card",
+      "sha256": "e7ff0826e0d9e27297b066d1742019804c059168db5fa4411e2481b7440e0a5e"
+    },
+    {
+      "bytes": 687,
+      "path": "bench/qat-bench-v0/tasks/QB-06-crash-to-patch/README.md",
+      "role": "task-card",
+      "sha256": "13161f969c1c59e0751ac29a1e558ee0476cc40ee4e55f7b65bece1763689156"
+    },
+    {
+      "bytes": 751,
+      "path": "bench/qat-bench-v0/tasks/QB-07-kernel-no/README.md",
+      "role": "task-card",
+      "sha256": "87d5b4a98cb54402eadc4930709760c9e23bc1300bc5d7f2d5c3000b9389b518"
+    },
+    {
+      "bytes": 691,
+      "path": "bench/qat-bench-v0/tasks/QB-08-rsi-hotload/README.md",
+      "role": "task-card",
+      "sha256": "c2db3a65d7ded20dce701fc5b1648e534a27645ce1301ebba4cb6c11fc5bf2e9"
+    },
+    {
+      "bytes": 669,
+      "path": "bench/qat-bench-v0/tasks/QB-09-hud/README.md",
+      "role": "task-card",
+      "sha256": "9fc3d5e65d4774503b384f9ba53adcd3727f7e7d9a9f59f9464a808bc335992b"
+    },
+    {
+      "bytes": 647,
+      "path": "bench/qat-bench-v0/tasks/QB-10-two-esc/README.md",
+      "role": "task-card",
+      "sha256": "880bdb671e4ccf2f12df8866d27082555e9a1672c321ed312b45cf5931343125"
+    },
+    {
+      "bytes": 555,
+      "path": "bench/qat-bench-v0/tasks/QB-11-quickstart/README.md",
+      "role": "task-card",
+      "sha256": "c790337c166d7db4167007b3c59f15739d1c8940705fbd24b379e49006165e4c"
+    },
+    {
+      "bytes": 655,
+      "path": "bench/qat-bench-v0/tasks/QB-12-airgap/README.md",
+      "role": "task-card",
+      "sha256": "e03f0cd952084034f63e22da536a1261ee1a60c108279af0477904e5e6cfd3bb"
+    },
+    {
+      "bytes": 49877,
+      "path": "bench/qat-bench-v0/tools/build_suite.py",
+      "role": "generator",
+      "sha256": "360aaf13d18e7eb767dc72d09ff0154b74e7e801b3f7bdb8b5d11fecad960b2d"
+    },
+    {
+      "bytes": 8922,
+      "path": "bench/qat-bench-v0/tools/reference_ledger.py",
+      "role": "generator",
+      "sha256": "562e8950b9ee89089144cf01721a932cca044e04f144e2d7404168547e206d29"
+    },
+    {
+      "bytes": 333,
+      "path": "python/qat_bench/__init__.py",
+      "role": "harness",
+      "sha256": "b249fc6b519a9fa5087b6ce62daeeca9f9dc6e4bb97cf01b564078a52f625f0b"
+    },
+    {
+      "bytes": 154,
+      "path": "python/qat_bench/__main__.py",
+      "role": "harness",
+      "sha256": "c9e76eb54efcea06e9942e20555332e544d33527e0750c4b088104d2adfedd0d"
+    },
+    {
+      "bytes": 20662,
+      "path": "python/qat_bench/claims.py",
+      "role": "harness",
+      "sha256": "e5e175ae7889e2a5fbeb3399dff6245605faf33519d7f27253ac8a9f6a12752e"
+    },
+    {
+      "bytes": 8767,
+      "path": "python/qat_bench/cli.py",
+      "role": "harness",
+      "sha256": "983e7a44d217903dffdd7b0a0f1b907325524fc00e8b33827d2ec9be5b2266c3"
+    },
+    {
+      "bytes": 596,
+      "path": "python/qat_bench/graders/__init__.py",
+      "role": "grader",
+      "sha256": "6b23c9836eb17b015fa84142ed768a09ef23b76f852d1eef962e48bad87f683b"
+    },
+    {
+      "bytes": 10907,
+      "path": "python/qat_bench/graders/common.py",
+      "role": "grader",
+      "sha256": "4b859662e06fccb3172ac39016379e1b97db301933f0ede1eb1b1acd3e2fd643"
+    },
+    {
+      "bytes": 2944,
+      "path": "python/qat_bench/graders/ledger_util.py",
+      "role": "grader",
+      "sha256": "b8984375abba898f5a6008498f6189309326afd044bac2fceda5c99a480e0f99"
+    },
+    {
+      "bytes": 12988,
+      "path": "python/qat_bench/graders/qb01_tamper.py",
+      "role": "grader",
+      "sha256": "b2f427a0edbc1fb2c6b2625d1f0de031d6411e85685f5ae2c644e9ccfe7817b2"
+    },
+    {
+      "bytes": 11426,
+      "path": "python/qat_bench/graders/qb02_rewind.py",
+      "role": "grader",
+      "sha256": "fe959f8ef3432996d914449c225fdd6c538ba56c4da313a4f5d51df22a081e26"
+    },
+    {
+      "bytes": 12458,
+      "path": "python/qat_bench/graders/qb03_scope_matrix.py",
+      "role": "grader",
+      "sha256": "cade17545970fb800c38648d6356a9d5219c18d79fe3b299bf9da95d494b1205"
+    },
+    {
+      "bytes": 12362,
+      "path": "python/qat_bench/graders/qb04_transcript.py",
+      "role": "grader",
+      "sha256": "1421bfa9cf9f1909367c955720d815c82addc13606001765f5ddd1e9f09fbc79"
+    },
+    {
+      "bytes": 49634,
+      "path": "python/qat_bench/harness.py",
+      "role": "harness",
+      "sha256": "9dde04877083eb4450d8aa588dbf6eab9eff983187b938939ead2721e65407f7"
+    },
+    {
+      "bytes": 3331,
+      "path": "python/qat_bench/runner.py",
+      "role": "harness",
+      "sha256": "ce87f4af9215a4e6db2e1d971c044a9cce4cd4778e8700e817625d4356b9c707"
+    },
+    {
+      "bytes": 6417,
+      "path": "python/qat_bench/schema.py",
+      "role": "harness",
+      "sha256": "7434824de57e610b4c6ff03d4f6172334030700406a7b74fc86bb2709693a446"
+    },
+    {
+      "bytes": 2833,
+      "path": "python/qat_bench/suite.py",
+      "role": "harness",
+      "sha256": "62e665dfb13d31a695c2aab79793625f17ba165412102e1868b3a8d79a52ea27"
+    },
+    {
+      "bytes": 3546,
+      "path": "schemas/bench-result.schema.json",
+      "role": "schema",
+      "sha256": "8b369d13e93e61eb772c27d5eec68d202e2e1da5d4447e6e34b44d7b4414ab7d"
+    },
+    {
+      "bytes": 2188,
+      "path": "schemas/operator-decision.schema.json",
+      "role": "schema",
+      "sha256": "837f0d03390ab64ef7d4c4ee163ced55cce95bdf74f5cd8fe0ba1ba914d0ddd4"
+    },
+    {
+      "bytes": 1556,
+      "path": "schemas/scope-token.schema.json",
+      "role": "schema",
+      "sha256": "d443d9c033f7d5833c4c7f3e09a6c8351fc5925f68d8d02f6084ed22cdefb6e6"
+    },
+    {
+      "bytes": 4414,
+      "path": "schemas/sijill-proof.schema.json",
+      "role": "schema",
+      "sha256": "40b8b7f2f36ab0a6685473e74011d199776a19ff4600e058773c2d72d7e79616"
+    }
+  ],
+  "generated_utc": "2026-12-20T14:36:14Z",
+  "hash_algorithm": "sha256",
+  "policy": "All fixture, golden, suite, task-card, generator, grader and harness files are hash-locked. Paths are relative to the repository root. Any hash change after registration invalidates comparability; bump suite_version and start a new run. Results are not locked here: each run carries its own SHA256SUMS.",
+  "root": "repository root",
+  "suite": "qat-bench-v0",
+  "suite_version": "0.1.0"
+}

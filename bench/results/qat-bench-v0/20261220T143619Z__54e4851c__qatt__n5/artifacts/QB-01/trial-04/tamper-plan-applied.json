@@ -1,0 +1,48 @@
+{
+  "applied": [
+    {
+      "field": "label",
+      "id": "T1",
+      "mutation": "replace the final character of the node label (bench-host-006 -> bench-host-00G)",
+      "preimage_sha256_after": "86f7db6ac7f52964341c7099b8f03e0410dd13ed9515bcaeb1e5bf2a0e1fc01f",
+      "preimage_sha256_before": "60f1f978db9c84a7d41cd713fc76937eb60d549b7b7ff817e370b1eeba477ab4",
+      "sequence": 7
+    },
+    {
+      "field": "attribute_value",
+      "id": "T2",
+      "mutation": "change the host role attribute value (host -> h0st)",
+      "preimage_sha256_after": "83cff02a5df388e8700feacc57208dc7d6a56278d6f245235e314e93cdc83f1e",
+      "preimage_sha256_before": "7dece34db2d29326003b0392754421f4bcccb6fd6dd5f28af69c281a2a403ef5",
+      "sequence": 42
+    },
+    {
+      "field": "parent_hash",
+      "id": "T3",
+      "mutation": "change the first hex character of the node's parent id",
+      "preimage_sha256_after": "0f62405391b4729c14612925568f2653fc32b4347b2288acb7f9f6ab60812f0e",
+      "preimage_sha256_before": "b66fddaebadb57840f3e92136dc47de37e9c5a6aa1a7739acc117e21cf061e70",
+      "sequence": 150
+    }
+  ],
+  "plan": [
+    {
+      "field": "label",
+      "id": "T1",
+      "mutation": "replace the final character of the node label (bench-host-006 -> bench-host-00G)",
+      "sequence": 7
+    },
+    {
+      "field": "attribute_value",
+      "id": "T2",
+      "mutation": "change the host role attribute value (host -> h0st)",
+      "sequence": 42
+    },
+    {
+      "field": "parent_hash",
+      "id": "T3",
+      "mutation": "change the first hex character of the node's parent id",
+      "sequence": 150
+    }
+  ]
+}

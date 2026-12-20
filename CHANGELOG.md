@@ -1,0 +1,319 @@
+# Changelog
+
+All notable changes to QAT (قَطّ) are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates are UTC.
+
+**Claim rule.** A number is a claim only when the claim register carries it and a
+receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md)
+and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
+Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
+
+## [1.0.0] - 2026-12-20
+
+Initial public release. **Windows 11 x64 is the verified host.** The launch claim
+surface is deliberately narrow — the **Agent Flight Recorder**: signed default-deny
+scope, a tamper-evident evidence ledger, deterministic replay and an
+offline-verifiable Sijill proof. Wider engines are **QAT Labs Preview**, outside the
+QAT Bench v0 claim. Known limits and not-yet items are stated below rather than left
+to inference.
+
+### Added
+
+#### Trust spine
+
+- **`qat-ledger`** — SQLite WAL store with rkyv record bodies; canonical JSON
+  preimages; BLAKE3 content IDs and SHA-256 digests; per-record Ed25519 signatures;
+  `prev_hash` chain plus a parent DAG; 11 node kinds; mandatory `observed` /
+  `inferred` evidence classes; deterministic checkout; signed `qat-sijill/1`
+  `.qat-proof` export and offline verification. Evidence: `crates/qat-ledger`,
+  [docs/QAT_PROOF_SPEC.md](docs/QAT_PROOF_SPEC.md), claims QATT-0001 and QATT-0002.
+- **`qat-scope`** — default-deny Ed25519 capability tokens with CIDR, domain
+  (exact plus strict-subdomain wildcard), process, binary SHA-256 and operation
+  grants; half-open TTL; revocation tombstones; target kinds do not cross-match;
+  `subject` is printed metadata, not an authorisation input in CLI v0. Evidence:
+  `crates/qat-scope`, claims QATT-0003 and QATT-0004.
+- **`qat-core`** — `QatRuntime { ledger, scope, router, bus }`, `authorize`,
+  `append_node`, `record_event`, `stats`; `QAT_HOME` is honoured.
+- **`qat-cli`** — `qat doctor [--fix] [--json]`; `scope mint|list|check|revoke`;
+  `ledger append|edge|verify|list|seed`; `replay [TARGET] [--proof PATH] [--json]`;
+  `proof verify <PATH>`; `mesh serve|join`; `ui` plus the no-argument HUD launch.
+  It does **not** contain `qat bench`, `qat arena`, `qat wrap`, `qat kill`,
+  `qat dispatch`, or `qat bunker`. Evidence: [docs/QUICKSTART.md](docs/QUICKSTART.md),
+  `.state/evidence/wave5-cli-extended.log`.
+- **`qat-ffi`** — Flutter Rust Bridge 2.13.0 service layer for the HUD over
+  `qat_core.dll`; FFI smoke covers init → analyze → RSI synthesis → kill switch
+  armed → snapshot verified → proof exported.
+
+#### HUD V2 — THE RELIEF
+
+- `app/` Flutter 3.50.3 / Dart 3.14.3 Windows desktop HUD. The opening view is
+  **THE RELIEF**: a stylised Aqaba coastline and Petra elevation with
+  subsea-to-kernel execution filaments in cyan (nominal), crimson (blocked /
+  intrusion) and platinum (observed); smoked-sapphire side planes for the zword
+  typed-C diff and the Sijill Merkle-DAG time-travel scrubber; a tactile bottom
+  rail with an event-driven waveform and the ESC ×2 kill switch. The five working
+  views remain Command Deck, Topology, Workbench, RSI Forge and Sijill.
+- States and captures: boot, empty, live, alert, replay, proof-verified and
+  degraded — 13 PNGs and a 15-second clip under
+  [docs/assets/hud/](docs/assets/hud/); widget goldens under `app/test/goldens/`.
+- Evidence: `flutter analyze` → "No issues found!" (`.state/evidence/final-flutter-analyze.log`);
+  `flutter test` → **88 passed** (`.state/evidence/final-flutter-tests.log`);
+  Windows release build; the `hud-launch` step in `.state/evidence/final-smoke.log`
+  passed (`SMOKE_OK=True`). HUD is **not** in QAT Bench v0; QB-09 and QB-10 are
+  `not_run`.
+- **Kill switch scope:** two Escape presses within 900 ms set a sticky trigger that
+  gates new HUD-initiated `analyze` / `rsi synthesize` commands through the FFI
+  layer. It does not revoke scope tokens, stop in-flight work or seal the ledger.
+  There is no CLI `qat kill`.
+
+#### QAT Bench v0
+
+- Twelve pre-registered tasks (QB-01..QB-12), n=5 trials, seed 1337; 45 locked
+  inputs; deterministic graders; independent ledger oracle; raw JSONL, fixtures,
+  goldens, summary and `SHA256SUMS` under the run directory.
+- Recorded run `20261220T143619Z__54e4851c__qatt__n5` (commit `54e4851c`,
+  debug-profile binary, one host, one runner): **QB-01..QB-04 passed 5/5 trials
+  (20/20); 7 tasks `not_run`; QB-07 `BLOCKED` (no WSL2); embedded suite score
+  4/12.** Six registered claims QATT-0001..QATT-0006, max level L1. No baseline
+  was run; no comparative claim is made. Evidence:
+  [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/CLAIMS.md](docs/CLAIMS.md),
+  [bench/qat-bench-v0/README.md](bench/qat-bench-v0/README.md), and the
+  [recorded run](bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md).
+- `python -m qat_bench verify <run>` → `verify: OK`; `python -m qat_bench claims
+  check` → `claims check: OK (6 claim(s), max level L1)`.
+
+#### QAT Labs Preview — outside the v1.0.0 benchmark claim
+
+- **`qat-mesh`** — QUIC mTLS (quinn 0.11 + rustls 0.23, ALPN `qat-mesh/1`) with a
+  local CA; wrong CA and wrong server name rejected. `qat mesh serve|join` is
+  exercised in the quickstart.
+- **`qat-router`** — optional DeepSeek-compatible cloud client, optional
+  ONNX/DirectML embedding, anomaly and Whisper fixtures, and a deterministic
+  local-survival brief (not a language model). Cloud routing is never required to
+  record, replay or verify.
+- **`qat-re`** — bounded zword v0.2.3 subprocess; typed-C pseudocode, CFG and
+  call-graph derivation, artifact routing, argv allowlists, Frida/Rizin command
+  builders.
+- **`qat-forge`** — intraprocedural C taint audit, libFuzzer harness generation,
+  deterministic mutation campaigns, crash triage, real unified diffs and
+  before/after patch verification.
+- **`qat-strike`** — scope-gated recon control plane, mission planner,
+  hash-chained agent memory, JSON-RPC 2.0 stdio MCP **client** and
+  `ScopedMcpRouter` (MCP protocol revision 2025-06-18; client only), loopback
+  operator broker, bilingual prompt probes. Not an MCP server; not MCP
+  2026-07-28; no conformance run; `allow_unregistered` defaults to true.
+- **`qat-ring0` + `qat-ring0-ebpf`** — host-neutral BPF-LSM policy
+  generation/evaluation, a real UDP DNS sinkhole, a real loopback HTTP decoy mesh
+  and ledger/bus wiring. On Windows every decision is `enforced=false` /
+  `backend="advisory"`. The Linux loader is `cfg(target_os = "linux")`,
+  type-checked only; no BPF object was built, loaded or attached. **Linux /
+  Ring-0: UNVERIFIED.**
+- **`qat-rsi`** — `wasm32-wasip2` tool synthesis, a Wasmtime sandbox (fuel, epoch,
+  memory, I/O caps), sandbox-verified hot mount and hot-swap, and Ed25519-signed
+  skill bundles (`SKILL.md`, `tool.wasm`, `source.rs`, `skill.json`, `skill.sig`).
+  The offline synthesizer is deterministic, not a model. Wasmtime is pinned to
+  36.0.25.
+- **`qat-cybernetics`**, **`qat-hud`**, **`qat-ffi`** — closed-loop coordinator,
+  Windows GDI/UIA capture with password redaction, Job Objects, debugger command
+  allowlist, double-Esc hook and FFI bridge.
+- Verified on the Windows host and **not** in the benchmark claim: `cargo test
+  --workspace` → **492 passed, 0 failed** on the recorded run
+  (`.state/evidence/wave2-workspace-tests.log`) and on a fresh pre-release re-run.
+  Linux paths remain unverified.
+
+#### Documentation, governance and licence
+
+- English/Arabic README; [docs/QUICKSTART.md](docs/QUICKSTART.md),
+  [docs/INSTALL.md](docs/INSTALL.md), [docs/DEMO.md](docs/DEMO.md),
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+  [docs/AGENT_FLIGHT_RECORDER.md](docs/AGENT_FLIGHT_RECORDER.md),
+  [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md),
+  [docs/CLAIMS.md](docs/CLAIMS.md), [docs/QAT_PROOF_SPEC.md](docs/QAT_PROOF_SPEC.md),
+  [docs/STANDARDS.md](docs/STANDARDS.md), [docs/OWASP_MAPPING.md](docs/OWASP_MAPPING.md),
+  [docs/COMPARISON.md](docs/COMPARISON.md), [docs/FAQ.md](docs/FAQ.md),
+  [docs/RELEASE.md](docs/RELEASE.md), [docs/BUILD_MANIFEST.md](docs/BUILD_MANIFEST.md),
+  [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md) and
+  [docs/PROVENANCE.md](docs/PROVENANCE.md).
+- Governance and community: [GOVERNANCE.md](GOVERNANCE.md),
+  [ACADEMY.md](ACADEMY.md), [SPONSORS.md](SPONSORS.md),
+  [.github/FUNDING.yml](.github/FUNDING.yml), issue templates (bug report, feature
+  request, claim correction), [.github/pull_request_template.md](.github/pull_request_template.md),
+  [docs/ROADMAP.md](docs/ROADMAP.md), this changelog,
+  [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md),
+  [SECURITY.md](SECURITY.md), [CITATION.cff](CITATION.cff) and [llms.txt](llms.txt).
+  No sponsor, university partnership, DOI or external evaluation is claimed.
+- Licence and provenance: original code under [Apache-2.0](LICENSE); the BPF-LSM C
+  program and the eBPF source it emits are a declared **GPL-2.0-only** exception
+  (separate kernel-loaded program; see [NOTICE](NOTICE)); per-upstream licences and
+  usage mode in [CREDITS.md](CREDITS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+  Copyleft / non-commercial upstreams are reference-only; no such code is copied
+  or linked. CycloneDX 1.5 Rust SBOM at [sbom/qat-1.0.0.cdx.json](sbom/qat-1.0.0.cdx.json)
+  plus per-crate files (Flutter/Dart is not in that SBOM).
+
+#### Brand — original vector artwork
+
+- [docs/logo.svg](docs/logo.svg): English/Arabic **QAT · قَطّ** lockup with a
+  seven-pointed star, crimson inner star and cyan blade (transparent; designed for
+  dark surfaces). [docs/logo-light.svg](docs/logo-light.svg) is the light-surface
+  variant; [docs/logo-mark.svg](docs/logo-mark.svg) is the icon-only mark on an
+  obsidian tile; [docs/hero_banner.svg](docs/hero_banner.svg) is the 1280×640
+  obsidian hero with Aqaba relief contours, `AGENT FLIGHT RECORDER`,
+  **Agents act. QAT proves.** and **From Aqaba, with proof.**
+- Raster fallbacks and supporting PNGs: [docs/banner.png](docs/banner.png) (1280×640),
+  `docs/assets/brand/hero-1200x630.png`, transparent and composited lockups, the
+  mark at 512/1024 and favicon PNGs at 32/64/180/256.
+- **Provenance note.** The supplied raster emblem is eight-pointed; the vector
+  seven-pointed star is a deliberate original alternative inspired by the
+  seven-pointed star of the Jordanian flag. It is not an official state insignia
+  and implies no government endorsement. Brand assets are © 2026 Yousof Almalkawi
+  and are not licensed under Apache-2.0. No app icon or `.ico` rollout shipped in
+  this release.
+
+#### Release engineering
+
+- `dist/qat-v1.0.0-windows-x64.zip`, `dist/qat-v1.0.0-windows-x64-setup.exe`,
+  `dist/SHA256SUMS.txt`, the build manifest at
+  [docs/BUILD_MANIFEST.md](docs/BUILD_MANIFEST.md) and the release procedure in
+  [docs/RELEASE.md](docs/RELEASE.md); CI and release workflows under
+  `.github/workflows/`.
+
+### Changed
+
+- Public positioning is the **Agent Flight Recorder**. Public copy, SVG assets and
+  the README state only what the claim register or a dated test/run supports;
+  unbacked superlatives and the retired internal campaign tagline are not used in
+  public assets.
+- The HUD shell was rebuilt around **THE RELIEF** while keeping the five working
+  views and the FFI command surface. HUD V2 remains outside the QAT Bench claim.
+- QAT Labs Preview is labelled separately from the trust spine throughout the docs;
+  Windows / Linux / Ring-0 status is stated as verified, configured-only or
+  UNVERIFIED respectively.
+- All workspace crates are version **1.0.0**; workspace metadata points at the
+  canonical repository; `wasmtime` and `wasmtime-wasi` pins and `Cargo.lock` updated.
+
+### Fixed
+
+- **Security dependency upgrade — Wasmtime.** `wasmtime` and `wasmtime-wasi` are
+  pinned to `=36.0.25` (previously `=30.0.0`, affected by RUSTSEC-2026-0114).
+  `Cargo.lock` resolves 36.0.25; `cargo audit` scanned 395 dependency crates and
+  reported **0 RustSec vulnerabilities**. Evidence: `Cargo.toml`, `Cargo.lock`,
+  `.state/evidence/security-upgrade-check.log`, `.state/evidence/cargo-audit.log`.
+- **FFI smoke lifecycle.** The FFI smoke now exits cleanly after success and is
+  bounded; the recorded run shows the kill switch armed, snapshot verified and
+  `.qat-proof` exported and verified (`.state/evidence/smoke-ffi-engine.log`).
+- **Claim and platform wording.** Windows-only verification, 4/12 benchmark
+  coverage, no baseline, no formal audit and no MCP conformance are stated
+  consistently instead of broader implications. Claims are tied to QATT ids.
+- Repository metadata now points at `https://github.com/Yousofalali/qat`.
+
+### Security
+
+- `cargo audit` exit 0: 0 vulnerabilities; one allowed warning — `chrono 0.4.46`
+  is unmaintained (RUSTSEC-2026-0543, no fixed upgrade available). This is a known
+  residual warning, not a clean bill of health.
+- Provenance and licence controls: reference-only upstreams excluded, GPL-2.0-only
+  BPF exception declared, SBOM published, visibility of residual risks in
+  [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/OWASP_MAPPING.md](docs/OWASP_MAPPING.md)
+  (a mapping, not a certification).
+- Private vulnerability reporting is described in [SECURITY.md](SECURITY.md).
+  **No formal external audit has been performed; no audit or certification is
+  claimed.**
+
+### Evidence
+
+| Gate / result | Outcome | Receipt |
+|---|---|---|
+| `cargo check --workspace` | exit 0 | `.state/evidence/wave1-workspace-check.log` |
+| `cargo test --workspace` | **492 passed, 0 failed**; re-run on the pre-release tree: same total, exit 0 | `.state/evidence/wave2-workspace-tests.log` |
+| QAT Bench v0 | 4/12 tasks; QB-01..04 5/5 trials (20/20); 7 `not_run`; QB-07 `BLOCKED` | [run RESULTS.md](bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md), [docs/CLAIMS.md](docs/CLAIMS.md) |
+| Bench verification | `verify: OK`; `claims check: OK (6 claim(s), max level L1)` | `python/qat_bench`, [claims/CLAIMS.json](claims/CLAIMS.json) |
+| `flutter analyze` (final tree) | No issues found, exit 0 | `.state/evidence/final-flutter-analyze.log` |
+| `flutter test` (final tree) | **88 passed**, exit 0 | `.state/evidence/final-flutter-tests.log` |
+| HUD V2 evidence | 13 screenshots/goldens + 15 s clip; 1440×900 and 1920×1080 | [docs/assets/hud/](docs/assets/hud/), `app/test/goldens/` |
+| Final end-to-end smoke | 8/8 steps OK, `SMOKE_OK=True` | `.state/evidence/final-smoke.log`, `.state/evidence/final-smoke-summary.json` |
+| `cargo audit` | 0 vulnerabilities, 1 unmaintained warning | `.state/evidence/cargo-audit.log` |
+| RSI Wasm pipeline | real `wasm32-wasip2` build → sandbox → hot-mount → invoke → hot-swap → signed skill | `.state/evidence/wave3-rsi-tests.log` |
+| Release build manifest | artifact paths and SHA-256s | [docs/BUILD_MANIFEST.md](docs/BUILD_MANIFEST.md), `dist/SHA256SUMS.txt` |
+
+Build-host logs are kept under `.state/evidence/`; the raw benchmark run, claim
+register and manifest are in the repository. A rerun can differ in timings and ids;
+never edit a published run.
+
+### Known limits
+
+- **One verified platform.** Windows 11 x64 only. Linux CLI is configured but not
+  verified on the build host; WSL2 is unavailable; the Linux eBPF loader was not
+  built, loaded or attached; QAT Bench QB-07 is `BLOCKED`. Linux / Ring-0 is
+  **UNVERIFIED**.
+- **No formal audit and no independent reproduction.** Results are self-assessed,
+  from one host and one runner, against a debug-profile binary, n=5 per measured
+  task, with no baseline; no third party has reproduced them. QAT Bench is not a
+  leaderboard.
+- **Only 4/12 QAT Bench tasks passed.** QB-05, QB-06, QB-08..QB-12 are `not_run`;
+  QB-07 is `BLOCKED`. No claim covers the remaining tasks or the preview engines.
+- **Trust boundaries are local.** All components share `QAT_HOME`; whoever can read
+  its keys can sign. `qat proof verify` trusts the public key embedded in the
+  bundle; CLI v0 has no key-pinning flag, and there is no external timestamp,
+  transparency log, revocation or coverage field. Enforcement holds only for code
+  paths that call `authorize`; QAT is not a sandbox for arbitrary code.
+- **Preview only.** `qat-strike` has an MCP **client** speaking revision
+  2025-06-18 and a scope-gated router, not an MCP server and not MCP 2026-07-28
+  conformance. `qat-ring0` decisions are advisory on Windows. The HUD is not a
+  benchmarked surface. `qat-rsi` signs skill bundles but no Agent Skills
+  conformance or SkillEvaluator gate exists.
+- **Kill-switch scope is narrow.** ESC ×2 gates new HUD-initiated analysis and RSI
+  synthesis; it does not revoke scopes, stop in-flight work, seal the ledger or
+  replace a CLI kill command (none exists).
+- **No budgets or coverage guarantees.** Scope tokens carry TTL but no call, byte,
+  spend or wall-clock budget; the proof covers what was recorded, not what was
+  never observed.
+- **Residual dependency warning.** `chrono` 0.4.46 is unmaintained per RustSec; no
+  fixed upgrade is available in the audited lockfile.
+- **No DOI; no MCP, A2A, AG-UI, Agent Skills, SLSA, in-toto or Rekor claim; no
+  independent evaluator.** See the next section.
+
+### Not shipped in v1.0.0 — explicitly NOT CLAIMED
+
+#### P1 — same-day additions
+
+| P1 item | Status at v1.0.0 |
+|---|---|
+| Vector brand + raster fallback | **Shipped** — `docs/logo.svg`, `docs/logo-light.svg`, `docs/logo-mark.svg`, `docs/hero_banner.svg`, `docs/banner.png`, supporting PNGs and favicon PNGs. `.ico` and app-icon rollout: **not built**. |
+| Docs, governance, templates | **Shipped** — root GOVERNANCE / ACADEMY / SPONSORS, `docs/ROADMAP.md`, this changelog, FUNDING config, issue and PR templates. |
+| `qat bench --svg` | **NOT BUILT — NOT CLAIMED.** There is no `qat bench` subcommand; no signed SVG scorecard exists. |
+| `qat dispatch --merkle <hash>` | **NOT BUILT — NOT CLAIMED.** No HTML/SVG Mission Replay Card exists. |
+| `qat arena --scenario aqaba-subsea --headless-smoke` | **NOT BUILT — NOT CLAIMED.** No arena command, no simulation output; when built it must be labelled a simulation. |
+| `qat bunker --export <dir>` | **NOT BUILT — NOT CLAIMED.** No portable offline bundle command exists. |
+| Windows native active defence in `qat-ring0` | **NOT BUILT — NOT CLAIMED.** Windows decisions remain `enforced=false` / `advisory`; no firewall block, process containment or real honeypot enforcement is claimed. |
+
+#### P2 — post-launch roadmap
+
+Every item here is **NOT BUILT — NOT CLAIMED** today. Full detail, current partial
+pieces and exit criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+- MCP 2026-07-28 **server** and conformance run (only the preview MCP client of
+  2025-06-18 exists).
+- A2A signed Agent Card; AG-UI event stream.
+- Agent Skills export gated by **SkillEvaluator** (signed `SKILL.md` bundles from
+  preview `qat-rsi` are not an Agent Skills conformance claim).
+- SLSA / in-toto / Sigstore **Rekor** provenance (SBOM and SHA-256 manifests exist;
+  no SLSA level, in-toto statement or Rekor entry is claimed).
+- Independent evaluator (no third party, university or lab is engaged; no
+  partnership or endorsement is claimed).
+- QAT Proof v0.1 **IETF draft** and **Zenodo DOI** (the specification exists; no
+  DOI is claimed).
+- QAT Bench remaining tasks: QB-05, QB-06, QB-07, QB-08, QB-09, QB-10, QB-11,
+  QB-12 (7 `not_run`, QB-07 `BLOCKED`).
+- `qat wrap` — the "Catch the Escape" prompt-injection harness. The launch story
+  is **not runnable in v1.0.0**; no `qat wrap`, `qat kill` or `qat demo` exists.
+  The runnable tour is the deterministic evidence path in [docs/DEMO.md](docs/DEMO.md).
+- `qat arena --scenario aqaba-subsea --headless-smoke`; `qat bench --svg`;
+  `qat dispatch --merkle <hash>`; `qat bunker --export <dir>` (carried from P1).
+- Windows native active defence (DNS sinkhole / firewall block / process
+  containment / honeypot enforcement); Linux eBPF verification.
+- Vector logo rollout to the app icon (and a `.ico` favicon set).
+
+No date is promised for any item above. A date appears only with a receipt.
+
+[1.0.0]: https://github.com/Yousofalali/qat/releases/tag/v1.0.0

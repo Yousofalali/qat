@@ -1,0 +1,3 @@
+# Generated release output. Never commit binaries or archives.
+*
+!.gitignore

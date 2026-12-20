@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qat-ledger",
+    "crates/qat-scope",
+    "crates/qat-mesh",
+    "crates/qat-router",
+    "crates/qat-core",
+    "crates/qat-hud",
+    "crates/qat-re",
+    "crates/qat-forge",
+    "crates/qat-strike",
+    "crates/qat-ring0",
+    "crates/qat-ring0-ebpf",
+    "crates/qat-rsi",
+    "crates/qat-cybernetics",
+    "crates/qat-ffi",
+    "crates/qat-cli",
+]
+exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.92"
+license = "Apache-2.0"
+authors = ["QAT Project Contributors"]
+repository = "https://github.com/Yousofalali/qat"
+
+[workspace.dependencies]
+qat-ledger = { path = "crates/qat-ledger" }
+qat-scope = { path = "crates/qat-scope" }
+qat-mesh = { path = "crates/qat-mesh" }
+qat-router = { path = "crates/qat-router" }
+qat-core = { path = "crates/qat-core" }
+qat-hud = { path = "crates/qat-hud" }
+qat-re = { path = "crates/qat-re" }
+qat-forge = { path = "crates/qat-forge" }
+qat-strike = { path = "crates/qat-strike" }
+qat-ring0 = { path = "crates/qat-ring0" }
+qat-rsi = { path = "crates/qat-rsi" }
+qat-cybernetics = { path = "crates/qat-cybernetics" }
+anyhow = "1.0"
+async-trait = "0.1"
+base64 = "0.22"
+blake3 = "1.8"
+bytes = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+ed25519-dalek = { version = "3.0", features = ["rand_core"] }
+futures-util = "0.3"
+goblin = "0.10"
+hex = "0.4"
+iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+ipnet = { version = "2.11", features = ["serde"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "directml", "api-31"] }
+petgraph = "0.8"
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rand = "0.8"
+rcgen = "0.14"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rkyv = { version = "0.8.18", features = ["unaligned"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.15"
+thiserror = "2.0"
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "fs", "signal", "process"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+wasmtime = { version = "=36.0.25", default-features = false, features = ["component-model", "cranelift", "runtime", "std", "wat"] }
+wasmtime-wasi = "=36.0.25"
+flutter_rust_bridge = "=2.13.0"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Com", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_System_SystemInformation"] }
+uiautomation = "0.26"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 8
+strip = true
+panic = "abort"
+
+[profile.test]
+opt-level = 1
+debug = 0

@@ -1,0 +1,13 @@
+package qat:tool@0.1.0;
+
+/// Minimal stable ABI for every QAT self-synthesized tool.
+///
+/// A tool is a pure function from an input string to an output string. It has
+/// no imports: the guest is `#![no_std]` and the host provides no WASI world,
+/// so even a hostile generated tool cannot touch the filesystem, the network,
+/// the environment, or the clock. The host enforces fuel, memory, and input
+/// size limits before calling `run`.
+world tool {
+    /// Execute the tool on one input and return its output.
+    export run: func(input: string) -> string;
+}

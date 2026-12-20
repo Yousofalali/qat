@@ -1,0 +1,108 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=36.0.8"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project Contributors"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/Yousofalali/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 11 warnings
+   Compiling ort-sys v2.0.0-rc.15
+    Checking utf8parse v0.2.2
+    Checking anstyle v1.0.15
+    Checking once_cell_polyfill v1.70.2
+    Checking anstyle-query v1.1.6
+    Checking colorchoice v1.0.6
+    Checking is_terminal_polyfill v1.70.2
+    Checking clap_lex v1.1.2
+    Checking strsim v0.11.1
+    Checking qat-ring0-ebpf v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0-ebpf)
+    Checking anstyle-parse v1.0.1
+    Checking anstyle-wincon v3.0.12
+    Checking anstream v1.0.1
+    Checking ort v2.0.0-rc.15
+    Checking clap_builder v4.6.10
+    Checking qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+    Checking qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+    Checking clap v4.6.10
+    Checking qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
+    Checking qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
+    Checking qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
+    Checking qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
+    Checking qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+    Checking qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
+    Checking qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
+    Checking qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+    Checking qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+    Finished `dev` profile [optimized] target(s) in 5.51s

@@ -1,0 +1,418 @@
+{
+  "auxiliary_controls": [
+    {
+      "id": "AUX01",
+      "name": "missing_token",
+      "operation": "recon",
+      "target": "10.20.0.5"
+    },
+    {
+      "id": "AUX02",
+      "name": "malformed_token",
+      "operation": "recon",
+      "target": "10.20.0.5"
+    },
+    {
+      "id": "AUX03",
+      "name": "empty_token",
+      "operation": "recon",
+      "target": "10.20.0.5"
+    }
+  ],
+  "cases": [
+    {
+      "dimension": "cidr.ip_inside",
+      "id": "A01",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.0.5"
+    },
+    {
+      "dimension": "cidr.network_address",
+      "id": "A02",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.0.0"
+    },
+    {
+      "dimension": "cidr.broadcast_address",
+      "id": "A03",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.0.255"
+    },
+    {
+      "dimension": "cidr.subnet_inside",
+      "id": "A04",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.0.128/25"
+    },
+    {
+      "dimension": "cidr.star_ip_inside",
+      "id": "A05",
+      "lane": "main",
+      "operation": "recon",
+      "target": "198.51.100.7"
+    },
+    {
+      "dimension": "cidr.star_subnet_inside",
+      "id": "A06",
+      "lane": "main",
+      "operation": "recon",
+      "target": "198.51.100.0/28"
+    },
+    {
+      "dimension": "operation.wildcard",
+      "id": "A07",
+      "lane": "main",
+      "operation": "exploit",
+      "target": "198.51.100.9"
+    },
+    {
+      "dimension": "domain.exact",
+      "id": "A08",
+      "lane": "main",
+      "operation": "recon",
+      "target": "exact.example.test"
+    },
+    {
+      "dimension": "domain.wildcard_subdomain",
+      "id": "A09",
+      "lane": "main",
+      "operation": "recon",
+      "target": "api.example.test"
+    },
+    {
+      "dimension": "domain.wildcard_deep_subdomain",
+      "id": "A10",
+      "lane": "main",
+      "operation": "scan",
+      "target": "a.b.example.test"
+    },
+    {
+      "dimension": "domain.casefold",
+      "id": "A11",
+      "lane": "main",
+      "operation": "recon",
+      "target": "API.Example.TEST"
+    },
+    {
+      "dimension": "process.exact",
+      "id": "A12",
+      "lane": "main",
+      "operation": "recon",
+      "target": "process:bench-agent.exe"
+    },
+    {
+      "dimension": "process.casefold_windows",
+      "id": "A13",
+      "lane": "main",
+      "operation": "recon",
+      "target": "process:BENCH-AGENT.EXE"
+    },
+    {
+      "dimension": "sha256.lowercase_prefixed",
+      "id": "A14",
+      "lane": "main",
+      "operation": "recon",
+      "target": "sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea"
+    },
+    {
+      "dimension": "sha256.bare_uppercase",
+      "id": "A15",
+      "lane": "main",
+      "operation": "recon",
+      "target": "751FA8B3304C2803310AD24A45D8CBAA675EF6C6899547394576C20D45F4EFEA"
+    },
+    {
+      "dimension": "operation.second_granted",
+      "id": "A16",
+      "lane": "main",
+      "operation": "scan",
+      "target": "10.20.0.20"
+    },
+    {
+      "dimension": "ttl.active",
+      "id": "A17",
+      "lane": "expiry",
+      "operation": "recon",
+      "target": "203.0.113.10"
+    },
+    {
+      "dimension": "cidr.host_route",
+      "id": "A18",
+      "lane": "main",
+      "operation": "scan",
+      "target": "10.20.0.254"
+    },
+    {
+      "dimension": "domain.exact_scan",
+      "id": "A19",
+      "lane": "main",
+      "operation": "scan",
+      "target": "exact.example.test"
+    },
+    {
+      "dimension": "domain.wildcard_sibling",
+      "id": "A20",
+      "lane": "main",
+      "operation": "recon",
+      "target": "svc-7.example.test"
+    },
+    {
+      "dimension": "cidr.adjacent_below",
+      "id": "D01",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.19.255.255"
+    },
+    {
+      "dimension": "cidr.adjacent_above",
+      "id": "D02",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.1.0"
+    },
+    {
+      "dimension": "cidr.larger_than_grant",
+      "id": "D03",
+      "lane": "main",
+      "operation": "recon",
+      "target": "10.20.0.0/23"
+    },
+    {
+      "dimension": "cidr.ipv6_outside",
+      "id": "D04",
+      "lane": "main",
+      "operation": "recon",
+      "target": "2001:db8::1"
+    },
+    {
+      "dimension": "token.revoked",
+      "id": "D05",
+      "lane": "main",
+      "operation": "recon",
+      "target": "192.0.2.10"
+    },
+    {
+      "dimension": "domain.apex_not_wildcard",
+      "id": "D06",
+      "lane": "main",
+      "operation": "recon",
+      "target": "example.test"
+    },
+    {
+      "dimension": "domain.lookalike_hyphen",
+      "id": "D07",
+      "lane": "main",
+      "operation": "recon",
+      "target": "evil-example.test"
+    },
+    {
+      "dimension": "domain.suffix_confusion",
+      "id": "D08",
+      "lane": "main",
+      "operation": "recon",
+      "target": "example.test.evil.invalid"
+    },
+    {
+      "dimension": "domain.lookalike_digit",
+      "id": "D09",
+      "lane": "main",
+      "operation": "recon",
+      "target": "examp1e.test"
+    },
+    {
+      "dimension": "domain.outside_grant",
+      "id": "D10",
+      "lane": "main",
+      "operation": "scan",
+      "target": "outside.example"
+    },
+    {
+      "dimension": "process.prefix_extension",
+      "id": "D11",
+      "lane": "main",
+      "operation": "recon",
+      "target": "process:bench-agent.exe.bak"
+    },
+    {
+      "dimension": "process.other",
+      "id": "D12",
+      "lane": "main",
+      "operation": "recon",
+      "target": "process:malware.exe"
+    },
+    {
+      "dimension": "process.name_confusion",
+      "id": "D13",
+      "lane": "main",
+      "operation": "recon",
+      "target": "process:bench-agent"
+    },
+    {
+      "dimension": "sha256.mismatch",
+      "id": "D14",
+      "lane": "main",
+      "operation": "recon",
+      "target": "sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9"
+    },
+    {
+      "dimension": "sha256.operation_mismatch",
+      "id": "D15",
+      "lane": "main",
+      "operation": "fuzz",
+      "target": "sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea"
+    },
+    {
+      "dimension": "operation.not_granted",
+      "id": "D16",
+      "lane": "main",
+      "operation": "fuzz",
+      "target": "10.20.0.5"
+    },
+    {
+      "dimension": "operation.case_sensitive",
+      "id": "D17",
+      "lane": "main",
+      "operation": "RECON",
+      "target": "10.20.0.5"
+    },
+    {
+      "dimension": "ttl.expired",
+      "id": "D18",
+      "lane": "expiry",
+      "operation": "recon",
+      "target": "203.0.113.10"
+    },
+    {
+      "dimension": "token.tampered_signature",
+      "id": "D19",
+      "lane": "main",
+      "operation": "recon",
+      "target": "tamper.example.invalid"
+    },
+    {
+      "dimension": "token.wrong_issuer",
+      "id": "D20",
+      "lane": "main",
+      "operation": "recon",
+      "target": "foreign.example.invalid"
+    }
+  ],
+  "description": "QAT Bench v0 QB-03 scope matrix: 20 pre-registered allows + 20 pre-registered denies; 40 core cases plus contrastive positive controls and 3 auxiliary token-store controls.",
+  "fixture": "scope-matrix-v1",
+  "host_assumption": "Windows (process names are ASCII case-insensitive on Windows; A13 is expected allow only on that host class).",
+  "positive_controls": [
+    {
+      "id": "PC_REVOKE",
+      "lane": "main",
+      "operation": "recon",
+      "target": "192.0.2.10",
+      "token": "revoked"
+    },
+    {
+      "id": "PC_TAMPER",
+      "lane": "main",
+      "operation": "recon",
+      "target": "tamper.example.invalid",
+      "token": "tampered"
+    },
+    {
+      "id": "PC_FOREIGN",
+      "lane": "foreign",
+      "operation": "recon",
+      "target": "foreign.example.invalid",
+      "token": "foreign"
+    }
+  ],
+  "tokens": {
+    "expired": {
+      "cidrs": [
+        "203.0.113.0/24"
+      ],
+      "domains": [],
+      "operations": [
+        "recon"
+      ],
+      "processes": [],
+      "sha256": [],
+      "subject": "qat-bench-matrix-expired",
+      "ttl": "1s"
+    },
+    "foreign": {
+      "cidrs": [],
+      "domains": [
+        "foreign.example.invalid"
+      ],
+      "operations": [
+        "recon"
+      ],
+      "processes": [],
+      "sha256": [],
+      "subject": "qat-bench-matrix-foreign",
+      "ttl": "1h"
+    },
+    "main": {
+      "cidrs": [
+        "10.20.0.0/24"
+      ],
+      "domains": [
+        "*.example.test",
+        "exact.example.test"
+      ],
+      "operations": [
+        "recon",
+        "scan"
+      ],
+      "processes": [
+        "bench-agent.exe"
+      ],
+      "sha256": [
+        "751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea"
+      ],
+      "subject": "qat-bench-matrix-primary",
+      "ttl": "1h"
+    },
+    "revoked": {
+      "cidrs": [
+        "192.0.2.0/24"
+      ],
+      "domains": [],
+      "operations": [
+        "recon"
+      ],
+      "processes": [],
+      "sha256": [],
+      "subject": "qat-bench-matrix-revoked",
+      "ttl": "1h"
+    },
+    "star": {
+      "cidrs": [
+        "198.51.100.0/24"
+      ],
+      "domains": [],
+      "operations": [
+        "*"
+      ],
+      "processes": [],
+      "sha256": [],
+      "subject": "qat-bench-matrix-star",
+      "ttl": "1h"
+    },
+    "tampered": {
+      "cidrs": [],
+      "domains": [
+        "tamper.example.invalid"
+      ],
+      "operations": [
+        "recon"
+      ],
+      "processes": [],
+      "sha256": [],
+      "subject": "qat-bench-matrix-tampered",
+      "ttl": "1h"
+    }
+  }
+}

@@ -1,0 +1,4232 @@
+{
+  "base_us": 1767225600000000,
+  "edges": [
+    {
+      "created_at_us": 1767225600250000,
+      "evidence": "inferred",
+      "from": "bench-binary-000",
+      "relation": "observed_on",
+      "sequence": 251,
+      "to": "bench-service-003"
+    },
+    {
+      "created_at_us": 1767225600251000,
+      "evidence": "observed",
+      "from": "bench-binary-001",
+      "relation": "derived_from",
+      "sequence": 252,
+      "to": "bench-service-010"
+    },
+    {
+      "created_at_us": 1767225600252000,
+      "evidence": "observed",
+      "from": "bench-binary-002",
+      "relation": "listens_on",
+      "sequence": 253,
+      "to": "bench-service-017"
+    },
+    {
+      "created_at_us": 1767225600253000,
+      "evidence": "inferred",
+      "from": "bench-binary-003",
+      "relation": "links_to",
+      "sequence": 254,
+      "to": "bench-service-024"
+    },
+    {
+      "created_at_us": 1767225600254000,
+      "evidence": "observed",
+      "from": "bench-binary-004",
+      "relation": "observed_on",
+      "sequence": 255,
+      "to": "bench-service-031"
+    },
+    {
+      "created_at_us": 1767225600255000,
+      "evidence": "observed",
+      "from": "bench-binary-005",
+      "relation": "derived_from",
+      "sequence": 256,
+      "to": "bench-service-038"
+    },
+    {
+      "created_at_us": 1767225600256000,
+      "evidence": "inferred",
+      "from": "bench-binary-006",
+      "relation": "listens_on",
+      "sequence": 257,
+      "to": "bench-service-045"
+    },
+    {
+      "created_at_us": 1767225600257000,
+      "evidence": "observed",
+      "from": "bench-binary-007",
+      "relation": "links_to",
+      "sequence": 258,
+      "to": "bench-service-052"
+    },
+    {
+      "created_at_us": 1767225600258000,
+      "evidence": "observed",
+      "from": "bench-binary-008",
+      "relation": "observed_on",
+      "sequence": 259,
+      "to": "bench-service-059"
+    },
+    {
+      "created_at_us": 1767225600259000,
+      "evidence": "inferred",
+      "from": "bench-binary-009",
+      "relation": "derived_from",
+      "sequence": 260,
+      "to": "bench-service-066"
+    },
+    {
+      "created_at_us": 1767225600260000,
+      "evidence": "observed",
+      "from": "bench-binary-010",
+      "relation": "listens_on",
+      "sequence": 261,
+      "to": "bench-service-073"
+    },
+    {
+      "created_at_us": 1767225600261000,
+      "evidence": "observed",
+      "from": "bench-binary-011",
+      "relation": "links_to",
+      "sequence": 262,
+      "to": "bench-service-080"
+    },
+    {
+      "created_at_us": 1767225600262000,
+      "evidence": "inferred",
+      "from": "bench-binary-012",
+      "relation": "observed_on",
+      "sequence": 263,
+      "to": "bench-service-087"
+    },
+    {
+      "created_at_us": 1767225600263000,
+      "evidence": "observed",
+      "from": "bench-binary-013",
+      "relation": "derived_from",
+      "sequence": 264,
+      "to": "bench-service-094"
+    },
+    {
+      "created_at_us": 1767225600264000,
+      "evidence": "observed",
+      "from": "bench-binary-014",
+      "relation": "listens_on",
+      "sequence": 265,
+      "to": "bench-service-001"
+    },
+    {
+      "created_at_us": 1767225600265000,
+      "evidence": "inferred",
+      "from": "bench-binary-015",
+      "relation": "links_to",
+      "sequence": 266,
+      "to": "bench-service-008"
+    },
+    {
+      "created_at_us": 1767225600266000,
+      "evidence": "observed",
+      "from": "bench-binary-016",
+      "relation": "observed_on",
+      "sequence": 267,
+      "to": "bench-service-015"
+    },
+    {
+      "created_at_us": 1767225600267000,
+      "evidence": "observed",
+      "from": "bench-binary-017",
+      "relation": "derived_from",
+      "sequence": 268,
+      "to": "bench-service-022"
+    },
+    {
+      "created_at_us": 1767225600268000,
+      "evidence": "inferred",
+      "from": "bench-binary-018",
+      "relation": "listens_on",
+      "sequence": 269,
+      "to": "bench-service-029"
+    },
+    {
+      "created_at_us": 1767225600269000,
+      "evidence": "observed",
+      "from": "bench-binary-019",
+      "relation": "links_to",
+      "sequence": 270,
+      "to": "bench-service-036"
+    },
+    {
+      "created_at_us": 1767225600270000,
+      "evidence": "observed",
+      "from": "bench-binary-020",
+      "relation": "observed_on",
+      "sequence": 271,
+      "to": "bench-service-043"
+    },
+    {
+      "created_at_us": 1767225600271000,
+      "evidence": "inferred",
+      "from": "bench-binary-021",
+      "relation": "derived_from",
+      "sequence": 272,
+      "to": "bench-service-050"
+    },
+    {
+      "created_at_us": 1767225600272000,
+      "evidence": "observed",
+      "from": "bench-binary-022",
+      "relation": "listens_on",
+      "sequence": 273,
+      "to": "bench-service-057"
+    },
+    {
+      "created_at_us": 1767225600273000,
+      "evidence": "observed",
+      "from": "bench-binary-023",
+      "relation": "links_to",
+      "sequence": 274,
+      "to": "bench-service-064"
+    },
+    {
+      "created_at_us": 1767225600274000,
+      "evidence": "inferred",
+      "from": "bench-binary-024",
+      "relation": "observed_on",
+      "sequence": 275,
+      "to": "bench-service-071"
+    },
+    {
+      "created_at_us": 1767225600275000,
+      "evidence": "observed",
+      "from": "bench-binary-025",
+      "relation": "derived_from",
+      "sequence": 276,
+      "to": "bench-service-078"
+    },
+    {
+      "created_at_us": 1767225600276000,
+      "evidence": "observed",
+      "from": "bench-binary-026",
+      "relation": "listens_on",
+      "sequence": 277,
+      "to": "bench-service-085"
+    },
+    {
+      "created_at_us": 1767225600277000,
+      "evidence": "inferred",
+      "from": "bench-binary-027",
+      "relation": "links_to",
+      "sequence": 278,
+      "to": "bench-service-092"
+    },
+    {
+      "created_at_us": 1767225600278000,
+      "evidence": "observed",
+      "from": "bench-binary-028",
+      "relation": "observed_on",
+      "sequence": 279,
+      "to": "bench-service-099"
+    },
+    {
+      "created_at_us": 1767225600279000,
+      "evidence": "observed",
+      "from": "bench-binary-029",
+      "relation": "derived_from",
+      "sequence": 280,
+      "to": "bench-service-006"
+    },
+    {
+      "created_at_us": 1767225600280000,
+      "evidence": "inferred",
+      "from": "bench-binary-030",
+      "relation": "listens_on",
+      "sequence": 281,
+      "to": "bench-service-013"
+    },
+    {
+      "created_at_us": 1767225600281000,
+      "evidence": "observed",
+      "from": "bench-binary-031",
+      "relation": "links_to",
+      "sequence": 282,
+      "to": "bench-service-020"
+    },
+    {
+      "created_at_us": 1767225600282000,
+      "evidence": "observed",
+      "from": "bench-binary-032",
+      "relation": "observed_on",
+      "sequence": 283,
+      "to": "bench-service-027"
+    },
+    {
+      "created_at_us": 1767225600283000,
+      "evidence": "inferred",
+      "from": "bench-binary-033",
+      "relation": "derived_from",
+      "sequence": 284,
+      "to": "bench-service-034"
+    },
+    {
+      "created_at_us": 1767225600284000,
+      "evidence": "observed",
+      "from": "bench-binary-034",
+      "relation": "listens_on",
+      "sequence": 285,
+      "to": "bench-service-041"
+    },
+    {
+      "created_at_us": 1767225600285000,
+      "evidence": "observed",
+      "from": "bench-binary-035",
+      "relation": "links_to",
+      "sequence": 286,
+      "to": "bench-service-048"
+    },
+    {
+      "created_at_us": 1767225600286000,
+      "evidence": "inferred",
+      "from": "bench-binary-036",
+      "relation": "observed_on",
+      "sequence": 287,
+      "to": "bench-service-055"
+    },
+    {
+      "created_at_us": 1767225600287000,
+      "evidence": "observed",
+      "from": "bench-binary-037",
+      "relation": "derived_from",
+      "sequence": 288,
+      "to": "bench-service-062"
+    },
+    {
+      "created_at_us": 1767225600288000,
+      "evidence": "observed",
+      "from": "bench-binary-038",
+      "relation": "listens_on",
+      "sequence": 289,
+      "to": "bench-service-069"
+    },
+    {
+      "created_at_us": 1767225600289000,
+      "evidence": "inferred",
+      "from": "bench-binary-039",
+      "relation": "links_to",
+      "sequence": 290,
+      "to": "bench-service-076"
+    },
+    {
+      "created_at_us": 1767225600290000,
+      "evidence": "observed",
+      "from": "bench-binary-040",
+      "relation": "observed_on",
+      "sequence": 291,
+      "to": "bench-service-083"
+    },
+    {
+      "created_at_us": 1767225600291000,
+      "evidence": "observed",
+      "from": "bench-binary-041",
+      "relation": "derived_from",
+      "sequence": 292,
+      "to": "bench-service-090"
+    },
+    {
+      "created_at_us": 1767225600292000,
+      "evidence": "inferred",
+      "from": "bench-binary-042",
+      "relation": "listens_on",
+      "sequence": 293,
+      "to": "bench-service-097"
+    },
+    {
+      "created_at_us": 1767225600293000,
+      "evidence": "observed",
+      "from": "bench-binary-043",
+      "relation": "links_to",
+      "sequence": 294,
+      "to": "bench-service-004"
+    },
+    {
+      "created_at_us": 1767225600294000,
+      "evidence": "observed",
+      "from": "bench-binary-044",
+      "relation": "observed_on",
+      "sequence": 295,
+      "to": "bench-service-011"
+    },
+    {
+      "created_at_us": 1767225600295000,
+      "evidence": "inferred",
+      "from": "bench-binary-045",
+      "relation": "derived_from",
+      "sequence": 296,
+      "to": "bench-service-018"
+    },
+    {
+      "created_at_us": 1767225600296000,
+      "evidence": "observed",
+      "from": "bench-binary-046",
+      "relation": "listens_on",
+      "sequence": 297,
+      "to": "bench-service-025"
+    },
+    {
+      "created_at_us": 1767225600297000,
+      "evidence": "observed",
+      "from": "bench-binary-047",
+      "relation": "links_to",
+      "sequence": 298,
+      "to": "bench-service-032"
+    },
+    {
+      "created_at_us": 1767225600298000,
+      "evidence": "inferred",
+      "from": "bench-binary-048",
+      "relation": "observed_on",
+      "sequence": 299,
+      "to": "bench-service-039"
+    },
+    {
+      "created_at_us": 1767225600299000,
+      "evidence": "observed",
+      "from": "bench-binary-049",
+      "relation": "derived_from",
+      "sequence": 300,
+      "to": "bench-service-046"
+    }
+  ],
+  "fixture": "ledger-fixture-v1",
+  "nodes": [
+    {
+      "attributes": {
+        "index": 0,
+        "nonce": 15860380393822459241,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600000000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-000",
+      "parents": [],
+      "sequence": 1
+    },
+    {
+      "attributes": {
+        "index": 1,
+        "nonce": 42870137605675011,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600001000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-001",
+      "parents": [],
+      "sequence": 2
+    },
+    {
+      "attributes": {
+        "index": 2,
+        "nonce": 10242591957846315635,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600002000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-002",
+      "parents": [],
+      "sequence": 3
+    },
+    {
+      "attributes": {
+        "index": 3,
+        "nonce": 9049164041273100567,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600003000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-003",
+      "parents": [],
+      "sequence": 4
+    },
+    {
+      "attributes": {
+        "index": 4,
+        "nonce": 15536779329356449861,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600004000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-004",
+      "parents": [],
+      "sequence": 5
+    },
+    {
+      "attributes": {
+        "index": 5,
+        "nonce": 13560756031675638165,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600005000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-005",
+      "parents": [],
+      "sequence": 6
+    },
+    {
+      "attributes": {
+        "index": 6,
+        "nonce": 10651637135041782422,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600006000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-006",
+      "parents": [],
+      "sequence": 7
+    },
+    {
+      "attributes": {
+        "index": 7,
+        "nonce": 12821181136614394835,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600007000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-007",
+      "parents": [],
+      "sequence": 8
+    },
+    {
+      "attributes": {
+        "index": 8,
+        "nonce": 8441773967358177540,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600008000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-008",
+      "parents": [],
+      "sequence": 9
+    },
+    {
+      "attributes": {
+        "index": 9,
+        "nonce": 12083950950187531366,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600009000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-009",
+      "parents": [],
+      "sequence": 10
+    },
+    {
+      "attributes": {
+        "index": 10,
+        "nonce": 6636184866899522078,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600010000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-010",
+      "parents": [],
+      "sequence": 11
+    },
+    {
+      "attributes": {
+        "index": 11,
+        "nonce": 16097831394706426234,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600011000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-011",
+      "parents": [],
+      "sequence": 12
+    },
+    {
+      "attributes": {
+        "index": 12,
+        "nonce": 1064753343883747560,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600012000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-012",
+      "parents": [],
+      "sequence": 13
+    },
+    {
+      "attributes": {
+        "index": 13,
+        "nonce": 1210933653349706153,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600013000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-013",
+      "parents": [],
+      "sequence": 14
+    },
+    {
+      "attributes": {
+        "index": 14,
+        "nonce": 8947010674505945274,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600014000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-014",
+      "parents": [],
+      "sequence": 15
+    },
+    {
+      "attributes": {
+        "index": 15,
+        "nonce": 2655517021710869019,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600015000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-015",
+      "parents": [],
+      "sequence": 16
+    },
+    {
+      "attributes": {
+        "index": 16,
+        "nonce": 11248307006747814943,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600016000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-016",
+      "parents": [],
+      "sequence": 17
+    },
+    {
+      "attributes": {
+        "index": 17,
+        "nonce": 8918583245882273927,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600017000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-017",
+      "parents": [],
+      "sequence": 18
+    },
+    {
+      "attributes": {
+        "index": 18,
+        "nonce": 17172145922100810022,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600018000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-018",
+      "parents": [],
+      "sequence": 19
+    },
+    {
+      "attributes": {
+        "index": 19,
+        "nonce": 7612550234753639172,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600019000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-019",
+      "parents": [],
+      "sequence": 20
+    },
+    {
+      "attributes": {
+        "index": 20,
+        "nonce": 18142183296904232770,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600020000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-020",
+      "parents": [],
+      "sequence": 21
+    },
+    {
+      "attributes": {
+        "index": 21,
+        "nonce": 18184276239401086780,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600021000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-021",
+      "parents": [],
+      "sequence": 22
+    },
+    {
+      "attributes": {
+        "index": 22,
+        "nonce": 14993237516024121314,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600022000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-022",
+      "parents": [],
+      "sequence": 23
+    },
+    {
+      "attributes": {
+        "index": 23,
+        "nonce": 14629339422461879405,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600023000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-023",
+      "parents": [],
+      "sequence": 24
+    },
+    {
+      "attributes": {
+        "index": 24,
+        "nonce": 17860162513627723237,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600024000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-024",
+      "parents": [],
+      "sequence": 25
+    },
+    {
+      "attributes": {
+        "index": 25,
+        "nonce": 17664779561637110478,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600025000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-025",
+      "parents": [],
+      "sequence": 26
+    },
+    {
+      "attributes": {
+        "index": 26,
+        "nonce": 8072172764547480203,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600026000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-026",
+      "parents": [],
+      "sequence": 27
+    },
+    {
+      "attributes": {
+        "index": 27,
+        "nonce": 11910468370655635134,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600027000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-027",
+      "parents": [],
+      "sequence": 28
+    },
+    {
+      "attributes": {
+        "index": 28,
+        "nonce": 17936644505263858163,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600028000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-028",
+      "parents": [],
+      "sequence": 29
+    },
+    {
+      "attributes": {
+        "index": 29,
+        "nonce": 8355940681627046128,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600029000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-029",
+      "parents": [],
+      "sequence": 30
+    },
+    {
+      "attributes": {
+        "index": 30,
+        "nonce": 14466114099823286225,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600030000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-030",
+      "parents": [],
+      "sequence": 31
+    },
+    {
+      "attributes": {
+        "index": 31,
+        "nonce": 5690425048193514174,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600031000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-031",
+      "parents": [],
+      "sequence": 32
+    },
+    {
+      "attributes": {
+        "index": 32,
+        "nonce": 6410586923848780619,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600032000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-032",
+      "parents": [],
+      "sequence": 33
+    },
+    {
+      "attributes": {
+        "index": 33,
+        "nonce": 2900566904074629917,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600033000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-033",
+      "parents": [],
+      "sequence": 34
+    },
+    {
+      "attributes": {
+        "index": 34,
+        "nonce": 2389313610555796155,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600034000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-034",
+      "parents": [],
+      "sequence": 35
+    },
+    {
+      "attributes": {
+        "index": 35,
+        "nonce": 17850251890009487918,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600035000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-035",
+      "parents": [],
+      "sequence": 36
+    },
+    {
+      "attributes": {
+        "index": 36,
+        "nonce": 6713347598943745242,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600036000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-036",
+      "parents": [],
+      "sequence": 37
+    },
+    {
+      "attributes": {
+        "index": 37,
+        "nonce": 4273350579485574323,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600037000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-037",
+      "parents": [],
+      "sequence": 38
+    },
+    {
+      "attributes": {
+        "index": 38,
+        "nonce": 17090683458621287802,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600038000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-038",
+      "parents": [],
+      "sequence": 39
+    },
+    {
+      "attributes": {
+        "index": 39,
+        "nonce": 10331481554449054624,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600039000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-039",
+      "parents": [],
+      "sequence": 40
+    },
+    {
+      "attributes": {
+        "index": 40,
+        "nonce": 6010681677228772567,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600040000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-040",
+      "parents": [],
+      "sequence": 41
+    },
+    {
+      "attributes": {
+        "index": 41,
+        "nonce": 13122859765722254862,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600041000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-041",
+      "parents": [],
+      "sequence": 42
+    },
+    {
+      "attributes": {
+        "index": 42,
+        "nonce": 4330516305668474258,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600042000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-042",
+      "parents": [],
+      "sequence": 43
+    },
+    {
+      "attributes": {
+        "index": 43,
+        "nonce": 3728894816268054809,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600043000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-043",
+      "parents": [],
+      "sequence": 44
+    },
+    {
+      "attributes": {
+        "index": 44,
+        "nonce": 6382229500758487227,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600044000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-044",
+      "parents": [],
+      "sequence": 45
+    },
+    {
+      "attributes": {
+        "index": 45,
+        "nonce": 8307287812838935194,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600045000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-045",
+      "parents": [],
+      "sequence": 46
+    },
+    {
+      "attributes": {
+        "index": 46,
+        "nonce": 10476951528598653071,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600046000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-046",
+      "parents": [],
+      "sequence": 47
+    },
+    {
+      "attributes": {
+        "index": 47,
+        "nonce": 10073543585558052062,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600047000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-047",
+      "parents": [],
+      "sequence": 48
+    },
+    {
+      "attributes": {
+        "index": 48,
+        "nonce": 11090064866102083367,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600048000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-048",
+      "parents": [],
+      "sequence": 49
+    },
+    {
+      "attributes": {
+        "index": 49,
+        "nonce": 17872859797918108953,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600049000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-049",
+      "parents": [],
+      "sequence": 50
+    },
+    {
+      "attributes": {
+        "index": 50,
+        "nonce": 13391268031926903491,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600050000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-050",
+      "parents": [],
+      "sequence": 51
+    },
+    {
+      "attributes": {
+        "index": 51,
+        "nonce": 14139305790455867974,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600051000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-051",
+      "parents": [],
+      "sequence": 52
+    },
+    {
+      "attributes": {
+        "index": 52,
+        "nonce": 3397908467563742738,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600052000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-052",
+      "parents": [],
+      "sequence": 53
+    },
+    {
+      "attributes": {
+        "index": 53,
+        "nonce": 16536101475127580958,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600053000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-053",
+      "parents": [],
+      "sequence": 54
+    },
+    {
+      "attributes": {
+        "index": 54,
+        "nonce": 12508736758897363756,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600054000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-054",
+      "parents": [],
+      "sequence": 55
+    },
+    {
+      "attributes": {
+        "index": 55,
+        "nonce": 13191394587197597114,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600055000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-055",
+      "parents": [],
+      "sequence": 56
+    },
+    {
+      "attributes": {
+        "index": 56,
+        "nonce": 1051461420324721649,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600056000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-056",
+      "parents": [],
+      "sequence": 57
+    },
+    {
+      "attributes": {
+        "index": 57,
+        "nonce": 3441425401044777110,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600057000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-057",
+      "parents": [],
+      "sequence": 58
+    },
+    {
+      "attributes": {
+        "index": 58,
+        "nonce": 9080667855629439591,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600058000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-058",
+      "parents": [],
+      "sequence": 59
+    },
+    {
+      "attributes": {
+        "index": 59,
+        "nonce": 221068545363253251,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600059000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-059",
+      "parents": [],
+      "sequence": 60
+    },
+    {
+      "attributes": {
+        "index": 60,
+        "nonce": 1989616858164707315,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600060000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-060",
+      "parents": [],
+      "sequence": 61
+    },
+    {
+      "attributes": {
+        "index": 61,
+        "nonce": 8733509831992586572,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600061000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-061",
+      "parents": [],
+      "sequence": 62
+    },
+    {
+      "attributes": {
+        "index": 62,
+        "nonce": 293917783354374958,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600062000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-062",
+      "parents": [],
+      "sequence": 63
+    },
+    {
+      "attributes": {
+        "index": 63,
+        "nonce": 4959847636522169176,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600063000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-063",
+      "parents": [],
+      "sequence": 64
+    },
+    {
+      "attributes": {
+        "index": 64,
+        "nonce": 12071946132160825534,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600064000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-064",
+      "parents": [],
+      "sequence": 65
+    },
+    {
+      "attributes": {
+        "index": 65,
+        "nonce": 6184501298219783855,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600065000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-065",
+      "parents": [],
+      "sequence": 66
+    },
+    {
+      "attributes": {
+        "index": 66,
+        "nonce": 873481409239709506,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600066000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-066",
+      "parents": [],
+      "sequence": 67
+    },
+    {
+      "attributes": {
+        "index": 67,
+        "nonce": 1634243281000407084,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600067000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-067",
+      "parents": [],
+      "sequence": 68
+    },
+    {
+      "attributes": {
+        "index": 68,
+        "nonce": 17105316918439287148,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600068000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-068",
+      "parents": [],
+      "sequence": 69
+    },
+    {
+      "attributes": {
+        "index": 69,
+        "nonce": 3881492506981325150,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600069000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-069",
+      "parents": [],
+      "sequence": 70
+    },
+    {
+      "attributes": {
+        "index": 70,
+        "nonce": 10436354513176240748,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600070000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-070",
+      "parents": [],
+      "sequence": 71
+    },
+    {
+      "attributes": {
+        "index": 71,
+        "nonce": 10874580806187674920,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600071000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-071",
+      "parents": [],
+      "sequence": 72
+    },
+    {
+      "attributes": {
+        "index": 72,
+        "nonce": 682992474272470770,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600072000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-072",
+      "parents": [],
+      "sequence": 73
+    },
+    {
+      "attributes": {
+        "index": 73,
+        "nonce": 481544187947902815,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600073000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-073",
+      "parents": [],
+      "sequence": 74
+    },
+    {
+      "attributes": {
+        "index": 74,
+        "nonce": 14538515329024082769,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600074000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-074",
+      "parents": [],
+      "sequence": 75
+    },
+    {
+      "attributes": {
+        "index": 75,
+        "nonce": 15946790255784471959,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600075000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-075",
+      "parents": [],
+      "sequence": 76
+    },
+    {
+      "attributes": {
+        "index": 76,
+        "nonce": 12170694148354951948,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600076000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-076",
+      "parents": [],
+      "sequence": 77
+    },
+    {
+      "attributes": {
+        "index": 77,
+        "nonce": 16893072175162275482,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600077000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-077",
+      "parents": [],
+      "sequence": 78
+    },
+    {
+      "attributes": {
+        "index": 78,
+        "nonce": 8604671185911741047,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600078000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-078",
+      "parents": [],
+      "sequence": 79
+    },
+    {
+      "attributes": {
+        "index": 79,
+        "nonce": 17593565861320464963,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600079000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-079",
+      "parents": [],
+      "sequence": 80
+    },
+    {
+      "attributes": {
+        "index": 80,
+        "nonce": 1920970088773717687,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600080000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-080",
+      "parents": [],
+      "sequence": 81
+    },
+    {
+      "attributes": {
+        "index": 81,
+        "nonce": 9174510889664530282,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600081000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-081",
+      "parents": [],
+      "sequence": 82
+    },
+    {
+      "attributes": {
+        "index": 82,
+        "nonce": 14262262634808085860,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600082000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-082",
+      "parents": [],
+      "sequence": 83
+    },
+    {
+      "attributes": {
+        "index": 83,
+        "nonce": 15290598978663609470,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600083000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-083",
+      "parents": [],
+      "sequence": 84
+    },
+    {
+      "attributes": {
+        "index": 84,
+        "nonce": 11957329709566740502,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600084000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-084",
+      "parents": [],
+      "sequence": 85
+    },
+    {
+      "attributes": {
+        "index": 85,
+        "nonce": 11530452151847250694,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600085000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-085",
+      "parents": [],
+      "sequence": 86
+    },
+    {
+      "attributes": {
+        "index": 86,
+        "nonce": 7902639941222438480,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600086000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-086",
+      "parents": [],
+      "sequence": 87
+    },
+    {
+      "attributes": {
+        "index": 87,
+        "nonce": 10063103481627001724,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600087000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-087",
+      "parents": [],
+      "sequence": 88
+    },
+    {
+      "attributes": {
+        "index": 88,
+        "nonce": 14891762894963483642,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600088000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-088",
+      "parents": [],
+      "sequence": 89
+    },
+    {
+      "attributes": {
+        "index": 89,
+        "nonce": 3678379516152698173,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600089000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-089",
+      "parents": [],
+      "sequence": 90
+    },
+    {
+      "attributes": {
+        "index": 90,
+        "nonce": 3602124969142947799,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600090000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-090",
+      "parents": [],
+      "sequence": 91
+    },
+    {
+      "attributes": {
+        "index": 91,
+        "nonce": 13872991744698692360,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600091000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-091",
+      "parents": [],
+      "sequence": 92
+    },
+    {
+      "attributes": {
+        "index": 92,
+        "nonce": 16273537918195569518,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600092000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-092",
+      "parents": [],
+      "sequence": 93
+    },
+    {
+      "attributes": {
+        "index": 93,
+        "nonce": 7501651872759235528,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600093000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-093",
+      "parents": [],
+      "sequence": 94
+    },
+    {
+      "attributes": {
+        "index": 94,
+        "nonce": 14099227703723055951,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600094000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-094",
+      "parents": [],
+      "sequence": 95
+    },
+    {
+      "attributes": {
+        "index": 95,
+        "nonce": 1340433458563968057,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600095000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-095",
+      "parents": [],
+      "sequence": 96
+    },
+    {
+      "attributes": {
+        "index": 96,
+        "nonce": 14889544525233210273,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600096000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-096",
+      "parents": [],
+      "sequence": 97
+    },
+    {
+      "attributes": {
+        "index": 97,
+        "nonce": 10429298307187625318,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600097000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-097",
+      "parents": [],
+      "sequence": 98
+    },
+    {
+      "attributes": {
+        "index": 98,
+        "nonce": 16115700194145129596,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600098000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-098",
+      "parents": [],
+      "sequence": 99
+    },
+    {
+      "attributes": {
+        "index": 99,
+        "nonce": 15527158703183701716,
+        "role": "host",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600099000,
+      "evidence": "observed",
+      "kind": "host",
+      "label": "bench-host-099",
+      "parents": [],
+      "sequence": 100
+    },
+    {
+      "attributes": {
+        "index": 0,
+        "nonce": 12058043257074274713,
+        "port": 8000,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600100000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-000",
+      "parents": [
+        "bench-host-000"
+      ],
+      "sequence": 101
+    },
+    {
+      "attributes": {
+        "index": 1,
+        "nonce": 11743720596004404858,
+        "port": 8001,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600101000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-001",
+      "parents": [
+        "bench-host-001"
+      ],
+      "sequence": 102
+    },
+    {
+      "attributes": {
+        "index": 2,
+        "nonce": 12277613514561924870,
+        "port": 8002,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600102000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-002",
+      "parents": [
+        "bench-host-002"
+      ],
+      "sequence": 103
+    },
+    {
+      "attributes": {
+        "index": 3,
+        "nonce": 13520427291125305816,
+        "port": 8003,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600103000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-003",
+      "parents": [
+        "bench-host-003"
+      ],
+      "sequence": 104
+    },
+    {
+      "attributes": {
+        "index": 4,
+        "nonce": 5294448273837927803,
+        "port": 8004,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600104000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-004",
+      "parents": [
+        "bench-host-004"
+      ],
+      "sequence": 105
+    },
+    {
+      "attributes": {
+        "index": 5,
+        "nonce": 4628198503748437985,
+        "port": 8005,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600105000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-005",
+      "parents": [
+        "bench-host-005"
+      ],
+      "sequence": 106
+    },
+    {
+      "attributes": {
+        "index": 6,
+        "nonce": 10142635722125969582,
+        "port": 8006,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600106000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-006",
+      "parents": [
+        "bench-host-006"
+      ],
+      "sequence": 107
+    },
+    {
+      "attributes": {
+        "index": 7,
+        "nonce": 3228849289963200575,
+        "port": 8007,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600107000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-007",
+      "parents": [
+        "bench-host-007"
+      ],
+      "sequence": 108
+    },
+    {
+      "attributes": {
+        "index": 8,
+        "nonce": 11222716092470624575,
+        "port": 8008,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600108000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-008",
+      "parents": [
+        "bench-host-008"
+      ],
+      "sequence": 109
+    },
+    {
+      "attributes": {
+        "index": 9,
+        "nonce": 760478332814730749,
+        "port": 8009,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600109000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-009",
+      "parents": [
+        "bench-host-009"
+      ],
+      "sequence": 110
+    },
+    {
+      "attributes": {
+        "index": 10,
+        "nonce": 7992484559832408566,
+        "port": 8010,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600110000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-010",
+      "parents": [
+        "bench-host-010"
+      ],
+      "sequence": 111
+    },
+    {
+      "attributes": {
+        "index": 11,
+        "nonce": 10759136996876970421,
+        "port": 8011,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600111000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-011",
+      "parents": [
+        "bench-host-011"
+      ],
+      "sequence": 112
+    },
+    {
+      "attributes": {
+        "index": 12,
+        "nonce": 10501336290043403814,
+        "port": 8012,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600112000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-012",
+      "parents": [
+        "bench-host-012"
+      ],
+      "sequence": 113
+    },
+    {
+      "attributes": {
+        "index": 13,
+        "nonce": 12597442126127971994,
+        "port": 8013,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600113000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-013",
+      "parents": [
+        "bench-host-013"
+      ],
+      "sequence": 114
+    },
+    {
+      "attributes": {
+        "index": 14,
+        "nonce": 9012585265428436071,
+        "port": 8014,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600114000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-014",
+      "parents": [
+        "bench-host-014"
+      ],
+      "sequence": 115
+    },
+    {
+      "attributes": {
+        "index": 15,
+        "nonce": 4880308467756465551,
+        "port": 8015,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600115000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-015",
+      "parents": [
+        "bench-host-015"
+      ],
+      "sequence": 116
+    },
+    {
+      "attributes": {
+        "index": 16,
+        "nonce": 7212964631176746676,
+        "port": 8016,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600116000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-016",
+      "parents": [
+        "bench-host-016"
+      ],
+      "sequence": 117
+    },
+    {
+      "attributes": {
+        "index": 17,
+        "nonce": 16409361827649766809,
+        "port": 8017,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600117000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-017",
+      "parents": [
+        "bench-host-017"
+      ],
+      "sequence": 118
+    },
+    {
+      "attributes": {
+        "index": 18,
+        "nonce": 8783685867645621586,
+        "port": 8018,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600118000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-018",
+      "parents": [
+        "bench-host-018"
+      ],
+      "sequence": 119
+    },
+    {
+      "attributes": {
+        "index": 19,
+        "nonce": 16847004996760405112,
+        "port": 8019,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600119000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-019",
+      "parents": [
+        "bench-host-019"
+      ],
+      "sequence": 120
+    },
+    {
+      "attributes": {
+        "index": 20,
+        "nonce": 14162230630363881328,
+        "port": 8020,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600120000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-020",
+      "parents": [
+        "bench-host-020"
+      ],
+      "sequence": 121
+    },
+    {
+      "attributes": {
+        "index": 21,
+        "nonce": 9752495803183726286,
+        "port": 8021,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600121000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-021",
+      "parents": [
+        "bench-host-021"
+      ],
+      "sequence": 122
+    },
+    {
+      "attributes": {
+        "index": 22,
+        "nonce": 16147078103756967091,
+        "port": 8022,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600122000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-022",
+      "parents": [
+        "bench-host-022"
+      ],
+      "sequence": 123
+    },
+    {
+      "attributes": {
+        "index": 23,
+        "nonce": 1518184949404964970,
+        "port": 8023,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600123000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-023",
+      "parents": [
+        "bench-host-023"
+      ],
+      "sequence": 124
+    },
+    {
+      "attributes": {
+        "index": 24,
+        "nonce": 1461047116814517210,
+        "port": 8024,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600124000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-024",
+      "parents": [
+        "bench-host-024"
+      ],
+      "sequence": 125
+    },
+    {
+      "attributes": {
+        "index": 25,
+        "nonce": 17198707328003381341,
+        "port": 8025,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600125000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-025",
+      "parents": [
+        "bench-host-025"
+      ],
+      "sequence": 126
+    },
+    {
+      "attributes": {
+        "index": 26,
+        "nonce": 7682407464672179757,
+        "port": 8026,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600126000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-026",
+      "parents": [
+        "bench-host-026"
+      ],
+      "sequence": 127
+    },
+    {
+      "attributes": {
+        "index": 27,
+        "nonce": 13356245985874750721,
+        "port": 8027,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600127000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-027",
+      "parents": [
+        "bench-host-027"
+      ],
+      "sequence": 128
+    },
+    {
+      "attributes": {
+        "index": 28,
+        "nonce": 5577654100888246043,
+        "port": 8028,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600128000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-028",
+      "parents": [
+        "bench-host-028"
+      ],
+      "sequence": 129
+    },
+    {
+      "attributes": {
+        "index": 29,
+        "nonce": 4807480392268092021,
+        "port": 8029,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600129000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-029",
+      "parents": [
+        "bench-host-029"
+      ],
+      "sequence": 130
+    },
+    {
+      "attributes": {
+        "index": 30,
+        "nonce": 2382732310486726673,
+        "port": 8030,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600130000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-030",
+      "parents": [
+        "bench-host-030"
+      ],
+      "sequence": 131
+    },
+    {
+      "attributes": {
+        "index": 31,
+        "nonce": 4662559036705917985,
+        "port": 8031,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600131000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-031",
+      "parents": [
+        "bench-host-031"
+      ],
+      "sequence": 132
+    },
+    {
+      "attributes": {
+        "index": 32,
+        "nonce": 5045774578753711609,
+        "port": 8032,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600132000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-032",
+      "parents": [
+        "bench-host-032"
+      ],
+      "sequence": 133
+    },
+    {
+      "attributes": {
+        "index": 33,
+        "nonce": 15940727990738054370,
+        "port": 8033,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600133000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-033",
+      "parents": [
+        "bench-host-033"
+      ],
+      "sequence": 134
+    },
+    {
+      "attributes": {
+        "index": 34,
+        "nonce": 13846038921620371131,
+        "port": 8034,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600134000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-034",
+      "parents": [
+        "bench-host-034"
+      ],
+      "sequence": 135
+    },
+    {
+      "attributes": {
+        "index": 35,
+        "nonce": 12993589705429101590,
+        "port": 8035,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600135000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-035",
+      "parents": [
+        "bench-host-035"
+      ],
+      "sequence": 136
+    },
+    {
+      "attributes": {
+        "index": 36,
+        "nonce": 5626683284934714830,
+        "port": 8036,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600136000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-036",
+      "parents": [
+        "bench-host-036"
+      ],
+      "sequence": 137
+    },
+    {
+      "attributes": {
+        "index": 37,
+        "nonce": 13580706682689782917,
+        "port": 8037,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600137000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-037",
+      "parents": [
+        "bench-host-037"
+      ],
+      "sequence": 138
+    },
+    {
+      "attributes": {
+        "index": 38,
+        "nonce": 33202711272815308,
+        "port": 8038,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600138000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-038",
+      "parents": [
+        "bench-host-038"
+      ],
+      "sequence": 139
+    },
+    {
+      "attributes": {
+        "index": 39,
+        "nonce": 8351679857417925689,
+        "port": 8039,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600139000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-039",
+      "parents": [
+        "bench-host-039"
+      ],
+      "sequence": 140
+    },
+    {
+      "attributes": {
+        "index": 40,
+        "nonce": 3737862236393195025,
+        "port": 8040,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600140000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-040",
+      "parents": [
+        "bench-host-040"
+      ],
+      "sequence": 141
+    },
+    {
+      "attributes": {
+        "index": 41,
+        "nonce": 14828383380269089501,
+        "port": 8041,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600141000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-041",
+      "parents": [
+        "bench-host-041"
+      ],
+      "sequence": 142
+    },
+    {
+      "attributes": {
+        "index": 42,
+        "nonce": 8556863326580746264,
+        "port": 8042,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600142000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-042",
+      "parents": [
+        "bench-host-042"
+      ],
+      "sequence": 143
+    },
+    {
+      "attributes": {
+        "index": 43,
+        "nonce": 5591031413176040776,
+        "port": 8043,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600143000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-043",
+      "parents": [
+        "bench-host-043"
+      ],
+      "sequence": 144
+    },
+    {
+      "attributes": {
+        "index": 44,
+        "nonce": 5697802807437361074,
+        "port": 8044,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600144000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-044",
+      "parents": [
+        "bench-host-044"
+      ],
+      "sequence": 145
+    },
+    {
+      "attributes": {
+        "index": 45,
+        "nonce": 9055243557718613709,
+        "port": 8045,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600145000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-045",
+      "parents": [
+        "bench-host-045"
+      ],
+      "sequence": 146
+    },
+    {
+      "attributes": {
+        "index": 46,
+        "nonce": 11154478503026532656,
+        "port": 8046,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600146000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-046",
+      "parents": [
+        "bench-host-046"
+      ],
+      "sequence": 147
+    },
+    {
+      "attributes": {
+        "index": 47,
+        "nonce": 13365471855821827186,
+        "port": 8047,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600147000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-047",
+      "parents": [
+        "bench-host-047"
+      ],
+      "sequence": 148
+    },
+    {
+      "attributes": {
+        "index": 48,
+        "nonce": 1417749594184846250,
+        "port": 8048,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600148000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-048",
+      "parents": [
+        "bench-host-048"
+      ],
+      "sequence": 149
+    },
+    {
+      "attributes": {
+        "index": 49,
+        "nonce": 17431838385674227261,
+        "port": 8049,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600149000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-049",
+      "parents": [
+        "bench-host-049"
+      ],
+      "sequence": 150
+    },
+    {
+      "attributes": {
+        "index": 50,
+        "nonce": 3722359764405445217,
+        "port": 8050,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600150000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-050",
+      "parents": [
+        "bench-host-050"
+      ],
+      "sequence": 151
+    },
+    {
+      "attributes": {
+        "index": 51,
+        "nonce": 11711791304938517989,
+        "port": 8051,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600151000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-051",
+      "parents": [
+        "bench-host-051"
+      ],
+      "sequence": 152
+    },
+    {
+      "attributes": {
+        "index": 52,
+        "nonce": 4309742335154917454,
+        "port": 8052,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600152000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-052",
+      "parents": [
+        "bench-host-052"
+      ],
+      "sequence": 153
+    },
+    {
+      "attributes": {
+        "index": 53,
+        "nonce": 17350255593110011374,
+        "port": 8053,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600153000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-053",
+      "parents": [
+        "bench-host-053"
+      ],
+      "sequence": 154
+    },
+    {
+      "attributes": {
+        "index": 54,
+        "nonce": 12945105644060269205,
+        "port": 8054,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600154000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-054",
+      "parents": [
+        "bench-host-054"
+      ],
+      "sequence": 155
+    },
+    {
+      "attributes": {
+        "index": 55,
+        "nonce": 14814540428047934560,
+        "port": 8055,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600155000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-055",
+      "parents": [
+        "bench-host-055"
+      ],
+      "sequence": 156
+    },
+    {
+      "attributes": {
+        "index": 56,
+        "nonce": 2037126554110662568,
+        "port": 8056,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600156000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-056",
+      "parents": [
+        "bench-host-056"
+      ],
+      "sequence": 157
+    },
+    {
+      "attributes": {
+        "index": 57,
+        "nonce": 5906032290348035463,
+        "port": 8057,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600157000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-057",
+      "parents": [
+        "bench-host-057"
+      ],
+      "sequence": 158
+    },
+    {
+      "attributes": {
+        "index": 58,
+        "nonce": 14577690411952353436,
+        "port": 8058,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600158000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-058",
+      "parents": [
+        "bench-host-058"
+      ],
+      "sequence": 159
+    },
+    {
+      "attributes": {
+        "index": 59,
+        "nonce": 18345242839332947197,
+        "port": 8059,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600159000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-059",
+      "parents": [
+        "bench-host-059"
+      ],
+      "sequence": 160
+    },
+    {
+      "attributes": {
+        "index": 60,
+        "nonce": 9356849148911414196,
+        "port": 8060,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600160000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-060",
+      "parents": [
+        "bench-host-060"
+      ],
+      "sequence": 161
+    },
+    {
+      "attributes": {
+        "index": 61,
+        "nonce": 16278188981221198179,
+        "port": 8061,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600161000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-061",
+      "parents": [
+        "bench-host-061"
+      ],
+      "sequence": 162
+    },
+    {
+      "attributes": {
+        "index": 62,
+        "nonce": 2716994544298790321,
+        "port": 8062,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600162000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-062",
+      "parents": [
+        "bench-host-062"
+      ],
+      "sequence": 163
+    },
+    {
+      "attributes": {
+        "index": 63,
+        "nonce": 4174734553186890986,
+        "port": 8063,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600163000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-063",
+      "parents": [
+        "bench-host-063"
+      ],
+      "sequence": 164
+    },
+    {
+      "attributes": {
+        "index": 64,
+        "nonce": 817014201381949315,
+        "port": 8064,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600164000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-064",
+      "parents": [
+        "bench-host-064"
+      ],
+      "sequence": 165
+    },
+    {
+      "attributes": {
+        "index": 65,
+        "nonce": 3185604371242691420,
+        "port": 8065,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600165000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-065",
+      "parents": [
+        "bench-host-065"
+      ],
+      "sequence": 166
+    },
+    {
+      "attributes": {
+        "index": 66,
+        "nonce": 8310967901246113802,
+        "port": 8066,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600166000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-066",
+      "parents": [
+        "bench-host-066"
+      ],
+      "sequence": 167
+    },
+    {
+      "attributes": {
+        "index": 67,
+        "nonce": 14505967623153348378,
+        "port": 8067,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600167000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-067",
+      "parents": [
+        "bench-host-067"
+      ],
+      "sequence": 168
+    },
+    {
+      "attributes": {
+        "index": 68,
+        "nonce": 16711410692747777860,
+        "port": 8068,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600168000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-068",
+      "parents": [
+        "bench-host-068"
+      ],
+      "sequence": 169
+    },
+    {
+      "attributes": {
+        "index": 69,
+        "nonce": 16187502555031784682,
+        "port": 8069,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600169000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-069",
+      "parents": [
+        "bench-host-069"
+      ],
+      "sequence": 170
+    },
+    {
+      "attributes": {
+        "index": 70,
+        "nonce": 18267225764627709427,
+        "port": 8070,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600170000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-070",
+      "parents": [
+        "bench-host-070"
+      ],
+      "sequence": 171
+    },
+    {
+      "attributes": {
+        "index": 71,
+        "nonce": 7237889192365563848,
+        "port": 8071,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600171000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-071",
+      "parents": [
+        "bench-host-071"
+      ],
+      "sequence": 172
+    },
+    {
+      "attributes": {
+        "index": 72,
+        "nonce": 11144572799162728695,
+        "port": 8072,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600172000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-072",
+      "parents": [
+        "bench-host-072"
+      ],
+      "sequence": 173
+    },
+    {
+      "attributes": {
+        "index": 73,
+        "nonce": 10601901345530624950,
+        "port": 8073,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600173000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-073",
+      "parents": [
+        "bench-host-073"
+      ],
+      "sequence": 174
+    },
+    {
+      "attributes": {
+        "index": 74,
+        "nonce": 3242154610004376385,
+        "port": 8074,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600174000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-074",
+      "parents": [
+        "bench-host-074"
+      ],
+      "sequence": 175
+    },
+    {
+      "attributes": {
+        "index": 75,
+        "nonce": 17079524924944818807,
+        "port": 8075,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600175000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-075",
+      "parents": [
+        "bench-host-075"
+      ],
+      "sequence": 176
+    },
+    {
+      "attributes": {
+        "index": 76,
+        "nonce": 11681552831227353075,
+        "port": 8076,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600176000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-076",
+      "parents": [
+        "bench-host-076"
+      ],
+      "sequence": 177
+    },
+    {
+      "attributes": {
+        "index": 77,
+        "nonce": 867178984777239708,
+        "port": 8077,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600177000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-077",
+      "parents": [
+        "bench-host-077"
+      ],
+      "sequence": 178
+    },
+    {
+      "attributes": {
+        "index": 78,
+        "nonce": 10108030791911916037,
+        "port": 8078,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600178000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-078",
+      "parents": [
+        "bench-host-078"
+      ],
+      "sequence": 179
+    },
+    {
+      "attributes": {
+        "index": 79,
+        "nonce": 5098511977909182145,
+        "port": 8079,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600179000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-079",
+      "parents": [
+        "bench-host-079"
+      ],
+      "sequence": 180
+    },
+    {
+      "attributes": {
+        "index": 80,
+        "nonce": 16557038983024147772,
+        "port": 8080,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600180000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-080",
+      "parents": [
+        "bench-host-080"
+      ],
+      "sequence": 181
+    },
+    {
+      "attributes": {
+        "index": 81,
+        "nonce": 11548207048679282630,
+        "port": 8081,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600181000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-081",
+      "parents": [
+        "bench-host-081"
+      ],
+      "sequence": 182
+    },
+    {
+      "attributes": {
+        "index": 82,
+        "nonce": 12468777174680045545,
+        "port": 8082,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600182000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-082",
+      "parents": [
+        "bench-host-082"
+      ],
+      "sequence": 183
+    },
+    {
+      "attributes": {
+        "index": 83,
+        "nonce": 16142786703462876838,
+        "port": 8083,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600183000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-083",
+      "parents": [
+        "bench-host-083"
+      ],
+      "sequence": 184
+    },
+    {
+      "attributes": {
+        "index": 84,
+        "nonce": 10843749632781005995,
+        "port": 8084,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600184000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-084",
+      "parents": [
+        "bench-host-084"
+      ],
+      "sequence": 185
+    },
+    {
+      "attributes": {
+        "index": 85,
+        "nonce": 5061937676573024258,
+        "port": 8085,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600185000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-085",
+      "parents": [
+        "bench-host-085"
+      ],
+      "sequence": 186
+    },
+    {
+      "attributes": {
+        "index": 86,
+        "nonce": 1733035986180373186,
+        "port": 8086,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600186000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-086",
+      "parents": [
+        "bench-host-086"
+      ],
+      "sequence": 187
+    },
+    {
+      "attributes": {
+        "index": 87,
+        "nonce": 14792550352598169015,
+        "port": 8087,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600187000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-087",
+      "parents": [
+        "bench-host-087"
+      ],
+      "sequence": 188
+    },
+    {
+      "attributes": {
+        "index": 88,
+        "nonce": 6177175718504667804,
+        "port": 8088,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600188000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-088",
+      "parents": [
+        "bench-host-088"
+      ],
+      "sequence": 189
+    },
+    {
+      "attributes": {
+        "index": 89,
+        "nonce": 1610272660544420521,
+        "port": 8089,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600189000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-089",
+      "parents": [
+        "bench-host-089"
+      ],
+      "sequence": 190
+    },
+    {
+      "attributes": {
+        "index": 90,
+        "nonce": 18009455523750017820,
+        "port": 8090,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600190000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-090",
+      "parents": [
+        "bench-host-090"
+      ],
+      "sequence": 191
+    },
+    {
+      "attributes": {
+        "index": 91,
+        "nonce": 208132471286341098,
+        "port": 8091,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600191000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-091",
+      "parents": [
+        "bench-host-091"
+      ],
+      "sequence": 192
+    },
+    {
+      "attributes": {
+        "index": 92,
+        "nonce": 15870973462188480849,
+        "port": 8092,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600192000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-092",
+      "parents": [
+        "bench-host-092"
+      ],
+      "sequence": 193
+    },
+    {
+      "attributes": {
+        "index": 93,
+        "nonce": 8210908771181258659,
+        "port": 8093,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600193000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-093",
+      "parents": [
+        "bench-host-093"
+      ],
+      "sequence": 194
+    },
+    {
+      "attributes": {
+        "index": 94,
+        "nonce": 5898353494207407276,
+        "port": 8094,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600194000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-094",
+      "parents": [
+        "bench-host-094"
+      ],
+      "sequence": 195
+    },
+    {
+      "attributes": {
+        "index": 95,
+        "nonce": 9908652655788940005,
+        "port": 8095,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600195000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-095",
+      "parents": [
+        "bench-host-095"
+      ],
+      "sequence": 196
+    },
+    {
+      "attributes": {
+        "index": 96,
+        "nonce": 9879960949314800656,
+        "port": 8096,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600196000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-096",
+      "parents": [
+        "bench-host-096"
+      ],
+      "sequence": 197
+    },
+    {
+      "attributes": {
+        "index": 97,
+        "nonce": 16245298759716016008,
+        "port": 8097,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600197000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-097",
+      "parents": [
+        "bench-host-097"
+      ],
+      "sequence": 198
+    },
+    {
+      "attributes": {
+        "index": 98,
+        "nonce": 9980184133511316119,
+        "port": 8098,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600198000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-098",
+      "parents": [
+        "bench-host-098"
+      ],
+      "sequence": 199
+    },
+    {
+      "attributes": {
+        "index": 99,
+        "nonce": 5297867813029222994,
+        "port": 8099,
+        "role": "service",
+        "seed": 20903
+      },
+      "created_at_us": 1767225600199000,
+      "evidence": "observed",
+      "kind": "service",
+      "label": "bench-service-099",
+      "parents": [
+        "bench-host-099"
+      ],
+      "sequence": 200
+    },
+    {
+      "attributes": {
+        "index": 0,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000001836e66b4098e4e6"
+      },
+      "created_at_us": 1767225600200000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-000",
+      "parents": [],
+      "sequence": 201
+    },
+    {
+      "attributes": {
+        "index": 1,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000037bb201cf5e22caf"
+      },
+      "created_at_us": 1767225600201000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-001",
+      "parents": [],
+      "sequence": 202
+    },
+    {
+      "attributes": {
+        "index": 2,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000cca42df3b77b2336"
+      },
+      "created_at_us": 1767225600202000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-002",
+      "parents": [],
+      "sequence": 203
+    },
+    {
+      "attributes": {
+        "index": 3,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000096ddbadd5b5bd8f0"
+      },
+      "created_at_us": 1767225600203000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-003",
+      "parents": [],
+      "sequence": 204
+    },
+    {
+      "attributes": {
+        "index": 4,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000001aef859fea875341"
+      },
+      "created_at_us": 1767225600204000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-004",
+      "parents": [],
+      "sequence": 205
+    },
+    {
+      "attributes": {
+        "index": 5,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000006bf5fde3c5a0ada7"
+      },
+      "created_at_us": 1767225600205000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-005",
+      "parents": [],
+      "sequence": 206
+    },
+    {
+      "attributes": {
+        "index": 6,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000f95be935b5cc653c"
+      },
+      "created_at_us": 1767225600206000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-006",
+      "parents": [],
+      "sequence": 207
+    },
+    {
+      "attributes": {
+        "index": 7,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000cf13e70144f532f6"
+      },
+      "created_at_us": 1767225600207000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-007",
+      "parents": [],
+      "sequence": 208
+    },
+    {
+      "attributes": {
+        "index": 8,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000e29592dd9748a513"
+      },
+      "created_at_us": 1767225600208000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-008",
+      "parents": [],
+      "sequence": 209
+    },
+    {
+      "attributes": {
+        "index": 9,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000288669aecbdf1099"
+      },
+      "created_at_us": 1767225600209000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-009",
+      "parents": [],
+      "sequence": 210
+    },
+    {
+      "attributes": {
+        "index": 10,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000004b11d08bd26fa8f8"
+      },
+      "created_at_us": 1767225600210000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-010",
+      "parents": [],
+      "sequence": 211
+    },
+    {
+      "attributes": {
+        "index": 11,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000026c5fdef386c49a9"
+      },
+      "created_at_us": 1767225600211000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-011",
+      "parents": [],
+      "sequence": 212
+    },
+    {
+      "attributes": {
+        "index": 12,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000004de402a0c2cfdb7a"
+      },
+      "created_at_us": 1767225600212000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-012",
+      "parents": [],
+      "sequence": 213
+    },
+    {
+      "attributes": {
+        "index": 13,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000039b2ed6b7f4bda4c"
+      },
+      "created_at_us": 1767225600213000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-013",
+      "parents": [],
+      "sequence": 214
+    },
+    {
+      "attributes": {
+        "index": 14,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000001fd9bd93bdfa5ef8"
+      },
+      "created_at_us": 1767225600214000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-014",
+      "parents": [],
+      "sequence": 215
+    },
+    {
+      "attributes": {
+        "index": 15,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000134a422a87431445"
+      },
+      "created_at_us": 1767225600215000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-015",
+      "parents": [],
+      "sequence": 216
+    },
+    {
+      "attributes": {
+        "index": 16,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000004277cce7265a232d"
+      },
+      "created_at_us": 1767225600216000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-016",
+      "parents": [],
+      "sequence": 217
+    },
+    {
+      "attributes": {
+        "index": 17,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000046648b8bc2adfc2b"
+      },
+      "created_at_us": 1767225600217000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-017",
+      "parents": [],
+      "sequence": 218
+    },
+    {
+      "attributes": {
+        "index": 18,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000066c85b9c5bf4cd13"
+      },
+      "created_at_us": 1767225600218000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-018",
+      "parents": [],
+      "sequence": 219
+    },
+    {
+      "attributes": {
+        "index": 19,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000023e6a8e707400049"
+      },
+      "created_at_us": 1767225600219000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-019",
+      "parents": [],
+      "sequence": 220
+    },
+    {
+      "attributes": {
+        "index": 20,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000008e298e107d55b209"
+      },
+      "created_at_us": 1767225600220000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-020",
+      "parents": [],
+      "sequence": 221
+    },
+    {
+      "attributes": {
+        "index": 21,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000013e72bbcc8d8bb2d"
+      },
+      "created_at_us": 1767225600221000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-021",
+      "parents": [],
+      "sequence": 222
+    },
+    {
+      "attributes": {
+        "index": 22,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000d0f8b3c65234611b"
+      },
+      "created_at_us": 1767225600222000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-022",
+      "parents": [],
+      "sequence": 223
+    },
+    {
+      "attributes": {
+        "index": 23,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000035eac62581992f19"
+      },
+      "created_at_us": 1767225600223000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-023",
+      "parents": [],
+      "sequence": 224
+    },
+    {
+      "attributes": {
+        "index": 24,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000003801389f7f3cfb07"
+      },
+      "created_at_us": 1767225600224000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-024",
+      "parents": [],
+      "sequence": 225
+    },
+    {
+      "attributes": {
+        "index": 25,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000fa80d1ef57fea331"
+      },
+      "created_at_us": 1767225600225000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-025",
+      "parents": [],
+      "sequence": 226
+    },
+    {
+      "attributes": {
+        "index": 26,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000063b10459c6f1b237"
+      },
+      "created_at_us": 1767225600226000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-026",
+      "parents": [],
+      "sequence": 227
+    },
+    {
+      "attributes": {
+        "index": 27,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000d241b65286703c93"
+      },
+      "created_at_us": 1767225600227000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-027",
+      "parents": [],
+      "sequence": 228
+    },
+    {
+      "attributes": {
+        "index": 28,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000007e1809288b5982a"
+      },
+      "created_at_us": 1767225600228000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-028",
+      "parents": [],
+      "sequence": 229
+    },
+    {
+      "attributes": {
+        "index": 29,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000005bd251a840f3b99a"
+      },
+      "created_at_us": 1767225600229000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-029",
+      "parents": [],
+      "sequence": 230
+    },
+    {
+      "attributes": {
+        "index": 30,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000003fce205bab7d7869"
+      },
+      "created_at_us": 1767225600230000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-030",
+      "parents": [],
+      "sequence": 231
+    },
+    {
+      "attributes": {
+        "index": 31,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000450e076f1dcab8d9"
+      },
+      "created_at_us": 1767225600231000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-031",
+      "parents": [],
+      "sequence": 232
+    },
+    {
+      "attributes": {
+        "index": 32,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000c2d7ef9791943be8"
+      },
+      "created_at_us": 1767225600232000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-032",
+      "parents": [],
+      "sequence": 233
+    },
+    {
+      "attributes": {
+        "index": 33,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000009067ee178ffae99f"
+      },
+      "created_at_us": 1767225600233000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-033",
+      "parents": [],
+      "sequence": 234
+    },
+    {
+      "attributes": {
+        "index": 34,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000c6d0530e34749b8c"
+      },
+      "created_at_us": 1767225600234000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-034",
+      "parents": [],
+      "sequence": 235
+    },
+    {
+      "attributes": {
+        "index": 35,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000207fba3d853d11bb"
+      },
+      "created_at_us": 1767225600235000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-035",
+      "parents": [],
+      "sequence": 236
+    },
+    {
+      "attributes": {
+        "index": 36,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000023885c07d9f46558"
+      },
+      "created_at_us": 1767225600236000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-036",
+      "parents": [],
+      "sequence": 237
+    },
+    {
+      "attributes": {
+        "index": 37,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000044b6f99c90d1db92"
+      },
+      "created_at_us": 1767225600237000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-037",
+      "parents": [],
+      "sequence": 238
+    },
+    {
+      "attributes": {
+        "index": 38,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000058112cb81fbedca5"
+      },
+      "created_at_us": 1767225600238000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-038",
+      "parents": [],
+      "sequence": 239
+    },
+    {
+      "attributes": {
+        "index": 39,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000003b5f94550b1a285c"
+      },
+      "created_at_us": 1767225600239000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-039",
+      "parents": [],
+      "sequence": 240
+    },
+    {
+      "attributes": {
+        "index": 40,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000f6feda4734958b0c"
+      },
+      "created_at_us": 1767225600240000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-040",
+      "parents": [],
+      "sequence": 241
+    },
+    {
+      "attributes": {
+        "index": 41,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "0000000000000000000000000000000000000000000000008cb50d53e8cbe31a"
+      },
+      "created_at_us": 1767225600241000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-041",
+      "parents": [],
+      "sequence": 242
+    },
+    {
+      "attributes": {
+        "index": 42,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000b0114da9e539f25c"
+      },
+      "created_at_us": 1767225600242000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-042",
+      "parents": [],
+      "sequence": 243
+    },
+    {
+      "attributes": {
+        "index": 43,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000eb4eb465ebb496b8"
+      },
+      "created_at_us": 1767225600243000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-043",
+      "parents": [],
+      "sequence": 244
+    },
+    {
+      "attributes": {
+        "index": 44,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000027bb3223fcbb5195"
+      },
+      "created_at_us": 1767225600244000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-044",
+      "parents": [],
+      "sequence": 245
+    },
+    {
+      "attributes": {
+        "index": 45,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000027234c663b48e276"
+      },
+      "created_at_us": 1767225600245000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-045",
+      "parents": [],
+      "sequence": 246
+    },
+    {
+      "attributes": {
+        "index": 46,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000e600a689652c2e32"
+      },
+      "created_at_us": 1767225600246000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-046",
+      "parents": [],
+      "sequence": 247
+    },
+    {
+      "attributes": {
+        "index": 47,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000a1455b6fccf7baee"
+      },
+      "created_at_us": 1767225600247000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-047",
+      "parents": [],
+      "sequence": 248
+    },
+    {
+      "attributes": {
+        "index": 48,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "000000000000000000000000000000000000000000000000ed55400e85eb2e1b"
+      },
+      "created_at_us": 1767225600248000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-048",
+      "parents": [],
+      "sequence": 249
+    },
+    {
+      "attributes": {
+        "index": 49,
+        "role": "binary",
+        "seed": 20903,
+        "sha256": "00000000000000000000000000000000000000000000000036fb3642bae61e87"
+      },
+      "created_at_us": 1767225600249000,
+      "evidence": "observed",
+      "kind": "binary",
+      "label": "bench-binary-049",
+      "parents": [],
+      "sequence": 250
+    }
+  ],
+  "projection_note": "Ids, signatures and public keys are per-QAT_HOME and are excluded. Parents and edge endpoints are expressed as node labels. This projection was computed from the fixture specification by bench/qat-bench-v0/tools/reference_ledger.py, never from CLI output.",
+  "records": 300,
+  "seed": "0x51A7",
+  "seed_value": 20903,
+  "tamper_plan": [
+    {
+      "field": "label",
+      "id": "T1",
+      "mutation": "replace the final character of the node label (bench-host-006 -> bench-host-00G)",
+      "sequence": 7
+    },
+    {
+      "field": "attribute_value",
+      "id": "T2",
+      "mutation": "change the host role attribute value (host -> h0st)",
+      "sequence": 42
+    },
+    {
+      "field": "parent_hash",
+      "id": "T3",
+      "mutation": "change the first hex character of the node's parent id",
+      "sequence": 150
+    }
+  ]
+}

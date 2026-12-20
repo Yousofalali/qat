@@ -1,0 +1,413 @@
+{
+  "schema": "qat.source-map.v1",
+  "campaign": "QAT v1.0.0",
+  "generated_utc": "2026-12-20T14:36:58.4328290Z",
+  "repository_count": 23,
+  "repositories": [
+    {
+      "name": "Aegis-BPF",
+      "raw_path": "raw/Aegis-BPF",
+      "packed_path": "packed/Aegis-BPF.xml",
+      "file_count": 1044,
+      "bytes": 9490667,
+      "triage_report": "qat/.state/triage/Aegis-BPF.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-ring0",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "aegis-core-main",
+      "raw_path": "raw/aegis-core-main",
+      "packed_path": "packed/aegis-core-main.xml",
+      "file_count": 144,
+      "bytes": 477211,
+      "triage_report": "qat/.state/triage/aegis-core-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-ring0",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 0
+      },
+      "integration": "reference vocabulary only (PolyForm-NC; no code)"
+    },
+    {
+      "name": "afc-crs-all-you-need-is-a-fuzzing-brain-main",
+      "raw_path": "raw/afc-crs-all-you-need-is-a-fuzzing-brain-main",
+      "packed_path": "packed/afc-crs-all-you-need-is-a-fuzzing-brain-main.xml",
+      "file_count": 1555,
+      "bytes": 13674782,
+      "triage_report": "qat/.state/triage/afc-crs-all-you-need-is-a-fuzzing-brain-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-forge",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "aixcc-afc-archive-main",
+      "raw_path": "raw/aixcc-afc-archive-main",
+      "packed_path": "packed/aixcc-afc-archive-main.xml",
+      "file_count": 589,
+      "bytes": 84011845,
+      "triage_report": "qat/.state/triage/aixcc-afc-archive-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-forge",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "aixcc-afc-atlantis-main",
+      "raw_path": "raw/aixcc-afc-atlantis-main",
+      "packed_path": "packed/aixcc-afc-atlantis-main.xml",
+      "file_count": 207828,
+      "bytes": 3380263008,
+      "triage_report": "qat/.state/triage/aixcc-afc-atlantis-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-forge",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "ARTEX-CC-main",
+      "raw_path": "raw/ARTEX-CC-main",
+      "packed_path": "packed/ARTEX-CC-main.xml",
+      "file_count": 957,
+      "bytes": 16213873,
+      "triage_report": "qat/.state/triage/ARTEX-CC-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "ARTEX-main",
+      "raw_path": "raw/ARTEX-main",
+      "packed_path": "packed/ARTEX-main.xml",
+      "file_count": 2186,
+      "bytes": 29164682,
+      "triage_report": "qat/.state/triage/ARTEX-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "autonomous-cyber-defense-kernel-main",
+      "raw_path": "raw/autonomous-cyber-defense-kernel-main",
+      "packed_path": "packed/autonomous-cyber-defense-kernel-main.xml",
+      "file_count": 21,
+      "bytes": 85085,
+      "triage_report": "qat/.state/triage/autonomous-cyber-defense-kernel-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-ring0",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "binary-mcp",
+      "raw_path": "raw/binary-mcp",
+      "packed_path": "packed/binary-mcp.xml",
+      "file_count": 223,
+      "bytes": 6267943,
+      "triage_report": "qat/.state/triage/binary-mcp.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-hud",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "buttercup-main",
+      "raw_path": "raw/buttercup-main",
+      "packed_path": "packed/buttercup-main.xml",
+      "file_count": 667,
+      "bytes": 11044370,
+      "triage_report": "qat/.state/triage/buttercup-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-forge",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "Claude-BugHunter-main",
+      "raw_path": "raw/Claude-BugHunter-main",
+      "packed_path": "packed/Claude-BugHunter-main.xml",
+      "file_count": 478,
+      "bytes": 5648100,
+      "triage_report": "qat/.state/triage/Claude-BugHunter-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-forge",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "Dark-Moon",
+      "raw_path": "raw/Dark-Moon",
+      "packed_path": "packed/Dark-Moon.xml",
+      "file_count": 549,
+      "bytes": 28357515,
+      "triage_report": "qat/.state/triage/Dark-Moon.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "Decepticon-main",
+      "raw_path": "raw/Decepticon-main",
+      "packed_path": "packed/Decepticon-main.xml",
+      "file_count": 3209,
+      "bytes": 44529731,
+      "triage_report": "qat/.state/triage/Decepticon-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-ring0",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "DeskDive-main",
+      "raw_path": "raw/DeskDive-main",
+      "packed_path": "packed/DeskDive-main.xml",
+      "file_count": 398,
+      "bytes": 17155577,
+      "triage_report": "qat/.state/triage/DeskDive-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-hud",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "DNSObelisk-security",
+      "raw_path": "raw/DNSObelisk-security",
+      "packed_path": "packed/DNSObelisk-security.xml",
+      "file_count": 329,
+      "bytes": 118249375,
+      "triage_report": "qat/.state/triage/DNSObelisk-security.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-ring0",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "hexstrike-ai-master",
+      "raw_path": "raw/hexstrike-ai-master",
+      "packed_path": "packed/hexstrike-ai-master.xml",
+      "file_count": 14,
+      "bytes": 2912758,
+      "triage_report": "qat/.state/triage/hexstrike-ai-master.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "jarvis-main",
+      "raw_path": "raw/jarvis-main",
+      "packed_path": "packed/jarvis-main.xml",
+      "file_count": 199,
+      "bytes": 5799035,
+      "triage_report": "qat/.state/triage/jarvis-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-hud",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "open-reverselab",
+      "raw_path": "raw/open-reverselab",
+      "packed_path": "packed/open-reverselab.xml",
+      "file_count": 723,
+      "bytes": 13172075,
+      "triage_report": "qat/.state/triage/open-reverselab.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-re",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "open-skydive-main",
+      "raw_path": "raw/open-skydive-main",
+      "packed_path": "packed/open-skydive-main.xml",
+      "file_count": 449,
+      "bytes": 6116208,
+      "triage_report": "qat/.state/triage/open-skydive-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-hud",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "pentagi-main",
+      "raw_path": "raw/pentagi-main",
+      "packed_path": "packed/pentagi-main.xml",
+      "file_count": 1785,
+      "bytes": 104047015,
+      "triage_report": "qat/.state/triage/pentagi-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "Pentest-Swarm-AI-main",
+      "raw_path": "raw/Pentest-Swarm-AI-main",
+      "packed_path": "packed/Pentest-Swarm-AI-main.xml",
+      "file_count": 1252,
+      "bytes": 16425207,
+      "triage_report": "qat/.state/triage/Pentest-Swarm-AI-main.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "redamon-master",
+      "raw_path": "raw/redamon-master",
+      "packed_path": "packed/redamon-master.xml",
+      "file_count": 8968,
+      "bytes": 359331556,
+      "triage_report": "qat/.state/triage/redamon-master.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-strike",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "clean-room Rust implementation from triage; no source copied"
+    },
+    {
+      "name": "zword",
+      "raw_path": "raw/zword",
+      "packed_path": "packed/zword.xml",
+      "file_count": 3565,
+      "bytes": 130645003,
+      "triage_report": "qat/.state/triage/zword.md",
+      "triage_present": true,
+      "status": "integrated_clean_room",
+      "engine": "qat-re",
+      "coverage": {
+        "extracted": 1,
+        "mapped": 1,
+        "integrated": 1
+      },
+      "integration": "Apache-2.0 external binary tools/zword.exe + CLI wrapper; no source copied"
+    }
+  ],
+  "triage_group_reports": [
+    "GROUP_HUD.md",
+    "GROUP_RE_FORGE.md",
+    "GROUP_STRIKE.md",
+    "GROUP_RING0.md"
+  ],
+  "provenance_policy": "Clean-room Rust implementations from triage; Apache-2.0 QAT code; upstream linked tools retain own licenses",
+  "integration_summary": {
+    "repositories": 23,
+    "triage_reports": 23,
+    "integrated": 22,
+    "reference_only": 1,
+    "excluded_upstream_code": 23
+  }
+}

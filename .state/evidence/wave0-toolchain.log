@@ -1,0 +1,40 @@
+QAT WAVE 0 TOOLCHAIN EVIDENCE
+captured_utc=2026-12-20T13:57:57.6277349Z
+host=DESKTOP-SQC5678
+os=Microsoft Windows 11 Pro for Workstations Insider Preview
+[rustc --version]
+rustc 1.100.1 (20ddd0171 2026-11-25)
+[cargo --version]
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+[rustup --version]
+rustup 1.29.3 (edbc831ce 2026-11-02)
+[python --version]
+Python 3.13.17
+[uv --version]
+uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)
+[git --version]
+git version 2.56.1.windows.1
+[node --version]
+v24.20.0
+[flutter --version] ERROR: The term 'flutter' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+[rustup target list --installed]
+wasm32-wasip2
+x86_64-pc-windows-msvc
+[wsl --status]
+The Windows Subsystem for Linux is not installed. You can install by running 'wsl.exe --install'.
+
+
+For more information please visit https://aka.ms/wslinstall
+[vswhere]
+17.14.37906.3
+[flutter_rust_bridge_codegen --version]
+flutter_rust_bridge_codegen 2.13.0
+[zword]
+built: qat/.state/build/zword-target/release/zword.exe (Apache-2.0 upstream raw/zword; built with --locked --target-dir because raw/ is read-only)
+
+[flutter --version]
+Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision 493b58a7f9 (10 days ago) • 2026-12-10 11:52:49 -0800
+Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (10 days ago) • 2026-12-10 00:27:21.000Z
+Tools • Dart 3.14.3 • DevTools 2.61.0

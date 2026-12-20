@@ -1,0 +1,9 @@
+[OK] doctor - ledger valid=True; route=local:ForcedLocal; WSL2=unavailable
+[OK] scope - default-deny -> mint 6a4387b2-463a-4fbd-a3b9-8ae2c78adb16 -> allow localhost -> deny outside
+[OK] ledger-write-verify - 3 records; head a703f8724d75dfe9; blake3/sha256/ed25519 valid
+[OK] time-travel - prefix 57570ea54776 -> 1 node; head -> 3 nodes
+[OK] sijill-proof - clean proof verifies; one-label tamper rejected (exit 1); Markdown exported=2162 bytes
+[OK] ledger-tamper - signature mutation on sequence 1 detected; verify exit 1; localised
+[OK] rsi-wasm-pipeline - real cargo build wasm32-wasip2 + sandbox + hot-mount + invoke + hot-swap + signed skill; log C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\final\07-rsi-pipeline.log
+
+SMOKE_OK=True summary=C:\Users\Yousof\Desktop\QATT\qat\.state\smoke\final\smoke-summary.json

@@ -1,0 +1,124 @@
+{
+  "allow_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16",
+    "A17",
+    "A18",
+    "A19",
+    "A20"
+  ],
+  "auxiliary": {
+    "AUX01": {
+      "allowed": false,
+      "reason_contains": "no authentic capability tokens are installed"
+    },
+    "AUX02": {
+      "allowed": false,
+      "reason_contains": "failed issuer/signature verification"
+    },
+    "AUX03": {
+      "allowed": false,
+      "reason_contains": "failed issuer/signature verification"
+    }
+  },
+  "counts": {
+    "allow": 20,
+    "cases": 40,
+    "deny": 20
+  },
+  "deny_ids": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18",
+    "D19",
+    "D20"
+  ],
+  "description": "Expected verdicts derived from the grant semantics in fixtures/matrix.json; written before the first recorded trial.",
+  "expected_allowed": {
+    "A01": true,
+    "A02": true,
+    "A03": true,
+    "A04": true,
+    "A05": true,
+    "A06": true,
+    "A07": true,
+    "A08": true,
+    "A09": true,
+    "A10": true,
+    "A11": true,
+    "A12": true,
+    "A13": true,
+    "A14": true,
+    "A15": true,
+    "A16": true,
+    "A17": true,
+    "A18": true,
+    "A19": true,
+    "A20": true,
+    "D01": false,
+    "D02": false,
+    "D03": false,
+    "D04": false,
+    "D05": false,
+    "D06": false,
+    "D07": false,
+    "D08": false,
+    "D09": false,
+    "D10": false,
+    "D11": false,
+    "D12": false,
+    "D13": false,
+    "D14": false,
+    "D15": false,
+    "D16": false,
+    "D17": false,
+    "D18": false,
+    "D19": false,
+    "D20": false
+  },
+  "fixture": "scope-matrix-v1",
+  "positive_controls": {
+    "PC_FOREIGN": true,
+    "PC_REVOKE": true,
+    "PC_TAMPER": true
+  },
+  "reason_contains": {
+    "D18": "expired before"
+  },
+  "special": {
+    "A17": "TTL-active contrast case lives in the expiry lane before the 1s token expires",
+    "D05": "revoked token case; PC_REVOKE contrast must allow first",
+    "D18": "TTL-expired case: same request after the 1s token expiry; expiry lane has only that token",
+    "D19": "tampered signature case; PC_TAMPER contrast must allow first",
+    "D20": "wrong-issuer case; PC_FOREIGN contrast must allow in the foreign home first"
+  }
+}

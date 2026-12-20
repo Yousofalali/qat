@@ -1,0 +1,54 @@
+{
+  "schema": "qat.final-smoke.v1",
+  "version": "1.0.0",
+  "generated_utc": "2026-12-20T15:17:48.6240375Z",
+  "host": "DESKTOP-SQC5678",
+  "platform": "windows-x64",
+  "qat_bin": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\target\\release\\qat.exe",
+  "qat_bin_sha256": "ccb602368bcc4b20c623170a8f65311414c8bef67e80124d37d6e3b6edc05694",
+  "qat_home": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final-home",
+  "out_dir": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final",
+  "all_ok": true,
+  "steps": [
+    {
+      "name": "doctor",
+      "ok": true,
+      "detail": "ledger valid=True; route=local:ForcedLocal; WSL2=unavailable"
+    },
+    {
+      "name": "scope",
+      "ok": true,
+      "detail": "default-deny -> mint 4137afd2-ff23-439c-98ec-afe96bf46ec6 -> allow localhost -> deny outside"
+    },
+    {
+      "name": "ledger-write-verify",
+      "ok": true,
+      "detail": "3 records; head 42077d09d21c68c1; blake3/sha256/ed25519 valid"
+    },
+    {
+      "name": "time-travel",
+      "ok": true,
+      "detail": "prefix 62f6898c9e97 -> 1 node; head -> 3 nodes"
+    },
+    {
+      "name": "sijill-proof",
+      "ok": true,
+      "detail": "clean proof verifies; one-label tamper rejected (exit 1); Markdown exported=2162 bytes"
+    },
+    {
+      "name": "ledger-tamper",
+      "ok": true,
+      "detail": "signature mutation on sequence 1 detected; verify exit 1; localised"
+    },
+    {
+      "name": "rsi-wasm-pipeline",
+      "ok": true,
+      "detail": "real cargo build wasm32-wasip2 + sandbox + hot-mount + invoke + hot-swap + signed skill; log C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final\\07-rsi-pipeline.log"
+    },
+    {
+      "name": "hud-launch",
+      "ok": true,
+      "detail": "qat.exe pid 32524 title 'QAT | قَطّ — Agent Flight Recorder'; qat_core.dll loaded; screenshot C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final\\08-hud-window.png"
+    }
+  ]
+}

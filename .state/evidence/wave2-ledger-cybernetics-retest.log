@@ -1,0 +1,219 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `qat-cybernetics`
+  --> Cargo.toml:42:1
+   |
+42 | qat-cybernetics = { path = "crates/qat-cybernetics" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-cybernetics`
+warning: unused workspace dependency `qat-hud`
+  --> Cargo.toml:36:1
+   |
+36 | qat-hud = { path = "crates/qat-hud" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-hud`
+warning: unused workspace dependency `qat-rsi`
+  --> Cargo.toml:41:1
+   |
+41 | qat-rsi = { path = "crates/qat-rsi" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-rsi`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=36.0.8"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project Contributors"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/Yousofalali/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 14 warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
+   Compiling qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
+   Compiling qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
+   Compiling qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
+   Compiling qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+    Finished `test` profile [optimized] target(s) in 35.67s
+     Running unittests src\lib.rs (target\debug\build\qat-cybernetics/dabba19d5b943c40\out\qat_cybernetics-dabba19d5b943c40.exe)
+
+running 3 tests
+test tests::crash_cycle_emits_policy_validation_and_patch ... ok
+test tests::trap_cycle_requires_scope_and_records_counter_recon ... ok
+test tests::discovery_cycle_scans_then_dispatches_re_and_forge ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ledger/9ef9311d0e9630cf\out\qat_ledger-9ef9311d0e9630cf.exe)
+
+running 33 tests
+test canonical::tests::canonical_json_escapes_controls_and_quotes ... ok
+test canonical::tests::canonical_json_sorts_nested_keys_without_whitespace ... ok
+test canonical::tests::digest_helpers_match_published_vectors ... ok
+test canonical::tests::edge_preimage_has_the_documented_shape ... ok
+test canonical::tests::node_preimage_has_the_documented_shape ... ok
+test canonical::tests::signature_verification_rejects_modified_digests_and_keys ... ok
+test codec::tests::rkyv_decode_accepts_unaligned_slices ... ok
+test codec::tests::rkyv_decode_rejects_truncated_and_corrupted_bodies ... ok
+test codec::tests::rkyv_decode_rejects_unknown_body_version ... ok
+test codec::tests::rkyv_encoding_is_deterministic ... ok
+test codec::tests::rkyv_round_trip_preserves_node_and_edge_bodies ... ok
+test keys::tests::corrupt_key_files_are_rejected_not_replaced ... ok
+test keys::tests::generated_key_signs_and_verifies ... ok
+test keys::tests::resolve_key_creates_persists_and_reloads ... ok
+test keys::tests::resolve_key_refuses_missing_key_for_existing_ledger ... ok
+test keys::tests::resolve_key_reports_key_mismatch ... ok
+test ledger::tests::ledger_is_send_and_sync ... ok
+test keys::tests::sibling_key_location_is_accepted_for_compatibility ... ok
+test sijill::tests::empty_snapshot_proof_is_valid ... ok
+test sijill::tests::wrong_format_marker_is_rejected ... ok
+test ledger::tests::timestamp_checkout_uses_requested_instant_and_nearest_prior_record ... ok
+test ledger::tests::in_memory_ledger_is_empty_and_has_an_ephemeral_key ... ok
+test ledger::tests::failed_drafts_do_not_consume_sequence_numbers ... ok
+test sijill::tests::proof_round_trip_verifies_as_json_and_markdown ... ok
+test ledger::tests::checkout_rejects_malformed_targets ... ok
+test sijill::tests::correctly_re_signed_but_structurally_broken_bundles_are_rejected ... ok
+test sijill::tests::proof_with_a_different_key_does_not_satisfy_key_pinning ... ok
+test ledger::tests::reference_resolution_accepts_unique_prefixes_and_reports_ambiguity ... ok
+test sijill::tests::dropped_or_duplicated_records_are_rejected ... ok
+test sijill::tests::tampering_any_signed_field_breaks_proof_verification ... ok
+test ledger::tests::tail_truncation_and_metadata_edits_are_detected ... ok
+test ledger::tests::missing_or_swapped_key_is_rejected_on_open ... ok
+test ledger::tests::database_tampering_is_detected_for_every_column_class ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests\ledger_api.rs (target\debug\build\qat-ledger/d3b7719a3919d73b\out\ledger_api-d3b7719a3919d73b.exe)
+
+running 7 tests
+test rkyv_round_trip_and_public_codec_reject_malformed_bodies ... ok
+test in_memory_ledgers_are_isolated_and_ephemeral ... ok
+test parent_dag_and_edges_are_resolved_stored_and_verified ... ok
+test all_node_kinds_round_trip_with_evidence_and_attributes ... ok
+test checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head ... ok
+test concurrent_appends_produce_one_valid_chain ... ok
+test time_travel_replay_is_deterministic_and_survives_reopen ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\sijill_proof.rs (target\debug\build\qat-ledger/678aba3d26dcc1fb\out\sijill_proof-678aba3d26dcc1fb.exe)
+
+running 6 tests
+test malformed_proof_json_is_a_typed_error ... ok
+test proofs_for_earlier_checkouts_and_empty_ledgers_verify ... ok
+test export_verifies_standalone_and_independently ... ok
+test tampered_bundle_markdown_reports_invalid_verdict ... ok
+test tampering_any_part_of_the_proof_json_is_rejected ... ok
+test write_sijill_writes_json_and_markdown_artifacts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\tamper.rs (target\debug\build\qat-ledger/18a5e567e460eca3\out\tamper-18a5e567e460eca3.exe)
+
+running 6 tests
+test proof_head_detects_a_rolled_back_ledger_prefix ... ok
+test exported_proof_remains_verifiable_after_the_ledger_files_are_gone ... ok
+test forged_append_with_recomputed_hashes_is_rejected_by_signature ... ok
+test edits_inside_the_rkyv_body_are_detected ... ok
+test metadata_edits_are_detected ... ok
+test sql_edits_to_columns_and_rows_are_detected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests\wal_keys.rs (target\debug\build\qat-ledger/8c8836fed16a7171\out\wal_keys-8c8836fed16a7171.exe)
+
+running 4 tests
+test record_bodies_are_stored_as_rkyv_archives ... ok
+test file_ledger_uses_wal_and_persists_key_beside_the_database ... ok
+test key_loss_corruption_and_substitution_are_refused_on_open ... ok
+test directory_and_extensionless_paths_resolve_as_documented ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests qat_ledger
+
+running 1 test
+test crates\qat-ledger\src\lib.rs - (line 51) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

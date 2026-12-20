@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qat.example/schemas/bench-result.schema.json",
+  "title": "QAT Bench v0 per-trial result record",
+  "description": "The `result` object of the final `trial_result` event in each raw/QB-XX-trial-NN.jsonl file (and the per-trial unit aggregated into summary.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "suite",
+    "suite_version",
+    "task_id",
+    "treatment",
+    "trial",
+    "seed",
+    "status",
+    "commit",
+    "binary_sha256",
+    "fixture_sha256",
+    "golden_sha256",
+    "grader_sha256",
+    "env",
+    "criteria",
+    "metrics",
+    "duration_ms",
+    "human_interventions",
+    "usage",
+    "artifacts",
+    "notes",
+    "error",
+    "started_utc",
+    "finished_utc"
+  ],
+  "properties": {
+    "schema": {"const": "bench-result-v1"},
+    "suite": {"const": "qat-bench-v0"},
+    "suite_version": {"type": "string"},
+    "task_id": {"type": "string", "pattern": "^QB-(0[1-9]|1[0-2])$"},
+    "treatment": {"const": "qatt"},
+    "trial": {"type": "integer", "minimum": 1},
+    "seed": {"type": "integer"},
+    "status": {"enum": ["pass", "fail", "error"]},
+    "commit": {"type": "string", "minLength": 1},
+    "binary_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fixture_sha256": {"type": ["string", "null"]},
+    "golden_sha256": {"type": ["string", "null"]},
+    "grader_sha256": {"type": ["string", "null"]},
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "cpu", "ram_gb", "hostname", "python", "started_utc", "finished_utc"],
+      "properties": {
+        "os": {"type": "string"},
+        "cpu": {"type": "string"},
+        "ram_gb": {"type": ["number", "null"]},
+        "hostname": {"type": "string"},
+        "python": {"type": "string"},
+        "started_utc": {"type": "string"},
+        "finished_utc": {"type": "string"}
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "expected", "observed", "pass"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "expected": {"type": "string"},
+          "observed": {"type": "string"},
+          "pass": {"type": "boolean"}
+        }
+      }
+    },
+    "metrics": {"type": "object"},
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "human_interventions": {"type": "integer", "minimum": 0},
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokens_in", "tokens_out", "tool_calls"],
+      "properties": {
+        "tokens_in": {"type": "integer", "minimum": 0},
+        "tokens_out": {"type": "integer", "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0}
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "bytes", "description"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "bytes": {"type": "integer", "minimum": 0},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "notes": {"type": "string"},
+    "error": {"type": ["string", "null"]},
+    "started_utc": {"type": "string"},
+    "finished_utc": {"type": "string"}
+  }
+}

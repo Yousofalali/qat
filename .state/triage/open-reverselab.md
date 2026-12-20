@@ -1,0 +1,52 @@
+# open-reverselab — RE/Forge triage
+
+- **Raw:** `raw/open-reverselab` (723 files, ~12.6 MB; 131 MCP tools per `docs/capability-matrix.md`)
+- **Verdict:** orchestration/evidence layer for `qat-re` (and the shared control plane for `qat-forge`). The *core* is Apache-2.0, but the Python MCP subtree is GPL-3.0-only — keep that boundary.
+- **Purpose:** AI reverse-engineering workspace: red/blue/both goal policies, DAG-planned actions, evidence envelopes, knowledge-pack + MCP extension protocol, durable pipeline stages, Reverselab MCP server (triage, Rizin/Ghidra/Frida adapters, PE/APK/dynamic tooling), Tauri desktop UI.
+- **Languages/build:** Python ≥3.11 (MCP tools via `uv`); TypeScript/React 19 + Vite 8 + Tauri 2 desktop (`desktop/package.json`, Node 22+, pnpm); Rust Tauri host (`desktop/src-tauri`); pytest (`tests/`). No single root build file. Docs: `desktop/ARCHITECTURE.md`, `desktop/AGENT_SYSTEM.md`, `docs/capability-matrix.md`.
+- **License:** repository core and desktop are Apache-2.0 (`LICENSE`; `desktop/package.json` `license`). **Exception:** `tools/skills/mcp/ReverseLabToolsMCP/pyproject.toml` declares `license = "GPL-3.0-only"`; that whole MCP package is a separate copyleft subtree. `kb/` is a separate git submodule (`open-reverselab-knowledge`, own license). External tools (Ghidra, Frida, Rizin, x64dbg, …) are installed separately and keep their licenses.
+
+## Top 8 reusable assets
+
+1. **Immutable, validated action DAG + resource pool.**
+   `desktop/src/engine/runtime/dagScheduler.ts:1-47` (DagNode/Result/Context/Options), `:60` (`DagResourcePool`, atomic multi-key ownership + listeners), `:90` (`DagScheduler`), `:137` (`run()` idempotent), `:185` (`cancelBranch` — stops at `allSettled` joins), `:202` (`validateDependencies` cycle check), `:245` (`pump` — ready detection, `allSucceeded` cancel propagation, concurrency), `:278` (`start` — keeps slot/locks until runner settles). Every node runs at most once; observer exceptions are isolated in `observerErrors`. Reuse: qat-re's job/graph scheduler.
+
+2. **Fail-closed action-plan contract + fingerprint-gated dispatch.**
+   `desktop/src/engine/pipeline/actionPlan.ts:13-36` (PythonAction / McpAction schemas), `:39` (`parseActionPlan`: strict ID regex, dependsOn validation, pre-validates via DagScheduler), `:101` (`executeActionPlan`), `:142-186` (invocation identity, persisted `unknownMcpInvocations` marker before dispatch so an unknown-outcome MCP call is never replayed), `:159-176` (action fingerprint = scope + methodId + script/schema + parent observations + peer observations), `:185-186` duplicate suppression, `:167-184` cached successful output reuse. This is a ready-made idempotency/safety contract.
+
+3. **Evidence identity: key-sorted JSON, normalized outputs, SHA-256 fingerprints.**
+   `desktop/src/engine/pipeline/observationIdentity.ts:6` (`targetVersion` = `sha256:<digest>`), `:11` (`stableJson`), `:20` (`observationIdentity`: success/stdout/stderr only), `:27` (`peerObservationIdentity`: strips receipt IDs, node IDs, timings; dedupes/sorts), `:38` (`fingerprint` via `crypto.subtle.digest("SHA-256")`). Reasoning: `desktop/AGENT_SYSTEM.md:78-88`. Reuse for QAT evidence hashing / duplicate detection.
+
+4. **`reverselab.envelope.v1` — machine-checkable evidence envelope.**
+   `tools/skills/mcp/ReverseLabToolsMCP/reverselab_mcp/contracts/envelope.py:14` (`ENVELOPE_SCHEMA`), `:18` (`Coverage`), `:30` (`OperationError`, kinds `invalid_argument|missing_engine|unsupported|not_found|timeout|partial|internal`), `:79` (`ok`), `:107` (`fail`), `:139` (`component_failure` — keeps successful components and downgrades to `partial`). Fields: `schema, ok, operation, engine, target, findings, evidence_ref, coverage, unknowns, error, metadata`. `tools/skills/mcp/ReverseLabToolsMCP/reverselab_mcp/contracts/operations.py:15` adds backend-neutral `OperationSpec`. Reuse as the qat-re/qat-forge tool-result schema.
+
+5. **Tool profiles + red/blue/both track gating.**
+   `tools/skills/mcp/ReverseLabToolsMCP/reverselab_mcp/registry.py:23-24` (`REVERSELAB_PROFILE`, default `legacy`), `:26` (`PROFILE_DESCRIPTIONS`: legacy/common/ctf/pe/apk/general), `:38` (`COMMON_TOOLS`), `:184` (`discover_native_tools` via AST without import), `:217` (`classify`), `:257` (`allowed_tools`), `:267` (`apply_profile`). `tools/skills/mcp/ReverseLabToolsMCP/reverselab_mcp/track.py:9` (`VALID_TRACKS`), `:13` (`RED_GATED_TOOLS`), `:160` (`check_red_tool_allowed`), `:274` (`route_track`: board/intent → track + recommended tools + workflow). Reuse for capability-scoped qat-re tool catalogs and explicit authorization mode.
+
+6. **Extension protocol v1: manifest/lock/content digest + three-valued condition logic.**
+   `scripts/misc/extension_protocol.py:22-34` (filenames, `open-reverselab.extension/v1`, supported features, semver/regex limits), `:129` (`validate`: exact file set, no install hooks, cross-checks lock + dependency digests), `:310` (`make_lock`: per-file SHA-256), `:319` (`package_digest`: content identity excluding lock), `:325` (`validate_condition`), `:338` (`evaluate_condition`: Kleene `all`/`any`/`not`, unrecorded evidence = unknown). Storage/install lifecycle in `scripts/misc/extension_store.py:277` (`ExtensionStore`), `:467` (`inspect`), `:584` (`install`), `:868` (`pin`). Reuse for signed/attested QAT capability packs.
+
+7. **Staged pipeline contract + allow-listed resumable snapshots.**
+   `desktop/src/core/contracts/pipeline.ts:10` (`RunBudget`), `:15` (`KnowledgePin`), `:23` (`AcceptancePlan`), `:72` (`ModelResumeStateKey` allow-list), `:98` (`ModelResume` version 1), `:146` (`PipelineContext`), `:194` (`PipelineStage`); `desktop/src/engine/pipeline/HarnessPipeline.ts:38` (class), `:43-49` default stages, `:96` (`run` + resume binding validation). Default order: `TargetDiscoveryStage → StaticTriageStage → KbRoutingStage → LlmStreamStage → ForensicsDeliverablesStage` (files in `desktop/src/engine/pipeline/stages/`). Only named observation fields cross the persistence boundary. Reuse for qat-re's durable phase machine.
+
+8. **Dual-track `both` coordinator + evidence bus.**
+   `desktop/src/engine/tracks/both.ts:13` (`runBothTracks`: separate red/blue contexts, shared budget with `verificationReserve`, evidence handoff, cooperation rounds), `:38` (`AgentMessageBus` wiring), `:49` (`sharedExecutions` — one execution shared by both tracks), `desktop/src/engine/runtime/agentMessages.ts` (typed `evidence|question|answer|blocked|result` messages, frozen payloads, duplicate-ID rejection), `desktop/src/engine/tracks/verifyBothGoal.ts` (combined verification), `desktop/src/engine/tracks/contract.ts` (TrackPolicy). Reuse: qat-re attack/defense parallel hypotheses with explicit evidence lineage.
+
+**Also useful (not in top 8):** bounded target triage/inventory — `scripts/misc/triage_target.py:24` (`hash_file`), `:40` (`extract_strings`), `:57` (`triage_pe`), `:162` (`triage_apk`), `:210-213` (depth 6, 10,000 entries, 2 GiB, 30 visible samples), `:216` (`triage_directory`), `:281` (`triage_target`); adversarial workspace safety — `scripts/misc/desktop_workspace.py:27` (temp-file + fsync + replace), `:46` (OS file lock with timeout), `:78` (`managed_path`: `..` + symlink/junction rejection), `:136` (`import_sample`), `:184` (`dispatch`); MCP aggregation — `scripts/misc/mcp_client.py`; tool check — `scripts/misc/ai_toolcheck.py`.
+
+## Integration plan — qat-re
+
+- **D0 — split the license boundary.** Take the Apache-2.0 *designs* (DAG scheduler, envelope, action plan, observation identity, extension protocol, pipeline contracts) into `qat-re` Rust modules. Do **not** copy `tools/skills/mcp/ReverseLabToolsMCP` (GPL-3.0-only) into an Apache/MIT Rust crate; if its Python tool implementations are needed, expose them as an optional, separate GPL process behind MCP and document the obligation. Reimplementing the envelope/registry in Rust is small and safe.
+- **D1 — evidence types.** Add `qat-core::evidence::{Envelope, Coverage, OperationError, EvidenceRef, Unknown}` modelled on `envelope.py`; make every `qat-re` tool return it. Add `stable_json` + SHA-256 `fingerprint` helpers with the same normalization rules as `observationIdentity.ts` (strip transport IDs/timings). Include `observed_utc` + `sha256` on every artifact.
+- **D2 — scheduler.** Add `qat-re::plan::ActionGraph` with `allSucceeded` / `allSettled` joins, cancellation that keeps running tasks' locks until settle, `resourceKeys` for exclusive tools (Frida device, debugger, emulator). Port the action-plan validation rules (duplicate IDs, cycles, strict IDs, fail closed). Persist `unknown_mcp_invocations` before any import/emulation dispatch; never auto-retry unknown side effects.
+- **D3 — pipeline.** Implement the five stages as qat-re phases: target discovery/triage → static triage (zword function index/decompile) → knowledge/tool routing → analysis/planning (agent) → deliverables/report. Use an allow-listed `Checkpoint` struct like `ModelResumeStateKey`; validate target/objective/track binding on resume.
+- **D4 — tool surface.** Registry with profiles (`common`, `ctf`, `pe`, `apk`, `general`) and per-tool `OperationSpec` (family, formats, engine, cost). Gate active-offence tools by an explicit track (`blue|red|both`) and emit a structured refusal. Reuse the `route_track` idea to choose default tools from triage.
+- **D5 — triage guard.** Port `triage_target.py` limits into `qat-re::intake` so workspace scans cannot escape (depth 6, 10k entries, 2 GiB) and produce an inventory report with sha256. Port `desktop_workspace.py` atomic write + lock + symlink-safe path checks into the artifact store.
+- **D6 — extensions.** Use the manifest/lock/package-digest + Kleene conditions as qat-re's capability/skill pack format (attestation). Treat missing evidence as `Unknown`, never `false`.
+- **D7 — tests.** Scheduler unit tests (cancellation, join policy, resource locks), fingerprint normalization tests, envelope round-trip tests, and a plan-rejection matrix (cycle, missing dep, duplicate ID, stray field).
+
+## License / notes / risks
+
+- The MCP subtree is GPL-3.0-only: do not vendor its Python sources into qat-re. The JSON schemas/protocol contracts can be re-expressed in Rust.
+- Desktop is large web/Tauri code and mostly presentation; take the engine contracts, not the React views.
+- Repository activity: README states the author is setting the desktop app aside; treat as a fixed reference snapshot. Pin the commit hash and re-audit paths if updated.

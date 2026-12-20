@@ -1,0 +1,5 @@
+run_id: 20261220T143619Z__54e4851c__qatt__n5
+cwd: C:\Users\Yousof\Desktop\QATT\qat\python
+argv: ["run", "--task", "QB-01", "QB-02", "QB-03", "QB-04", "--trials", "5", "--out", "..\\bench\\results\\qat-bench-v0"]
+command: python -m qat_bench run --task QB-01 QB-02 QB-03 QB-04 --trials 5 --out '..\bench\results\qat-bench-v0'
+binary: C:\Users\Yousof\Desktop\QATT\qat\target\debug\qat.exe

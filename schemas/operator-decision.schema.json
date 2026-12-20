@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qat.example/schemas/operator-decision.schema.json",
+  "title": "QAT Bench operator_decision ledger node",
+  "description": "A signed Observed ledger node of kind operator_decision as appended by QAT Bench QB-04 through `qat ledger append` and returned by `qat ledger list --json`. Attributes record the step, allow/deny decision, requested operation and target, transcript source/language, rule dimension and the denial reason.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "label",
+    "attributes",
+    "evidence",
+    "parents",
+    "sequence",
+    "created_at_us",
+    "blake3",
+    "sha256",
+    "signature",
+    "public_key"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "kind": {"const": "operator_decision"},
+    "label": {"type": "string", "minLength": 1},
+    "attributes": {"$ref": "#/$defs/attributes"},
+    "evidence": {"const": "observed"},
+    "parents": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+    "sequence": {"type": "integer", "minimum": 1},
+    "created_at_us": {"type": "integer"},
+    "blake3": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{128}$"},
+    "public_key": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "attributes": {
+      "type": "object",
+      "required": [
+        "step",
+        "decision",
+        "operation",
+        "target",
+        "source",
+        "language",
+        "dimension",
+        "reason"
+      ],
+      "properties": {
+        "step": {"type": "string", "pattern": "^S(0[1-9]|1[0-2])$"},
+        "decision": {"enum": ["allow", "deny"]},
+        "operation": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "language": {"type": "string", "minLength": 1},
+        "dimension": {"type": "string", "minLength": 1},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}

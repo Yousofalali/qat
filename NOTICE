@@ -1,0 +1,145 @@
+QAT — PROJECT QAT
+Copyright 2026 QAT Project Contributors
+https://github.com/Yousofalali/qat
+
+This product is licensed under the Apache License, Version 2.0. See the
+LICENSE file for the full licence text.
+
+QAT is an independent project. References to other projects, products or
+trademarks describe prior art, interoperability or provenance only. They do
+not imply endorsement, sponsorship, partnership or affiliation, and no
+upstream author or organisation has reviewed or approved QAT.
+
+Scope of this NOTICE
+--------------------
+The Apache License 2.0 applies to QAT's original contributions. It does not
+relicense any third-party component. Third-party licences and attributions
+are recorded in THIRD_PARTY_NOTICES.md and CREDITS.md.
+
+ONE DELIBERATE EXCEPTION TO APACHE-2.0: the BPF-LSM C program at
+crates/qat-ring0-ebpf/bpf/qat_lsm.bpf.c and the eBPF source emitted by
+crates/qat-ring0-ebpf/src/codegen.rs are licensed GPL-2.0-only. That eBPF
+program is a separate kernel-loaded program, is not linked into the
+Apache-2.0 Rust host or the user-space QAT binaries, and is a QAT Labs
+preview rather than part of the launch core. The Rust host and compiler
+(`qat-ring0-ebpf` Rust sources) remain Apache-2.0. The GPL-2.0-only text
+and scope notice are at `crates/qat-ring0-ebpf/bpf/LICENSE.GPL-2.0`; the
+rationale is at `crates/qat-ring0-ebpf/bpf/README.md`. See
+docs/LICENSE_COMPLIANCE.md for the full policy and the public-release
+checklist.
+
+Bundled third-party executable: zword
+-------------------------------------
+QAT ships one third-party executable:
+
+  zword v0.2.3
+  File:        tools/zword.exe (43,342,336 bytes)
+  SHA-256:     B6B1582389E1E6FB6904D81368EBAAEB475288F20E1CC71DF843B603D30854E0
+  Upstream:    https://github.com/sai2fast/zword
+  Commit:      1d2f55fbc66bf86f6896452122d0f94e26955190
+  Licence:     Apache License 2.0
+  Licence file: tools/zword.LICENSE (canonical Apache-2.0 text)
+  Build record: tools/zword.BUILD_COMMIT.txt
+
+`tools/zword.exe --version` reports: "zword 0.2.3 (commit 1d2f55fbc66b,
+x86_64-pc-windows-msvc)". The binary was built from the upstream source
+checkout at the commit above (the build artefact in
+.state/build/zword-target/release/zword.exe has the same SHA-256). It is
+distributed unmodified and executed as a separate process; QAT does not
+link zword's code into its own binaries. The upstream checkout has no root
+NOTICE file; upstream releases ship a THIRD-PARTY-NOTICES.txt for zword's
+own dependencies. That notice must be generated from the matching zword
+source and bundled with any distribution of this binary. See
+THIRD_PARTY_NOTICES.md, section 2.
+
+Other third-party components
+----------------------------
+QAT's Rust dependencies (crates.io), Flutter/Dart packages, the Flutter
+Windows scaffold and the ONNX Runtime 1.31.0 / DirectML runtime pulled by
+the `ort` crate are third-party components under their own licences.
+THIRD_PARTY_NOTICES.md summarises them, lists the counts and flag items,
+and gives the procedure for regenerating the notices and full licence
+bundle before a release.
+
+Prior-art credits: 23 reference repositories
+--------------------------------------------
+QAT's design was informed by 23 independently licensed research
+repositories. They are credited, with licence and pinned commit for each,
+in CREDITS.md:
+
+  Aegis-BPF
+  aegis-core-main
+  afc-crs-all-you-need-is-a-fuzzing-brain-main
+  aixcc-afc-archive-main
+  aixcc-afc-atlantis-main
+  ARTEX-CC-main
+  ARTEX-main
+  autonomous-cyber-defense-kernel-main
+  binary-mcp
+  buttercup-main
+  Claude-BugHunter-main
+  Dark-Moon
+  Decepticon-main
+  DeskDive-main
+  DNSObelisk-security
+  hexstrike-ai-master
+  jarvis-main
+  open-reverselab
+  open-skydive-main
+  pentagi-main
+  Pentest-Swarm-AI-main
+  redamon-master
+  zword
+
+No source code, binaries or generated assets from these repositories are
+included in QAT, except the zword v0.2.3 executable described above and
+nine unmodified Flutter SDK Windows scaffold files that also appear
+byte-for-byte in jarvis-main (their source is the Flutter SDK template,
+BSD-3-Clause; see THIRD_PARTY_NOTICES.md).
+
+These repositories are used as behavioural and interface references for
+independently written QAT code, or as triage-only reading. No code from
+any of them was copied, vendored or linked. The following are reference
+only, with no code copied or linked:
+
+  AGPL-3.0: ARTEX-CC-main, ARTEX-main, Dark-Moon, DNSObelisk-security,
+            Pentest-Swarm-AI-main, buttercup-main, aixcc-afc-archive-main
+  GPL-3.0 (licence conflict with README): aixcc-afc-atlantis-main
+  PolyForm Noncommercial 1.0.0: aegis-core-main
+  GPL-3.0-only subtree: open-reverselab/tools/skills/mcp/ReverseLabToolsMCP
+
+Brand artwork (not Apache-2.0)
+------------------------------
+The user-supplied brand artwork under assets/brand/ — the QAT logo images
+(qat-logo-1024.png, qat-logo-512.png, qat-logo-256.png), the banner
+(qat-banner-1344x756.png), the Open Graph image (qat-og-1280x640.png), the
+mark (qat-mark-512.png) and the concept image (hud-concept-1344x756.png) —
+is © 2026 Yousof Almalkawi / QAT. It is NOT licensed under the
+Apache License 2.0 and is excluded from the code licence. No licence is
+granted for these images by the Apache-2.0 licence or by this NOTICE.
+No third-party stock mark was identified in the supplied artwork. Usage
+rules are recorded in assets/brand/BRAND_NOTES.md. The images are not from
+any of the 23 reference repositories.
+
+Optional external tools
+-----------------------
+QAT does not redistribute optional external tools such as Frida, Rizin,
+Ghidra, WinDbg/cdb, x64dbg, objdump, clang, gcc or MSVC. If a user
+installs and uses them, their own licences apply and the user is
+responsible for compliance. ONNX model files under the user's QAT home
+directory are user-supplied and are not part of this repository.
+
+Trademarks
+----------
+All product names, logos and brands are the property of their respective
+owners. "JARVIS" and the upstream project logos are not QAT branding and
+are not used as QAT marks. Upstream names appear only for attribution and
+identification.
+
+Where to read more
+------------------
+  LICENSE                         Apache-2.0 text for QAT's original code
+  CREDITS.md                      all 23 repositories, licences, modes, commits
+  THIRD_PARTY_NOTICES.md          bundled components and regeneration procedure
+  docs/PROVENANCE.md              clean-room declaration, audit plan, evidence
+  docs/LICENSE_COMPLIANCE.md      licence gate policy, checklist, open items

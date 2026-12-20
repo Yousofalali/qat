@@ -1,0 +1,16 @@
+/target/
+**/build/
+**/.dart_tool/
+app/.flutter-plugins*
+app/windows/flutter/ephemeral/
+*.log
+!.state/evidence/*.log
+*.db
+*.db-wal
+*.db-shm
+.state/smoke/
+
+.state/build/
+node_modules/
+__pycache__/
+.venv/

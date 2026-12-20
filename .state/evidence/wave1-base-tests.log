@@ -1,0 +1,370 @@
+warning: unused workspace dependency `anyhow`
+  --> Cargo.toml:43:1
+   |
+43 | anyhow = "1.0"
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `anyhow`
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `clap`
+  --> Cargo.toml:49:1
+   |
+49 | clap = { version = "4.5", features = ["derive", "env"] }
+   | ^^^^
+   |
+help: consider removing the workspace dependency `clap`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `qat-cybernetics`
+  --> Cargo.toml:42:1
+   |
+42 | qat-cybernetics = { path = "crates/qat-cybernetics" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-cybernetics`
+warning: unused workspace dependency `qat-forge`
+  --> Cargo.toml:38:1
+   |
+38 | qat-forge = { path = "crates/qat-forge" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-forge`
+warning: unused workspace dependency `qat-hud`
+  --> Cargo.toml:36:1
+   |
+36 | qat-hud = { path = "crates/qat-hud" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-hud`
+warning: unused workspace dependency `qat-re`
+  --> Cargo.toml:37:1
+   |
+37 | qat-re = { path = "crates/qat-re" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `qat-re`
+warning: unused workspace dependency `qat-ring0`
+  --> Cargo.toml:40:1
+   |
+40 | qat-ring0 = { path = "crates/qat-ring0" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-ring0`
+warning: unused workspace dependency `qat-rsi`
+  --> Cargo.toml:41:1
+   |
+41 | qat-rsi = { path = "crates/qat-rsi" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-rsi`
+warning: unused workspace dependency `qat-strike`
+  --> Cargo.toml:39:1
+   |
+39 | qat-strike = { path = "crates/qat-strike" }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-strike`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=30.0.0"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/qat-os/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 20 warnings
+   Compiling qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
+   Compiling qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
+   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+    Finished `test` profile [optimized] target(s) in 7.19s
+     Running unittests src\lib.rs (target\debug\build\qat-core/d24dcbb3ea2a0940\out\qat_core_lib-d24dcbb3ea2a0940.exe)
+
+running 1 test
+test tests::runtime_binds_ledger_scope_bus_and_router ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\lib.rs (target\debug\build\qat-ledger/9ef9311d0e9630cf\out\qat_ledger-9ef9311d0e9630cf.exe)
+
+running 33 tests
+test canonical::tests::canonical_json_escapes_controls_and_quotes ... ok
+test canonical::tests::digest_helpers_match_published_vectors ... ok
+test canonical::tests::canonical_json_sorts_nested_keys_without_whitespace ... ok
+test canonical::tests::edge_preimage_has_the_documented_shape ... ok
+test codec::tests::rkyv_encoding_is_deterministic ... ok
+test codec::tests::rkyv_decode_accepts_unaligned_slices ... ok
+test codec::tests::rkyv_round_trip_preserves_node_and_edge_bodies ... ok
+test codec::tests::rkyv_decode_rejects_truncated_and_corrupted_bodies ... ok
+test codec::tests::rkyv_decode_rejects_unknown_body_version ... ok
+test canonical::tests::signature_verification_rejects_modified_digests_and_keys ... ok
+test canonical::tests::node_preimage_has_the_documented_shape ... ok
+test keys::tests::generated_key_signs_and_verifies ... ok
+test ledger::tests::ledger_is_send_and_sync ... ok
+test keys::tests::resolve_key_refuses_missing_key_for_existing_ledger ... ok
+test sijill::tests::empty_snapshot_proof_is_valid ... ok
+test ledger::tests::failed_drafts_do_not_consume_sequence_numbers ... ok
+test ledger::tests::timestamp_checkout_uses_requested_instant_and_nearest_prior_record ... ok
+test ledger::tests::in_memory_ledger_is_empty_and_has_an_ephemeral_key ... ok
+test ledger::tests::checkout_rejects_malformed_targets ... ok
+test keys::tests::sibling_key_location_is_accepted_for_compatibility ... ok
+test keys::tests::corrupt_key_files_are_rejected_not_replaced ... ok
+test keys::tests::resolve_key_reports_key_mismatch ... ok
+test sijill::tests::dropped_or_duplicated_records_are_rejected ... ok
+test keys::tests::resolve_key_creates_persists_and_reloads ... ok
+test sijill::tests::wrong_format_marker_is_rejected ... ok
+test sijill::tests::correctly_re_signed_but_structurally_broken_bundles_are_rejected ... ok
+test sijill::tests::proof_round_trip_verifies_as_json_and_markdown ... ok
+test sijill::tests::proof_with_a_different_key_does_not_satisfy_key_pinning ... ok
+test ledger::tests::reference_resolution_accepts_unique_prefixes_and_reports_ambiguity ... ok
+test sijill::tests::tampering_any_signed_field_breaks_proof_verification ... ok
+test ledger::tests::tail_truncation_and_metadata_edits_are_detected ... ok
+test ledger::tests::missing_or_swapped_key_is_rejected_on_open ... ok
+test ledger::tests::database_tampering_is_detected_for_every_column_class ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\ledger_api.rs (target\debug\build\qat-ledger/d3b7719a3919d73b\out\ledger_api-d3b7719a3919d73b.exe)
+
+running 7 tests
+test rkyv_round_trip_and_public_codec_reject_malformed_bodies ... ok
+test in_memory_ledgers_are_isolated_and_ephemeral ... ok
+test parent_dag_and_edges_are_resolved_stored_and_verified ... ok
+test all_ten_node_kinds_round_trip_with_evidence_and_attributes ... ok
+test checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head ... ok
+test concurrent_appends_produce_one_valid_chain ... ok
+test time_travel_replay_is_deterministic_and_survives_reopen ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\sijill_proof.rs (target\debug\build\qat-ledger/678aba3d26dcc1fb\out\sijill_proof-678aba3d26dcc1fb.exe)
+
+running 6 tests
+test malformed_proof_json_is_a_typed_error ... ok
+test tampered_bundle_markdown_reports_invalid_verdict ... ok
+test proofs_for_earlier_checkouts_and_empty_ledgers_verify ... ok
+test export_verifies_standalone_and_independently ... ok
+test write_sijill_writes_json_and_markdown_artifacts ... ok
+test tampering_any_part_of_the_proof_json_is_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\tamper.rs (target\debug\build\qat-ledger/18a5e567e460eca3\out\tamper-18a5e567e460eca3.exe)
+
+running 6 tests
+test proof_head_detects_a_rolled_back_ledger_prefix ... ok
+test exported_proof_remains_verifiable_after_the_ledger_files_are_gone ... ok
+test forged_append_with_recomputed_hashes_is_rejected_by_signature ... ok
+test edits_inside_the_rkyv_body_are_detected ... ok
+test metadata_edits_are_detected ... ok
+test sql_edits_to_columns_and_rows_are_detected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\wal_keys.rs (target\debug\build\qat-ledger/8c8836fed16a7171\out\wal_keys-8c8836fed16a7171.exe)
+
+running 4 tests
+test record_bodies_are_stored_as_rkyv_archives ... ok
+test file_ledger_uses_wal_and_persists_key_beside_the_database ... ok
+test key_loss_corruption_and_substitution_are_refused_on_open ... ok
+test directory_and_extensionless_paths_resolve_as_documented ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\build\qat-mesh/59985d8dfb3c63f7\out\qat_mesh-59985d8dfb3c63f7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bus.rs (target\debug\build\qat-mesh/e44c68f62371655d\out\bus-e44c68f62371655d.exe)
+
+running 4 tests
+test slow_subscribers_observe_lag_and_then_the_newest_frame ... ok
+test zero_capacity_is_raised_and_publishing_without_receivers_succeeds ... ok
+test broadcast_delivers_rkyv_frames_to_all_subscribers ... ok
+test concurrent_publishers_get_unique_monotonic_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\frame.rs (target\debug\build\qat-mesh/7e70e55027be60ab\out\frame-7e70e55027be60ab.exe)
+
+running 6 tests
+test oversized_payload_is_refused_by_the_encoder ... ok
+test archived_accessors_are_true_zero_copy ... ok
+test empty_payload_and_long_topic_still_roundtrip ... ok
+test json_helpers_and_serde_roundtrip ... ok
+test malformed_frames_are_rejected_without_panicking ... ok
+test wire_layout_and_roundtrip_are_stable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\quic_mesh.rs (target\debug\build\qat-mesh/0e124089245cc7e6\out\quic_mesh-0e124089245cc7e6.exe)
+
+running 8 tests
+test invalid_node_names_are_rejected_before_touching_the_pki_directory ... ok
+test concurrent_binds_converge_on_one_ca_and_distinct_leaves ... ok
+test same_ca_loopback_send_recv_and_rpc ... ok
+test concurrent_rpc_streams_are_independent ... ok
+test endpoint_bound_for_server_can_also_initiate_connections ... ok
+test rejects_client_signed_by_a_different_ca ... ok
+test pki_persists_shared_ca_and_distinct_leaf_identities ... ok
+test rejects_wrong_server_name_and_untrusted_server_certificate ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running unittests src\lib.rs (target\debug\build\qat-scope/ca57fb3640f4156b\out\qat_scope-ca57fb3640f4156b.exe)
+
+running 9 tests
+test target::tests::cidr_parser_rejects_out_of_range_prefixes ... ok
+test ttl::tests::parses_each_suffix ... ok
+test token::tests::domain_wildcards_do_not_match_apex_or_lookalikes ... ok
+test target::tests::wildcard_normalization_rejects_ambiguous_patterns ... ok
+test token::tests::empty_operation_list_authorizes_nothing ... ok
+test ttl::tests::boundary_values_are_enforced ... ok
+test ttl::tests::rejects_malformed_ttls ... ok
+test token::tests::wildcard_operation_matches_non_empty_names_only ... ok
+test target::tests::cidr_parser_truncates_host_bits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\scope.rs (target\debug\build\qat-scope/adac4e5fcc579d95\out\scope-adac4e5fcc579d95.exe)
+
+running 35 tests
+test binary_sha256_matches_the_exact_digest_only ... ok
+test engine_and_error_types_have_the_expected_trait_bounds ... ok
+test fresh_engine_defaults_to_deny_for_every_target_kind ... ok
+test deleted_scope_directory_is_tolerated_and_recreated_by_mint ... ok
+test cidr_targets_must_be_wholly_contained_in_a_granted_network ... ok
+test all_grant_categories_work_independently_and_do_not_cross_match ... ok
+test exact_domains_are_case_insensitive_and_do_not_cover_subdomains ... ok
+test a_tampered_copy_does_not_disable_an_authentic_token ... ok
+test mint_rejects_invalid_requests_without_writing_token_files ... ok
+test ip_targets_must_fall_inside_a_granted_cidr ... ok
+test target_display_round_trips_through_parser_and_serde ... ok
+test target_parser_recognizes_ip_and_cidr_forms ... ok
+test target_parser_recognizes_prefixed_and_bare_domains_processes_and_hashes ... ok
+test target_parser_rejects_malformed_expressions ... ok
+test equal_expiry_tokens_are_tie_broken_by_smallest_token_id ... ok
+test mint_normalizes_subject_and_grant_entries ... ok
+test ttl_parses_every_supported_unit ... ok
+test ttl_rejects_malformed_zero_and_overflowing_values ... ok
+test malformed_token_files_are_ignored_without_panicking ... ok
+test authorize_at_is_deterministic_and_prefers_the_latest_expiry ... ok
+test processes_match_exact_names_with_windows_case_semantics ... ok
+test parsed_ttl_drives_mint_expiry_and_wall_clock_authorize_works ... ok
+test issuer_key_and_token_store_persist_across_reopen ... ok
+test empty_grants_and_empty_operation_lists_authorize_nothing ... ok
+test token_files_use_contract_names_and_serialize_round_trip ... ok
+test operations_are_exact_or_the_full_wildcard ... ok
+test validity_window_is_the_half_open_interval_between_not_before_and_expiry ... ok
+test revoke_removes_the_token_and_makes_authorization_fail ... ok
+test revoked_tokens_stay_revoked_when_replanted_or_reopened ... ok
+test wildcard_domains_match_strict_subdomains_but_not_the_apex_or_lookalikes ... ok
+test revoke_only_removes_the_named_token ... ok
+test tokens_from_another_issuer_or_under_another_key_are_rejected ... ok
+test concurrent_mints_are_all_persisted_and_authorizable ... ok
+test tampering_with_any_signed_token_field_is_rejected ... ok
+test corrupt_or_truncated_issuer_key_files_are_reported_and_never_replaced ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+   Doc-tests qat_core_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qat_ledger
+
+running 1 test
+test crates\qat-ledger\src\lib.rs - (line 51) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+   Doc-tests qat_mesh
+
+running 1 test
+test crates\qat-mesh\src\lib.rs - (line 31) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests qat_scope
+
+running 2 tests
+test crates\qat-scope\src\ttl.rs - ttl::parse_ttl (line 28) ... ok
+test crates\qat-scope\src\lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+

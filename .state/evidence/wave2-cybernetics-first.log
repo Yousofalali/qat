@@ -1,0 +1,183 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:44:1
+   |
+44 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:45:1
+   |
+45 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `flutter_rust_bridge`
+  --> Cargo.toml:74:1
+   |
+74 | flutter_rust_bridge = "=2.13.0"
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:51:1
+   |
+51 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:52:1
+   |
+52 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:54:1
+   |
+54 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:57:1
+   |
+57 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused workspace dependency `qat-cybernetics`
+  --> Cargo.toml:42:1
+   |
+42 | qat-cybernetics = { path = "crates/qat-cybernetics" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-cybernetics`
+warning: unused workspace dependency `qat-hud`
+  --> Cargo.toml:36:1
+   |
+36 | qat-hud = { path = "crates/qat-hud" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-hud`
+warning: unused workspace dependency `qat-rsi`
+  --> Cargo.toml:41:1
+   |
+41 | qat-rsi = { path = "crates/qat-rsi" }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `qat-rsi`
+warning: unused workspace dependency `wasmtime-wasi`
+  --> Cargo.toml:73:1
+   |
+73 | wasmtime-wasi = "=30.0.0"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `wasmtime-wasi`
+warning: unused field `rust-version` in `workspace.package`
+  --> Cargo.toml:25:1
+   |
+25 | rust-version = "1.92"
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: unused field `authors` in `workspace.package`
+  --> Cargo.toml:27:1
+   |
+27 | authors = ["QAT Project"]
+   | ^^^^^^^
+   |
+help: consider removing the field `workspace.package.authors`
+warning: unused field `repository` in `workspace.package`
+  --> Cargo.toml:28:1
+   |
+28 | repository = "https://github.com/qat-os/qat"
+   | ^^^^^^^^^^
+   |
+help: consider removing the field `workspace.package.repository`
+warning: workspace (manifest) generated 14 warnings
+    Blocking waiting for file lock on build directory
+   Compiling ort-sys v2.0.0-rc.15
+   Compiling ort v2.0.0-rc.15
+   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
+   Compiling qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
+   Compiling qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
+   Compiling qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
+   Compiling qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+    Finished `test` profile [optimized] target(s) in 32.92s
+     Running unittests src\lib.rs (target\debug\build\qat-cybernetics/dabba19d5b943c40\out\qat_cybernetics-dabba19d5b943c40.exe)
+
+running 3 tests
+test tests::crash_cycle_emits_policy_validation_and_patch ... ok
+test tests::trap_cycle_requires_scope_and_records_counter_recon ... ok
+test tests::discovery_cycle_scans_then_dispatches_re_and_forge ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+
+   Doc-tests qat_cybernetics
+note: no errors encountered even though delayed bugs were created
+
+note: those delayed bugs will now be shown as internal compiler errors
+
+error: internal compiler error: no import_res entry for import, this should only happen if it already errored in resolve
+  --> crates\qat-cybernetics\src\lib.rs:17:1
+   |
+17 | use qat_core_lib::scope::ScopeTarget;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: delayed at /rustc-dev/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/compiler/rustc_ast_lowering\src\lib.rs:954:32 - disabled backtrace
+  --> crates\qat-cybernetics\src\lib.rs:17:1
+   |
+17 | use qat_core_lib::scope::ScopeTarget;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: internal compiler error: no resolution for an import
+  --> crates\qat-cybernetics\src\lib.rs:17:5
+   |
+17 | use qat_core_lib::scope::ScopeTarget;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: delayed at /rustc-dev/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/compiler/rustc_ast_lowering\src\lib.rs:965:24 - disabled backtrace
+  --> crates\qat-cybernetics\src\lib.rs:17:5
+   |
+17 | use qat_core_lib::scope::ScopeTarget;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: internal compiler error: no import_res entry for import, this should only happen if it already errored in resolve
+  --> crates\qat-cybernetics\src\lib.rs:18:1
+   |
+18 | use qat_core_lib::QatRuntime;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: delayed at /rustc-dev/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/compiler/rustc_ast_lowering\src\lib.rs:954:32 - disabled backtrace
+  --> crates\qat-cybernetics\src\lib.rs:18:1
+   |
+18 | use qat_core_lib::QatRuntime;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: internal compiler error: no resolution for an import
+  --> crates\qat-cybernetics\src\lib.rs:18:5
+   |
+18 | use qat_core_lib::QatRuntime;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: delayed at /rustc-dev/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/compiler/rustc_ast_lowering\src\lib.rs:965:24 - disabled backtrace
+  --> crates\qat-cybernetics\src\lib.rs:18:5
+   |
+18 | use qat_core_lib::QatRuntime;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: we would appreciate a bug report: https://github.com/rust-lang/rust/issues/new?labels=C-bug%2C+I-ICE%2C+T-rustdoc&template=ice.md
+
+note: rustc 1.100.1 (20ddd0171 2026-11-25) running on x86_64-pc-windows-msvc
+
+note: compiler flags: --crate-type lib -C embed-bitcode=no
+
+query stack during panic:
+end of query stack
+error: doctest failed, to rerun pass `-p qat-cybernetics --doc`

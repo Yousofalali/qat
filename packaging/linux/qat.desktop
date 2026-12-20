@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=QAT
+GenericName=Cybernetics OS
+Comment=Sovereign autonomous cybernetics OS (CLI)
+Exec=qat
+Icon=qat
+Terminal=true
+Categories=Utility;Development;Security;
+Keywords=qat;security;reverse-engineering;cybernetics;decompiler;

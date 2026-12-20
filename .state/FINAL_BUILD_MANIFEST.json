@@ -1,0 +1,390 @@
+{
+  "schema": "qat.build-manifest.v1",
+  "project": "QAT (قَطّ) — the open Agent Flight Recorder",
+  "version": "1.0.0",
+  "generated_utc": "2026-12-20T15:18:32.0693267Z",
+  "host": {
+    "os": "Microsoft Windows 11 Pro for Workstations Insider Preview",
+    "version": "10.0.26340",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+    "logical_processors": 16,
+    "ram_gb": 31.4,
+    "hostname": "DESKTOP-SQC5678"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "flutter": "Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git",
+    "dart": "Dart SDK version: 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on \"windows_x64\"",
+    "python": "Python 3.13.17",
+    "uv": "uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)",
+    "rust_targets": [
+      "wasm32-wasip2",
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu"
+    ],
+    "wsl2": "UNVERIFIED: Windows Subsystem for Linux is not installed on this host",
+    "wasmtime": "36.0.25",
+    "ed25519_dalek": "3.0.0",
+    "curve25519_dalek": "5.1.0",
+    "rusqlite": "0.44.0"
+  },
+  "source": {
+    "repository": "https://github.com/Yousofalali/qat",
+    "commit": "b07d5b589b379caac86da6e4a7c0b4a18dbf7dd4",
+    "worktree_dirty_at_manifest": false,
+    "licence": "Apache-2.0 (core); eBPF C program/source GPL-2.0-only carve-out; brand assets excluded"
+  },
+  "artifacts": [
+    {
+      "role": "CLI release binary",
+      "path": "target/release/qat.exe",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\target\\release\\qat.exe",
+      "bytes": 27595264,
+      "sha256": "ccb602368bcc4b20c623170a8f65311414c8bef67e80124d37d6e3b6edc05694"
+    },
+    {
+      "role": "Flutter Windows runner",
+      "path": "app/build/windows/x64/runner/Release/qat.exe",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\app\\build\\windows\\x64\\runner\\Release\\qat.exe",
+      "bytes": 91136,
+      "sha256": "c584847f5fb553625274395be2228d115e3953fa95186bea8a304df0147a2bb1"
+    },
+    {
+      "role": "Flutter Rust/FFI core cdylib",
+      "path": "app/build/windows/x64/runner/Release/qat_core.dll",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\app\\build\\windows\\x64\\runner\\Release\\qat_core.dll",
+      "bytes": 43873280,
+      "sha256": "f8b90eed9e973afed947db623bd406a01aefb3cb20a7dc2b01c309a5b4912eb0"
+    },
+    {
+      "role": "Flutter engine",
+      "path": "app/build/windows/x64/runner/Release/flutter_windows.dll",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\app\\build\\windows\\x64\\runner\\Release\\flutter_windows.dll",
+      "bytes": 21333504,
+      "sha256": "a2cd07644fa514c515d690731c7e83cc754706c5891b0c8c84bfb738918d2f89"
+    },
+    {
+      "role": "Flutter AOT app",
+      "path": "app/build/windows/x64/runner/Release/data/app.so",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\app\\build\\windows\\x64\\runner\\Release\\data\\app.so",
+      "bytes": 6030296,
+      "sha256": "5e0b5a79a310e18941b6422a8e01a6c6f05d44e11b727c493a2ea30d9180462f"
+    },
+    {
+      "role": "compiled shader asset",
+      "path": "app/build/windows/x64/runner/Release/data/flutter_assets/shaders/qat_atmosphere.frag",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\app\\build\\windows\\x64\\runner\\Release\\data\\flutter_assets\\shaders\\qat_atmosphere.frag",
+      "bytes": 27264,
+      "sha256": "d79675af85f301a00995c4938d961dfe56f51d23f1a9b883e9ca24e9b672e830"
+    },
+    {
+      "role": "bundled Apache-2.0 zword v0.2.3 external binary",
+      "path": "tools/zword.exe",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\tools\\zword.exe",
+      "bytes": 43342336,
+      "sha256": "b6b1582389e1e6fb6904d81368ebaaeb475288f20e1cc71df843b603d30854e0"
+    },
+    {
+      "role": "zword licence",
+      "path": "tools/zword.LICENSE",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\tools\\zword.LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "role": "Windows portable release archive",
+      "path": "dist/qat-v1.0.0-windows-x64.zip",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\dist\\qat-v1.0.0-windows-x64.zip",
+      "bytes": 66824465,
+      "sha256": "cd621af3315694b2af5acf9a00e4a18c4177417779bd934cb3a9aab252d72f3d"
+    },
+    {
+      "role": "Inno Setup Windows installer",
+      "path": "dist/qat-v1.0.0-windows-x64-setup.exe",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\dist\\qat-v1.0.0-windows-x64-setup.exe",
+      "bytes": 42783771,
+      "sha256": "32aac497cf02d009afd0f55f44de5bddb9355cf8933489a2b7fea099abcd3171"
+    },
+    {
+      "role": "release checksum list",
+      "path": "dist/SHA256SUMS.txt",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\dist\\SHA256SUMS.txt",
+      "bytes": 192,
+      "sha256": "2f29868a74d6c33a8e1ad7f995649373e64bc8bc52acbc2dd8348b26f92409b8"
+    },
+    {
+      "role": "staged release manifest",
+      "path": "dist/qat/manifest.json",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\dist\\qat\\manifest.json",
+      "bytes": 7780,
+      "sha256": "0783bcf8d7e9b63c0542e3cf4326b49f00618d4df0ebbb9255d7b5081347c21f"
+    },
+    {
+      "role": "CycloneDX 1.5 Rust-workspace SBOM",
+      "path": "sbom/qat-1.0.0.cdx.json",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\sbom\\qat-1.0.0.cdx.json",
+      "bytes": 497570,
+      "sha256": "2c6fcd81d7fb225d867e64fc2eb812cab052401ce930c259f3f7f766bf6bf371"
+    },
+    {
+      "role": "HUD THE RELIEF golden (1440x900)",
+      "path": "docs/assets/hud/home-1440x900.png",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\docs\\assets\\hud\\home-1440x900.png",
+      "bytes": 829983,
+      "sha256": "2e888e8979b36a906a23761a88fb07d8a1e410c3bb07f21f5b3e5b954b232736"
+    },
+    {
+      "role": "HUD THE RELIEF golden (1920x1080)",
+      "path": "docs/assets/hud/home-1920x1080.png",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\docs\\assets\\hud\\home-1920x1080.png",
+      "bytes": 1131894,
+      "sha256": "26ce9a926e5ba3048d86781ec2466c4e8e26c468fe3abd1670f09e2aa4441e99"
+    },
+    {
+      "role": "DPI-aware live HUD window capture",
+      "path": "docs/assets/hud/live-capture.png",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\docs\\assets\\hud\\live-capture.png",
+      "bytes": 1146093,
+      "sha256": "42cf17d946cc1ba31dbea45de3902c98a2d4e64920b54cd88950d014f41fbf6b"
+    },
+    {
+      "role": "HUD 15-second golden-state reel",
+      "path": "docs/assets/hud/qat-relief-15s.mp4",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\docs\\assets\\hud\\qat-relief-15s.mp4",
+      "bytes": 575592,
+      "sha256": "6cae6d8325866eeadab6a9e5f15e87d84b8a44905dff672104d7358b71933868"
+    },
+    {
+      "role": "README",
+      "path": "README.md",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\README.md",
+      "bytes": 26573,
+      "sha256": "98624990434e233bc26f515c7b5455c63f5037a9c8758e6fc64d639141f62279"
+    },
+    {
+      "role": "licence",
+      "path": "LICENSE",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\LICENSE",
+      "bytes": 12084,
+      "sha256": "60b3168888e9e81da7851d22aa1af4e11f1321558239b75571ce94841f7ef0c9"
+    },
+    {
+      "role": "notice",
+      "path": "NOTICE",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\NOTICE",
+      "bytes": 6505,
+      "sha256": "82c5e8ba62192ab839bd700fb28c79149df4179437280b96b55848600bb502f0"
+    },
+    {
+      "role": "credits",
+      "path": "CREDITS.md",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\CREDITS.md",
+      "bytes": 17365,
+      "sha256": "ba180a3c206f31d4e4a880075f862e110e0fad1607d329d5da268db6ee4ee347"
+    },
+    {
+      "role": "third-party notices",
+      "path": "THIRD_PARTY_NOTICES.md",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\THIRD_PARTY_NOTICES.md",
+      "bytes": 45078,
+      "sha256": "e833996dafd6615adfba9f322f3f69c18d5d41d59cc4ea28a199efd51fd757dc"
+    },
+    {
+      "role": "QAT Bench v0 raw summary",
+      "path": "bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/summary.json",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\bench\\results\\qat-bench-v0\\20261220T143619Z__54e4851c__qatt__n5\\summary.json",
+      "bytes": 25049,
+      "sha256": "4b9a01db0cde3ab5562d46012305267a9edd72e7cf9cf22ffacb2669b01f9b87"
+    },
+    {
+      "role": "QAT Bench v0 evidence hashes",
+      "path": "bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/SHA256SUMS",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\bench\\results\\qat-bench-v0\\20261220T143619Z__54e4851c__qatt__n5\\SHA256SUMS",
+      "bytes": 16889,
+      "sha256": "b831791af26328203915f55d7792a4b0cb64ef12a62e0f7e940ea11890511666"
+    }
+  ],
+  "source_map": {
+    "path": ".state/SOURCE_MAP.json",
+    "repositories": 23,
+    "integrated_clean_room_or_external": 22,
+    "reference_only_no_code": 1,
+    "note": "aegis-core-main is reference-only (PolyForm-NC); zword is an external Apache-2.0 binary; all other 21 are clean-room design ports. No upstream AGPL/GPL/NC code is vendored."
+  },
+  "tests": {
+    "workspace": "cargo test --workspace: 492 passed, 0 failed (final run after security upgrades)",
+    "flutter": "flutter analyze: No issues; flutter test: 88 passed, 0 failed — .state/evidence/final-flutter-tests.log",
+    "qat_bench": "QB-01..04: 20/20 trials, TSR 5/5 each; 4/12 registered tasks measured, 7 not_run, 1 BLOCKED",
+    "cargo_audit": "exit 0; no RustSec vulnerabilities; chrono unmaintained warning only",
+    "hud_live": "final-smoke 8/8 OK: real qat.exe launch, qat_core.dll loaded, DPI-aware 2904x1768 full-window capture; earlier 6/6 env-gated live desktop tests (UIA, WH_KEYBOARD_LL Esc×2)"
+  },
+  "qat_bench": {
+    "run_id": "20261220T143619Z__54e4851c__qatt__n5",
+    "recorded_commit": "54e4851c92910a9c16cd56e96b6d1847c7872a6f",
+    "binary_sha256": "65d6219bac1ba7fc740dfff6ad1290d3c2b01fe639791b0d62544a5ca3c0c4a7",
+    "summary_present": true,
+    "suite_score": {
+      "passed": 4,
+      "measured": 4,
+      "registered": 12,
+      "fraction": "4/12",
+      "passed_tasks": [
+        "QB-01",
+        "QB-02",
+        "QB-03",
+        "QB-04"
+      ],
+      "failed_tasks": [],
+      "blocked_tasks": [
+        "QB-07"
+      ],
+      "not_run_tasks": [
+        "QB-05",
+        "QB-06",
+        "QB-08",
+        "QB-09",
+        "QB-10",
+        "QB-11",
+        "QB-12"
+      ]
+    }
+  },
+  "final_smoke": {
+    "present": true,
+    "all_ok": true,
+    "summary_path": ".state/evidence/final-smoke-summary.json",
+    "screenshot": ".state/evidence/final-hud-window.png"
+  },
+  "staged_dist": {
+    "built_utc": "2026-12-20T15:15:40Z",
+    "source_commit": "18789144bbc9da48553638481f28fd89a3cc8508",
+    "source_dirty": true,
+    "notice_gaps": [
+      "zword third-party dependency notice (tools/zword.THIRD-PARTY-NOTICES.txt) is not bundled",
+      "ONNX Runtime ThirdPartyNotices.txt (v1.31.0) is not bundled; place it at packaging/notices/onnxruntime-ThirdPartyNotices.txt and restage"
+    ]
+  },
+  "evidence": [
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave1-workspace-check.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave1-workspace-check.log",
+      "bytes": 4034,
+      "sha256": "4267b9b10bb5697ef789a39732d1aa166b84b197c7b928999c6e80bc4ed79915"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave2-workspace-tests.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave2-workspace-tests.log",
+      "bytes": 52244,
+      "sha256": "2920077add6c823680960c1714cc1d1001f4960d84fecc8d15a2deba40b5a680"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave3-rsi-tests.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave3-rsi-tests.log",
+      "bytes": 6356,
+      "sha256": "883b5d6e7fbed16dba2f5375b4ff38a7a31ebbd62b79a868b6c9084594c555d5"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave4-flutter-analyze.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave4-flutter-analyze.log",
+      "bytes": 98,
+      "sha256": "49fc3fefbbf0eafd9e99968fdb181a857aad61897cdbedd0c72e38ec05f53796"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave4-flutter-tests.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave4-flutter-tests.log",
+      "bytes": 9653,
+      "sha256": "7a903653992174616442c49b2884ece5f49c6c3c02929f835109a273ca4739ea"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-flutter-release-build.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-flutter-release-build.log",
+      "bytes": 126,
+      "sha256": "11a74ad62b8ac36f091cebb1c9dede294186b97563ef117630d9ffeadb3f75ec"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-release-cli-build.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-release-cli-build.log",
+      "bytes": 2851,
+      "sha256": "e1885c300ce6500c2f121595bed5de3fd5f6edb47b141335e0eac548e04eef0a"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/smoke-ffi-engine.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\smoke-ffi-engine.log",
+      "bytes": 750,
+      "sha256": "58fc43dc99bc0f73e14f01d576979a4ef26eb8f7427c0af685bd468e6264f78c"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/cargo-audit.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\cargo-audit.log",
+      "bytes": 554,
+      "sha256": "53cd4a360120f7ef0e58fcaddb05fbf07480507e60e577d20f02903741920fd7"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/wave2-pytest-first.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\wave2-pytest-first.log",
+      "bytes": 81,
+      "sha256": "bfce81a920a305e888c2d21f12eb35beb7c515e88d5d692d6df4756a46f89a0e"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-smoke-headless.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-smoke-headless.log",
+      "bytes": 825,
+      "sha256": "ecd583e651d9633a692e0e42d56d2a90e59715fd6fe19242108a30223f8969ad"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-flutter-analyze.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-flutter-analyze.log",
+      "bytes": 424,
+      "sha256": "363a473680966b0994fdf51ef95623f0147b76c7c7c04f8720c73553023c2439"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-flutter-tests.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-flutter-tests.log",
+      "bytes": 11830,
+      "sha256": "dcff3638aa974a3d3d095ae826edbcf31ed6258e6b34abd5969c727e15372789"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-smoke.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-smoke.log",
+      "bytes": 1014,
+      "sha256": "12156080964cea346124afb5caf7350bf8eff58abae94d144d160654df19b022"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-smoke-summary.json",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-smoke-summary.json",
+      "bytes": 1983,
+      "sha256": "28ded8ee0d5880e51ee681cf5a903149429e4725627e44efa291013c4c81024b"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-hud-window.png",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-hud-window.png",
+      "bytes": 1146093,
+      "sha256": "42cf17d946cc1ba31dbea45de3902c98a2d4e64920b54cd88950d014f41fbf6b"
+    },
+    {
+      "role": "evidence log",
+      "path": ".state/evidence/final-package-release.log",
+      "absolute_path": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\evidence\\final-package-release.log",
+      "bytes": 9017,
+      "sha256": "768f0f809522766c6b8c98a7a8910ca3ee9a269643c77b3efd31c8f8883abf17"
+    }
+  ],
+  "audit_log_tail": "    Scanning Cargo.lock for vulnerabilities (395 crate dependencies)\nwarning: 1 allowed warning found\nCrate:     chrono\nVersion:   0.4.46\nWarning:   unmaintained\nTitle:     chrono is unmaintained\nDate:      2026-09-14\nID:        RUSTSEC-2026-0543\nURL:       https://rustsec.org/advisories/RUSTSEC-2026-0543\nSolution:  No fixed upgrade is available!\n\n"
+}

@@ -1,0 +1,22 @@
+[package]
+name = "qat-ring0-ebpf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "qat_ring0_ebpf"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }
+
+# The aya loader is compiled only on Linux. On Windows (and every other
+# non-Linux host) this crate builds the host-neutral policy compiler, the
+# evaluator and the eBPF C generator without any BPF toolchain.
+[target.'cfg(target_os = "linux")'.dependencies]
+aya = "0.16"

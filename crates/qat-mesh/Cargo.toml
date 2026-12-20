@@ -1,0 +1,24 @@
+[package]
+name = "qat-mesh"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT zero-copy mesh transport: rkyv frames, tokio broadcast bus and mutual-TLS QUIC"
+
+[lib]
+name = "qat_mesh"
+path = "src/lib.rs"
+
+[dependencies]
+bytes = { workspace = true }
+quinn = { workspace = true }
+rcgen = { workspace = true, features = ["x509-parser"] }
+rkyv = { workspace = true, features = ["unaligned"] }
+rustls = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
