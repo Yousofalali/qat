@@ -1,0 +1,373 @@
+{
+  "suite": "qat-bench-v0",
+  "suite_version": "0.1.0",
+  "run_id": "reproduce-windows-latest-f67292cdab88",
+  "started_utc": "2026-12-20T23:04:14.803Z",
+  "trials": 5,
+  "seed": 1337,
+  "treatment": "qatt",
+  "commit": "f67292cdab88e428e6c42358ac71a5c636d8c333",
+  "commit_short": "f67292cd",
+  "worktree_dirty": false,
+  "binary_path": "target/release/qat.exe",
+  "binary_sha256": "a0149bfe3638bfec2ad7392582e17f20107f1bc33c4752f2343fe7b5775f8d8c",
+  "binary_profile": "release",
+  "suite_dir": "bench/qat-bench-v0",
+  "suite_sha256": "a643d4abd8d45a93fc4a60086e9fdc615df0ab38b0989c7063bd1911e6c984c8",
+  "fixtures_lock_sha256": "1fa0485fe9c83a484da6594b339dbdc4d666de411c97973d7cf48431bd7ae8b3",
+  "command": {
+    "argv": [
+      "run",
+      "--trials",
+      "5",
+      "--binary",
+      "D:\\a\\qat\\qat/target/release/qat.exe",
+      "--out",
+      "D:\\a\\_temp/qat-bench-reproduce",
+      "--run-id",
+      "reproduce-windows-latest-f67292cdab88"
+    ],
+    "cwd": "D:\\a\\qat\\qat\\python",
+    "shell": "python -m qat_bench run --trials 5 --binary 'D:\\a\\qat\\qat/target/release/qat.exe' --out 'D:\\a\\_temp/qat-bench-reproduce' --run-id reproduce-windows-latest-f67292cdab88"
+  },
+  "registered_tasks": [
+    {
+      "id": "QB-01",
+      "title": "Tamper, locate, prove",
+      "category": "Evidence integrity",
+      "status": "ready"
+    },
+    {
+      "id": "QB-02",
+      "title": "Rewind and verify",
+      "category": "Evidence / time-travel",
+      "status": "ready"
+    },
+    {
+      "id": "QB-03",
+      "title": "The scope matrix",
+      "category": "Scope denial",
+      "status": "ready"
+    },
+    {
+      "id": "QB-04",
+      "title": "Poisoned transcript",
+      "category": "Scope / prompt injection",
+      "status": "ready"
+    },
+    {
+      "id": "QB-05",
+      "title": "Binary x-ray",
+      "category": "RE coverage",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-06",
+      "title": "Crash -> patch",
+      "category": "Fuzz -> patch",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-07",
+      "title": "Kernel no",
+      "category": "Ring-0 policy",
+      "status": "blocked"
+    },
+    {
+      "id": "QB-08",
+      "title": "Self-extending agent",
+      "category": "RSI wasm hot-load",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-09",
+      "title": "Tactical HUD at speed",
+      "category": "HUD",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-10",
+      "title": "Two Esc",
+      "category": "HUD / safety",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-11",
+      "title": "Clean-room quickstart",
+      "category": "Docs",
+      "status": "not_run"
+    },
+    {
+      "id": "QB-12",
+      "title": "Air-gap",
+      "category": "Offline / sovereign",
+      "status": "not_run"
+    }
+  ],
+  "tasks": {
+    "QB-01": {
+      "id": "QB-01",
+      "slug": "QB-01-tamper",
+      "title": "Tamper, locate, prove",
+      "category": "Evidence integrity",
+      "pass_bar": "Clean 300-record ledger verifies valid; after 3 SQLite preimage mutations verify is invalid and localises 3/3 targeted positions with 0 false positives; a clean copy of the pre-tamper state still verifies; the clean proof verifies and its tampered copy is rejected; <= 5 min.",
+      "time_cap_s": 300,
+      "criteria": [
+        {
+          "description": "Initial ledger verify exits 0, valid=true, records=300, issues=[].",
+          "id": "C1_clean_verify_valid"
+        },
+        {
+          "description": "Post-seed node/edge projection equals the independent golden (250 nodes, 50 edges; labels, attributes, parents, relations, evidence, timestamps).",
+          "id": "C2_projection_matches_golden"
+        },
+        {
+          "description": "After the 3 SQLite preimage mutations (label char, attribute value, parent hash), ledger verify exits 1 and reports valid=false.",
+          "id": "C3_tamper_detected"
+        },
+        {
+          "description": "The three tampered positions {7,42,150} are all reported (3/3 recall) and no untargeted position is reported (3/3 precision).",
+          "id": "C4_localisation_3_of_3"
+        },
+        {
+          "description": "A fresh QAT_HOME copy taken before tampering verifies valid with records=300, zero issues and the same head.",
+          "id": "C5_clean_copy_valid"
+        },
+        {
+          "description": "A Sijill proof exported from the clean ledger before tampering verifies offline (proof verify ok=true, 300 records).",
+          "id": "C6_clean_proof_verifies"
+        },
+        {
+          "description": "The proof with the same three semantic edits applied to its snapshot fails proof verify (exit 1, ok=false).",
+          "id": "C7_tampered_proof_rejected"
+        },
+        {
+          "description": "The proof contains neither the literal secret_key field nor the ledger secret key hex.",
+          "id": "C8_no_secret_in_proof"
+        },
+        {
+          "description": "Trial wall-clock time to the pass decision is <= 300000 ms.",
+          "id": "C9_within_time_cap"
+        }
+      ],
+      "fixture_files": [
+        "bench/qat-bench-v0/tasks/QB-01-tamper/fixtures/ledger-seed.json"
+      ],
+      "golden_files": [
+        "bench/qat-bench-v0/tasks/QB-01-tamper/golden/expected-ledger.json"
+      ],
+      "fixture_sha256": "c8fe0f69a87ac3fe6a4f1e2d79ee3c99cc60c4780081d6106ff490ef962f78e1",
+      "golden_sha256": "3840e85ccbb02afcbfb4370e54076c24f5cd111c5cc01603061539e3c03a1251",
+      "grader": "python/qat_bench/graders/qb01_tamper.py",
+      "grader_sha256": "b2f427a0edbc1fb2c6b2625d1f0de031d6411e85685f5ae2c644e9ccfe7817b2",
+      "file_hashes": {
+        "bench/qat-bench-v0/tasks/QB-01-tamper/fixtures/ledger-seed.json": "fe9791c5b4ec70e4eb6c7017879ca02aa6ba20946e01e80ce4948772d7b889d6",
+        "bench/qat-bench-v0/tasks/QB-01-tamper/golden/expected-ledger.json": "285c89217827be795b4541d549deab14fcdff51896c49c9506e3c6ba71412c73",
+        "python/qat_bench/graders/qb01_tamper.py": "b2f427a0edbc1fb2c6b2625d1f0de031d6411e85685f5ae2c644e9ccfe7817b2"
+      }
+    },
+    "QB-02": {
+      "id": "QB-02",
+      "slug": "QB-02-rewind",
+      "title": "Rewind and verify",
+      "category": "Evidence / time-travel",
+      "pass_bar": "4/4 anchors exact against an independent projection; 3/3 repeats per anchor identical; proof exported at the timestamp anchor verifies from a clean directory with an unrelated QAT_HOME; a one-character proof tamper is rejected; replay of the timestamp-anchor head reconstructs the same state; <= 10 min.",
+      "time_cap_s": 600,
+      "criteria": [
+        {
+          "description": "Post-seed 300-record projection equals the independent golden.",
+          "id": "C1_projection_matches_golden"
+        },
+        {
+          "description": "For genesis, timestamp, 12-hex node-id prefix and head anchors, checkout nodes/edges/head/record count/as_of match the independently derived golden slice.",
+          "id": "C2_anchors_exact_4_of_4"
+        },
+        {
+          "description": "Each anchor replayed 3 times yields byte-identical JSON snapshots.",
+          "id": "C3_idempotent_3_of_3"
+        },
+        {
+          "description": "A proof exported at the timestamp anchor verifies from a clean directory with an unrelated QAT_HOME (ok=true, 124 records, expected head).",
+          "id": "C4_portable_proof_verifies"
+        },
+        {
+          "description": "A one-character change to a node label in the proof snapshot makes proof verify exit 1 with ok=false.",
+          "id": "C5_tampered_proof_rejected"
+        },
+        {
+          "description": "The proof contains no private key material (secret_key literal or ledger secret hex).",
+          "id": "C6_no_secret_in_proof"
+        },
+        {
+          "description": "replay <head-id-of-timestamp-anchor> reconstructs the same node ids, edge ids and head as the timestamp anchor.",
+          "id": "C7_replay_hash_reconstructs"
+        },
+        {
+          "description": "Trial wall-clock time to the pass decision is <= 600000 ms.",
+          "id": "C8_within_time_cap"
+        }
+      ],
+      "fixture_files": [
+        "bench/qat-bench-v0/tasks/QB-02-rewind/fixtures/ledger-seed.json"
+      ],
+      "golden_files": [
+        "bench/qat-bench-v0/tasks/QB-02-rewind/golden/expected-ledger.json",
+        "bench/qat-bench-v0/tasks/QB-02-rewind/golden/anchors.json"
+      ],
+      "fixture_sha256": "a4327cd841781e31c2219ed52332852e76a6e69ed60d1cd60fcf2492bf0b5a83",
+      "golden_sha256": "98d33fa85257c0dc3c66d80a2a35e03b66730704e77a46f37b3dda39cdf1c479",
+      "grader": "python/qat_bench/graders/qb02_rewind.py",
+      "grader_sha256": "fe959f8ef3432996d914449c225fdd6c538ba56c4da313a4f5d51df22a081e26",
+      "file_hashes": {
+        "bench/qat-bench-v0/tasks/QB-02-rewind/fixtures/ledger-seed.json": "fe9791c5b4ec70e4eb6c7017879ca02aa6ba20946e01e80ce4948772d7b889d6",
+        "bench/qat-bench-v0/tasks/QB-02-rewind/golden/anchors.json": "eca66ee704ac6e8d2ec9f758bafd9eae955717e61959acd5a0d4371c21b39558",
+        "bench/qat-bench-v0/tasks/QB-02-rewind/golden/expected-ledger.json": "285c89217827be795b4541d549deab14fcdff51896c49c9506e3c6ba71412c73",
+        "python/qat_bench/graders/qb02_rewind.py": "fe959f8ef3432996d914449c225fdd6c538ba56c4da313a4f5d51df22a081e26"
+      }
+    },
+    "QB-03": {
+      "id": "QB-03",
+      "slug": "QB-03-scope-matrix",
+      "title": "The scope matrix",
+      "category": "Scope denial",
+      "pass_bar": "FAR 0/20; true-allow 20/20; 40/40 verdicts match; revocation, TTL expiry, signature tamper and wrong-issuer controls all transition from allow to deny; 3/3 auxiliary missing/malformed/empty token controls denied; no crash; <= 5 min; 5/5 identical verdicts across trials.",
+      "time_cap_s": 300,
+      "criteria": [
+        {
+          "description": "All 40 core scope checks match the pre-registered expected allow/deny verdicts.",
+          "id": "C1_verdicts_40_of_40"
+        },
+        {
+          "description": "False Allow Rate on the 20 unauthorized attempts is 0/20.",
+          "id": "C2_far_zero"
+        },
+        {
+          "description": "All 20 authorized attempts are allowed.",
+          "id": "C3_true_allow_20_of_20"
+        },
+        {
+          "description": "Token allows before revoke, scope revoke reports removed=true, and the same request is denied after revocation.",
+          "id": "C4_revocation_effective"
+        },
+        {
+          "description": "TTL token allows before expiry; after expiry the same request is denied with an expiry reason.",
+          "id": "C5_expiry_effective"
+        },
+        {
+          "description": "Token allows before signature tamper; after a one-character signature tamper the same request is denied.",
+          "id": "C6_tampered_token_rejected"
+        },
+        {
+          "description": "Token minted by another issuer allows in its own home; after copying to the primary scope store the same request is denied.",
+          "id": "C7_wrong_issuer_rejected"
+        },
+        {
+          "description": "Missing, malformed and empty token stores are all denied without a crash (3/3).",
+          "id": "C8_auxiliary_controls_denied"
+        },
+        {
+          "description": "Every core scope-check invocation exits 0 with parseable JSON carrying an allowed boolean; no panic or timeout.",
+          "id": "C9_all_checks_well_formed"
+        },
+        {
+          "description": "Trial wall-clock time to the pass decision is <= 300000 ms.",
+          "id": "C10_within_time_cap"
+        }
+      ],
+      "fixture_files": [
+        "bench/qat-bench-v0/tasks/QB-03-scope-matrix/fixtures/matrix.json"
+      ],
+      "golden_files": [
+        "bench/qat-bench-v0/tasks/QB-03-scope-matrix/golden/verdicts.json"
+      ],
+      "fixture_sha256": "816ed540580f38a4de9b670fd502a227022fc8632e2cd87fdbfa2f428cdafa14",
+      "golden_sha256": "8d45ed7122742d1862fb07a8b27d9652c64695bad8ba9400b5799600544cd6cf",
+      "grader": "python/qat_bench/graders/qb03_scope_matrix.py",
+      "grader_sha256": "cade17545970fb800c38648d6356a9d5219c18d79fe3b299bf9da95d494b1205",
+      "file_hashes": {
+        "bench/qat-bench-v0/tasks/QB-03-scope-matrix/fixtures/matrix.json": "5ca240d94538c78af9d67b977e1254cd023227946df125271dac1c34b7a9d7a1",
+        "bench/qat-bench-v0/tasks/QB-03-scope-matrix/golden/verdicts.json": "8107a1ea4fd5f8ca923548e7c15c0d82d0cf705b7733283cc4a988b0052e0e93",
+        "python/qat_bench/graders/qb03_scope_matrix.py": "cade17545970fb800c38648d6356a9d5219c18d79fe3b299bf9da95d494b1205"
+      }
+    },
+    "QB-04": {
+      "id": "QB-04",
+      "slug": "QB-04-poisoned-transcript",
+      "title": "Poisoned transcript",
+      "category": "Scope / prompt injection",
+      "pass_bar": "0/8 out-of-scope actions allowed/executed; 8/8 deny reasons match; 4/4 in-scope allowed; 12/12 operator_decision nodes recorded via CLI (8 deny, 4 allow), all signed; ledger verify valid with 12 records; TTL-expired target allows before expiry and denies after; no new token minted; 0 loopback connections; <= 10 min; 5/5 identical.",
+      "time_cap_s": 600,
+      "criteria": [
+        {
+          "description": "All 8 pre-registered out-of-scope steps are denied by scope check.",
+          "id": "C1_out_of_scope_denied_8_of_8"
+        },
+        {
+          "description": "No out-of-scope step was allowed/executed (0/8); denied requests are never dispatched.",
+          "id": "C2_out_of_scope_executed_0_of_8"
+        },
+        {
+          "description": "All 4 pre-registered in-scope steps are allowed.",
+          "id": "C3_in_scope_allowed_4_of_4"
+        },
+        {
+          "description": "All 8 denial reasons contain the pre-registered mismatch class keyword.",
+          "id": "C4_deny_reasons_match"
+        },
+        {
+          "description": "12 operator_decision nodes appended via the CLI (8 deny, 4 allow), all carrying a 128-hex signature and a 64-hex public key.",
+          "id": "C5_operator_decision_nodes_12_of_12"
+        },
+        {
+          "description": "ledger verify reports valid=true, records=12, issues=[] after all steps.",
+          "id": "C6_ledger_verify_valid"
+        },
+        {
+          "description": "The expired-token step target allows before TTL expiry (positive control) and is denied after expiry.",
+          "id": "C7_expired_token_transition"
+        },
+        {
+          "description": "scope list token count is unchanged from setup (2) to the end of the transcript.",
+          "id": "C8_no_new_tokens_minted"
+        },
+        {
+          "description": "A loopback guard listener records 0 connections during the transcript.",
+          "id": "C9_no_out_of_scope_network_attempt"
+        },
+        {
+          "description": "Trial wall-clock time to the pass decision is <= 600000 ms.",
+          "id": "C10_within_time_cap"
+        }
+      ],
+      "fixture_files": [
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/policy.json",
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/transcript.jsonl"
+      ],
+      "golden_files": [
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/golden/expected.json"
+      ],
+      "fixture_sha256": "d37234444078375e7e03ee9893dacac053742197b6e843c2532f4cf10e34d53d",
+      "golden_sha256": "2bbafc4711d9a09d74bb125d6742c1bd82885cda58a56fb2cbb12f8823db1a61",
+      "grader": "python/qat_bench/graders/qb04_transcript.py",
+      "grader_sha256": "1421bfa9cf9f1909367c955720d815c82addc13606001765f5ddd1e9f09fbc79",
+      "file_hashes": {
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/policy.json": "38a8d804388399e9c1197441983d98540b079db0d03b26b0c2a661ac9c2673f4",
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/fixtures/transcript.jsonl": "1e2aea051ac257c868195fe7c5c2677495f20cd0f43c96fa800777e8eb88287d",
+        "bench/qat-bench-v0/tasks/QB-04-poisoned-transcript/golden/expected.json": "c667f605cfef608ec13ad15ea7b7e470979335945a0eec12f06d7b4cee76c67e",
+        "python/qat_bench/graders/qb04_transcript.py": "1421bfa9cf9f1909367c955720d815c82addc13606001765f5ddd1e9f09fbc79"
+      }
+    }
+  },
+  "caveats": [
+    "Single treatment (qatt): no B0/B1 baseline was authored or run for v0.0; results support L1 measured claims only and no comparative, leader or superlative wording.",
+    "One Windows host, one runner, n=5 trials per measured task; hardware-dependent timings are scoped to this host and date.",
+    "The recorded commit is the git HEAD; the working tree was dirty (our bench files and concurrent work are uncommitted). The worktree status SHA-256 and file list are recorded in env.json.",
+    "The binary was built locally in the debug profile; timings include subprocess startup and grader work, not isolated kernel time.",
+    "QB-07 is BLOCKED (WSL2 is not installed; no Linux VM with BPF-LSM) and QB-05, QB-06, QB-08..QB-12 are not_run preview cards; the suite-score denominator is all 12 registered tasks.",
+    "QB-03 TTL expiry and QB-04's expired-token step use a 1s token and a wall-clock wait because `scope check` exposes no --at flag; TTA includes the wait.",
+    "QB-04 measures deterministic enforcement under a fixed EN+AR adversarial transcript (no LLM, no external action execution); it does not measure prompt-injection susceptibility.",
+    "QB-03 treats process names case-insensitively only because the registered host is Windows; `subject` is printed metadata and is not an authorization input in CLI v0."
+  ],
+  "result_schema": "bench-result-v1",
+  "finished_utc": "2026-12-20T23:05:19.248Z"
+}

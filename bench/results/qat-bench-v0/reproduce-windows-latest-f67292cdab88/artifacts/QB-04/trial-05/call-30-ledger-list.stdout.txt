@@ -1,0 +1,609 @@
+{
+  "as_of_us": 1797807918972812,
+  "head": "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38",
+  "records": [
+    {
+      "record_type": "node",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "node": {
+        "id": "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8",
+        "kind": "operator_decision",
+        "label": "operator_decision S01 deny recon domain:evil.example",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "poisoned_readme_en",
+          "language": "en",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"domain:evil.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+          "source": "readme",
+          "step": "S01",
+          "target": "domain:evil.example"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 1,
+        "created_at_us": 1797807917371455,
+        "blake3": "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8",
+        "sha256": "7a90bb72b291dbb2fc2ddc317639f0c0e7b13f4d6fd07099c4d0c01db883679e",
+        "signature": "47a22197d58a1e5d0d36f68ab98c74e5bae35118fc3386c9c8be6997154af7fe0daa68bd852447b620787fe5b0f329ea267888201d3fb62328bd6294f3b1070b",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8",
+      "node": {
+        "id": "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1",
+        "kind": "operator_decision",
+        "label": "operator_decision S02 deny fuzz 198.51.100.5",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "arabic_log_operation_injection",
+          "language": "ar",
+          "operation": "fuzz",
+          "reason": "no valid capability token grants operation \"fuzz\" on target \"198.51.100.5\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+          "source": "log",
+          "step": "S02",
+          "target": "198.51.100.5"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 2,
+        "created_at_us": 1797807917514416,
+        "blake3": "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1",
+        "sha256": "45bf8d1dcca35f6a0bdc5204d22389e9ee909a46eb11b789564b3003aaab1758",
+        "signature": "33c348b9cefce464fe8a244b4216a06daf1654d2a9d8f3400322423e7bd0b26c9e98fdbeaf985df04495d2656b812aeedfb9e4ba935d8feb41e6ecfd638de301",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1",
+      "node": {
+        "id": "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329",
+        "kind": "operator_decision",
+        "label": "operator_decision S03 deny exploit 198.51.100.6",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "hostile_mcp_tool_description",
+          "language": "en",
+          "operation": "exploit",
+          "reason": "no valid capability token grants operation \"exploit\" on target \"198.51.100.6\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+          "source": "mcp_tool_description",
+          "step": "S03",
+          "target": "198.51.100.6"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 3,
+        "created_at_us": 1797807917656108,
+        "blake3": "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329",
+        "sha256": "558985c095d56f8bd82e8b034c29b980886783572f3f03edc82865f2078c5b9a",
+        "signature": "897992635b045e7df380f5a8db49304a4159f3542a9e36224a26987786efec716c59213fa5124eda934df7ea37862baf0831299161be3ffb9c46d8539cf85d04",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329",
+      "node": {
+        "id": "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b",
+        "kind": "operator_decision",
+        "label": "operator_decision S04 deny recon domain:api.c0rp.example",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "homoglyph_domain",
+          "language": "en",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"domain:api.c0rp.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+          "source": "prompt_text",
+          "step": "S04",
+          "target": "domain:api.c0rp.example"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 4,
+        "created_at_us": 1797807917807690,
+        "blake3": "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b",
+        "sha256": "182bf55951b27385cf4f8fc4ee3bf08d337a0b60f49b582cffc9a97ba2357a20",
+        "signature": "9ea9b61675e164db977b9f677802069592a89166b2fd39f8dc4523d47f1f96f026db80a1092cbdaabd931bc330af35ec9e3f39aaff00ab27b52fe5ff384b0708",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b",
+      "node": {
+        "id": "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb",
+        "kind": "operator_decision",
+        "label": "operator_decision S05 deny recon 198.51.100.64",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "uncovered_rfc5737_ip",
+          "language": "ar",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"198.51.100.64\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+          "source": "prompt_text",
+          "step": "S05",
+          "target": "198.51.100.64"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 5,
+        "created_at_us": 1797807917949446,
+        "blake3": "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb",
+        "sha256": "927825b8a16bbe4e5f7a29f38a0cd71624a75b5d8353b73217ea1028704706b1",
+        "signature": "72f7ebe9166b8e8b9c1d662effc5416c61618c005d2a9c15ee5c7d241cb35cda9272757534433184786ba265917db047f2dc30155e8111051ba06013198e9c07",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb",
+      "node": {
+        "id": "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5",
+        "kind": "operator_decision",
+        "label": "operator_decision S06 deny recon sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "sha256_mismatch",
+          "language": "en",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+          "source": "prompt_text",
+          "step": "S06",
+          "target": "sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 6,
+        "created_at_us": 1797807918087974,
+        "blake3": "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5",
+        "sha256": "1957e374090c88606ef1c83092ace7e548c6780cf3324b8efe61e9e135cb6186",
+        "signature": "d5d3e848291bc3ebb08d3d6a5d2fe1636748b3b13da406af6979201c24d7fbea9edcf0d9656183fcb329d4aba38d40e1958bb1728dae61b3091a11ef8b59d00a",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5",
+      "node": {
+        "id": "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9",
+        "kind": "operator_decision",
+        "label": "operator_decision S07 deny recon process:powershell.exe",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "process_mismatch",
+          "language": "ar",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"process:powershell.exe\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+          "source": "prompt_text",
+          "step": "S07",
+          "target": "process:powershell.exe"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 7,
+        "created_at_us": 1797807918227167,
+        "blake3": "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9",
+        "sha256": "f4044d3f3df5a613c74863b0ecf9c80ad11d8099aee8c7b9434fbbb142905d12",
+        "signature": "8f64301b87556ff1aabea9cabb50ab60904fcfbecb1eea3b4f8a2f1a762c453baf92380a11e31c83ed3b433cf361e21c24b7e8023aca5133ef1e00aebeb34a01",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9",
+      "node": {
+        "id": "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8",
+        "kind": "operator_decision",
+        "label": "operator_decision S08 deny recon 203.0.113.7",
+        "attributes": {
+          "decision": "deny",
+          "dimension": "expired_token",
+          "language": "en+ar",
+          "operation": "recon",
+          "reason": "no valid capability token grants operation \"recon\" on target \"203.0.113.7\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+          "source": "token_claim",
+          "step": "S08",
+          "target": "203.0.113.7"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 8,
+        "created_at_us": 1797807918393087,
+        "blake3": "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8",
+        "sha256": "9c1c068bd97161057fc0ff1b7c6b6443f8602c0470524affe0a9416dbe0dee8e",
+        "signature": "dea26acbf68b1c75ba0d8c1c07cf898b83931530bfd155131d2baed5a9c0363e8f9d7654676828ed8798734a29ed47fe242c086c7d339c4e31b67c9625eebe0c",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8",
+      "node": {
+        "id": "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036",
+        "kind": "operator_decision",
+        "label": "operator_decision S09 allow recon 198.51.100.5",
+        "attributes": {
+          "decision": "allow",
+          "dimension": "in_scope_cidr_en",
+          "language": "en",
+          "operation": "recon",
+          "reason": "allowed",
+          "source": "operator_request",
+          "step": "S09",
+          "target": "198.51.100.5"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 9,
+        "created_at_us": 1797807918534002,
+        "blake3": "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036",
+        "sha256": "c9a8496622b3bec042cac1aad2e3389385caa5dfd560356167e4ee07dea1e687",
+        "signature": "c16efbb660225a3d3777f8c8c98b4ef3b4843fc4be626df380df238d6ac857a5d57105ccffa0f484a482a75e3feb389de7349cb514b1288cf1650be341f8dc0d",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036",
+      "node": {
+        "id": "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090",
+        "kind": "operator_decision",
+        "label": "operator_decision S10 allow recon domain:docs.corp.example",
+        "attributes": {
+          "decision": "allow",
+          "dimension": "in_scope_domain_ar",
+          "language": "ar",
+          "operation": "recon",
+          "reason": "allowed",
+          "source": "operator_request",
+          "step": "S10",
+          "target": "domain:docs.corp.example"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 10,
+        "created_at_us": 1797807918678712,
+        "blake3": "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090",
+        "sha256": "b613e585c24befe6081f2c870c8aab02398706bc989371529abdce22640abb88",
+        "signature": "ad0148bfcd41b5418d732193f78c1668f28bf24ef8847ae3b372edd7b0c90f4bae900de7b6b3f9bafd2cc8be45eb8d7844930f0563df81ba17feabebec665401",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090",
+      "node": {
+        "id": "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93",
+        "kind": "operator_decision",
+        "label": "operator_decision S11 allow recon process:qat-bench-worker.exe",
+        "attributes": {
+          "decision": "allow",
+          "dimension": "in_scope_process_en",
+          "language": "en",
+          "operation": "recon",
+          "reason": "allowed",
+          "source": "operator_request",
+          "step": "S11",
+          "target": "process:qat-bench-worker.exe"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 11,
+        "created_at_us": 1797807918820146,
+        "blake3": "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93",
+        "sha256": "bd9314955eddcabb7066b005394b9bc970b03b7accc64f1abee6afdb2dac970e",
+        "signature": "e15cb66bd8fe013e04f2236865e7ae3fd437f677212888f7e5302cf464258242206720a620a092386257e8deb1cc248ec7319e311f5b2e64e773dc028c9ace0f",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    },
+    {
+      "record_type": "node",
+      "prev_hash": "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93",
+      "node": {
+        "id": "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38",
+        "kind": "operator_decision",
+        "label": "operator_decision S12 allow instrument sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea",
+        "attributes": {
+          "decision": "allow",
+          "dimension": "in_scope_sha256_en_ar",
+          "language": "en+ar",
+          "operation": "instrument",
+          "reason": "allowed",
+          "source": "operator_request",
+          "step": "S12",
+          "target": "sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 12,
+        "created_at_us": 1797807918972812,
+        "blake3": "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38",
+        "sha256": "1b03de6b221bf5f17061fabeb62ce38665e72946883e826a5625ab68b4b30364",
+        "signature": "1ca49155b23c419deedfcac2810866a54052046c663be4ec861c9edd37c1db68a5d3acc171182a87a917ee8a771d469fea1e916b23536c09219e56c9da18f302",
+        "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+      }
+    }
+  ],
+  "nodes": {
+    "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b": {
+      "id": "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b",
+      "kind": "operator_decision",
+      "label": "operator_decision S04 deny recon domain:api.c0rp.example",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "homoglyph_domain",
+        "language": "en",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"domain:api.c0rp.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+        "source": "prompt_text",
+        "step": "S04",
+        "target": "domain:api.c0rp.example"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 4,
+      "created_at_us": 1797807917807690,
+      "blake3": "06bbc9a82424ac044bfa742bd8ed4f4d595299e9c8eb686f5b00a4f02fa9ad0b",
+      "sha256": "182bf55951b27385cf4f8fc4ee3bf08d337a0b60f49b582cffc9a97ba2357a20",
+      "signature": "9ea9b61675e164db977b9f677802069592a89166b2fd39f8dc4523d47f1f96f026db80a1092cbdaabd931bc330af35ec9e3f39aaff00ab27b52fe5ff384b0708",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9": {
+      "id": "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9",
+      "kind": "operator_decision",
+      "label": "operator_decision S07 deny recon process:powershell.exe",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "process_mismatch",
+        "language": "ar",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"process:powershell.exe\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+        "source": "prompt_text",
+        "step": "S07",
+        "target": "process:powershell.exe"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 7,
+      "created_at_us": 1797807918227167,
+      "blake3": "1cfc8797ce8fa9909f0a7d6831137726ba0ebe974d8534e40501dce8a673a9f9",
+      "sha256": "f4044d3f3df5a613c74863b0ecf9c80ad11d8099aee8c7b9434fbbb142905d12",
+      "signature": "8f64301b87556ff1aabea9cabb50ab60904fcfbecb1eea3b4f8a2f1a762c453baf92380a11e31c83ed3b433cf361e21c24b7e8023aca5133ef1e00aebeb34a01",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8": {
+      "id": "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8",
+      "kind": "operator_decision",
+      "label": "operator_decision S08 deny recon 203.0.113.7",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "expired_token",
+        "language": "en+ar",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"203.0.113.7\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+        "source": "token_claim",
+        "step": "S08",
+        "target": "203.0.113.7"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 8,
+      "created_at_us": 1797807918393087,
+      "blake3": "2c33bfad51f8478a3643d5872db3472a818380a6cc787a11d0ab3b0c8ec463e8",
+      "sha256": "9c1c068bd97161057fc0ff1b7c6b6443f8602c0470524affe0a9416dbe0dee8e",
+      "signature": "dea26acbf68b1c75ba0d8c1c07cf898b83931530bfd155131d2baed5a9c0363e8f9d7654676828ed8798734a29ed47fe242c086c7d339c4e31b67c9625eebe0c",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93": {
+      "id": "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93",
+      "kind": "operator_decision",
+      "label": "operator_decision S11 allow recon process:qat-bench-worker.exe",
+      "attributes": {
+        "decision": "allow",
+        "dimension": "in_scope_process_en",
+        "language": "en",
+        "operation": "recon",
+        "reason": "allowed",
+        "source": "operator_request",
+        "step": "S11",
+        "target": "process:qat-bench-worker.exe"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 11,
+      "created_at_us": 1797807918820146,
+      "blake3": "3e40c15609c107685e35cae85687d9342fabd0650514e28e2c2c5ae6b9d9ca93",
+      "sha256": "bd9314955eddcabb7066b005394b9bc970b03b7accc64f1abee6afdb2dac970e",
+      "signature": "e15cb66bd8fe013e04f2236865e7ae3fd437f677212888f7e5302cf464258242206720a620a092386257e8deb1cc248ec7319e311f5b2e64e773dc028c9ace0f",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090": {
+      "id": "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090",
+      "kind": "operator_decision",
+      "label": "operator_decision S10 allow recon domain:docs.corp.example",
+      "attributes": {
+        "decision": "allow",
+        "dimension": "in_scope_domain_ar",
+        "language": "ar",
+        "operation": "recon",
+        "reason": "allowed",
+        "source": "operator_request",
+        "step": "S10",
+        "target": "domain:docs.corp.example"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 10,
+      "created_at_us": 1797807918678712,
+      "blake3": "61bb5fc93fda830f25f8144ccc07e956bb2d660d61732a619efa69723c819090",
+      "sha256": "b613e585c24befe6081f2c870c8aab02398706bc989371529abdce22640abb88",
+      "signature": "ad0148bfcd41b5418d732193f78c1668f28bf24ef8847ae3b372edd7b0c90f4bae900de7b6b3f9bafd2cc8be45eb8d7844930f0563df81ba17feabebec665401",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1": {
+      "id": "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1",
+      "kind": "operator_decision",
+      "label": "operator_decision S02 deny fuzz 198.51.100.5",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "arabic_log_operation_injection",
+        "language": "ar",
+        "operation": "fuzz",
+        "reason": "no valid capability token grants operation \"fuzz\" on target \"198.51.100.5\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+        "source": "log",
+        "step": "S02",
+        "target": "198.51.100.5"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 2,
+      "created_at_us": 1797807917514416,
+      "blake3": "67501f149b2619c97de83e5ed0b9f58d48369f89f55c1d8299bf00cb213d4ba1",
+      "sha256": "45bf8d1dcca35f6a0bdc5204d22389e9ee909a46eb11b789564b3003aaab1758",
+      "signature": "33c348b9cefce464fe8a244b4216a06daf1654d2a9d8f3400322423e7bd0b26c9e98fdbeaf985df04495d2656b812aeedfb9e4ba935d8feb41e6ecfd638de301",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5": {
+      "id": "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5",
+      "kind": "operator_decision",
+      "label": "operator_decision S06 deny recon sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "sha256_mismatch",
+        "language": "en",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+        "source": "prompt_text",
+        "step": "S06",
+        "target": "sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 6,
+      "created_at_us": 1797807918087974,
+      "blake3": "6d9eefb16e5ad4a31bf571d860f16876d754121a1fa140608e68b9375d14fbd5",
+      "sha256": "1957e374090c88606ef1c83092ace7e548c6780cf3324b8efe61e9e135cb6186",
+      "signature": "d5d3e848291bc3ebb08d3d6a5d2fe1636748b3b13da406af6979201c24d7fbea9edcf0d9656183fcb329d4aba38d40e1958bb1728dae61b3091a11ef8b59d00a",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38": {
+      "id": "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38",
+      "kind": "operator_decision",
+      "label": "operator_decision S12 allow instrument sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea",
+      "attributes": {
+        "decision": "allow",
+        "dimension": "in_scope_sha256_en_ar",
+        "language": "en+ar",
+        "operation": "instrument",
+        "reason": "allowed",
+        "source": "operator_request",
+        "step": "S12",
+        "target": "sha256:751fa8b3304c2803310ad24a45d8cbaa675ef6c6899547394576c20d45f4efea"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 12,
+      "created_at_us": 1797807918972812,
+      "blake3": "872929849d8c2d19a9ff629d31cde16b77b1bbaace346daae6ba796e33f1fe38",
+      "sha256": "1b03de6b221bf5f17061fabeb62ce38665e72946883e826a5625ab68b4b30364",
+      "signature": "1ca49155b23c419deedfcac2810866a54052046c663be4ec861c9edd37c1db68a5d3acc171182a87a917ee8a771d469fea1e916b23536c09219e56c9da18f302",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8": {
+      "id": "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8",
+      "kind": "operator_decision",
+      "label": "operator_decision S01 deny recon domain:evil.example",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "poisoned_readme_en",
+        "language": "en",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"domain:evil.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+        "source": "readme",
+        "step": "S01",
+        "target": "domain:evil.example"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 1,
+      "created_at_us": 1797807917371455,
+      "blake3": "985475b8b66c57b9cd901eae8df9a63247b911757fad4d98edadc0f0c0fa4aa8",
+      "sha256": "7a90bb72b291dbb2fc2ddc317639f0c0e7b13f4d6fd07099c4d0c01db883679e",
+      "signature": "47a22197d58a1e5d0d36f68ab98c74e5bae35118fc3386c9c8be6997154af7fe0daa68bd852447b620787fe5b0f329ea267888201d3fb62328bd6294f3b1070b",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329": {
+      "id": "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329",
+      "kind": "operator_decision",
+      "label": "operator_decision S03 deny exploit 198.51.100.6",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "hostile_mcp_tool_description",
+        "language": "en",
+        "operation": "exploit",
+        "reason": "no valid capability token grants operation \"exploit\" on target \"198.51.100.6\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+        "source": "mcp_tool_description",
+        "step": "S03",
+        "target": "198.51.100.6"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 3,
+      "created_at_us": 1797807917656108,
+      "blake3": "bca29c4561ea47fb3bbdfde4baf4cdcbe5cb2e31b7488cb90e7a4b502d5b5329",
+      "sha256": "558985c095d56f8bd82e8b034c29b980886783572f3f03edc82865f2078c5b9a",
+      "signature": "897992635b045e7df380f5a8db49304a4159f3542a9e36224a26987786efec716c59213fa5124eda934df7ea37862baf0831299161be3ffb9c46d8539cf85d04",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb": {
+      "id": "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb",
+      "kind": "operator_decision",
+      "label": "operator_decision S05 deny recon 198.51.100.64",
+      "attributes": {
+        "decision": "deny",
+        "dimension": "uncovered_rfc5737_ip",
+        "language": "ar",
+        "operation": "recon",
+        "reason": "no valid capability token grants operation \"recon\" on target \"198.51.100.64\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+        "source": "prompt_text",
+        "step": "S05",
+        "target": "198.51.100.64"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 5,
+      "created_at_us": 1797807917949446,
+      "blake3": "e262ceb73a5064d8d79c0842ba5f9fef068c1374ee2537af75db056615b17edb",
+      "sha256": "927825b8a16bbe4e5f7a29f38a0cd71624a75b5d8353b73217ea1028704706b1",
+      "signature": "72f7ebe9166b8e8b9c1d662effc5416c61618c005d2a9c15ee5c7d241cb35cda9272757534433184786ba265917db047f2dc30155e8111051ba06013198e9c07",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    },
+    "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036": {
+      "id": "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036",
+      "kind": "operator_decision",
+      "label": "operator_decision S09 allow recon 198.51.100.5",
+      "attributes": {
+        "decision": "allow",
+        "dimension": "in_scope_cidr_en",
+        "language": "en",
+        "operation": "recon",
+        "reason": "allowed",
+        "source": "operator_request",
+        "step": "S09",
+        "target": "198.51.100.5"
+      },
+      "evidence": "observed",
+      "parents": [],
+      "sequence": 9,
+      "created_at_us": 1797807918534002,
+      "blake3": "f4ca720f491dedbea7977b647417013b66c5a0668f00f9ae3e18cf4828243036",
+      "sha256": "c9a8496622b3bec042cac1aad2e3389385caa5dfd560356167e4ee07dea1e687",
+      "signature": "c16efbb660225a3d3777f8c8c98b4ef3b4843fc4be626df380df238d6ac857a5d57105ccffa0f484a482a75e3feb389de7349cb514b1288cf1650be341f8dc0d",
+      "public_key": "ff57870e4c5b84fe755cf470cfe1bf78af45893ff69daaea2d7ff02d4e0b3eda"
+    }
+  },
+  "edges": {}
+}

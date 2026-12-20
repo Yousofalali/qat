@@ -1,0 +1,221 @@
+{
+  "ok": false,
+  "component": "qat-doctor",
+  "version": "2.4.0",
+  "generated_utc": "2026-12-20T23:04:20.465Z",
+  "platform": {
+    "os": "windows",
+    "arch": "x86_64",
+    "family": "windows"
+  },
+  "data_dir": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home",
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "rustup": "rustup 1.29.3 (edbc831ce 2026-11-02)",
+    "python": "Python 3.12.10",
+    "uv": null,
+    "node": "v22.24.0",
+    "git": "git version 2.56.1.windows.2",
+    "flutter": null,
+    "flutter_path": null,
+    "flutter_rust_bridge_codegen": null,
+    "wasm32_wasip2": false
+  },
+  "hardware": {
+    "gpus": [
+      "Microsoft Hyper-V Video"
+    ],
+    "npus": [
+      "Microsoft Hyper-V Input"
+    ],
+    "intel_arc_igpu": false,
+    "nvidia_cuda_candidate": false,
+    "intel_npu_candidate": true,
+    "directml_build_supported": true
+  },
+  "attestation": {
+    "tpm": {
+      "state": "absent",
+      "present": false,
+      "ready": false,
+      "detector": "Get-Tpm (PowerShell)",
+      "detail": "Get-Tpm (PowerShell) reports no TPM present",
+      "raw_presence": "TpmPresent   : False | TpmReady     : False | TpmEnabled   : False | TpmActivated : False",
+      "sources": [
+        {
+          "tool": "tpmtool getdeviceinformation",
+          "exit_code": -2147020577,
+          "timed_out": false,
+          "error": null,
+          "parsed_fields": 0
+        },
+        {
+          "tool": "Get-Tpm (PowerShell)",
+          "exit_code": 0,
+          "timed_out": false,
+          "error": null,
+          "parsed_fields": 4
+        }
+      ]
+    },
+    "signing_key": {
+      "label": "software-ed25519 (not hardware-bound)",
+      "kind": "software-ed25519",
+      "algorithm": "ed25519",
+      "key_store": "file",
+      "hardware_bound": false,
+      "key_path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\keys\\ledger.ed25519",
+      "detail": "qat-ledger signs with a software Ed25519 key loaded from the plain JSON file C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\keys\\ledger.ed25519 under the QAT home. The key is not created in, wrapped by, or bound to a TPM, CNG key handle, or DPAPI blob."
+    },
+    "hardware_attestation": {
+      "performed": false,
+      "status": "not_performed",
+      "detail": "qat doctor probes TPM presence/readiness only. It does not request a TPM quote, verify a remote-attestation statement, or attest that the signing key is hardware-bound."
+    },
+    "windows_key_store": {
+      "probed": true,
+      "cng_platform_provider_registered": true,
+      "cng_platform_provider_name": "Microsoft Platform Crypto Provider",
+      "cng_software_provider_registered": true,
+      "dpapi": "available",
+      "error": null,
+      "note": "CNG provider registration and a DPAPI round-trip are Windows host capabilities; neither is hardware attestation and neither is used by the QAT ledger signing key."
+    }
+  },
+  "tpm": "absent",
+  "signing_key": "software-ed25519 (not hardware-bound)",
+  "wsl2": {
+    "state": "available",
+    "detail": "Default Version: 2",
+    "exit_code": 0
+  },
+  "linux_ring0": {
+    "status": "UNVERIFIED",
+    "reason": "WSL2 present but eBPF runtime not executed by doctor"
+  },
+  "runtime": {
+    "ledger_valid": true,
+    "ledger_issues": [],
+    "records": 0,
+    "head": null,
+    "scope_tokens": 0,
+    "scope_issuer": "a9c2b29cb9652b61f3c29db83ac3d0a41dd9662634666ce002a73cdf14b90193",
+    "route": {
+      "kind": "local",
+      "reason": "forced_local"
+    },
+    "route_label": "local:ForcedLocal",
+    "local_backend": {
+      "model_dir": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models",
+      "ort_runtime_available": true,
+      "ort_runtime_error": null,
+      "ort_version": "ort 2.0.0-rc.15 / ONNX Runtime API 31.x",
+      "directml_build_supported": true,
+      "directml_attempted": false,
+      "directml_active": false,
+      "cpu_fallback_used": false,
+      "cpu_fallback_reason": null,
+      "embedding_backend": "hashing-trick:blake3-384",
+      "anomaly_backend": "statistical:online-token-rarity",
+      "embedding": {
+        "file": "embedding.onnx",
+        "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models\\embedding.onnx",
+        "state": "absent",
+        "execution_provider": null,
+        "fallback_reason": null,
+        "inputs": [],
+        "outputs": [],
+        "error": null
+      },
+      "anomaly": {
+        "file": "anomaly.onnx",
+        "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models\\anomaly.onnx",
+        "state": "absent",
+        "execution_provider": null,
+        "fallback_reason": null,
+        "inputs": [],
+        "outputs": [],
+        "error": null
+      },
+      "whisper_encoder": {
+        "file": "whisper_encoder.onnx",
+        "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models\\whisper_encoder.onnx",
+        "state": "absent",
+        "execution_provider": null,
+        "fallback_reason": null,
+        "inputs": [],
+        "outputs": [],
+        "error": null
+      },
+      "whisper_decoder": {
+        "file": "whisper_decoder.onnx",
+        "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models\\whisper_decoder.onnx",
+        "state": "absent",
+        "execution_provider": null,
+        "fallback_reason": null,
+        "inputs": [],
+        "outputs": [],
+        "error": null
+      },
+      "whisper_available": false,
+      "notes": [
+        "no optional ONNX model is active in `C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-doctor-_eut4y79\\home\\models`; using deterministic hashing embeddings and the online statistical anomaly model"
+      ]
+    },
+    "zword": "D:\\a\\qat\\qat\\crates\\qat-cli\\../../tools\\zword.exe",
+    "hud": null
+  },
+  "checks": [
+    {
+      "name": "ledger_integrity",
+      "ok": true,
+      "required": true,
+      "detail": []
+    },
+    {
+      "name": "wasm32_wasip2",
+      "ok": false,
+      "required": true,
+      "detail": "rustup target"
+    },
+    {
+      "name": "flutter_toolchain",
+      "ok": false,
+      "required": false,
+      "detail": null
+    },
+    {
+      "name": "zword",
+      "ok": true,
+      "required": false,
+      "detail": "D:\\a\\qat\\qat\\crates\\qat-cli\\../../tools\\zword.exe"
+    },
+    {
+      "name": "hud_release",
+      "ok": false,
+      "required": false,
+      "detail": null
+    },
+    {
+      "name": "wsl2",
+      "ok": true,
+      "required": false,
+      "detail": {
+        "state": "available",
+        "detail": "Default Version: 2",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "tpm",
+      "ok": false,
+      "required": false,
+      "detail": "state=absent; Get-Tpm (PowerShell) reports no TPM present (presence/readiness probe only, not attestation)"
+    }
+  ],
+  "warnings": [
+    "Flutter HUD qat.exe not built yet; run `flutter build windows --release` in qat/app."
+  ],
+  "fixes": []
+}
