@@ -143,7 +143,7 @@ help: consider removing the field `workspace.package.repository`
 warning: workspace (manifest) generated 20 warnings
    Compiling ort-sys v2.0.0-rc.15
    Compiling ort v2.0.0-rc.15
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
     Finished `test` profile [optimized] target(s) in 5.58s
      Running unittests src\lib.rs (target\debug\build\qat-router/8681a48796d16376\out\qat_router-8681a48796d16376.exe)
 

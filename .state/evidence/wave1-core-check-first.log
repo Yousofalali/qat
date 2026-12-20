@@ -220,7 +220,7 @@ warning: workspace (manifest) generated 23 warnings
     Checking oid-registry v0.8.1
     Checking icu_collections v2.4.0
     Checking ed25519-dalek v2.2.0
-    Checking qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
+    Checking qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
     Checking rustls-webpki v0.103.17
     Checking x509-parser v0.18.1
     Checking icu_provider v2.4.0
@@ -240,8 +240,8 @@ warning: workspace (manifest) generated 23 warnings
     Checking quinn-proto v0.11.19
     Checking hyper-rustls v0.27.11
     Checking reqwest v0.12.28
-    Checking qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
-    Checking qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+    Checking qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
+    Checking qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
 warning: unused import: `std::path::Path`
  --> crates\qat-router\src\router.rs:4:5
   |
@@ -252,8 +252,8 @@ warning: unused import: `std::path::Path`
 
     Checking quinn v0.11.12
 warning: `qat-router` (lib) generated 1 warning (run `cargo fix --lib -p qat-router` to apply 1 suggestion)
-    Checking qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
-    Checking qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+    Checking qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
+    Checking qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
 error[E0308]: mismatched types
    --> crates\qat-core\src\lib.rs:151:19
     |

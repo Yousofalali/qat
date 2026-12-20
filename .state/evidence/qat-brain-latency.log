@@ -1,6 +1,6 @@
 QAT qat-brain T0 latency measurement — target/release/examples/measure_latency.exe crates/qat-brain/fixtures/allow.json
 recorded_at: 2026-12-20T18:27:21.9864651+03:00
-host: DESKTOP-SQC5678; CPU: Intel(R) Core(TM) Ultra 9 285H; OS: Microsoft Windows NT 10.0.26340.0; rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+host: EXAMPLE-HOST; CPU: Intel(R) Core(TM) Ultra 9 285H; OS: Microsoft Windows NT 10.0.26340.0; rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
 exit_code: 0
 
 {
@@ -35,7 +35,7 @@ exit_code: 0
   "host": {
     "arch": "x86_64",
     "family": "windows",
-    "hostname": "DESKTOP-SQC5678",
+    "hostname": "EXAMPLE-HOST",
     "os": "windows"
   },
   "measured_at_unix": 1797780441,
