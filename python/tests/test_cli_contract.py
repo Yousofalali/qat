@@ -55,8 +55,9 @@ def test_doctor_reports_toolchain_and_unverified_linux(qat: QatRunner) -> None:
     # not claim that a session policy is enforced.
     assert report["linux_ring0"]["enforced"] is False
     assert report["sandbox"]["enforced"] is False
-    assert report["linux_ring0"]["status"] in {"AVAILABLE", "UNAVAILABLE"}
+    assert report["linux_ring0"]["status"] == "UNVERIFIED"
     assert "does not start a confined child" in report["linux_ring0"]["reason"]
+    assert report["sandbox"]["best_backend"]
 
 
 def test_default_deny_mint_allow_outside_and_revoke(qat: QatRunner) -> None:

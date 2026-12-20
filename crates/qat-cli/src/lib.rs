@@ -814,9 +814,9 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         "signing_key": attestation::SIGNING_KEY_LABEL,
         "wsl2": wsl,
         "linux_ring0": {
-            "status": if sandbox.platform == "linux" && sandbox.best_backend != "unconfined" { "AVAILABLE" } else { "UNAVAILABLE" },
+            "status": "UNVERIFIED",
             "enforced": false,
-            "reason": "doctor probes the host and does not start a confined child, so no session policy is loaded",
+            "reason": "doctor does not execute the Ring-0 eBPF runtime and does not start a confined child, so no session policy is loaded",
             "backend": sandbox.best_backend,
             "detail": sandbox.detail,
             "landlock_abi": sandbox.landlock_abi,
