@@ -1,7 +1,7 @@
 {
   "name": "@yousofalali/qat-proxy",
-  "version": "2.3.0",
-  "description": "Thin zero-dependency npx launcher for the official QAT release binary: resolves qat (or downloads the latest GitHub release), then runs `qat proxy`. Not a reimplementation.",
+  "version": "2.4.0",
+  "description": "Thin zero-dependency npx launcher for the official QAT release binary: resolves qat (or downloads the matching GitHub release), then runs `qat proxy`. Not a reimplementation.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -31,6 +31,6 @@
     "launcher"
   ],
   "scripts": {
-    "test": "node bin/qat-proxy.js --version && node bin/qat-proxy.js --help"
+    "test": "node --test test/launcher.test.js"
   }
 }

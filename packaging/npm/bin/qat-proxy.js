@@ -12,15 +12,17 @@
  *   1. QAT_BIN environment variable (path to an existing qat / qat.exe)
  *   2. qat / qat.exe on PATH
  *   3. a previously downloaded binary in the cache directory
- *   4. the latest official GitHub release asset for this platform
- *      (Windows x64 zip, Linux x64 tar.gz)
+ *   4. the GitHub release asset for this launcher version
+ *      (Windows x64 zip, Linux x64 tar.gz), after SHA256SUMS.txt matches
  *
  * All diagnostics go to stderr so stdout stays reserved for `qat proxy`'s
  * JSON-RPC stream.
  */
 
 const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const http = require('node:http');
 const https = require('node:https');
 const os = require('node:os');
 const path = require('node:path');
@@ -28,7 +30,7 @@ const { pipeline } = require('node:stream/promises');
 
 const VERSION = require('../package.json').version;
 const REPO = 'Yousofalali/qat';
-const API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
+const API_TAG = `https://api.github.com/repos/${REPO}/releases/tags/v${VERSION}`;
 const RELEASES_URL = `https://github.com/${REPO}/releases`;
 const USER_AGENT = `qat-proxy/${VERSION} (npm; +https://github.com/${REPO})`;
 const SAFE_TAG = /^[A-Za-z0-9._-]+$/;
@@ -58,12 +60,13 @@ function helpText() {
     '  1. QAT_BIN environment variable (absolute path to qat / qat.exe)',
     '  2. qat / qat.exe on PATH',
     '  3. previously downloaded binary in the cache directory',
-    '  4. latest GitHub release asset for the current platform',
-    '     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, tar or PowerShell extraction)',
+    '  4. GitHub release asset for this launcher version',
+    '     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, SHA-256 check, tar or PowerShell extraction)',
     '',
     'Environment:',
     '  QAT_BIN        Path to an existing qat / qat.exe binary (takes priority)',
     '  QAT_CACHE_DIR  Override the download cache directory',
+    '  QAT_RELEASE_BASE  Loopback HTTP base for a local fake release (tests only)',
     `                 (default: %LOCALAPPDATA%\\qat-proxy on Windows,`,
     '                  $XDG_CACHE_HOME/qat-proxy or ~/.cache/qat-proxy on Linux)',
     '',
@@ -80,7 +83,7 @@ function printHints() {
     '  - set QAT_BIN to the full path of an existing qat / qat.exe',
     '  - put qat / qat.exe on PATH',
     `  - download a release manually from ${RELEASES_URL}`,
-    '  - on Windows x64 and Linux x64 this wrapper can download the latest release itself;',
+    '  - on Windows x64 and Linux x64 this wrapper can download the matching release itself;',
     '    check your network or proxy settings and retry',
     '',
   ];
@@ -181,6 +184,10 @@ function findQatBinary(root) {
   return null;
 }
 
+function verifiedMarker(cacheDir, tag) {
+  return path.join(cacheDir, `${tag}.sha256-verified`);
+}
+
 function findCachedBinary(cacheDir) {
   const pointer = path.join(cacheDir, 'current');
   let tag;
@@ -190,6 +197,8 @@ function findCachedBinary(cacheDir) {
     return null;
   }
   if (!SAFE_TAG.test(tag)) return null;
+  if (tag !== `v${VERSION}`) return null;
+  if (!fs.existsSync(verifiedMarker(cacheDir, tag))) return null;
   return findQatBinary(path.join(cacheDir, tag));
 }
 
@@ -203,12 +212,45 @@ function platformAsset() {
   return null;
 }
 
+function loopbackHttp(url) {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' ||
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '::1')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function allowedUrl(url) {
+  return url.startsWith('https://') || loopbackHttp(url);
+}
+
+function releaseApi() {
+  const base = (process.env.QAT_RELEASE_BASE || '').trim();
+  if (!base) return API_TAG;
+  if (!allowedUrl(base)) {
+    throw new Error('QAT_RELEASE_BASE must be https:// or a loopback http:// URL');
+  }
+  return `${base.replace(/\/$/, '')}/releases/tags/v${VERSION}`;
+}
+
 /** HTTP(S) GET with redirect handling; resolves to a 200 response stream. */
 function httpGet(url, redirects = 0) {
   return new Promise((resolve, reject) => {
-    const req = https.get(
+    if (!allowedUrl(url)) {
+      reject(new Error(`refusing to download a non-HTTPS URL: ${url}`));
+      return;
+    }
+    const client = url.startsWith('https://') ? https : http;
+    const req = client.get(
       url,
       {
+        agent: false,
         headers: {
           'User-Agent': USER_AGENT,
           Accept: 'application/vnd.github+json, application/octet-stream',
@@ -229,7 +271,7 @@ function httpGet(url, redirects = 0) {
             reject(err);
             return;
           }
-          if (!next.startsWith('https://')) {
+          if (!allowedUrl(next)) {
             reject(new Error('refusing to follow a non-HTTPS redirect'));
             return;
           }
@@ -247,6 +289,30 @@ function httpGet(url, redirects = 0) {
     req.setTimeout(60000, () => req.destroy(new Error(`request timed out: ${url}`)));
     req.on('error', reject);
   });
+}
+
+function sha256File(file) {
+  const hash = crypto.createHash('sha256');
+  hash.update(fs.readFileSync(file));
+  return hash.digest('hex');
+}
+
+function expectedSha256(sumsText, assetName) {
+  for (const raw of sumsText.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 2) continue;
+    const digest = parts[0];
+    const name = parts[parts.length - 1].replace(/^\*/, '');
+    if (name === assetName || name.endsWith(`/${assetName}`)) {
+      if (!/^[0-9a-fA-F]{64}$/.test(digest)) {
+        throw new Error(`SHA256SUMS.txt has a malformed digest for ${assetName}`);
+      }
+      return digest.toLowerCase();
+    }
+  }
+  throw new Error(`SHA256SUMS.txt has no entry for ${assetName}`);
 }
 
 async function getJson(url) {
@@ -307,7 +373,7 @@ function ensureExecutable(bin) {
   }
 }
 
-async function downloadLatest(cacheDir) {
+async function downloadRelease(cacheDir) {
   const target = platformAsset();
   if (!target) {
     throw new Error(
@@ -315,17 +381,20 @@ async function downloadLatest(cacheDir) {
     );
   }
 
-  process.stderr.write('[qat-proxy] Looking up the latest QAT release...\n');
+  process.stderr.write(`[qat-proxy] Looking up QAT release v${VERSION}...\n`);
   let release;
   try {
-    release = await getJson(API_LATEST);
+    release = await getJson(releaseApi());
   } catch (err) {
-    throw new Error(`could not query the latest GitHub release: ${err.message}`);
+    throw new Error(`could not query GitHub release v${VERSION}: ${err.message}`);
   }
 
   const tag = release && typeof release.tag_name === 'string' ? release.tag_name : '';
   if (!SAFE_TAG.test(tag)) {
     throw new Error('GitHub API returned an unexpected release tag');
+  }
+  if (tag !== `v${VERSION}`) {
+    throw new Error(`release tag ${tag} does not match launcher version ${VERSION}`);
   }
   const assets = Array.isArray(release.assets) ? release.assets : [];
   const asset = assets.find(
@@ -337,11 +406,25 @@ async function downloadLatest(cacheDir) {
   );
   if (!asset) {
     throw new Error(
-      `latest release ${tag} has no ${target.suffix} asset for ${process.platform}/${process.arch}`,
+      `release ${tag} has no ${target.suffix} asset for ${process.platform}/${process.arch}`,
     );
   }
-  if (!asset.browser_download_url.startsWith('https://')) {
-    throw new Error('refusing to download a release asset over a non-HTTPS URL');
+  const sums = assets.find(
+    (a) => a && a.name === 'SHA256SUMS.txt' && typeof a.browser_download_url === 'string',
+  );
+  if (!sums) {
+    throw new Error(`release ${tag} has no SHA256SUMS.txt asset`);
+  }
+  const signature = assets.find(
+    (a) => a && (a.name === 'SHA256SUMS.txt.sig' || a.name === 'SHA256SUMS.txt.asc'),
+  );
+  if (signature) {
+    throw new Error(
+      `release ${tag} publishes ${signature.name}, but this launcher does not yet verify a release signature`,
+    );
+  }
+  if (!allowedUrl(asset.browser_download_url) || !allowedUrl(sums.browser_download_url)) {
+    throw new Error('refusing to download a release asset over a disallowed URL');
   }
 
   fs.mkdirSync(cacheDir, { recursive: true });
@@ -349,7 +432,7 @@ async function downloadLatest(cacheDir) {
   const currentFile = path.join(cacheDir, 'current');
 
   const already = findQatBinary(destDir);
-  if (already) {
+  if (already && fs.existsSync(verifiedMarker(cacheDir, tag))) {
     fs.writeFileSync(currentFile, `${tag}\n`);
     ensureExecutable(already);
     return already;
@@ -364,6 +447,21 @@ async function downloadLatest(cacheDir) {
     } catch (err) {
       throw new Error(`download failed: ${err.message}`);
     }
+    let sumsText;
+    try {
+      const sumsRes = await httpGet(sums.browser_download_url);
+      const chunks = [];
+      for await (const chunk of sumsRes) chunks.push(chunk);
+      sumsText = Buffer.concat(chunks).toString('utf8');
+    } catch (err) {
+      throw new Error(`checksum download failed: ${err.message}`);
+    }
+    const expected = expectedSha256(sumsText, asset.name);
+    const actual = sha256File(archive);
+    if (actual !== expected) {
+      throw new Error(`SHA-256 mismatch for ${asset.name}: expected ${expected}, got ${actual}`);
+    }
+    process.stderr.write(`[qat-proxy] SHA-256 matched SHA256SUMS.txt for ${asset.name}\n`);
 
     const extractDir = path.join(tmpDir, 'extract');
     extractArchive(archive, extractDir, target.kind);
@@ -380,6 +478,7 @@ async function downloadLatest(cacheDir) {
     }
     ensureExecutable(binary);
     fs.writeFileSync(currentFile, `${tag}\n`);
+    fs.writeFileSync(verifiedMarker(cacheDir, tag), `${tag}\n`);
     process.stderr.write(`[qat-proxy] Cached qat ${tag} at ${destDir}\n`);
     return binary;
   } finally {
@@ -402,7 +501,7 @@ async function resolveQat() {
   const cached = findCachedBinary(cacheDir);
   if (cached) return cached;
 
-  return downloadLatest(cacheDir);
+  return downloadRelease(cacheDir);
 }
 
 async function main() {

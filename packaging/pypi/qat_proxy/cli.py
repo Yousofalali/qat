@@ -9,8 +9,8 @@ Resolution order:
 1. ``QAT_BIN`` environment variable (path to an existing qat / qat.exe)
 2. ``qat`` / ``qat.exe`` on ``PATH``
 3. a previously downloaded binary in the user cache directory
-4. the latest official GitHub release asset for this platform
-   (Windows x64 zip, Linux x64 tar.gz)
+4. the GitHub release asset for this launcher version
+   (Windows x64 zip, Linux x64 tar.gz), after SHA256SUMS.txt matches
 
 All diagnostics go to stderr so stdout stays reserved for ``qat proxy``'s
 JSON-RPC stream.
@@ -18,6 +18,7 @@ JSON-RPC stream.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -28,15 +29,16 @@ import sys
 import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Optional, Sequence
 
-__version__ = "1.2.0"
+__version__ = (Path(__file__).resolve().parent / "VERSION").read_text(encoding="utf-8").strip()
 
 REPO = "Yousofalali/qat"
-API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
+API_TAG = f"https://api.github.com/repos/{REPO}/releases/tags/v{__version__}"
 RELEASES_URL = f"https://github.com/{REPO}/releases"
 USER_AGENT = f"qat-proxy/{__version__} (PyPI; +https://github.com/{REPO})"
 SAFE_TAG = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -72,12 +74,13 @@ def _help_text() -> str:
             "  1. QAT_BIN environment variable (absolute path to qat / qat.exe)",
             "  2. qat / qat.exe on PATH",
             "  3. previously downloaded binary in the cache directory",
-            "  4. latest GitHub release asset for the current platform",
-            "     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, stdlib extraction)",
+            "  4. GitHub release asset for this launcher version",
+            "     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, SHA-256 check, stdlib extraction)",
             "",
             "Environment:",
             "  QAT_BIN        Path to an existing qat / qat.exe binary (takes priority)",
             "  QAT_CACHE_DIR  Override the download cache directory",
+            "  QAT_RELEASE_BASE  Loopback HTTP base for a local fake release (tests only)",
             r"                 (default: %LOCALAPPDATA%\qat-proxy on Windows,",
             "                  $XDG_CACHE_HOME/qat-proxy or ~/.cache/qat-proxy on Linux)",
             "",
@@ -97,7 +100,7 @@ def _print_hints() -> None:
                 "  - set QAT_BIN to the full path of an existing qat / qat.exe",
                 "  - put qat / qat.exe on PATH",
                 f"  - download a release manually from {RELEASES_URL}",
-                "  - on Windows x64 and Linux x64 this wrapper can download the latest release itself;",
+                "  - on Windows x64 and Linux x64 this wrapper can download the matching release itself;",
                 "    check your network or proxy settings and retry",
                 "",
             ]
@@ -140,6 +143,10 @@ def find_qat_binary(root: Path) -> Optional[str]:
     return None
 
 
+def _verified_marker(cache_dir: Path, tag: str) -> Path:
+    return cache_dir / f"{tag}.sha256-verified"
+
+
 def find_cached_binary(cache_dir: Path) -> Optional[str]:
     """Return the cached qat binary recorded by the `current` pointer, if any."""
     try:
@@ -147,6 +154,10 @@ def find_cached_binary(cache_dir: Path) -> Optional[str]:
     except OSError:
         return None
     if not SAFE_TAG.match(tag):
+        return None
+    if tag != f"v{__version__}":
+        return None
+    if not _verified_marker(cache_dir, tag).is_file():
         return None
     return find_qat_binary(cache_dir / tag)
 
@@ -161,8 +172,28 @@ def _platform_asset() -> Optional[tuple]:
     return None
 
 
+def _loopback_http(url: str) -> bool:
+    parsed = urllib.parse.urlparse(url)
+    return parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+
+
+def _allowed_url(url: str) -> bool:
+    return url.startswith("https://") or _loopback_http(url)
+
+
+def _release_api() -> str:
+    base = os.environ.get("QAT_RELEASE_BASE", "").strip()
+    if not base:
+        return API_TAG
+    if not _allowed_url(base):
+        raise ResolutionError("QAT_RELEASE_BASE must be https:// or a loopback http:// URL")
+    return base.rstrip("/") + f"/releases/tags/v{__version__}"
+
+
 def _http_get(url: str, timeout: float = 60.0):
-    """Open an HTTPS URL (urllib follows redirects); enforce HTTPS."""
+    """Open an HTTPS URL, or a loopback HTTP URL used by local fake-release tests."""
+    if not _allowed_url(url):
+        raise ResolutionError(f"refusing to download a non-HTTPS URL: {url}")
     request = urllib.request.Request(
         url,
         headers={
@@ -171,10 +202,35 @@ def _http_get(url: str, timeout: float = 60.0):
         },
     )
     response = urllib.request.urlopen(request, timeout=timeout)
-    if not response.geturl().startswith("https://"):
+    final = response.geturl()
+    if not _allowed_url(final):
         response.close()
         raise ResolutionError("refusing to use a non-HTTPS response URL")
     return response
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _expected_sha256(sums_text: str, asset_name: str) -> str:
+    for raw in sums_text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        digest, name = parts[0], parts[-1].lstrip("*")
+        if name == asset_name or name.endswith("/" + asset_name):
+            if not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+                raise ResolutionError(f"SHA256SUMS.txt has a malformed digest for {asset_name}")
+            return digest.lower()
+    raise ResolutionError(f"SHA256SUMS.txt has no entry for {asset_name}")
 
 
 def _safe_extract_tar(archive: Path, dest: Path) -> None:
@@ -218,8 +274,8 @@ def _write_current(cache_dir: Path, tag: str) -> None:
     (cache_dir / "current").write_text(tag + "\n", encoding="utf-8")
 
 
-def download_latest(cache_dir: Path) -> str:
-    """Download and cache the latest release asset for this platform."""
+def download_release(cache_dir: Path) -> str:
+    """Download, checksum, and cache the release asset matching this launcher version."""
     asset_info = _platform_asset()
     if asset_info is None:
         raise ResolutionError(
@@ -228,16 +284,18 @@ def download_latest(cache_dir: Path) -> str:
         )
     suffix, kind = asset_info
 
-    print("[qat-proxy] Looking up the latest QAT release...", file=sys.stderr)
+    print(f"[qat-proxy] Looking up QAT release v{__version__}...", file=sys.stderr)
     try:
-        with _http_get(API_LATEST) as response:
+        with _http_get(_release_api()) as response:
             release = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError) as exc:
-        raise ResolutionError(f"could not query the latest GitHub release: {exc}") from exc
+        raise ResolutionError(f"could not query GitHub release v{__version__}: {exc}") from exc
 
     tag = release.get("tag_name") if isinstance(release, dict) else None
     if not isinstance(tag, str) or not SAFE_TAG.match(tag):
         raise ResolutionError("GitHub API returned an unexpected release tag")
+    if tag != f"v{__version__}":
+        raise ResolutionError(f"release tag {tag} does not match launcher version {__version__}")
 
     assets = release.get("assets", [])
     asset = next(
@@ -253,8 +311,34 @@ def download_latest(cache_dir: Path) -> str:
     )
     if asset is None:
         raise ResolutionError(
-            f"latest release {tag} has no {suffix} asset for "
+            f"release {tag} has no {suffix} asset for "
             f"{sys.platform}/{platform.machine()}"
+        )
+    sums = next(
+        (
+            item
+            for item in assets
+            if isinstance(item, dict)
+            and item.get("name") == "SHA256SUMS.txt"
+            and isinstance(item.get("browser_download_url"), str)
+        ),
+        None,
+    )
+    if sums is None:
+        raise ResolutionError(f"release {tag} has no SHA256SUMS.txt asset")
+    signature = next(
+        (
+            item
+            for item in assets
+            if isinstance(item, dict)
+            and item.get("name") in {"SHA256SUMS.txt.sig", "SHA256SUMS.txt.asc"}
+        ),
+        None,
+    )
+    if signature is not None:
+        raise ResolutionError(
+            f"release {tag} publishes {signature.get('name')}, but this launcher "
+            "does not yet verify a release signature"
         )
 
     asset_name = asset["name"]
@@ -266,13 +350,14 @@ def download_latest(cache_dir: Path) -> str:
     ):
         raise ResolutionError(f"GitHub API returned an unsafe asset name: {asset_name!r}")
     url = asset["browser_download_url"]
-    if not url.startswith("https://"):
-        raise ResolutionError("refusing to download a release asset over a non-HTTPS URL")
+    sums_url = sums["browser_download_url"]
+    if not _allowed_url(url) or not _allowed_url(sums_url):
+        raise ResolutionError("refusing to download a release asset over a disallowed URL")
 
     cache_dir.mkdir(parents=True, exist_ok=True)
     dest_dir = cache_dir / tag
     existing = find_qat_binary(dest_dir)
-    if existing:
+    if existing and _verified_marker(cache_dir, tag).is_file():
         _write_current(cache_dir, tag)
         _ensure_executable(existing)
         return existing
@@ -284,8 +369,17 @@ def download_latest(cache_dir: Path) -> str:
         try:
             with _http_get(url, timeout=300.0) as response, open(archive, "wb") as out:
                 shutil.copyfileobj(response, out, length=1024 * 1024)
+            with _http_get(sums_url) as response:
+                sums_text = response.read().decode("utf-8")
         except (urllib.error.URLError, OSError) as exc:
             raise ResolutionError(f"download failed: {exc}") from exc
+        expected = _expected_sha256(sums_text, asset_name)
+        actual = _sha256_file(archive)
+        if actual != expected:
+            raise ResolutionError(
+                f"SHA-256 mismatch for {asset_name}: expected {expected}, got {actual}"
+            )
+        print(f"[qat-proxy] SHA-256 matched SHA256SUMS.txt for {asset_name}", file=sys.stderr)
 
         extract_dir = tmp_dir / "extract"
         extract_dir.mkdir()
@@ -310,6 +404,7 @@ def download_latest(cache_dir: Path) -> str:
             raise ResolutionError("extracted release did not contain a qat binary")
         _ensure_executable(binary)
         _write_current(cache_dir, tag)
+        _verified_marker(cache_dir, tag).write_text(tag + "\n", encoding="utf-8")
         print(f"[qat-proxy] Cached qat {tag} at {dest_dir}", file=sys.stderr)
         return binary
     finally:
@@ -317,7 +412,7 @@ def download_latest(cache_dir: Path) -> str:
 
 
 def resolve_qat() -> str:
-    """Resolve a qat binary: QAT_BIN -> PATH -> cache -> latest release."""
+    """Resolve a qat binary: QAT_BIN -> PATH -> cache -> matching release."""
     env_bin = os.environ.get("QAT_BIN", "").strip()
     if env_bin:
         candidate = Path(os.path.expanduser(env_bin))
@@ -336,7 +431,7 @@ def resolve_qat() -> str:
     if cached:
         return cached
 
-    return download_latest(cache_dir)
+    return download_release(cache_dir)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
