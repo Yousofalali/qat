@@ -1,0 +1,109 @@
+{
+  "format": "qat-flow-fixture/1",
+  "fixture": "Synthetic taint-flow DAG for qat-flow tests. This is NOT a signed proof: hashes, signatures and edge records are intentionally absent. qat-flow does not verify signatures.",
+  "snapshot": {
+    "records": [
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n0-secret-store",
+          "kind": "syscall_event",
+          "label": "Vault read - customer export key",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "vault.read",
+            "path": "vault/customer-export.key",
+            "confidentiality": "SECRET"
+          },
+          "parents": [],
+          "sequence": 1
+        }
+      },
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n1-external-feed",
+          "kind": "syscall_event",
+          "label": "Read external partner feed",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "http.get",
+            "external": true,
+            "source": "https://feed.partner.example/export"
+          },
+          "parents": [],
+          "sequence": 2
+        }
+      },
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n2-extract-a",
+          "kind": "skill_artifact",
+          "label": "Report extractor A (parses secret record)",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "report.extract",
+            "grant": "scope-report-a"
+          },
+          "parents": [
+            "n0-secret-store"
+          ],
+          "sequence": 3
+        }
+      },
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n3-extract-b",
+          "kind": "skill_artifact",
+          "label": "Report extractor B (parses secret record)",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "report.extract",
+            "grant": "scope-report-b"
+          },
+          "parents": [
+            "n0-secret-store"
+          ],
+          "sequence": 4
+        }
+      },
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n4-merge-report",
+          "kind": "syscall_event",
+          "label": "Merge extracts into partner report",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "report.merge"
+          },
+          "parents": [
+            "n1-external-feed",
+            "n2-extract-a",
+            "n3-extract-b"
+          ],
+          "sequence": 5
+        }
+      },
+      {
+        "record_type": "node",
+        "node": {
+          "id": "n5-partner-upload",
+          "kind": "syscall_event",
+          "label": "Upload report to partner webhook",
+          "evidence": "observed",
+          "attributes": {
+            "tool": "http.post",
+            "destination": "https://hooks.partner.example/ingest"
+          },
+          "parents": [
+            "n4-merge-report"
+          ],
+          "sequence": 6
+        }
+      }
+    ]
+  }
+}

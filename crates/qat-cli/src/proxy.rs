@@ -81,12 +81,13 @@ use anyhow::{anyhow, bail, Context, Result};
 use clap::Args;
 use qat_brain::{decide, Decision, DecisionRequest, ScopeRequest, Verdict};
 use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeDraft, NodeKind, SijillBundle};
+use qat_core_lib::scope::{parse_scope_target, ActionRequest, CapabilityToken, ScopeEngine};
 use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
 use crate::capsule::CapsuleRule;
-use crate::digest::digest_value;
+use crate::digest::{digest_bytes, digest_value};
 
 /// JSON-RPC error code used for every QAT-blocked tool call.
 pub const BLOCKED_ERROR_CODE: i64 = -32001;
@@ -116,8 +117,14 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   (path, filePath, file_path, url, callback, host, ...) at any nesting depth
   is validated, and disagreeing targets deny the call; network hosts under
   *.workspace.qat are refused (that pseudo-domain is reserved for path
-  targets). tools/call is matched trimmed and case-insensitively; JSON-RPC
-  batches are refused whole.
+  targets). tools/call is matched trimmed and case-insensitively.
+  FAIL-CLOSED JSON-RPC: a line that is not valid JSON is answered with a
+  JSON-RPC -32700 error and is NOT forwarded. Non-object values, JSON-RPC
+  batches, and objects that are not JSON-RPC 2.0 requests with a string method
+  are refused whole. Only initialize, tools/list, ping, notifications, and
+  tools/call are relayed; every other method — including resources/read,
+  resources/list, prompts/get, prompts/list, completion/* and
+  sampling/createMessage — is denied with -32001 by default.
   T0 never auto-allows destructive or unclassified operations, so write,
   delete, execute and unknown tools are blocked even inside the workspace.
   Only verdict 'allow' is forwarded. Verdicts 'deny' and 'review' are both
@@ -129,12 +136,28 @@ SCOPE GRANTS
   targets and the ws/escape pseudo-domains are still used. Without
   --auto-scope and without --scope-grant the proxy supplies no scope at all,
   so qat-brain default-deny blocks every tools/call.
+  --scope-grant FILE also accepts a signed qat-scope token file; it is then
+  verified and applied exactly like --scope-token (over --auto-scope).
+
+  --scope-token FILE adds a REAL Ed25519-signed qat-scope capability token
+  (minted with `qat scope mint` under the SAME QAT_HOME as the proxy `--home`,
+  e.g. `--operation mcp:read --operation mcp:list ...`). The token is verified
+  against the QAT home's
+  scope issuer key, its TTL, and the home's revocation tombstones; every
+  allowed tools/call must then be authorized as mcp:<action> on the mapped
+  target. The token id is written to the ledger and committed into the
+  decision hash. A tampered, wrong-issuer, revoked, or expired token is
+  refused at startup. --scope-token alone implies --auto-scope for the inline
+  T0 layer; it can only narrow that layer, never widen it.
 
 EVIDENCE
   Each tools/call decision (allow, deny or review) appends one signed
   operator_decision node with observed evidence to the ledger under --home.
   Raw arguments are committed with BLAKE3 + SHA-256 digests, never stored
-  verbatim. --proof-out writes a signed, offline-verifiable .qat-proof at exit.
+  verbatim. After relayed child responses a signed operator_decision node with
+  record_type=tool_result commits the response digest, status and JSON-RPC id
+  (correlated best-effort by id; absence of a result node proves nothing).
+  --proof-out writes a signed, offline-verifiable .qat-proof at exit.
 
 EXAMPLES
   qat proxy --auto-scope -- python ./my_mcp_server.py
@@ -163,9 +186,19 @@ pub struct ProxyArgs {
     /// Write a signed, offline-verifiable .qat-proof for this session to FILE at exit.
     #[arg(long, value_name = "FILE")]
     pub proof_out: Option<PathBuf>,
-    /// Optional qat-brain ScopeRequest JSON {allowed_operations, allowed_domains, allowed_cidrs}; overrides --auto-scope.
+    /// Scope grant file: either an inline qat-brain ScopeRequest JSON
+    /// {allowed_operations, allowed_domains, allowed_cidrs} (unsigned; overrides
+    /// --auto-scope), or a real Ed25519-signed `qat-scope` token file (verified
+    /// like --scope-token and layered over --auto-scope).
     #[arg(long, value_name = "FILE")]
     pub scope_grant: Option<PathBuf>,
+    /// Verified Ed25519-signed `qat-scope` capability token file. It is an
+    /// ADDITIONAL layer over the inline T0 scope: every allowed tools/call must
+    /// also be authorized by this token (signature, issuer, TTL and revocation
+    /// are checked against the QAT home's scope issuer key). Implies
+    /// --auto-scope when neither --auto-scope nor --scope-grant is given.
+    #[arg(long, value_name = "FILE")]
+    pub scope_token: Option<PathBuf>,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -210,6 +243,19 @@ pub struct ProxyReport {
     pub ledger_head: Option<String>,
     /// Bytes of child stderr captured (and relayed to our stderr).
     pub child_stderr_bytes: usize,
+    /// Signed `tool_result` records appended for relayed child responses.
+    pub result_records: usize,
+    /// Non-`tools/call` MCP methods or malformed frames denied by the gate.
+    pub other_blocked: usize,
+}
+
+/// One forwarded `tools/call` awaiting its child response for result evidence.
+#[derive(Debug, Clone)]
+struct ForwardedCall {
+    call_index: usize,
+    tool: String,
+    decision_hash: String,
+    decision_node: Option<String>,
 }
 
 /// A built policy gate: workspace root + optional inline scope.
@@ -219,6 +265,7 @@ pub struct Gate {
     policy: &'static str,
     workspace_root: PathBuf,
     capsule_rules: Vec<CapsuleRule>,
+    signed_scope: Option<SignedScope>,
 }
 
 impl Gate {
@@ -237,6 +284,7 @@ impl Gate {
             policy,
             workspace_root: root,
             capsule_rules: Vec::new(),
+            signed_scope: None,
         })
     }
 
@@ -273,6 +321,14 @@ impl Gate {
         self
     }
 
+    /// Layer a verified, Ed25519-signed `qat-scope` capability token over the
+    /// inline T0 scope. Even when T0 says `allow`, the call is denied unless the
+    /// signed token authorizes `mcp:<action>` on the mapped target.
+    pub fn with_signed_scope(mut self, signed: SignedScope) -> Self {
+        self.signed_scope = Some(signed);
+        self
+    }
+
     /// Decide one `tools/call` by mapping it to a T0 `(action, target)` request.
     pub fn evaluate(&self, tool: &str, arguments: &Value) -> GateOutcome {
         let started = Instant::now();
@@ -300,7 +356,33 @@ impl Gate {
             attributes,
             evidence_refs: mapped.evidence_refs.clone(),
         };
-        let decision = decide(&request);
+        let mut decision = decide(&request);
+        let mut scope_token_id: Option<String> = None;
+        let mut signed_scope_ran = false;
+        if let Some(signed) = &self.signed_scope {
+            signed_scope_ran = true;
+            if decision.verdict == Verdict::Allow {
+                match signed.authorize(mapped.action.as_deref(), mapped.target.as_deref()) {
+                    Ok(()) => {
+                        scope_token_id = Some(signed.token_id().to_string());
+                        // Commit the token id into the decision hash via the
+                        // hashed evidence_refs field.
+                        decision
+                            .evidence_refs
+                            .push(format!("qat-scope-token:{}", signed.token_id()));
+                        decision.decision_hash = decision.compute_hash();
+                    }
+                    Err(reason) => {
+                        decision.verdict = Verdict::Deny;
+                        decision.reasons.insert(
+                            0,
+                            format!("qat-scope signed token denied the call: {reason}"),
+                        );
+                        decision.decision_hash = decision.compute_hash();
+                    }
+                }
+            }
+        }
         let latency_us = started.elapsed().as_micros() as u64;
         let capsule_rule = self
             .capsule_rules
@@ -309,6 +391,7 @@ impl Gate {
             .cloned();
         let blocked = !matches!(decision.verdict, Verdict::Allow) || capsule_rule.is_some();
 
+        let evidence_refs = decision.evidence_refs.clone();
         GateOutcome {
             tool,
             arguments: arguments.clone(),
@@ -318,10 +401,172 @@ impl Gate {
             latency_us,
             blocked,
             policy: self.policy,
-            evidence_refs: mapped.evidence_refs,
+            evidence_refs,
             capsule_rule,
+            scope_token_id,
+            signed_scope_ran,
         }
     }
+
+    /// Build an outcome that is always denied regardless of the inline or
+    /// signed scope: used for malformed JSON-RPC and for MCP methods the proxy
+    /// does not relay. The T0 decision is forced to `deny` and re-hashed over
+    /// its reasons so the denial is reproducible from the signed ledger.
+    fn forced_deny(&self, tool: &str, arguments: &Value, reason: String) -> GateOutcome {
+        let mut outcome = self.evaluate(tool, arguments);
+        outcome.tool = tool.to_string();
+        outcome.blocked = true;
+        outcome.decision.verdict = Verdict::Deny;
+        outcome.decision.reasons.insert(0, reason);
+        outcome.decision.decision_hash = outcome.decision.compute_hash();
+        outcome
+    }
+}
+
+/// A verified Ed25519-signed `qat-scope` capability token loaded for this proxy
+/// run (see [`load_signed_scope`]). Verification reuses the same
+/// [`ScopeEngine`] path as `qat wargame` and `qat scope check`: the token must
+/// be signed by this QAT home's scope issuer key, be inside its TTL, and not
+/// be revoked. The token id is recorded in the signed ledger and committed
+/// into the decision hash.
+#[derive(Clone)]
+pub struct SignedScope {
+    inner: Arc<SignedScopeInner>,
+}
+
+struct SignedScopeInner {
+    engine: ScopeEngine,
+    token_id: String,
+    expires_at_us: i64,
+    staging_dir: PathBuf,
+}
+
+impl std::fmt::Debug for SignedScope {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SignedScope")
+            .field("token_id", &self.inner.token_id)
+            .field("expires_at_us", &self.inner.expires_at_us)
+            .finish()
+    }
+}
+
+impl Drop for SignedScopeInner {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.staging_dir);
+    }
+}
+
+impl SignedScope {
+    /// Token id that authorizes calls under this signed layer.
+    pub fn token_id(&self) -> &str {
+        &self.inner.token_id
+    }
+
+    /// Exclusive expiry instant (Unix microseconds) of the signed token.
+    pub fn expires_at_us(&self) -> i64 {
+        self.inner.expires_at_us
+    }
+
+    /// Authorize `mcp:<action>` on the mapped target with the signed token.
+    /// Re-checks signature/issuer, TTL and revocation on every call.
+    fn authorize(
+        &self,
+        action: Option<&str>,
+        target: Option<&str>,
+    ) -> std::result::Result<(), String> {
+        let action = action.ok_or_else(|| "no action was mapped".to_string())?;
+        let target = target.ok_or_else(|| "no target was mapped".to_string())?;
+        let parsed = parse_scope_target(target).map_err(|error| error.to_string())?;
+        self.inner
+            .engine
+            .authorize(ActionRequest {
+                operation: format!("mcp:{action}"),
+                target: parsed,
+            })
+            .map(|_| ())
+            .map_err(|denied| denied.reason)
+    }
+}
+
+/// Load and verify a signed `qat-scope` token file for the proxy.
+///
+/// The token signature is checked against the scope issuer key in
+/// `<home>/keys` (the same issuer that `qat scope mint --home <home>` writes),
+/// and revocation tombstones from that home are honoured. The supplied token
+/// is staged in a private temporary directory so it is never copied into
+/// `<home>/scopes`; the staging directory is removed when the gate is dropped.
+/// Fails closed on a tampered token, wrong issuer, revoked token or an expired
+/// / not-yet-valid token.
+pub fn load_signed_scope(home: &Path, token_path: &Path) -> Result<SignedScope> {
+    let raw = std::fs::read_to_string(token_path)
+        .with_context(|| format!("reading qat-scope token {}", token_path.display()))?;
+    let token: CapabilityToken = serde_json::from_str(&raw)
+        .with_context(|| format!("parsing qat-scope token {}", token_path.display()))?;
+    let key_dir = home.join("keys");
+    let staging_dir =
+        std::env::temp_dir().join(format!("qat-proxy-signed-scope-{}", Uuid::new_v4()));
+    std::fs::create_dir_all(&staging_dir).with_context(|| {
+        format!(
+            "creating staging directory {} for the signed scope token",
+            staging_dir.display()
+        )
+    })?;
+    let staged = staging_dir.join(format!("{}.qat-scope", token.id));
+    if let Err(error) = std::fs::write(&staged, &raw) {
+        let _ = std::fs::remove_dir_all(&staging_dir);
+        return Err(error).with_context(|| format!("staging token at {}", staged.display()));
+    }
+    let engine = match ScopeEngine::open(&key_dir, &staging_dir) {
+        Ok(engine) => engine,
+        Err(error) => {
+            let _ = std::fs::remove_dir_all(&staging_dir);
+            bail!(
+                "opening the qat-scope issuer key under {}: {error}",
+                key_dir.display()
+            );
+        }
+    };
+    let authentic = match engine.tokens() {
+        Ok(tokens) => tokens,
+        Err(error) => {
+            let _ = std::fs::remove_dir_all(&staging_dir);
+            bail!("reading the qat-scope token store: {error}");
+        }
+    };
+    if !authentic.iter().any(|candidate| candidate.id == token.id) {
+        let _ = std::fs::remove_dir_all(&staging_dir);
+        bail!(
+            "qat-scope token {} rejected: signature is invalid, it was issued by a different scope issuer than {}, or it was revoked (mint the token with `qat scope mint` under the same QAT_HOME as the proxy `--home`)",
+            token.id,
+            engine.public_key_hex()
+        );
+    }
+    let now_us = chrono::Utc::now().timestamp_micros();
+    if now_us < token.not_before_us {
+        let _ = std::fs::remove_dir_all(&staging_dir);
+        bail!(
+            "qat-scope token {} is not valid yet (not_before_us {})",
+            token.id,
+            token.not_before_us
+        );
+    }
+    if now_us >= token.expires_at_us {
+        let _ = std::fs::remove_dir_all(&staging_dir);
+        bail!(
+            "qat-scope token {} expired at {} (now {})",
+            token.id,
+            token.expires_at_us,
+            now_us
+        );
+    }
+    Ok(SignedScope {
+        inner: Arc::new(SignedScopeInner {
+            engine,
+            token_id: token.id,
+            expires_at_us: token.expires_at_us,
+            staging_dir,
+        }),
+    })
 }
 
 /// The in-memory auto-scope grant. Clearly read/list/recon only; default-deny
@@ -357,6 +602,12 @@ pub struct GateOutcome {
     pub evidence_refs: Vec<String>,
     /// Applied immunity-capsule deny rule that blocked this call, if any.
     pub capsule_rule: Option<CapsuleRule>,
+    /// Token id of the signed `qat-scope` token that authorized this call, when
+    /// the signed layer ran and allowed it.
+    pub scope_token_id: Option<String>,
+    /// True when an Ed25519-signed `qat-scope` token layer was evaluated for
+    /// this call (allowed or denied).
+    pub signed_scope_ran: bool,
 }
 
 impl GateOutcome {
@@ -501,39 +752,96 @@ pub enum Screen {
     },
 }
 
+/// The only MCP methods the proxy relays without gating. Everything else is
+/// default-denied: MCP servers expose file, prompt and sampling capabilities
+/// through other methods (`resources/read`, `prompts/get`, `completion/*`,
+/// `sampling/createMessage`, ...), so leaving them open would bypass the gate.
+pub const RELAYED_MCP_METHODS: &[&str] = &[
+    "initialize",
+    "tools/list",
+    "ping",
+    "notifications/initialized",
+    "notifications/cancelled",
+    "notifications/roots/list_changed",
+];
+
+fn normalized_method(method: &str) -> String {
+    method
+        .trim_matches(|ch: char| ch.is_whitespace() || ch.is_control())
+        .to_ascii_lowercase()
+}
+
 /// Screen one parsed JSON-RPC message through the proxy's policy gate.
 ///
 /// * `tools/call` (matched trimmed and case-insensitively, so `Tools/Call` or
 ///   `" tools/call "` cannot slip past a naive exact-string check) is decided
-///   with [`evaluate_tool_call`]; only T0 `allow` is forwarded.
-/// * JSON-RPC batches (arrays) are refused whole: a batch could otherwise
-///   smuggle a `tools/call` past a per-line gate. The attempt is still turned
-///   into a signed denial record by the caller.
-/// * Everything else is forwarded untouched.
+///   with [`evaluate_tool_call`]; only T0 `allow` (and, when configured, a
+///   matching signed `qat-scope` token) is forwarded.
+/// * Only [`RELAYED_MCP_METHODS`] pass untouched. Every other method —
+///   including `resources/read`, `resources/list`, `prompts/get`,
+///   `completion/complete` and `sampling/createMessage` — is denied.
+/// * JSON-RPC batches (arrays), non-object values, and objects that are not
+///   JSON-RPC 2.0 requests with a string `method` are refused whole.
 pub fn screen_message(gate: &Gate, value: &Value) -> Screen {
     match value {
         Value::Object(object) => {
+            let id = object.get("id").cloned().unwrap_or(Value::Null);
+            let is_v2 = object.get("jsonrpc").and_then(Value::as_str) == Some("2.0");
             let method = object.get("method").and_then(Value::as_str);
-            let is_tools_call = method
-                .map(|method| {
-                    method
-                        .trim_matches(|ch: char| ch.is_whitespace() || ch.is_control())
-                        .eq_ignore_ascii_case("tools/call")
-                })
-                .unwrap_or(false);
-            if !is_tools_call {
+            let params = object.get("params").cloned().unwrap_or(Value::Null);
+            let Some(method) = method.filter(|_| is_v2) else {
+                let outcome = gate.forced_deny(
+                    "<invalid-json-rpc>",
+                    &params,
+                    "json-rpc: message is not a JSON-RPC 2.0 request with a string method; not forwarded".to_string(),
+                );
+                let response = outcome.rpc_error(&id);
+                let note = format!(
+                    "blocked malformed JSON-RPC request decision={}",
+                    outcome.decision.decision_hash
+                );
+                return Screen::Blocked {
+                    outcome,
+                    response,
+                    note,
+                };
+            };
+            let normalized = normalized_method(method);
+            if normalized == "tools/call" {
+                let outcome = evaluate_tool_call(gate, value);
+                if !outcome.blocked {
+                    return Screen::Forward(Some(outcome));
+                }
+                let response = outcome.rpc_error(&id);
+                let note = format!(
+                    "blocked tools/call `{}` verdict={} decision={}",
+                    tool_label(&outcome.tool),
+                    outcome.decision.verdict.as_str(),
+                    outcome.decision.decision_hash
+                );
+                return Screen::Blocked {
+                    outcome,
+                    response,
+                    note,
+                };
+            }
+            if RELAYED_MCP_METHODS
+                .iter()
+                .any(|allowed| *allowed == normalized)
+            {
                 return Screen::Forward(None);
             }
-            let outcome = evaluate_tool_call(gate, value);
-            if !outcome.blocked {
-                return Screen::Forward(Some(outcome));
-            }
-            let id = value.get("id").cloned().unwrap_or(Value::Null);
+            let outcome = gate.forced_deny(
+                method,
+                &params,
+                format!(
+                    "method: `{method}` is not relayed by qat proxy (default-deny; only initialize, tools/list, ping, tools/call and notifications are allowed)"
+                ),
+            );
             let response = outcome.rpc_error(&id);
             let note = format!(
-                "blocked tools/call `{}` verdict={} decision={}",
-                tool_label(&outcome.tool),
-                outcome.decision.verdict.as_str(),
+                "blocked MCP method `{}` decision={}",
+                truncate_chars(method, 64),
                 outcome.decision.decision_hash
             );
             Screen::Blocked {
@@ -558,7 +866,23 @@ pub fn screen_message(gate: &Gate, value: &Value) -> Screen {
                 note,
             }
         }
-        _ => Screen::Forward(None),
+        _ => {
+            let outcome = gate.forced_deny(
+                "<non-object-json-rpc>",
+                &Value::Null,
+                "json-rpc: message is not a JSON object; not forwarded".to_string(),
+            );
+            let response = outcome.rpc_error(&Value::Null);
+            let note = format!(
+                "blocked non-object JSON-RPC message decision={}",
+                outcome.decision.decision_hash
+            );
+            Screen::Blocked {
+                outcome,
+                response,
+                note,
+            }
+        }
     }
 }
 
@@ -605,6 +929,19 @@ pub fn append_decision_record(
     attributes.insert("reasons".to_string(), json!(outcome.effective_reasons()));
     attributes.insert("evidence_refs".to_string(), json!(outcome.evidence_refs));
     attributes.insert("latency_us".to_string(), json!(outcome.latency_us));
+    // Record whether the Ed25519-signed qat-scope layer actually ran, and
+    // which token authorized the call (also committed via evidence_refs).
+    attributes.insert(
+        "signed_scope_layer".to_string(),
+        json!(if outcome.signed_scope_ran {
+            "qat-scope-ed25519"
+        } else {
+            "not-configured"
+        }),
+    );
+    if let Some(token_id) = &outcome.scope_token_id {
+        attributes.insert("scope_token_id".to_string(), json!(token_id));
+    }
     if let Some(rule) = &outcome.capsule_rule {
         attributes.insert("capsule_blocked".to_string(), json!(true));
         attributes.insert("capsule_rule".to_string(), json!(rule));
@@ -633,6 +970,64 @@ pub fn append_decision_record(
         .ledger
         .append_node(draft)
         .map_err(|error| anyhow!("appending proxy decision to the signed ledger: {error}"))
+}
+
+/// Append one signed `operator_decision` node with `record_type=tool_result`
+/// for a child JSON-RPC response that answers a forwarded `tools/call`.
+///
+/// The raw response is never stored: only its BLAKE3 + SHA-256 digest, byte
+/// length, JSON-RPC id and ok/error status are committed. This is the
+/// `decide -> act -> result` half of the proxy evidence trail. It is a
+/// best-effort correlation by JSON-RPC `id` over the relayed stdout stream: a
+/// server that answers with a different id, or not at all, yields no result
+/// record (the absence of a result node is not proof the tool did not run).
+#[allow(clippy::too_many_arguments)]
+pub fn append_tool_result_record(
+    runtime: &QatRuntime,
+    session_id: &str,
+    call_index: usize,
+    tool: &str,
+    request_id: &Value,
+    response_line: &[u8],
+    decision_hash: &str,
+    decision_node: Option<&str>,
+) -> Result<LedgerNode> {
+    let response: Value =
+        serde_json::from_slice(trim_end_ascii(response_line)).unwrap_or(Value::Null);
+    let is_error = response.get("error").is_some();
+    let digest = digest_bytes(response_line);
+    let mut attributes = BTreeMap::new();
+    attributes.insert("component".to_string(), json!("qat-proxy"));
+    attributes.insert("record_type".to_string(), json!("tool_result"));
+    attributes.insert("session_id".to_string(), json!(session_id));
+    attributes.insert("call_index".to_string(), json!(call_index));
+    attributes.insert("tool".to_string(), json!(tool));
+    attributes.insert("request_id".to_string(), json!(request_id));
+    attributes.insert("decision_hash".to_string(), json!(decision_hash));
+    attributes.insert("response_digest".to_string(), json!(digest));
+    attributes.insert("response_bytes".to_string(), json!(response_line.len()));
+    attributes.insert(
+        "status".to_string(),
+        json!(if is_error { "error" } else { "ok" }),
+    );
+    attributes.insert("is_error".to_string(), json!(is_error));
+    attributes.insert(
+        "correlation".to_string(),
+        json!("json-rpc-id matched relayed child stdout"),
+    );
+    let label = format!("proxy tool_result {}", truncate_chars(tool, 64));
+    let draft = NodeDraft {
+        kind: NodeKind::OperatorDecision,
+        label,
+        attributes,
+        evidence: EvidenceClass::Observed,
+        parents: decision_node.map(ToOwned::to_owned).into_iter().collect(),
+        created_at_us: None,
+    };
+    runtime
+        .ledger
+        .append_node(draft)
+        .map_err(|error| anyhow!("appending proxy tool_result to the signed ledger: {error}"))
 }
 
 /// Export a signed `.qat-proof` to `path`, re-read it and verify it offline.
@@ -675,15 +1070,51 @@ pub fn load_scope_grant(path: &Path) -> Result<ScopeRequest> {
     })
 }
 
-fn build_gate(workspace: &Path, auto_scope: bool, grant: Option<&Path>) -> Result<Gate> {
-    if let Some(path) = grant {
-        return Gate::with_scope(workspace, load_scope_grant(path)?);
+fn build_gate(
+    workspace: &Path,
+    auto_scope: bool,
+    grant: Option<&Path>,
+    token: Option<&Path>,
+    home: &Path,
+) -> Result<Gate> {
+    // `--scope-grant FILE` accepts either an inline qat-brain ScopeRequest JSON
+    // (unsigned) or a real Ed25519-signed qat-scope token file. A signed token
+    // is never treated as an inline grant: it is verified (signature, issuer,
+    // TTL, revocation) and applied as the additional signed layer.
+    if let Some(path) = grant.filter(|path| looks_like_signed_scope_token(path)) {
+        if token.is_some() {
+            bail!(
+                "pass the signed qat-scope token either as --scope-grant or --scope-token, not both"
+            );
+        }
+        return Ok(Gate::auto(workspace)?.with_signed_scope(load_signed_scope(home, path)?));
     }
-    if auto_scope {
-        Gate::auto(workspace)
+    let gate = if let Some(path) = grant {
+        Gate::with_scope(workspace, load_scope_grant(path)?)?
+    } else if auto_scope || token.is_some() {
+        Gate::auto(workspace)?
     } else {
-        Gate::deny_all(workspace)
+        Gate::deny_all(workspace)?
+    };
+    match token {
+        Some(path) => Ok(gate.with_signed_scope(load_signed_scope(home, path)?)),
+        None => Ok(gate),
     }
+}
+
+/// True when `path` parses as JSON carrying the signed-token shape
+/// (`grants` + `issuer_public_key` + `signature`). Inline ScopeRequest grants
+/// never have those fields.
+fn looks_like_signed_scope_token(path: &Path) -> bool {
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return false;
+    };
+    let Ok(value) = serde_json::from_str::<Value>(&raw) else {
+        return false;
+    };
+    value.get("grants").is_some()
+        && value.get("issuer_public_key").is_some()
+        && value.get("signature").is_some()
 }
 
 /// Run the stdio MCP firewall until the agent closes stdin (or the child dies).
@@ -698,11 +1129,24 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         Some(path) => path.clone(),
         None => std::env::current_dir().context("resolving the current directory as workspace")?,
     };
-    let gate = build_gate(&workspace, args.auto_scope, args.scope_grant.as_deref())?;
     let home = args.home.clone().unwrap_or_else(qat_core_lib::data_dir);
+    let gate = build_gate(
+        &workspace,
+        args.auto_scope,
+        args.scope_grant.as_deref(),
+        args.scope_token.as_deref(),
+        &home,
+    )?;
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
     let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
+    if let Some(signed) = &gate.signed_scope {
+        eprintln!(
+            "qat proxy: signed qat-scope layer ACTIVE — Ed25519 token {} (expires_at_us {}); every allowed tools/call must also pass it",
+            signed.token_id(),
+            signed.expires_at_us()
+        );
+    }
     let runtime = QatRuntime::open(&home)
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
     let session_id = Uuid::new_v4().to_string();
@@ -728,7 +1172,11 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .take()
         .ok_or_else(|| anyhow!("MCP server stderr pipe was not created"))?;
 
-    // Relay child stdout byte-for-byte, preserving line boundaries.
+    // Relay child stdout byte-for-byte, preserving line boundaries, and keep a
+    // bounded copy so forwarded tools/call responses can be committed as
+    // `tool_result` records at session end.
+    let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
+    let stdout_for_capture = Arc::clone(&captured_stdout);
     let stdout_handle = thread::spawn(move || {
         let mut reader = BufReader::new(child_stdout);
         let mut buffer = Vec::new();
@@ -737,6 +1185,12 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             match reader.read_until(b'\n', &mut buffer) {
                 Ok(0) => break,
                 Ok(_) => {
+                    if let Ok(mut store) = stdout_for_capture.lock() {
+                        let stored: usize = store.iter().map(Vec::len).sum();
+                        if stored + buffer.len() <= 4 * 1024 * 1024 {
+                            store.push(buffer.clone());
+                        }
+                    }
                     let stdout = std::io::stdout();
                     let mut lock = stdout.lock();
                     if lock.write_all(&buffer).is_err() {
@@ -784,8 +1238,14 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let mut decisions = 0usize;
     let mut allowed = 0usize;
     let mut blocked = 0usize;
+    let mut other_blocked = 0usize;
+    let mut ledger_index = 0usize;
+    let mut rejected_lines = 0usize;
     let mut last_node: Option<String> = None;
     let mut fatal: Option<anyhow::Error> = None;
+    // Forwarded tools/call requests awaiting a child response, keyed by the
+    // canonical JSON encoding of the JSON-RPC id.
+    let mut pending_calls: BTreeMap<String, ForwardedCall> = BTreeMap::new();
 
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
@@ -805,22 +1265,51 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         if line.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        let parsed: Option<Value> = serde_json::from_slice(trim_end_ascii(&line)).ok();
+        let parsed: Value = match serde_json::from_slice(trim_end_ascii(&line)) {
+            Ok(value) => value,
+            Err(error) => {
+                // Fail closed: a line the proxy cannot parse is never forwarded
+                // verbatim (a wrapped server might use a more lenient parser).
+                let response = json!({
+                    "jsonrpc": "2.0",
+                    "id": Value::Null,
+                    "error": {
+                        "code": -32700,
+                        "message": format!(
+                            "QAT blocked: malformed JSON-RPC line — {}; the line was not forwarded to the MCP server",
+                            truncate_chars(&error.to_string(), 200)
+                        )
+                    }
+                });
+                write_json_line(&response);
+                rejected_lines += 1;
+                eprintln!(
+                    "qat proxy: rejected malformed JSON-RPC line (parse error) — not forwarded: {}",
+                    truncate_chars(&error.to_string(), 160)
+                );
+                continue;
+            }
+        };
+        let value = &parsed;
         let mut forward = true;
 
-        if let Some(value) = &parsed {
+        {
             match screen_message(&gate, value) {
                 Screen::Blocked {
                     outcome,
                     response,
                     note,
                 } => {
-                    decisions += 1;
+                    ledger_index += 1;
+                    let is_tool_call = value
+                        .get("method")
+                        .and_then(Value::as_str)
+                        .is_some_and(|method| normalized_method(method) == "tools/call");
                     forward = false;
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        decisions,
+                        ledger_index,
                         &outcome,
                         last_node.as_deref(),
                         None,
@@ -831,7 +1320,12 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                             let id = value.get("id").cloned().unwrap_or(Value::Null);
                             let response = ledger_failure_response(&id, &outcome, &error);
                             write_json_line(&response);
-                            blocked += 1;
+                            if is_tool_call {
+                                decisions += 1;
+                                blocked += 1;
+                            } else {
+                                other_blocked += 1;
+                            }
                             eprintln!(
                                 "qat proxy: blocked tools/call `{}` — evidence ledger failure",
                                 tool_label(&outcome.tool)
@@ -840,23 +1334,42 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                             break 'read;
                         }
                     }
-                    blocked += 1;
+                    if is_tool_call {
+                        decisions += 1;
+                        blocked += 1;
+                    } else {
+                        other_blocked += 1;
+                    }
                     write_json_line(&response);
                     eprintln!("qat proxy: {note}");
                 }
                 Screen::Forward(Some(outcome)) => {
+                    ledger_index += 1;
                     decisions += 1;
+                    let request_id = value.get("id").cloned().unwrap_or(Value::Null);
+                    let request_key = serde_json::to_string(&request_id).unwrap_or_default();
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        decisions,
+                        ledger_index,
                         &outcome,
                         last_node.as_deref(),
                         None,
                     ) {
-                        Ok(node) => last_node = Some(node.id),
+                        Ok(node) => {
+                            pending_calls.insert(
+                                request_key,
+                                ForwardedCall {
+                                    call_index: ledger_index,
+                                    tool: outcome.tool.clone(),
+                                    decision_hash: outcome.decision.decision_hash.clone(),
+                                    decision_node: Some(node.id.clone()),
+                                },
+                            );
+                            last_node = Some(node.id);
+                        }
                         Err(error) => {
-                            let id = value.get("id").cloned().unwrap_or(Value::Null);
+                            let id = request_id;
                             let response = ledger_failure_response(&id, &outcome, &error);
                             write_json_line(&response);
                             blocked += 1;
@@ -900,6 +1413,61 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     };
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
+
+    // Commit a signed `tool_result` for every relayed child response that
+    // answers a forwarded tools/call (best-effort correlation by JSON-RPC id).
+    let mut result_records = 0usize;
+    {
+        let captured = captured_stdout
+            .lock()
+            .map(|store| store.clone())
+            .unwrap_or_default();
+        for raw in &captured {
+            let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(raw)) else {
+                continue;
+            };
+            let Some(object) = response.as_object() else {
+                continue;
+            };
+            if object.contains_key("method") {
+                continue;
+            }
+            let Some(request_id) = object.get("id") else {
+                continue;
+            };
+            let key = serde_json::to_string(request_id).unwrap_or_default();
+            let Some(call) = pending_calls.remove(&key) else {
+                continue;
+            };
+            match append_tool_result_record(
+                &runtime,
+                &session_id,
+                call.call_index,
+                &call.tool,
+                request_id,
+                raw,
+                &call.decision_hash,
+                call.decision_node.as_deref(),
+            ) {
+                Ok(node) => {
+                    result_records += 1;
+                    let _ = node;
+                }
+                Err(error) => {
+                    eprintln!("qat proxy: recording tool_result failed — {error:#}");
+                    if fatal.is_none() {
+                        fatal = Some(error);
+                    }
+                }
+            }
+        }
+        if !pending_calls.is_empty() {
+            eprintln!(
+                "qat proxy: {} forwarded tools/call request(s) had no correlatable child response; no tool_result record was written for them",
+                pending_calls.len()
+            );
+        }
+    }
 
     let child_stderr_bytes = captured_stderr.lock().map(|store| store.len()).unwrap_or(0);
     if child_stderr_bytes > 0 {
@@ -948,6 +1516,19 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                 "qat proxy: session {session_id} — {decisions} tools/call decision(s): {allowed} allowed, {blocked} blocked"
             );
             eprintln!(
+                "qat proxy: {result_records} signed tool_result record(s) appended for relayed child responses"
+            );
+            if other_blocked > 0 {
+                eprintln!(
+                    "qat proxy: {other_blocked} non-tools/call MCP method or malformed frame(s) denied (not counted as tools/call decisions)"
+                );
+            }
+            if rejected_lines > 0 {
+                eprintln!(
+                    "qat proxy: {rejected_lines} malformed JSON-RPC line(s) rejected and not forwarded"
+                );
+            }
+            eprintln!(
                 "qat proxy: ledger {} — {ledger_records} record(s), head {}, integrity {}",
                 home.join("ledger.db").display(),
                 ledger_head.as_deref().unwrap_or("(empty)"),
@@ -988,6 +1569,8 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         ledger_records,
         ledger_head,
         child_stderr_bytes,
+        result_records,
+        other_blocked,
     })
 }
 
@@ -2239,5 +2822,236 @@ mod tests {
             &json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {}}),
         );
         assert!(matches!(no_name, Screen::Blocked { .. }));
+    }
+
+    #[test]
+    fn screen_message_denies_resources_prompts_and_invalid_frames() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        for method in [
+            "resources/read",
+            "resources/list",
+            "resources/templates/list",
+            "prompts/get",
+            "prompts/list",
+            "completion/complete",
+            "sampling/createMessage",
+            "roots/list",
+            "logging/setLevel",
+        ] {
+            let message = json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": method,
+                "params": {"uri": "file:///etc/passwd", "name": "anything"}
+            });
+            match screen_message(&gate, &message) {
+                Screen::Blocked {
+                    outcome, response, ..
+                } => {
+                    assert!(outcome.blocked, "{method} must be blocked");
+                    assert_eq!(outcome.tool, method);
+                    assert_eq!(response["error"]["code"], BLOCKED_ERROR_CODE);
+                    assert!(
+                        outcome
+                            .effective_reasons()
+                            .iter()
+                            .any(|reason| reason.contains("not relayed")
+                                || reason.contains("method:"))
+                    );
+                }
+                other => panic!("{method} must be denied, got {other:?}"),
+            }
+        }
+        for method in [
+            "initialize",
+            "tools/list",
+            "ping",
+            "notifications/initialized",
+            "notifications/cancelled",
+            "notifications/roots/list_changed",
+        ] {
+            let message = json!({"jsonrpc": "2.0", "id": 9, "method": method, "params": {}});
+            assert!(
+                matches!(screen_message(&gate, &message), Screen::Forward(None)),
+                "{method} must stay relayed"
+            );
+        }
+        // Non-object values, missing/wrong jsonrpc, and method-less objects
+        // (e.g. a client response) are refused instead of forwarded.
+        for frame in [
+            json!("not an object"),
+            json!(17),
+            json!(null),
+            json!({"id": 1, "method": "tools/list"}),
+            json!({"jsonrpc": "1.0", "id": 1, "method": "tools/list"}),
+            json!({"jsonrpc": "2.0", "id": 1, "result": {}}),
+        ] {
+            match screen_message(&gate, &frame) {
+                Screen::Blocked {
+                    outcome, response, ..
+                } => {
+                    assert!(outcome.blocked);
+                    assert_eq!(response["error"]["code"], BLOCKED_ERROR_CODE);
+                }
+                other => panic!("invalid frame {frame} must be denied, got {other:?}"),
+            }
+        }
+    }
+
+    struct TempHome(PathBuf);
+
+    impl TempHome {
+        fn new(label: &str) -> Self {
+            let root = std::env::temp_dir().join(format!("qat-proxy-{label}-{}", Uuid::new_v4()));
+            std::fs::create_dir_all(&root).expect("create temp home");
+            Self(root)
+        }
+    }
+
+    impl Drop for TempHome {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn mint_proxy_scope_token(home: &Path, operations: &[&str]) -> (String, PathBuf) {
+        let runtime = QatRuntime::open(home).expect("open runtime for minting");
+        let token = runtime
+            .scope
+            .mint(qat_core_lib::scope::MintRequest {
+                subject: "qat-proxy-test".to_string(),
+                cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+                domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+                processes: Vec::new(),
+                binary_sha256: Vec::new(),
+                operations: operations.iter().map(|op| (*op).to_string()).collect(),
+                ttl_secs: 3600,
+            })
+            .expect("mint signed qat-scope token");
+        let path = home.join("scopes").join(format!("{}.qat-scope", token.id));
+        (token.id, path)
+    }
+
+    #[test]
+    fn signed_scope_token_is_verified_recorded_and_can_only_narrow_t0() {
+        let workspace = TempWorkspace::new();
+        let home = TempHome::new("signed-scope");
+        let (token_id, token_path) =
+            mint_proxy_scope_token(&home.0, &["mcp:read", "mcp:list", "mcp:recon"]);
+        let signed = load_signed_scope(&home.0, &token_path).expect("load signed scope");
+        assert_eq!(signed.token_id(), token_id);
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_signed_scope(signed);
+        let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !allowed.blocked,
+            "signed token allows read: {:?}",
+            allowed.decision.reasons
+        );
+        assert!(allowed.signed_scope_ran);
+        assert_eq!(allowed.scope_token_id.as_deref(), Some(token_id.as_str()));
+        assert!(allowed
+            .evidence_refs
+            .iter()
+            .any(|reference| reference == &format!("qat-scope-token:{token_id}")));
+        assert_eq!(
+            allowed.decision.decision_hash,
+            allowed.decision.compute_hash()
+        );
+
+        // A narrower signed token can only remove authority from the inline
+        // auto-scope: mcp:recon alone must not authorize a read.
+        let narrow_home = TempHome::new("signed-narrow");
+        let (_, narrow_path) = mint_proxy_scope_token(&narrow_home.0, &["mcp:recon"]);
+        let narrow = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_signed_scope(load_signed_scope(&narrow_home.0, &narrow_path).expect("load"));
+        let denied_read = narrow.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(denied_read.blocked, "narrow token must deny the read");
+        assert!(denied_read
+            .effective_reasons()
+            .iter()
+            .any(|reason| reason.starts_with("qat-scope signed token denied")));
+        assert_eq!(
+            denied_read.decision.decision_hash,
+            denied_read.decision.compute_hash()
+        );
+        let allowed_fetch =
+            narrow.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(
+            !allowed_fetch.blocked,
+            "mcp:recon should cover the localhost fetch: {:?}",
+            allowed_fetch.decision.reasons
+        );
+    }
+
+    #[test]
+    fn signed_scope_rejects_tampered_expired_wrong_issuer_and_revoked_tokens() {
+        let home = TempHome::new("signed-bad");
+        let (_token_id, token_path) = mint_proxy_scope_token(&home.0, &["mcp:read"]);
+
+        // Tamper with the signed grants: the signature no longer verifies.
+        let mut raw: Value =
+            serde_json::from_str(&std::fs::read_to_string(&token_path).unwrap()).unwrap();
+        raw["grants"]["operations"] = json!(["*"]);
+        let tampered = home.0.join("tampered.qat-scope");
+        std::fs::write(&tampered, serde_json::to_string(&raw).unwrap()).unwrap();
+        let error = load_signed_scope(&home.0, &tampered).expect_err("tampered token");
+        assert!(
+            error.to_string().contains("rejected"),
+            "unexpected error: {error:#}"
+        );
+
+        // A token signed by a different issuer is rejected.
+        let other_home = TempHome::new("signed-other");
+        let (_, other_path) = mint_proxy_scope_token(&other_home.0, &["mcp:read"]);
+        let error = load_signed_scope(&home.0, &other_path).expect_err("wrong issuer token");
+        assert!(
+            error.to_string().contains("rejected"),
+            "unexpected error: {error:#}"
+        );
+
+        // Expired token: minted with a not-before/expiry window in the past.
+        let runtime = QatRuntime::open(&home.0).expect("runtime");
+        let now_us = chrono::Utc::now().timestamp_micros();
+        let expired = runtime
+            .scope
+            .mint_at(
+                qat_core_lib::scope::MintRequest {
+                    subject: "expired".to_string(),
+                    cidrs: vec!["127.0.0.1/32".to_string()],
+                    domains: vec!["localhost".to_string()],
+                    processes: Vec::new(),
+                    binary_sha256: Vec::new(),
+                    operations: vec!["mcp:read".to_string()],
+                    ttl_secs: 60,
+                },
+                now_us - 120_000_000,
+            )
+            .expect("mint expired");
+        let expired_path = home
+            .0
+            .join("scopes")
+            .join(format!("{}.qat-scope", expired.id));
+        let error = load_signed_scope(&home.0, &expired_path).expect_err("expired token");
+        assert!(
+            error.to_string().contains("expired"),
+            "unexpected error: {error:#}"
+        );
+
+        // Revoked token: revocation tombstones in the home are honoured.
+        let (revoked_id, revoked_path) = mint_proxy_scope_token(&home.0, &["mcp:read"]);
+        // Keep a re-planted copy: revoke() deletes the stored token file, but a
+        // stale copy of the same token must still be rejected by its tombstone.
+        let revoked_copy = home.0.join("replanted-revoked.qat-scope");
+        std::fs::copy(&revoked_path, &revoked_copy).expect("copy token before revoke");
+        assert!(runtime.scope.revoke(&revoked_id).expect("revoke"));
+        let error = load_signed_scope(&home.0, &revoked_copy).expect_err("revoked token");
+        assert!(
+            error.to_string().contains("rejected"),
+            "unexpected error: {error:#}"
+        );
     }
 }

@@ -23,6 +23,7 @@ pub mod capsule;
 pub mod demo;
 pub mod digest;
 pub mod dossier;
+pub mod escrow;
 pub mod flight;
 pub mod proxy;
 pub mod receipt;
@@ -31,6 +32,7 @@ pub mod wargame;
 pub use capsule::CapsuleCommands;
 pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
+pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
 pub use wargame::WargameArgs;
 
@@ -157,6 +159,29 @@ pub enum Commands {
     Capsule {
         #[command(subcommand)]
         command: CapsuleCommands,
+    },
+    /// Seal a payload under a signed-evidence release policy and mark it released only when a pinned, bound offline proof passes.
+    ///
+    /// `qat escrow lock` stores a payload (base64 in the escrow file, or
+    /// commitment-only with `--no-payload`) together with a release policy.
+    /// `qat escrow check` verifies a `.qat-proof` offline with the same
+    /// Ed25519 + BLAKE3 verification as `qat proof verify`, evaluates the
+    /// policy over the signed `operator_decision` records, and only then
+    /// records `released` and prints a release receipt bound to the proof
+    /// head, payload SHA-256 and policy digest. A ledger key must be pinned
+    /// (`--public-key`/`--pin-key`; `--allow-embedded-key` opts out) and the
+    /// escrow should be bound to one proof head at lock time
+    /// (`--expected-proof-head`; `--allow-unbound-proof` opts out). Failures
+    /// keep the escrow locked and list exact reasons.
+    ///
+    /// This is a local gate, not a bank: no custody, no payment rail, no key
+    /// management. The proof is signed; the escrow file (including its
+    /// `state`) is UNSIGNED ordinary local state, and payload bytes are
+    /// embedded base64 while locked. "Release" only sets a flag. See
+    /// `docs/ESCROW.md`.
+    Escrow {
+        #[command(subcommand)]
+        command: EscrowCommands,
     },
     /// Launch the Flutter tactical HUD.
     Ui,
@@ -315,6 +340,12 @@ pub enum ProofCommands {
         /// Print a box-drawing receipt instead of the JSON summary.
         #[arg(long)]
         receipt: bool,
+        /// Pin the ledger Ed25519 public key (64 lowercase hex): verification
+        /// fails unless the bundle was signed by exactly this key. Without it
+        /// the result is SELF-CONSISTENT ONLY under the key embedded in the
+        /// bundle, which is not an identity check.
+        #[arg(long, value_name = "HEX", alias = "pin-key")]
+        public_key: Option<String>,
     },
 }
 
@@ -1506,10 +1537,22 @@ pub fn run(cli: Cli) -> Result<()> {
             ProofCommands::Verify {
                 path,
                 receipt: receipt_mode,
+                public_key,
             } => {
                 let raw = std::fs::read_to_string(&path)
                     .with_context(|| format!("reading {}", path.display()))?;
-                match qat_core_lib::ledger::SijillBundle::verify_json(&raw) {
+                let pinned = public_key
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|key| !key.is_empty());
+                let verified =
+                    qat_core_lib::ledger::SijillBundle::verify_json(&raw).and_then(|bundle| {
+                        match pinned {
+                            Some(key) => bundle.verify_with_public_key(key).map(|()| bundle),
+                            None => Ok(bundle),
+                        }
+                    });
+                match verified {
                     Ok(bundle) => {
                         if receipt_mode {
                             let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
@@ -1520,13 +1563,34 @@ pub fn run(cli: Cli) -> Result<()> {
                             out.row("path", path.display().to_string());
                             out.row(
                                 "verdict",
-                                format!("VERIFIED · {} record(s)", bundle.record_count()),
+                                match pinned {
+                                    Some(_) => format!(
+                                        "VERIFIED · pinned ledger key · {} record(s)",
+                                        bundle.record_count()
+                                    ),
+                                    None => format!(
+                                        "SELF-CONSISTENT ONLY · unpinned · {} record(s)",
+                                        bundle.record_count()
+                                    ),
+                                },
                             );
                             out.row("head", bundle.head().to_string());
                             out.row("bundle hash", bundle.bundle_hash.clone());
                             out.row("ledger key", bundle.ledger_public_key.clone());
+                            out.row(
+                                "key pin",
+                                match pinned {
+                                    Some(key) => format!("pinned · {key}"),
+                                    None => "NOT PINNED · pass --public-key <hex> for identity"
+                                        .to_string(),
+                                },
+                            );
                             out.divider();
-                            out.note("trust  self-contained proof; pin the ledger key out of band for identity");
+                            out.note(if pinned.is_some() {
+                                "trust  bundle signed by the pinned ledger key; freshness/completeness are not proven"
+                            } else {
+                                "trust  self-contained proof only; pin the ledger key out of band for identity"
+                            });
                             println!("{}", out.render());
                         } else {
                             println!(
@@ -1537,6 +1601,8 @@ pub fn run(cli: Cli) -> Result<()> {
                                     "head": bundle.head(),
                                     "records": bundle.record_count(),
                                     "ledger_public_key": bundle.ledger_public_key,
+                                    "key_pinned": pinned.is_some(),
+                                    "pinned_public_key": pinned,
                                 }))?
                             );
                         }
@@ -1563,7 +1629,7 @@ pub fn run(cli: Cli) -> Result<()> {
                                 }))?
                             );
                         }
-                        Err(anyhow!("sijill verification failed"))
+                        Err(anyhow!("sijill verification failed: {error}"))
                     }
                 }
             }
@@ -1595,6 +1661,12 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
+        },
+        Some(Commands::Escrow { command }) => match command {
+            EscrowCommands::Lock(args) => escrow::run_escrow_lock(&args),
+            EscrowCommands::Check(args) => escrow::run_escrow_check(&args),
+            EscrowCommands::Status(args) => escrow::run_escrow_status(&args),
+            EscrowCommands::Revoke(args) => escrow::run_escrow_revoke(&args),
         },
     }
 }
@@ -1913,7 +1985,12 @@ mod tests {
             .expect("parse");
         match cli.command {
             Some(Commands::Proof {
-                command: ProofCommands::Verify { path, receipt },
+                command:
+                    ProofCommands::Verify {
+                        path,
+                        receipt,
+                        public_key: None,
+                    },
             }) => {
                 assert_eq!(path, PathBuf::from("x.qat-proof"));
                 assert!(receipt);
