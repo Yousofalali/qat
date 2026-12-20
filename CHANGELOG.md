@@ -9,6 +9,10 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **Leaderboard ProofBench links** — `docs/leaderboard.html` now points at the repository files on GitHub. The previous `../bench/proofbench/` links returned 404 on the docs site, which publishes `docs/` only.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:

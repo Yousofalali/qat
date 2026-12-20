@@ -394,7 +394,7 @@ tbody tr:last-child td { border-bottom: 0; }
       <div class="hero-cta">
         <a class="btn btn-primary" href="#baseline">See the measured baseline</a>
         <a class="btn" href="#submit">Submit a run</a>
-        <a class="btn-ghost" href="../bench/proofbench/README.md">Read the protocol ↗</a>
+        <a class="btn-ghost" href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md">Read the protocol ↗</a>
       </div>
       <div class="hero-meta" aria-label="Protocol facts">
         <span class="chip st-ok">Protocol v1.0</span>
@@ -532,7 +532,7 @@ tbody tr:last-child td { border-bottom: 0; }
             <td class="num"><strong>100.00%</strong><span class="sub">6 / 6</span></td>
             <td class="num"><strong>0.023 ms</strong><span class="sub">p95 0.283 ms</span></td>
             <td class="receipt-cell">
-              <a class="receipt-ok" href="../bench/proofbench/receipts/proofbench-baseline.receipt.json"><span class="ok-dot" aria-hidden="true"></span>verified</a>
+              <a class="receipt-ok" href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/receipts/proofbench-baseline.receipt.json"><span class="ok-dot" aria-hidden="true"></span>verified</a>
               <span class="entry-sub">135 records · ok: true<br>offline qat proof verify</span>
             </td>
           </tr>
@@ -574,9 +574,9 @@ tbody tr:last-child td { border-bottom: 0; }
       <div class="prov-item"><span class="prov-k">QAT binary SHA-256</span><span class="prov-v"><code>43884393…cb5547fd</code></span></div>
     </div>
     <div class="prov-links">
-      <a href="../bench/proofbench/RESULTS.json">RESULTS.json</a><span class="sep">/</span>
-      <a href="../bench/proofbench/receipts/proofbench-baseline.qat-proof">signed .qat-proof</a><span class="sep">/</span>
-      <a href="../bench/proofbench/receipts/proofbench-baseline.receipt.json">receipt index</a><span class="sep">/</span>
+      <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/RESULTS.json">RESULTS.json</a><span class="sep">/</span>
+      <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/receipts/proofbench-baseline.qat-proof">signed .qat-proof</a><span class="sep">/</span>
+      <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/receipts/proofbench-baseline.receipt.json">receipt index</a><span class="sep">/</span>
       <a href="verify.html">verify it in the proof lab ↗</a><span class="sep">/</span>
       <span class="micro">reproduce: <code>python bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child …</code></span>
     </div>
@@ -600,7 +600,7 @@ tbody tr:last-child td { border-bottom: 0; }
           <span class="empty-req"><i></i>offline verification: ok true</span>
           <span class="empty-req"><i></i>full metrics + honest label</span>
         </div>
-        <p class="micro">Screening note: <code>runner.py --policy-cmd</code> can score an evaluator's local policy adapter, but the resulting proof seals only the corpus and the built-in reference decisions — external decisions are <em>not</em> attested. Those runs are marked <code>leaderboard_eligible: false</code> and do not earn a row. See <a href="../bench/proofbench/SUBMISSION.md">SUBMISSION.md</a> for what a verified entry needs.</p>
+        <p class="micro">Screening note: <code>runner.py --policy-cmd</code> can score an evaluator's local policy adapter, but the resulting proof seals only the corpus and the built-in reference decisions — external decisions are <em>not</em> attested. Those runs are marked <code>leaderboard_eligible: false</code> and do not earn a row. See <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/SUBMISSION.md">SUBMISSION.md</a> for what a verified entry needs.</p>
       </div>
     </div>
   </section>
@@ -639,7 +639,7 @@ tbody tr:last-child td { border-bottom: 0; }
         <h3>Keep the artifacts, not a screenshot.</h3>
         <p><code>RESULTS.json</code> carries seed, vector digest, counts, all metrics, labels and honesty flags. The <code>.qat-proof</code> is the signed receipt; the small <code>.receipt.json</code> indexes its proof head and SHA-256.</p>
         <p>Use the same layout for a candidate: <code>bench/proofbench/submissions/&lt;slug&gt;/</code> with results, proof, receipt index, adapter source if any, and a short README.</p>
-        <p class="submit-foot">Read <a href="../bench/proofbench/README.md">the protocol</a> and <a href="../bench/proofbench/SUBMISSION.md">the submission rules + PR template</a>.</p>
+        <p class="submit-foot">Read <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md">the protocol</a> and <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/SUBMISSION.md">the submission rules + PR template</a>.</p>
       </article>
 
       <article class="submit-card">
@@ -656,7 +656,7 @@ tbody tr:last-child td { border-bottom: 0; }
       <article class="submit-card">
         <div class="step-head"><span class="label">Step 04 · PR</span><span class="chip ev-gold">reviewed before listing</span></div>
         <h3>Open the PR. State the limits.</h3>
-        <p>Add the artifacts and a row linking to them. Use the PR template in <a href="../bench/proofbench/SUBMISSION.md">SUBMISSION.md</a>: policy, label, model/version if any, canonical config, reproduce command, receipt head, run count, conflicts, and the metrics with denominators.</p>
+        <p>Add the artifacts and a row linking to them. Use the PR template in <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/SUBMISSION.md">SUBMISSION.md</a>: policy, label, model/version if any, canonical config, reproduce command, receipt head, run count, conflicts, and the metrics with denominators.</p>
         <p>No leaderboard entry without a reproducible command and a signed receipt. Labels must be honest; the baseline label is never borrowed by a model. A maintainer reruns the command and verifies the proof.</p>
         <p class="submit-foot">Candidate policy with no sealed receipt yet? Run <code>--policy-cmd</code> for local screening, then open an issue — not a leaderboard row.</p>
       </article>
@@ -702,13 +702,13 @@ tbody tr:last-child td { border-bottom: 0; }
       <a class="link-card" href="verify.html">
         <span class="label">Proof lab</span><strong>Verify a .qat-proof →</strong><span>Check a signed receipt offline in the browser; no install, no server</span>
       </a>
-      <a class="link-card" href="../bench/proofbench/README.md">
+      <a class="link-card" href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md">
         <span class="label">Protocol</span><strong>ProofBench README →</strong><span>Goal, threat model, metric definitions, honesty rules and how to run</span>
       </a>
-      <a class="link-card" href="../bench/proofbench/RESULTS.json">
+      <a class="link-card" href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/RESULTS.json">
         <span class="label">Measured baseline</span><strong>RESULTS.json →</strong><span>One actual run: seed, vector digest, counts, metrics, receipt hashes</span>
       </a>
-      <a class="link-card" href="../bench/proofbench/SUBMISSION.md">
+      <a class="link-card" href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/SUBMISSION.md">
         <span class="label">Submissions</span><strong>Rules + PR template →</strong><span>Eligibility, artifacts, review and retraction policy</span>
       </a>
     </div>
@@ -724,8 +724,8 @@ tbody tr:last-child td { border-bottom: 0; }
     <a href="verify.html">Verify</a>
     <a href="arena.html">Arena</a>
     <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
-    <a href="../bench/proofbench/README.md">Protocol</a>
-    <a href="../bench/proofbench/SUBMISSION.md">Submit</a>
+    <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md">Protocol</a>
+    <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/SUBMISSION.md">Submit</a>
   </span>
 </nav>
 
