@@ -45,7 +45,8 @@ enabled). The test fixtures are `.wat`.
 
 | command | purpose |
 | --- | --- |
-| `qat-exec run --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--fuel N] [--timeout-ms N] [--max-memory-bytes N] [--max-table-elements N]` | Run one module, print a JSON [`ExecReport`](../crates/qat-exec/src/runtime.rs) to stdout, diagnostics to stderr. |
+| `qat-exec run --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--fuel N] [--timeout-ms N] [--max-memory-bytes N] [--max-table-elements N]` | Run one module, print a JSON [`ExecReport`](../crates/qat-exec/src/runtime.rs) to stdout, diagnostics to stderr. This standalone binary does **not** write the ledger. |
+| `qat exec --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--home DIR]` | Same kernel run, then append a signed ledger node with the module SHA-256 and the report SHA-256. Use this path when the run is presented as evidence. |
 | `qat-exec keygen --out FILE` | Create a new Ed25519 issuer seed (64 hex chars). Never overwrites an existing file. Prints `{seed_file, public_key}`. |
 | `qat-exec mint-cert --key FILE --wasm FILE --action NAME [--arg N] [--allow NAME]... [--ttl-secs N] [--cert-id ID] --out FILE` | Sign a decision certificate for the module SHA-256 + action + arg. `--allow` defaults to `--action`. |
 | `qat-exec request-hash --wasm FILE --action NAME [--arg N]` | Print the 64-hex capability request hash that a certificate must carry. |
