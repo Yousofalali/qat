@@ -35,6 +35,10 @@ Not part of the v1.0.0 tag or its binaries/release assets. No new version tag ye
 - **Linux release runner** — ONNX Runtime's x86_64 Linux binary needs glibc 2.38+ /
   newer libstdc++ symbols; `ubuntu-22.04` fails to link it. `linux-x64` now uses
   `ubuntu-24.04` (Linux eBPF/Ring-0 remains **UNVERIFIED**; this only fixes the CLI link).
+- **Linux packaging exit status** — `package-linux.sh`'s EXIT-trap cleanup could end on
+  a false short-circuit test after successfully staging everything, making the step exit
+  1. Cleanup now returns 0 explicitly. The ONNX Runtime v1.31.0 `ThirdPartyNotices.txt` is
+  also checked in under `packaging/notices/` (SHA-256 recorded).
 - **Flaky ledger test** — `unique_prefix` now also checks non-node record ids (the edge),
   so a random edge-prefix collision no longer breaks `checkout_accepts_...`.
 - **LICENSE detection** — `LICENSE` is now the verbatim Apache-2.0 text; the scope preamble

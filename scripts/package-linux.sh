@@ -102,6 +102,9 @@ cleanup() {
     [ -n "$STAGE" ] && [ -d "$STAGE" ] && rm -rf -- "$STAGE"
     [ -n "$DEB_ROOT" ] && [ -d "$DEB_ROOT" ] && rm -rf -- "$DEB_ROOT"
     [ -n "$APPDIR_STAGE" ] && [ -d "$APPDIR_STAGE" ] && rm -rf -- "$APPDIR_STAGE"
+    # Do not let the last short-circuit test in an EXIT trap become the
+    # script's exit status after a successful package run.
+    return 0
 }
 trap cleanup EXIT
 
