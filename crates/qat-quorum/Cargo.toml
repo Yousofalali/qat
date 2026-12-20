@@ -1,0 +1,27 @@
+[package]
+name = "qat-quorum"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "k-of-n Byzantine threshold authorization certificates for high-risk actions (Ed25519 attestations, fail-closed quorum verification)"
+repository.workspace = true
+
+[lib]
+name = "qat_quorum"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-quorum"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+blake3 = { workspace = true }
+clap = { workspace = true }
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

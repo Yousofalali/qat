@@ -1,0 +1,28 @@
+[package]
+name = "qat-immunity"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT v2.0.0 P1: deterministic self-healing immunity loop — derive filter, verify 600 mutations, sign bundle, verify via wasm32-wasip2 + Wasmtime."
+repository.workspace = true
+
+[lib]
+name = "qat_immunity"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-immunity"
+path = "src/main.rs"
+
+[dependencies]
+qat-immunity-core = { path = "../qat-immunity-core" }
+qat-brain = { workspace = true }
+wasmtime = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ed25519-dalek = { workspace = true }
+blake3 = { workspace = true }
+hex = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+rand = { workspace = true }

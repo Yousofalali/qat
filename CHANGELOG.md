@@ -9,6 +9,20 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.0.0] - 2026-12-20
+
+**The capability-safe kernel release.** On top of v1.2.0:
+
+- **`qat escrow`** — proof-gated action escrow: lock a token/approval/settlement, release only when an offline-verified `.qat-proof` passes the policy (zero denied / zero out-of-scope / min observed receipts / grader / expiry); idempotent; `status`/`revoke`; documented as a local cryptographic gate, not a bank.
+- **`crates/qat-exec`** — capability-safe Wasm execution kernel: Wasmtime + empty WASI preview1 context (no preopens/env/args/sockets), only QAT-gated host capabilities (`qat:cap.constant`, `qat:cap.now`), pinned issuer key + Ed25519 decision certificate (`request_hash` binds action+arg+module sha256) + expiry; tests show unmediated fs access = EBADF, missing/expired cert denied.
+- **`crates/qat-quorum`** — k-of-n threshold authorization: distinct-verifier attestations over the same decision_hash/nonce, fail-closed, `QuorumCertificate` embeddable as PCTC `_meta.qat_cert`.
+- **`crates/qat-flow`** — dynamic taint lattice (PUBLIC/INTERNAL/SECRET × TRUSTED/UNTRUSTED_EXTERNAL) over the Merkle-DAG `parent_ids`, confused-deputy egress block, deterministic causal-blame scores (`qat-flow blame`).
+- **`crates/qat-zk`** — commitment-based selective-disclosure compliance receipts (salted BLAKE3 commitments, selective openings, Ed25519 attestation); **not** zero-knowledge (`zero_knowledge:false` enforced) — `docs/ZK_STATUS.md`.
+- **`crates/qat-immunity` + `qat-immunity-core`** — self-healing WASI immunity loop: 600-mutation generator, deterministic rule synthesis, Ed25519 bundle, `wasm32-wasip2` filter run under Wasmtime (5,400/5,400 blocked, 99/99 benign allowed).
+- **Docs/specs** — `docs/specs/draft-almalkawi-qat-sijill-00.md` (wire spec, canonicalization, conformance vectors), `docs/{ESCROW,EXEC,QUORUM,TAINT_LATTICE,IMMUNITY,ZK_STATUS,ENTERPRISE}.md`.
+- **Distribution** — root `action.yml` (SHA256SUMS-verified release resolver + proof verify/dossier), `SKILL.md`, `packaging/integrations/` (LangGraph, OpenAI Agents, CrewAI adapters), `packaging/huggingface/` static Space, `docs/ENTERPRISE.md`.
+- **Hardening** — proxy fail-closed on malformed JSON-RPC, signed-scope path wired, `qat proof verify --public-key`, escrow↔proof binding (see `docs/HOSTILE_REVIEW.md` + fixes).
+
 ## [1.2.0] - 2026-12-20
 
 **The Agent Firewall release.** Everything from v1.1.0 plus:

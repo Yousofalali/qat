@@ -1,0 +1,280 @@
+# QAT — composite GitHub Action for offline proof verification.
+#
+# Usage:
+#   - uses: Yousofalali/qat@v1.2.0
+#     with:
+#       command: audit                         # verify (default) | audit
+#       proof: dist/session.qat-proof
+#       dossier-out: dist/incident-dossier.html # optional, audit only
+# After `audit`, upload the dossier with actions/upload-artifact or read
+# `steps.<id>.outputs.dossier-path` in a later step.
+#
+# Binary resolution order:
+#   1. QAT_BIN environment variable (existing executable; no download)
+#   2. cached official Linux x64 release tree
+#   3. official GitHub release asset qat-v<version>-linux-x64.tar.gz
+#
+# Downloads come only from https://github.com/Yousofalali/qat/releases. The
+# archive digest is checked against the release's SHA256SUMS.txt and the
+# extracted tree is checked against its in-archive SHA256SUMS.txt before use.
+# This action is a verifier, not a sandbox. It targets ubuntu-latest (Linux x64).
+
+name: QAT Proof Verify
+description: Verify a signed .qat-proof offline with the official QAT release, and optionally render an HTML dossier.
+author: Yousof Almalkawi
+
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  command:
+    description: "verify: run qat proof verify. audit: verify, then generate the HTML incident dossier."
+    required: false
+    default: verify
+  proof:
+    description: "Path to the signed .qat-proof file to verify."
+    required: true
+  qat-version:
+    description: "QAT release tag to download when QAT_BIN is not set (for example v1.2.0)."
+    required: false
+    default: v1.2.0
+  dossier-out:
+    description: "audit only: output path for the self-contained HTML dossier. Defaults to $RUNNER_TEMP/qat-incident-dossier.html."
+    required: false
+    default: ""
+
+outputs:
+  verified:
+    description: "true when qat proof verify returned ok."
+    value: ${{ steps.verify.outputs.verified }}
+  records:
+    description: "Number of signed ledger records covered by the proof."
+    value: ${{ steps.verify.outputs.records }}
+  head:
+    description: "Signed ledger head hash from the verified proof."
+    value: ${{ steps.verify.outputs.head }}
+  ledger-public-key:
+    description: "Ledger Ed25519 public key embedded in the proof. Compare it with a trusted value out of band."
+    value: ${{ steps.verify.outputs.ledger_public_key }}
+  dossier-path:
+    description: "Absolute path to the generated HTML dossier when command=audit; otherwise empty."
+    value: ${{ steps.verify.outputs.dossier_path }}
+  qat-bin:
+    description: "Resolved qat executable path."
+    value: ${{ steps.resolve.outputs.qat_bin }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve qat binary
+      id: resolve
+      shell: bash
+      env:
+        QAT_VERSION: ${{ inputs.qat-version }}
+      run: |
+        set -euo pipefail
+
+        emit() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
+
+        # 1. Caller-provided binary. QAT_BIN may be a path or a command on PATH.
+        if [ -n "${QAT_BIN:-}" ]; then
+          bin="${QAT_BIN}"
+          if [ ! -x "${bin}" ] && command -v "${bin}" >/dev/null 2>&1; then
+            bin="$(command -v "${bin}")"
+          fi
+          if [ ! -x "${bin}" ]; then
+            echo "::error::QAT_BIN is set to '${QAT_BIN}' but it is not an executable file."
+            exit 1
+          fi
+          bin_dir="$(cd "$(dirname -- "${bin}")" && pwd)"
+          bin="${bin_dir}/$(basename -- "${bin}")"
+          echo "Using QAT_BIN: ${bin}"
+          emit "qat_bin" "${bin}"
+          exit 0
+        fi
+
+        # 2. Normalize and validate the release tag before using it in paths/URLs.
+        raw_version="${QAT_VERSION:-v1.2.0}"
+        version="${raw_version#v}"
+        if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::Invalid qat-version '${raw_version}'. Pass a release tag such as v1.2.0."
+          exit 1
+        fi
+        tag="v${version}"
+
+        case "$(uname -s)-$(uname -m)" in
+          Linux-x86_64|Linux-amd64) ;;
+          *)
+            echo "::error::The release download supports Linux x64 (ubuntu-latest) only. Set QAT_BIN for other platforms."
+            exit 1
+            ;;
+        esac
+
+        cache_base="${RUNNER_TOOL_CACHE:-${HOME}/.cache}"
+        cache_dir="${cache_base}/qat/${tag}/linux-x64"
+        cache_bin="${cache_dir}/qat"
+        if [ -x "${cache_bin}" ]; then
+          echo "Using cached QAT ${tag}: ${cache_bin}"
+          emit "qat_bin" "${cache_bin}"
+          exit 0
+        fi
+
+        # 3. Download the official release asset and verify it against SHA256SUMS.txt.
+        base="https://github.com/Yousofalali/qat/releases/download/${tag}"
+        asset="qat-${tag}-linux-x64.tar.gz"
+        tmp="$(mktemp -d)"
+        trap 'rm -rf -- "${tmp}"' EXIT
+
+        echo "Downloading official release asset ${asset}"
+        curl -fsSL --proto '=https' --retry 3 --retry-delay 2 -o "${tmp}/SHA256SUMS.txt" "${base}/SHA256SUMS.txt"
+        curl -fsSL --proto '=https' --retry 3 --retry-delay 2 -o "${tmp}/${asset}" "${base}/${asset}"
+
+        expected="$(awk -v asset="${asset}" '$2 == asset || $2 == "*" asset { print tolower($1); exit }' "${tmp}/SHA256SUMS.txt")"
+        if ! [[ "${expected}" =~ ^[0-9a-f]{64}$ ]]; then
+          echo "::error::No valid SHA-256 entry for ${asset} in the release SHA256SUMS.txt."
+          exit 1
+        fi
+        actual="$(sha256sum "${tmp}/${asset}" | awk '{print $1}')"
+        if [ "${actual}" != "${expected}" ]; then
+          echo "::error::SHA-256 mismatch for ${asset}: expected ${expected}, got ${actual}."
+          exit 1
+        fi
+        echo "Verified release SHA-256 for ${asset}."
+
+        mkdir -p "${tmp}/extract"
+        tar -xzf "${tmp}/${asset}" -C "${tmp}/extract"
+        if [ -f "${tmp}/extract/qat/qat" ]; then
+          src="${tmp}/extract/qat"
+        elif [ -f "${tmp}/extract/qat" ]; then
+          src="${tmp}/extract"
+        else
+          echo "::error::Unexpected archive layout: qat/qat was not found."
+          exit 1
+        fi
+
+        # Verify the extracted tree using the checksums shipped inside the archive.
+        if [ ! -f "${src}/SHA256SUMS.txt" ]; then
+          echo "::error::Archive is missing its in-archive SHA256SUMS.txt."
+          exit 1
+        fi
+        if ! (cd "${src}" && sha256sum -c --quiet SHA256SUMS.txt); then
+          echo "::error::In-archive SHA256SUMS.txt verification failed."
+          exit 1
+        fi
+        if [ ! -f "${src}/manifest.json" ]; then
+          echo "::error::Archive is missing manifest.json."
+          exit 1
+        fi
+        grep -q '"platform"[[:space:]]*:[[:space:]]*"linux-x64"' "${src}/manifest.json" || {
+          echo "::error::Release archive manifest is not for linux-x64."
+          exit 1
+        }
+        manifest_version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${src}/manifest.json" | head -n 1)"
+        if [ -n "${manifest_version}" ] && [ "${manifest_version}" != "${version}" ]; then
+          echo "::error::Release archive manifest version '${manifest_version}' does not match requested ${tag}."
+          exit 1
+        fi
+        echo "Verified in-archive SHA256SUMS.txt and manifest for QAT ${tag}."
+
+        mkdir -p -- "${cache_dir}"
+        cp -a "${src}/." "${cache_dir}/"
+        chmod 755 "${cache_bin}"
+        if [ ! -x "${cache_bin}" ]; then
+          echo "::error::Cached QAT binary is missing or not executable: ${cache_bin}"
+          exit 1
+        fi
+        echo "Cached QAT ${tag} at ${cache_dir}"
+        emit "qat_bin" "${cache_bin}"
+
+    - name: Run QAT proof verification
+      id: verify
+      shell: bash
+      env:
+        QAT_BIN: ${{ steps.resolve.outputs.qat_bin }}
+        QAT_COMMAND: ${{ inputs.command }}
+        QAT_PROOF: ${{ inputs.proof }}
+        QAT_DOSSIER_OUT: ${{ inputs.dossier-out }}
+      run: |
+        set -euo pipefail
+
+        case "${QAT_COMMAND}" in
+          verify|audit) ;;
+          *)
+            echo "::error::command must be 'verify' or 'audit' (got '${QAT_COMMAND}')."
+            exit 2
+            ;;
+        esac
+        if [ ! -f "${QAT_PROOF}" ]; then
+          echo "::error::Proof file not found: ${QAT_PROOF}"
+          exit 1
+        fi
+
+        echo "QAT binary: $("${QAT_BIN}" --version 2>/dev/null || echo "${QAT_BIN}")"
+        echo "Proof: ${QAT_PROOF}"
+
+        result_file="${RUNNER_TEMP}/qat-proof-verify.json"
+        set +e
+        "${QAT_BIN}" proof verify "${QAT_PROOF}" | tee "${result_file}"
+        verify_status=${PIPESTATUS[0]}
+        set -e
+        if [ "${verify_status}" -ne 0 ]; then
+          echo "::error::QAT proof verification failed (exit ${verify_status}) for ${QAT_PROOF}."
+          exit "${verify_status}"
+        fi
+
+        python3 - "${result_file}" "${GITHUB_OUTPUT}" "${GITHUB_STEP_SUMMARY}" <<'PY'
+        import json
+        import pathlib
+        import sys
+
+        result_path, output_path, summary_path = map(pathlib.Path, sys.argv[1:4])
+        data = json.loads(result_path.read_text(encoding="utf-8"))
+        if data.get("ok") is not True:
+            raise SystemExit("qat proof verify did not return ok=true")
+
+        records = int(data.get("records", 0))
+        head = str(data.get("head", ""))
+        key = str(data.get("ledger_public_key", ""))
+        proof = str(data.get("path", ""))
+        short_head = head[:16] + "..." if len(head) > 16 else head
+
+        with output_path.open("a", encoding="utf-8") as out:
+            out.write("verified=true\n")
+            out.write(f"records={records}\n")
+            out.write(f"head={head}\n")
+            out.write(f"ledger_public_key={key}\n")
+
+        print(f"VERIFIED: {records} record(s); head {short_head}; ledger key {key}")
+
+        with summary_path.open("a", encoding="utf-8") as out:
+            out.write("## QAT proof verified\n\n")
+            out.write("| Field | Value |\n| --- | --- |\n")
+            out.write(f"| Proof | `{proof}` |\n")
+            out.write(f"| Records | {records} |\n")
+            out.write(f"| Head | `{head}` |\n")
+            out.write(f"| Ledger key | `{key}` |\n")
+            out.write("\nOffline Ed25519 + BLAKE3 verification via `qat proof verify`.\n")
+        PY
+
+        if [ "${QAT_COMMAND}" = "audit" ]; then
+          dossier_out="${QAT_DOSSIER_OUT:-${RUNNER_TEMP}/qat-incident-dossier.html}"
+          case "${dossier_out}" in
+            /*) ;;
+            *) dossier_out="${GITHUB_WORKSPACE}/${dossier_out}" ;;
+          esac
+          mkdir -p -- "$(dirname -- "${dossier_out}")"
+          if ! "${QAT_BIN}" dossier --proof "${QAT_PROOF}" --out "${dossier_out}"; then
+            echo "::error::qat dossier failed; command=audit requires QAT v1.2.0 or newer."
+            exit 1
+          fi
+          if [ ! -s "${dossier_out}" ]; then
+            echo "::error::qat dossier reported success but wrote no file at ${dossier_out}."
+            exit 1
+          fi
+          printf 'dossier_path=%s\n' "${dossier_out}" >> "${GITHUB_OUTPUT}"
+          printf '\n**Incident dossier:** `%s`\n' "${dossier_out}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Audit dossier written to ${dossier_out}"
+        else
+          printf 'dossier_path=\n' >> "${GITHUB_OUTPUT}"
+        fi

@@ -70,7 +70,7 @@
       "programmingLanguage": ["Rust", "Dart", "Python"],
       "runtimePlatform": ["Windows 11 x64"],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
-      "version": "1.2.0",
+      "version": "2.0.0",
       "author": { "@id": "https://steadywrk.app/yousof#person" },
       "publisher": { "@id": "https://steadywrk.app/#organization" },
       "keywords": ["agent flight recorder", "agent security", "tamper-evident ledger", "Ed25519", "BLAKE3", "offline proof", "MCP server"]
@@ -83,7 +83,7 @@
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "Windows 11 x64",
       "url": "https://yousofalali.github.io/qat/",
-      "softwareVersion": "1.2.0",
+      "softwareVersion": "2.0.0",
       "isAccessibleForFree": true,
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },

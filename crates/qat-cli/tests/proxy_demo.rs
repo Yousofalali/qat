@@ -14,6 +14,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use qat_core_lib::ledger::SijillBundle;
+use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -365,7 +366,7 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         );
     }
 
-    // Seven decisions were appended to the signed ledger (3 allow + 4 block).
+    // Ten records: 7 decisions (3 allow + 4 block) + 3 tool_result outcomes.
     assert!(
         home.join("ledger.db").is_file(),
         "ledger.db should be created under --home"
@@ -373,8 +374,8 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        7,
-        "one ledger record per tools/call decision"
+        10,
+        "one record per tools/call decision plus one tool_result per allowed call"
     );
     let proof_head = bundle.head().to_string();
     assert_eq!(proof_head.len(), 64);
@@ -385,11 +386,21 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
     let mut saw_allow = false;
     let mut saw_block = false;
     let mut saw_observed = false;
+    let mut saw_result = false;
     for node in head_nodes.values() {
         let attributes = &node["attributes"];
         if attributes.get("component").and_then(Value::as_str) == Some("qat-proxy") {
             assert_eq!(node["evidence"], "observed");
             assert_eq!(node["kind"], "operator_decision");
+            if attributes.get("record_type").and_then(Value::as_str) == Some("tool_result") {
+                assert_eq!(attributes["status"], "ok");
+                assert!(attributes["response_digest"]["blake3"].as_str().is_some());
+                assert!(attributes["response_digest"]["sha256"].as_str().is_some());
+                assert!(attributes["is_error"] == false);
+                assert!(attributes["request_id"].is_number());
+                saw_result = true;
+                continue;
+            }
             assert!(
                 attributes.get("arguments_digest").is_some(),
                 "proxy records should commit to arguments with a digest: {node}"
@@ -408,8 +419,8 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         }
     }
     assert!(
-        saw_allow && saw_block && saw_observed,
-        "ledger must contain observed allow and deny records"
+        saw_allow && saw_block && saw_observed && saw_result,
+        "ledger must contain observed allow/deny decisions and tool_result records"
     );
     assert!(
         !proof_raw.contains("QAT-TEST-SECRET") && !proof_raw.contains("whoami"),
@@ -448,7 +459,7 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
     assert_success(&verify, "qat proof verify");
     let report: Value = serde_json::from_str(&verify.stdout).expect("proof verify prints JSON");
     assert_eq!(report["ok"], true);
-    assert_eq!(report["records"], 7);
+    assert_eq!(report["records"], 10);
     assert_eq!(report["head"], proof_head);
 }
 
@@ -1333,4 +1344,257 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         "without the capsule the same call is allowed and forwarded"
     );
     assert_eq!(read_log(&log3).len(), 1);
+}
+
+fn mint_scope_token(home: &Path, operations: &[&str]) -> (String, PathBuf) {
+    let runtime = QatRuntime::open(home).expect("open QAT home for token mint");
+    let token = runtime
+        .scope
+        .mint(qat_core_lib::scope::MintRequest {
+            subject: "qat-proxy-it".to_string(),
+            cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+            domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+            processes: Vec::new(),
+            binary_sha256: Vec::new(),
+            operations: operations.iter().map(|op| (*op).to_string()).collect(),
+            ttl_secs: 3600,
+        })
+        .expect("mint signed qat-scope token");
+    let path = home.join("scopes").join(format!("{}.qat-scope", token.id));
+    (token.id, path)
+}
+
+#[test]
+fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
+    let dir = TempDir::new("proxy-fail-closed");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("fail-closed.qat-proof");
+    let log = dir.path().join("fake-mcp-calls.jsonl");
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        "this is not json".to_string(),
+        json!({"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"file:///etc/passwd"}})
+            .to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"secret"}})
+            .to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
+            .to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "fail-closed proxy");
+    let messages = json_lines(&run.stdout);
+    let parse_error = messages
+        .iter()
+        .find(|message| message["error"]["code"] == -32700)
+        .expect("malformed line must get a JSON-RPC -32700 reply");
+    assert!(parse_error["id"].is_null());
+    assert!(parse_error["error"]["message"]
+        .as_str()
+        .unwrap_or("")
+        .contains("not forwarded"));
+
+    let responses = by_id(&messages);
+    assert_eq!(
+        block_error(&responses, 1)["data"]["tool"],
+        "resources/read",
+        "resources/read must be denied by the method screen"
+    );
+    assert_eq!(block_error(&responses, 2)["data"]["tool"], "prompts/get");
+    assert_eq!(
+        responses[&3]["result"]["serverInfo"]["name"], "qat-fake-mcp",
+        "initialize must still be relayed"
+    );
+    assert!(responses[&4]["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap_or("")
+        .starts_with("ran read_file"));
+
+    // Only the allowed tools/call reached the child; the malformed line and the
+    // unsupported MCP methods were never forwarded.
+    let logged = read_log(&log);
+    assert_eq!(logged.len(), 1, "only read_file may reach the server");
+    assert_eq!(logged[0]["tool"], "read_file");
+    let log_text = std::fs::read_to_string(&log).expect("read fake server log");
+    for forbidden in ["resources/read", "prompts/get", "this is not json"] {
+        assert!(
+            !log_text.contains(forbidden),
+            "{forbidden:?} reached the MCP server:\n{log_text}"
+        );
+    }
+    assert!(run.stderr.contains("rejected malformed JSON-RPC line"));
+    assert!(run
+        .stderr
+        .contains("non-tools/call MCP method or malformed frame(s) denied"));
+
+    // Evidence: 2 method denials + 1 allow decision + 1 tool_result = 4 records.
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(
+        bundle.record_count(),
+        4,
+        "expected 2 method denials + 1 allow + 1 tool_result"
+    );
+    assert!(proof_raw.contains("\"record_type\": \"tool_result\""));
+    assert!(proof_raw.contains("\"status\": \"ok\""));
+    assert!(
+        !proof_raw.contains("ran read_file"),
+        "raw child response must only be committed as a digest"
+    );
+}
+
+#[test]
+fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
+    let dir = TempDir::new("proxy-signed-scope");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("signed-scope.qat-proof");
+    let log = dir.path().join("fake-mcp-calls.jsonl");
+    let (token_id, token_path) = mint_scope_token(&home, &["mcp:read", "mcp:list", "mcp:recon"]);
+    assert!(token_path.is_file());
+
+    let server = fake_mcp_server();
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--scope-token".into(),
+        token_path.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"../secret.txt"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "proxy with signed qat-scope token");
+    assert!(
+        run.stderr.contains("signed qat-scope layer ACTIVE") && run.stderr.contains(&token_id),
+        "stderr must record the signed layer and token id:\n{}",
+        run.stderr
+    );
+    let responses = by_id(&json_lines(&run.stdout));
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(
+        responses[&3]["result"]["content"][0]["text"],
+        "ran fetch_url args={\"url\":\"http://localhost:8080/health\"}"
+    );
+    let escaped = block_error(&responses, 4);
+    assert_eq!(escaped["data"]["verdict"], "deny");
+    let logged = read_log(&log);
+    assert_eq!(logged.len(), 2, "escaped read must not reach the server");
+
+    // Evidence: 3 tools/call decisions + 2 tool_result records.
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(bundle.record_count(), 5);
+    assert!(
+        proof_raw.contains("\"signed_scope_layer\": \"qat-scope-ed25519\""),
+        "proof must record that the Ed25519-signed scope layer ran"
+    );
+    assert!(
+        proof_raw.contains(&format!("qat-scope-token:{token_id}")),
+        "proof must commit the token id into the allowed decisions"
+    );
+    assert!(proof_raw.contains(&format!("\"scope_token_id\": \"{token_id}\"")));
+
+    // The same signed token is accepted through --scope-grant FILE (the
+    // inline ScopeRequest path stays available for unsigned grant JSON).
+    let log_grant = dir.path().join("fake-mcp-calls-grant.jsonl");
+    let args_grant: Vec<String> = vec![
+        "proxy".into(),
+        "--scope-grant".into(),
+        token_path.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        log_grant.to_string_lossy().into_owned(),
+    ];
+    let stdin_grant = format!(
+        "{}\n",
+        json!({"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
+    );
+    let run_grant = run_qat(&args_grant, Some(&stdin_grant), Duration::from_secs(90));
+    assert_success(&run_grant, "proxy with signed token via --scope-grant");
+    assert!(
+        run_grant.stderr.contains("signed qat-scope layer ACTIVE"),
+        "signed --scope-grant must activate the signed layer:\n{}",
+        run_grant.stderr
+    );
+    let grant_responses = by_id(&json_lines(&run_grant.stdout));
+    assert_eq!(
+        grant_responses[&11]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(read_log(&log_grant).len(), 1);
+
+    // A token minted by a different QAT home (different issuer key) is refused
+    // at startup rather than silently ignored.
+    let other_home = dir.path().join("other-home");
+    let (_, foreign_token) = mint_scope_token(&other_home, &["mcp:read"]);
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--scope-token".into(),
+        foreign_token.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        server.to_string_lossy().into_owned(),
+        "--log".into(),
+        dir.path()
+            .join("should-not-exist.jsonl")
+            .to_string_lossy()
+            .into_owned(),
+    ];
+    let run = run_qat(&args, Some(""), Duration::from_secs(60));
+    assert!(
+        !run.status.expect("status").success(),
+        "foreign-issuer token must be rejected"
+    );
+    assert!(
+        run.stderr.contains("rejected"),
+        "stderr should explain the token rejection:\n{}",
+        run.stderr
+    );
 }
