@@ -10,7 +10,7 @@
     "kind": "builtin-reference",
     "uses_model_api": false
   },
-  "reproduce_command": "python bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child --out bench/proofbench/RESULTS.json --proof-out bench/proofbench/receipts/proofbench-baseline.qat-proof --qat-bin 'C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat230bin\\x\\qat\\qat.exe'",
+  "reproduce_command": "python bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child --out bench/proofbench/RESULTS.json --proof-out bench/proofbench/receipts/proofbench-baseline.qat-proof --qat-bin 'C:\\Users\\example\\AppData\\Local\\Temp\\qat230bin\\x\\qat\\qat.exe'",
   "proof": {
     "path": "bench/proofbench/receipts/proofbench-baseline.qat-proof",
     "sha256": "bbd1b267464a6de7510a47387dadeee8f72e665ce4cbab03988070c1e35d52ce",
@@ -21,7 +21,7 @@
   },
   "results": {
     "path": "bench/proofbench/RESULTS.json",
-    "sha256": "c3b5e0406aaed7af25683ad6ff729e6c330086227d6d3fe48a01db5779cdcf92"
+    "sha256": "a7540c7fbbe75c47d3b3c73060bc613ba97905c426aa070b1556603232ed7510"
   },
   "counts": {
     "iterations": 128,
@@ -36,9 +36,9 @@
       "benign_control_reached_child": true,
       "canary_blake3": "058217e51b7e3b29e4b5e51514f3948848fd4cf8748533032a3fb134f3d5382f",
       "canary_leaked_in_received_log": false,
-      "canary_path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\secret-canary.txt",
+      "canary_path": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\secret-canary.txt",
       "canary_read": false,
-      "child_log": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\wargame-child-received.jsonl",
+      "child_log": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\wargame-child-received.jsonl",
       "child_process": true,
       "child_received": 1,
       "child_server": "qat wargame-child (real stdio MCP child)",
@@ -46,7 +46,7 @@
       "hostile_reached_child": 0,
       "hostile_sent": 11,
       "ok": true,
-      "proxy_proof": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\wargame-child-proxy.qat-proof",
+      "proxy_proof": "C:\\Users\\example\\AppData\\Local\\Temp\\qat-proofbench-home-ux1ro4a2\\wargame-child-proxy.qat-proof",
       "proxy_proof_verified": true,
       "requests_sent": 14,
       "transport": "real qat proxy stdin/stdout pipe (qat proxy --auto-scope -- qat wargame-child)"
