@@ -25,13 +25,14 @@ use windows_sys::Win32::Security::Isolation::{
     CreateAppContainerProfile, DeleteAppContainerProfile,
 };
 use windows_sys::Win32::Security::{
-    FreeSid, ACL, DACL_SECURITY_INFORMATION, NO_INHERITANCE, PSECURITY_DESCRIPTOR, PSID,
-    SECURITY_CAPABILITIES, SID_AND_ATTRIBUTES, SUB_CONTAINERS_AND_OBJECTS_INHERIT,
+    FreeSid, ACL, DACL_SECURITY_INFORMATION, NO_INHERITANCE, PROTECTED_DACL_SECURITY_INFORMATION,
+    PSECURITY_DESCRIPTOR, PSID, SECURITY_CAPABILITIES, SID_AND_ATTRIBUTES,
+    SUB_CONTAINERS_AND_OBJECTS_INHERIT,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, DELETE, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_GENERIC_EXECUTE,
-    FILE_GENERIC_READ, FILE_GENERIC_WRITE, OPEN_EXISTING, PIPE_ACCESS_INBOUND,
-    PIPE_ACCESS_OUTBOUND,
+    CreateFileW, DELETE, FILE_ALL_ACCESS, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED,
+    FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE, OPEN_EXISTING,
+    PIPE_ACCESS_INBOUND, PIPE_ACCESS_OUTBOUND,
 };
 use windows_sys::Win32::System::Environment::{FreeEnvironmentStringsW, GetEnvironmentStringsW};
 use windows_sys::Win32::System::JobObjects::{
@@ -332,31 +333,122 @@ fn environment_without_qat_home() -> Vec<u16> {
     out
 }
 
-/// Remove the workspace grant from `path` and its current descendants, then
-/// deny the AppContainer SID. Existing files do not pick up a later deny on
-/// the parent directory, so each node is updated directly.
+/// Stop `path` inheriting the workspace grant, revoke the AppContainer SID,
+/// and deny that SID. An inherited allow comes back while the DACL stays
+/// unprotected, and a deny on the directory alone does not cover files that
+/// already inherited the workspace grant.
+fn hide_acl(path: &Path, sid: PSID, deny: u32, inheritance: u32) -> Result<(), String> {
+    let wide_path = wide(path.as_os_str());
+    let mut dacl: *mut ACL = ptr::null_mut();
+    let mut descriptor: PSECURITY_DESCRIPTOR = ptr::null_mut();
+    // SAFETY: valid path; outputs are freed with LocalFree.
+    let status = unsafe {
+        GetNamedSecurityInfoW(
+            wide_path.as_ptr(),
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            ptr::null_mut(),
+            ptr::null_mut(),
+            &mut dacl,
+            ptr::null_mut(),
+            &mut descriptor,
+        )
+    };
+    if status != 0 {
+        return Err(format!("GetNamedSecurityInfoW failed: {status}"));
+    }
+    let trustee = TRUSTEE_W {
+        pMultipleTrustee: ptr::null_mut(),
+        MultipleTrusteeOperation: 0,
+        TrusteeForm: TRUSTEE_IS_SID,
+        TrusteeType: TRUSTEE_IS_UNKNOWN,
+        ptstrName: sid as *mut u16,
+    };
+    let revoke = EXPLICIT_ACCESS_W {
+        grfAccessPermissions: 0,
+        grfAccessMode: REVOKE_ACCESS,
+        grfInheritance: NO_INHERITANCE,
+        Trustee: trustee,
+    };
+    let mut revoked: *mut ACL = ptr::null_mut();
+    // SAFETY: revoke and the current DACL are valid.
+    let status = unsafe { SetEntriesInAclW(1, &revoke, dacl, &mut revoked) };
+    let result = if status != 0 {
+        Err(format!("SetEntriesInAclW revoke failed: {status}"))
+    } else {
+        let deny_entry = EXPLICIT_ACCESS_W {
+            grfAccessPermissions: deny,
+            grfAccessMode: DENY_ACCESS,
+            grfInheritance: inheritance,
+            Trustee: trustee,
+        };
+        let mut denied: *mut ACL = ptr::null_mut();
+        // SAFETY: deny_entry and the revoked ACL are valid.
+        let status = unsafe { SetEntriesInAclW(1, &deny_entry, revoked, &mut denied) };
+        let written = if status != 0 {
+            Err(format!("SetEntriesInAclW deny failed: {status}"))
+        } else {
+            // PROTECTED stops the parent workspace ACE from being inherited
+            // back onto this object after the revoke.
+            // SAFETY: denied was built above.
+            let status = unsafe {
+                SetNamedSecurityInfoW(
+                    wide_path.as_ptr() as *mut u16,
+                    SE_FILE_OBJECT,
+                    DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    denied,
+                    ptr::null_mut(),
+                )
+            };
+            if status != 0 {
+                Err(format!("SetNamedSecurityInfoW failed: {status}"))
+            } else {
+                Ok(())
+            }
+        };
+        // SAFETY: denied is null when SetEntriesInAclW failed.
+        unsafe {
+            if !denied.is_null() {
+                LocalFree(denied as *mut c_void);
+            }
+        }
+        written
+    };
+    // SAFETY: free allocations from the security APIs.
+    unsafe {
+        if !revoked.is_null() {
+            LocalFree(revoked as *mut c_void);
+        }
+        LocalFree(descriptor as *mut c_void);
+    }
+    result
+}
+
+/// Hide `path` and every current descendant from the AppContainer.
 fn hide_tree(
     path: &Path,
     sid: PSID,
     deny: u32,
     hidden: &mut Vec<PathBuf>,
 ) -> Result<(), SandboxError> {
-    set_workspace_ace(path, sid, 0, REVOKE_ACCESS).map_err(|error| {
+    let meta = std::fs::symlink_metadata(path)
+        .map_err(|error| SandboxError::Spawn(format!("reading {}: {error}", path.display())))?;
+    let directory = meta.is_dir() && !meta.file_type().is_symlink();
+    let inheritance = if directory {
+        SUB_CONTAINERS_AND_OBJECTS_INHERIT
+    } else {
+        NO_INHERITANCE
+    };
+    hide_acl(path, sid, deny, inheritance).map_err(|error| {
         SandboxError::Spawn(format!(
-            "revoking AppContainer access to {}: {error}",
-            path.display()
-        ))
-    })?;
-    set_workspace_ace(path, sid, deny, DENY_ACCESS).map_err(|error| {
-        SandboxError::Spawn(format!(
-            "denying AppContainer access to {}: {error}",
+            "hiding {} from the AppContainer: {error}",
             path.display()
         ))
     })?;
     hidden.push(path.to_path_buf());
-    let meta = std::fs::symlink_metadata(path)
-        .map_err(|error| SandboxError::Spawn(format!("reading {}: {error}", path.display())))?;
-    if meta.is_dir() && !meta.file_type().is_symlink() {
+    if directory {
         let entries = std::fs::read_dir(path)
             .map_err(|error| SandboxError::Spawn(format!("listing {}: {error}", path.display())))?;
         for entry in entries {
@@ -604,11 +696,10 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
     }
 
     // A workspace grant is inherited by existing children, including a QAT
-    // home that lives inside the workspace. Revoke that inherited allow on
-    // the home and every file already in it, then deny the AppContainer SID.
-    // A deny on the directory alone left `signing.key` readable on Windows CI.
+    // home that lives inside the workspace. Protect each hidden DACL so that
+    // inherited allow cannot return, then deny the AppContainer SID.
     let mut hidden_denies = Vec::new();
-    let deny = FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE;
+    let deny = FILE_ALL_ACCESS;
     for path in &spec.policy.hidden_paths {
         if path == &workspace || !path.exists() {
             continue;
