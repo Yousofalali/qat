@@ -923,6 +923,19 @@ mod tests {
     use super::*;
     use crate::model::{EvidenceClass, NodeKind};
 
+    fn restrict_owner_only(path: &std::path::Path) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
+                .expect("chmod 0600");
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = path;
+        }
+    }
+
     #[test]
     fn ledger_is_send_and_sync() {
         fn assert_send_sync<T: Send + Sync>() {}
@@ -1294,6 +1307,7 @@ mod tests {
             LedgerError::KeyMissing(_)
         ));
         std::fs::write(&key_path, saved).expect("restore key");
+        restrict_owner_only(&key_path);
         assert!(
             Ledger::open(&db_path)
                 .expect("reopen with key")
@@ -1308,6 +1322,7 @@ mod tests {
         let other_key =
             std::fs::read(other.key_path().expect("other key")).expect("read other key");
         std::fs::write(&key_path, other_key).expect("swap key");
+        restrict_owner_only(&key_path);
         assert!(matches!(
             Ledger::open(&db_path).expect_err("swapped key"),
             LedgerError::KeyMismatch { .. }
