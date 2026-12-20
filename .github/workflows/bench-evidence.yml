@@ -237,6 +237,10 @@ jobs:
           from pathlib import Path
           run_dir, host = Path(sys.argv[1]), sys.argv[2]
           summary = json.load(open(run_dir / "summary.json"))
+          env = json.load(open(run_dir / "env.json"))
+          if env.get("binary_drift"):
+              print("FAIL: the qat binary changed during the run")
+              sys.exit(1)
           required = ["QB-01", "QB-02", "QB-03", "QB-04"] if host == "Windows" else ["QB-01", "QB-02", "QB-04"]
           failed = [t for t in required if summary["tasks"].get(t, {}).get("status") != "pass"]
           for task_id, task in summary["tasks"].items():
