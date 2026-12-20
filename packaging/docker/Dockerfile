@@ -1,10 +1,11 @@
 # QAT CLI image. Downloads the official Linux x64 release and checks SHA256SUMS.txt.
 # Build from the repository root:
-#   docker build -f packaging/docker/Dockerfile -t qat:2.4.0 .
+#   docker build --platform linux/amd64 -f packaging/docker/Dockerfile -t qat:2.4.0 .
 #
 # This image does not include the Flutter HUD. It is the CLI only.
+# The published binary is Linux x64, so the base image is pinned to amd64.
 
-FROM debian:bookworm-slim
+FROM --platform=linux/amd64 debian:bookworm-slim
 
 ARG QAT_VERSION=2.4.0
 ARG QAT_SHA256=ff9a065e3ff9a7fc47b22877d1de33a2298016dbcb166bf44ee54b0b7393662d

@@ -35,6 +35,7 @@ def main() -> None:
     dockerfile = (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert LINUX_SHA in dockerfile
     assert "sha256sum -c" in dockerfile
+    assert "FROM --platform=linux/amd64" in dockerfile
 
     formula = (ROOT / "homebrew" / "qat.rb").read_text(encoding="utf-8")
     assert LINUX_SHA in formula
@@ -43,10 +44,12 @@ def main() -> None:
     scoop = json.loads((ROOT / "scoop" / "qat.json").read_text(encoding="utf-8"))
     assert scoop["version"] == "2.4.0"
     assert scoop["architecture"]["64bit"]["hash"] == WINDOWS_SHA
+    assert scoop["depends"] == "extras/vcredist2022"
 
     installer = (ROOT / "winget" / "Yousofalali.QAT.installer.yaml").read_text(encoding="utf-8")
     assert WINDOWS_SHA.upper() in installer
     assert "qat-v2.4.0-windows-x64.zip" in installer
+    assert "Microsoft.VCRedist.2015+.x64" in installer
 
     # Download the Linux tarball and confirm the pinned digest.
     url = f"https://github.com/Yousofalali/qat/releases/download/v2.4.0/{LINUX}"

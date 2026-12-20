@@ -3,6 +3,7 @@
   "description": "Open Agent Flight Recorder CLI",
   "homepage": "https://github.com/Yousofalali/qat",
   "license": "Apache-2.0",
+  "depends": "extras/vcredist2022",
   "architecture": {
     "64bit": {
       "url": "https://github.com/Yousofalali/qat/releases/download/v2.4.0/qat-v2.4.0-windows-x64.zip",

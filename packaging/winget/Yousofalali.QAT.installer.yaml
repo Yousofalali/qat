@@ -3,6 +3,9 @@ PackageIdentifier: Yousofalali.QAT
 PackageVersion: 2.4.0
 InstallerType: zip
 NestedInstallerType: portable
+Dependencies:
+  PackageDependencies:
+    - PackageIdentifier: Microsoft.VCRedist.2015+.x64
 NestedInstallerFiles:
   - RelativeFilePath: qat\qat.exe
     PortableCommandAlias: qat
