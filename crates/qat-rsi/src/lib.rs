@@ -9,7 +9,11 @@
 //!    fallback).
 //! 2. **Build** — [`ToolBuilder`] materializes the embedded standalone
 //!    `rsi-tool-template` project and compiles it with
-//!    `cargo build --target wasm32-wasip2 --release --locked`.
+//!    `cargo build --target wasm32-wasip2 --release --locked`. The host
+//!    environment is cleared down to [`builder::BUILD_ENV_ALLOWLIST`], and
+//!    [`validate_guest_source`] rejects host-capability constructs before
+//!    Cargo runs. [`RsiEngine::synthesize_and_mount`] authorizes
+//!    `synthesize` for process `cargo` first.
 //! 3. **Sandbox** — [`WasmToolRuntime`] runs the `qat:tool/tool` WIT component
 //!    with fuel, epoch, memory, input and output limits; the guest imports
 //!    nothing and the linker is empty.
@@ -157,5 +161,80 @@ mod tests {
         let body = &TEMPLATE_LIB_RS[start..end];
         assert!(body.contains("export!(Tool);"));
         assert!(body.contains("struct Tool;"));
+    }
+
+    #[test]
+    fn guest_source_allowlist_rejects_host_constructs_and_accepts_the_template() {
+        validate_guest_source(TEMPLATE_LIB_RS).expect("template source is allowed");
+        let mut hostile = TEMPLATE_LIB_RS.to_string();
+        hostile.push_str("\nfn leak() { let _ = std::fs::read(\"secret\"); }\n");
+        let error = validate_guest_source(&hostile).expect_err("std::fs must be rejected");
+        assert!(error.to_string().contains("std::"), "{error}");
+        let missing = TEMPLATE_LIB_RS.replace("#![no_std]", "#![no_std] // kept");
+        // The marker is still present; drop it entirely for the negative case.
+        let without_nostd = TEMPLATE_LIB_RS.replace("#![no_std]", "");
+        let error = validate_guest_source(&without_nostd).expect_err("missing no_std");
+        assert!(error.to_string().contains("#![no_std]"), "{error}");
+        let _ = missing;
+        let mut spaced = TEMPLATE_LIB_RS.to_string();
+        spaced.push_str("\nfn leak() { let _ = include_bytes ! (\"/etc/passwd\"); }\n");
+        let error =
+            validate_guest_source(&spaced).expect_err("spaced include_bytes must be rejected");
+        assert!(error.to_string().contains("include_bytes!"), "{error}");
+        let mut env_macro = TEMPLATE_LIB_RS.to_string();
+        env_macro.push_str("\nfn leak() { let _ = env ! (\"SECRET\"); }\n");
+        let error = validate_guest_source(&env_macro).expect_err("env! must be rejected");
+        assert!(error.to_string().contains("env!"), "{error}");
+    }
+
+    #[test]
+    fn confined_build_env_does_not_keep_an_unlisted_variable() {
+        std::env::set_var("QAT_RSI_SECRET_SENTINEL", "should-not-leak");
+        let mut command = std::process::Command::new("cargo");
+        builder::apply_confined_build_env(&mut command);
+        let leaked = command
+            .get_envs()
+            .any(|(key, _)| key == "QAT_RSI_SECRET_SENTINEL");
+        assert!(!leaked, "unlisted environment variables must be cleared");
+        let cargo_home = command
+            .get_envs()
+            .find(|(key, _)| *key == "CARGO_HOME")
+            .and_then(|(_, value)| value)
+            .expect("isolated CARGO_HOME");
+        assert!(
+            !std::path::Path::new(cargo_home)
+                .join("config.toml")
+                .exists()
+                || std::fs::read_to_string(std::path::Path::new(cargo_home).join("config.toml"))
+                    .unwrap_or_default()
+                    .contains("Operator config.toml is not copied"),
+            "isolated Cargo home must not reuse the operator config"
+        );
+        std::env::remove_var("QAT_RSI_SECRET_SENTINEL");
+        #[cfg(windows)]
+        {
+            let path = command
+                .get_envs()
+                .find(|(key, _)| *key == "PATH")
+                .and_then(|(_, value)| value)
+                .expect("confined PATH");
+            let first = std::env::split_paths(path)
+                .next()
+                .expect("PATH must contain the MSVC linker directory");
+            assert!(
+                first.join("link.exe").is_file(),
+                "PATH must start with MSVC link.exe, got {}",
+                first.display()
+            );
+            let lib = command
+                .get_envs()
+                .find(|(key, _)| *key == "LIB")
+                .and_then(|(_, value)| value)
+                .expect("confined build must set LIB so link.exe can find kernel32.lib");
+            assert!(
+                std::env::split_paths(lib).any(|dir| dir.join("kernel32.lib").is_file()),
+                "LIB must include the Windows SDK directory that contains kernel32.lib"
+            );
+        }
     }
 }

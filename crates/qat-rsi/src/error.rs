@@ -38,6 +38,8 @@ pub enum RsiError {
     UnknownTool(String),
     #[error("skill error: {0}")]
     Skill(String),
+    #[error("scope denied: {0}")]
+    ScopeDenied(String),
     #[error("skill signature verification failed: {0}")]
     SkillVerification(String),
     #[error("cryptographic error: {0}")]

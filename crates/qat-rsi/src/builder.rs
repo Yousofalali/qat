@@ -12,6 +12,7 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use crate::error::RsiError;
@@ -200,10 +201,10 @@ impl ToolBuilder {
             .arg("--manifest-path")
             .arg(&manifest_path)
             .arg("--locked")
-            .env("CARGO_TERM_COLOR", "never")
             .stdin(Stdio::null())
             .stdout(Stdio::from(stdout_file))
             .stderr(Stdio::from(stderr_file));
+        apply_confined_build_env(&mut command);
 
         let started = Instant::now();
         let mut child = command.spawn().map_err(|error| {
@@ -292,11 +293,375 @@ fn tail_text(text: &str, max_chars: usize) -> String {
     tail
 }
 
-/// Cheap static validation of a generated guest before invoking Cargo.
+/// Environment variables the host Cargo build may inherit. Everything else is
+/// cleared so a synthesis request cannot read the operator's ambient secrets.
+/// Windows MSVC linker variables are included because host build scripts need
+/// `link.exe`; they are toolchain paths, not operator secrets.
+pub const BUILD_ENV_ALLOWLIST: &[&str] = &[
+    "PATH",
+    "CARGO",
+    "RUSTUP_HOME",
+    "RUSTUP_TOOLCHAIN",
+    "RUSTC",
+    "HOME",
+    "USERPROFILE",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "SYSTEMROOT",
+    "SystemRoot",
+    "PATHEXT",
+    "COMSPEC",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "NUMBER_OF_PROCESSORS",
+    "LIB",
+    "INCLUDE",
+    "LIBPATH",
+    "VCToolsInstallDir",
+    "VCINSTALLDIR",
+    "VSINSTALLDIR",
+    "WindowsSdkDir",
+    "WindowsSDKVersion",
+    "UniversalCRTSdkDir",
+    "UCRTVersion",
+    "WindowsLibPath",
+    "VCToolsVersion",
+    // rustc locates vswhere.exe under these directories when vcvars is not set.
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "ProgramW6432",
+];
+
+/// Drop the inherited environment and restore only [`BUILD_ENV_ALLOWLIST`].
 ///
-/// This is not a compiler: it catches obviously non-conforming model output
-/// (missing WIT macro, wrong world, missing `run`, not `no_std`) so the build
-/// pipeline fails fast. The real proof is compilation plus sandbox tests.
+/// `CARGO_HOME` is replaced with an isolated directory that reuses the registry
+/// cache and does not copy the operator `config.toml`, so a `[env]` secret
+/// cannot be injected into rustc.
+pub fn apply_confined_build_env(command: &mut Command) {
+    command.env_clear();
+    for key in BUILD_ENV_ALLOWLIST {
+        if let Some(value) = std::env::var_os(key) {
+            command.env(key, value);
+        }
+    }
+    if let Some(path) = confined_path() {
+        command.env("PATH", path);
+    }
+    #[cfg(windows)]
+    apply_msvc_library_env(command);
+    if let Ok(cargo_home) = isolated_cargo_home() {
+        command.env("CARGO_HOME", cargo_home);
+    }
+    command.env("CARGO_TERM_COLOR", "never");
+}
+
+fn confined_path() -> Option<OsString> {
+    let current = std::env::var_os("PATH")?;
+    let Some(link) = find_msvc_link_exe() else {
+        return Some(current);
+    };
+    let Some(linker_dir) = link.parent() else {
+        return Some(current);
+    };
+    let mut paths = vec![linker_dir.to_path_buf()];
+    paths.extend(std::env::split_paths(&current));
+    std::env::join_paths(paths).ok()
+}
+
+/// GitHub Actions does not run vcvars, so `LIB`/`INCLUDE` are usually unset.
+/// rustc adds SDK `/LIBPATH` only when it discovers the toolchain itself; a
+/// PATH-resolved `link.exe` still needs these search paths to find `kernel32.lib`.
+#[cfg(windows)]
+fn apply_msvc_library_env(command: &mut Command) {
+    if std::env::var_os("LIB").is_some() && std::env::var_os("INCLUDE").is_some() {
+        return;
+    }
+    let Some(link) = find_msvc_link_exe() else {
+        return;
+    };
+    let Some(tools) = msvc_tools_dir_from_link(&link) else {
+        return;
+    };
+    let Some(arch) = msvc_target_arch_dir() else {
+        return;
+    };
+    if std::env::var_os("LIB").is_none() {
+        let mut libs = vec![tools.join("lib").join(arch)];
+        libs.extend(windows_sdk_dirs("Lib", arch, "kernel32.lib"));
+        if let Ok(joined) = std::env::join_paths(libs.into_iter().filter(|path| path.is_dir())) {
+            command.env("LIB", joined);
+        }
+    }
+    if std::env::var_os("INCLUDE").is_none() {
+        let mut includes = vec![tools.join("include")];
+        includes.extend(windows_sdk_dirs("Include", arch, ""));
+        if let Ok(joined) = std::env::join_paths(includes.into_iter().filter(|path| path.is_dir()))
+        {
+            command.env("INCLUDE", joined);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn msvc_tools_dir_from_link(link: &Path) -> Option<PathBuf> {
+    // .../MSVC/<ver>/bin/Hostx64/x64/link.exe
+    Some(link.parent()?.parent()?.parent()?.parent()?.to_path_buf())
+}
+
+#[cfg(windows)]
+fn msvc_target_arch_dir() -> Option<&'static str> {
+    match std::env::consts::ARCH {
+        "x86_64" => Some("x64"),
+        "aarch64" => Some("arm64"),
+        "x86" => Some("x86"),
+        _ => None,
+    }
+}
+
+#[cfg(windows)]
+fn windows_sdk_dirs(kind: &str, arch: &str, required_file: &str) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    for key in ["ProgramFiles(x86)", "ProgramFiles", "ProgramW6432"] {
+        if let Some(program_files) = std::env::var_os(key) {
+            roots.push(
+                PathBuf::from(program_files)
+                    .join("Windows Kits")
+                    .join("10")
+                    .join(kind),
+            );
+        }
+    }
+    let Some(version_dir) = roots
+        .into_iter()
+        .find_map(|root| latest_sdk_version_dir(&root, kind, arch, required_file))
+    else {
+        return Vec::new();
+    };
+    if kind == "Lib" {
+        ["ucrt", "um", "ucrt_enclave"]
+            .into_iter()
+            .map(|part| version_dir.join(part).join(arch))
+            .collect()
+    } else {
+        ["ucrt", "um", "shared", "winrt", "cppwinrt"]
+            .into_iter()
+            .map(|part| version_dir.join(part))
+            .collect()
+    }
+}
+
+#[cfg(windows)]
+fn latest_sdk_version_dir(
+    root: &Path,
+    kind: &str,
+    arch: &str,
+    required_file: &str,
+) -> Option<PathBuf> {
+    let mut versions: Vec<PathBuf> = fs::read_dir(root)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    versions.sort();
+    versions.into_iter().rev().find(|version| {
+        if required_file.is_empty() {
+            version.join("um").is_dir()
+        } else if kind == "Lib" {
+            version.join("um").join(arch).join(required_file).is_file()
+        } else {
+            version.join("um").is_dir()
+        }
+    })
+}
+
+fn find_msvc_link_exe() -> Option<PathBuf> {
+    #[cfg(not(windows))]
+    {
+        None
+    }
+    #[cfg(windows)]
+    {
+        linker_from_vc_tools_dir().or_else(linker_from_vswhere)
+    }
+}
+
+#[cfg(windows)]
+fn linker_from_vc_tools_dir() -> Option<PathBuf> {
+    let tools = PathBuf::from(std::env::var_os("VCToolsInstallDir")?);
+    link_exe_in_tools_dir(&tools)
+}
+
+#[cfg(windows)]
+fn linker_from_vswhere() -> Option<PathBuf> {
+    let program_files = std::env::var_os("ProgramFiles(x86)")
+        .or_else(|| std::env::var_os("ProgramFiles"))
+        .or_else(|| std::env::var_os("ProgramW6432"))?;
+    let vswhere = PathBuf::from(program_files)
+        .join("Microsoft Visual Studio")
+        .join("Installer")
+        .join("vswhere.exe");
+    if !vswhere.is_file() {
+        return None;
+    }
+    let output = Command::new(vswhere)
+        .args([
+            "-latest",
+            "-products",
+            "*",
+            "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property",
+            "installationPath",
+        ])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let install = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if install.is_empty() {
+        return None;
+    }
+    latest_link_exe_under_vs(Path::new(&install))
+}
+
+#[cfg(windows)]
+fn latest_link_exe_under_vs(vs_install: &Path) -> Option<PathBuf> {
+    let msvc_root = vs_install.join("VC").join("Tools").join("MSVC");
+    let mut versions: Vec<PathBuf> = fs::read_dir(msvc_root)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    versions.sort();
+    versions
+        .into_iter()
+        .rev()
+        .find_map(|version| link_exe_in_tools_dir(&version))
+}
+
+#[cfg(windows)]
+fn link_exe_in_tools_dir(tools: &Path) -> Option<PathBuf> {
+    let (host, target) = match std::env::consts::ARCH {
+        "x86_64" => ("Hostx64", "x64"),
+        "aarch64" => ("Hostarm64", "arm64"),
+        "x86" => ("Hostx86", "x86"),
+        _ => return None,
+    };
+    let preferred = tools.join("bin").join(host).join(target).join("link.exe");
+    if preferred.is_file() {
+        return Some(preferred);
+    }
+    for host_dir in ["Hostx64", "Hostarm64", "Hostx86"] {
+        for target_dir in ["x64", "arm64", "x86"] {
+            let candidate = tools
+                .join("bin")
+                .join(host_dir)
+                .join(target_dir)
+                .join("link.exe");
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+fn isolated_cargo_home() -> Result<PathBuf, RsiError> {
+    static HOME: OnceLock<PathBuf> = OnceLock::new();
+    if let Some(existing) = HOME.get() {
+        return Ok(existing.clone());
+    }
+    let isolated = std::env::temp_dir().join(format!("qat-rsi-cargo-home-{}", std::process::id()));
+    fs::create_dir_all(&isolated)?;
+    if let Some(real) = real_cargo_home() {
+        for name in ["registry", "git"] {
+            let source = real.join(name);
+            let dest = isolated.join(name);
+            if source.is_dir() && !dest.exists() {
+                link_or_copy_dir(&source, &dest)?;
+            }
+        }
+    }
+    fs::write(
+        isolated.join("config.toml"),
+        "# Isolated qat-rsi Cargo home. Operator config.toml is not copied.\n",
+    )?;
+    let _ = HOME.set(isolated.clone());
+    Ok(HOME.get().cloned().unwrap_or(isolated))
+}
+
+fn real_cargo_home() -> Option<PathBuf> {
+    if let Some(explicit) = std::env::var_os("CARGO_HOME") {
+        if !explicit.is_empty() {
+            return Some(PathBuf::from(explicit));
+        }
+    }
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
+    Some(PathBuf::from(home).join(".cargo"))
+}
+
+fn link_or_copy_dir(source: &Path, dest: &Path) -> Result<(), RsiError> {
+    #[cfg(unix)]
+    if std::os::unix::fs::symlink(source, dest).is_ok() {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    if std::os::windows::fs::symlink_dir(source, dest).is_ok() {
+        return Ok(());
+    }
+    copy_dir(source, dest)
+}
+
+fn copy_dir(source: &Path, dest: &Path) -> Result<(), RsiError> {
+    fs::create_dir_all(dest)?;
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let target = dest.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Required guest scaffold. Each entry must appear in the source.
+const REQUIRED_GUEST_MARKERS: &[&str] = &[
+    "#![no_std]",
+    "wit_bindgen::generate!",
+    "world: \"tool\"",
+    "impl Guest for",
+    "fn run(",
+    "export!(",
+];
+
+/// Host-capability constructs a guest must not contain. The template uses
+/// `core`/`alloc` only; `std` and process/fs/net APIs are rejected.
+const FORBIDDEN_GUEST_MARKERS: &[&str] = &[
+    "std::",
+    "extern crate std",
+    "include!",
+    "include_str!",
+    "include_bytes!",
+    "env!",
+    "option_env!",
+    "asm!",
+    "global_asm!",
+    "libc::",
+    "std::process",
+    "std::fs",
+    "std::net",
+    "#[link",
+];
+
+/// Allowlist check of a generated guest before invoking Cargo.
+///
+/// The source must contain the WIT/`no_std` scaffold and must not contain
+/// host-capability constructs. Compilation plus sandbox tests remain the
+/// runtime proof.
 pub fn validate_guest_source(source: &str) -> Result<(), RsiError> {
     if source.trim().is_empty() {
         return Err(RsiError::Synthesis("generated source is empty".to_string()));
@@ -307,21 +672,53 @@ pub fn validate_guest_source(source: &str) -> Result<(), RsiError> {
             source.len()
         )));
     }
-    for needle in [
-        "#![no_std]",
-        "wit_bindgen::generate!",
-        "world: \"tool\"",
-        "impl Guest for",
-        "fn run(",
-        "export!(",
-    ] {
+    for needle in REQUIRED_GUEST_MARKERS {
         if !source.contains(needle) {
             return Err(RsiError::Synthesis(format!(
                 "generated source is missing required element `{needle}`"
             )));
         }
     }
+    let compact = compact_guest_source(source);
+    for needle in FORBIDDEN_GUEST_MARKERS {
+        if source.contains(needle) || compact.contains(needle) {
+            return Err(RsiError::Synthesis(format!(
+                "generated source contains forbidden host construct `{needle}`"
+            )));
+        }
+    }
     Ok(())
+}
+
+/// Drop comments and whitespace so `include_bytes ! (` cannot bypass the
+/// substring allowlist.
+fn compact_guest_source(source: &str) -> String {
+    let mut stripped = String::with_capacity(source.len());
+    let mut chars = source.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '/' && chars.peek() == Some(&'/') {
+            chars.next();
+            for next in chars.by_ref() {
+                if next == '\n' {
+                    break;
+                }
+            }
+            continue;
+        }
+        if ch == '/' && chars.peek() == Some(&'*') {
+            chars.next();
+            let mut prev = '\0';
+            for next in chars.by_ref() {
+                if prev == '*' && next == '/' {
+                    break;
+                }
+                prev = next;
+            }
+            continue;
+        }
+        stripped.push(ch);
+    }
+    stripped.chars().filter(|ch| !ch.is_whitespace()).collect()
 }
 
 /// Length of the shared template marker region, used by tests.

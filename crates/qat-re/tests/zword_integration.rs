@@ -85,7 +85,22 @@ fn real_zword_inspects_and_decompiles_the_current_exe() {
         inspect
     );
 
+    let runtime_dir = tempfile::tempdir().expect("tempdir");
+    let runtime = QatRuntime::open(runtime_dir.path().join("home")).expect("runtime");
+    runtime
+        .scope
+        .mint(qat_core_lib::scope::MintRequest {
+            subject: "qat-re-test".to_string(),
+            cidrs: Vec::new(),
+            domains: Vec::new(),
+            processes: Vec::new(),
+            binary_sha256: vec![expected_sha.clone()],
+            operations: vec!["analyze".to_string()],
+            ttl_secs: 3600,
+        })
+        .expect("mint analyze token");
     let via_router = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Zword,
         &exe,
         &["inspect".to_string()],
@@ -208,6 +223,25 @@ fn real_zword_engine_appends_binary_and_symbol_and_publishes_event() {
         Arc::new(QatRuntime::open(directory.path().join("home")).expect("QatRuntime::open"));
     let mut subscriber = runtime.bus.subscribe();
     let engine = ReEngine::new(runtime.clone());
+    let denied = engine
+        .analyze(&exe, None)
+        .expect_err("analyze must be scope-gated");
+    assert!(
+        matches!(denied, qat_re::ReError::ScopeDenied(_)),
+        "error={denied:?}"
+    );
+    runtime
+        .scope
+        .mint(qat_core_lib::scope::MintRequest {
+            subject: "qat-re-test".to_string(),
+            cidrs: Vec::new(),
+            domains: Vec::new(),
+            processes: Vec::new(),
+            binary_sha256: vec![expected_sha.clone()],
+            operations: vec!["analyze".to_string()],
+            ttl_secs: 3600,
+        })
+        .expect("mint analyze token");
 
     let report = engine
         .analyze(&exe, None)

@@ -180,7 +180,22 @@ fn missing_tool_returns_typed_unavailable_with_install_hint() {
     std::fs::write(&input, b"data").expect("sample");
     let missing = directory.path().join("no-such-objdump.exe");
     let _guard = EnvGuard::set("QAT_OBJDUMP_BIN", &missing.to_string_lossy());
+    let runtime = qat_core_lib::QatRuntime::open(directory.path().join("home")).expect("runtime");
+    let sha = qat_re::util::sha256_file(&input).expect("sha").0;
+    runtime
+        .scope
+        .mint(qat_core_lib::scope::MintRequest {
+            subject: "qat-re-test".to_string(),
+            cidrs: Vec::new(),
+            domains: Vec::new(),
+            processes: Vec::new(),
+            binary_sha256: vec![sha],
+            operations: vec!["analyze".to_string()],
+            ttl_secs: 3600,
+        })
+        .expect("mint analyze token");
     let error = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Objdump,
         &input,
         &["-d".to_string()],
@@ -204,7 +219,9 @@ fn relative_path_is_made_absolute_and_never_doubles_as_an_option() {
     let directory = tempfile::tempdir().expect("tempdir");
     let input = directory.path().join("-dashed-name.bin");
     std::fs::write(&input, b"data").expect("sample");
+    let runtime = qat_core_lib::QatRuntime::open(directory.path().join("home")).expect("runtime");
     let error = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Objdump,
         &input,
         &["--help".to_string()],
@@ -214,7 +231,9 @@ fn relative_path_is_made_absolute_and_never_doubles_as_an_option() {
     assert!(matches!(error, ReError::InvalidArgument(_)));
 
     let missing = PathBuf::from("relative-does-not-exist.bin");
+    let runtime = qat_core_lib::QatRuntime::open(directory.path().join("home2")).expect("runtime");
     let error = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Objdump,
         &missing,
         &["-d".to_string()],

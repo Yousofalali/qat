@@ -347,6 +347,22 @@ mod tests {
     async fn discovery_cycle_scans_then_dispatches_re_and_forge() {
         let (_dir, runtime, engine) = runtime_and_engine();
         mint(&runtime, &["127.0.0.1/32"], &["recon"]);
+        let exe_for_scope = std::env::current_exe().expect("current exe");
+        let exe_sha = qat_re::util::sha256_file(&exe_for_scope)
+            .expect("sha256 current exe")
+            .0;
+        runtime
+            .scope
+            .mint(MintRequest {
+                subject: "cybernetics-test".to_string(),
+                cidrs: Vec::new(),
+                domains: Vec::new(),
+                processes: Vec::new(),
+                binary_sha256: vec![exe_sha],
+                operations: vec!["analyze".to_string()],
+                ttl_secs: 3600,
+            })
+            .expect("mint analyze");
         let (port, server) = spawn_http_probe().await;
 
         let source = tempfile::NamedTempFile::new().expect("source");
