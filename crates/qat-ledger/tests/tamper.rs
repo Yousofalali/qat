@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use qat_ledger::{
     decode_record_body, encode_record_body, record_preimage, BodyPayload, EdgeDraft, EvidenceClass,
@@ -14,6 +14,18 @@ use rusqlite::{params, Connection};
 use sha2::{Digest, Sha256};
 
 const T0: i64 = 1_700_000_000_000_000;
+
+fn restrict_owner_only(path: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).expect("chmod 0600");
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+}
 
 struct Fixture {
     clean_db: Vec<u8>,
@@ -69,7 +81,9 @@ fn restore(fixture: &Fixture) -> (tempfile::TempDir, PathBuf) {
     fs::write(&db, &fixture.clean_db).expect("write clean db");
     let keys = dir.path().join("keys");
     fs::create_dir_all(&keys).expect("create keys dir");
-    fs::write(keys.join(KEY_FILE_NAME), &fixture.key_bytes).expect("write clean key");
+    let key_path = keys.join(KEY_FILE_NAME);
+    fs::write(&key_path, &fixture.key_bytes).expect("write clean key");
+    restrict_owner_only(&key_path);
     (dir, db)
 }
 

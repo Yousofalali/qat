@@ -54,8 +54,11 @@ their recorded provenance.
 
 **Assumptions that must hold for the claim to mean anything**
 
-1. The agent cannot read `$QAT_HOME/keys/*` or otherwise run code on the same OS
-   account with full filesystem access. If it can, it can sign its own records.
+1. The agent cannot read `$QAT_HOME/keys/*` by running native code as the same
+   OS account. `qat proxy` strips `QAT_HOME` from the MCP child and denies
+   mediated tool paths that resolve inside `--home`. A same-account process
+   that opens the files directly can still read the keys and sign its own
+   records. OS isolation remains the operator's responsibility.
 2. Every action that should be governed goes through a QAT code path that calls
    `authorize(...)` before acting and records the outcome. QAT cannot see tools that
    bypass it.
@@ -116,7 +119,7 @@ residual risk column says so.
 | **T-22** | Key loss, corruption or substitution | Missing/corrupt key refused; swapped key rejected; ledger key mismatch on open refused | `wave1-base-tests.log` key tests | **No recovery, rotation or escrow.** Losing `keys/ledger.ed25519` means existing ledger records cannot be extended or re-signed; back up the key like the evidence. |
 | **T-23** | Concurrent appends corrupt the chain | SQLite transaction + WAL; a single writer lock; concurrency tests | `wave1-base-tests.log` (concurrent appends, concurrent mints) | Same-user filesystem tampering while running is a local-attacker scenario; `verify` is the detection. |
 | **T-24** | HUD shows a clean state that is not real | HUD projects live runtime data and shows ledger integrity / link-fault tags; FFI smoke | `wave4-flutter-tests.log`, `smoke-ffi-engine.log` | Flutter tests are widget tests; no UI E2E automation. Trust `qat ledger verify` / `qat proof verify`, not a screenshot. |
-| **T-25** | Agent can read the QAT home, keys, or database | No technical isolation between agent and operator in v1.0.0 | None | **Operator responsibility.** Run the agent in a separate account/VM/container without the key directory. Documentation repeats this. |
+| **T-25** | Agent can read the QAT home, keys, or database | `qat proxy` removes `QAT_HOME` from the MCP child environment and denies mediated `tools/call` paths that resolve inside `--home`, including `--home .qat` inside the workspace. Unix ledger and scope issuer keys are refused on load if group or other can read or write them. | `proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys`; ledger/scope key-mode tests | **Same-account native filesystem access is still open.** The proxy is not a sandbox. Run the agent in a separate account/VM/container without the key directory if the agent can execute arbitrary code. |
 | **T-26** | Denial: deleting the ledger, WAL or proof | Absent records cannot be verified; backup/retention is the operator's | — | No WAL archival/WORM/retention/legal hold. Deleting `$QAT_HOME` destroys the local history. |
 
 ## 6. Honest limits — the short list

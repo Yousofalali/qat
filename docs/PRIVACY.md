@@ -262,9 +262,10 @@ If a field's value space is small, do not rely on its commitment for secrecy.
 * `signing_key`: **`software-ed25519 (not hardware-bound)`**. `qat-ledger`
   loads an Ed25519 seed from a plain JSON key file under the QAT home
   (`keys/ledger.ed25519`, or the documented sibling compatibility path) or
-  uses an ephemeral in-memory key. It is **not** created in, wrapped by, or
-  bound to a TPM, CNG key handle, or DPAPI blob. The report includes
-  `hardware_bound: false` and the resolved key path.
+  uses an ephemeral in-memory key. On Unix the file is created `0600` and a
+  group- or other-accessible key is refused on load. It is **not** created
+  in, wrapped by, or bound to a TPM, CNG key handle, or DPAPI blob. The
+  report includes `hardware_bound: false` and the resolved key path.
 * `hardware_attestation`: `{"performed": false, "status": "not_performed"}`.
   No TPM quote is requested, no remote-attestation statement is verified, and
   no key is attested as hardware-bound. Doctor reports this explicitly on

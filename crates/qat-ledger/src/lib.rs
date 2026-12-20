@@ -123,8 +123,10 @@
 //!
 //! The key file is JSON (`format` `qat-ledger-key/1`, `algorithm` `ed25519`,
 //! `secret_key` seed hex, `public_key` hex, `created_at_us`). It is created
-//! atomically with `create_new` and mode `0600` on Unix. Reopening a ledger
-//! loads the same key, so records written by earlier sessions still verify.
+//! atomically with `create_new` and mode `0600` on Unix. On Unix, opening a
+//! ledger whose key file is readable or writable by group or other fails with
+//! [`LedgerError::KeyStore`]. Reopening a ledger loads the same key, so
+//! records written by earlier sessions still verify.
 //! If metadata or records exist but the key file is missing,
 //! [`LedgerError::KeyMissing`] is returned instead of silently minting a new
 //! identity; a key file for a different key yields [`LedgerError::KeyMismatch`].

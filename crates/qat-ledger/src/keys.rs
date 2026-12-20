@@ -26,6 +26,11 @@
 //! at the sibling `keys/` directory above the ledger root is also accepted
 //! when the primary location is empty.
 //!
+//! On Unix the key file is created with mode `0600`. Loading a key that is
+//! readable or writable by group or other is refused: a secret that any local
+//! account can open is not a signing key the ledger will use. Windows has no
+//! equivalent mode check here; NTFS ACLs are the operator's responsibility.
+//!
 //! In-memory ledgers ([`crate::Ledger::in_memory`]) use a fresh ephemeral key
 //! that is never written to disk.
 
@@ -156,8 +161,45 @@ fn parse_key_file(path: &Path, text: &str) -> Result<LedgerKey, LedgerError> {
     })
 }
 
+/// Refuse a Unix key file that group or other can read or write.
+pub(crate) fn refuse_insecure_key_permissions(path: &Path) -> Result<(), LedgerError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let metadata = fs::metadata(path).map_err(|error| LedgerError::io(path, error))?;
+        let mode = metadata.permissions().mode() & 0o777;
+        if mode & 0o077 != 0 {
+            return Err(LedgerError::KeyStore(format!(
+                "{} is accessible by group or other (mode {mode:04o}); restrict the ledger key to 0600",
+                path.display()
+            )));
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+    Ok(())
+}
+
+/// Restrict a newly created keys directory to the owner on Unix.
+fn restrict_key_dir(path: &Path) -> Result<(), LedgerError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o700))
+            .map_err(|error| LedgerError::io(path, error))?;
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+    Ok(())
+}
+
 /// Load and validate an existing key file.
 pub(crate) fn load_key_file(path: &Path) -> Result<LedgerKey, LedgerError> {
+    refuse_insecure_key_permissions(path)?;
     let text = fs::read_to_string(path).map_err(|error| LedgerError::io(path, error))?;
     parse_key_file(path, &text)
 }
@@ -207,6 +249,7 @@ pub(crate) fn resolve_key(
     }
 
     fs::create_dir_all(key_dir).map_err(|error| LedgerError::io(key_dir, error))?;
+    restrict_key_dir(key_dir)?;
     let key = generate_ephemeral_key();
     let record = KeyFile {
         format: KEY_FORMAT.to_string(),
@@ -329,6 +372,7 @@ mod tests {
         fs::create_dir_all(&key_dir).expect("mkdir");
         let path = key_dir.join(KEY_FILE_NAME);
         fs::write(&path, b"{not json").expect("write corrupt key");
+        restrict_owner_only(&path);
         let error = resolve_key(&key_dir, None, false).expect_err("corrupt key");
         assert!(matches!(error, LedgerError::KeyStore(_)));
         assert_eq!(fs::read(&path).expect("still there"), b"{not json");
@@ -341,6 +385,7 @@ mod tests {
             created_at_us: 1,
         };
         fs::write(&path, serde_json::to_vec(&record).expect("json")).expect("write");
+        restrict_owner_only(&path);
         assert!(matches!(
             resolve_key(&key_dir, None, false).expect_err("mismatched public key"),
             LedgerError::KeyStore(_)
@@ -352,10 +397,59 @@ mod tests {
         );
         record.secret_key = "11".repeat(31);
         fs::write(&path, serde_json::to_vec(&record).expect("json")).expect("write");
+        restrict_owner_only(&path);
         assert!(matches!(
             resolve_key(&key_dir, None, false).expect_err("short seed"),
             LedgerError::KeyStore(_)
         ));
+    }
+
+    fn restrict_owner_only(path: &Path) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(path, fs::Permissions::from_mode(0o600)).expect("chmod 0600");
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = path;
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn created_key_is_owner_only_and_world_readable_key_is_refused() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempdir().expect("tempdir");
+        let key_dir = dir.path().join("keys");
+        let (_, path) = resolve_key(&key_dir, None, false).expect("create key");
+        let mode = fs::metadata(&path).expect("metadata").permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "new ledger key must be owner-only");
+        let dir_mode = fs::metadata(&key_dir)
+            .expect("dir metadata")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(dir_mode, 0o700, "new keys directory must be owner-only");
+
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).expect("chmod 0644");
+        let error = resolve_key(&key_dir, None, true).expect_err("world-readable key");
+        match error {
+            LedgerError::KeyStore(reason) => {
+                assert!(
+                    reason.contains("0600") || reason.contains("group or other"),
+                    "unexpected reason: {reason}"
+                );
+            }
+            other => panic!("unexpected error: {other}"),
+        }
+        let still = fs::metadata(&path)
+            .expect("still there")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(still, 0o644, "refusing a loose key must not rewrite it");
     }
 
     #[test]
@@ -385,6 +479,7 @@ mod tests {
             .expect("json"),
         )
         .expect("write sibling key");
+        restrict_owner_only(&sibling);
         let (key, path) = resolve_key(&key_dir, None, false).expect("sibling key");
         assert_eq!(path, sibling);
         assert_eq!(key.public_key_hex().len(), 64);
