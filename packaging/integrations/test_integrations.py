@@ -26,6 +26,7 @@ if str(HERE) not in sys.path:
 import crewai_qat  # noqa: E402
 import langgraph_qat  # noqa: E402
 import openai_agents_qat  # noqa: E402
+import qat_proof  # noqa: E402
 
 
 FAKE_QAT = """\
@@ -315,6 +316,67 @@ def test_crewai_callback_and_existing_callback_decorator():
         assert decorated_rows[0]["payload_sha256"] == hashlib.sha256(b"x").hexdigest()
 
 
+def _real_qat() -> Path:
+    env = os.environ.get("QAT_BIN")
+    if env and Path(env).is_file():
+        return Path(env)
+    root = HERE.parents[1]
+    for candidate in (root / "target" / "debug" / "qat", root / "target" / "release" / "qat"):
+        if candidate.is_file():
+            return candidate
+    raise AssertionError("signed adapter tests need a built qat binary or QAT_BIN")
+
+
+def test_adapters_write_signed_records_and_a_verifying_proof():
+    qat = _real_qat()
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        home = tmp / "qat-home"
+        home.mkdir()
+        proof = tmp / "session.qat-proof"
+        with patch.dict(os.environ, {"QAT_HOME": str(home), "QAT_BIN": str(qat)}, clear=False):
+            handler = langgraph_qat.QatFlightCallbackHandler(
+                events_file=tmp / "lg.jsonl",
+                qat_cmd=str(qat),
+                proof_out=proof,
+            )
+            handler.on_tool_start({"name": "read_file"}, "notes.txt", run_id="run-1")
+            handler.on_tool_end("hello", run_id="run-1")
+            report = handler.seal()
+            assert report["ok"] is True
+            assert proof.is_file()
+
+            hooks = openai_agents_qat.QatRunHooks(proof_out=tmp / "openai.qat-proof", qat_cmd=str(qat))
+            context = type("Ctx", (), {"tool_name": "lookup_host"})()
+            tool = type("Tool", (), {"name": "lookup_host"})()
+            hooks.record_tool_start(context, None, tool)
+            hooks.record_tool_end(context, None, tool, "ok")
+            openai_report = hooks.seal()
+            assert openai_report["ok"] is True
+
+            crew = crewai_qat.QatCrewCallback(
+                events_file=tmp / "crew-proof.jsonl",
+                proof_out=tmp / "crew.qat-proof",
+                qat_cmd=str(qat),
+            )
+            crew.pre_tool(type("Hook", (), {"tool_name": "search"})())
+            crew.post_tool(type("Hook", (), {"tool_name": "search"})())
+            crew_report = crew.seal()
+            assert crew_report["ok"] is True
+            assert (tmp / "crew.qat-proof").is_file()
+
+        missing = langgraph_qat.QatFlightCallbackHandler(
+            events_file=tmp / "missing.jsonl",
+            qat_cmd=str(tmp / "no-such-qat"),
+            proof_out=tmp / "missing.qat-proof",
+        )
+        try:
+            missing.on_tool_start({"name": "read_file"}, "x", run_id="run-2")
+            raise AssertionError("a missing qat binary must fail the signed record")
+        except qat_proof.QatProofError:
+            pass
+
+
 TESTS = [
     test_langgraph_callback_jsonl_and_payload_opt_in,
     test_langgraph_digest_only_and_optional_ledger_mirror,
@@ -322,6 +384,7 @@ TESTS = [
     test_openai_guard_deny_review_and_qatguard_decorator,
     test_openai_guard_request_factory_and_missing_binary,
     test_crewai_callback_and_existing_callback_decorator,
+    test_adapters_write_signed_records_and_a_verifying_proof,
 ]
 
 

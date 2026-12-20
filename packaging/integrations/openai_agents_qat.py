@@ -29,7 +29,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Union
 
-__all__ = ["QatGuard", "QatGuardError", "QatPolicyDenied", "with_qat_guard"]
+from qat_proof import append_record, seal_proof
+
+__all__ = ["QatGuard", "QatGuardError", "QatPolicyDenied", "QatRunHooks", "with_qat_guard"]
 
 _ADAPTER = "openai_agents_qat"
 
@@ -93,6 +95,7 @@ class QatGuard:
         timeout: float = 5.0,
         events_file: Optional[Union[str, os.PathLike]] = None,
         allow_review: bool = False,
+        proof_out: Optional[Union[str, os.PathLike]] = None,
     ) -> None:
         self._action = action
         self._target = target
@@ -106,6 +109,9 @@ class QatGuard:
         self._timeout = timeout
         self._events_file_arg = events_file
         self._allow_review = allow_review
+        self.proof_out = Path(proof_out).expanduser() if proof_out is not None else (
+            Path(os.environ["QAT_PROOF_OUT"]).expanduser() if os.environ.get("QAT_PROOF_OUT") else None
+        )
 
         self.fn: Optional[Callable[..., Any]] = None
         self.tool_name = ""
@@ -274,6 +280,20 @@ class QatGuard:
             "duration_ms": elapsed_ms,
         }
         self._append_event(event)
+        if self.proof_out is not None:
+            append_record(
+                f"tool:{self.tool_name}",
+                {
+                    "adapter": _ADAPTER,
+                    "event": "policy_decision",
+                    "tool": self.tool_name,
+                    "verdict": verdict,
+                    "allowed": allowed,
+                    "decision_hash": decision.get("decision_hash"),
+                },
+                qat_cmd=self.qat_cmd,
+                timeout=self._timeout,
+            )
         if not allowed:
             reasons = decision.get("reasons") or []
             if isinstance(reasons, str):
@@ -284,6 +304,64 @@ class QatGuard:
                 message += f": {reason_text}"
             raise QatPolicyDenied(message, decision)
         return self.fn(*args, **kwargs)
+
+    def seal(self) -> Dict[str, Any]:
+        if self.proof_out is None:
+            raise RuntimeError("seal() needs proof_out or QAT_PROOF_OUT")
+        return seal_proof(self.proof_out, qat_cmd=self.qat_cmd)
+
+
+class QatRunHooks:
+    """OpenAI Agents SDK run hooks that write signed tool records.
+
+    The SDK calls ``on_tool_start`` and ``on_tool_end`` with
+    ``(context, agent, tool)``. Pass an instance as ``hooks=`` to
+    ``Runner.run``. ``seal()`` exports and verifies the proof.
+    """
+
+    def __init__(
+        self,
+        *,
+        proof_out: Optional[Union[str, os.PathLike]] = None,
+        qat_cmd: Optional[Union[str, os.PathLike, Sequence[str]]] = None,
+    ) -> None:
+        self.proof_out = Path(proof_out).expanduser() if proof_out is not None else (
+            Path(os.environ["QAT_PROOF_OUT"]).expanduser() if os.environ.get("QAT_PROOF_OUT") else None
+        )
+        self.qat_cmd = _resolve_qat_cmd(qat_cmd)
+
+    def _tool_name(self, context: Any, tool: Any) -> str:
+        name = getattr(context, "tool_name", None) or getattr(tool, "name", None)
+        return str(name or "unknown_tool")
+
+    def record_tool_start(self, context: Any, agent: Any, tool: Any) -> None:
+        if self.proof_out is None:
+            return
+        append_record(
+            f"tool:{self._tool_name(context, tool)}",
+            {"adapter": _ADAPTER, "event": "tool_start", "tool": self._tool_name(context, tool)},
+            qat_cmd=self.qat_cmd,
+        )
+
+    def record_tool_end(self, context: Any, agent: Any, tool: Any, result: Any = None) -> None:
+        if self.proof_out is None:
+            return
+        append_record(
+            f"tool:{self._tool_name(context, tool)}",
+            {"adapter": _ADAPTER, "event": "tool_end", "tool": self._tool_name(context, tool)},
+            qat_cmd=self.qat_cmd,
+        )
+
+    async def on_tool_start(self, context: Any, agent: Any, tool: Any) -> None:
+        self.record_tool_start(context, agent, tool)
+
+    async def on_tool_end(self, context: Any, agent: Any, tool: Any, result: Any) -> None:
+        self.record_tool_end(context, agent, tool, result)
+
+    def seal(self) -> Dict[str, Any]:
+        if self.proof_out is None:
+            raise RuntimeError("seal() needs proof_out or QAT_PROOF_OUT")
+        return seal_proof(self.proof_out, qat_cmd=self.qat_cmd)
 
 
 def with_qat_guard(
