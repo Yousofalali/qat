@@ -1,0 +1,26 @@
+{
+  "name": "QAT — the open Agent Flight Recorder",
+  "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verified offline. This file is a static discovery descriptor; QAT does not currently expose an A2A network server — interactive tools are available through the stdio MCP server (see mcp.json).",
+  "url": "https://github.com/Yousofalali/qat",
+  "version": "1.2.0",
+  "provider": {
+    "organization": "STEADYWRK",
+    "url": "https://steadywrk.app/",
+    "contact": "https://steadywrk.app/yousof"
+  },
+  "documentationUrl": "https://github.com/Yousofalali/qat#readme",
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    { "id": "qat_brain_decide", "name": "Deterministic T0 decision", "description": "allow | deny | review from an inline scope request, offline, no model.", "tags": ["policy", "agent-security"] },
+    { "id": "qat_scope_check", "name": "Capability scope check", "description": "Default-deny capability decision for operation + target.", "tags": ["capability", "scope"] },
+    { "id": "qat_ledger_verify", "name": "Evidence ledger verify", "description": "Verify the local hash-chained, Ed25519-signed evidence ledger.", "tags": ["evidence", "ledger"] },
+    { "id": "qat_proof_verify", "name": "Sijill proof verify", "description": "Verify a .qat-proof offline.", "tags": ["proof", "offline"] }
+  ],
+  "interfaces": [
+    { "type": "mcp-stdio", "descriptor": "./mcp.json" },
+    { "type": "cli", "command": "qat --help" },
+    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/" }
+  ]
+}

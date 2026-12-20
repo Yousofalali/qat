@@ -1,0 +1,54 @@
+﻿{
+  "format": "qat-sijill/1",
+  "issued_at_us": 1797779843417774,
+  "ledger_public_key": "e4dab17bd2c087038c9e68c190480ed6cc5296764517e0b1f4fc7212dc9d448e",
+  "snapshot": {
+    "as_of_us": 1797779842968845,
+    "head": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887",
+    "records": [
+      {
+        "record_type": "node",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "node": {
+          "id": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887",
+          "kind": "host",
+          "label": "final-smoke host TAMPERED",
+          "attributes": {
+            "os": "windows",
+            "smoke": true
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 1,
+          "created_at_us": 1797779842968845,
+          "blake3": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887",
+          "sha256": "c7b08f86c702e1da15e0391b6199d344a82cad93b8e34de11b4a3fa3f2dc860a",
+          "signature": "0e506f0f9374d5627890ce4abe132ce52a29dcf219068db9c5fe5e258940bf64ed1533ee2599d4402b7be1b30731738aae6b8ecc4f8bec9936fee5492901d20d",
+          "public_key": "e4dab17bd2c087038c9e68c190480ed6cc5296764517e0b1f4fc7212dc9d448e"
+        }
+      }
+    ],
+    "nodes": {
+      "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887": {
+        "id": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887",
+        "kind": "host",
+        "label": "final-smoke host TAMPERED",
+        "attributes": {
+          "os": "windows",
+          "smoke": true
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 1,
+        "created_at_us": 1797779842968845,
+        "blake3": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887",
+        "sha256": "c7b08f86c702e1da15e0391b6199d344a82cad93b8e34de11b4a3fa3f2dc860a",
+        "signature": "0e506f0f9374d5627890ce4abe132ce52a29dcf219068db9c5fe5e258940bf64ed1533ee2599d4402b7be1b30731738aae6b8ecc4f8bec9936fee5492901d20d",
+        "public_key": "e4dab17bd2c087038c9e68c190480ed6cc5296764517e0b1f4fc7212dc9d448e"
+      }
+    },
+    "edges": {}
+  },
+  "bundle_hash": "0f6afd9a6caa1d71f512440164cef6313290d63a5e7661226d3aa195d3550751",
+  "signature": "dbd6d1d446776de2ece8a97c2b119513bc7f0a7a113d2a3c81886472acc58a8c973ea311a9ef0f6437207afaca7f45a1f62fdcb873e06f431296a12c1ba16e09"
+}

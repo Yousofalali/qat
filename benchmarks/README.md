@@ -36,5 +36,6 @@ stdin→stdout wrapper around `qat_brain::decide_json`.
   ONNX Runtime available and DirectML build-supported, `directml_attempted=false`.
 - **Linux / Ring-0 is UNVERIFIED** (WSL2 absent). Nothing here changes the claim register;
   see `docs/CLAIMS.md` and `docs/BENCHMARKS.md` for the actual L1 claims.
-- A browser (zero-install) playground is **not shipped in v1.1.0** — the wasm module exists and
-  runs under wasmtime; wiring a WASI shim for the browser is future work (`docs/ROADMAP.md`).
+- A zero-install browser playground **is shipped in v1.1.0**: `docs/index.html` loads
+  `docs/wasm/qat_brain.wasm` through a small Wasm shim. The same module also runs under
+  wasmtime; no network or model is involved (T0 only).

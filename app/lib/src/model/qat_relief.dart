@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 import 'package:qat/src/model/qat_models.dart';
+import 'package:qat/src/services/qat_live_events.dart';
 
 /// Tone classes for the schematic subsea → kernel execution routes.
 enum QatReliefTone { cyan, crimson, platinum, sand }
@@ -81,6 +82,9 @@ class QatReliefData {
     required this.peers,
     required this.workbench,
     required this.alertRecords,
+    required this.liveEvents,
+    required this.liveBlocked,
+    required this.liveProof,
   });
 
   final bool hasData;
@@ -111,6 +115,19 @@ class QatReliefData {
   final List<QatMeshPeer> peers;
   final QatWorkbench? workbench;
   final List<QatTimelineRecord> alertRecords;
+
+  /// Recent local live-feed events (oldest → newest). Empty unless a live
+  /// source is wired (see `QatLiveEventSource`); the ledger stays the source
+  /// of truth for records, heads and chain verification.
+  final List<QatLiveEvent> liveEvents;
+
+  /// The newest live event is a block/denial (crimson alert + filaments).
+  final bool liveBlocked;
+
+  /// The newest live event is a non-blocked proof (raises the seal).
+  final bool liveProof;
+
+  QatLiveEvent? get liveLatest => liveEvents.isEmpty ? null : liveEvents.last;
 
   QatTimelineRecord? recordById(String? id) => id == null ? null : recordsById[id];
 
@@ -149,7 +166,11 @@ class QatReliefData {
     required bool replay,
     required String syncError,
     required QatProofExport? lastProof,
+    List<QatLiveEvent> liveEvents = const <QatLiveEvent>[],
   }) {
+    final QatLiveEvent? liveLatest = liveEvents.isEmpty ? null : liveEvents.last;
+    final bool liveBlocked = liveLatest?.blocked ?? false;
+    final bool liveProof = liveLatest?.seal ?? false;
     final QatEvidence evidence = snapshot?.evidence ?? const QatEvidence();
     final bool verified = evidence.verified;
     final bool degraded = syncError.isNotEmpty;
@@ -179,13 +200,19 @@ class QatReliefData {
       }
     }
     final bool integrityInvalid = hasData && !evidence.verified;
-    final bool alert = hasData && (integrityInvalid || killTriggered || denied);
+    // A live block is shown even when the ledger is empty: the feed is an
+    // independent local input, so the HUD never hides a current refusal.
+    final bool alert = (hasData && (integrityInvalid || killTriggered || denied)) || liveBlocked;
     final String alertLine;
     if (integrityInvalid) {
       final String issue = evidence.issues.isNotEmpty ? evidence.issues.first : 'CHAIN VERIFICATION FAILED';
       alertLine = 'INVALID · $issue';
     } else if (killTriggered) {
       alertLine = 'KILL SWITCH TRIGGERED · EXECUTION HALTED';
+    } else if (liveBlocked) {
+      final String descriptor = liveLatest!.descriptor.toUpperCase();
+      final String verdict = liveLatest.verdict.isEmpty ? 'BLOCKED' : liveLatest.verdict.toUpperCase();
+      alertLine = 'LIVE BLOCK · $descriptor · $verdict';
     } else if (denied) {
       alertLine = 'INTRUSION / RING-0 BLOCK${deniedSource.isEmpty ? '' : ' · $deniedSource'}';
     } else {
@@ -213,7 +240,12 @@ class QatReliefData {
       recentEvents = events.length;
     }
     final double energy = hasData ? (recentEvents / 8.0).clamp(0.0, 1.0).toDouble() : 0.0;
-    final bool proofVerified = lastProof != null && lastProof.ok && lastProof.verified;
+    final bool manualProof = lastProof != null && lastProof.ok && lastProof.verified;
+    final bool proofVerified = manualProof || liveProof;
+    final String proofSha = manualProof
+        ? lastProof.sha256
+        : (liveProof ? (liveLatest!.sha256.isNotEmpty ? liveLatest.sha256 : liveLatest.head) : '');
+    final String proofHead = manualProof ? lastProof.head : (liveProof ? liveLatest!.head : '');
 
     final Map<String, QatTimelineRecord> recordsById = <String, QatTimelineRecord>{
       for (final QatTimelineRecord record in [...frameRecords, ...snapshot?.timeline ?? const <QatTimelineRecord>[]])
@@ -253,7 +285,7 @@ class QatReliefData {
 
     final List<QatReliefStrandSeed> strands = <QatReliefStrandSeed>[];
     final Set<String> nodeKeys = nodes.map((QatReliefNodeSeed seed) => seed.node.id).toSet();
-    final QatReliefTone trunkTone = integrityInvalid || killTriggered
+    final QatReliefTone trunkTone = integrityInvalid || killTriggered || liveBlocked
         ? QatReliefTone.crimson
         : (degraded ? QatReliefTone.platinum : QatReliefTone.cyan);
     final String firstRecordId = frameRecords.isNotEmpty ? frameRecords.first.id : '';
@@ -374,7 +406,7 @@ class QatReliefData {
       }
 
       // The execution story is still present when no events have arrived yet.
-      if (events.isEmpty && frameRecords.isNotEmpty) {
+      if (events.isEmpty && liveEvents.isEmpty && frameRecords.isNotEmpty) {
         final int telemetryThreads = math.min(frameRecords.length, 3);
         for (int index = 0; index < telemetryThreads; index++) {
           final QatTimelineRecord record = frameRecords[index];
@@ -407,6 +439,49 @@ class QatReliefData {
           arc: 0.024,
         ));
       }
+
+      // Live feed filaments: allowed → cyan, blocked → crimson, proof → cyan
+      // (the proof seal itself is raised through proofVerified/proofSha).
+      if (liveEvents.isNotEmpty) {
+        final List<QatLiveEvent> recent =
+            liveEvents.length > 4 ? liveEvents.sublist(liveEvents.length - 4) : liveEvents;
+        for (int index = 0; index < recent.length; index++) {
+          final QatLiveEvent event = recent[index];
+          final QatReliefTone tone = event.blocked
+              ? QatReliefTone.crimson
+              : ((event.allowed || event.seal) ? QatReliefTone.cyan : QatReliefTone.platinum);
+          final QatTimelineRecord? record =
+              frameRecords.isNotEmpty ? frameRecords[(index * 3 + 1) % frameRecords.length] : null;
+          strands.add(QatReliefStrandSeed(
+            id: 'live-${event.sequence}',
+            fromKey: '@landing',
+            toKey: '@kernel',
+            recordId: record?.id ?? firstRecordId,
+            tone: tone,
+            label: 'LIVE · ${event.kindLabel}${event.verdict.isEmpty ? '' : ' · ${event.verdict.toUpperCase()}'}${event.subject.isEmpty ? '' : ' · ${event.subject.toUpperCase()}'}',
+            event: true,
+            width: event.blocked ? 1.4 : 1.15,
+            bend: index.isEven ? 0.19 : -0.17 + index * 0.02,
+            arc: 0.028 + index * 0.007,
+          ));
+        }
+      }
+
+      if (liveBlocked) {
+        final String descriptor = liveLatest!.descriptor.toUpperCase();
+        strands.add(QatReliefStrandSeed(
+          id: 'live-block-route',
+          fromKey: '@offshore',
+          toKey: '@kernel',
+          recordId: firstRecordId,
+          tone: QatReliefTone.crimson,
+          label: 'LIVE BLOCK · $descriptor',
+          intrusion: true,
+          width: 1.7,
+          bend: 0.16,
+          arc: 0.03,
+        ));
+      }
     }
 
     return QatReliefData(
@@ -427,8 +502,8 @@ class QatReliefData {
       energy: energy,
       routeBadge: snapshot?.route.badge ?? 'UNKNOWN',
       head: evidence.head,
-      proofSha: lastProof?.sha256 ?? '',
-      proofHead: lastProof?.head ?? '',
+      proofSha: proofSha,
+      proofHead: proofHead,
       alertLine: alertLine,
       nodes: nodes,
       strands: strands,
@@ -438,6 +513,9 @@ class QatReliefData {
       peers: snapshot?.mesh.peers ?? const <QatMeshPeer>[],
       workbench: snapshot?.workbench,
       alertRecords: alert ? (frameRecords.isNotEmpty ? frameRecords.sublist(math.max(0, frameRecords.length - 3)) : const <QatTimelineRecord>[]) : const <QatTimelineRecord>[],
+      liveEvents: List<QatLiveEvent>.unmodifiable(liveEvents),
+      liveBlocked: liveBlocked,
+      liveProof: liveProof,
     );
   }
 }

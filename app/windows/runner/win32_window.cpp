@@ -2,6 +2,9 @@
 
 #include <dwmapi.h>
 #include <flutter_windows.h>
+#include <windowsx.h>
+
+#include <algorithm>
 
 #include "resource.h"
 
@@ -15,8 +18,29 @@ namespace {
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
 #endif
+/// Suppress the Windows 11 accent border; the Flutter surface is the frame.
+#ifndef DWMWA_WINDOW_CORNER_PREFERENCE
+#define DWMWA_WINDOW_CORNER_PREFERENCE 33
+#endif
+#ifndef DWMWA_BORDER_COLOR
+#define DWMWA_BORDER_COLOR 34
+#endif
+#ifndef DWMWA_COLOR_NONE
+#define DWMWA_COLOR_NONE 0xFFFFFFFE
+#endif
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
+
+// The HUD paints edge-to-edge. A popup top-level window owns the taskbar slot
+// (WS_EX_APPWINDOW below), while WS_THICKFRAME keeps native move/size tracking,
+// aero-snap and the DWM shadow available without any caption or visible frame.
+constexpr DWORD kFramelessWindowStyle =
+    WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU |
+    WS_CLIPCHILDREN;
+
+constexpr int kResizeBorderDip = 8;
+constexpr int kMinimumWindowWidthDip = 960;
+constexpr int kMinimumWindowHeightDip = 600;
 
 /// Registry key for app theme preference.
 ///
@@ -35,6 +59,43 @@ using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 // scale factor
 int Scale(int source, double scale_factor) {
   return static_cast<int>(source * scale_factor);
+}
+
+int LogicalToPhysical(int value, UINT dpi) {
+  return MulDiv(value, static_cast<int>(dpi), 96);
+}
+
+// Keep the DWM shadow but remove the drawn accent border and force crisp
+// corners so the relief runs to the edge of the window.
+void ApplyFramelessAppearance(HWND window) {
+  const COLORREF border_color = static_cast<COLORREF>(DWMWA_COLOR_NONE);
+  DwmSetWindowAttribute(window, DWMWA_BORDER_COLOR, &border_color,
+                        sizeof(border_color));
+  const DWORD corner_preference = 1;  // DWMWCP_DONOTROUND
+  DwmSetWindowAttribute(window, DWMWA_WINDOW_CORNER_PREFERENCE,
+                        &corner_preference, sizeof(corner_preference));
+}
+
+// A frameless window has no non-client frame for the default maximized-rect
+// calculation to compensate for. Pin maximize to the monitor work area so the
+// taskbar remains reachable, and enforce a DPI-scaled usable minimum size.
+void ApplyMinMaxInfo(HWND window, MINMAXINFO* info) {
+  HMONITOR monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
+  MONITORINFO monitor_info{};
+  monitor_info.cbSize = sizeof(monitor_info);
+  if (GetMonitorInfo(monitor, &monitor_info)) {
+    info->ptMaxPosition.x =
+        monitor_info.rcWork.left - monitor_info.rcMonitor.left;
+    info->ptMaxPosition.y =
+        monitor_info.rcWork.top - monitor_info.rcMonitor.top;
+    info->ptMaxSize.x = monitor_info.rcWork.right - monitor_info.rcWork.left;
+    info->ptMaxSize.y = monitor_info.rcWork.bottom - monitor_info.rcWork.top;
+  }
+  const UINT dpi = GetDpiForWindow(window);
+  info->ptMinTrackSize.x =
+      LogicalToPhysical(kMinimumWindowWidthDip, dpi);
+  info->ptMinTrackSize.y =
+      LogicalToPhysical(kMinimumWindowHeightDip, dpi);
 }
 
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
@@ -134,8 +195,8 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+  HWND window = CreateWindowEx(
+      WS_EX_APPWINDOW, window_class, title.c_str(), kFramelessWindowStyle,
       Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
       Scale(size.width, scale_factor), Scale(size.height, scale_factor),
       nullptr, nullptr, GetModuleHandle(nullptr), this);
@@ -145,6 +206,7 @@ bool Win32Window::Create(const std::wstring& title,
   }
 
   UpdateTheme(window);
+  ApplyFramelessAppearance(window);
 
   return OnCreate();
 }
@@ -179,6 +241,57 @@ Win32Window::MessageHandler(HWND hwnd,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
   switch (message) {
+    // Remove the non-client frame entirely. Returning 0 from WM_NCCALCSIZE
+    // makes the client rect equal the window rect; the Flutter view then owns
+    // every visible pixel.
+    case WM_NCCALCSIZE:
+      if (wparam == TRUE) {
+        return 0;
+      }
+      break;
+
+    case WM_NCACTIVATE:
+      // Do not let the system paint a caption/frame in response to activation.
+      return TRUE;
+
+    case WM_GETMINMAXINFO:
+      if (lparam != 0) {
+        ApplyMinMaxInfo(hwnd, reinterpret_cast<MINMAXINFO*>(lparam));
+      }
+      return 0;
+
+    // Explicit resize hit-testing keeps the 8-DIP edge/corner grips while
+    // leaving the entire interior as client area for Flutter (including the
+    // top drag band and hover controls). When maximized, all edges belong to
+    // the client so the top band remains draggable.
+    case WM_NCHITTEST: {
+      if (IsZoomed(hwnd)) {
+        return HTCLIENT;
+      }
+      const POINT cursor = {GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)};
+      RECT frame;
+      if (!GetWindowRect(hwnd, &frame)) {
+        return HTCLIENT;
+      }
+      const UINT dpi = GetDpiForWindow(hwnd);
+      const int border = LogicalToPhysical(kResizeBorderDip, dpi);
+      const bool left = cursor.x >= frame.left && cursor.x < frame.left + border;
+      const bool right =
+          cursor.x <= frame.right && cursor.x > frame.right - border;
+      const bool top = cursor.y >= frame.top && cursor.y < frame.top + border;
+      const bool bottom =
+          cursor.y <= frame.bottom && cursor.y > frame.bottom - border;
+      if (left && top) return HTTOPLEFT;
+      if (right && top) return HTTOPRIGHT;
+      if (left && bottom) return HTBOTTOMLEFT;
+      if (right && bottom) return HTBOTTOMRIGHT;
+      if (left) return HTLEFT;
+      if (right) return HTRIGHT;
+      if (top) return HTTOP;
+      if (bottom) return HTBOTTOM;
+      return HTCLIENT;
+    }
+
     case WM_DESTROY:
       window_handle_ = nullptr;
       Destroy();

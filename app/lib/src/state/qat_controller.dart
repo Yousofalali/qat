@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:qat/src/model/qat_models.dart';
 import 'package:qat/src/services/qat_gateway.dart';
+import 'package:qat/src/services/qat_live_events.dart';
 
 /// One line group in the live command terminal.
 class QatTerminalEntry {
@@ -84,15 +85,24 @@ class QatController extends ChangeNotifier {
   QatController({
     required this.gateway,
     this.pollInterval = const Duration(seconds: 2),
+    this.liveFeed,
   });
 
   final QatGateway gateway;
   final Duration? pollInterval;
 
+  /// Optional local live-event source (JSONL poller). Started by [initialize]
+  /// once the core snapshot is available; stopped by [dispose]. Tests and
+  /// embedders can omit it and push the same state via [absorbLiveFeed].
+  final QatLiveEventSource? liveFeed;
+
   Timer? _timer;
   bool _disposed = false;
   bool _initializing = false;
   bool _initialized = false;
+  bool _pollingSuspended = false;
+  bool _liveStarted = false;
+  QatLiveFeedState _liveState = QatLiveFeedState.idle;
   Future<bool>? _refreshInFlight;
   int _entryCounter = 0;
 
@@ -137,6 +147,11 @@ class QatController extends ChangeNotifier {
   DateTime? get lastSyncedAt => _lastSyncedAt;
   bool get isConnected => _snapshot != null && _syncError.isEmpty;
   bool get hasSnapshot => _snapshot != null;
+  bool get pollingSuspended => _pollingSuspended;
+  QatLiveFeedState get liveFeedState => _liveState;
+  List<QatLiveEvent> get liveEvents => _liveState.events;
+  bool get liveBlocked => _liveState.blocked;
+  bool get liveProof => _liveState.seal;
 
   List<QatTerminalEntry> get terminal => List<QatTerminalEntry>.unmodifiable(_terminal);
   bool get sttPreference => _sttPreference;
@@ -216,6 +231,7 @@ class QatController extends ChangeNotifier {
     _initialized = true;
     if (_snapshot != null) {
       _startPolling();
+      _startLiveFeed();
     } else {
       _timer?.cancel();
       _timer = null;
@@ -245,11 +261,58 @@ class QatController extends ChangeNotifier {
 
   void _startPolling() {
     _timer?.cancel();
+    _timer = null;
     final Duration? interval = pollInterval;
-    if (interval == null || interval <= Duration.zero) return;
+    if (interval == null || interval <= Duration.zero || _pollingSuspended) {
+      return;
+    }
     _timer = Timer.periodic(interval, (_) {
       unawaited(refreshSnapshot(quiet: true));
     });
+  }
+
+  void _startLiveFeed() {
+    final QatLiveEventSource? feed = liveFeed;
+    if (feed == null || _liveStarted) return;
+    _liveStarted = true;
+    _liveState = feed.state;
+    feed.onState = absorbLiveFeed;
+    feed.start();
+  }
+
+  /// Applies the newest projection of the local live feed. Public so another
+  /// local transport (e.g. a WebSocket bridge) can push the same state; when a
+  /// new event arrives the controller coalesces a ledger snapshot refresh so
+  /// record count/head/status follow the run.
+  void absorbLiveFeed(QatLiveFeedState next) {
+    if (_disposed) return;
+    final QatLiveFeedState previous = _liveState;
+    _liveState = next;
+    final bool newestChanged = next.latest?.sequence != previous.latest?.sequence ||
+        next.latest?.timestamp != previous.latest?.timestamp ||
+        next.totalEvents != previous.totalEvents;
+    _safeNotify();
+    if (newestChanged && next.events.isNotEmpty) {
+      unawaited(refreshSnapshot(quiet: true));
+    }
+  }
+
+  /// The HUD's live channel is the core's `qatSnapshot()` projection, polled
+  /// every [pollInterval] and coalesced in [refreshSnapshot]. There is no
+  /// push/WebSocket subscription in the FFI bridge, so stop the timer while
+  /// the window is hidden or minimized, then refresh immediately on return.
+  void setPollingSuspended(bool suspended) {
+    if (_disposed || _pollingSuspended == suspended) return;
+    _pollingSuspended = suspended;
+    if (suspended) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    if (_initialized && _snapshot != null) {
+      _startPolling();
+      unawaited(refreshSnapshot(quiet: true));
+    }
   }
 
   @override
@@ -257,6 +320,8 @@ class QatController extends ChangeNotifier {
     _disposed = true;
     _timer?.cancel();
     _timer = null;
+    liveFeed?.onState = null;
+    liveFeed?.stop();
     super.dispose();
   }
 

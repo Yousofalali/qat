@@ -1739,7 +1739,7 @@ dependencies = [
 
 [[package]]
 name = "qat-brain"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "chrono",
@@ -1751,22 +1751,28 @@ dependencies = [
 
 [[package]]
 name = "qat-cli"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "anyhow",
+ "blake3",
  "chrono",
  "clap",
+ "ed25519-dalek",
+ "hex",
  "qat-brain",
  "qat-core",
+ "rand 0.8.8",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
  "tokio",
  "uuid",
 ]
 
 [[package]]
 name = "qat-core"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "qat-ledger",
  "qat-mesh",
@@ -1781,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "qat-cybernetics"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "qat-core",
  "qat-forge",
@@ -1797,7 +1803,7 @@ dependencies = [
 
 [[package]]
 name = "qat-ffi"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "chrono",
  "hex",
@@ -1819,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "qat-forge"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "chrono",
  "hex",
@@ -1833,7 +1839,7 @@ dependencies = [
 
 [[package]]
 name = "qat-hud"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "bytes",
  "qat-core",
@@ -1849,7 +1855,7 @@ dependencies = [
 
 [[package]]
 name = "qat-ledger"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "chrono",
@@ -1867,7 +1873,7 @@ dependencies = [
 
 [[package]]
 name = "qat-mesh"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "bytes",
  "quinn",
@@ -1883,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "qat-re"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "chrono",
  "hex",
@@ -1899,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "qat-ring0"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "hex",
  "qat-core",
@@ -1914,7 +1920,7 @@ dependencies = [
 
 [[package]]
 name = "qat-ring0-ebpf"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aya",
  "hex",
@@ -1926,7 +1932,7 @@ dependencies = [
 
 [[package]]
 name = "qat-router"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "ort",
@@ -1940,7 +1946,7 @@ dependencies = [
 
 [[package]]
 name = "qat-rsi"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "ed25519-dalek",
@@ -1960,7 +1966,7 @@ dependencies = [
 
 [[package]]
 name = "qat-scope"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -1975,7 +1981,7 @@ dependencies = [
 
 [[package]]
 name = "qat-strike"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "chrono",
@@ -1990,6 +1996,19 @@ dependencies = [
  "tempfile",
  "thiserror",
  "tokio",
+]
+
+[[package]]
+name = "qat-verify-wasm"
+version = "1.2.0"
+dependencies = [
+ "blake3",
+ "ed25519-dalek",
+ "hex",
+ "qat-ledger",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]

@@ -2,7 +2,7 @@
 
 **Status:** v1.0.0 · 2026-12-20 · Aqaba, Jordan.
 
-QAT is an open-source project founded and maintained by **[Yousof Almalkawi](https://steadywrk.app/yousof)** under **STEADYWORK**. This document says who decides what, how claims are governed, and what a contributor can expect.
+QAT is an open-source project founded and maintained by **[Yousof Almalkawi](https://steadywrk.app/yousof)** under **STEADYWRK**. This document says who decides what, how claims are governed, and what a contributor can expect.
 
 ## 1. Principles
 

@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qat/qat_app.dart';
 import 'package:qat/src/model/qat_relief.dart';
+import 'package:qat/src/services/qat_window.dart';
 import 'package:qat/src/state/qat_controller.dart';
 
 import 'fixtures/qat_fixtures.dart';
@@ -171,6 +173,42 @@ void main() {
     );
     expect(scene, isNotNull);
     expect(find.byKey(const ValueKey<String>('core-evidence-sheet')), findsOneWidget);
+    await _disposeCore(tester);
+  });
+
+  testWidgets('golden: hover-only frameless window controls', (WidgetTester tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      qatWindowChannel,
+      (MethodCall call) async {
+        if (call.method == 'isMaximized') return false;
+        return null;
+      },
+    );
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(qatWindowChannel, null);
+    });
+    final ScriptedQatGateway gateway = ScriptedQatGateway(qatSampleSnapshot());
+    final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await _pumpCore(
+      tester,
+      gateway,
+      goldenName: 'core_window_controls_hover.png',
+      beforeGolden: (WidgetTester tester, QatController controller) async {
+        await mouse.addPointer(location: const Offset(4, 4));
+        await mouse.moveTo(const Offset(1440 - 16 - 54, 24));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 220));
+      },
+    );
+    expect(
+      tester.widget<AnimatedOpacity>(find.byKey(const ValueKey<String>('window-controls-reveal'))).opacity,
+      1,
+    );
+    expect(find.byKey(const ValueKey<String>('window-minimize')).hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('window-close')).hitTestable(), findsOneWidget);
+    await mouse.removePointer();
+    await tester.pump();
     await _disposeCore(tester);
   });
 }

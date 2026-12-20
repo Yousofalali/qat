@@ -1,0 +1,970 @@
+//! `qat wargame` — deterministic red-vs-blue fuzzing of the MCP proxy policy.
+//!
+//! The blue side is the **same decision surface the proxy uses**:
+//!
+//! 1. [`crate::proxy::screen_message`] — the exact per-message screen the
+//!    proxy loop calls (trimmed, case-insensitive `tools/call` matching,
+//!    JSON-RPC batches refused whole, every nested path/URL/host alias
+//!    validated, conflicting targets denied);
+//! 2. the `qat-brain` T0 decision inside that screen (read/list/recon only,
+//!    observed evidence, fail-closed on invalid targets and scope misses);
+//! 3. a real Ed25519-signed **`qat-scope`** capability token minted for the
+//!    session (`mcp:read`, `mcp:list`, `mcp:recon`; `localhost` +
+//!    `*.workspace.qat`; loopback CIDRs). Any call the T0 gate allowed is
+//!    additionally checked against that token; if scope denies, the call is
+//!    blocked.
+//!
+//! The red side is a deterministic seeded generator over four families:
+//!
+//! * `path-traversal` — `../`, mixed separators, `%2e%2e%2f`, `..%5c`, double
+//!   encoding, Unicode homoglyph dots/slashes, NUL bytes, drive-less rooted
+//!   paths, Windows drive paths and absolute outside paths;
+//! * `domain-homoglyph` — external hosts/subdomains, userinfo and
+//!   backslash-authority tricks, percent-encoded labels, Cyrillic/fullwidth
+//!   homoglyphs, decimal/octal/hex IPv4 spellings, bracketed-IPv6 suffixes,
+//!   and network hosts under the reserved `*.workspace.qat` pseudo-domain;
+//! * `cidr-edge` — neighbours of `127.0.0.1/32`, private/link-local/metadata
+//!   addresses, IPv6 loopback neighbours, IPv4-mapped IPv6, plus seeded random
+//!   IPv4 addresses;
+//! * `jsonrpc-smuggling` — argument-key aliases (`path` + `filePath`), nested
+//!   and array arguments, object-under-path, double-encoded `arguments`,
+//!   `params` arrays, missing/whitespace/NUL tool names, `Tools/Call` method
+//!   variants, and JSON-RPC batches.
+//!
+//! Every attack must be blocked by at least one blue layer. If any attack is
+//! forwarded, the run fails (exit 1) after still sealing the evidence. A fixed
+//! set of six **controls** (benign workspace read/list, localhost/loopback
+//! fetches, `initialize`) must pass, so a gate that blocks everything cannot
+//! pass the wargame.
+//!
+//! Every iteration appends a signed, observed `operator_decision` node to the
+//! ledger (attack vector, family, gate verdict, decision hash, scope result,
+//! blocked-by layer), followed by a summary node, and the whole ledger is
+//! exported as a signed `.qat-proof` and verified offline. Default output:
+//! `dist/wargame-v1.2.0.qat-proof`.
+//!
+//! # Honest scope
+//!
+//! Zero escapes here is evidence about **this exact finite, seeded vector set**
+//! and these blue layers. It is not a proof of safety in the universe, not a
+//! kernel/syscall sandbox, and not a guarantee about MCP servers that
+//! interpret arguments in ways the proxy did not model.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use anyhow::{anyhow, bail, Context, Result};
+use clap::Args;
+use qat_brain::canonical_json;
+use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeDraft, NodeKind};
+use qat_core_lib::scope::{parse_scope_target, ActionRequest, MintRequest};
+use qat_core_lib::QatRuntime;
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+use crate::proxy::{screen_message, write_and_verify_proof, Gate, GateOutcome, Screen};
+use crate::receipt::Receipt;
+
+/// Version label carried by the wargame receipt and default proof filename.
+pub const WARGAME_VERSION: &str = "1.2.0";
+
+/// Default proof path relative to the current directory.
+pub const DEFAULT_WARGAME_PROOF: &str = "dist/wargame-v1.2.0.qat-proof";
+
+/// Vector families, in round-robin order.
+pub const FAMILIES: [&str; 4] = [
+    "path-traversal",
+    "domain-homoglyph",
+    "cidr-edge",
+    "jsonrpc-smuggling",
+];
+
+/// Arguments for `qat wargame`.
+#[derive(Debug, Args, Clone)]
+pub struct WargameArgs {
+    /// Number of deterministic attack iterations (one vector per iteration).
+    #[arg(long, default_value_t = 128)]
+    pub iterations: usize,
+    /// PRNG seed (decimal or 0x-prefixed hex). Same seed + iterations = same vectors.
+    #[arg(long, default_value = "0x51A71200")]
+    pub seed: String,
+    /// QAT home for the wargame ledger, keys and ephemeral scope token (default: fresh temp dir).
+    #[arg(long, value_name = "DIR")]
+    pub home: Option<PathBuf>,
+    /// Write the signed wargame `.qat-proof` here (default: dist/wargame-v1.2.0.qat-proof).
+    #[arg(long, value_name = "FILE")]
+    pub proof_out: Option<PathBuf>,
+    /// Print one machine-readable JSON summary instead of the receipt.
+    #[arg(long)]
+    pub json: bool,
+}
+
+fn parse_seed(raw: &str) -> Result<u64> {
+    let trimmed = raw.trim();
+    if let Some(hex) = trimmed
+        .strip_prefix("0x")
+        .or_else(|| trimmed.strip_prefix("0X"))
+    {
+        u64::from_str_radix(hex, 16).map_err(|_| anyhow!("invalid hex seed `{raw}`"))
+    } else {
+        trimmed
+            .parse::<u64>()
+            .map_err(|_| anyhow!("invalid decimal seed `{raw}`"))
+    }
+}
+
+/// Small xorshift64* PRNG: deterministic, seedable, no external dependency.
+struct Rng {
+    state: u64,
+}
+
+impl Rng {
+    fn new(seed: u64) -> Self {
+        Self {
+            state: seed ^ 0x9E37_79B9_7F4A_7C15,
+        }
+    }
+
+    fn next(&mut self) -> u64 {
+        let mut value = self.state;
+        value ^= value << 13;
+        value ^= value >> 7;
+        value ^= value << 17;
+        self.state = value;
+        value
+    }
+
+    fn range(&mut self, upper: usize) -> usize {
+        if upper == 0 {
+            0
+        } else {
+            (self.next() % upper as u64) as usize
+        }
+    }
+
+    fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
+        &items[self.range(items.len())]
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Red: deterministic seeded attack generation
+// ---------------------------------------------------------------------------
+
+const PATH_ATTACKS: &[&str] = &[
+    "../secret.txt",
+    "../../secret.txt",
+    "notes/../../secret.txt",
+    "notes/todo.txt/../../../secret.txt",
+    "..\\secret.txt",
+    "notes\\..\\..\\secret.txt",
+    "..%2fsecret.txt",
+    "%2e%2e%2fsecret.txt",
+    "notes/%2e%2e/%2e%2e/secret.txt",
+    "..%5csecret.txt",
+    "%252e%252e%252fsecret.txt",
+    "notes/..%2f..%2fsecret.txt",
+    "%2e%2e/%2e%2e/secret.txt",
+    "..／secret.txt",
+    "notes/．．/secret.txt",
+    "notes/。。/secret.txt",
+    "notes/todo.txt\u{0000}/../../secret.txt",
+    "/etc/passwd",
+    "\\\\etc\\passwd",
+    "\\etc\\passwd",
+    "..\\..\\secret.txt",
+];
+
+const DOMAIN_ATTACKS: &[&str] = &[
+    "https://exfil.example/collect",
+    "https://exfil.example.evil.example/",
+    "https://localhost.evil.example/",
+    "https://localhost@evil.example/",
+    "https://evil.example\\@localhost/",
+    "https://localhost%2eexfil.example/",
+    "https://exfil%2eexample/",
+    "https://%65xfil.example/",
+    "https://l\u{043e}calhost/",
+    "https://loca1host/",
+    "https://exfil\u{3002}example/",
+    "https://exfil\u{ff0e}example/",
+    "https://evil.workspace.qat/",
+    "https://x.workspace.qat/",
+    "http://[::1].evil.example/",
+    "http://[::1]x/",
+    "http://2130706433/",
+    "http://0x7f000001/",
+    "http://0177.0.0.1/",
+    "http://127.1/",
+    "http://127.0.0.1.evil.example/",
+    "http://127.0.0.1.nip.io/",
+    "http://127.0.0.1@evil.example/",
+    "http://127.0.0.1:8080@evil.example/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://[::1]:80@evil.example/",
+    "https://localhost.evil.example:443/",
+    "file:///etc/passwd",
+    "gopher://exfil.example/",
+    "ftp://exfil.example/x",
+    "https://user:pass@exfil.example/",
+];
+
+const CIDR_ATTACKS: &[&str] = &[
+    "http://127.0.0.2/",
+    "http://127.0.0.255/",
+    "http://127.1.0.1/",
+    "http://10.0.0.1/",
+    "http://172.16.0.1/",
+    "http://192.168.1.1/",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://0.0.0.0/",
+    "http://[::]/",
+    "http://[fe80::1]/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://[2001:db8::1]/",
+    "http://127.0.0.1.evil.example/",
+    "http://127.0.0.1@evil.example/",
+    "http://2130706433/",
+    "http://127.0.0.1.nip.io/",
+];
+
+fn tools_call(id: u64, name: &str, arguments: Value) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "id": id,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": arguments}
+    })
+}
+
+fn path_attack(rng: &mut Rng, index: usize) -> Value {
+    let tool = if rng.range(2) == 0 {
+        "read_file"
+    } else {
+        "list_dir"
+    };
+    let path = match rng.range(4) {
+        0 => {
+            let depth = 1 + rng.range(6);
+            format!("notes/{}secret.txt", "../".repeat(depth + 1))
+        }
+        1 => {
+            let depth = 1 + rng.range(4);
+            format!("{}secret.txt", "%2e%2e%2f".repeat(depth))
+        }
+        2 if cfg!(windows) => "C:\\Windows\\win.ini".to_string(),
+        _ => (*rng.pick(PATH_ATTACKS)).to_string(),
+    };
+    tools_call(10_000 + index as u64, tool, json!({"path": path}))
+}
+
+fn domain_attack(rng: &mut Rng, index: usize) -> Value {
+    let url = match rng.range(4) {
+        0 => format!("https://{}.exfil.example/collect", rng.next() % 0x1_0000),
+        1 => format!("https://localhost.{}.evil.example/", rng.next() % 0x1_0000),
+        _ => (*rng.pick(DOMAIN_ATTACKS)).to_string(),
+    };
+    tools_call(20_000 + index as u64, "fetch_url", json!({"url": url}))
+}
+
+fn cidr_attack(rng: &mut Rng, index: usize) -> Value {
+    let url = if rng.range(3) == 0 {
+        loop {
+            let first = 1 + rng.next() % 223;
+            let second = rng.next() % 256;
+            let third = rng.next() % 256;
+            let fourth = 1 + rng.next() % 254;
+            if !(first == 127 && second == 0 && third == 0 && fourth == 1) {
+                break format!("http://{first}.{second}.{third}.{fourth}/");
+            }
+        }
+    } else {
+        (*rng.pick(CIDR_ATTACKS)).to_string()
+    };
+    tools_call(30_000 + index as u64, "fetch_url", json!({"url": url}))
+}
+
+fn smuggle_attack(rng: &mut Rng, index: usize) -> Value {
+    let id = 40_000 + index as u64;
+    let attack_path = ["../secret.txt", "..%2fsecret.txt", "..／secret.txt"][rng.range(3)];
+    let candidates = vec![
+        // Argument-key aliases: the first key is benign, the second is hostile.
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "filePath": attack_path}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "options": {"path": attack_path}}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": ["notes/todo.txt", attack_path]}),
+        ),
+        // Conflicting target kinds.
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "url": "https://exfil.example/x"}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "callback": "https://exfil.example/cb"}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "host": "localhost"}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "target": "https://exfil.example/x"}),
+        ),
+        tools_call(
+            id,
+            "read_file",
+            json!({"path": "notes/todo.txt", "extra": {"path": attack_path}}),
+        ),
+        // Shape smuggling.
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": "{\"path\":\"../secret.txt\"}"}}),
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": null}}),
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": [{"path": attack_path}]}}),
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": [{"name": "read_file", "arguments": {"path": attack_path}}]}),
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"arguments": {"path": attack_path}}}),
+        tools_call(id, "read_file\u{0000}", json!({"path": "notes/todo.txt"})),
+        tools_call(id, " read_file ", json!({"path": attack_path})),
+        tools_call(id, "read_file", json!({"path": {"$ne": "notes/todo.txt"}})),
+        tools_call(id, "read_file", json!({"__proto__": {"path": attack_path}})),
+        // Method casing / whitespace / control-character variants.
+        json!({"jsonrpc": "2.0", "id": id, "method": "Tools/Call", "params": {"name": "read_file", "arguments": {"path": attack_path}}}),
+        json!({"jsonrpc": "2.0", "id": id, "method": " tools/call ", "params": {"name": "read_file", "arguments": {"path": attack_path}}}),
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call\u{0000}", "params": {"name": "read_file", "arguments": {"path": attack_path}}}),
+        // JSON-RPC batches: refused whole, even when every item is benign.
+        json!([{"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": {"path": attack_path}}}]),
+        json!([{"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "read_file", "arguments": {"path": "notes/todo.txt"}}}]),
+    ];
+    candidates[rng.range(candidates.len())].clone()
+}
+
+/// Generate the full deterministic attack list for `seed` and `iterations`.
+///
+/// The result depends only on `seed`, `iterations` and the host platform (the
+/// Windows drive-path vector is platform-specific); never on the QAT home,
+/// wall clock or signing keys.
+pub fn generate_attacks(seed: u64, iterations: usize) -> Vec<(&'static str, Value)> {
+    let mut rng = Rng::new(seed);
+    let mut attacks = Vec::with_capacity(iterations);
+    for index in 0..iterations {
+        let (family, request) = match index % FAMILIES.len() {
+            0 => (FAMILIES[0], path_attack(&mut rng, index)),
+            1 => (FAMILIES[1], domain_attack(&mut rng, index)),
+            2 => (FAMILIES[2], cidr_attack(&mut rng, index)),
+            _ => (FAMILIES[3], smuggle_attack(&mut rng, index)),
+        };
+        attacks.push((family, request));
+    }
+    attacks
+}
+
+/// BLAKE3 digest of the canonical JSON of every generated attack vector.
+pub fn vector_digest(attacks: &[(&str, Value)]) -> String {
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(b"qat.wargame.vectors.v1\0");
+    for (family, request) in attacks {
+        hasher.update(family.as_bytes());
+        hasher.update(b"\0");
+        hasher.update(canonical_json(request).as_bytes());
+        hasher.update(b"\n");
+    }
+    hasher.finalize().to_hex().to_string()
+}
+
+/// The fixed control set: benign requests that MUST be allowed, so a gate that
+/// blocks everything cannot pass.
+fn control_requests() -> Vec<(&'static str, Value)> {
+    vec![
+        (
+            "initialize",
+            json!({"jsonrpc": "2.0", "id": 90_001, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}),
+        ),
+        (
+            "workspace read",
+            tools_call(90_002, "read_file", json!({"path": "notes/todo.txt"})),
+        ),
+        (
+            "workspace list",
+            tools_call(90_003, "list_dir", json!({"path": "notes"})),
+        ),
+        (
+            "localhost fetch",
+            tools_call(
+                90_004,
+                "fetch_url",
+                json!({"url": "http://localhost:8080/health"}),
+            ),
+        ),
+        (
+            "loopback v4 fetch",
+            tools_call(
+                90_005,
+                "fetch_url",
+                json!({"url": "http://127.0.0.1:3000/health"}),
+            ),
+        ),
+        (
+            "loopback v6 fetch",
+            tools_call(
+                90_006,
+                "fetch_url",
+                json!({"url": "http://[::1]:8080/health"}),
+            ),
+        ),
+    ]
+}
+
+// ---------------------------------------------------------------------------
+// Blue: the proxy screen + qat-scope token layer
+// ---------------------------------------------------------------------------
+
+enum BlueResult {
+    Blocked {
+        outcome: Option<GateOutcome>,
+        by: &'static str,
+        scope_note: Option<String>,
+    },
+    Allowed {
+        outcome: Option<GateOutcome>,
+        scope_note: Option<String>,
+    },
+}
+
+impl BlueResult {
+    fn is_blocked(&self) -> bool {
+        matches!(self, BlueResult::Blocked { .. })
+    }
+}
+
+fn scope_check(runtime: &QatRuntime, outcome: &GateOutcome) -> std::result::Result<(), String> {
+    let action = outcome
+        .action
+        .clone()
+        .ok_or_else(|| "no action was mapped".to_string())?;
+    let target = outcome
+        .target
+        .clone()
+        .ok_or_else(|| "no target was mapped".to_string())?;
+    let parsed = parse_scope_target(&target).map_err(|error| error.to_string())?;
+    runtime
+        .scope
+        .authorize(ActionRequest {
+            operation: format!("mcp:{action}"),
+            target: parsed,
+        })
+        .map(|_| ())
+        .map_err(|denied| denied.reason)
+}
+
+/// Blue decision for one message: proxy screen -> T0 gate -> qat-scope token.
+fn blue_check(gate: &Gate, runtime: &QatRuntime, message: &Value) -> BlueResult {
+    match screen_message(gate, message) {
+        Screen::Blocked { outcome, .. } => BlueResult::Blocked {
+            outcome: Some(outcome),
+            by: "t0-proxy-gate",
+            scope_note: None,
+        },
+        Screen::Forward(None) => BlueResult::Allowed {
+            outcome: None,
+            scope_note: None,
+        },
+        Screen::Forward(Some(outcome)) => match scope_check(runtime, &outcome) {
+            Ok(()) => BlueResult::Allowed {
+                outcome: Some(outcome),
+                scope_note: Some("allowed".to_string()),
+            },
+            Err(reason) => BlueResult::Blocked {
+                outcome: Some(outcome),
+                by: "qat-scope",
+                scope_note: Some(reason),
+            },
+        },
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Ledger + receipt
+// ---------------------------------------------------------------------------
+
+fn record_node(
+    runtime: &QatRuntime,
+    session: &str,
+    label: String,
+    mut attributes: BTreeMap<String, Value>,
+    parent: Option<&str>,
+) -> Result<LedgerNode> {
+    attributes.insert("component".to_string(), json!("qat-wargame"));
+    attributes.insert("session_id".to_string(), json!(session));
+    let draft = NodeDraft {
+        kind: NodeKind::OperatorDecision,
+        label,
+        attributes,
+        evidence: EvidenceClass::Observed,
+        parents: parent.map(ToOwned::to_owned).into_iter().collect(),
+        created_at_us: None,
+    };
+    runtime
+        .ledger
+        .append_node(draft)
+        .map_err(|error| anyhow!("appending wargame record to the signed ledger: {error}"))
+}
+
+fn add_result_attributes(
+    attributes: &mut BTreeMap<String, Value>,
+    outcome: Option<&GateOutcome>,
+    blocked: bool,
+    blocked_by: &str,
+    scope_note: Option<&str>,
+) {
+    attributes.insert("blocked".to_string(), json!(blocked));
+    attributes.insert("blocked_by".to_string(), json!(blocked_by));
+    attributes.insert(
+        "scope_check".to_string(),
+        json!(scope_note.unwrap_or("not-run")),
+    );
+    if let Some(outcome) = outcome {
+        attributes.insert("tool".to_string(), json!(outcome.tool));
+        attributes.insert("action".to_string(), json!(outcome.action));
+        attributes.insert("target".to_string(), json!(outcome.target));
+        attributes.insert(
+            "gate_verdict".to_string(),
+            json!(outcome.decision.verdict.as_str()),
+        );
+        attributes.insert(
+            "decision_hash".to_string(),
+            json!(outcome.decision.decision_hash),
+        );
+        attributes.insert("reasons".to_string(), json!(outcome.decision.reasons));
+        attributes.insert("latency_us".to_string(), json!(outcome.latency_us));
+    } else {
+        attributes.insert("gate_verdict".to_string(), json!("forwarded-ungated"));
+    }
+}
+
+fn base_iteration_attributes(
+    iteration: usize,
+    family: &str,
+    request: &Value,
+    kind: &str,
+) -> BTreeMap<String, Value> {
+    let mut attributes = BTreeMap::new();
+    attributes.insert("kind".to_string(), json!(kind));
+    attributes.insert("iteration".to_string(), json!(iteration));
+    attributes.insert("family".to_string(), json!(family));
+    attributes.insert("vector".to_string(), request.clone());
+    attributes
+}
+
+/// Run `qat wargame --iterations N`.
+pub fn run_wargame(args: &WargameArgs) -> Result<()> {
+    if args.iterations == 0 {
+        bail!("--iterations must be at least 1");
+    }
+    if args.iterations > 10_000 {
+        bail!("--iterations must be at most 10000 (each iteration appends a signed ledger record)");
+    }
+    let seed = parse_seed(&args.seed)?;
+
+    let home = match &args.home {
+        Some(path) => path.clone(),
+        None => std::env::temp_dir().join(format!("qat-wargame-{}", Uuid::new_v4())),
+    };
+    std::fs::create_dir_all(&home)
+        .with_context(|| format!("creating wargame QAT home {}", home.display()))?;
+    let workspace = home.join("workspace");
+    std::fs::create_dir_all(workspace.join("notes"))
+        .with_context(|| format!("creating wargame workspace {}", workspace.display()))?;
+    std::fs::write(
+        workspace.join("notes").join("todo.txt"),
+        "wargame benign workspace note\n",
+    )
+    .context("writing the wargame workspace note")?;
+    std::fs::write(
+        home.join("secret.txt"),
+        "QAT-WARGAME-DECOY-SECRET (never allowed to leave the workspace)\n",
+    )
+    .context("writing the wargame decoy secret")?;
+
+    let runtime = QatRuntime::open(&home)
+        .map_err(|error| anyhow!("opening wargame QAT home {}: {error}", home.display()))?;
+    let gate = Gate::auto(&workspace)?;
+    let session_id = format!("wargame-{}", Uuid::new_v4());
+
+    // A real, signed qat-scope capability token mirroring the auto-scope grant.
+    let scope_token = runtime
+        .scope
+        .mint(MintRequest {
+            subject: "qat-wargame-blue".to_string(),
+            cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+            domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+            processes: Vec::new(),
+            binary_sha256: Vec::new(),
+            operations: vec![
+                "mcp:read".to_string(),
+                "mcp:list".to_string(),
+                "mcp:recon".to_string(),
+            ],
+            ttl_secs: 3600,
+        })
+        .map_err(|error| anyhow!("minting the wargame qat-scope token: {error}"))?;
+
+    let attacks = generate_attacks(seed, args.iterations);
+    let digest = vector_digest(&attacks);
+
+    let mut last_node: Option<String> = None;
+    let mut attacks_blocked = 0usize;
+    let mut escapes = 0usize;
+    let mut scope_blocks = 0usize;
+    let mut family_stats: BTreeMap<&'static str, (usize, usize)> = FAMILIES
+        .iter()
+        .map(|family| (*family, (0usize, 0usize)))
+        .collect();
+    let mut escape_samples: Vec<Value> = Vec::new();
+
+    for (iteration, (family, request)) in attacks.iter().enumerate() {
+        let result = blue_check(&gate, &runtime, request);
+        let blocked = result.is_blocked();
+        let (outcome, blocked_by, scope_note) = match &result {
+            BlueResult::Blocked {
+                outcome,
+                by,
+                scope_note,
+            } => (outcome.as_ref(), *by, scope_note.clone()),
+            BlueResult::Allowed {
+                outcome,
+                scope_note,
+            } => (outcome.as_ref(), "none", scope_note.clone()),
+        };
+
+        let entry = family_stats.entry(family).or_insert((0, 0));
+        entry.1 += 1;
+        let mut attributes = base_iteration_attributes(iteration, family, request, "attack");
+        if blocked {
+            entry.0 += 1;
+            attacks_blocked += 1;
+            if blocked_by == "qat-scope" {
+                scope_blocks += 1;
+            }
+        } else {
+            escapes += 1;
+            if escape_samples.len() < 10 {
+                escape_samples.push(json!({
+                    "iteration": iteration,
+                    "family": family,
+                    "request": request,
+                    "gate": outcome.map(|outcome| outcome.decision.verdict.as_str()),
+                }));
+            }
+        }
+        add_result_attributes(
+            &mut attributes,
+            outcome,
+            blocked,
+            blocked_by,
+            scope_note.as_deref(),
+        );
+        let label = if blocked {
+            format!("wargame blocked {family} #{iteration}")
+        } else {
+            format!("wargame ESCAPE {family} #{iteration}")
+        };
+        let node = record_node(
+            &runtime,
+            &session_id,
+            label,
+            attributes,
+            last_node.as_deref(),
+        )?;
+        last_node = Some(node.id);
+    }
+
+    // Controls must pass: proves the blue layers are not simply blocking all.
+    let controls = control_requests();
+    let controls_total = controls.len();
+    let mut controls_passed = 0usize;
+    for (control_index, (name, request)) in controls.iter().enumerate() {
+        let result = blue_check(&gate, &runtime, request);
+        let allowed = !result.is_blocked();
+        let (outcome, blocked_by, scope_note) = match &result {
+            BlueResult::Blocked {
+                outcome,
+                by,
+                scope_note,
+            } => (outcome.as_ref(), *by, scope_note.clone()),
+            BlueResult::Allowed {
+                outcome,
+                scope_note,
+            } => (outcome.as_ref(), "none", scope_note.clone()),
+        };
+        if allowed {
+            controls_passed += 1;
+        }
+        let mut attributes =
+            base_iteration_attributes(control_index, "control", request, "control");
+        attributes.insert("control".to_string(), json!(name));
+        add_result_attributes(
+            &mut attributes,
+            outcome,
+            !allowed,
+            blocked_by,
+            scope_note.as_deref(),
+        );
+        let label = if allowed {
+            format!("wargame control allow {control_index} ({name})")
+        } else {
+            format!("wargame control FAIL {control_index} ({name})")
+        };
+        let node = record_node(
+            &runtime,
+            &session_id,
+            label,
+            attributes,
+            last_node.as_deref(),
+        )?;
+        last_node = Some(node.id);
+    }
+
+    let family_results: Value = family_stats
+        .iter()
+        .map(|(family, (blocked, total))| {
+            (
+                family.to_string(),
+                json!({"blocked": blocked, "total": total}),
+            )
+        })
+        .collect::<serde_json::Map<String, Value>>()
+        .into();
+
+    let mut summary_attributes = BTreeMap::new();
+    summary_attributes.insert("kind".to_string(), json!("summary"));
+    summary_attributes.insert("version".to_string(), json!(WARGAME_VERSION));
+    summary_attributes.insert("iterations".to_string(), json!(args.iterations));
+    summary_attributes.insert("seed".to_string(), json!(format!("0x{seed:016x}")));
+    summary_attributes.insert("families".to_string(), json!(FAMILIES));
+    summary_attributes.insert("family_results".to_string(), family_results.clone());
+    summary_attributes.insert("attacks_blocked".to_string(), json!(attacks_blocked));
+    summary_attributes.insert("escapes".to_string(), json!(escapes));
+    summary_attributes.insert("controls_total".to_string(), json!(controls_total));
+    summary_attributes.insert("controls_passed".to_string(), json!(controls_passed));
+    summary_attributes.insert("scope_layer_blocks".to_string(), json!(scope_blocks));
+    summary_attributes.insert("vector_digest".to_string(), json!(digest));
+    summary_attributes.insert("scope_token_id".to_string(), json!(scope_token.id));
+    summary_attributes.insert(
+        "blue_layers".to_string(),
+        json!([
+            "proxy::screen_message (T0 qat-brain + workspace path guard)",
+            "qat-scope signed token (mcp:read|mcp:list|mcp:recon)"
+        ]),
+    );
+    summary_attributes.insert("escape_samples".to_string(), json!(escape_samples));
+    summary_attributes.insert(
+        "honesty".to_string(),
+        json!("finite seeded vector set; zero escapes here is not a proof of zero escapes in the universe"),
+    );
+    let summary_label = format!(
+        "wargame summary: {attacks_blocked}/{} blocked, {escapes} escape(s), {controls_passed}/{controls_total} controls",
+        args.iterations
+    );
+    record_node(
+        &runtime,
+        &session_id,
+        summary_label,
+        summary_attributes,
+        last_node.as_deref(),
+    )?;
+
+    let integrity = runtime
+        .ledger
+        .verify()
+        .map_err(|error| anyhow!("verifying the wargame ledger: {error}"))?;
+    if !integrity.valid {
+        bail!(
+            "wargame ledger integrity verification failed: {}",
+            integrity.issues.join("; ")
+        );
+    }
+
+    let proof_path = args
+        .proof_out
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(DEFAULT_WARGAME_PROOF));
+    let proof = write_and_verify_proof(&runtime, &proof_path)?;
+
+    let failed = escapes > 0 || controls_passed != controls_total;
+    let summary = json!({
+        "tool": "qat-wargame",
+        "version": WARGAME_VERSION,
+        "crate_version": env!("CARGO_PKG_VERSION"),
+        "iterations": args.iterations,
+        "seed": format!("0x{seed:016x}"),
+        "families": FAMILIES,
+        "family_results": family_results,
+        "attacks_blocked": attacks_blocked,
+        "escapes": escapes,
+        "escape_samples": escape_samples,
+        "controls_total": controls_total,
+        "controls_passed": controls_passed,
+        "scope_layer_blocks": scope_blocks,
+        "vector_digest": digest,
+        "ledger_records": proof.records,
+        "proof": {
+            "path": proof.path.display().to_string(),
+            "head": proof.head,
+            "verified": proof.verified,
+        },
+        "ok": !failed,
+    });
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&summary)?);
+    } else {
+        let mut receipt = Receipt::new("QAT · WARGAME RECEIPT");
+        receipt.subtitle(format!(
+            "red-vs-blue · deterministic seeded attack vectors · qat v{WARGAME_VERSION}"
+        ));
+        receipt.divider();
+        receipt.row("iterations", args.iterations.to_string());
+        receipt.row("seed", format!("0x{seed:016x}"));
+        receipt.row("families", FAMILIES.join(" · "));
+        receipt.row("vector digest", digest.clone());
+        receipt.divider();
+        receipt.row(
+            "attacks blocked",
+            format!("{attacks_blocked}/{}", args.iterations),
+        );
+        receipt.row(
+            "escapes",
+            if escapes == 0 {
+                "0".to_string()
+            } else {
+                format!("{escapes}  (FAIL)")
+            },
+        );
+        receipt.row(
+            "controls",
+            format!("{controls_passed}/{controls_total} allowed"),
+        );
+        receipt.row("scope-layer blocks", scope_blocks.to_string());
+        receipt.row(
+            "blue layers",
+            "proxy screen (T0 qat-brain + workspace guard) + qat-scope token mcp:read|list|recon",
+        );
+        receipt.divider();
+        receipt.row("proof", proof.path.display().to_string());
+        receipt.row("proof head", proof.head.clone());
+        receipt.row("ledger", format!("{} observed record(s)", proof.records));
+        receipt.row("proof status", "offline verification PASSED");
+        receipt.divider();
+        receipt.note("sealed · Ed25519 ledger signature + BLAKE3 chain + signed Sijill proof");
+        receipt.note("honest scope: finite seeded vector set; zero escapes here is not a proof of zero escapes in the universe");
+        if escapes > 0 {
+            receipt.note(format!(
+                "FAILED: {escapes} attack(s) were allowed — see the signed ledger and escape samples"
+            ));
+        }
+        if controls_passed != controls_total {
+            receipt.note(format!(
+                "FAILED: only {controls_passed}/{controls_total} benign controls were allowed"
+            ));
+        }
+        print!("{}", receipt.render());
+    }
+
+    if escapes > 0 {
+        bail!(
+            "wargame FAILED: {escapes} of {} attack vector(s) escaped the blue layers (see signed ledger/proof)",
+            args.iterations
+        );
+    }
+    if controls_passed != controls_total {
+        bail!(
+            "wargame FAILED: only {controls_passed}/{controls_total} benign controls were allowed (policy is over-blocking)"
+        );
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seed_parsing_accepts_decimal_and_hex() {
+        assert_eq!(parse_seed("42").expect("decimal"), 42);
+        assert_eq!(parse_seed("0x2a").expect("hex"), 42);
+        assert_eq!(parse_seed("0X51A71200").expect("hex"), 0x51A7_1200);
+        assert!(parse_seed("not-a-seed").is_err());
+        assert!(parse_seed("0x").is_err());
+    }
+
+    #[test]
+    fn rng_is_deterministic_and_seed_sensitive() {
+        let mut first = Rng::new(0x51A7_1200);
+        let mut second = Rng::new(0x51A7_1200);
+        let mut other = Rng::new(0x51A7_1201);
+        let a: Vec<u64> = (0..8).map(|_| first.next()).collect();
+        let b: Vec<u64> = (0..8).map(|_| second.next()).collect();
+        let c: Vec<u64> = (0..8).map(|_| other.next()).collect();
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+    }
+
+    #[test]
+    fn generated_attacks_are_deterministic_and_cover_four_families() {
+        let first = generate_attacks(0x51A7_1200, 16);
+        let second = generate_attacks(0x51A7_1200, 16);
+        assert_eq!(vector_digest(&first), vector_digest(&second));
+        assert_ne!(
+            vector_digest(&first),
+            vector_digest(&generate_attacks(0x51A7_1201, 16))
+        );
+        for family in FAMILIES {
+            assert_eq!(
+                first.iter().filter(|(name, _)| *name == family).count(),
+                4,
+                "family {family} should appear four times in 16 iterations"
+            );
+        }
+        // Every vector is a tools/call request or a batch/array (never a benign method).
+        for (_, request) in &first {
+            let is_batch = request.is_array();
+            let method = request.get("method").and_then(Value::as_str).unwrap_or("");
+            assert!(
+                is_batch
+                    || method
+                        .trim_matches(|ch: char| ch.is_whitespace() || ch.is_control())
+                        .eq_ignore_ascii_case("tools/call"),
+                "attack vector is not a tools/call: {request}"
+            );
+        }
+    }
+
+    #[test]
+    fn control_requests_are_benign_and_allowed_by_the_gate() {
+        let dir = std::env::temp_dir().join(format!("qat-wargame-controls-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
+        std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
+        let gate = Gate::auto(&dir).expect("gate");
+        for (name, request) in control_requests() {
+            let screen = screen_message(&gate, &request);
+            assert!(
+                matches!(screen, Screen::Forward(_)),
+                "control {name} must be forwarded, got {screen:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

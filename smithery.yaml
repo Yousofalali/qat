@@ -1,0 +1,18 @@
+# Smithery MCP registry descriptor for QAT — the open Agent Flight Recorder.
+# The server is a local stdlib-Python stdio MCP server (no network, no credentials).
+# Run from the repository root after `cargo build --release -p qat-cli` (or point QAT_BIN).
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      qatBin:
+        type: string
+        description: "Optional path to the qat binary (defaults to target/release/qat.exe, dist/qat/qat.exe or PATH)."
+    additionalProperties: false
+  commandFunction: |-
+    (config) => ({
+      command: 'python',
+      args: ['mcp/qat_mcp_server.py'],
+      env: config.qatBin ? { QAT_BIN: config.qatBin } : {}
+    })

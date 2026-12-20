@@ -1,0 +1,289 @@
+{
+  "format": "qat-sijill/1",
+  "issued_at_us": 1797785438275729,
+  "ledger_public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2",
+  "snapshot": {
+    "as_of_us": 1797785438212812,
+    "head": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+    "records": [
+      {
+        "record_type": "node",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "node": {
+          "id": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+          "kind": "operator_decision",
+          "label": "Agent - workspace assistant",
+          "attributes": {
+            "decision_hash": "c1d9aa9276c8d598d832b27bb5d5d421c4ac9bbd10b45957cf2039062a026eca",
+            "note": "operator approved a scoped workspace read",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "verdict": "allow"
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 1,
+          "created_at_us": 1797785437831267,
+          "blake3": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+          "sha256": "94bb188c160fe9f2a71906061e71a200d0b31f4a05c014b1cc3dd116028a6751",
+          "signature": "d4a47388f6501ce028f733298b9ef72f4ab41d1bcf6bcf298984838163519f80aaaa8ab6cc49bf47ebb64db903afc8f7870664933821f4946131fd88d0365b02",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+        "node": {
+          "id": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+          "kind": "skill_artifact",
+          "label": "Capability token - read workspace",
+          "attributes": {
+            "allowed_domains": [
+              "workspace.local"
+            ],
+            "allowed_operations": [
+              "read",
+              "inspect"
+            ],
+            "grant": "scope-7f3a"
+          },
+          "evidence": "observed",
+          "parents": [
+            "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11"
+          ],
+          "sequence": 2,
+          "created_at_us": 1797785437903232,
+          "blake3": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+          "sha256": "a80c905d29960bf2d03f89bb7ea682ea6ac6196b7fd75158402271a3adfd1fa2",
+          "signature": "b26e67f9a29d165c20646698f56ee8e8735234730ad9627e2ba69305ba624dba5d47ee70ebe6728cf26c54677c07fd384cc178e0cf16f5cdedc84a686a29450a",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+        "node": {
+          "id": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+          "kind": "syscall_event",
+          "label": "Tool call - read workspace/payroll.csv",
+          "attributes": {
+            "path": "workspace/notes.md",
+            "result": "observed",
+            "tool": "fs.read"
+          },
+          "evidence": "observed",
+          "parents": [
+            "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9"
+          ],
+          "sequence": 3,
+          "created_at_us": 1797785437965929,
+          "blake3": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+          "sha256": "b0d964bbe36137c1978ae03dce130250198780768fffb52ca5a2abc5b1860e4d",
+          "signature": "155a210f6bc463d1c26edf79f3c7388747e740b404d87ddae263a5827966e6c2adbf674a1db0d72a5641727e43ec532dcfbe6c5cec2b2106652cce9eb1d16707",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+        "node": {
+          "id": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+          "kind": "host",
+          "label": "Target - workspace.local (10.20.0.5)",
+          "attributes": {
+            "hostname": "workspace.local",
+            "ip": "10.20.0.5"
+          },
+          "evidence": "observed",
+          "parents": [
+            "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7"
+          ],
+          "sequence": 4,
+          "created_at_us": 1797785438028587,
+          "blake3": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+          "sha256": "77fe09b4f08cd0330a730f35ef31353eae946e0e039bf45e9e233fe116edcd45",
+          "signature": "63adbef986fbdc2497c535a69a0798c20880d0d2325eec3a399cc0c8848ff07059e3da52ad93208e94115137ccb3d6b9b86d34032ca23fcde792318ed3ab1c07",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "edge",
+        "prev_hash": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+        "edge": {
+          "id": "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968",
+          "from": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+          "to": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+          "relation": "grants",
+          "evidence": "observed",
+          "sequence": 5,
+          "created_at_us": 1797785438090553,
+          "blake3": "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968",
+          "sha256": "a0ff0c80cf9b3bf76cc9d11ae6efb47f938b04b382ac275778a28768234cd6df",
+          "signature": "6f1cf91dc988c52f1c35f192ff9535ef62f1a5bafd865b1aa7ad9aaed3fb89ad93767b560fb56ab48fa770de97898fb9c491856c7e26ea4f503bf7f700cd0f09",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "edge",
+        "prev_hash": "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968",
+        "edge": {
+          "id": "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3",
+          "from": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+          "to": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+          "relation": "authorizes",
+          "evidence": "observed",
+          "sequence": 6,
+          "created_at_us": 1797785438150820,
+          "blake3": "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3",
+          "sha256": "8d8fad860ba3f62d092c3f677a1be3631c4188ad3518f859e01b7ea9f0803baf",
+          "signature": "e689a5a7210bb145276286d8b19bb0a9ac7e90244a6171e3dc688f814ae005e750de33e3ca5857792210cc092e81143691740ca5f8efb0fd7d13786a55a14d09",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      },
+      {
+        "record_type": "edge",
+        "prev_hash": "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3",
+        "edge": {
+          "id": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+          "from": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+          "to": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+          "relation": "reads",
+          "evidence": "observed",
+          "sequence": 7,
+          "created_at_us": 1797785438212812,
+          "blake3": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+          "sha256": "179d25b54a0eed597d8ce3c50bcee1b7cad372742a7cb0815987c863265b1808",
+          "signature": "11c14d95264cbf2a8d90dce1a6ffa92c1640ba0af4a72ccc42317514eda5aec514f78709d7b72375f8bce991e6128b2d3e82953bb083ffe305f490e15584ae0e",
+          "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+        }
+      }
+    ],
+    "nodes": {
+      "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7": {
+        "id": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+        "kind": "syscall_event",
+        "label": "Tool call - read workspace/payroll.csv",
+        "attributes": {
+          "path": "workspace/notes.md",
+          "result": "observed",
+          "tool": "fs.read"
+        },
+        "evidence": "observed",
+        "parents": [
+          "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9"
+        ],
+        "sequence": 3,
+        "created_at_us": 1797785437965929,
+        "blake3": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+        "sha256": "b0d964bbe36137c1978ae03dce130250198780768fffb52ca5a2abc5b1860e4d",
+        "signature": "155a210f6bc463d1c26edf79f3c7388747e740b404d87ddae263a5827966e6c2adbf674a1db0d72a5641727e43ec532dcfbe6c5cec2b2106652cce9eb1d16707",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      },
+      "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11": {
+        "id": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+        "kind": "operator_decision",
+        "label": "Agent - workspace assistant",
+        "attributes": {
+          "decision_hash": "c1d9aa9276c8d598d832b27bb5d5d421c4ac9bbd10b45957cf2039062a026eca",
+          "note": "operator approved a scoped workspace read",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "verdict": "allow"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 1,
+        "created_at_us": 1797785437831267,
+        "blake3": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+        "sha256": "94bb188c160fe9f2a71906061e71a200d0b31f4a05c014b1cc3dd116028a6751",
+        "signature": "d4a47388f6501ce028f733298b9ef72f4ab41d1bcf6bcf298984838163519f80aaaa8ab6cc49bf47ebb64db903afc8f7870664933821f4946131fd88d0365b02",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      },
+      "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0": {
+        "id": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+        "kind": "host",
+        "label": "Target - workspace.local (10.20.0.5)",
+        "attributes": {
+          "hostname": "workspace.local",
+          "ip": "10.20.0.5"
+        },
+        "evidence": "observed",
+        "parents": [
+          "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7"
+        ],
+        "sequence": 4,
+        "created_at_us": 1797785438028587,
+        "blake3": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+        "sha256": "77fe09b4f08cd0330a730f35ef31353eae946e0e039bf45e9e233fe116edcd45",
+        "signature": "63adbef986fbdc2497c535a69a0798c20880d0d2325eec3a399cc0c8848ff07059e3da52ad93208e94115137ccb3d6b9b86d34032ca23fcde792318ed3ab1c07",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      },
+      "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9": {
+        "id": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+        "kind": "skill_artifact",
+        "label": "Capability token - read workspace",
+        "attributes": {
+          "allowed_domains": [
+            "workspace.local"
+          ],
+          "allowed_operations": [
+            "read",
+            "inspect"
+          ],
+          "grant": "scope-7f3a"
+        },
+        "evidence": "observed",
+        "parents": [
+          "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11"
+        ],
+        "sequence": 2,
+        "created_at_us": 1797785437903232,
+        "blake3": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+        "sha256": "a80c905d29960bf2d03f89bb7ea682ea6ac6196b7fd75158402271a3adfd1fa2",
+        "signature": "b26e67f9a29d165c20646698f56ee8e8735234730ad9627e2ba69305ba624dba5d47ee70ebe6728cf26c54677c07fd384cc178e0cf16f5cdedc84a686a29450a",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      }
+    },
+    "edges": {
+      "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3": {
+        "id": "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3",
+        "from": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+        "to": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+        "relation": "authorizes",
+        "evidence": "observed",
+        "sequence": 6,
+        "created_at_us": 1797785438150820,
+        "blake3": "419d8004c6ab47a04b1fbc3d7a721f7f79fad02392c453d25e43fa4dc7ac48b3",
+        "sha256": "8d8fad860ba3f62d092c3f677a1be3631c4188ad3518f859e01b7ea9f0803baf",
+        "signature": "e689a5a7210bb145276286d8b19bb0a9ac7e90244a6171e3dc688f814ae005e750de33e3ca5857792210cc092e81143691740ca5f8efb0fd7d13786a55a14d09",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      },
+      "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b": {
+        "id": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+        "from": "68d03b3ecbf977152a11885fe1937f61b9f4e3528774a9bb2eec9e20abda4dc7",
+        "to": "bdfac93fca003881915135a17aa93f84781594d60d8afc3202516f88328df9b0",
+        "relation": "reads",
+        "evidence": "observed",
+        "sequence": 7,
+        "created_at_us": 1797785438212812,
+        "blake3": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+        "sha256": "179d25b54a0eed597d8ce3c50bcee1b7cad372742a7cb0815987c863265b1808",
+        "signature": "11c14d95264cbf2a8d90dce1a6ffa92c1640ba0af4a72ccc42317514eda5aec514f78709d7b72375f8bce991e6128b2d3e82953bb083ffe305f490e15584ae0e",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      },
+      "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968": {
+        "id": "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968",
+        "from": "7b44cbc714fd169fd566991bb667626a0028109d6129087b5c5912972417fc11",
+        "to": "dfaef09528930566535e14fa201208564947328a0f9c7bc9d3cf686f26cc6be9",
+        "relation": "grants",
+        "evidence": "observed",
+        "sequence": 5,
+        "created_at_us": 1797785438090553,
+        "blake3": "baf9e2ccefdb5859a24f59ef5a867b3f8a1d192a137985795fd01aee3d0d2968",
+        "sha256": "a0ff0c80cf9b3bf76cc9d11ae6efb47f938b04b382ac275778a28768234cd6df",
+        "signature": "6f1cf91dc988c52f1c35f192ff9535ef62f1a5bafd865b1aa7ad9aaed3fb89ad93767b560fb56ab48fa770de97898fb9c491856c7e26ea4f503bf7f700cd0f09",
+        "public_key": "4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2"
+      }
+    }
+  },
+  "bundle_hash": "b9620417a4e27175b566e6735a164fd560ddf607b30edbf9b2324d18434e28bc",
+  "signature": "81e669a149ca2954ccda41fdc1c9a0b0d838298bc2cc88a0535c23a2ca67607ec2b5f7d89c1a230fb55fc7d1e7ebae0195d1ca06cf2b7a9a2d733312d2c9200e"
+}

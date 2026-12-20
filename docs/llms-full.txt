@@ -170,3 +170,17 @@ in `sbom/`, `sbom/SHA256SUMS.txt` (Rust crates only).
 - [../bench/qat-bench-v0/suite.json](../bench/qat-bench-v0/suite.json) — registered tasks and pass bars.
 
 *Last curated: 2026-12-20. If this file conflicts with linked evidence, the evidence wins; report the discrepancy.*
+
+## v1.1.0 additions (2026-12-20)
+
+- **qat-brain T0** — deterministic offline decision core; `qat brain decide --input <file|->` returns `allow | deny | review` with reasons, `policy_version` and a BLAKE3 `decision_hash`. 18 unit + 2 integration tests. Measured single-host median 3,400 ns (parsed request) / 5,600 ns (JSON+decide), 20,000 iterations — not a benchmark claim.
+- **Browser WASM playground** — https://yousofalali.github.io/qat/ runs the real `qat-brain` T0 core compiled to `wasm32-wasip1` (212,473 B) through a small WASI preview1 shim (`docs/wasm/wasi_shim.js`, `docs/wasm/qat_brain.wasm`). Zero install, no server.
+- **MCP server** — `mcp/qat_mcp_server.py` (stdlib only, stdio JSON-RPC 2.0, protocol 2025-06-18) exposes `qat_doctor`, `qat_brain_decide`, `qat_scope_check`, `qat_ledger_verify`, `qat_proof_verify`. `mcp/configure.py --print`; `.claude-plugin/plugin.json`.
+- **Silicon receipts** — `benchmarks/run_shootout.py` → `benchmarks/RESULTS.json`; `docs/HARDWARE_MATRIX.md`; `docs/SILICON_TELEMETRY.md`; `docs/assets/qat-verdict.svg`.
+- **Gauntlet** — `python scripts/gauntlet.py` (20k stress + scope/ledger/proof tour + verdict regen).
+- **Stream kit** — `stream-studio/` (OBS overlay, telemetry bridge, clip slicer) — not part of the product claim surface.
+- **Vectors** — `docs/assets/hero-banner-animated.svg`, `docs/assets/architecture.svg`.
+- **Discovery** — `docs/.well-known/mcp.json`, `docs/.well-known/agent.json`, `smithery.yaml`, `glama.json`, `docs/assets/qat-schema.jsonld`, `llms.txt`.
+- Boundaries unchanged: Linux / Ring-0 **UNVERIFIED**; ONNX/NPU not benchmarked (0/4 models active); QAT Bench v0 4/12 tasks (6 L1 claims, no baseline, no "#1"); `qat-brain` is T0 only.
+
+*Appended 2026-12-20 for v1.1.0/v1.2.0; the evidence in linked docs wins on conflict.*

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "name": "qat",
+  "title": "QAT — the open Agent Flight Recorder",
+  "description": "Local MCP server exposing QAT's deterministic T0 decision core, default-deny scope check, evidence ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0, no network, no credentials.",
+  "version": "1.2.0",
+  "repository": "https://github.com/Yousofalali/qat",
+  "homepage": "https://yousofalali.github.io/qat/",
+  "license": "Apache-2.0",
+  "transport": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["mcp/qat_mcp_server.py"],
+    "env": { "QAT_BIN": "target/release/qat.exe" }
+  },
+  "protocolVersion": "2025-06-18",
+  "tools": [
+    { "name": "qat_doctor", "description": "Host capability report (ledger, wasm32, HUD, WSL2/Ring-0 status). Read-only." },
+    { "name": "qat_brain_decide", "description": "Deterministic offline T0 decision: allow | deny | review + reasons + BLAKE3 decision_hash." },
+    { "name": "qat_scope_check", "description": "Default-deny capability check for {operation, target}." },
+    { "name": "qat_ledger_verify", "description": "Verify the local evidence ledger (hash chain, signatures, parent DAG)." },
+    { "name": "qat_proof_verify", "description": "Verify a .qat-proof (Sijill) bundle offline." }
+  ],
+  "documentation": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md"
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "pragmatic-static-discovery",
+  "name": "qat",
+  "title": "QAT — the open Agent Flight Recorder",
+  "description": "Local stdio MCP server for QAT: deterministic offline T0 decisions, default-deny capability checks, evidence-ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0 only — no hosted endpoint, no network, no credentials.",
+  "version": "1.1.0",
+  "transport": "stdio",
+  "command": "python",
+  "args": ["mcp/qat_mcp_server.py"],
+  "cwd": "repository root",
+  "env": {
+    "QAT_BIN": "optional path to the qat binary; auto-detected from target/release/qat.exe, dist/qat/qat.exe or PATH"
+  },
+  "mcp_protocol_version": "2025-06-18",
+  "tools": [
+    {
+      "name": "qat_doctor",
+      "description": "Run qat doctor and return the host capability report (ledger, wasm32-wasip2, HUD, WSL2/Ring-0 status). Read-only."
+    },
+    {
+      "name": "qat_brain_decide",
+      "description": "Run the deterministic offline T0 decision core on a request object: allow | deny | review with reasons, policy_version and decision_hash. No model, no network."
+    },
+    {
+      "name": "qat_scope_check",
+      "description": "Ask the default-deny capability engine whether {operation, target} is allowed by the local scope tokens. Read-only."
+    },
+    {
+      "name": "qat_ledger_verify",
+      "description": "Verify the local evidence ledger (hash chain, signatures, parent DAG). Read-only."
+    },
+    {
+      "name": "qat_proof_verify",
+      "description": "Verify a .qat-proof (Sijill) bundle offline. Read-only."
+    }
+  ],
+  "homepage": "https://yousofalali.github.io/qat/",
+  "repository": "https://github.com/Yousofalali/qat",
+  "documentation": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md",
+  "license": "Apache-2.0",
+  "hosted_endpoint": null,
+  "notes": [
+    "Pragmatic static discovery manifest for humans and crawlers. It is not a claim of conformance to any published .well-known/MCP specification.",
+    "QAT exposes no hosted or remote MCP endpoint and no authless remote service. Start the server as a local stdio process from the repository root; it invokes local read-only qat commands and makes no network requests.",
+    "Protocol version 2025-06-18 is the revision the server advertises in initialize; no 2026-07-28 conformance is claimed."
+  ]
+}
