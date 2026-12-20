@@ -183,7 +183,7 @@ backs up the old prefix during the swap, and refuses to overwrite a non-symlink 
 - Per-user install: `PrivilegesRequired=lowest`, `DefaultDirName={localappdata}\QAT`; no elevation.
 - Start Menu: `QAT\QAT HUD`, `QAT\QAT CLI`, `QAT\Uninstall QAT`; optional desktop icon (unchecked by default).
 - Adds `{app}` to `HKCU\Environment\Path` once; the uninstaller removes only that entry.
-- Uninstall entry and `UninstallDisplayIcon`; uninstall leaves user data in `%USERPROFILE%\.qat` alone.
+- Uninstall entry and `UninstallDisplayIcon`; uninstall leaves user data in `%USERPROFILE%\.qat` alone, on purpose, because the ledger and signing keys live there. A non-silent uninstall says that the folder was kept. Silent uninstall (`/VERYSILENT`) keeps the folder and shows no message.
 - `MinVersion=10.0.18362` (Windows 10 1903+, the DirectML system-component floor); `x64compatible` only.
 - Requires Inno Setup **6.3+** (validated with 6.7.4). If ISCC is unavailable, the repo still
   builds the portable zip; the installer is optional locally and is built in CI from a pinned,
