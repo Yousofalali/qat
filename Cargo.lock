@@ -2240,6 +2240,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "qat-sandbox"
+version = "2.4.0"
+dependencies = [
+ "aya",
+ "hex",
+ "libc",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "qat-scope"
 version = "2.4.0"
 dependencies = [
