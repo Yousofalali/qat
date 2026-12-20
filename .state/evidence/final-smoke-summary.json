@@ -2,12 +2,12 @@
   "schema": "qat.final-smoke.v1",
   "version": "1.0.0",
   "generated_utc": "2026-12-20T15:17:48.6240375Z",
-  "host": "DESKTOP-SQC5678",
+  "host": "EXAMPLE-HOST",
   "platform": "windows-x64",
-  "qat_bin": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\target\\release\\qat.exe",
+  "qat_bin": "C:\\Users\\example\\Desktop\\QATT\\qat\\target\\release\\qat.exe",
   "qat_bin_sha256": "ccb602368bcc4b20c623170a8f65311414c8bef67e80124d37d6e3b6edc05694",
-  "qat_home": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final-home",
-  "out_dir": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final",
+  "qat_home": "C:\\Users\\example\\Desktop\\QATT\\qat\\.state\\smoke\\final-home",
+  "out_dir": "C:\\Users\\example\\Desktop\\QATT\\qat\\.state\\smoke\\final",
   "all_ok": true,
   "steps": [
     {
@@ -43,12 +43,12 @@
     {
       "name": "rsi-wasm-pipeline",
       "ok": true,
-      "detail": "real cargo build wasm32-wasip2 + sandbox + hot-mount + invoke + hot-swap + signed skill; log C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final\\07-rsi-pipeline.log"
+      "detail": "real cargo build wasm32-wasip2 + sandbox + hot-mount + invoke + hot-swap + signed skill; log C:\\Users\\example\\Desktop\\QATT\\qat\\.state\\smoke\\final\\07-rsi-pipeline.log"
     },
     {
       "name": "hud-launch",
       "ok": true,
-      "detail": "qat.exe pid 32524 title 'QAT | قَطّ — Agent Flight Recorder'; qat_core.dll loaded; screenshot C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\final\\08-hud-window.png"
+      "detail": "qat.exe pid 32524 title 'QAT | قَطّ — Agent Flight Recorder'; qat_core.dll loaded; screenshot C:\\Users\\example\\Desktop\\QATT\\qat\\.state\\smoke\\final\\08-hud-window.png"
     }
   ]
 }

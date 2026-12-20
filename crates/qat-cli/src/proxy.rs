@@ -24,6 +24,12 @@
 //! loaded for this child. `--sandbox off` leaves the previous unconfined
 //! spawn. The gate is a real, fail-closed policy decision on each `tools/call`.
 //!
+//! The spawned MCP server does not inherit `QAT_HOME`. Mediated `tools/call`
+//! path arguments that resolve inside `--home` are denied, including when
+//! `--home` sits inside the workspace (the documented `--home .qat` layout).
+//! A process running as the same OS account can still open the key files
+//! directly; that needs OS isolation, which this gate does not provide.
+//!
 //! # `--auto-scope` policy (T0, fail-closed)
 //!
 //! * `allowed_operations = ["read", "list", "recon"]`
@@ -318,6 +324,9 @@ pub struct Gate {
     immunity_filter: Option<ImmunityFilterLayer>,
     quorum_policy: Option<QuorumPolicy>,
     taint_lattice: bool,
+    /// When set, mediated path arguments that resolve inside this directory
+    /// are denied so a tool call cannot read QAT signing keys.
+    protected_home: Option<PathBuf>,
 }
 
 impl Gate {
@@ -340,6 +349,7 @@ impl Gate {
             immunity_filter: None,
             quorum_policy: None,
             taint_lattice: false,
+            protected_home: None,
         })
     }
 
@@ -442,6 +452,16 @@ impl Gate {
         self
     }
 
+    /// Deny mediated path arguments that resolve inside `home`.
+    ///
+    /// Used by [`run_proxy`] so `--home .qat` inside the workspace cannot be
+    /// read through `read_file` and similar tools. Direct same-account
+    /// filesystem access is outside this check.
+    pub fn with_protected_home(mut self, home: &Path) -> Self {
+        self.protected_home = Some(home.to_path_buf());
+        self
+    }
+
     /// Decide one `tools/call` by mapping it to a T0 `(action, target)` request.
     pub fn evaluate(&self, tool: &str, arguments: &Value) -> GateOutcome {
         self.evaluate_with_meta(tool, arguments, None)
@@ -481,6 +501,17 @@ impl Gate {
             evidence_refs: mapped.evidence_refs.clone(),
         };
         let mut decision = decide(&request);
+        if let Some(home) = &self.protected_home {
+            if arguments_target_protected_home(&self.workspace_root, home, arguments) {
+                decision.verdict = Verdict::Deny;
+                decision.reasons.insert(
+                    0,
+                    "qat-home: mediated tools cannot read or write the QAT home or its signing keys"
+                        .to_string(),
+                );
+                decision.decision_hash = decision.compute_hash();
+            }
+        }
         let mut scope_token_id: Option<String> = None;
         let mut signed_scope_ran = false;
         if let Some(signed) = &self.signed_scope {
@@ -2070,7 +2101,8 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         args.scope_grant.as_deref(),
         args.scope_token.as_deref(),
         &home,
-    )?;
+    )?
+    .with_protected_home(&home);
     if let Some(path) = &args.quorum_policy {
         let policy = load_quorum_policy(path)?;
         let policy_hash = policy.policy_hash();
@@ -3199,6 +3231,113 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
     }
 }
 
+/// True when any path-like argument resolves inside `home`.
+///
+/// Fail closed: a path argument the walker cannot read, or a path that cannot
+/// be decoded, is treated as touching the home so a crafted argument cannot
+/// skip the check.
+fn arguments_target_protected_home(workspace: &Path, home: &Path, arguments: &Value) -> bool {
+    let mut path_values = Vec::new();
+    if collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0) {
+        return true;
+    }
+    let home_root = canonical_or_lexical(home);
+    path_values
+        .iter()
+        .any(|raw| call_path_is_inside_home(workspace, &home_root, raw))
+}
+
+fn canonical_or_lexical(path: &Path) -> PathBuf {
+    if let Ok(canonical) = std::fs::canonicalize(path) {
+        return canonical;
+    }
+    let absolute = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(path)
+    };
+    lexical_normalize(&absolute)
+}
+
+fn call_path_is_inside_home(workspace: &Path, home_root: &Path, raw: &str) -> bool {
+    let Some(resolved) = resolve_call_fs_path(workspace, raw) else {
+        return true;
+    };
+    strip_workspace_prefix(&resolved, home_root).is_some()
+}
+
+/// Resolve a tool path argument to a filesystem path, following the same
+/// percent-decoding rules as [`path_target`], without requiring the result to
+/// stay inside the workspace.
+fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
+    let normalized = raw.replace('\\', "/");
+    if normalized
+        .chars()
+        .any(|ch| ch.is_control() || !ch.is_ascii())
+        || (normalized.starts_with('/') && !Path::new(&normalized).is_absolute())
+    {
+        return None;
+    }
+    let mut current = normalized;
+    let mut rounds = 0usize;
+    loop {
+        if current.chars().any(|ch| ch.is_control() || !ch.is_ascii()) {
+            return None;
+        }
+        if !contains_percent_encoded_sequence(&current) {
+            break;
+        }
+        if rounds >= 16 {
+            return None;
+        }
+        match percent_decode(&current) {
+            Some(next) if next != current => {
+                current = next;
+                rounds += 1;
+            }
+            _ => return None,
+        }
+    }
+    if contains_percent_encoded_sequence(&current) {
+        return None;
+    }
+
+    let raw_path = Path::new(&current);
+    let joined = if raw_path.is_absolute() {
+        raw_path.to_path_buf()
+    } else {
+        workspace.join(raw_path)
+    };
+    if let Ok(canonical) = std::fs::canonicalize(&joined) {
+        return Some(canonical);
+    }
+
+    let mut existing = joined.clone();
+    let mut suffix: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        match std::fs::symlink_metadata(&existing) {
+            Ok(_) => {
+                let canonical = std::fs::canonicalize(&existing).ok()?;
+                let mut output = canonical;
+                for part in suffix.iter().rev() {
+                    output.push(part);
+                }
+                return Some(lexical_normalize(&output));
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let name = existing.file_name()?.to_os_string();
+                suffix.push(name);
+                if !existing.pop() {
+                    return Some(lexical_normalize(&joined));
+                }
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
 /// True when `input` still contains a `%[0-9a-fA-F]{2}` escape.
 fn contains_percent_encoded_sequence(input: &str) -> bool {
     let bytes = input.as_bytes();
@@ -3540,6 +3679,37 @@ mod tests {
             .as_deref()
             .unwrap_or("")
             .ends_with(".outside.qat"));
+
+        // `--home .qat` inside the workspace is still off-limits to mediated tools.
+        let home = workspace.root.join(".qat");
+        std::fs::create_dir_all(home.join("keys")).expect("create home keys");
+        std::fs::write(
+            home.join("keys").join("ledger.ed25519"),
+            b"not-a-real-key\n",
+        )
+        .expect("write dummy key");
+        let guarded = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_protected_home(&home);
+        let key_read = guarded.evaluate("read_file", &json!({"path": ".qat/keys/ledger.ed25519"}));
+        assert!(key_read.blocked, "reasons: {:?}", key_read.decision.reasons);
+        assert!(
+            key_read
+                .decision
+                .reasons
+                .iter()
+                .any(|reason| reason.starts_with("qat-home:")),
+            "reasons: {:?}",
+            key_read.decision.reasons
+        );
+        let encoded = guarded.evaluate("read_file", &json!({"path": ".qat/keys/%6cedger.ed25519"}));
+        assert!(encoded.blocked, "percent-encoded key path must be denied");
+        let still_allowed = guarded.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !still_allowed.blocked,
+            "reasons: {:?}",
+            still_allowed.decision.reasons
+        );
 
         // Localhost / loopback fetches: allowed. External hosts: denied.
         let local = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));

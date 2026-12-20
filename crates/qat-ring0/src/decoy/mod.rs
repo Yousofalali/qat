@@ -30,10 +30,11 @@ pub use http::{
 };
 pub use mesh::{DecoyMesh, TrapHitRecorder};
 pub use policy::{
-    DecoyPolicy, DecoyTemplate, Honeytoken, HoneytokenKind, LureSpec, TrapHit, TrapSeverity,
-    DECOY_PERSONAS, DEFAULT_CLOUD_TIMEOUT_MS, DEFAULT_MAX_BODY_BYTES,
-    DEFAULT_MAX_CONCURRENT_CONNECTIONS, DEFAULT_MAX_HEADER_BYTES, DEFAULT_MAX_HITS,
-    DEFAULT_REPEAT_ESCALATION_THRESHOLD, DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_SERVER_NAME,
+    is_credential_header, redact_credential_headers, DecoyPolicy, DecoyTemplate, Honeytoken,
+    HoneytokenKind, LureSpec, TrapHit, TrapSeverity, CREDENTIAL_HEADERS, DECOY_PERSONAS,
+    DEFAULT_CLOUD_TIMEOUT_MS, DEFAULT_MAX_BODY_BYTES, DEFAULT_MAX_CONCURRENT_CONNECTIONS,
+    DEFAULT_MAX_HEADER_BYTES, DEFAULT_MAX_HITS, DEFAULT_REPEAT_ESCALATION_THRESHOLD,
+    DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_SERVER_NAME, REDACTED_HEADER_VALUE,
 };
 
 /// Alias kept for the Wave 1 interface wording (`DecoyMesh` / `DecoyManager`).

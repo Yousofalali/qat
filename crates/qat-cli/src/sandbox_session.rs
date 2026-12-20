@@ -83,6 +83,7 @@ pub fn spawn_proxy_child(
     if args.sandbox == SandboxMode::Off {
         let child = Command::new(&args.command[0])
             .args(&args.command[1..])
+            .env_remove("QAT_HOME")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

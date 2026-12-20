@@ -73,15 +73,15 @@ help: consider removing the field `workspace.package.authors`
 warning: workspace (manifest) generated 10 warnings
    Compiling ort-sys v2.0.0-rc.15
     Checking ort v2.0.0-rc.15
-    Checking qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-    Checking qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-    Checking qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
-    Checking qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
-    Checking qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
-    Checking qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
-    Checking qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
-    Checking qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
-    Checking qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
-    Checking qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
-    Checking qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+    Checking qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+    Checking qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+    Checking qat-forge v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-forge)
+    Checking qat-re v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-re)
+    Checking qat-ring0 v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0)
+    Checking qat-strike v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-strike)
+    Checking qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
+    Checking qat-hud v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-hud)
+    Checking qat-rsi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-rsi)
+    Checking qat-cybernetics v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cybernetics)
+    Checking qat-ffi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ffi)
     Finished `dev` profile [optimized] target(s) in 2.70s

@@ -253,6 +253,8 @@ Agent identity and observability are crowded categories. **Action-level, scope-b
 
 No model, no network, no target. A deterministic tour of the evidence path — scope → record → replay → proof → tamper.
 
+On a fresh Windows machine, `qat.exe` does not start until the Microsoft Visual C++ 2015–2022 x64 Redistributable is installed. [docs/INSTALL.md](docs/INSTALL.md) lists the same prerequisite.
+
 ```powershell
 $env:QAT_HOME = "$env:TEMP\qat-demo"
 qat doctor
@@ -388,7 +390,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 - **Status:** v2.4.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
-- **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); no DOI is claimed yet.
+- **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); archived DOI: [10.5281/zenodo.25463794](https://doi.org/10.5281/zenodo.25463794).
 - **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
 - **Licence of contributions:** Apache-2.0 (inbound = outbound).
 

@@ -5,6 +5,7 @@
 //! optional cloud router is never contacted; on Windows the enforcement
 //! capability is `Unsupported` and every decision reports `enforced = false`.
 
+use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,7 +15,7 @@ use qat_core_lib::mesh::{decode_frame, Bytes};
 use qat_core_lib::QatRuntime;
 use qat_ring0::{
     now_unix_us, render_ebpf_source, response_rcode, response_status, udp_dns_exchange, BpfAction,
-    DnsVerdict, LsmHook, PolicyAnnouncement, PolicyRequest, Ring0Engine, TrapAnnouncement,
+    DnsVerdict, LsmHook, PolicyAnnouncement, PolicyRequest, Ring0Engine, TrapAnnouncement, TrapHit,
     TrapSeverity, TOPIC_POLICY, TOPIC_TRAP, TOPIC_TRAP_DNS, TOPIC_TRAP_HTTP, TYPE_A,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -387,17 +388,54 @@ async fn decoy_mesh_records_http_hits_and_token_replay_on_ledger_and_bus() {
     assert_eq!(hits[1].token.as_deref(), Some(api_token.id.as_str()));
     assert_eq!(hits[1].severity, TrapSeverity::Critical);
     assert_eq!(hits[1].response_source, "local-template");
-
-    // Two more bus frames and two observed DecoyNode ledger records now exist.
+    // The replayed credential is matched by token id, but its header value is
+    // redacted before the hit reaches memory, the ledger or the bus.
+    assert_eq!(
+        hits[1].headers.get("x-api-key").map(String::as_str),
+        Some(qat_ring0::REDACTED_HEADER_VALUE)
+    );
     assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP);
     assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP_HTTP);
+
+    // A request carrying a real-looking Authorization and Cookie header: the
+    // ledger node and the bus announcement must not contain either value.
+    let (status, _head, _body) = http_request(
+        addr,
+        b"GET /admin HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer ledger-secret-77\r\nCookie: sid=cookie-secret-88\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP);
+    let credential_frame = recv_frame(&mut subscriber);
+    assert_eq!(credential_frame.topic, TOPIC_TRAP_HTTP);
+    let credential_announcement: TrapAnnouncement =
+        credential_frame.json_payload().expect("trap decodes");
+    let announcement_json = serde_json::to_string(&credential_announcement).expect("json");
+    assert!(
+        !announcement_json.contains("ledger-secret-77"),
+        "{announcement_json}"
+    );
+    assert!(
+        !announcement_json.contains("cookie-secret-88"),
+        "{announcement_json}"
+    );
+    assert!(announcement_json.contains(qat_ring0::REDACTED_HEADER_VALUE));
+    let snapshot = runtime.ledger.checkout("").expect("checkout");
+    for node in snapshot.nodes.values() {
+        let node_json = serde_json::to_string(&node.attributes).expect("json");
+        assert!(!node_json.contains("ledger-secret-77"), "{node_json}");
+        assert!(!node_json.contains("cookie-secret-88"), "{node_json}");
+        assert!(!node_json.contains(&api_token.value), "{node_json}");
+    }
+
+    // Three observed DecoyNode ledger records now exist.
     let snapshot = runtime.ledger.checkout("").expect("checkout");
     let observed: Vec<_> = snapshot
         .nodes
         .values()
         .filter(|candidate| candidate.kind == NodeKind::DecoyNode)
         .collect();
-    assert_eq!(observed.len(), 2);
+    assert_eq!(observed.len(), 3);
     assert!(observed
         .iter()
         .all(|candidate| candidate.evidence == EvidenceClass::Observed));
@@ -407,4 +445,65 @@ async fn decoy_mesh_records_http_hits_and_token_replay_on_ledger_and_bus() {
     assert!(!mesh.is_running());
     let report = runtime.ledger.verify().expect("ledger verifies");
     assert!(report.valid, "ledger issues: {:?}", report.issues);
+}
+
+#[tokio::test]
+async fn record_trap_hit_redacts_caller_supplied_credential_headers() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let runtime = open_runtime(&dir).await;
+    let engine = Ring0Engine::new(Arc::clone(&runtime));
+    let mut subscriber = runtime.bus.subscribe();
+
+    let mut headers = BTreeMap::new();
+    headers.insert(
+        "authorization".to_string(),
+        "Bearer caller-secret-91".to_string(),
+    );
+    headers.insert("cookie".to_string(), "sid=caller-secret-92".to_string());
+    headers.insert("user-agent".to_string(), "caller-probe".to_string());
+    let hit = TrapHit {
+        source: "127.0.0.1:9".parse().expect("source"),
+        path: "/admin".to_string(),
+        method: "GET".to_string(),
+        headers,
+        ts: now_unix_us(),
+        token: None,
+        severity: TrapSeverity::High,
+        query: None,
+        template: "admin_login".to_string(),
+        response_source: "local-template".to_string(),
+        policy_revision: 1,
+    };
+
+    let node = engine
+        .record_trap_hit(&hit)
+        .expect("caller-supplied hit records");
+    let node_json = serde_json::to_string(&node.attributes).expect("json");
+    assert!(
+        !node_json.contains("caller-secret-91"),
+        "ledger stored Authorization: {node_json}"
+    );
+    assert!(
+        !node_json.contains("caller-secret-92"),
+        "ledger stored Cookie: {node_json}"
+    );
+    assert!(node_json.contains(qat_ring0::REDACTED_HEADER_VALUE));
+    assert_eq!(
+        node.attributes["headers"]["user-agent"],
+        serde_json::json!("caller-probe")
+    );
+
+    let trap_frame = recv_frame(&mut subscriber);
+    assert_eq!(trap_frame.topic, TOPIC_TRAP);
+    let announcement: TrapAnnouncement = trap_frame.json_payload().expect("trap decodes");
+    let announcement_json = serde_json::to_string(&announcement).expect("json");
+    assert!(!announcement_json.contains("caller-secret-91"));
+    assert!(!announcement_json.contains("caller-secret-92"));
+    assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP_HTTP);
+
+    // Negative case: the caller's original hit is left unchanged.
+    assert_eq!(
+        hit.headers.get("authorization").map(String::as_str),
+        Some("Bearer caller-secret-91")
+    );
 }

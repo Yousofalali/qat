@@ -36,7 +36,7 @@ use qat_ring0_ebpf::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::decoy::{DecoyMesh, DecoyPolicy, TrapHit, TrapHitRecorder};
+use crate::decoy::{redact_credential_headers, DecoyMesh, DecoyPolicy, TrapHit, TrapHitRecorder};
 use crate::dns::{DnsHit, DnsHitRecorder, DnsSinkPolicy, DnsSinkhole};
 use crate::error::Ring0Error;
 
@@ -422,7 +422,11 @@ impl Ring0Engine {
     /// and publish a [`TrapAnnouncement`] on `qat.ring0.trap` and
     /// `qat.ring0.trap.http`.
     pub fn record_trap_hit(&self, hit: &TrapHit) -> Result<LedgerNode, Ring0Error> {
-        let hit_value = serde_json::to_value(hit)?;
+        // Redact at the recording boundary so a caller-supplied TrapHit cannot
+        // persist Authorization, Cookie or other credential header values.
+        let mut stored = hit.clone();
+        stored.headers = redact_credential_headers(&stored.headers);
+        let hit_value = serde_json::to_value(&stored)?;
         let mut attributes: BTreeMap<String, serde_json::Value> = match hit_value.clone() {
             serde_json::Value::Object(map) => map.into_iter().collect(),
             other => {
@@ -434,8 +438,8 @@ impl Ring0Engine {
         attributes.insert("kind".to_string(), serde_json::json!("http_decoy_hit"));
         let label = format!(
             "decoy-hit {} {}",
-            truncate_label(&hit.method, 16),
-            truncate_label(&hit.path, 100)
+            truncate_label(&stored.method, 16),
+            truncate_label(&stored.path, 100)
         );
         let node = self.append_observed_node(
             NodeKind::DecoyNode,
@@ -452,7 +456,7 @@ impl Ring0Engine {
             hit: hit_value,
             capability: self.capability.as_str().to_string(),
             enforced: self.enforced(),
-            ts_us: hit.ts,
+            ts_us: stored.ts,
         };
         self.runtime.record_event(TOPIC_TRAP, &announcement)?;
         self.runtime.record_event(TOPIC_TRAP_HTTP, &announcement)?;

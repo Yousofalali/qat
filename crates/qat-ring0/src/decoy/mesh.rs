@@ -463,7 +463,7 @@ impl DecoyMesh {
             source: peer,
             path: request.path.clone(),
             method: request.method.clone(),
-            headers: request.headers.clone(),
+            headers: super::policy::redact_credential_headers(&request.headers),
             ts: now,
             token: token_match,
             severity,
@@ -653,6 +653,32 @@ mod tests {
         assert_eq!(hits[1].template, "admin_login");
         assert_eq!(hits[1].token.as_deref(), Some(api.id.as_str()));
         assert_eq!(hits[1].severity, TrapSeverity::Critical);
+        // The honeytoken was matched, but the credential header value itself
+        // is never retained in the hit (which is copied into the ledger).
+        assert_eq!(
+            hits[1].headers.get("authorization").map(String::as_str),
+            Some(super::super::policy::REDACTED_HEADER_VALUE)
+        );
+        assert!(!serde_json::to_string(&hits[1])
+            .unwrap()
+            .contains(&api.value));
+
+        // Cookie values are redacted too; the header name is kept.
+        let response = http_once(
+            addr,
+            b"GET /admin HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: session=victim-secret\r\nConnection: close\r\n\r\n",
+        )
+        .await;
+        assert_eq!(crate::decoy::http::response_status(&response), Some(200));
+        let hits = mesh.hits();
+        assert_eq!(hits.len(), 3);
+        assert_eq!(
+            hits[2].headers.get("cookie").map(String::as_str),
+            Some(super::super::policy::REDACTED_HEADER_VALUE)
+        );
+        assert!(!serde_json::to_string(&hits[2])
+            .unwrap()
+            .contains("victim-secret"));
 
         // POST to the login lure is answered with 401.
         let response = http_once(

@@ -80,6 +80,10 @@ fn main() -> ExitCode {
             Err(error) => eprintln!("PROBE_EXEC_ERR {error}"),
         }
     }
+    match std::env::var("QAT_HOME") {
+        Ok(value) => eprintln!("fake-mcp: QAT_HOME={value}"),
+        Err(_) => eprintln!("fake-mcp: QAT_HOME=<unset>"),
+    }
     let stdin = std::io::stdin();
     let mut reader = stdin.lock();
     let stdout = std::io::stdout();
