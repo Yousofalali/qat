@@ -11,3 +11,5 @@ crates/qat-verify-wasm/tests/fixtures/** -text
 docs/wasm/*.qat-proof -text
 crates/qat-cli/tests/fixtures/*.qat-proof -text
 crates/qat-cli/tests/fixtures/*.wasm -text
+# Third-party notice texts are recorded by SHA-256; keep their exact bytes.
+tools/zword.THIRD-PARTY-NOTICES.txt -text

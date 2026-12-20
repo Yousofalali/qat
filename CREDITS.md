@@ -1,7 +1,7 @@
 # QAT Credits — upstream repositories, licences and usage
 
 **Snapshot:** 2026-12-20 (Asia/Amman). **Scope:** the 23 upstream source
-repositories unpacked under `C:\Users\Yousof\Desktop\QATT\raw`, which were
+repositories unpacked under `C:\Users\example\Desktop\QATT\raw`, which were
 triaged into `qat/.state/triage/` and mapped in `qat/.state/SOURCE_MAP.json`.
 
 QAT's original code is Apache-2.0 (`LICENSE`), except the deliberate
@@ -193,9 +193,9 @@ file:
   apply.
 - **redamon-master** — MIT + `THIRD-PARTY-LICENSES.md`.
 - **zword** — Apache-2.0; bundled as an external v0.2.3 binary, with
-  `tools/zword.LICENSE`, commit record, version and SHA-256. Upstream
-  releases include a `THIRD-PARTY-NOTICES.txt` for its own dependencies;
-  see `THIRD_PARTY_NOTICES.md` for the outstanding notice action.
+  `tools/zword.LICENSE`, commit record, version and SHA-256. The notices
+  for its own dependencies are in `tools/zword.THIRD-PARTY-NOTICES.txt`,
+  generated from the pinned source; see `THIRD_PARTY_NOTICES.md` §2.
 
 ## What is not copied, and what is bundled
 

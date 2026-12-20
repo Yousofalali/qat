@@ -81,27 +81,27 @@ warning: workspace (manifest) generated 11 warnings
    Compiling ort-sys v2.0.0-rc.15
     Checking libsqlite3-sys v0.41.0
     Checking quinn v0.11.12
-    Checking qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
+    Checking qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
    Compiling cranelift-codegen v0.123.25
     Checking wasmtime-environ v36.0.25
    Compiling wasmtime v36.0.25
     Checking rusqlite v0.44.0
     Checking ort v2.0.0-rc.15
-    Checking qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
-    Checking qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
-    Checking qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-    Checking qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-    Checking qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
-    Checking qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
-    Checking qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
-    Checking qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
-    Checking qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
-    Checking qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
-    Checking qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
+    Checking qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
+    Checking qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
+    Checking qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+    Checking qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+    Checking qat-strike v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-strike)
+    Checking qat-forge v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-forge)
+    Checking qat-re v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-re)
+    Checking qat-ring0 v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0)
+    Checking qat-hud v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-hud)
+    Checking qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
+    Checking qat-cybernetics v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cybernetics)
     Checking cranelift-native v0.123.25
     Checking cranelift-frontend v0.123.25
     Checking wasmtime-internal-unwinder v36.0.25
     Checking wasmtime-internal-cranelift v36.0.25
-    Checking qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
-    Checking qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+    Checking qat-rsi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-rsi)
+    Checking qat-ffi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ffi)
     Finished `dev` profile [optimized] target(s) in 15.49s
