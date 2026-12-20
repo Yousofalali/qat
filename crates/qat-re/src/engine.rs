@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use qat_core_lib::scope::ScopeTarget;
 use qat_core_lib::QatRuntime;
 use qat_ledger::{EvidenceClass, NodeDraft, NodeKind};
 use serde::{Deserialize, Serialize};
@@ -145,15 +146,31 @@ impl ReEngine {
     /// Inspect an artifact: streamed SHA-256, size, detected kind, zword image
     /// metadata, entry points, and bounded imports.
     pub fn inspect(&self, path: &Path) -> Result<BinaryReport, ReError> {
+        let snapshot = self.snapshot_authorized(path)?;
         let analyzer = self.zword()?;
-        self.inspect_with(&analyzer, path)
+        self.inspect_snapshot(&analyzer, &snapshot)
     }
 
-    fn inspect_with(&self, analyzer: &ZwordAnalyzer, path: &Path) -> Result<BinaryReport, ReError> {
-        let absolute = crate::process::validate_input_file(path)?;
-        let (sha256, size) = util::sha256_file(&absolute)?;
-        let kind = ArtifactRouter::detect(&absolute)?;
-        let inspected = analyzer.inspect(&absolute)?;
+    fn snapshot_authorized(&self, path: &Path) -> Result<util::InputSnapshot, ReError> {
+        let snapshot = util::snapshot_input(path)?;
+        self.runtime.authorize(
+            "analyze",
+            ScopeTarget::BinarySha256(snapshot.sha256.clone()),
+        )?;
+        Ok(snapshot)
+    }
+
+    fn inspect_snapshot(
+        &self,
+        analyzer: &ZwordAnalyzer,
+        snapshot: &util::InputSnapshot,
+    ) -> Result<BinaryReport, ReError> {
+        let absolute = snapshot.original.clone();
+        let analyzed = snapshot.path.clone();
+        let sha256 = snapshot.sha256.clone();
+        let size = snapshot.size;
+        let kind = ArtifactRouter::detect(&analyzed)?;
+        let inspected = analyzer.inspect(&analyzed)?;
 
         let mut imports = Vec::new();
         let mut imports_truncated = false;
@@ -163,7 +180,7 @@ impl ReEngine {
             kind,
             ArtifactKind::Pe | ArtifactKind::DotNet | ArtifactKind::Elf | ArtifactKind::MachO
         ) {
-            match analyzer.import_file(&absolute) {
+            match analyzer.import_file(&analyzed) {
                 Ok(imported) => {
                     zword_binary_id = Some(imported.binary_id.clone());
                     let listing = if matches!(kind, ArtifactKind::Pe | ArtifactKind::DotNet) {
@@ -252,9 +269,10 @@ impl ReEngine {
     /// `function` is a zword name or `0x` address; `None` decompiles the image
     /// entry (`--entry`). The zword status and pseudocode are carried verbatim.
     pub fn analyze(&self, path: &Path, function: Option<&str>) -> Result<ReReport, ReError> {
+        let snapshot = self.snapshot_authorized(path)?;
         let analyzer = self.zword()?;
-        let binary = self.inspect_with(&analyzer, path)?;
-        let decompilation = analyzer.decompile(Path::new(&binary.path), function)?;
+        let binary = self.inspect_snapshot(&analyzer, &snapshot)?;
+        let decompilation = analyzer.decompile(&snapshot.path, function)?;
         let observed_utc = util::now_utc();
 
         let binary_label = binary

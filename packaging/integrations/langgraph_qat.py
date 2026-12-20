@@ -29,6 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from qat_proof import append_record, seal_proof
+
 try:  # LangChain >= 0.2 / LangGraph
     from langchain_core.callbacks import BaseCallbackHandler
 except ImportError:
@@ -127,6 +129,7 @@ class QatFlightCallbackHandler(BaseCallbackHandler):
         mirror_ledger: Optional[bool] = None,
         qat_cmd: Optional[Union[str, os.PathLike, Sequence[str]]] = None,
         mirror_timeout: float = 5.0,
+        proof_out: Optional[Union[str, os.PathLike]] = None,
     ) -> None:
         try:
             super().__init__()
@@ -146,6 +149,9 @@ class QatFlightCallbackHandler(BaseCallbackHandler):
         else:
             self.qat_cmd = list(qat_cmd)
         self.mirror_timeout = mirror_timeout
+        self.proof_out = Path(proof_out).expanduser() if proof_out is not None else (
+            Path(os.environ["QAT_PROOF_OUT"]).expanduser() if os.environ.get("QAT_PROOF_OUT") else None
+        )
         self.mirror_errors: List[str] = []
         self._starts: Dict[str, Tuple[str, float, str]] = {}
         self._lock = threading.Lock()
@@ -242,6 +248,7 @@ class QatFlightCallbackHandler(BaseCallbackHandler):
             self._starts[run_key] = (event["event_id"], time.perf_counter(), tool)
         self._write_event(event)
         self._mirror(event)
+        self._sign(event)
 
     def on_tool_end(
         self,
@@ -279,3 +286,25 @@ class QatFlightCallbackHandler(BaseCallbackHandler):
             event["output_preview_truncated"] = info["preview_truncated"]
         self._write_event(event)
         self._mirror(event)
+        self._sign(event)
+
+    def _sign(self, event: Dict[str, Any]) -> None:
+        if self.proof_out is None:
+            return
+        append_record(
+            f"tool:{event.get('tool') or 'unknown_tool'}",
+            {
+                "adapter": _ADAPTER,
+                "event": event.get("event"),
+                "tool": event.get("tool"),
+                "event_id": event.get("event_id"),
+            },
+            qat_cmd=self.qat_cmd,
+            timeout=self.mirror_timeout,
+        )
+
+    def seal(self) -> Dict[str, Any]:
+        """Export and verify a proof of the signed records written so far."""
+        if self.proof_out is None:
+            raise RuntimeError("seal() needs proof_out or QAT_PROOF_OUT")
+        return seal_proof(self.proof_out, qat_cmd=self.qat_cmd)
