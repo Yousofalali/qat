@@ -24,6 +24,7 @@ members = [
     "crates/qat-evidence-verify",
     "crates/qat-aat-verify",
     "crates/qat-scitt-air-verify",
+    "crates/qat-witness",
     "crates/qat-zk",
     "crates/qat-flow",
     "crates/qat-quorum",
