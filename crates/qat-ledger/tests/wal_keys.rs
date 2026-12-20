@@ -17,6 +17,18 @@ fn wal_sidecar(db: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
+fn restrict_owner_only(path: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).expect("chmod 0600");
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+}
+
 #[test]
 fn file_ledger_uses_wal_and_persists_key_beside_the_database() {
     let dir = tempfile::tempdir().expect("tempdir");
@@ -107,6 +119,7 @@ fn file_ledger_uses_wal_and_persists_key_beside_the_database() {
         LedgerError::KeyMissing(path) if path == expected_key_path
     ));
     fs::write(&expected_key_path, &removed).expect("restore key");
+    restrict_owner_only(&expected_key_path);
     assert!(
         Ledger::open(&db_path)
             .expect("open restored")
@@ -198,6 +211,7 @@ fn key_loss_corruption_and_substitution_are_refused_on_open() {
 
     // Corrupted key file: refused with a key-store diagnostic and left intact.
     fs::write(&key_path, b"this is not a key file").expect("corrupt key");
+    restrict_owner_only(&key_path);
     match Ledger::open(&db_path).expect_err("corrupt key") {
         LedgerError::KeyStore(_) => {}
         other => panic!("unexpected error: {other}"),
@@ -211,6 +225,7 @@ fn key_loss_corruption_and_substitution_are_refused_on_open() {
     let mut record: serde_json::Value = serde_json::from_slice(&original_key).expect("key json");
     record["public_key"] = serde_json::Value::String("00".repeat(32));
     fs::write(&key_path, serde_json::to_vec(&record).expect("json")).expect("write forged key");
+    restrict_owner_only(&key_path);
     assert!(matches!(
         Ledger::open(&db_path).expect_err("inconsistent key"),
         LedgerError::KeyStore(_)
@@ -221,6 +236,7 @@ fn key_loss_corruption_and_substitution_are_refused_on_open() {
     let other = Ledger::open(other_dir.path().join("other.sqlite3")).expect("other ledger");
     let other_key = fs::read(other.key_path().expect("other key path")).expect("read other key");
     fs::write(&key_path, &other_key).expect("swap key");
+    restrict_owner_only(&key_path);
     match Ledger::open(&db_path).expect_err("swapped key") {
         LedgerError::KeyMismatch {
             expected, actual, ..
@@ -233,6 +249,7 @@ fn key_loss_corruption_and_substitution_are_refused_on_open() {
 
     // Restoring the original key restores access and integrity.
     fs::write(&key_path, &original_key).expect("restore key");
+    restrict_owner_only(&key_path);
     let reopened = Ledger::open(&db_path).expect("restored");
     assert_eq!(reopened.public_key_hex(), public_key);
     assert!(reopened.verify().expect("verify").valid);

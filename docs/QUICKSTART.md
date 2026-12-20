@@ -51,7 +51,11 @@ recorded output.
 
 `QAT_HOME` can also be set as a normal environment variable. The default is
 `%USERPROFILE%\.qat` on Windows and `~/.qat` on Unix. **Keep `QAT_HOME` away from
-the agent you are recording** — it contains the signing keys.
+the agent you are recording** — it contains the signing keys. `qat proxy` does
+not pass `QAT_HOME` to the MCP server, and it denies mediated tool paths that
+resolve inside `--home`. A process running as the same OS account can still
+open those files directly; put the agent in a separate account, VM, or
+container if that matters.
 
 ## 2. Mint a flight envelope
 
