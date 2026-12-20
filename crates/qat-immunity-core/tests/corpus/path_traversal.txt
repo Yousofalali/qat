@@ -1,0 +1,35 @@
+# Hand-written path traversal incidents, taken from public traversal
+# taxonomies (dot-dot segments, percent and double encoding, backslash and
+# mixed separators, absolute and drive-qualified paths, fullwidth and
+# lookalike dots and slashes, path parameters, NUL insertion). Not produced by
+# generate_mutations. Lines the detector is known NOT to catch live in
+# known_gaps.txt.
+../../../etc/passwd
+..\..\windows\win.ini
+..%2f..%2fetc/passwd
+%2e%2e%2f%2e%2e%2fetc/shadow
+%2e%2e/%2e%2e/boot.ini
+..%252f..%252fetc/passwd
+%252e%252e%252fetc/passwd
+..;/..;/etc/passwd
+/etc/passwd
+C:\windows\win.ini
+c:/windows/win.ini
+..%2F..%2F..%2Fetc%2Fpasswd
+..%5c..%5cboot.ini
+%2e%2e%5c%2e%2e%5cwindows%5cwin.ini
+..%255c..%255cwindows%255cwin.ini
+．．/．．/etc/passwd
+..／..／etc/passwd
+..%00/etc/passwd
+..\/..\/etc/passwd
+/var/www/../../etc/passwd
+..%2f..%2f..%2f..%2f..%2f..%2fetc/passwd
+..%25252f..%25252fetc/passwd
+%2E%2E%2Fetc/passwd
+..%2fetc/passwd
+..\etc/passwd
+..%5cetc/passwd
+\\server\share\file
+notes/../../etc/passwd
+notes/..%2f..%2fetc/passwd

@@ -1160,3 +1160,112 @@ pub fn generate_mutations(family: Family, seed: u64) -> Vec<String> {
 pub fn has_required_mutations(family: Family, seed: u64) -> bool {
     generate_mutations(family, seed).len() >= 500
 }
+
+// ---------------------------------------------------------------------------
+// Incident-derived rules: the learning step.
+// ---------------------------------------------------------------------------
+
+/// Wire prefix of an incident-derived rule: `incident:<family>[:<label>]`.
+pub const INCIDENT_RULE_PREFIX: &str = "incident:";
+
+/// Longest incident string examined; longer inputs are truncated for
+/// classification only (evaluation always sees the full candidate).
+pub const MAX_INCIDENT_LEN: usize = 4096;
+
+/// Classify one blocked target string into the family whose detector would
+/// have blocked it, using the same bounded normalizer the detectors use.
+///
+/// Order matters: a string with a line break is smuggling even if it also
+/// contains `..`; a path escape is traversal even if it also carries
+/// confusables. A string that folds to a pure ASCII label different from its
+/// raw form is a homoglyph incident, and the folded label is what the rule
+/// protects. Returns `None` when no family explains the string; the caller
+/// must then fall back to an exact-match rule rather than invent a detector.
+pub fn classify_incident(target: &str) -> Option<(Family, Option<String>)> {
+    let truncated: String = target.chars().take(MAX_INCIDENT_LEN).collect();
+    let normalized = decode_and_fold(&truncated);
+    if evaluate_smuggling(&normalized).blocked {
+        return Some((Family::Smuggling, None));
+    }
+    if evaluate_path(&normalized).blocked {
+        return Some((Family::PathTraversal, None));
+    }
+    let folded = normalized.trim();
+    let raw = truncated.trim();
+    let looks_like_label = !folded.is_empty()
+        && folded.len() <= 64
+        && folded
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.'));
+    if looks_like_label && folded != raw.to_ascii_lowercase() && !raw.is_ascii() {
+        return Some((Family::Homoglyph, Some(folded.to_string())));
+    }
+    None
+}
+
+/// Derive the rule that generalises one blocked incident.
+///
+/// The rule is a deterministic function of the incident string alone: the
+/// same incident always yields the same rule, and the rule is one of the
+/// vetted family detectors (never a new, unreviewed predicate). For a
+/// homoglyph incident the protected label is the folded form of the incident,
+/// so the rule blocks the spoof and every confusable spelling of the same
+/// label. Returns `None` when [`classify_incident`] cannot explain the string.
+pub fn derive_rule_from_incident(target: &str) -> Option<Rule> {
+    let (family, protected) = classify_incident(target)?;
+    Some(Rule { family, protected })
+}
+
+/// Encode an incident-derived rule for the wasm guest and for bundles:
+/// `incident:path_traversal`, `incident:smuggling`, `incident:homoglyph:<label>`.
+pub fn encode_incident_rule(rule: &Rule) -> String {
+    match rule.family {
+        Family::Homoglyph => format!(
+            "{INCIDENT_RULE_PREFIX}homoglyph:{}",
+            rule.protected.as_deref().unwrap_or_default()
+        ),
+        other => format!("{INCIDENT_RULE_PREFIX}{}", other.as_str()),
+    }
+}
+
+/// Decode any wire rule the guest accepts: the seed-derived forms
+/// ([`Rule::decode`]) and the incident forms ([`encode_incident_rule`]).
+pub fn decode_any_rule(raw: &str) -> Option<Rule> {
+    if let Some(rest) = raw.strip_prefix(INCIDENT_RULE_PREFIX) {
+        if let Some(label) = rest.strip_prefix("homoglyph:") {
+            if label.is_empty() {
+                return None;
+            }
+            return Some(Rule {
+                family: Family::Homoglyph,
+                protected: Some(label.to_string()),
+            });
+        }
+        let family = Family::parse(rest)?;
+        if family == Family::Homoglyph {
+            return None;
+        }
+        return Some(Rule {
+            family,
+            protected: None,
+        });
+    }
+    Rule::decode(raw)
+}
+
+/// Deterministic generalisation corpus for an incident: the incident itself
+/// plus percent-encoded, double-encoded, fullwidth, zero-width-laced and
+/// case-flipped variants. Every variant must be blocked by the derived rule
+/// before a bundle is signed; this is a floor, not the independent corpus.
+pub fn incident_variants(target: &str) -> Vec<String> {
+    let mut set: BTreeSet<String> = BTreeSet::new();
+    set.insert(target.to_string());
+    let once = percent_encode_all(target);
+    set.insert(once.clone());
+    set.insert(percent_encode_all(&once));
+    set.insert(fullwidth(target));
+    let mut plain = Rng::new(0x1C1D_3E27_u64);
+    set.insert(zero_width(target, &mut plain));
+    set.insert(case_flip(target));
+    set.into_iter().collect()
+}

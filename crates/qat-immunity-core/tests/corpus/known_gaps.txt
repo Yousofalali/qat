@@ -1,0 +1,13 @@
+# Attacks from public taxonomies that the current detectors do NOT catch.
+# Each line is asserted to be ALLOWED today, so a future detector change that
+# closes a gap makes this test fail and forces the documentation to change.
+# Format: <family>\t<target>. \r \n are escapes.
+path_traversal	....//....//etc/passwd
+path_traversal	....\/....\/etc/passwd
+path_traversal	..%c0%af..%c0%afetc/passwd
+path_traversal	..%c1%9c..%c1%9cwindows\win.ini
+path_traversal	%2e%2e%2e%2e%2f%2e%2e%2e%2e%2fetc/passwd
+path_traversal	file:///etc/passwd
+smuggling	%E5%98%8A%E5%98%8DX-Unicode: 1
+homoglyph	githuЬ
+homoglyph	paypa1

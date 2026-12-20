@@ -1,0 +1,15 @@
+# Hand-written confusable spoofs: <spoof><TAB><folded label>. Not generated.
+# Only lookalikes in the curated fold table are listed; the table is a
+# documented subset, not UTS #39.
+pаypal	paypal
+раураl	paypal
+gооgle	google
+microsоft	microsoft
+аmаzon	amazon
+аpple	apple
+оpenаi	openai
+npmjѕ	npmjs
+pαypαl	paypal
+gοοgle	google
+ＰＡＹＰＡＬ	paypal
+аdmin	admin
