@@ -12,6 +12,7 @@
 //! `qat certify verify` checks the Ed25519 signature offline. Pin the attestor
 //! key with `--public-key` when the reader needs identity, not only integrity.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -109,6 +110,7 @@ fn normalize_hex_key(value: &str, flag: &str) -> Result<String> {
 fn load_or_create_certify_key(home: &Path) -> Result<SigningKey> {
     let path = home.join("keys").join("certify.ed25519");
     if let Ok(raw) = std::fs::read_to_string(&path) {
+        restrict_key_permissions(&path)?;
         let bytes = hex::decode(raw.trim())
             .with_context(|| format!("certify key {} is not valid hex", path.display()))?;
         let seed: [u8; 32] = bytes
@@ -122,9 +124,45 @@ fn load_or_create_certify_key(home: &Path) -> Result<SigningKey> {
         std::fs::create_dir_all(parent)
             .with_context(|| format!("creating {}", parent.display()))?;
     }
-    std::fs::write(&path, format!("{}\n", hex::encode(seed)))
-        .with_context(|| format!("writing certify key {}", path.display()))?;
+    write_private_key(&path, &format!("{}\n", hex::encode(seed)))?;
     Ok(SigningKey::from_bytes(&seed))
+}
+
+fn write_private_key(path: &Path, contents: &str) -> Result<()> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .with_context(|| format!("writing certify key {}", path.display()))?;
+    file.write_all(contents.as_bytes())
+        .and_then(|_| file.sync_all())
+        .with_context(|| format!("writing certify key {}", path.display()))?;
+    Ok(())
+}
+
+fn restrict_key_permissions(path: &Path) -> Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = std::fs::metadata(path)
+            .with_context(|| format!("reading certify key {}", path.display()))?
+            .permissions();
+        if permissions.mode() & 0o077 != 0 {
+            permissions.set_mode(0o600);
+            std::fs::set_permissions(path, permissions)
+                .with_context(|| format!("restricting certify key {}", path.display()))?;
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+    Ok(())
 }
 
 fn attestation_statement(kind: &str, attestor: &str) -> Result<(String, String)> {
@@ -295,6 +333,14 @@ fn check_wargame(home: &Path, iterations: u32) -> CheckResult {
         }
     };
     let run_home = home.join("certify-wargame");
+    if let Err(error) = std::fs::create_dir_all(&run_home) {
+        return CheckResult {
+            id: "benchmark-wargame".to_string(),
+            status: "fail".to_string(),
+            detail: format!("cannot create {}: {error}", run_home.display()),
+        };
+    }
+    let proof_out = run_home.join("wargame.qat-proof");
     let mut command = Command::new(exe);
     command.args([
         "wargame",
@@ -304,6 +350,8 @@ fn check_wargame(home: &Path, iterations: u32) -> CheckResult {
         "1",
         "--home",
         &run_home.to_string_lossy(),
+        "--proof-out",
+        &proof_out.to_string_lossy(),
     ]);
     match run_with_timeout(command, Duration::from_secs(180)) {
         Ok((0, text)) => CheckResult {
@@ -461,6 +509,7 @@ fn run_issue(args: &CertifyIssueArgs) -> Result<()> {
     ];
     let overall = overall_status(&checks);
     let issued_at = Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true);
+    let (proof_blake3, proof_bundle_hash, proof_head) = proof_binding(&args.proof);
     let payload = json!({
         "programme": "QAT Verified",
         "programme_version": PROGRAMME_VERSION,
@@ -471,6 +520,9 @@ fn run_issue(args: &CertifyIssueArgs) -> Result<()> {
         "attestor": args.attestor.trim(),
         "subject": args.subject.trim(),
         "proof_path": args.proof.display().to_string(),
+        "proof_blake3": proof_blake3,
+        "proof_bundle_hash": proof_bundle_hash,
+        "proof_head": proof_head,
         "ledger_public_key": public_key,
         "checks": checks,
         "overall": overall,
@@ -501,6 +553,20 @@ fn run_issue(args: &CertifyIssueArgs) -> Result<()> {
         std::process::exit(if overall == "fail" { 1 } else { 2 });
     }
     Ok(())
+}
+
+fn proof_binding(proof: &Path) -> (String, String, String) {
+    let Ok(bytes) = std::fs::read(proof) else {
+        return (String::new(), String::new(), String::new());
+    };
+    let file_hash = blake3::hash(&bytes).to_hex().to_string();
+    let Ok(raw) = std::str::from_utf8(&bytes) else {
+        return (file_hash, String::new(), String::new());
+    };
+    match SijillBundle::from_json(raw) {
+        Ok(bundle) => (file_hash, bundle.bundle_hash, bundle.snapshot.head),
+        Err(_) => (file_hash, String::new(), String::new()),
+    }
 }
 
 fn run_verify(args: &CertifyVerifyArgs) -> Result<()> {

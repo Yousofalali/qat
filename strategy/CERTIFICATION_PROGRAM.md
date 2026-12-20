@@ -34,7 +34,9 @@ qat certify verify --report report.json --public-key <attestor-64-hex>
 
 Verification recomputes the canonical JSON of the payload and checks the Ed25519 signature. It needs no network. Without `--public-key`, the check shows that the file matches the attestor key embedded in it. That is not proof of the signer's identity. Pin the key obtained out of band.
 
-The signing key is a software Ed25519 key at `<QAT_HOME>/keys/certify.ed25519`, created on first issue. It is not hardware-bound.
+The signing key is a software Ed25519 key at `<QAT_HOME>/keys/certify.ed25519`, created on first issue. On Unix the key file is owner-readable only. It is not hardware-bound.
+
+The signed payload records the BLAKE3 of the proof file, the bundle hash, and the snapshot head. A later reader hashes the proof they were given and compares those fields. The signature covers the report. It does not re-read the proof.
 
 ## What a pass does not mean
 
