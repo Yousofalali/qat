@@ -272,6 +272,15 @@ impl McpClient {
         })
     }
 
+    /// Replace the deadline applied to requests started after this call.
+    ///
+    /// A request already waiting keeps the deadline it started with. The
+    /// reader task copies the message-size bound at spawn, so this changes
+    /// only `request_timeout`.
+    pub fn set_request_timeout(&mut self, timeout: Duration) {
+        self.config.request_timeout = timeout;
+    }
+
     /// Perform the MCP `initialize` / `notifications/initialized` handshake.
     /// Calling it again returns the cached server result.
     pub async fn initialize(&self) -> Result<McpInitializeResult, StrikeError> {

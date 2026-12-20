@@ -116,9 +116,14 @@ async fn mcp_client_initializes_lists_paginated_tools_and_calls_tools() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn mcp_client_enforces_timeouts_and_reports_spawn_errors() {
-    let client = spawn_fixture(Duration::from_millis(300)).await;
+    // Initialize and the echo after the timeout use the same 10 s deadline as
+    // the sibling test. A 300 ms deadline on those calls fails when Windows CI
+    // is slow to start the Python fixture, even though the fixture is healthy.
+    // The 300 ms deadline applies only to the slow tool, which sleeps 1.2 s.
+    let mut client = spawn_fixture(Duration::from_secs(10)).await;
     client.initialize().await.expect("initialize handshake");
 
+    client.set_request_timeout(Duration::from_millis(300));
     let timed_out = client
         .call_tool("slow", json!({"seconds": 1.2}))
         .await
@@ -134,6 +139,7 @@ async fn mcp_client_enforces_timeouts_and_reports_spawn_errors() {
     // Give the fixture time to finish its delayed answer, then verify the
     // client is still usable after the timeout (the late response is ignored).
     tokio::time::sleep(Duration::from_millis(1_100)).await;
+    client.set_request_timeout(Duration::from_secs(10));
     let echoed = client
         .call_tool("echo", json!({"text": "after-timeout"}))
         .await
