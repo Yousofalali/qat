@@ -34,6 +34,17 @@
 | QAT Bench v0 raw summary | `bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/summary.json` | 24254 | `1e119eb85be33a1ab2d037af4dc63032aaeb7cb73139cdf9357d4f6e097064be` |
 | QAT Bench v0 evidence hashes | `bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/SHA256SUMS` | 16889 | `c8bffcac1f12deb9118123077b4bfcf8a7b37f5acde65ec2ed9f2f6c82b08067` |
 
+> **Note on the two QAT Bench rows.** This table is the v1.0.0 record taken on the
+> Windows build host, where the run's text files had CRLF line endings. The run is
+> committed with canonical LF line endings (`.gitattributes`), so the values to
+> check against the repository are the table rows above: `summary.json` — 24254
+> bytes, SHA-256 `1e119eb85be33a1ab2d037af4dc63032aaeb7cb73139cdf9357d4f6e097064be`
+> (the value `claims/CLAIMS.json` cites); `SHA256SUMS` — 16889 bytes, SHA-256
+> `c8bffcac1f12deb9118123077b4bfcf8a7b37f5acde65ec2ed9f2f6c82b08067`. The
+> `SHA256SUMS` first committed for this run listed CRLF digests of six files.
+> Those digests were regenerated from the LF files, and regenerated again after
+> the recorded host paths and host name were replaced.
+
 ## Verification state
 
 - `cargo check --workspace` exit 0 — `.state/evidence/wave1-workspace-check.log`
