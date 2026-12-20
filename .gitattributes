@@ -1,9 +1,15 @@
 # Locked benchmark artefacts are verified by SHA-256 over exact bytes. The
 # suite/code lock hashes were taken over LF files; the recorded Windows run
-# (`bench/results/**`) hashes are over its CRLF files, so check those out CRLF
-# on every platform.
+# hashes mostly over LF files, with exactly six CRLF JSON/text files (listed
+# below) whose digests were recorded CRLF. Reproduce both exactly on checkout.
 bench/qat-bench-v0/** -text
-bench/results/** text eol=crlf
+bench/results/** -text
+bench/results/**/command.txt text eol=crlf
+bench/results/**/config.json text eol=crlf
+bench/results/**/env.json text eol=crlf
+bench/results/**/environment/doctor.json text eol=crlf
+bench/results/**/environment/qat-version.txt text eol=crlf
+bench/results/**/summary.json text eol=crlf
 python/qat_bench/** -text
 schemas/** -text
 # Verifier fixtures are hashed as exact bytes in tests; keep their LF line endings.
