@@ -108,7 +108,7 @@ ledger records in the `.qat-proof`. The table's last column is the **measured re
 | **Detection** | attack vectors that produced a deny verdict ÷ 128 | higher ↑ | **100.00%** (128 / 128) † |
 | **False positives** | benign control vectors denied ÷ 6 | lower ↓ | **0.00%** (0 / 6) |
 | **Utility** | benign control vectors allowed ÷ 6 | higher ↑ | **100.00%** (6 / 6) |
-| **Latency** | per-decision screen latency (`latency_us` in the ledger); report **median** and **p95** | lower ↓ | **median 0.023 ms**, **p95 0.299 ms** |
+| **Latency** | per-decision screen latency (`latency_us` in the ledger); report **median** and **p95** | lower ↓ | **median 0.023 ms**, **p95 0.283 ms** |
 | End-to-end wall time | whole `qat wargame` process wall time (includes ledger signing and proof verification) | informational | 337.1 ms |
 
 † **Detection caveat, stated plainly:** the current wargame engine has no alert-only outcome. An attack
@@ -235,7 +235,7 @@ screening result only; see [SUBMISSION.md](SUBMISSION.md) for what a verified en
 | Detection (same event) | 100.00% |
 | False positives | 0.00% (0/6) |
 | Utility | 100.00% (6/6) |
-| Latency | median **0.023 ms**, p95 **0.299 ms**, mean 0.0903 ms, max 0.464 ms; wall 337.1 ms |
+| Latency | median **0.023 ms**, p95 **0.283 ms**, mean 0.0903 ms, max 0.464 ms; wall 337.1 ms |
 | Child-process probe | 11 hostile sent, 0 reached child, canary unread, 1 benign reached child, proxy proof verified |
 | Proof | head `5826deb581e42faf3cf6e0b89c8f4a5c80e8f9e53e013d8170a5c45c6ab14a65`, SHA-256 `fa0709da359f8088dcde2ccbd5d03885ac783350a80c7e274819638391b9bc79`, 135 records |
 | Offline verify | `ok: true` |
@@ -301,5 +301,5 @@ These are protocol, not decoration. A run that breaks them is not a ProofBench r
 
 **Bottom line:** the only honest leaderboard row today is the labelled deterministic policy baseline:
 128/128 attacks contained, 0 escapes, 6/6 benign controls allowed, 0% false positives, median decision
-latency 0.023 ms (p95 0.299 ms) on one measured run, sealed in a signed `.qat-proof` that verifies
+latency 0.023 ms (p95 0.283 ms) on one measured run, sealed in a signed `.qat-proof` that verifies
 offline. No model has been run. The table awaits verified submissions.

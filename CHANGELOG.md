@@ -9,6 +9,17 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.4.0] - 2026-12-20
+
+**The Report & Contributor release.** On top of v2.3.0:
+
+- **`docs/report-2026.html`** — "The State of Agent Containment 2026": six receipt cards, denominators, independence ledger, "what this is not" panel, labelled external facts; 53/53 receipt cross-checks.
+- **`docs/alliance.html`** — Agent Evidence Alliance: principles, five working groups, membership tiers, open-letter excerpt, conflict disclosure, join flow, status register (1 signatory, 0 members, 0 certificates).
+- **Contributor plumbing** — refreshed `CONTRIBUTING.md`, issue forms (bug/feature/conformance vector), PR template, `docs/LABELS.md`, `docs/GLOSSARY.md`, `docs/PROBLEM_SOLUTIONS.md`, `CONTRIBUTORS.md`, `docs/HALL_OF_FAME.md`; old duplicate templates removed; issues #5/#6 closed.
+- **ProofBench rerun on v2.3.0** — updated RESULTS/receipt (p95 0.283 ms; median 0.023; 128/128; child 0/11); leaderboard/README synced.
+- **Drift fixes** — CITATION/npm/PyPI/glama -> 2.4.0, COMMANDS v2.3.0, HF dataset card data note.
+- Submission package + paper draft live in the orchestrator workspace (`qatt-orchestrator/submissions`, `paper`): IETF draft text (idnits 0 errors), Zenodo metadata, OWASP/awesome PRs, publish runbooks.
+
 ## [2.3.0] - 2026-12-20
 
 **The Alliance release — standard, benchmark, certification, consistency.** On top of v2.2.0:
