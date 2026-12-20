@@ -11,7 +11,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
-- **`qat doctor` on a fresh install** — `wasm32-wasip2` is an optional warning, so a machine without the Rust Wasm target can still exit 0 when the ledger verifies. WSL is reported available only when `wsl --status` exits 0 and names a default distribution or default version.
+- **`qat doctor` on a fresh install** — `wasm32-wasip2` is an optional warning, so a machine without the Rust Wasm target can still exit 0 when the ledger verifies. WSL is reported available only when `wsl --status` exits 0 and a status line ends with default version `1` or `2`, including when Windows localizes the label.
 
 ## [2.4.0] - 2026-12-20
 

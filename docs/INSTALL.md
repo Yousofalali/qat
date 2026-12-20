@@ -228,8 +228,9 @@ is not required to run the installed CLI. Typical output on a clean machine:
   tool builder needs it. Install with `rustup target add wasm32-wasip2` (or `qat doctor --fix`).
 - `flutter_toolchain`, `hud_release`, `zword` — optional warnings if absent.
 - `wsl2` — optional warning when WSL is not installed. `wsl --status` counts as available only
-  when it exits 0 and names a default distribution or default version. A missing install, a
-  disabled optional component, or a stub that does not confirm WSL is reported unavailable.
+  when it exits 0 and a status line ends with default version `1` or `2`. The version digit is
+  the same when Windows localizes the label. A missing install, a disabled optional component,
+  or a stub that does not confirm WSL is reported unavailable.
 - `linux_ring0` — always `UNVERIFIED` here; Linux eBPF enforcement is not exercised by the
   doctor or by CI.
 

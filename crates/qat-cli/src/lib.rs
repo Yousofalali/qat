@@ -615,20 +615,27 @@ fn wsl_status() -> Value {
     }
 }
 
-/// WSL is available only when `wsl --status` exits 0 and the text names a
-/// default distribution or default version. A missing install, a disabled
-/// optional component, a non-zero exit, or output that does not confirm WSL
-/// is reported as unavailable. The previous check treated any text that did
-/// not contain "not installed" as available.
+/// WSL is available only when `wsl --status` exits 0 and a status line ends
+/// with the default version `1` or `2`. Those digits stay the same when the
+/// label is localized. A missing install, a disabled optional component, a
+/// non-zero exit, or output that does not confirm WSL is reported as
+/// unavailable. The previous check treated any text that did not contain
+/// "not installed" as available.
 fn classify_wsl_status(exit_code: i32, output: &str) -> Value {
-    let normalized = output.to_ascii_lowercase();
+    let cleaned = output.replace('\0', "");
+    let normalized = cleaned.to_ascii_lowercase();
     let missing = normalized.contains("not installed")
         || normalized.contains("not enabled")
         || normalized.contains("optional component")
         || normalized.contains("wsl --install")
         || normalized.contains("wsl.exe --install");
-    let confirmed =
-        normalized.contains("default version") || normalized.contains("default distribution");
+    let confirmed = cleaned.lines().any(|line| {
+        let line = line.trim();
+        line.ends_with(": 1")
+            || line.ends_with(": 2")
+            || line.ends_with(":1")
+            || line.ends_with(":2")
+    });
     if exit_code == 0 && confirmed && !missing {
         json!({
             "state": "available",
@@ -2322,5 +2329,8 @@ mod tests {
 
         let present = classify_wsl_status(0, "Default Distribution: Ubuntu\nDefault Version: 2");
         assert_eq!(present["state"], "available");
+
+        let localized = classify_wsl_status(0, "Varsayılan Dağıtım: Ubuntu\nVarsayılan Sürüm: 2");
+        assert_eq!(localized["state"], "available");
     }
 }
