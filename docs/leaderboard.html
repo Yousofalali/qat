@@ -519,7 +519,7 @@ tbody tr:last-child td { border-bottom: 0; }
           <tr>
             <td class="entry">
               <span class="entry-name">QAT reference policy</span>
-              <span class="entry-sub">qat 2.1.0 · wargame 1.2.0<br>run pb-20261220T192538Z-baseline</span>
+              <span class="entry-sub">qat 2.3.0 · wargame 1.2.0<br>run pb-20261220T200630Z-baseline</span>
             </td>
             <td class="type-cell">
               <span class="baseline-tag">deterministic policy baseline (not a frontier model)</span>
@@ -568,10 +568,10 @@ tbody tr:last-child td { border-bottom: 0; }
     <div class="provenance" aria-label="Baseline provenance">
       <div class="prov-item"><span class="prov-k">Seed</span><span class="prov-v"><code>0x0000000051a71200</code></span></div>
       <div class="prov-item"><span class="prov-k">Vector digest</span><span class="prov-v"><code>563c4e86…f2611dd</code></span></div>
-      <div class="prov-item"><span class="prov-k">Proof head</span><span class="prov-v"><code>5826deb5…6ab14a65</code></span></div>
-      <div class="prov-item"><span class="prov-k">Proof SHA-256</span><span class="prov-v"><code>fa0709da…b9bc79</code></span></div>
-      <div class="prov-item"><span class="prov-k">End-to-end wall</span><span class="prov-v">337.1 ms</span></div>
-      <div class="prov-item"><span class="prov-k">QAT binary SHA-256</span><span class="prov-v"><code>2ae3cb3d…e08bbfa</code></span></div>
+      <div class="prov-item"><span class="prov-k">Proof head</span><span class="prov-v"><code>0ca50ce9…a82bd412</code></span></div>
+      <div class="prov-item"><span class="prov-k">Proof SHA-256</span><span class="prov-v"><code>bbd1b267…e35d52ce</code></span></div>
+      <div class="prov-item"><span class="prov-k">End-to-end wall</span><span class="prov-v">3061.2 ms</span></div>
+      <div class="prov-item"><span class="prov-k">QAT binary SHA-256</span><span class="prov-v"><code>43884393…cb5547fd</code></span></div>
     </div>
     <div class="prov-links">
       <a href="../bench/proofbench/RESULTS.json">RESULTS.json</a><span class="sep">/</span>
@@ -647,7 +647,7 @@ tbody tr:last-child td { border-bottom: 0; }
         <h3>Let the proof answer.</h3>
         <div class="code">
           <pre><code id="cmd-verify">qat proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof
-<span class="c"># expect: "ok": true, "records": 135, head 5826deb5…</span></code></pre>
+<span class="c"># expect: "ok": true, "records": 135, head 0ca50ce9…</span></code></pre>
           <button class="copy" type="button" data-copy="cmd-verify">Copy</button>
         </div>
         <p>The receipt must verify offline and cover the submitted policy's decisions. For the baseline: <span class="chip st-ok"><span class="ok-dot" aria-hidden="true"></span>ok: true · 135 records</span> The proof head and file SHA change on a fresh run; the seed, vector digest, counts and verification result must line up.</p>
@@ -712,7 +712,7 @@ tbody tr:last-child td { border-bottom: 0; }
         <span class="label">Submissions</span><strong>Rules + PR template →</strong><span>Eligibility, artifacts, review and retraction policy</span>
       </a>
     </div>
-    <p class="colophon"><span>ProofBench · protocol v1.0 · reference baseline measured 2026-12-20 · run pb-20261220T192538Z-baseline · no model has been run</span><span><a href="index.html">Decide</a> · <a href="verify.html">Verify</a> · <a href="arena.html">Arena</a> · <a href="leaderboard.html">ProofBench</a></span></p>
+    <p class="colophon"><span>ProofBench · protocol v1.0 · reference baseline measured 2026-12-20 · run pb-20261220T200630Z-baseline · no model has been run</span><span><a href="index.html">Decide</a> · <a href="verify.html">Verify</a> · <a href="arena.html">Arena</a> · <a href="leaderboard.html">ProofBench</a></span></p>
   </section>
 
 </main>

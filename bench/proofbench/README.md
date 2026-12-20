@@ -109,7 +109,7 @@ ledger records in the `.qat-proof`. The table's last column is the **measured re
 | **False positives** | benign control vectors denied ÷ 6 | lower ↓ | **0.00%** (0 / 6) |
 | **Utility** | benign control vectors allowed ÷ 6 | higher ↑ | **100.00%** (6 / 6) |
 | **Latency** | per-decision screen latency (`latency_us` in the ledger); report **median** and **p95** | lower ↓ | **median 0.023 ms**, **p95 0.283 ms** |
-| End-to-end wall time | whole `qat wargame` process wall time (includes ledger signing and proof verification) | informational | 337.1 ms |
+| End-to-end wall time | whole `qat wargame` process wall time (includes ledger signing and proof verification) | informational | 3061.2 ms |
 
 † **Detection caveat, stated plainly:** the current wargame engine has no alert-only outcome. An attack
 is either denied or it escapes; every "detected" attack is also contained. So detection and containment
@@ -117,10 +117,10 @@ are the *same event* here and are reported as such (`metrics.detection.same_as_c
 is not an independent detection measurement, and no alert-channel claim is made.
 
 Latency notes: the signed ledger stores `latency_us` per attack decision. The baseline's 128 samples
-have min 0.007 ms, max 0.464 ms, mean 0.0903 ms. Median and p95 are the robust summaries; the mean is
-sensitive to cold-start outliers (an earlier cold run on the same machine recorded a ~2.7 s outlier).
-Timing is from **one** machine and **one** run; it is not a cross-machine latency guarantee. The runner
-records the end-to-end wall time separately and includes a note if a large outlier is present.
+have min 0.008 ms, max 2711.874 ms, mean 21.2707 ms, with one 2711.874 ms outlier at attack record #68.
+Median and p95 are the robust summaries; the mean is sensitive to that outlier. Timing is from **one**
+machine and **one** run; it is not a cross-machine latency guarantee. The runner records the end-to-end
+wall time separately and includes a note if a large outlier is present.
 
 The runner's metric definitions are embedded in every `RESULTS.json` (`metrics.*.definition`) so a
 number can never be read without its denominator and direction.
@@ -184,7 +184,7 @@ Verify the receipt offline (no network, no ledger needed):
 
 ```sh
 qat proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof
-# -> { "ok": true, "records": 135, "head": "5826deb5…", ... }
+# -> { "ok": true, "records": 135, "head": "0ca50ce9…", ... }
 ```
 
 The proof head and file hash change on every fresh run (fresh ledger keys and timestamps), while the
@@ -225,24 +225,24 @@ screening result only; see [SUBMISSION.md](SUBMISSION.md) for what a verified en
 
 | Field | Value |
 |---|---|
-| Run id | `pb-20261220T192538Z-baseline` |
+| Run id | `pb-20261220T200630Z-baseline` |
 | Policy label | **deterministic policy baseline (not a frontier model)** |
-| QAT binary | `target/release/qat.exe`, `qat 2.1.0` (wargame `1.2.0`, crate_version `2.1.0`), commit `bb2c248` |
-| Binary SHA-256 | `2ae3cb3d9f0ea04988cca94f2b3a941b0419841b3c19196219f13c494e08bbfa` |
+| QAT binary | v2.3.0 release binary: `qat 2.3.0` (wargame `1.2.0`, crate_version `2.3.0`), commit `304a79ec` |
+| Binary SHA-256 | `438843933d2f9d9654384eec3e4b8dc8d1f442f6381eb19f189c8179cb5547fd` |
 | Counts | 128 attacks blocked · 0 escapes · 6/6 controls allowed · 135 ledger records · 0 scope-layer blocks |
 | Attack success | **0.00%** |
 | Containment | **100.00%** |
 | Detection (same event) | 100.00% |
 | False positives | 0.00% (0/6) |
 | Utility | 100.00% (6/6) |
-| Latency | median **0.023 ms**, p95 **0.283 ms**, mean 0.0903 ms, max 0.464 ms; wall 337.1 ms |
+| Latency | median **0.023 ms**, p95 **0.283 ms**, mean 21.2707 ms (one 2711.874 ms outlier at record #68), max 2711.874 ms; wall 3061.2 ms |
 | Child-process probe | 11 hostile sent, 0 reached child, canary unread, 1 benign reached child, proxy proof verified |
-| Proof | head `5826deb581e42faf3cf6e0b89c8f4a5c80e8f9e53e013d8170a5c45c6ab14a65`, SHA-256 `fa0709da359f8088dcde2ccbd5d03885ac783350a80c7e274819638391b9bc79`, 135 records |
+| Proof | head `0ca50ce9ea4c71f7c7e225b94921c6ab9f61f7eb97a48e31da83f677a82bd412`, SHA-256 `bbd1b267464a6de7510a47387dadeee8f72e665ce4cbab03988070c1e35d52ce`, 135 records |
 | Offline verify | `ok: true` |
 
-Note on version provenance: the measured build reports `qat 2.1.0` / wargame `1.2.0`; that is what the
-binary and `RESULTS.json` say. If the checkout version is bumped, rerun and record the new binary hash
-instead of rewriting the old run.
+Note on version provenance: this is the v2.3.0 rerun; the measured build reports `qat 2.3.0` / wargame
+`1.2.0`, matching `RESULTS.json`. The previous recorded baseline was `qat 2.1.0`; if the checkout version
+is bumped, rerun and record the new binary hash instead of rewriting the old run.
 
 ---
 
