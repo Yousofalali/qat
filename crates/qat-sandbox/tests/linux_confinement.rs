@@ -355,6 +355,45 @@ fn privileged_backend_denies_outside_connect_and_reports_it() {
     // The rest of the host is unaffected: this (unconfined) process can still
     // read the outside file and connect.
     assert!(std::fs::read_to_string(&outside).is_ok());
+
+    // A relative program path must still start: bprm_check sees the path the
+    // kernel was given, and the allow-list stores the resolved path.
+    let exe = std::env::current_exe().unwrap();
+    let relative = exe
+        .strip_prefix(std::env::current_dir().unwrap())
+        .unwrap_or(exe.as_path())
+        .to_path_buf();
+    if relative.is_relative() {
+        let policy = SandboxPolicy::derive(
+            workspace.path(),
+            Some(&scope),
+            &relative.clone().into_os_string(),
+            &[],
+        )
+        .unwrap();
+        let helper_args = [
+            std::ffi::OsString::from("--exact"),
+            std::ffi::OsString::from("helper_entry"),
+            std::ffi::OsString::from("--nocapture"),
+        ];
+        let mut spec = SpawnSpec::new(&relative, &helper_args, policy);
+        spec.requirement = Requirement::Required;
+        spec.prefer_bpf = true;
+        let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        std::env::set_var(HELPER_ENV, "read");
+        std::env::set_var("QAT_SANDBOX_TEST_ARG", outside.to_str().unwrap());
+        let mut child = spawn(&spec).expect("relative program path must start under BPF");
+        std::env::remove_var(HELPER_ENV);
+        std::env::remove_var("QAT_SANDBOX_TEST_ARG");
+        let mut stdout = String::new();
+        child
+            .take_stdout()
+            .unwrap()
+            .read_to_string(&mut stdout)
+            .unwrap();
+        let _ = child.wait().unwrap();
+        assert!(stdout.contains("READ_ERR"), "{stdout}");
+    }
 }
 
 fn libc_geteuid() -> u32 {

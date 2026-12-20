@@ -179,9 +179,10 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         write: true,
         execute: false,
     });
-    if let Some(program) = crate::policy::resolve_program(&spec.program) {
+    let resolved_program = crate::policy::resolve_program(&spec.program);
+    if let Some(program) = &resolved_program {
         policy.paths.push(crate::PathRule {
-            path: program,
+            path: program.clone(),
             read: true,
             write: false,
             execute: true,
@@ -194,7 +195,7 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
     let mut notes = Vec::new();
     let mut bpf_guard = None;
     if spec.prefer_bpf && caps.bpf_privileged && caps.cgroup_delegation {
-        match BpfGuard::prepare(&policy, crate::policy::resolve_program(&spec.program)) {
+        match BpfGuard::prepare(&policy, resolved_program.clone()) {
             Ok(mut guard) => match guard.attach() {
                 Ok(()) => bpf_guard = Some(guard),
                 Err(error) => notes.push(format!("BPF backend not attached: {error}")),
@@ -233,7 +234,13 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
     }
     let (parent_sock, child_sock) = (pair[0], pair[1]);
 
-    let mut command = Command::new(&spec.program);
+    // BPF bprm_check compares the kernel filename with the resolved server
+    // path. Launch the canonical path so a relative argv0 still matches.
+    let launch = resolved_program
+        .as_ref()
+        .map(|path| path.as_os_str().to_os_string())
+        .unwrap_or_else(|| spec.program.clone());
+    let mut command = Command::new(&launch);
     command
         .args(&spec.args)
         .stdin(Stdio::piped())
