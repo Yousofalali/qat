@@ -24,6 +24,7 @@ members = [
     "crates/qat-flow",
     "crates/qat-quorum",
     "crates/qat-exec",
+    "crates/qat-sandbox",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
