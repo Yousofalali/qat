@@ -236,8 +236,13 @@ lockfile before restaging; verify the hashes in `dist/qat/manifest.json`, not th
   build-provenance predicate; GitHub-hosted signer) for the Windows zip + setup exe and Linux
   tar.gz/.deb/AppImage, and `actions/attest-sbom@v4.1.0` for the merged CycloneDX SBOM
   against the same artifacts. Verify with
-  `gh attestation verify <asset> --repo Yousofalali/qat` (or `--bundle` for a downloaded
-  bundle). Attestations live in GitHub's attestation store; they are not attached as files.
+  `gh attestation verify <asset> --repo Yousofalali/qat`. That API lookup exits 4 when
+  `gh` is not logged in, and so does `gh attestation download`. The bundles are public:
+  `GET https://api.github.com/repos/Yousofalali/qat/attestations/sha256:<digest>` returns
+  them, and `gh attestation verify <asset> --repo Yousofalali/qat --bundle <file.jsonl>`
+  checks a JSONL file of those `bundle` objects with no login. The exact commands are in
+  [INSTALL.md](INSTALL.md#verify-a-download-by-hand). Attestations live in GitHub's
+  attestation store; they are not attached as release files.
 - **Private repository caveat:** GitHub artifact attestations are only available for public
   repositories (or GitHub Enterprise). The workflow skips the attestation steps when
   `github.event.repository.private` is true and writes a job-summary note; checksums and the

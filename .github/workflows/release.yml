@@ -564,7 +564,18 @@ jobs:
           gh attestation verify qat-v${VERSION}-windows-x64.zip --repo Yousofalali/qat
           \`\`\`
 
-          When this repository is public, build provenance and SBOM attestations are stored in GitHub's attestation store and can be checked with \`gh attestation verify <asset> --repo Yousofalali/qat\`. On a private repository the workflow skips attestation steps (GitHub only offers artifact attestations for public repositories or GitHub Enterprise); checksums and the SBOM are still produced. See \`docs/INSTALL.md\` and \`docs/RELEASE.md\` for checksum, signing and SBOM details.
+          \`gh attestation verify <asset> --repo Yousofalali/qat\` exits 4 when \`gh\` is not logged in. The public bundles can be fetched and checked without a login:
+
+          \`\`\`bash
+          asset=qat-v${VERSION}-windows-x64.zip
+          digest=\$(sha256sum "\$asset" | awk '{print \$1}')
+          curl -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:\${digest}" \\
+            | python3 -c 'import json,sys; [print(json.dumps(a["bundle"], separators=(",", ":"))) for a in json.load(sys.stdin)["attestations"]]' \\
+            > "sha256-\${digest}.jsonl"
+          gh attestation verify "\$asset" --repo Yousofalali/qat --bundle "sha256-\${digest}.jsonl"
+          \`\`\`
+
+          When this repository is public, build provenance and SBOM attestations are stored in GitHub's attestation store. On a private repository the workflow skips attestation steps (GitHub only offers artifact attestations for public repositories or GitHub Enterprise); checksums and the SBOM are still produced. See \`docs/INSTALL.md\` and \`docs/RELEASE.md\` for checksum, signing and SBOM details.
 
           ### Limitations to know
 

@@ -37,6 +37,8 @@ for administrator rights or edits the machine-wide PATH.
    gh attestation verify .\qat-v1.0.0-windows-x64-setup.exe --repo Yousofalali/qat
    ```
 
+   That command asks the GitHub API for the attestation and exits 4 when `gh` is not logged in. The public bundle verifies without a login; see [Verify a download by hand](#verify-a-download-by-hand).
+
 3. Run the installer. It installs to `%LOCALAPPDATA%\QAT`, adds that directory to your **user**
    PATH, creates Start Menu shortcuts (`QAT HUD`, `QAT CLI`, `Uninstall QAT`) and registers an
    uninstall entry under Settings → Apps. `QAT CLI` opens a command prompt in the install
@@ -206,6 +208,27 @@ sha256sum -c SHA256SUMS.txt
 gh attestation verify qat-v1.0.0-linux-x64.tar.gz --repo Yousofalali/qat
 ```
 
+`gh attestation verify <asset> --repo Yousofalali/qat` and `gh attestation download` both call the GitHub API. With no GitHub login they exit 4 (`please run: gh auth login`). The attestation bundles themselves are public. Fetch them by digest, write each `bundle` object as one JSON line, and verify that file:
+
+```bash
+asset=qat-v2.4.0-windows-x64.zip
+digest=$(sha256sum "$asset" | awk '{print $1}')
+curl -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:${digest}" \
+  | python3 -c 'import json,sys; [print(json.dumps(a["bundle"], separators=(",", ":"))) for a in json.load(sys.stdin)["attestations"]]' \
+  > "sha256-${digest}.jsonl"
+gh attestation verify "$asset" --repo Yousofalali/qat --bundle "sha256-${digest}.jsonl"
+```
+
+```powershell
+$asset = '.\qat-v2.4.0-windows-x64.zip'
+$digest = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+curl.exe -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:$digest" -o attestations.json
+python -c "import json; doc=json.load(open('attestations.json', encoding='utf-8')); open(r'sha256-$digest.jsonl','w', encoding='utf-8', newline='\n').write(''.join(json.dumps(item['bundle'], separators=(',', ':')) + chr(10) for item in doc['attestations']))"
+gh attestation verify $asset --repo Yousofalali/qat --bundle "sha256-$digest.jsonl"
+```
+
+The public API returns one bundle per attestation (build provenance and SBOM). `--bundle` checks the file on disk, so this path does not need `gh auth login`. Substitute the asset name and use the digest of the file you downloaded.
+
 Inside the extracted tree, `SHA256SUMS.txt` covers every payload file (including
 `manifest.json`), and `manifest.json` lists the exact size and SHA-256 of every payload file.
 The installers check both layers: archive digest against the published checksum, then the
@@ -213,7 +236,7 @@ in-archive manifest/SHA256SUMS before replacing anything.
 
 `gh attestation verify` checks GitHub's Sigstore-backed build-provenance / SBOM attestations
 created by the release workflow. It is independent of `SHA256SUMS.txt` and is recommended for
-high-assurance installs. Code-signing certificates are not yet available for the PE binaries
+high-assurance installs. Without a GitHub login, use the public-bundle commands above. Code-signing certificates are not yet available for the PE binaries
 (see [RELEASE.md](RELEASE.md#signing-sbom-and-attestation-plan)); Windows SmartScreen may warn
 about an unsigned installer.
 
