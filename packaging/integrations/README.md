@@ -2,7 +2,9 @@
 
 **Thin adapters, optional dependencies. The core remains the `qat` CLI.** These modules only forward events or one policy question to QAT, or write local JSONL telemetry. They do not reimplement policy, signing, or proof verification, and a JSONL log is **not** a signed `.qat-proof`.
 
-These are source files, not a published package. Vendor the single file you need, or add this directory to `PYTHONPATH`. Python **>= 3.9**, standard library only; LangChain/LangGraph, the OpenAI Agents SDK, and CrewAI are optional and import cleanly when absent.
+These are source files, not a published package. Vendor the files you need, including `qat_proof.py`, or add this directory to `PYTHONPATH`. Python **>= 3.9**, standard library only; LangChain/LangGraph, the OpenAI Agents SDK, and CrewAI are optional and import cleanly when absent.
+
+Pass `proof_out=` or set `QAT_PROOF_OUT` to write signed ledger records. Each recorded event then runs `qat ledger append`. `seal()` runs `qat replay --proof` and `qat proof verify`. A missing `qat` binary fails that signed path. Without `proof_out`, the adapters still write unsigned JSONL only.
 
 | File | What it does | Optional framework dependency |
 | --- | --- | --- |
