@@ -135,7 +135,7 @@
       "name": "Is there a qat wrap or qat kill?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not shipped as of v2.2.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger."
+        "text": "Not shipped as of v2.4.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger."
       }
     },
     {
@@ -155,9 +155,9 @@
 
 ## English
 
-### v2.2.0 — the current release
+### v2.4.0 — the current release
 
-**QAT v2.2.0** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.2.0)). On top of the v1.2 Agent Firewall and the v2.0 capability-safe kernel it adds:
+**QAT v2.4.0** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)). The v2.2.0 release, which this tree still includes, added the following on top of the v1.2 Agent Firewall and the v2.0 capability-safe kernel. Later releases are listed in [CHANGELOG.md](CHANGELOG.md):
 
 - **`qat doctor` hardware reporting** — bounded TPM probes report `tpm: ready|present|absent|unknown`, `signing_key: software-ed25519 (not hardware-bound)` and `hardware_attestation: {performed:false, status:"not_performed"}`. Presence is not attestation; no TPM quote is requested. [PRIVACY.md §6](docs/PRIVACY.md)
 - **`qat proof redact` / `qat proof verify-redacted`** — a separate `qat.redacted-proof/1` selective-disclosure projection (salted BLAKE3 per-field commitments, optional openings; **not signed, not encryption**). [PRIVACY.md](docs/PRIVACY.md)
@@ -169,7 +169,7 @@
 ### Since v1.2.0 — the Agent Firewall
 
 <!-- claims:ignore:start -->
-**One line, any stdio MCP server:** `npx @yousofalali/qat-proxy -- --mcp --auto-scope -- <server command>` (or `uvx qat-proxy …`; from source: `qat proxy --auto-scope -- <CMD…>`). Every `tools/call` is decided by the deterministic T0 core + scope in ~3,400 ns; a denied call gets a JSON-RPC `-32001` error and **never reaches the child server**; every decision is a signed `observed` ledger node (raw arguments stored only as BLAKE3+SHA-256 digests); exit seals a verified `session.qat-proof`.
+**One line, any stdio MCP server:** `qat proxy --auto-scope -- <server command>`. The `npx @yousofalali/qat-proxy` and `uvx qat-proxy` launchers are source-only under `packaging/` and are **not published** to npm or PyPI, so those commands do not install anything yet. Every `tools/call` is decided by the deterministic T0 core + scope in ~3,400 ns; a denied call gets a JSON-RPC `-32001` error and **never reaches the child server**; every decision is a signed `observed` ledger node (raw arguments stored only as BLAKE3+SHA-256 digests); exit seals a verified `session.qat-proof`.
 
 **See it — don't trust us:**
 - [Live WASM playground](https://yousofalali.github.io/qat/) — the real `qat-brain` T0 core auto-boots in your browser; 4 attack/allow presets, real decision hashes, measured latency.
@@ -356,7 +356,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **Does it enforce kernel policy?** Not on Windows (`enforced=false`, advisory). Linux eBPF is **UNVERIFIED**: WSL2 is not installed; no BPF object was built, loaded or attached; QB-07 is BLOCKED.
 - **Does it need a model or API key?** Not for record / replay / verify. Cloud routing is optional and needs a key; there is no local LLM, and "local survival" is a deterministic structured brief, not a model.
 - **Is it audited?** No formal audit yet: self-assessment, one host, one runner, no baseline, five trials per measured task. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/FAQ.md](docs/FAQ.md).
-- **Is there a `qat wrap` or `qat kill`?** Not shipped as of v2.2.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger.
+- **Is there a `qat wrap` or `qat kill`?** Not shipped as of v2.4.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger.
 - **Can I verify a proof offline?** Yes: `qat proof verify demo.qat-proof`. Add `--public-key <64-hex>` to pin the ledger key; without it, verification trusts the embedded key and is self-consistent-only.
 
 ### Contribution map
@@ -385,7 +385,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 ### Status, conduct, cite
 
-- **Status:** v2.2.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.2.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
+- **Status:** v2.4.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
 - **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); no DOI is claimed yet.
 - **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
@@ -418,7 +418,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **أوقفه:** السحب وانتهاء الصلاحية يجعلان فحوصات النطاق اللاحقة تُرفض؛ ومفتاح القتل في الواجهة (Esc ×2) يوقف التحليل/التوليف اللاحقين ويُظهر حالة `armed` / `generation` / `triggered` بصدق.
 - **جديد في 2.2.0:** تقرير `qat doctor` عن عتاد TPM وحالة الإسناد (`tpm`، `signing_key: software-ed25519`، `hardware_attestation: not_performed`)؛ و`qat proof redact` / `verify-redacted` لإسقاط انتقائي منفصل (`qat.redacted-proof/1`)؛ و`qat proof verify --public-key` لتثبيت مفتاح السجل؛ و`qat wargame --child`؛ و`qat escrow`؛ والحزم المرافقة `qat-exec` و`qat-flow` و`qat-quorum` و`qat-zk` (التزامات لا «صفر معرفة») و`qat-immunity`. القائمة الكاملة: [docs/COMMANDS.md](docs/COMMANDS.md). ومنذ 1.1.0: نواة القرار `qat brain decide`، والملعب التجريبي في المتصفح، وخادم MCP محلي بخمس أدوات.
 
-**الحالة بصراحة:** الإصدار 2.2.0 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
+**الحالة بصراحة:** الإصدار 2.4.0 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
 
 **الترخيص:** الشيفرة الأصلية بترخيص Apache-2.0 (باستثناء برنامج eBPF بترخيص GPL-2.0-only المبيَّن في [NOTICE](NOTICE)). الأصول البصرية © 2026 يوسف الملكاوي وليست ضمن ترخيص الشيفرة.
 

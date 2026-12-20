@@ -34,13 +34,15 @@ wrap writes the same `env` (and any other original keys) and replaces the
 launch with:
 
 ```text
-<absolute path to this qat binary> proxy --auto-scope --workspace <workspace> --home <qat home> --proof-out <qat home>/wrap-proofs/<client>-<scope>-<server>.qat-proof -- npx -y some-mcp-server
+<absolute path to this qat binary> proxy --auto-scope --workspace <workspace> --home <qat home> --proof-out <qat home>/wrap-proofs/<client>-<scope>-<server>-<hash>.qat-proof -- npx -y some-mcp-server
 ```
 
 `--auto-scope` is the default so a wrapped read/list/recon server still works.
 `--deny-all` omits `--auto-scope`, and then every `tools/call` is denied until
 you add a scope grant by editing the rewritten args.
 
+The proof file name ends with a short hash of the client, scope, and server
+name, so two names that sanitize to the same text still get different paths.
 A later session of the same server overwrites that proof file. Copy the proof
 if you need to keep it.
 
@@ -59,9 +61,14 @@ published MCP configuration docs as of December 2026.
 | VS Code Local harness | user | macOS `~/Library/Application Support/Code/User/mcp.json`; Windows `%APPDATA%\Code\User\mcp.json`; Linux `~/.config/Code/User/mcp.json` | `servers` |
 | VS Code Local harness | project | `<workspace>/.vscode/mcp.json` | `servers` |
 | GitHub Copilot | user | `$COPILOT_HOME/mcp-config.json`, or `~/.copilot/mcp-config.json` | `mcpServers` |
+| GitHub Copilot | project | `<workspace>/.mcp.json` and each parent up to the Git root | `mcpServers`, or a bare top-level server map |
+| GitHub Copilot | repository | `<workspace>/.github/mcp.json` and each parent up to the Git root | `mcpServers`, or a bare top-level server map |
 | Gemini CLI | user | `~/.gemini/settings.json` | `mcpServers` |
 
-`<workspace>` is `--workspace`, or the current directory.
+`<workspace>` is `--workspace`, or the current directory. Copilot workspace
+files are also read from parent directories up to the Git root. With no Git
+root, only `<workspace>` is searched. If `.mcp.json` is also a Claude Code
+project file, wrap rewrites that one file once.
 
 VS Code's Local harness is deprecated and scheduled for removal in February
 2027. Copilot's native files use `mcpServers`. This command edits both,

@@ -28,8 +28,9 @@
 //!   `mcpServers`.
 //! * VS Code Local harness (deprecated, still read through February 2027):
 //!   user `mcp.json` and `.vscode/mcp.json`, top-level `servers`.
-//! * GitHub Copilot: `~/.copilot/mcp-config.json` and workspace `.mcp.json`,
-//!   `mcpServers`.
+//! * GitHub Copilot: `~/.copilot/mcp-config.json`, plus workspace `.mcp.json`
+//!   and `.github/mcp.json` from `--workspace` up to the Git root. Those
+//!   workspace files may use `mcpServers` or a bare top-level server map.
 //! * Gemini CLI: `~/.gemini/settings.json`, `mcpServers`.
 
 use std::collections::BTreeSet;
@@ -40,6 +41,7 @@ use anyhow::{anyhow, bail, Context, Result};
 use clap::Args;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 
 /// Arguments for `qat wrap`.
 #[derive(Debug, Args, Clone)]
@@ -144,6 +146,8 @@ pub enum ServersKey {
     /// Claude Code `~/.claude.json`: top-level `mcpServers` plus
     /// `projects.<abs path>.mcpServers`.
     ClaudeCodeState,
+    /// Copilot workspace file: `mcpServers`, or a bare top-level server map.
+    CopilotWorkspace,
 }
 
 /// One discovered server.
@@ -347,6 +351,25 @@ pub fn discover_targets(layout: &WrapLayout) -> Vec<ConfigTarget> {
         path: copilot_home.join("mcp-config.json"),
         servers_key: ServersKey::McpServers,
     });
+    for dir in copilot_project_dirs(&layout.workspace) {
+        let scope = if dir == layout.workspace {
+            "project".to_string()
+        } else {
+            format!("project:{}", dir.display())
+        };
+        targets.push(ConfigTarget {
+            client: "copilot",
+            scope: scope.clone(),
+            path: dir.join(".mcp.json"),
+            servers_key: ServersKey::CopilotWorkspace,
+        });
+        targets.push(ConfigTarget {
+            client: "copilot",
+            scope,
+            path: dir.join(".github").join("mcp.json"),
+            servers_key: ServersKey::CopilotWorkspace,
+        });
+    }
     targets.push(ConfigTarget {
         client: "gemini",
         scope: "user".to_string(),
@@ -372,6 +395,23 @@ fn claude_desktop_config(layout: &WrapLayout) -> PathBuf {
             .xdg_config
             .join("Claude")
             .join("claude_desktop_config.json"),
+    }
+}
+
+/// Copilot CLI loads workspace MCP files from the working directory up to the
+/// Git root. With no Git root, only `--workspace` is searched.
+fn copilot_project_dirs(workspace: &Path) -> Vec<PathBuf> {
+    let mut current = workspace.to_path_buf();
+    let mut chain = Vec::new();
+    loop {
+        chain.push(current.clone());
+        if current.join(".git").exists() {
+            return chain;
+        }
+        match current.parent() {
+            Some(parent) if parent != current.as_path() => current = parent.to_path_buf(),
+            _ => return vec![workspace.to_path_buf()],
+        }
     }
 }
 
@@ -437,8 +477,37 @@ fn iter_server_entries<'a>(
                 }
             }
         }
+        ServersKey::CopilotWorkspace => {
+            if value.get("mcpServers").is_some() {
+                collect_map(value.get("mcpServers"), &target.scope, &mut out);
+            } else {
+                collect_bare_servers(value, &target.scope, &mut out);
+            }
+        }
     }
     out
+}
+
+fn collect_bare_servers<'a>(
+    value: &'a Value,
+    scope: &str,
+    out: &mut Vec<(String, String, &'a Value)>,
+) {
+    let Some(Value::Object(entries)) = Some(value) else {
+        return;
+    };
+    for (name, entry) in entries {
+        if looks_like_server(entry) {
+            out.push((scope.to_string(), name.clone(), entry));
+        }
+    }
+}
+
+fn looks_like_server(entry: &Value) -> bool {
+    entry.get("command").is_some()
+        || entry.get("url").is_some()
+        || entry.get("httpUrl").is_some()
+        || entry.get("type").is_some()
 }
 
 fn collect_map<'a>(
@@ -600,12 +669,7 @@ fn apply_wrap(
                 ));
                 continue;
             }
-            let proof = proof_dir.join(format!(
-                "{}-{}-{}.qat-proof",
-                sanitize(target.client),
-                sanitize(&scope),
-                sanitize(&name)
-            ));
+            let proof = proof_dir.join(proof_file_name(target.client, &scope, &name));
             wrap_stdio_entry(
                 entry,
                 &qat_bin_text,
@@ -757,7 +821,34 @@ fn server_entry_mut<'a>(
                 None
             }
         }
+        ServersKey::CopilotWorkspace => {
+            if value.get("mcpServers").is_some() {
+                value
+                    .get_mut("mcpServers")
+                    .and_then(Value::as_object_mut)
+                    .and_then(|map| map.get_mut(name))
+            } else {
+                value.as_object_mut().and_then(|map| map.get_mut(name))
+            }
+        }
     }
+}
+
+fn proof_file_name(client: &str, scope: &str, name: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(client.as_bytes());
+    hasher.update([0]);
+    hasher.update(scope.as_bytes());
+    hasher.update([0]);
+    hasher.update(name.as_bytes());
+    let digest = hasher.finalize();
+    format!(
+        "{}-{}-{}-{}.qat-proof",
+        sanitize(client),
+        sanitize(scope),
+        sanitize(name),
+        hex::encode(&digest[..4])
+    )
 }
 
 fn undo_wrap(qat_home: &Path) -> Result<WrapReport> {
@@ -853,40 +944,40 @@ pub fn parse_client_json(raw: &str) -> Result<Value> {
 
 fn strip_jsonc(input: &str) -> Result<String> {
     let bytes = input.as_bytes();
-    let mut out = String::with_capacity(input.len());
+    let mut out = Vec::with_capacity(input.len());
     let mut i = 0;
     let mut in_string = false;
     let mut escape = false;
     while i < bytes.len() {
-        let ch = bytes[i] as char;
+        let byte = bytes[i];
         if in_string {
-            out.push(ch);
+            out.push(byte);
             if escape {
                 escape = false;
-            } else if ch == '\\' {
+            } else if byte == b'\\' {
                 escape = true;
-            } else if ch == '"' {
+            } else if byte == b'"' {
                 in_string = false;
             }
             i += 1;
             continue;
         }
-        if ch == '"' {
+        if byte == b'"' {
             in_string = true;
-            out.push(ch);
+            out.push(byte);
             i += 1;
             continue;
         }
-        if ch == '/' && i + 1 < bytes.len() {
-            let next = bytes[i + 1] as char;
-            if next == '/' {
+        if byte == b'/' && i + 1 < bytes.len() {
+            let next = bytes[i + 1];
+            if next == b'/' {
                 i += 2;
                 while i < bytes.len() && bytes[i] != b'\n' {
                     i += 1;
                 }
                 continue;
             }
-            if next == '*' {
+            if next == b'*' {
                 i += 2;
                 let mut closed = false;
                 while i + 1 < bytes.len() {
@@ -903,41 +994,42 @@ fn strip_jsonc(input: &str) -> Result<String> {
                 continue;
             }
         }
-        out.push(ch);
+        out.push(byte);
         i += 1;
     }
-    Ok(strip_trailing_commas(&out))
+    let text = String::from_utf8(out).context("client configuration is not valid UTF-8")?;
+    Ok(strip_trailing_commas(&text))
 }
 
 fn strip_trailing_commas(input: &str) -> String {
     let bytes = input.as_bytes();
-    let mut out = String::with_capacity(input.len());
+    let mut out = Vec::with_capacity(input.len());
     let mut in_string = false;
     let mut escape = false;
     let mut i = 0;
     while i < bytes.len() {
-        let ch = bytes[i] as char;
+        let byte = bytes[i];
         if in_string {
-            out.push(ch);
+            out.push(byte);
             if escape {
                 escape = false;
-            } else if ch == '\\' {
+            } else if byte == b'\\' {
                 escape = true;
-            } else if ch == '"' {
+            } else if byte == b'"' {
                 in_string = false;
             }
             i += 1;
             continue;
         }
-        if ch == '"' {
+        if byte == b'"' {
             in_string = true;
-            out.push(ch);
+            out.push(byte);
             i += 1;
             continue;
         }
-        if ch == ',' {
+        if byte == b',' {
             let mut j = i + 1;
-            while j < bytes.len() && (bytes[j] as char).is_ascii_whitespace() {
+            while j < bytes.len() && bytes[j].is_ascii_whitespace() {
                 j += 1;
             }
             if j < bytes.len() && (bytes[j] == b'}' || bytes[j] == b']') {
@@ -945,10 +1037,10 @@ fn strip_trailing_commas(input: &str) -> String {
                 continue;
             }
         }
-        out.push(ch);
+        out.push(byte);
         i += 1;
     }
-    out
+    String::from_utf8(out).expect("strip_trailing_commas copies UTF-8 bytes")
 }
 
 fn print_report(report: &WrapReport) {
@@ -1337,6 +1429,58 @@ mod tests {
         assert_eq!(report.action, "list");
         assert_eq!(report.servers.len(), 1);
         assert_eq!(fs::read_to_string(&desktop).unwrap(), original);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn jsonc_rewrite_preserves_non_ascii_text() {
+        let parsed = parse_client_json(
+            "{\n  // تعليق\n  \"mcpServers\": { \"ملفات\": { \"command\": \"خادم\", \"env\": { \"NOTE\": \"قيمة\" }, }, },\n}\n",
+        )
+        .expect("utf-8 jsonc");
+        assert_eq!(parsed["mcpServers"]["ملفات"]["command"], "خادم");
+        assert_eq!(parsed["mcpServers"]["ملفات"]["env"]["NOTE"], "قيمة");
+    }
+
+    #[test]
+    fn proof_paths_differ_when_server_names_sanitize_alike() {
+        let left = proof_file_name("cursor", "user", "a/b");
+        let right = proof_file_name("cursor", "user", "a:b");
+        assert_ne!(left, right);
+        assert!(left.ends_with(".qat-proof"));
+        assert!(right.ends_with(".qat-proof"));
+    }
+
+    #[test]
+    fn copilot_client_wraps_workspace_and_github_mcp_files() {
+        let root = temp_root("copilot");
+        let home_cfg = root.join("home");
+        let workspace = root.join("work");
+        let qat_home = root.join("qat-home");
+        fs::create_dir_all(workspace.join(".git")).unwrap();
+        let project = workspace.join(".mcp.json");
+        let shared = workspace.join(".github").join("mcp.json");
+        write(
+            &project,
+            r#"{"files":{"type":"local","command":"npx","args":["srv"]}}"#,
+        );
+        write(
+            &shared,
+            r#"{"mcpServers":{"docs":{"command":"python","args":["s.py"]}}}"#,
+        );
+        let mut args = args_for(&home_cfg, &qat_home, &workspace, "linux");
+        args.client = Some("copilot".to_string());
+        let report = execute_wrap(&args).expect("wrap copilot");
+        assert_eq!(report.rewritten.len(), 2, "{report:?}");
+        let project_wrapped: Value =
+            serde_json::from_str(&fs::read_to_string(&project).unwrap()).unwrap();
+        let shared_wrapped: Value =
+            serde_json::from_str(&fs::read_to_string(&shared).unwrap()).unwrap();
+        assert_eq!(project_wrapped["files"]["command"], fixture_qat_bin_text());
+        assert_eq!(
+            shared_wrapped["mcpServers"]["docs"]["command"],
+            fixture_qat_bin_text()
+        );
         let _ = fs::remove_dir_all(&root);
     }
 }
