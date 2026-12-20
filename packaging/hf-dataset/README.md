@@ -32,7 +32,7 @@ item is a pointer to an existing, hash-pinned artifact in the public repository
 — nothing here is a private log, a customer transcript, or a synthetic
 conversation.
 
-> **Dataset built from repo artifacts; no private data; no personal data.**
+> **Dataset built from repo artifacts; no private secrets. Note: the recorded Windows bench run may contain local host paths (user directory) and a hostname in its environment metadata — review before redistribution.**
 > This `hf-dataset/` directory contains the dataset card only. The payload
 > stays in the repository at the paths listed below; do not expect data files in
 > this folder.

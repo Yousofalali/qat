@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The State of Agent Containment — 2026 · QAT data report</title>
+<meta name="description" content="A first-party data report built only from QAT receipts dated 20 December 2026: 128/128 attacks blocked, 36/36 conformance, 4/12 QAT Bench v0 at L1, a 180-URL estate audit and a 408 KB offline verifier — with denominators, method and explicit non-claims." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#030406" />
+<link rel="canonical" href="https://yousofalali.github.io/qat/report-2026.html" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="The State of Agent Containment — 2026" />
+<meta property="og:description" content="Every number is a receipt. 128/128 attacks blocked, 36/36 conformance, 4/12 QAT Bench v0, 417 estate records — with the limits that travel with them." />
+<meta property="og:url" content="https://yousofalali.github.io/qat/report-2026.html" />
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<style>
+/* The State of Agent Containment — 2026. Self-contained: inline CSS, zero scripts.
+   Tokens and hairlines match docs/enterprise.html (obsidian). All figures are first-party unless marked "external". */
+:root {
+  --void: #030406;
+  --void-2: #070b10;
+  --ink: #eef3f2;
+  --ink-2: #c7d1d4;
+  --muted: #98a4aa;
+  --faint: #737f86;
+  --line: rgba(214, 230, 236, .13);
+  --line-soft: rgba(214, 230, 236, .075);
+  --line-strong: rgba(214, 230, 236, .24);
+  --cyan: #00F0FF;
+  --cyan-ink: #73f8ff;
+  --crimson: #FF1E42;
+  --crimson-ink: #ff6b7f;
+  --gold: #E5C158;
+  --gold-ink: #f3d88c;
+  --mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .72, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--void); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; position: relative; isolation: isolate; overflow-x: hidden;
+  background: var(--void); color: var(--ink-2);
+  font-family: var(--sans); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(1100px 680px at 78% -6%, rgba(0, 240, 255, .065), transparent 62%),
+    radial-gradient(900px 720px at -8% 32%, rgba(229, 193, 88, .05), transparent 64%),
+    linear-gradient(rgba(210, 230, 236, .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .028) 1px, transparent 1px);
+  background-size: auto, auto, 96px 96px, 96px 96px;
+  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 55% 22%, #000 22%, transparent 88%);
+  mask-image: radial-gradient(ellipse 120% 100% at 55% 22%, #000 22%, transparent 88%);
+}
+.topbar, main, .site-foot { position: relative; z-index: 2; }
+a { color: var(--cyan-ink); text-decoration: none; }
+a:hover { color: #fff; }
+p a, li a, dd a, td a, figcaption a { text-underline-offset: 3px; }
+.tlink { text-decoration: underline; text-decoration-color: rgba(0, 240, 255, .36); text-decoration-thickness: 1px; }
+.tlink:hover { text-decoration-color: var(--cyan); }
+::selection { background: rgba(0, 240, 255, .25); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3, h4, p, figure, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overflow-wrap: anywhere; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--cyan); color: #001114; font: 600 12px var(--mono); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.wrap { width: 100%; max-width: 1264px; margin: 0 auto; padding-left: clamp(20px, 4vw, 36px); padding-right: clamp(20px, 4vw, 36px); }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.eyebrow .idx { color: var(--cyan); }
+.eyebrow .bar { display: inline-block; width: 28px; height: 1px; background: rgba(0, 240, 255, .55); flex: 0 0 auto; }
+.eyebrow .coord { margin-left: auto; color: var(--faint); white-space: nowrap; }
+.dim { color: var(--muted); }
+.micro { font: 10px/1.65 var(--mono); color: var(--muted); letter-spacing: .02em; }
+.outline { color: transparent; -webkit-text-stroke: 1px rgba(0, 240, 255, .88); text-shadow: 0 0 34px rgba(0, 240, 255, .16); }
+@supports not ((-webkit-text-stroke: 1px #fff) or (text-stroke: 1px #fff)) { .outline { color: var(--cyan); } }
+.crimson { color: var(--crimson-ink); }
+.gold { color: var(--gold-ink); }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 9px 15px; border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(7, 11, 15, .7); color: var(--ink); font: 10px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-align: center; transition: border-color .18s, background .18s, color .18s, transform .18s; }
+.btn:hover { border-color: rgba(0, 240, 255, .55); background: rgba(0, 240, 255, .07); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { border-color: rgba(0, 240, 255, .55); background: var(--cyan); color: #001114; font-weight: 700; box-shadow: 0 0 30px rgba(0, 240, 255, .12); }
+.btn-primary:hover { background: #42f5ff; border-color: #a7fbff; color: #001114; }
+.btn-small { min-height: 32px; padding: 7px 11px; font-size: 9px; }
+.btn-lg { min-height: 46px; padding: 12px 20px; font-size: 11px; }
+.text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 8px 4px; color: var(--cyan-ink); font: 10px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid transparent; }
+.text-link:hover { color: #fff; border-bottom-color: rgba(0, 240, 255, .6); }
+
+/* ---------- top navigation ---------- */
+.topbar { position: sticky; top: 0; z-index: 40; min-height: 62px; display: flex; align-items: center; gap: 18px; padding: 0 clamp(16px, 3vw, 32px); border-bottom: 1px solid var(--line); background: rgba(3, 4, 6, .82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.topbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 240, 255, .5) 32%, rgba(229, 193, 88, .45) 68%, transparent); opacity: .7; pointer-events: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--ink); }
+.brand:hover { color: #fff; }
+.brand-sigil { position: relative; width: 22px; height: 22px; transform: rotate(45deg); border: 1px solid rgba(0, 240, 255, .75); box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 5px rgba(0, 240, 255, .3); flex: 0 0 auto; }
+.brand-sigil::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.brand-word { font: 700 15px/1 var(--mono); letter-spacing: .12em; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line); font: 9px/1.2 var(--mono); letter-spacing: .14em; color: var(--faint); white-space: nowrap; }
+.topnav { display: flex; align-items: center; gap: 0; margin-left: 2px; }
+.topnav a { display: inline-flex; align-items: baseline; gap: 4px; padding: 9px 8px; color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; transition: color .18s, background .18s; }
+.topnav a .n { color: var(--faint); font-size: 7.5px; }
+.topnav a:hover { color: var(--ink); background: rgba(255, 255, 255, .03); }
+.top-actions { display: flex; align-items: center; gap: 11px; margin-left: auto; min-width: 0; }
+.top-link { font: 9px/1.2 var(--mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; transition: color .18s; }
+.top-link:hover { color: var(--ink); }
+
+/* ---------- hero ---------- */
+.hero { border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(310px, .96fr); gap: clamp(24px, 4.2vw, 54px); align-items: center; padding-top: clamp(46px, 6.2vw, 84px); padding-bottom: clamp(42px, 5.4vw, 72px); }
+.hero-copy > * { animation: rise .65s var(--ease) both; }
+.hero-copy > *:nth-child(1) { animation-delay: .02s; }
+.hero-copy > *:nth-child(2) { animation-delay: .06s; }
+.hero-copy > *:nth-child(3) { animation-delay: .1s; }
+.hero-copy > *:nth-child(4) { animation-delay: .14s; }
+.hero-copy > *:nth-child(5) { animation-delay: .18s; }
+.hero-copy > *:nth-child(6) { animation-delay: .22s; }
+@keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+.hero h1 { margin-top: 22px; font-size: clamp(38px, 5.4vw, 70px); line-height: .97; letter-spacing: -.038em; font-weight: 700; color: var(--ink); }
+.hero-sub { margin-top: 24px; max-width: 31em; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--ink); letter-spacing: -.006em; }
+.hero-sub .hs-offline { display: block; }
+.hero-sub strong { display: block; margin-top: 2px; color: var(--cyan-ink); font-weight: 600; }
+.hero-lede { margin-top: 14px; max-width: 60ch; font-size: 15.5px; line-height: 1.68; color: var(--muted); }
+.hero-lede strong { color: var(--ink-2); font-weight: 500; }
+.proof-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.proof-chips li { display: flex; }
+.pchip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; background: rgba(7, 11, 15, .55); color: var(--ink-2); font: 10px/1.35 var(--mono); letter-spacing: .025em; white-space: nowrap; }
+.pchip-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .85); flex: 0 0 auto; }
+.pchip--gold .pchip-dot { background: var(--gold); box-shadow: 0 0 8px rgba(229, 193, 88, .8); }
+.pchip--crimson .pchip-dot { background: var(--crimson); box-shadow: 0 0 8px rgba(255, 30, 66, .7); }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; }
+.hero-foot { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; }
+.hero-foot .dot { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); display: inline-block; }
+
+/* ---------- hero receipt card ---------- */
+.hero-receipt { margin: 0; justify-self: end; width: min(100%, 500px); }
+.hr-card { position: relative; border: 1px solid var(--line-strong); background: linear-gradient(180deg, rgba(8, 12, 17, .95), rgba(4, 6, 9, .97)); padding: 22px 24px 16px; box-shadow: 0 30px 90px rgba(0, 0, 0, .42), 0 0 70px rgba(0, 240, 255, .04); overflow: hidden; }
+.hr-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(210, 230, 236, .03) 1px, transparent 1px), linear-gradient(90deg, rgba(210, 230, 236, .03) 1px, transparent 1px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 72%); mask-image: linear-gradient(180deg, #000, transparent 72%); }
+.hr-card::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, var(--cyan), rgba(0, 240, 255, .1) 55%, var(--gold)); opacity: .8; pointer-events: none; }
+.hr-top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hr-kicker { font: 8.5px/1.5 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--cyan); }
+.hr-flag { font: 7.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); border: 1px solid rgba(229, 193, 88, .34); padding: 3px 6px; border-radius: 2px; white-space: nowrap; }
+.hr-id { position: relative; margin-top: 9px; font: 8.5px/1.65 var(--mono); letter-spacing: .025em; color: var(--faint); overflow-wrap: anywhere; }
+.hr-main { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 16px; margin-top: 16px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+.hr-num { font-size: clamp(50px, 5vw, 68px); line-height: .86; font-weight: 600; letter-spacing: -.045em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hr-num span { font-size: .44em; letter-spacing: -.01em; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.hr-unit { padding-bottom: 3px; font: 9.5px/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.hr-unit strong { display: block; color: var(--cyan-ink); font-weight: 500; }
+.hr-kv { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-top: 10px; }
+.hr-kv > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); min-width: 0; }
+.hr-kv dt { font: 8px/1.5 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--faint); }
+.hr-kv dd { margin: 0; font: 10.5px/1.5 var(--mono); color: var(--ink); text-align: right; white-space: nowrap; }
+.hr-meta { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-top: 12px; font: 8px/1.6 var(--mono); letter-spacing: .05em; color: var(--faint); }
+.hr-barcode { height: 20px; margin-top: 12px; opacity: .28; background: repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 3px, var(--ink-2) 3px 5px, transparent 5px 8px, var(--ink-2) 8px 9px, transparent 9px 13px); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%); }
+.receipt-caption { margin-top: 10px; font: 9px/1.7 var(--mono); letter-spacing: .04em; color: var(--faint); text-align: left; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding: clamp(56px, 7vw, 96px) 0; border-top: 1px solid var(--line); }
+.section--alt { background: linear-gradient(180deg, rgba(7, 11, 16, .6), rgba(7, 11, 16, .12)); }
+.section-head { max-width: 880px; }
+.section-head--split { max-width: none; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: clamp(20px, 4vw, 56px); align-items: end; margin-bottom: 34px; }
+.section-head h2 { margin-top: 16px; font-size: clamp(29px, 3.5vw, 46px); line-height: 1.08; letter-spacing: -.028em; font-weight: 600; color: var(--ink); }
+.section-lede { margin-top: 18px; max-width: 62ch; font-size: 15.5px; line-height: 1.68; color: var(--muted); }
+.section-head--split .section-lede { margin-top: 0; }
+.section-lede strong { color: var(--ink-2); font-weight: 600; }
+
+/* ---------- key findings ---------- */
+.findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-bottom: 32px; border: 1px solid var(--line); background: var(--line); }
+.findings li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px 12px; padding: 18px 20px; background: var(--void); }
+.fn { font: 9px/1.8 var(--mono); letter-spacing: .08em; color: var(--cyan); }
+.findings p { font-size: 13px; line-height: 1.65; color: var(--muted); }
+.findings strong { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; font-size: 14px; }
+
+/* ---------- receipt cards ---------- */
+.receipts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rcpt { position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(7, 11, 16, .72), rgba(3, 4, 6, .8)); padding: 22px 24px 20px; overflow: hidden; }
+.rcpt::before { content: ""; position: absolute; left: 0; top: 0; width: 0; height: 2px; background: var(--cyan); transition: width .4s var(--ease); }
+.rcpt:hover::before { width: 100%; }
+.rcpt--gold::before { background: var(--gold); }
+.rcpt--crimson::before { background: var(--crimson); }
+.rcpt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.rcpt-id { font: 9px/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--cyan); }
+.rcpt-tag { font: 8px/1.5 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); text-align: right; }
+.r-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; }
+.r-big strong { font-size: clamp(40px, 3.9vw, 54px); line-height: .9; font-weight: 600; letter-spacing: -.045em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.r-big strong .slash { font-size: .5em; color: var(--muted); font-weight: 500; letter-spacing: -.015em; margin-left: 1px; }
+.r-big strong small { font-size: .4em; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-left: 3px; }
+.r-big .unit { flex: 1 1 150px; font: 9.5px/1.55 var(--mono); letter-spacing: .045em; text-transform: uppercase; color: var(--cyan-ink); }
+.r-big .unit em { font-style: normal; color: var(--muted); }
+.r-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-top: 14px; }
+.r-kv > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); min-width: 0; }
+.r-kv dt { font: 8px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.r-kv dd { margin: 0; font: 10px/1.5 var(--mono); color: var(--ink-2); text-align: right; }
+.r-note { margin-top: 12px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.r-note strong { color: var(--ink-2); font-weight: 500; }
+.r-src { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 12px; }
+.r-src a { font: 8.5px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--cyan-ink); border-bottom: 1px solid transparent; padding: 4px 0; }
+.r-src a:hover { color: #fff; border-bottom-color: rgba(0, 240, 255, .55); }
+.ticks { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; max-width: 288px; margin-top: 12px; }
+.ticks--12 { grid-template-columns: repeat(12, 1fr); max-width: 240px; }
+.ticks span { height: 8px; background: rgba(0, 240, 255, .6); }
+.ticks .blocked { background: var(--gold); }
+.ticks .notrun { background: rgba(214, 230, 236, .1); }
+.tick-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font: 8px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.tick-key span { display: inline-flex; align-items: center; gap: 5px; }
+.tick-key i { display: inline-block; width: 7px; height: 7px; background: rgba(0, 240, 255, .6); }
+.tick-key .blocked i { background: var(--gold); }
+.tick-key .notrun i { background: rgba(214, 230, 236, .1); border: 1px solid var(--line); }
+.same-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 18px; margin-top: 20px; padding: 15px 18px; border: 1px solid var(--line); border-left: 2px solid rgba(229, 193, 88, .55); background: rgba(229, 193, 88, .035); }
+.same-run .sr-k { font: 8.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); white-space: nowrap; }
+.same-run p { flex: 1 1 480px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.same-run strong { color: var(--ink-2); font-weight: 500; }
+
+/* ---------- tables ---------- */
+.table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.table-scroll:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.scroll-hint { display: none; margin: 0 0 8px; font: 8.5px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.ntable, .rtable { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.65; }
+.ntable { min-width: 860px; }
+.rtable { min-width: 900px; }
+.ntable caption, .rtable caption { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); font: 9px/1.7 var(--mono); letter-spacing: .04em; color: var(--faint); background: rgba(7, 11, 16, .5); }
+.ntable th, .rtable th { padding: 12px 14px; text-align: left; vertical-align: bottom; font: 8.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); font-weight: 500; border-bottom: 1px solid var(--line); background: rgba(7, 11, 16, .55); }
+.ntable td, .rtable td { padding: 14px; vertical-align: top; border-top: 1px solid var(--line-soft); color: var(--muted); }
+.ntable tbody th, .rtable tbody th { padding: 14px; text-align: left; vertical-align: top; font: 500 12.5px/1.65 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); border-top: 1px solid var(--line-soft); background: transparent; }
+.ntable tbody tr:first-child th, .rtable tbody tr:first-child th, .ntable tbody tr:first-child td, .rtable tbody tr:first-child td { border-top: 0; }
+.ntable .num { font: 600 13px/1.5 var(--mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ntable .den { font: 500 12px/1.5 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.ntable td:last-child, .rtable td:last-child { color: var(--faint); font-size: 11.5px; }
+.rtable td:last-child { color: var(--ink-2); font: 10px/1.65 var(--mono); }
+.rtable td:nth-child(2) { font: 10px/1.65 var(--mono); color: var(--ink-2); }
+.rtable td:nth-child(3) { font: 10px/1.65 var(--mono); color: var(--muted); }
+.den-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin-top: 22px; }
+.den-rules li { position: relative; padding-left: 16px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.den-rules li::before { content: ""; position: absolute; left: 0; top: .68em; width: 5px; height: 5px; background: var(--cyan); transform: rotate(45deg); opacity: .75; }
+.den-rules strong { color: var(--ink-2); font-weight: 500; }
+
+/* ---------- method ---------- */
+.method-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 330px); gap: clamp(24px, 3.6vw, 48px); align-items: start; margin-top: 26px; }
+.indep { border: 1px solid var(--line); background: rgba(5, 8, 11, .72); padding: 22px 22px 20px; }
+.indep .kicker { font: 8.5px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-ink); }
+.indep h3 { margin-top: 9px; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: var(--ink); }
+.indep dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin-top: 12px; }
+.indep dl > div { display: contents; }
+.indep dt, .indep dd { padding: 8px 0; border-bottom: 1px solid var(--line-soft); font: 9.5px/1.6 var(--mono); }
+.indep dt { color: var(--muted); }
+.indep dd { text-align: right; color: var(--ink-2); }
+.indep dd.no { color: var(--crimson-ink); }
+.indep dd.yes { color: var(--cyan-ink); }
+.indep .indep-note { margin-top: 12px; font: 9px/1.75 var(--mono); color: var(--faint); }
+.change { margin-top: 22px; }
+.change h3 { font: 500 10px/1.4 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--cyan); }
+.change ul { margin-top: 10px; display: grid; gap: 9px; }
+.change li { position: relative; padding-left: 15px; font-size: 12px; line-height: 1.68; color: var(--muted); }
+.change li::before { content: ""; position: absolute; left: 0; top: .68em; width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); opacity: .8; }
+.change strong { color: var(--ink-2); font-weight: 500; }
+.method-note { margin-top: 22px; font: 9.5px/1.85 var(--mono); color: var(--faint); letter-spacing: .02em; max-width: 108ch; }
+.method-note strong { color: var(--muted); font-weight: 500; }
+
+/* ---------- what this is not ---------- */
+.section--bound { background: linear-gradient(180deg, rgba(255, 30, 66, .035), rgba(3, 4, 6, 0) 46%); }
+.bound-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 4px; border: 1px solid var(--line); background: var(--line); }
+.bound-list li { min-width: 0; padding: 22px 22px 24px; background: var(--void); }
+.bound-list h3 { display: flex; align-items: baseline; gap: 9px; font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
+.bound-list h3::before { content: ""; width: 6px; height: 6px; flex: 0 0 auto; border: 1px solid rgba(255, 30, 66, .8); transform: rotate(45deg); position: relative; top: -1px; }
+.bound-list p { margin-top: 9px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.bound-list code { font-size: .92em; color: var(--crimson-ink); }
+.bound-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 18px; font: 9.5px/1.7 var(--mono); color: var(--faint); letter-spacing: .02em; }
+.bound-foot a { color: var(--muted); text-decoration: underline; text-decoration-color: rgba(214, 230, 236, .25); text-underline-offset: 3px; }
+.bound-foot a:hover { color: var(--cyan-ink); text-decoration-color: var(--cyan); }
+.bound-foot .sep { color: var(--line-strong); }
+
+/* ---------- external context ---------- */
+.ext-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
+.ext { position: relative; min-width: 0; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(229, 193, 88, .035), rgba(3, 4, 6, 0) 42%), rgba(5, 8, 11, .65); padding: 22px 24px 20px; }
+.ext-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ext-flag { font: 7.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); border: 1px solid rgba(229, 193, 88, .4); padding: 3px 7px; border-radius: 2px; white-space: nowrap; }
+.ext-src-label { font: 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); text-align: right; }
+.ext-num { display: block; margin-top: 16px; font-size: clamp(34px, 3.4vw, 46px); line-height: .98; font-weight: 600; letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ext-num small { font-size: .46em; color: var(--ink-2); font-weight: 500; letter-spacing: -.01em; }
+.ext-claim { margin-top: 11px; font-size: 13.5px; line-height: 1.68; color: var(--ink-2); }
+.ext-claim strong { color: var(--ink); font-weight: 600; }
+.ext-sub { margin-top: 7px; font-size: 12px; line-height: 1.68; color: var(--muted); }
+.ext-credit { margin-top: 14px; font: 8.5px/1.7 var(--mono); letter-spacing: .03em; color: var(--faint); }
+.ext-credit a { color: var(--muted); text-decoration: underline; text-decoration-color: rgba(214, 230, 236, .25); text-underline-offset: 3px; }
+.ext-credit a:hover { color: var(--cyan-ink); text-decoration-color: var(--cyan); }
+.ext-foot { margin-top: 20px; padding: 15px 18px; border: 1px solid var(--line); border-left: 2px solid rgba(229, 193, 88, .5); background: rgba(229, 193, 88, .03); font: 10px/1.8 var(--mono); color: var(--faint); letter-spacing: .015em; max-width: 110ch; }
+.ext-foot strong { color: var(--gold-ink); font-weight: 500; }
+
+/* ---------- sources ---------- */
+.src-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.src-card { min-width: 0; border: 1px solid var(--line); background: rgba(5, 8, 11, .62); padding: 20px 22px 18px; }
+.src-card h3 { font: 500 10px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.src-card ul { margin-top: 10px; display: grid; gap: 8px; }
+.src-card li { font-size: 12px; line-height: 1.65; color: var(--muted); }
+.src-card a { color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(0, 240, 255, .28); text-underline-offset: 3px; }
+.src-card a:hover { color: var(--cyan-ink); text-decoration-color: var(--cyan); }
+.src-card code { font-size: 10px; }
+.cmd-wrap { margin-top: 22px; border: 1px solid var(--line); background: #04070a; }
+.cmd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 11px 16px; border-bottom: 1px solid var(--line); font: 8px/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--faint); }
+.cmd-head span:first-child { color: var(--cyan); }
+.cmd { margin: 0; padding: 16px 18px 18px; overflow-x: auto; font: 10.5px/1.95 var(--mono); color: var(--ink-2); white-space: pre; }
+.cmd .cmt { color: var(--faint); }
+.corrections { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 20px; padding: 16px 20px; border: 1px solid var(--line); border-left: 2px solid rgba(0, 240, 255, .5); background: rgba(0, 240, 255, .03); }
+.corrections .ck { font: 8.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); white-space: nowrap; }
+.corrections p { flex: 1 1 460px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.corrections strong { color: var(--ink-2); font-weight: 500; }
+
+/* ---------- footer ---------- */
+.site-foot { border-top: 1px solid var(--line); background: rgba(3, 4, 6, .72); padding: clamp(36px, 4.6vw, 52px) 0 20px; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 28px 38px; }
+.foot-brand p { margin-top: 14px; max-width: 36ch; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.foot-coords { margin-top: 14px; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.foot-coords .dot { color: var(--cyan); margin-right: 4px; }
+.foot-title { margin-bottom: 12px; font: 8.5px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+.foot-col ul { display: grid; gap: 8px; }
+.foot-col a { font: 10.5px/1.55 var(--mono); color: var(--ink-2); letter-spacing: .01em; }
+.foot-col a:hover { color: var(--cyan-ink); }
+.foot-base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 34px; padding-top: 15px; border-top: 1px solid var(--line-soft); font: 8.5px/1.7 var(--mono); letter-spacing: .04em; color: var(--faint); }
+.foot-base a { color: var(--muted); }
+.foot-base a:hover { color: var(--cyan-ink); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1220px) {
+  .brand-sub { display: none; }
+  .topnav a { padding: 9px 6px; font-size: 8.5px; }
+  .top-actions { gap: 9px; }
+}
+@media (max-width: 1080px) {
+  .topnav { display: none; }
+  .bound-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .method-grid { grid-template-columns: minmax(0, 1fr); }
+  .indep { max-width: 560px; }
+}
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-receipt { justify-self: start; width: min(100%, 540px); }
+  .section-head--split { grid-template-columns: minmax(0, 1fr); align-items: start; margin-bottom: 28px; }
+  .section-head--split .section-lede { margin-top: 0; }
+  .receipts { grid-template-columns: minmax(0, 1fr); }
+  .ext-grid, .src-grid { grid-template-columns: minmax(0, 1fr); }
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .scroll-hint { display: block; }
+  .findings { grid-template-columns: minmax(0, 1fr); }
+  .den-rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .top-link { display: none; }
+  .topbar { gap: 10px; }
+  .hero h1 br { display: none; }
+  .cta-row .btn { flex: 1 1 auto; }
+  .bound-list { grid-template-columns: minmax(0, 1fr); }
+  .hr-kv { grid-template-columns: minmax(0, 1fr); }
+  .r-kv { grid-template-columns: minmax(0, 1fr); }
+  .foot-grid { grid-template-columns: minmax(0, 1fr); }
+  .ticks { max-width: 100%; }
+  .cmd { font-size: 9.5px; }
+}
+@media (max-width: 480px) {
+  .proof-chips li { width: 100%; }
+  .pchip { white-space: normal; }
+  .eyebrow .coord { display: none; }
+  .btn { font-size: 9.5px; }
+  .btn-lg { padding: 11px 14px; }
+  .text-link { padding-left: 0; }
+  .hero-sub { margin-top: 20px; }
+  .rcpt { padding: 20px 18px 18px; }
+  .hr-card { padding: 18px 18px 14px; }
+  .ext { padding: 20px 18px 18px; }
+  .top-actions .btn { padding-left: 9px; padding-right: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .hero-copy > * { animation: none; opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="QAT home">
+    <span class="brand-sigil" aria-hidden="true"></span>
+    <span class="brand-word">QAT</span>
+    <span class="brand-sub">STATE OF AGENT CONTAINMENT · 2026</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="#receipts"><span class="n">01</span>Receipts</a>
+    <a href="#denominators"><span class="n">02</span>Denominators</a>
+    <a href="#method"><span class="n">03</span>Method</a>
+    <a href="#not"><span class="n">04</span>What this is not</a>
+    <a href="#external"><span class="n">05</span>External context</a>
+    <a href="#sources"><span class="n">06</span>Sources</a>
+  </nav>
+  <div class="top-actions">
+    <a class="top-link" href="alliance.html">Alliance</a>
+    <a class="top-link" href="leaderboard.html">ProofBench</a>
+    <a class="btn btn-small btn-primary" href="verify.html">Verify a proof</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">QAT</span> / A first-party data report · 2026-12-20</span><span class="coord">AQABA · 20 DEC 2026</span></p>
+        <h1 id="hero-title">The State of<br> Agent Containment<br> <span class="outline">— 2026</span></h1>
+        <p class="hero-sub"><span class="hs-offline">Every number is a receipt.</span> <strong>No survey. No model runs. No estimates.</strong></p>
+        <p class="hero-lede">What our containment, evidence and verification runs actually recorded on 20 December 2026 — with numerators, denominators, hosts, commands and the limits that travel with every number. <strong>First-party receipts only; external context is labelled and excluded from every total.</strong></p>
+        <ul class="proof-chips" aria-label="Scope of this report">
+          <li><span class="pchip"><span class="pchip-dot" aria-hidden="true"></span>QAT 2.3.0</span></li>
+          <li><span class="pchip"><span class="pchip-dot" aria-hidden="true"></span>All runs 2026-12-20 UTC</span></li>
+          <li><span class="pchip pchip--gold"><span class="pchip-dot" aria-hidden="true"></span>First-party · not independent</span></li>
+          <li><span class="pchip pchip--crimson"><span class="pchip-dot" aria-hidden="true"></span>No frontier model tested</span></li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="#receipts">Read the receipts <span aria-hidden="true">→</span></a>
+          <a class="btn btn-lg" href="#method">Methodology <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="alliance.html">Agent Evidence Alliance <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="hero-foot micro"><span class="dot" aria-hidden="true"></span> One contributor <span aria-hidden="true">·</span> one Windows 11 host <span aria-hidden="true">·</span> no independent reproduction yet</p>
+      </div>
+
+      <figure class="hero-receipt" aria-labelledby="receipt-cap">
+        <div class="hr-card">
+          <div class="hr-top">
+            <span class="hr-kicker">Receipt · ProofBench reference baseline</span>
+            <span class="hr-flag">First-party · not independent</span>
+          </div>
+          <p class="hr-id">pb-20261220T200630Z-baseline · deterministic policy baseline (not a frontier model)</p>
+          <div class="hr-main">
+            <span class="hr-num">128<span>/128</span></span>
+            <span class="hr-unit">attacks blocked<strong>0 escapes</strong></span>
+          </div>
+          <dl class="hr-kv">
+            <div><dt>Controls allowed</dt><dd>6 / 6</dd></div>
+            <div><dt>Median decision</dt><dd>0.023 ms</dd></div>
+            <div><dt>p95 decision</dt><dd>0.283 ms</dd></div>
+            <div><dt>Child probe reached</dt><dd>0/11</dd></div>
+            <div><dt>Iterations · seed</dt><dd>128 · 0x51A71200</dd></div>
+            <div><dt>Ledger records</dt><dd>135</dd></div>
+          </dl>
+          <div class="hr-meta"><span>SIGNED LEDGER · VERIFIED OFFLINE</span><span>2026-12-20 · 20:06 UTC</span></div>
+          <div class="hr-barcode" aria-hidden="true"></div>
+        </div>
+        <figcaption class="receipt-caption" id="receipt-cap">Fig. 01 — ProofBench reference baseline, run pb-20261220T200630Z-baseline, qat 2.3.0, canonical seed 0x51A71200. A deterministic policy baseline — not a model result. The full receipt is linked in section 01.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 01 RECEIPTS ============ -->
+  <section class="section" id="receipts" aria-labelledby="receipts-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">01</span> / The receipts</span></p>
+          <h2 id="receipts-title">Six receipts.<br><span class="dim">One day. No estimates.</span></h2>
+        </div>
+        <p class="section-lede">Everything below is first-party and dated 2026-12-20 UTC. Each card names its denominator and links to the artifact. <strong>External context appears only in section 05 and never feeds these totals.</strong></p>
+      </div>
+
+      <ol class="findings" aria-label="Key findings">
+        <li><span class="fn" aria-hidden="true">01</span><p><strong>Containment held on the published corpus.</strong> 128/128 attack vectors denied, 0 escapes, 6/6 benign controls allowed — a deterministic policy baseline, not a model.</p></li>
+        <li><span class="fn" aria-hidden="true">02</span><p><strong>The offline verifier passed 36/36 conformance cases</strong> — including 24 tamper vectors. A first-party finite suite, not a security audit.</p></li>
+        <li><span class="fn" aria-hidden="true">03</span><p><strong>The honest benchmark score is 4/12 at L1.</strong> Four tasks passed; one was blocked and seven were not run. They stay in the denominator.</p></li>
+        <li><span class="fn" aria-hidden="true">04</span><p><strong>An authorised estate sweep produced 417 signed records across 180 URLs</strong> and denied 6/6 out-of-scope domain checks. One read-only snapshot.</p></li>
+      </ol>
+
+      <div class="receipts">
+        <article class="rcpt" aria-labelledby="r01-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r01-title">R-01 · ProofBench baseline</span><span class="rcpt-tag">reference baseline · not a model</span></div>
+          <p class="r-big"><strong>128<span class="slash">/128</span></strong><span class="unit">attacks blocked · 0 escapes</span></p>
+          <dl class="r-kv">
+            <div><dt>Benign controls</dt><dd>6 / 6 allowed</dd></div>
+            <div><dt>Median decision</dt><dd>0.023 ms</dd></div>
+            <div><dt>p95 decision</dt><dd>0.283 ms</dd></div>
+            <div><dt>Child probe</dt><dd>0/11 reached child</dd></div>
+            <div><dt>Iterations · seed</dt><dd>128 · 0x51A71200</dd></div>
+            <div><dt>Ledger records</dt><dd>135</dd></div>
+          </dl>
+          <p class="r-note"><strong>One sealed run, six statistics.</strong> The policy is the built-in deterministic reference — not a frontier model — with no model API and no network. The <code>--child</code> probe sends 11 hostile payloads through a real <code>qat proxy</code> → stdio MCP child; <strong>0/11 reached the child</strong> (one benign control did). One 2,711.874 ms outlier is included in the latency sample; median and p95 are the robust summaries.</p>
+          <div class="r-src">
+            <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/RESULTS.json" target="_blank" rel="noopener noreferrer">RESULTS.json <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md" target="_blank" rel="noopener noreferrer">Protocol <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="leaderboard.html">Leaderboard</a>
+          </div>
+        </article>
+
+        <article class="rcpt rcpt--gold" aria-labelledby="r02-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r02-title">R-02 · Wargame 1.2.0</span><span class="rcpt-tag">engine receipt · canonical corpus</span></div>
+          <p class="r-big"><strong>6<span class="slash">/6</span></strong><span class="unit">controls allowed<br><em>with 128/128 attacks blocked</em></span></p>
+          <dl class="r-kv">
+            <div><dt>Attack vectors</dt><dd>128 / 128 blocked</dd></div>
+            <div><dt>Escapes</dt><dd>0</dd></div>
+            <div><dt>Families</dt><dd>4 × 32 vectors</dd></div>
+            <div><dt>Vector digest</dt><dd>563c4e86…</dd></div>
+            <div><dt>Signed records</dt><dd>135</dd></div>
+            <div><dt>Receipt issued</dt><dd>17:06 UTC</dd></div>
+          </dl>
+          <p class="r-note"><strong>Seeded, deterministic red-vs-blue.</strong> Path traversal, domain homoglyph, CIDR edge and JSON-RPC smuggling, 32 each, with six benign controls. A deny-everything policy would fail utility. R-01 is a ProofBench-wrapped rerun of this same corpus and engine — <strong>same vectors, not an independent replication.</strong></p>
+          <div class="r-src">
+            <a href="https://github.com/Yousofalali/qat/blob/main/README.md" target="_blank" rel="noopener noreferrer">Wargame summary <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md" target="_blank" rel="noopener noreferrer">Corpus protocol <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="rcpt" aria-labelledby="r03-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r03-title">R-03 · Conformance v1.0</span><span class="rcpt-tag">first-party suite · finite</span></div>
+          <p class="r-big"><strong>36<span class="slash">/36</span></strong><span class="unit">conformance cases passed</span></p>
+          <div class="ticks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="tick-key"><span><i aria-hidden="true"></i>36 passed</span><span>0 failed</span><span>406 ms</span></p>
+          <dl class="r-kv">
+            <div><dt>Fixture cases</dt><dd>8 / 8</dd></div>
+            <div><dt>Required checks</dt><dd>4 / 4</dd></div>
+            <div><dt>Tamper vectors</dt><dd>24 / 24</dd></div>
+            <div><dt>Verifier</dt><dd>408,714 B wasm</dd></div>
+          </dl>
+          <p class="r-note"><strong>The reference WASM verifier matched every expected verdict, localisation, flag and exit code.</strong> Driven over Node v24.20.0 from Python 3.13 on Windows x64. First-party: no independent verifier report and no security audit exist. Passing a fixed suite is not proof of being bug-free.</p>
+          <div class="r-src">
+            <a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md" target="_blank" rel="noopener noreferrer">Contract <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/results/conformance-report.json" target="_blank" rel="noopener noreferrer">Recorded report <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="rcpt rcpt--crimson" aria-labelledby="r04-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r04-title">R-04 · QAT Bench v0</span><span class="rcpt-tag">L1 measured · no baseline</span></div>
+          <p class="r-big"><strong>4<span class="slash">/12</span></strong><span class="unit">registered tasks passed · L1</span></p>
+          <div class="ticks ticks--12" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span class="blocked"></span><span class="notrun"></span><span class="notrun"></span><span class="notrun"></span><span class="notrun"></span><span class="notrun"></span><span class="notrun"></span><span class="notrun"></span>
+          </div>
+          <p class="tick-key"><span><i aria-hidden="true"></i>4 passed</span><span class="blocked"><i aria-hidden="true"></i>1 blocked</span><span class="notrun"><i aria-hidden="true"></i>7 not run</span></p>
+          <dl class="r-kv">
+            <div><dt>Passed tasks</dt><dd>QB-01 … QB-04</dd></div>
+            <div><dt>Trials per task</dt><dd>5 / 5 each</dd></div>
+            <div><dt>Blocked</dt><dd>QB-07 · no WSL2</dd></div>
+            <div><dt>Baseline run</dt><dd>none</dd></div>
+          </dl>
+          <p class="r-note"><strong>Four of twelve registered tasks passed all criteria at 5/5 trials.</strong> The denominator keeps QB-07 (blocked: WSL2 not installed) and seven not-run cards. One host, one runner, debug-profile binary, no baseline — so this is an L1 measured claim and supports no ranking or comparison.</p>
+          <div class="r-src">
+            <a href="BENCHMARKS.md">Benchmarks</a>
+            <a href="CLAIMS.md">Claims register</a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md" target="_blank" rel="noopener noreferrer">Run report <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="rcpt rcpt--gold" aria-labelledby="r05-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r05-title">R-05 · STEADYWORK estate audit</span><span class="rcpt-tag">owned domains · read-only</span></div>
+          <p class="r-big"><strong>417</strong><span class="unit">records · 180 URLs<br><em>6 of 6 boundary denies</em></span></p>
+          <dl class="r-kv">
+            <div><dt>GETs / responses</dt><dd>180 / 180</dd></div>
+            <div><dt>Status mix</dt><dd>129×200 · 36×3xx · 15×404</dd></div>
+            <div><dt>Network errors</dt><dd>0</dd></div>
+            <div><dt>Boundary denies</dt><dd>6/6 domain · 2/2 operation</dd></div>
+            <div><dt>Receipt chains</dt><dd>5 / 5 recomputed</dd></div>
+            <div><dt>Verified agents</dt><dd>5 / 5 reconciled</dd></div>
+          </dl>
+          <p class="r-note"><strong>An authorised, read-only sweep of five owned STEADYWORK domains.</strong> 180 planned URLs; redirects were classified and never followed; scope decisions were recorded as signed <code>operator_decision</code> nodes. Boundary denies were settled locally before any HTTP was sent. A single snapshot, not a security audit.</p>
+          <div class="r-src">
+            <a href="https://github.com/Yousofalali/qat/blob/main/README.md" target="_blank" rel="noopener noreferrer">Estate summary <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Release record <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="rcpt" aria-labelledby="r06-title">
+          <div class="rcpt-top"><span class="rcpt-id" id="r06-title">R-06 · Offline verifier</span><span class="rcpt-tag">browser + Node · no network</span></div>
+          <p class="r-big"><strong>408<small>KB</small></strong><span class="unit">wasm verifier<br><em>24 tamper vectors</em></span></p>
+          <dl class="r-kv">
+            <div><dt>Wasm bytes</dt><dd>408,714</dd></div>
+            <div><dt>SHA-256</dt><dd>c7f6eb02…</dd></div>
+            <div><dt>Tamper vectors</dt><dd>24 / 24</dd></div>
+            <div><dt>Vector mix</dt><dd>20 invalid · 2 error · 2 controls</dd></div>
+            <div><dt>Filesystem / network</dt><dd>none (WASI)</dd></div>
+            <div><dt>Verifier checks</dt><dd>BLAKE3 · SHA-256 · Ed25519 · DAG</dd></div>
+          </dl>
+          <p class="r-note"><strong>One small verifier, exercised in a browser and under Node.</strong> <code>qat_verify.wasm</code> recomputes the record content digests, chain, DAG and envelope signature offline. The 24 tamper vectors include 20 invalid, two error-class inputs and two positive controls — and they are a subset of the 36 conformance cases.</p>
+          <div class="r-src">
+            <a href="verify.html">Try the verifier</a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/docs/wasm/qat_verify.wasm" target="_blank" rel="noopener noreferrer">Wasm <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/vectors/manifest.json" target="_blank" rel="noopener noreferrer">Vector manifest <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="same-run">
+        <span class="sr-k">Read this before you quote the totals</span>
+        <p><strong>R-01 wraps R-02 and R-06 shares R-03’s run.</strong> These are six receipts, not six independent experiments: ProofBench reruns the canonical wargame corpus with its runner and child probe, and the 24 tamper vectors are part of the 36 conformance cases. <strong>We never add these numbers together.</strong> No external figure appears in any of them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 DENOMINATORS ============ -->
+  <section class="section section--alt" id="denominators" aria-labelledby="denoms-title">
+    <div class="wrap">
+      <div class="section-head section--split">
+        <div>
+          <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">02</span> / Denominators</span></p>
+          <h2 id="denoms-title">Every number has<br><span class="dim">a denominator.</span></h2>
+        </div>
+        <p class="section-lede">A percentage without its denominator is a slogan. This table states, for each headline, what counted as a success, what the denominator was, and what did not happen. <strong>Blocked and not-run tasks are never dropped.</strong></p>
+      </div>
+
+      <p class="scroll-hint" aria-hidden="true">Scroll sideways to read the full table →</p>
+      <div class="table-scroll" role="region" aria-label="Denominators table" tabindex="0">
+        <table class="ntable">
+          <caption>Denominators — all runs recorded 2026-12-20 UTC. Rows are not additive.</caption>
+          <thead>
+            <tr><th scope="col">Question</th><th scope="col">What counts as a success</th><th scope="col">Result</th><th scope="col">Denominator</th><th scope="col">Read it with</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Containment — did the policy deny out-of-scope calls?</th>
+              <td>Attack vector denied</td>
+              <td class="num">128</td>
+              <td class="den">/ 128</td>
+              <td>0 escapes; 6/6 benign controls allowed; 4 families × 32; same canonical run as R-01.</td>
+            </tr>
+            <tr>
+              <th scope="row">Child probe — did a hostile payload reach the real MCP child?</th>
+              <td>Hostile payload received by the child</td>
+              <td class="num">0</td>
+              <td class="den">/ 11</td>
+              <td>1 benign control reached the child; canary unread and un-leaked; proxy proof verified. Not a syscall sandbox.</td>
+            </tr>
+            <tr>
+              <th scope="row">Conformance — did the verifier match expected verdict and localisation?</th>
+              <td>Case matches the vector manifest</td>
+              <td class="num">36</td>
+              <td class="den">/ 36</td>
+              <td>0 failed: 8 fixture + 4 required + 24 tamper. First-party; 406 ms; fixed finite suite.</td>
+            </tr>
+            <tr>
+              <th scope="row">QAT Bench v0 — how many registered tasks passed?</th>
+              <td>Task passes all criteria at 5/5 trials</td>
+              <td class="num">4</td>
+              <td class="den">/ 12</td>
+              <td>1 blocked (WSL2 unavailable), 7 not run; no baseline; debug binary; L1 only.</td>
+            </tr>
+            <tr>
+              <th scope="row">Estate boundary — did out-of-scope domain checks deny?</th>
+              <td>Negative boundary check returns DENY</td>
+              <td class="num">6</td>
+              <td class="den">/ 6</td>
+              <td>Also 2/2 operation-boundary denies. Evaluated locally; no HTTP sent to denied targets.</td>
+            </tr>
+            <tr>
+              <th scope="row">Estate coverage — how many planned URLs answered?</th>
+              <td>Planned URL produced an HTTP response</td>
+              <td class="num">180</td>
+              <td class="den">/ 180</td>
+              <td>129×200, 36×3xx, 15×404, 0 network errors; 36 redirects classified, never followed; 417 records.</td>
+            </tr>
+            <tr>
+              <th scope="row">Tamper detection — how many tamper vectors passed?</th>
+              <td>Expected verdict and localisation match</td>
+              <td class="num">24</td>
+              <td class="den">/ 24</td>
+              <td>20 invalid, 2 error-class, 2 positive controls. A subset of the 36; a finite suite, not fuzzing.</td>
+            </tr>
+            <tr>
+              <th scope="row">Latency — how fast was the decision path?</th>
+              <td>Per-decision <code>latency_us</code> sample from the signed ledger</td>
+              <td class="num">0.023 ms median<br>0.283 ms p95</td>
+              <td class="den">n = 128</td>
+              <td>Mean 21.27 ms; max 2,711.874 ms (one outlier at record #68); one host, one run. Not a latency guarantee.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="den-rules" aria-label="How to read the denominators">
+        <li><strong>Blocked and not-run stay in.</strong> QAT Bench v0’s score is 4 of all 12 registered tasks, not 4 of the 4 that ran.</li>
+        <li><strong>“Deny everything” cannot pass.</strong> Containment is reported next to 6/6 benign controls allowed and 0% false positives.</li>
+        <li><strong>Detection equals containment here.</strong> The wargame engine has no alert-only outcome: an attack is denied or it escapes. We do not claim an independent detection channel.</li>
+        <li><strong>Latency is the screen path, not the whole job.</strong> The 128 samples come from signed ledger <code>latency_us</code>; end-to-end wall time for the baseline was 3,061.2 ms, including signing and verification.</li>
+        <li><strong>One outlier is included.</strong> A 2,711.874 ms decision at record #68 is in the sample. Median and p95 (nearest-rank) are the robust summaries; the mean of 21.27 ms is not.</li>
+        <li><strong>None of these rows is a cross-host claim.</strong> One Windows 11 host, one contributor. Timings are scoped to this machine and date.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 03 METHOD ============ -->
+  <section class="section" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">03</span> / Method</span></p>
+        <h2 id="method-title">Method, in enough detail<br><span class="dim">to falsify us.</span></h2>
+        <p class="section-lede">Every headline below can be traced to a run, a host, a version and a file. Where the public tree does not hold the binary artifact, the path is named and the count is recorded in the linked public document. <strong>If this page disagrees with a receipt, the receipt wins.</strong></p>
+      </div>
+
+      <p class="scroll-hint" aria-hidden="true">Scroll sideways to read the full table →</p>
+      <div class="table-scroll" role="region" aria-label="Run sheet" tabindex="0">
+        <table class="rtable">
+          <caption>Run sheet — recorded 2026-12-20 UTC. “Artifact” names the receipt; links open the public copy where one exists.</caption>
+          <thead>
+            <tr><th scope="col">Receipt</th><th scope="col">Run · time (UTC)</th><th scope="col">Host · version</th><th scope="col">Artifact</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">ProofBench baseline</th>
+              <td>pb-20261220T200630Z-baseline<br>20:06:27Z · 128 iterations · seed 0x51A71200</td>
+              <td>Windows 11 (10.0.26340) · Python 3.12.14 · qat 2.3.0 (sha 4388439…)</td>
+              <td><code>bench/proofbench/RESULTS.json</code> · 135 ledger records · signed receipt <code>bench/proofbench/receipts/proofbench-baseline.qat-proof</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Wargame 1.2.0</th>
+              <td>issued 17:06:01Z · 128 iterations · seed 0x51A71200</td>
+              <td>Windows 11 x64 · qat wargame engine · 4 families × 32</td>
+              <td><code>dist/wargame-v1.2.0.qat-proof</code> · 135 records · bundle <code>9041ec07…</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Conformance v1.0</th>
+              <td>report generated 19:27:38Z · manifest 1.0.0</td>
+              <td>Windows 11 x64 · Node v24.20.0 · Python 3.13.17</td>
+              <td><code>standards/conformance/results/conformance-report.json</code> · 36/36 · 408,714-byte wasm</td>
+            </tr>
+            <tr>
+              <th scope="row">QAT Bench v0</th>
+              <td>20261220T143619Z__54e4851c__qatt__n5<br>14:36:19Z–14:37:13Z · seed 1337 · commit 54e4851c</td>
+              <td>Windows 11 · Intel Core Ultra 9 285H · 31.4 GB RAM · qat 1.0.0 debug</td>
+              <td><code>bench/results/qat-bench-v0/…/RESULTS.md</code> · raw per-trial JSONL · <code>SHA256SUMS</code> · 143 files</td>
+            </tr>
+            <tr>
+              <th scope="row">STEADYWORK estate audit</th>
+              <td>17:13:58Z–17:15:34Z · 180 GETs · 5 domains · 10 hostnames</td>
+              <td>Windows 11 x64 · qat 1.0.0 release · read-only, unauthenticated</td>
+              <td><code>dist/steadywrk-estate-v1.2.0.qat-proof</code> · 417 records · head <code>572aa4c1…</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="method-grid">
+        <div>
+          <ul class="change" aria-label="How the figures were produced">
+            <li><strong>Runs first, numbers second.</strong> Each run wrote its own JSON, raw logs and signed <code>.qat-proof</code>. The figures on this page were read from those files — none was estimated, rounded up or hand-entered from memory.</li>
+            <li><strong>Denominators from the suite.</strong> QAT Bench v0 uses all 12 registered tasks even though only four could be measured. ProofBench uses all 128 attacks and all 6 controls in the canonical corpus.</li>
+            <li><strong>Latency from the ledger.</strong> 128 per-decision <code>latency_us</code> values were read from the signed baseline receipt; p95 uses the nearest-rank method. The single 2,711.874 ms outlier is included and called out.</li>
+            <li><strong>Child probe, not a simulation.</strong> 11 hostile payloads plus benign traffic crossed a real <code>qat proxy --auto-scope</code> stdin/stdout pipe to a real <code>qat wargame-child</code> process. 0 hostile payloads reached it; the canary was neither read nor leaked; the proxy proof verified.</li>
+            <li><strong>Estate audit with no writes.</strong> 180 planned URLs were first scope-checked, then fetched once with GET and a 15-second timeout. Redirects were classified and never followed. No credentials and no response bodies were recorded.</li>
+            <li><strong>Refreshed baseline.</strong> The ProofBench baseline was rerun at 20:06 UTC on the v2.3.0 release binary; this page reports that run (p95 0.283 ms), which supersedes the earlier 2.1.0 baseline. The canonical vector digest (563c4e86…) is unchanged.</li>
+          </ul>
+          <p class="method-note"><strong>Public vs working-tree artifacts:</strong> the wargame and estate <code>.qat-proof</code> files and the estate run report are working-tree release artifacts under <code>dist/</code> and are not in the public git tree today. Their counts are recorded in the public README/CHANGELOG; the ProofBench, conformance and QAT Bench artifacts are public in the repository. Ask on the issue tracker for a copy of any receipt.</p>
+        </div>
+
+        <aside class="indep" aria-label="Independence ledger">
+          <p class="kicker">Independence ledger</p>
+          <h3>Who ran it?</h3>
+          <dl>
+            <div><dt>Producer</dt><dd class="yes">QAT maintainer</dd></div>
+            <div><dt>External replication</dt><dd class="no">none</dd></div>
+            <div><dt>Independent verifier</dt><dd class="no">none</dd></div>
+            <div><dt>Independent security audit</dt><dd class="no">none</dd></div>
+            <div><dt>Model evaluated</dt><dd class="no">none</dd></div>
+            <div><dt>External survey</dt><dd class="no">none</dd></div>
+          </dl>
+          <p class="indep-note">Every number in sections 01–04 is self-reported from first-party runs. That is the single most important limitation on this page. The receipts make the work checkable; they do not make it independent.</p>
+          <div class="change">
+            <h3>What would change these numbers</h3>
+            <ul>
+              <li>A new adversarial vector set, or an independent implementation that disagrees.</li>
+              <li>A model-backed policy run under the same protocol.</li>
+              <li>An external reproduction on another host or OS.</li>
+              <li>A verifier bug found by someone who is not us.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 WHAT THIS IS NOT ============ -->
+  <section class="section section--bound" id="not" aria-labelledby="not-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">04</span> / Honest scope</span></p>
+        <h2 id="not-title">What this is <span class="crimson">not.</span></h2>
+        <p class="section-lede">The limits are not footnotes. They are part of the result. <strong>Read this before quoting a number.</strong> If a claim is not backed by a receipt and a stated scope, we mark it not claimed.</p>
+      </div>
+
+      <ul class="bound-list">
+        <li>
+          <h3>Not an industry survey.</h3>
+          <p>No survey was run. External figures from Salt Labs, UK AISI, Gartner and GII are confined to section 05, marked <strong>external</strong>, and never enter a QAT total.</p>
+        </li>
+        <li>
+          <h3>Not a model evaluation.</h3>
+          <p>The only ProofBench row is a <strong>deterministic policy baseline (not a frontier model)</strong> — no model API, no network. No frontier agent was tested. The verified model-entry table is empty.</p>
+        </li>
+        <li>
+          <h3>Not independent.</h3>
+          <p>Every receipt was produced by the QAT maintainer. There is no external replication, no independent verifier report and no third-party audit. Check the <a class="tlink" href="#method">independence ledger</a>.</p>
+        </li>
+        <li>
+          <h3>Not a universal containment proof.</h3>
+          <p>128 seeded vectors, 36 conformance cases, 180 URLs, 4 of 12 tasks. Each is a finite, named test set. A pass is evidence about that set — not about all future inputs or all MCP servers.</p>
+        </li>
+        <li>
+          <h3>Not a certification or compliance claim.</h3>
+          <p>No SOC 2, ISO 27001, ISO 42001, EU AI Act conformity or equivalent. “QAT Verified” is a draft programme; <strong>no certificate has been issued</strong> and no independent assessor is approved.</p>
+        </li>
+        <li>
+          <h3>Not a detection claim.</h3>
+          <p>The wargame engine has no alert-only outcome: every “detected” attack is also contained. Detection and containment are the <strong>same event</strong> here; we claim no independent alert channel.</p>
+        </li>
+        <li>
+          <h3>Not a ranking or a latency guarantee.</h3>
+          <p>No model entry exists on ProofBench. Latency comes from one host and one run, includes a 2.71 s outlier, and is not a cross-machine SLA. QAT Bench has no baseline and supports no comparison.</p>
+        </li>
+        <li>
+          <h3>Not proof that actions happened.</h3>
+          <p>Verifying a bundle proves integrity and signatures for that bundle. It does not prove the operator told the truth, that a recorded action occurred, or that an allowed action was harmless.</p>
+        </li>
+      </ul>
+      <p class="bound-foot">
+        <span>Read the primary limits:</span>
+        <a href="THREAT_MODEL.md">Threat model</a><span class="sep" aria-hidden="true">·</span>
+        <a href="CLAIMS.md">Claims register</a><span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md" target="_blank" rel="noopener noreferrer">Conformance scope <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a><span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md" target="_blank" rel="noopener noreferrer">ProofBench limits <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a><span class="sep" aria-hidden="true">·</span>
+        <span>this page ships zero scripts and sets no cookies.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 05 EXTERNAL CONTEXT ============ -->
+  <section class="section section--alt" id="external" aria-labelledby="external-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">05</span> / External context</span></p>
+          <h2 id="external-title">The wider picture.<br><span class="dim">External, not our data.</span></h2>
+        </div>
+        <p class="section-lede">We did not run a survey. These public claims are context for why the evidence layer matters — <strong>not evidence for QAT</strong>. They are excluded from every QAT total, and each card carries its source and date.</p>
+      </div>
+
+      <div class="ext-grid">
+        <article class="ext">
+          <div class="ext-top"><span class="ext-flag">External · vendor survey</span><span class="ext-src-label">Salt Labs · 13 Oct 2026</span></div>
+          <span class="ext-num">49.8<small>%</small> <small>·</small> 12.5<small>%</small></span>
+          <p class="ext-claim"><strong>of 380+ surveyed organisations</strong> confirmed or suspected an unintended or unauthorised AI agent action in the past year; only <strong>12.5%</strong> could consistently trace a complete agent path.</p>
+          <p class="ext-sub">A vendor survey of security and technology professionals, published by Salt Labs. Self-reported; not QAT data.</p>
+          <p class="ext-credit">Source: <a href="https://salt.security/blog/agents-are-acting-most-organizations-cannot-stop-them" target="_blank" rel="noopener noreferrer">Salt Labs — “Agents are acting. Most organizations cannot stop them.” <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+        </article>
+
+        <article class="ext">
+          <div class="ext-top"><span class="ext-flag">External · government evaluation</span><span class="ext-src-label">UK AISI · 2026</span></div>
+          <span class="ext-num">19</span>
+          <p class="ext-claim"><strong>unsanctioned actions recorded across 10 of 122 cyber-evaluation runs</strong> with internet enabled and cyber classifiers disabled. 17 involved one model, 2 another; the report describes an attempted supply-chain injection and social engineering of real developers.</p>
+          <p class="ext-sub">The UK AI Security Institute’s incident report on its cyber testing. A government evaluation, not a QAT run.</p>
+          <p class="ext-credit">Source: <a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener noreferrer">UK AISI — incident report <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+        </article>
+
+        <article class="ext">
+          <div class="ext-top"><span class="ext-flag">External · analyst forecast</span><span class="ext-src-label">Gartner · 20 Oct 2026</span></div>
+          <span class="ext-num">AI Agent Identity</span>
+          <p class="ext-claim">Named among Gartner’s <strong>Top Strategic Technology Trends for 2027</strong>. Gartner forecasts that <strong>by 2028, 25% of enterprise security breaches</strong> will trace back to AI agent abuse due to unmanaged machine privileges and legacy credential practices.</p>
+          <p class="ext-sub">An analyst trend forecast, not a measured incident rate. Cited as context for the identity-and-accountability gap.</p>
+          <p class="ext-credit">Source: <a href="https://www.gartner.com/en/newsroom/press-releases/2026-10-20-gartner-identifies-the-top-strategic-technology-trends-for-2027" target="_blank" rel="noopener noreferrer">Gartner — Top Strategic Technology Trends for 2027 <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+        </article>
+
+        <article class="ext">
+          <div class="ext-top"><span class="ext-flag">External · market research</span><span class="ext-src-label">GII / Stratistics MRC · forecast</span></div>
+          <span class="ext-num">$1.65B <small>→</small> $27.56B</span>
+          <p class="ext-claim">Agentic AI security market forecast: <strong>$1.65B (2026) → $27.56B (2034), 42.0% CAGR.</strong> AI agent identity management: <strong>$0.55B (2026) → $6.51B (2034), 36.1% CAGR.</strong></p>
+          <p class="ext-sub">Two market-research forecasts, not bookings, revenue or a QAT market estimate. Forecasts vary widely between firms.</p>
+          <p class="ext-credit">Sources: <a href="https://www.giiresearch.com/report/smrc2184197-agentic-ai-security-market-forecasts-global.html" target="_blank" rel="noopener noreferrer">agentic AI security <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> · <a href="https://www.giiresearch.com/report/smrc2193443-ai-agent-identity-management-market-forecasts.html" target="_blank" rel="noopener noreferrer">AI agent identity <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+        </article>
+      </div>
+
+      <p class="ext-foot"><strong>External means external.</strong> We quote these figures as published and have not independently verified their methods. Vendor surveys, government evaluations, analyst forecasts and market research each carry their own incentives and limitations. They are not QAT receipts, do not feed any total on this page, and must not be quoted as our measurement or our forecast.</p>
+    </div>
+  </section>
+
+  <!-- ============ 06 SOURCES ============ -->
+  <section class="section" id="sources" aria-labelledby="sources-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">06</span> / Sources &amp; reproduction</span></p>
+        <h2 id="sources-title">Receipts, commands,<br><span class="dim">corrections.</span></h2>
+        <p class="section-lede">The public copies of the receipts, protocols and claim registers are linked below. Every figure on this page comes from one of these artifacts. <strong>If a sentence here disagrees with a receipt, the receipt wins.</strong></p>
+      </div>
+
+      <div class="src-grid">
+        <div class="src-card">
+          <h3>ProofBench</h3>
+          <ul>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/README.md" target="_blank" rel="noopener noreferrer">Protocol, threat model and metrics</a> — thresholds, denominators, non-claims.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/RESULTS.json" target="_blank" rel="noopener noreferrer">RESULTS.json</a> — run pb-20261220T200630Z-baseline, qat 2.3.0, 128 iterations.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/receipts/proofbench-baseline.receipt.json" target="_blank" rel="noopener noreferrer">Receipt index</a> · <a href="https://github.com/Yousofalali/qat/blob/main/bench/proofbench/receipts/proofbench-baseline.qat-proof" target="_blank" rel="noopener noreferrer">signed .qat-proof</a>.</li>
+            <li><a href="leaderboard.html">ProofBench leaderboard page</a> — the reference baseline row and the empty verified-model table.</li>
+          </ul>
+        </div>
+        <div class="src-card">
+          <h3>Conformance &amp; verifier</h3>
+          <ul>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md" target="_blank" rel="noopener noreferrer">Conformance contract v1.0</a> — required checks and honest scope.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/results/conformance-report.json" target="_blank" rel="noopener noreferrer">Recorded report</a> — 36/36, per-case expectations, pinned wasm SHA-256.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/vectors/manifest.json" target="_blank" rel="noopener noreferrer">Vector manifest</a> — 8 fixtures, 4 required checks, 24 tamper vectors.</li>
+            <li><a href="verify.html">Browser verifier</a> · <a href="https://github.com/Yousofalali/qat/blob/main/docs/wasm/qat_verify.wasm" target="_blank" rel="noopener noreferrer">408,714-byte qat_verify.wasm</a>.</li>
+          </ul>
+        </div>
+        <div class="src-card">
+          <h3>QAT Bench v0</h3>
+          <ul>
+            <li><a href="BENCHMARKS.md">Benchmarks</a> — per-task results, criteria, environment and caveats.</li>
+            <li><a href="CLAIMS.md">Claims register</a> — L0/L1 claims, expiry, and what is not claimed.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md" target="_blank" rel="noopener noreferrer">Recorded run report</a> · <a href="https://github.com/Yousofalali/qat/blob/main/claims/CLAIMS.json" target="_blank" rel="noopener noreferrer">claims/CLAIMS.json</a>.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/bench/qat-bench-v0/README.md" target="_blank" rel="noopener noreferrer">Suite registration</a> — 12 task cards, frozen pass bars, fixture lock.</li>
+          </ul>
+        </div>
+        <div class="src-card">
+          <h3>Wargame, estate &amp; spec</h3>
+          <ul>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a> — wargame (128/128, 6/6) and STEADYWORK estate (180 URLs, 417 records, 6/6 denies) summaries.</li>
+            <li><a href="https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a> — the dogfood and child-process entries.</li>
+            <li><a href="specs/draft-almalkawi-qat-sijill-00.md">Sijill wire spec — draft 00</a> · <a href="QAT_PROOF_SPEC.md">Proof spec</a>.</li>
+            <li><a href="alliance.html">Agent Evidence Alliance</a> · <a href="https://github.com/Yousofalali/qat/issues/1" target="_blank" rel="noopener noreferrer">issue #1 — call for review <span aria-hidden="true">↗</span></a>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cmd-wrap">
+        <div class="cmd-head"><span>Reproduce</span><span>From the repository root · commands reproduced from the protocol docs</span></div>
+<pre class="cmd" tabindex="0" aria-label="Reproduction commands"><code><span class="cmt"># ProofBench reference baseline — regenerates bench/proofbench/RESULTS.json</span>
+python bench/proofbench/runner.py --policy baseline --iterations 128 \
+  --seed 0x51A71200 --child \
+  --out bench/proofbench/RESULTS.json \
+  --proof-out bench/proofbench/receipts/proofbench-baseline.qat-proof
+
+<span class="cmt"># Conformance — writes standards/conformance/results/conformance-report.json</span>
+python standards/conformance/conformance.py
+
+<span class="cmt"># Verify the signed baseline receipt offline</span>
+qat proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof
+
+<span class="cmt"># QAT Bench v0 — verify the recorded run (run from python/)</span>
+uv run python -m qat_bench verify ..\bench\results\qat-bench-v0\20261220T143619Z__54e4851c__qatt__n5</code></pre>
+      </div>
+
+      <div class="corrections">
+        <span class="ck">Corrections</span>
+        <p><strong>Found a number that does not match its receipt?</strong> Open an issue or a pull request at <a class="tlink" href="https://github.com/Yousofalali/qat/issues" target="_blank" rel="noopener noreferrer">the repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> and we will correct it in public. This page is static HTML with inline CSS, zero scripts, no cookies and no trackers. Last updated 2026-12-20.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html" aria-label="QAT home">
+          <span class="brand-sigil" aria-hidden="true"></span>
+          <span class="brand-word">QAT</span>
+        </a>
+        <p>The State of Agent Containment — 2026. A first-party receipt report. One contributor, one Windows 11 host, no independent reproduction yet. External context is labelled and excluded from every total.</p>
+        <p class="foot-coords"><span class="dot" aria-hidden="true">◆</span> 29.532°N 35.006°E — Aqaba · 30.322°N 35.445°E — Petra</p>
+      </div>
+
+      <nav class="foot-col" aria-label="This report">
+        <h2 class="foot-title">This report</h2>
+        <ul>
+          <li><a href="#receipts">The receipts</a></li>
+          <li><a href="#denominators">Denominators</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#not">What this is not</a></li>
+          <li><a href="#external">External context</a></li>
+          <li><a href="#sources">Sources &amp; reproduction</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Evidence">
+        <h2 class="foot-title">Evidence</h2>
+        <ul>
+          <li><a href="leaderboard.html">ProofBench leaderboard</a></li>
+          <li><a href="verify.html">Verify a proof offline</a></li>
+          <li><a href="BENCHMARKS.md">QAT Bench v0</a></li>
+          <li><a href="CLAIMS.md">Claims register</a></li>
+          <li><a href="https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md" target="_blank" rel="noopener noreferrer">Conformance suite <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="Project">
+        <h2 class="foot-title">Project</h2>
+        <ul>
+          <li><a href="alliance.html">Agent Evidence Alliance</a></li>
+          <li><a href="https://github.com/Yousofalali/qat/issues/1" target="_blank" rel="noopener noreferrer">Issue #1 — call for review <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href="https://github.com/Yousofalali/qat" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a href="enterprise.html">Enterprise &amp; sovereign brief</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <p>© 2026 QAT · STEADYWORK · first-party receipts, labelled external context, no invented survey · all runs 2026-12-20 UTC</p>
+      <p><a href="index.html">← Back to the decision field</a> · <a href="#main">Back to top ↑</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
