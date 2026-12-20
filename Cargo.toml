@@ -23,6 +23,7 @@ members = [
     "crates/qat-tracekit-verify",
     "crates/qat-evidence-verify",
     "crates/qat-aat-verify",
+    "crates/qat-scitt-air-verify",
     "crates/qat-zk",
     "crates/qat-flow",
     "crates/qat-quorum",

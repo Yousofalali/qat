@@ -2189,7 +2189,9 @@ name = "qat-evidence-verify"
 version = "2.4.0"
 dependencies = [
  "base64 0.22.1",
+ "hex",
  "qat-aat-verify",
+ "qat-scitt-air-verify",
  "qat-tracekit-verify",
  "qat-verify-wasm",
  "serde",
@@ -2422,6 +2424,16 @@ dependencies = [
  "tokio",
  "uuid",
  "wasmtime",
+]
+
+[[package]]
+name = "qat-scitt-air-verify"
+version = "2.4.0"
+dependencies = [
+ "hex",
+ "p256",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]

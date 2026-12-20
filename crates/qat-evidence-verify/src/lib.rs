@@ -1,8 +1,9 @@
 //! One call that detects an evidence format and verifies it.
 //!
 //! Supported inputs are a QAT Sijill proof (`qat-sijill/1`), a Tracekit
-//! bundle (`tracekit.bundle.v2`), and an Agent Audit Trail session from
-//! draft-sharif-agent-audit-trail-12. The report says whether verification
+//! bundle (`tracekit.bundle.v2`), an Agent Audit Trail session from
+//! draft-sharif-agent-audit-trail-12, and a SCITT AgentInteractionRecord
+//! case from draft-emirdag-scitt-ai-agent-execution-01. The report says whether verification
 //! succeeded and, separately, which of four claims the check established:
 //! who signed, whether the key was pinned, whether the log is complete, and
 //! whether time was externally witnessed.
@@ -32,6 +33,8 @@ pub struct Options<'a> {
     /// not pinned.
     pub pinned_key: Option<&'a str>,
     /// Agent Audit Trail public keys, as a JWK array or `{"keys":[...]}`.
+    /// For a SCITT AgentInteractionRecord case, the issuer P-256 public key
+    /// as `{"alg":"ES256","x":"<hex>","y":"<hex>"}`.
     pub keys: Option<&'a [u8]>,
 }
 
@@ -84,8 +87,9 @@ pub fn verify(evidence: &[u8], options: &Options<'_>) -> Report {
         Format::QatSijill => verify_qat(evidence, options),
         Format::Tracekit => verify_tracekit(evidence, options),
         Format::Aat => verify_aat(evidence, options),
+        Format::ScittAir => verify_scitt_air(evidence, options),
         Format::Unknown => unknown(
-            "input is not a qat-sijill/1 proof, a tracekit.bundle.v2 bundle, or an Agent Audit Trail session",
+            "input is not a qat-sijill/1 proof, a tracekit.bundle.v2 bundle, an Agent Audit Trail session, or a SCITT AgentInteractionRecord case",
         ),
     }
 }
@@ -95,6 +99,7 @@ enum Format {
     QatSijill,
     Tracekit,
     Aat,
+    ScittAir,
     Unknown,
 }
 
@@ -106,6 +111,9 @@ fn detect(evidence: &[u8]) -> Format {
         return Format::Unknown;
     };
     if let Ok(value) = serde_json::from_str::<Value>(text) {
+        if looks_like_scitt_air(&value) {
+            return Format::ScittAir;
+        }
         if looks_like_aat(&value) {
             return Format::Aat;
         }
@@ -123,6 +131,13 @@ fn detect(evidence: &[u8]) -> Format {
         }
     }
     Format::Unknown
+}
+
+fn looks_like_scitt_air(value: &Value) -> bool {
+    value.get("candidates").and_then(Value::as_array).is_some()
+        && (value.get("predecessors").is_some()
+            || value.get("draft").and_then(Value::as_str)
+                == Some("draft-emirdag-scitt-ai-agent-execution-01"))
 }
 
 fn looks_like_aat(value: &Value) -> bool {
@@ -507,6 +522,127 @@ fn verify_aat(evidence: &[u8], options: &Options<'_>) -> Report {
         verdict,
         detail: checked.detail,
         established,
+    }
+}
+
+fn verify_scitt_air(evidence: &[u8], options: &Options<'_>) -> Report {
+    let Ok(case) = serde_json::from_slice::<Value>(evidence) else {
+        return failed(
+            "draft-emirdag-scitt-ai-agent-execution-01",
+            "case is not JSON",
+            unestablished_scitt("the case could not be read"),
+        );
+    };
+    let Some(issuer) = options.keys.and_then(issuer_sec1) else {
+        return Report {
+            schema: REPORT_SCHEMA,
+            format: Some("draft-emirdag-scitt-ai-agent-execution-01"),
+            verdict: "unverifiable",
+            detail: "issuer public key was not supplied".to_string(),
+            established: unestablished_scitt("no issuer key was supplied"),
+        };
+    };
+    let predecessors = hex_records(case.get("predecessors"));
+    let candidates = hex_records(case.get("candidates"));
+    let checked = qat_scitt_air_verify::verify_case(&predecessors, &candidates, &issuer);
+    let ok = checked.verdict == "valid";
+    let established = Established {
+        signer: Claim {
+            established: ok,
+            value: checked.agent_id.clone(),
+            detail: if ok {
+                "each record's COSE_Sign1 signature verifies under the supplied issuer key"
+                    .to_string()
+            } else {
+                checked.detail.clone()
+            },
+        },
+        key_pinned: Claim {
+            established: ok,
+            value: Some(hex::encode(&issuer)),
+            detail: if ok {
+                "the caller supplied the issuer public key used for every signature".to_string()
+            } else {
+                "the issuer key was supplied, and the chain did not verify under it".to_string()
+            },
+        },
+        log_complete: Claim {
+            established: false,
+            value: None,
+            detail: "a presented chain prefix is not a closed log, and no Transparency Service receipt was checked"
+                .to_string(),
+        },
+        time_externally_witnessed: Claim {
+            established: false,
+            value: None,
+            detail: "action_timestamp_ms is issuer-written; this draft revision defines no receipt inclusion proof"
+                .to_string(),
+        },
+    };
+    let verdict = match checked.verdict.as_str() {
+        "valid" => "verified",
+        "malformed" => "unverifiable",
+        _ => "failed",
+    };
+    Report {
+        schema: REPORT_SCHEMA,
+        format: Some("draft-emirdag-scitt-ai-agent-execution-01"),
+        verdict,
+        detail: checked.detail,
+        established,
+    }
+}
+
+fn hex_records(value: Option<&Value>) -> Vec<Vec<u8>> {
+    value
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .filter_map(|text| hex::decode(text).ok())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn issuer_sec1(keys: &[u8]) -> Option<Vec<u8>> {
+    let value: Value = serde_json::from_slice(keys).ok()?;
+    let key = value.get("key").unwrap_or(&value);
+    let x = hex::decode(key.get("x")?.as_str()?).ok()?;
+    let y = hex::decode(key.get("y")?.as_str()?).ok()?;
+    if x.len() != 32 || y.len() != 32 {
+        return None;
+    }
+    let mut sec1 = Vec::with_capacity(65);
+    sec1.push(0x04);
+    sec1.extend(x);
+    sec1.extend(y);
+    Some(sec1)
+}
+
+fn unestablished_scitt(detail: &str) -> Established {
+    Established {
+        signer: Claim {
+            established: false,
+            value: None,
+            detail: detail.to_string(),
+        },
+        key_pinned: Claim {
+            established: false,
+            value: None,
+            detail: detail.to_string(),
+        },
+        log_complete: Claim {
+            established: false,
+            value: None,
+            detail: "log completeness was not established".to_string(),
+        },
+        time_externally_witnessed: Claim {
+            established: false,
+            value: None,
+            detail: "external time was not established".to_string(),
+        },
     }
 }
 
