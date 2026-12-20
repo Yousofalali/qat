@@ -21,6 +21,7 @@ use serde_json::{json, Value};
 
 pub mod attestation;
 pub mod capsule;
+pub mod certify;
 pub mod controls;
 pub mod demo;
 pub mod digest;
@@ -180,6 +181,17 @@ pub enum Commands {
     /// finding. `--public-key` pins the ledger key; without it, verification
     /// is consistency under the key embedded in the proof.
     Controls(ControlsArgs),
+    /// Run QAT Verified mechanical checks and write or verify a signed report.
+    ///
+    /// `qat certify issue` verifies a proof against a pinned ledger key, checks
+    /// the proof format, runs the conformance suite when `--repo` is given, and
+    /// runs a seeded wargame. The signed report names the attestor and whether
+    /// the attestation is self-attestation or an outside assessment. It is not
+    /// a company certification. `qat certify verify` checks the report offline.
+    Certify {
+        #[command(subcommand)]
+        command: certify::CertifyCommands,
+    },
     /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
     ///
     /// `qat capsule export --record <id> --out x.capsule` derives an
@@ -1849,6 +1861,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
         Some(Commands::Controls(args)) => controls::run_controls(&args),
+        Some(Commands::Certify { command }) => certify::run_certify(&command),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
