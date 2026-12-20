@@ -1,6 +1,7 @@
-# Locked benchmark artefacts are verified by SHA-256 over exact bytes.
-# Every bench file (incl. the recorded run) is hashed over its LF bytes:
-# claims/CLAIMS.json carries the LF digests. Keep LF everywhere.
+# Locked benchmark artefacts are verified by SHA-256 over exact bytes. All
+# suite, code, evidence and recorded-run files are canonical LF (Windows CRLF
+# copies broke the recorded digests; the run was normalised and its SHA256SUMS
+# updated together with the claim register).
 bench/qat-bench-v0/** -text
 bench/results/** -text
 python/qat_bench/** -text
