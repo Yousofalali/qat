@@ -5,18 +5,22 @@ README) into a `licenses/` directory inside `dist/qat/` (Windows) and the Linux
 staging tree, and record its SHA-256 in the release manifest. Use this to ship
 the full notice texts that `THIRD_PARTY_NOTICES.md` says are still missing.
 
-As of the 2026-12-20 snapshot the packagers still warn about these open notice
-gates, and the manifest records them under `notice_gaps`:
+As of the 2026-12-20 post-release snapshot the packagers still warn about the
+zword notice gate; the manifest records any remaining gate under `notice_gaps`:
 
-1. **ONNX Runtime `ThirdPartyNotices.txt` (v1.31.0)** — required because
-   `qat-router` statically links ONNX Runtime. Download it from the upstream
-   v1.31.0 source tree and save it here as:
+1. **ONNX Runtime `ThirdPartyNotices.txt` (v1.31.0)** — **CHECKED IN** at the
+   path below. It was downloaded from
+   `https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.0/ThirdPartyNotices.txt`
+   (338,088 bytes; SHA-256
+   `143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3`;
+   git blob `75af6ad7e3db5c34e9ff923734ea49056c578d5f`). Required because
+   `qat-router` statically links ONNX Runtime; the packagers copy it into
+   `licenses/` and stop emitting the ONNX Runtime gap.
 
    ```text
    packaging/notices/onnxruntime-ThirdPartyNotices.txt
    ```
 
-   When that file exists the packagers stop emitting the ONNX Runtime gap.
    (The MIT licence text itself is already covered by `THIRD_PARTY_NOTICES.md`.)
 
 2. **zword dependency notices (Windows)** — the bundled `tools/zword.exe`
