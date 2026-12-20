@@ -71,7 +71,8 @@ enum Command {
         /// then recomputed from it (no privacy from this verifier).
         #[arg(long)]
         proof: Option<PathBuf>,
-        /// Optionally pin the issuer's Ed25519 public key (64 hex chars).
+        /// Pin the issuer's Ed25519 public key (64 hex chars). Required for a
+        /// pass: an unsigned or unpinned receipt is rejected.
         #[arg(long)]
         issuer_public_key: Option<String>,
     },
