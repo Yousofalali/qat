@@ -1,6 +1,8 @@
-# Locked benchmark artefacts are verified by SHA-256 over exact bytes. Keep
-# LF endings on every checkout so Windows CI matches the committed digests.
+# Locked benchmark artefacts are verified by SHA-256 over exact bytes. The
+# suite/code lock hashes were taken over LF files; the recorded Windows run
+# (`bench/results/**`) hashes are over its CRLF files, so check those out CRLF
+# on every platform.
 bench/qat-bench-v0/** -text
-bench/results/** -text
+bench/results/** text eol=crlf
 python/qat_bench/** -text
 schemas/** -text
