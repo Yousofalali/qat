@@ -1107,9 +1107,21 @@ pub fn qat_reset_kill_switch() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::MutexGuard;
+
+    /// `qat_init` replaces process-global `STATE`. Parallel tests would otherwise
+    /// mint, snapshot, or export against whichever temporary home won the race.
+    static FFI_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    fn lock_ffi_tests() -> MutexGuard<'static, ()> {
+        FFI_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
 
     #[test]
     fn init_snapshot_and_command_roundtrip() {
+        let _guard = lock_ffi_tests();
         let dir = tempfile::tempdir().expect("tempdir");
         std::env::set_var("QAT_FORCE_LOCAL", "1");
         let snapshot: Value =
@@ -1185,6 +1197,7 @@ mod tests {
 
     #[test]
     fn rsi_snapshot_reports_sandbox_case_counts_separately() {
+        let _guard = lock_ffi_tests();
         let dir = tempfile::tempdir().expect("tempdir");
         std::env::set_var("QAT_FORCE_LOCAL", "1");
         let snapshot: Value =
