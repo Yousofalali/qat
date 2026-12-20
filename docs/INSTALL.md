@@ -96,6 +96,9 @@ data\                    Flutter assets (app.so, icudtl.dat, flutter_assets\, ..
 tools\zword.exe          zword 0.2.3 (Apache-2.0) binary — invoked as a separate process
 tools\zword.LICENSE      canonical Apache-2.0 text for zword
 tools\zword.BUILD_COMMIT.txt
+mcp\qat_mcp_server.py    stdio MCP server; initialize reports the package version
+mcp\README.md
+mcp\configure.py         prints a local MCP client snippet; does not edit global config
 LICENSE, NOTICE, CREDITS.md, THIRD_PARTY_NOTICES.md
 README.md                (included when the repository has one at package time)
 SHA256SUMS.txt           SHA-256 of every payload file, including manifest.json

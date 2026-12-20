@@ -25,9 +25,18 @@ Protocol version advertised: `2025-06-18`.
 From the repo root (after `cargo build --release -p qat-cli` — or use a release binary):
 
 ```powershell
-# QAT_BIN is optional: the server looks for qat or qat.exe under target/release, target/debug, dist/qat, then PATH
+# QAT_BIN is optional: the server looks for qat.exe next to the mcp folder, then
+# target/release, target/debug, dist/qat, and PATH.
 python mcp/qat_mcp_server.py
 ```
+
+The Windows zip and the per-user install include this `mcp` folder. From the extracted or installed directory:
+
+```powershell
+python mcp\qat_mcp_server.py
+```
+
+`initialize` reports the workspace version from `Cargo.toml` in a source tree, or the `version` field in `manifest.json` in a packaged tree.
 
 **Claude Code**
 

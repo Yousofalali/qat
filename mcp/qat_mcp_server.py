@@ -28,11 +28,40 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 SERVER_NAME = "qat"
-SERVER_VERSION = "2.4.0"
 PROTOCOL_VERSION = "2025-06-18"
 TIMEOUT = 60
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_server_version() -> str:
+    """Report the workspace version from a source tree, or the packaged manifest."""
+    cargo = ROOT / "Cargo.toml"
+    if cargo.is_file():
+        section = ""
+        for raw in cargo.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line.startswith("[") and line.endswith("]"):
+                section = line
+                continue
+            if section == "[workspace.package]" and line.startswith("version"):
+                value = line.split("=", 1)[1].strip().strip('"')
+                if value:
+                    return value
+    manifest = ROOT / "manifest.json"
+    if manifest.is_file():
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            data = None
+        if isinstance(data, dict):
+            value = data.get("version")
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    raise RuntimeError("QAT version not found in Cargo.toml [workspace.package] or manifest.json")
+
+
+SERVER_VERSION = read_server_version()
 
 
 def find_qat() -> str | None:
@@ -40,16 +69,16 @@ def find_qat() -> str | None:
     if env and Path(env).exists():
         return env
     names = ("qat.exe", "qat") if os.name == "nt" else ("qat", "qat.exe")
-    roots = (
-        ROOT / "target" / "release",
-        ROOT / "target" / "debug",
-        ROOT / "dist" / "qat",
-    )
-    for root in roots:
+    candidates: list[Path] = []
+    # A Windows zip or install puts qat.exe next to the mcp folder.
+    for name in names:
+        candidates.append(ROOT / name)
+    for folder in (ROOT / "target" / "release", ROOT / "target" / "debug", ROOT / "dist" / "qat"):
         for name in names:
-            cand = root / name
-            if cand.exists():
-                return str(cand)
+            candidates.append(folder / name)
+    for cand in candidates:
+        if cand.exists():
+            return str(cand)
     return shutil.which("qat") or shutil.which("qat.exe")
 
 
