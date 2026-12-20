@@ -1,7 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use qat_re::{ArtifactKind, ArtifactRouter, ReError, Tool};
+use std::sync::Arc;
+
+use qat_core_lib::QatRuntime;
+use qat_re::{ArtifactKind, ArtifactRouter, ReEngine, ReError, Tool};
 
 fn write_file(name: &str, bytes: &[u8]) -> (tempfile::TempDir, PathBuf) {
     let directory = tempfile::tempdir().expect("tempdir");
@@ -268,9 +271,42 @@ fn available_tools_lists_the_nine_matrix_tools() {
 }
 
 #[test]
+fn run_tool_without_analyze_scope_is_denied() {
+    let directory = tempfile::tempdir().expect("tempdir");
+    let input = directory.path().join("sample.bin");
+    std::fs::write(&input, b"data").expect("sample");
+    let runtime = qat_core_lib::QatRuntime::open(directory.path().join("home")).expect("runtime");
+    let error = ArtifactRouter::run_tool(
+        &runtime,
+        Tool::Objdump,
+        &input,
+        &["-d".to_string()],
+        Duration::from_secs(1),
+    )
+    .expect_err("unscoped run_tool must be denied");
+    assert!(matches!(error, ReError::ScopeDenied(_)), "error={error:?}");
+}
+
+#[test]
+fn analyze_without_scope_is_denied_before_tool_lookup() {
+    let directory = tempfile::tempdir().expect("tempdir");
+    let input = directory.path().join("sample.bin");
+    std::fs::write(&input, b"data").expect("sample");
+    let runtime = Arc::new(QatRuntime::open(directory.path().join("home")).expect("runtime"));
+    let engine = ReEngine::new(runtime);
+    let error = engine
+        .analyze(&input, None)
+        .expect_err("unscoped analyze must be denied");
+    assert!(matches!(error, ReError::ScopeDenied(_)), "error={error:?}");
+}
+
+#[test]
 fn run_tool_rejects_missing_files_and_bad_arguments_before_spawning() {
     let missing = Path::new("definitely-not-a-present-artifact.bin");
+    let runtime_dir = tempfile::tempdir().expect("tempdir");
+    let runtime = qat_core_lib::QatRuntime::open(runtime_dir.path()).expect("runtime");
     let error = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Objdump,
         missing,
         &["-d".to_string()],
@@ -280,6 +316,7 @@ fn run_tool_rejects_missing_files_and_bad_arguments_before_spawning() {
     assert!(matches!(error, ReError::PathRejected(_)), "error={error:?}");
 
     let error = ArtifactRouter::run_tool(
+        &runtime,
         Tool::Tshark,
         missing,
         &["-X".to_string(), "lua_script:evil.lua".to_string()],
