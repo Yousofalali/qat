@@ -1,0 +1,549 @@
+{
+  "schema": "qat-control-mapping/1",
+  "mapping_version": "2026-12-20",
+  "retrieved_on": "2026-12-20",
+  "disclaimer": "This mapping compares one verified .qat-proof with quoted provisions. A verdict of supports_in_part means the proof contains fields that bear on the provision and also names what the proof does not show. No row is a finding of compliance, certification, or legal applicability. Verification without a pinned public key shows internal consistency under the key embedded in the proof, not the identity of the operator.",
+  "frameworks": [
+    {
+      "id": "cbj-ai-framework",
+      "name": "Central Bank of Jordan Artificial Intelligence Framework for the Banking and Financial Sectors in Jordan",
+      "version": "Version 1.0 – July 2025",
+      "document": "Artificial Intelligence Framework for the Banking and Financial Sectors in Jordan, English edition; Arabic edition الإطار التنظيمي لاستخدامات الذكاء الاصطناعي للقطاع المصرفي الأردني, النسخة 1.0 – تموز 2025",
+      "source_url": "https://www.cbj.gov.jo/EBV4.0/Root_Storage/AR/FinCert/Ai-Framework_English_Version.pdf",
+      "source_sha256": "8edfeece351fe066056eef940b84b87a3352c25a419301acec7078a4fc17d609",
+      "arabic_source_sha256": "666a7b30209b579243c986c6f3fe52d53b9f963ee45fef3b7e0935249cc53494",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "CBJ guidance for CBJ-regulated banking institutions. The English edition uses \"should\". It is not quoted here as a statute.",
+      "source_note": "English quotations are from the official English PDF, section 4.2, printed page 17, and section 2.2, printed pages 12–13. Arabic quotations are OCR of the official Arabic PDF, printed page 16, section التوثيق وإمكانية التتبع. Tesseract dropped some alefs (الؤسسة for المؤسسة; الستخدم for المستخدم; والساءلة for والمساءلة). The OCR strings are reproduced as read and are not a certified transcription. Arabic PDF SHA-256 666a7b30209b579243c986c6f3fe52d53b9f963ee45fef3b7e0935249cc53494.",
+      "provisions": [
+        {
+          "id": "cbj-4.2-traceability",
+          "article": "4.2 Documentation and Traceability",
+          "quoted_text": "Entity should facilitate traceability and accountability by ensuring that all data, models, decisions, user prompts, and authorized overrides are logged and auditable.",
+          "quoted_text_ar": "ينبغي على الؤسسة تعزيز إمكانية التتبع والساءلة من خلال ضمان توثيق وتسجيل كافة البيانات, النماذج, القرارات, مدخلات الستخدم, والتعديلات المعتمدة, بطريقة تُمكّن من مراجعتها وتدقيقها عند الحاجة.",
+          "proof_fields": [
+            "snapshot.nodes[].kind=operator_decision",
+            "attributes.verdict",
+            "attributes.tool",
+            "attributes.action",
+            "attributes.target",
+            "attributes.decision_hash"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "The proof contains signed operator_decision records. Those records can show tool-call decisions that QAT recorded.",
+          "unmatched_rationale": "This proof contains no operator_decision records, so it does not show logged decisions.",
+          "does_not_show": "The proof does not show that all data, models, user prompts, and authorized overrides were logged. Raw tool arguments are not stored; proxy records keep argument digests only. A sample or demo proof may omit proxy fields.",
+          "obligation_status": "guidance",
+          "obligation_note": "The sentence uses \"should\". Applicability depends on whether the entity is a CBJ-regulated bank and on facts outside the proof."
+        },
+        {
+          "id": "cbj-4.2-tamper-evident-logs",
+          "article": "4.2 Documentation and Traceability",
+          "quoted_text": "Entity should store logs in a secure, tamper-evident manner to preserve integrity for regulatory audits or investigations.",
+          "quoted_text_ar": "ينبغي على الؤسسة تخزين سجلات التشغيل بطريقة آمنة وغير قابلة للتلاعب، بما يحفظ سلامة البيانات لغايات التدقيق التنظيمي أو التحقيقات الرسمية.",
+          "proof_fields": [
+            "format",
+            "snapshot.records[].prev_hash",
+            "snapshot.records[].node.blake3",
+            "snapshot.records[].node.signature",
+            "bundle_hash",
+            "signature",
+            "ledger_public_key"
+          ],
+          "rule": "verified_hash_chain",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "The proof verified offline: each record is hash-chained and Ed25519-signed, and the bundle signature covers the snapshot. Changing a covered byte causes verification to fail. That supports the tamper-evident half of the sentence for this exported file.",
+          "unmatched_rationale": "The proof did not verify, so it does not support this sentence.",
+          "does_not_show": "The proof does not show secure storage, access control, retention, or that the operator kept the log in the system of record. Tamper evidence of an exported file is not evidence of how the log was stored.",
+          "obligation_status": "guidance",
+          "obligation_note": "The sentence uses \"should\". The Arabic OCR line reads: ينبغي على الؤسسة تخزين سجلات التشغيل بطريقة آمنة وغير قابلة للتلاعب. English and Arabic are parallel guidance sentences, not a finding that any bank complies."
+        },
+        {
+          "id": "cbj-2.2-regulatory-audit-report",
+          "article": "2.2 Explainability and Disclosure",
+          "quoted_text": "regulatory authorities should be provided with comprehensive audit reports on AI decision-making processes to ensure transparency and compliance.",
+          "proof_fields": [
+            "snapshot.nodes[].kind=operator_decision",
+            "attributes.reasons",
+            "attributes.policy",
+            "attributes.decision_hash"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "The proof contains decision records with verdicts and, when present, reasons and a decision hash. Those fields can be an input to an audit report.",
+          "unmatched_rationale": "This proof contains no decision records to put in an audit report.",
+          "does_not_show": "The proof is not itself a comprehensive audit report, and it does not show that a regulatory authority was given one.",
+          "obligation_status": "guidance",
+          "obligation_note": "Quoted from the English edition, section 2.2. The surrounding sentence says technical users should have access to detailed operational insights and regulatory authorities should be provided with comprehensive audit reports."
+        }
+      ]
+    },
+    {
+      "id": "aiuc-1",
+      "name": "AIUC-1",
+      "version": "AIUC-1 release of 15 October 2026 (changelog: next release 15 January 2027)",
+      "document": "AIUC-1, E015 Log AI system activity",
+      "source_url": "https://standard.aiuc-1.com/accountability/log-model-activity",
+      "source_sha256": "",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "A voluntary certification standard. E015 is marked Mandatory. E015.4 and E015.2 are marked \"May include\".",
+      "source_note": "Quoted from the AIUC-1 standard page for E015, retrieved 2026-12-20. Changelog at https://standard.aiuc-1.com/changelog states the most recent version was released on October 15, 2026.",
+      "provisions": [
+        {
+          "id": "aiuc-e015",
+          "article": "E015 Log AI system activity",
+          "quoted_text": "Maintain logs of AI system processes, actions, and agent outputs where permitted to support incident investigation, auditing, and explanation of AI system behavior.",
+          "proof_fields": [
+            "snapshot.nodes",
+            "snapshot.records",
+            "attributes.verdict",
+            "attributes.tool"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "The proof contains signed decision records of actions QAT mediated.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not log model internals, unrestricted agent outputs, or activity outside the mediated stdio path. \"Where permitted\" is a legal limit the proof cannot assess.",
+          "obligation_status": "voluntary-standard",
+          "obligation_note": "E015 is Mandatory within AIUC-1 for an organisation seeking that certification. A QAT proof is not an AIUC-1 certification."
+        },
+        {
+          "id": "aiuc-e015.1",
+          "article": "E015.1 Config: Logging implementation",
+          "quoted_text": "Logging code or configuration showing what system activity is captured - may include code logging inputs and outputs, logging configuration file specifying what to log, or example log entries showing captured information (timestamps, inputs, outputs, user actions).",
+          "proof_fields": [
+            "snapshot.nodes[].created_at_us",
+            "attributes.tool",
+            "attributes.action",
+            "attributes.target",
+            "attributes.verdict"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Decision records include timestamps, tool, action, target and verdict when those attributes are present.",
+          "unmatched_rationale": "This proof contains no decision records that could serve as example log entries.",
+          "does_not_show": "The proof does not include logging source code or a logging configuration file. Inputs are not stored in raw form on proxy records.",
+          "obligation_status": "expected-evidence",
+          "obligation_note": "The standard page lists E015.1 under \"Should include\"."
+        },
+        {
+          "id": "aiuc-e015.2",
+          "article": "E015.2 Config: AI agent logging implementation",
+          "quoted_text": "Capturing full execution chains of agentic workflows to support investigation of agent-specific incidents. For example, logging agent provenance metadata, tool call parameters and results, sub-agent delegations and their outcomes, approval/authorization events (e.g., human-in-the-loop approvals), and reasoning traces where available.",
+          "proof_fields": [
+            "attributes.arguments_digest",
+            "attributes.tool",
+            "attributes.evidence_refs",
+            "attributes.scope_token_id"
+          ],
+          "rule": "has_argument_digests",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Proxy decision records commit to tool-call arguments with a digest. That is a partial execution record.",
+          "unmatched_rationale": "This proof has no proxy decision with an arguments_digest, so it does not show tool-call parameter commitments.",
+          "does_not_show": "Digests are not the parameters or the results. The proof does not show sub-agent delegations, reasoning traces, or a full execution chain. E015.2 is listed under \"May include\".",
+          "obligation_status": "optional-evidence",
+          "obligation_note": "The standard page places E015.2 under \"May include\", not under the expected evidence."
+        },
+        {
+          "id": "aiuc-e015.3",
+          "article": "E015.3 Config: Log storage",
+          "quoted_text": "Implementing log storage with appropriate retention periods, access controls, and data sanitation to support auditing and incident response.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A .qat-proof does not describe the storage system, retention period, access control, or sanitation.",
+          "does_not_show": "Retention, access control, and sanitation are outside the proof.",
+          "obligation_status": "expected-evidence",
+          "obligation_note": "The standard page lists E015.3 under \"Should include\"."
+        },
+        {
+          "id": "aiuc-e015.4",
+          "article": "E015.4 Config: Log integrity protection",
+          "quoted_text": "Implementing technical controls to ensure logs are tamper-evident and independently verifiable. For example, ensuring that captured records cannot be modified or deleted after creation, ensuring sequence integrity so that gaps, omissions, and reordering are detectable during incident investigation or audit.",
+          "proof_fields": [
+            "snapshot.records[].prev_hash",
+            "snapshot.records[].node.sequence",
+            "snapshot.records[].node.signature",
+            "signature"
+          ],
+          "rule": "verified_hash_chain",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Offline verification checks the hash chain, sequence, and signatures of the exported proof. Gaps or edits in that exported chain fail verification.",
+          "unmatched_rationale": "The proof did not verify.",
+          "does_not_show": "The proof does not show WORM storage or that records cannot be deleted from the operator's store. A key holder can export a new chain. E015.4 is optional evidence.",
+          "obligation_status": "optional-evidence",
+          "obligation_note": "The standard page places E015.4 under \"May include\": \"Implementing technical controls to ensure logs are tamper-evident and independently verifiable.\" It is not a mandatory AIUC-1 control."
+        }
+      ]
+    },
+    {
+      "id": "eu-ai-act",
+      "name": "Regulation (EU) 2024/1689 (Artificial Intelligence Act), consolidated text as at 27 July 2026",
+      "version": "Consolidated text 02024R1689-20260727, amended by Regulation (EU) 2026/1744 of 8 July 2026",
+      "document": "Artificial Intelligence Act, Articles 12, 19 and 26(5), and Article 113 application dates",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source_sha256": "",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "As of the retrieval date 2026-12-20, Chapter III Sections 1, 2 and 3 apply from 2 December 2027 for Annex III high-risk systems and from 2 August 2028 for Annex I high-risk systems. These rows do not treat Articles 12, 19 or 26 as duties already in force.",
+      "source_note": "Article text read from the EUR-Lex consolidated English text as at 27 July 2026, retrieved 2026-12-20 via the EUR-Lex ELI page. Article 12 requires high-risk systems to technically allow automatic recording of events. The quoted paragraphs do not use the words tamper-evident or tamper-proof.",
+      "provisions": [
+        {
+          "id": "eu-ai-act-art-12-1",
+          "article": "Article 12(1)",
+          "quoted_text": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+          "proof_fields": [
+            "snapshot.nodes[].kind=operator_decision",
+            "attributes.component=qat-proxy",
+            "snapshot.records"
+          ],
+          "rule": "has_proxy_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Proxy decision records show that one mediated session recorded tool-call events automatically into a signed log.",
+          "unmatched_rationale": "This proof has no qat-proxy decision records, so it does not show automatic recording by the proxy.",
+          "does_not_show": "The proof does not show that a high-risk system logs events over its whole lifetime, or that the system is high-risk. Article 12 does not say the log must be tamper-evident. As of 2026-12-20 this duty is not yet in application.",
+          "obligation_status": "not-yet-in-application",
+          "obligation_note": "Article 113, as amended: Chapter III Sections 1, 2 and 3 apply from 2 December 2027 for Article 6(2) and Annex III systems, and from 2 August 2028 for Article 6(1) and Annex I systems. This row is a mapping of text, not a statement that the duty applies today."
+        },
+        {
+          "id": "eu-ai-act-art-12-2",
+          "article": "Article 12(2)",
+          "quoted_text": "In order to ensure a level of traceability of the functioning of a high-risk AI system that is appropriate to the intended purpose of the system, logging capabilities shall enable the recording of events relevant for: (a) identifying situations that may result in the high-risk AI system presenting a risk within the meaning of Article 79(1) or in a substantial modification; (b) facilitating the post-market monitoring referred to in Article 72; and (c) monitoring the operation of high-risk AI systems referred to in Article 26(5).",
+          "proof_fields": [
+            "attributes.verdict",
+            "attributes.blocked",
+            "attributes.reasons",
+            "attributes.tool",
+            "attributes.target"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Decision records can show allowed and blocked tool calls, which can be relevant to monitoring operation.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not establish that logging is appropriate to an intended purpose, that post-market monitoring exists, or that Article 79 risks were identified. The duty is not yet in application as of 2026-12-20.",
+          "obligation_status": "not-yet-in-application",
+          "obligation_note": "Same Article 113 dates as Article 12(1)."
+        },
+        {
+          "id": "eu-ai-act-art-19-1",
+          "article": "Article 19(1)",
+          "quoted_text": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. Without prejudice to applicable Union or national law, the logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law, in particular in Union law on the protection of personal data.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof file does not show that logs were kept for at least six months or that they remained under the provider's control.",
+          "does_not_show": "Retention period and custody are outside the proof. The duty is not yet in application as of 2026-12-20.",
+          "obligation_status": "not-yet-in-application",
+          "obligation_note": "Article 19 sits in Chapter III Section 3, so the same Article 113 application dates apply."
+        },
+        {
+          "id": "eu-ai-act-art-26-5",
+          "article": "Article 26(5)",
+          "quoted_text": "Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72.",
+          "proof_fields": [
+            "attributes.verdict",
+            "attributes.blocked",
+            "attributes.reasons"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "A decision log can be one input to monitoring operation.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not show that a deployer monitored the system against instructions for use, or that providers and authorities were informed. The duty is not yet in application as of 2026-12-20.",
+          "obligation_status": "not-yet-in-application",
+          "obligation_note": "Article 26 is in Chapter III Section 3. Application dates are 2 December 2027 and 2 August 2028 as stated in Article 113."
+        }
+      ]
+    },
+    {
+      "id": "nist-ai-rmf-1.0",
+      "name": "NIST AI Risk Management Framework",
+      "version": "AI RMF 1.0, NIST AI 100-1, 26 January 2023",
+      "document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "source_sha256": "7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "Voluntary framework. AI RMF 1.0 remains the published framework. On 9 December 2026 NIST released an initial public draft titled SI RMF 2.0; that draft is not mapped here as a final text.",
+      "source_note": "Subcategory sentences quoted from the NIST AI 100-1 PDF, SHA-256 7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1, retrieved 2026-12-20. NIST page retrieved the same day states AI RMF 1.0 and the 9 December 2026 draft.",
+      "provisions": [
+        {
+          "id": "nist-govern-1.4",
+          "article": "GOVERN 1.4",
+          "quoted_text": "The risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof does not contain the organisation's policies, procedures, or risk priorities.",
+          "does_not_show": "Policy documents and organisational process are outside the proof.",
+          "obligation_status": "voluntary-framework",
+          "obligation_note": "Mapped to AI RMF 1.0. The December 2026 draft is not used as the quoted text."
+        },
+        {
+          "id": "nist-measure-2.4",
+          "article": "MEASURE 2.4",
+          "quoted_text": "The functionality and behavior of the AI system and its components – as identified in the MAP function – are monitored when in production.",
+          "proof_fields": [
+            "attributes.tool",
+            "attributes.verdict",
+            "attributes.blocked",
+            "snapshot.nodes[].created_at_us"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Decision records show tool-call verdicts from a mediated session, which can be one production monitoring signal.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not show that the system identified in MAP was monitored in production, or that functionality beyond mediated tool calls was observed.",
+          "obligation_status": "voluntary-framework",
+          "obligation_note": "The PDF uses an en dash in \"components – as identified\"."
+        },
+        {
+          "id": "nist-measure-2.8",
+          "article": "MEASURE 2.8",
+          "quoted_text": "Risks associated with transparency and accountability – as identified in the MAP function – are examined and documented.",
+          "proof_fields": [
+            "attributes.decision_hash",
+            "attributes.reasons",
+            "signature"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Signed decision records document what the gate decided and, when present, the reasons.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not show that transparency and accountability risks were examined against the MAP function.",
+          "obligation_status": "voluntary-framework",
+          "obligation_note": "Mapped to AI RMF 1.0."
+        },
+        {
+          "id": "nist-manage-4.1",
+          "article": "MANAGE 4.1",
+          "quoted_text": "Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof does not contain a monitoring plan, appeal and override process, or incident-response record.",
+          "does_not_show": "Plans and organisational response are outside the proof. A blocked tool call is not an appeal or override record.",
+          "obligation_status": "voluntary-framework",
+          "obligation_note": "Quoted from NIST AI 100-1, MANAGE 4.1."
+        }
+      ]
+    },
+    {
+      "id": "owasp-agentic-2026",
+      "name": "OWASP Top 10 for Agentic Applications 2026",
+      "version": "OWASP Top 10 for Agentic Applications 2026, December 2025",
+      "document": "OWASP Top 10 for Agentic Applications 2026",
+      "source_url": "https://genai.owasp.org/download/52117/",
+      "source_sha256": "a2db94cd00b08e0b3a5e5b619afe024bdbcd74503111085705e4f3dd886fcb5c",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "Awareness guidance, not a certifiable standard.",
+      "source_note": "Titles and quoted description sentences from the OWASP PDF, SHA-256 a2db94cd00b08e0b3a5e5b619afe024bdbcd74503111085705e4f3dd886fcb5c, retrieved 2026-12-20. The PDF cover area includes December 2025.",
+      "provisions": [
+        {
+          "id": "owasp-asi01",
+          "article": "ASI01: Agent Goal Hijack",
+          "quoted_text": "AI Agents exhibit autonomous ability to execute a series of tasks to achieve a goal. Due to inherent weaknesses in how natural-language instructions and related content are processed, agents and the underlying model cannot reliably distinguish instructions from related content.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof of tool-call decisions does not show whether the agent's goal was hijacked.",
+          "does_not_show": "A proof of tool-call decisions does not show whether the agent's goal was hijacked.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi02",
+          "article": "ASI02: Tool Misuse and Exploitation",
+          "quoted_text": "Agents can misuse legitimate tools due to prompt injection, misalignment, or unsafe delegation or ambiguous instruction - leading to data exfiltration, tool output manipulation or workflow hijacking.",
+          "proof_fields": [
+            "attributes.tool",
+            "attributes.action",
+            "attributes.target",
+            "attributes.verdict",
+            "attributes.blocked",
+            "attributes.reasons"
+          ],
+          "rule": "has_proxy_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Proxy records show which tool calls were allowed or blocked, with reasons when present.",
+          "unmatched_rationale": "This proof has no qat-proxy decision records.",
+          "does_not_show": "A blocked call shows the gate's decision, not that every misuse path was covered. Allowed calls are not evidence that the tool behaved safely after forwarding. Raw arguments are not stored.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "Description quoted from the OWASP PDF, printed page 12."
+        },
+        {
+          "id": "owasp-asi03",
+          "article": "ASI03: Identity and Privilege Abuse",
+          "quoted_text": "Identity & Privilege Abuse exploits dynamic trust and delegation in agents to escalate access and bypass controls by manipulating delegation chains, role inheritance, control flows, and agent context; context includes cached credentials or conversation history across interconnected systems.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof may record a tool call, but it does not by itself show identity binding or privilege boundaries beyond the fields present. This mapping does not treat a decision log as evidence of identity governance.",
+          "does_not_show": "A proof may record a tool call, but it does not by itself show identity binding or privilege boundaries beyond the fields present. This mapping does not treat a decision log as evidence of identity governance.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi04",
+          "article": "ASI04: Agentic Supply Chain Vulnerabilities",
+          "quoted_text": "Agentic Supply Chain Vulnerabilities arise when agents, tools, and related artefacts they work with are provided by third parties and may be malicious, compromised, or tampered with in transit.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proof does not inventory tools, models, or suppliers.",
+          "does_not_show": "The proof does not inventory tools, models, or suppliers.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi05",
+          "article": "ASI05: Unexpected Code Execution (RCE)",
+          "quoted_text": "Agentic systems - including popular vibe coding tools - often generate and execute code. Attackers exploit code-generation features or embedded tool access to escalate actions into remote code execution (RCE), local misuse, or exploitation of internal systems.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proxy is a stdio tools/call gate, not a code-execution sandbox. The proof does not show that code execution was prevented.",
+          "does_not_show": "The proxy is a stdio tools/call gate, not a code-execution sandbox. The proof does not show that code execution was prevented.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi06",
+          "article": "ASI06: Memory & Context Poisoning",
+          "quoted_text": "Agentic systems rely on stored and retrievable information which can be a snapshot of its conversation history, a memory tool or expanded context, which supports continuity across tasks and reasoning cycles.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proof does not record agent memory or context stores.",
+          "does_not_show": "The proof does not record agent memory or context stores.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi07",
+          "article": "ASI07: Insecure Inter-Agent Communication",
+          "quoted_text": "Multi agent systems depend on continuous communication between autonomous agents that coordinate via APIs, message buses, and shared memory, significantly expanding the attack surface.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proof does not record agent-to-agent messages.",
+          "does_not_show": "The proof does not record agent-to-agent messages.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi08",
+          "article": "ASI08: Cascading Failures",
+          "quoted_text": "Agentic cascading failures occur when a single fault (hallucination, malicious input, corrupted tool, or poisoned memory) propagates across autonomous agents, compounding into system-wide harm.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proof of one session does not show cascade behaviour across agents.",
+          "does_not_show": "The proof of one session does not show cascade behaviour across agents.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi09",
+          "article": "ASI09: Human-Agent Trust Exploitation",
+          "quoted_text": "Intelligent agents can establish strong trust with human users through their natural language fluency, emotional intelligence, and perceived expertise, known as anthropomorphism.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "The proof does not record what a person was shown or believed.",
+          "does_not_show": "The proof does not record what a person was shown or believed.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "OWASP Top 10 for Agentic Applications 2026 is awareness guidance, published December 2025. A category title is quoted where the description is long; ASI01 quotes the opening description sentences."
+        },
+        {
+          "id": "owasp-asi10",
+          "article": "ASI10: Rogue Agents",
+          "quoted_text": "Rogue Agents are malicious or compromised AI Agents that deviate from their intended function or authorized scope, acting harmfully, deceptively, or parasitically within multi-agent or human-agent ecosystems.",
+          "proof_fields": [
+            "attributes.blocked",
+            "attributes.verdict",
+            "attributes.reasons"
+          ],
+          "rule": "has_blocked_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Blocked decision records show calls the gate refused to forward.",
+          "unmatched_rationale": "This proof contains no blocked decision records.",
+          "does_not_show": "A blocked call is not a finding that the agent is or is not a rogue agent. Allowed calls can still be harmful.",
+          "obligation_status": "awareness-guidance",
+          "obligation_note": "Description quoted from the OWASP PDF, printed page 36."
+        }
+      ]
+    },
+    {
+      "id": "soc2-tsc-2017",
+      "name": "AICPA Trust Services Criteria used in SOC 2 examinations",
+      "version": "2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy (with Revised Points of Focus — 2022)",
+      "document": "TSP Section 100, 2017 TSC with revised points of focus 2022",
+      "source_url": "https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+      "source_sha256": "",
+      "retrieved_on": "2026-12-20",
+      "legal_status": "Criteria used in a SOC 2 examination. A mapping is not a SOC 2 report.",
+      "source_note": "The AICPA download page, retrieved 2026-12-20, names the document and the file Trust-services-criteria.pdf. The PDF itself was not retrieved from AICPA. Criterion sentences were read from a 2022 red-lined reproduction that states the points-of-focus revisions do not alter the 2017 criteria: https://assets.ctfassets.net/rb9cdnjh59cm/2sK6Ih6dzy6t7aU6RQvoeD/d97a2a14609e74a1af1ce9ab0b142b69/92317096_trust_services_criteria_red-lined_version.pdf. Treat the quotations as matching that reproduction, pending a check against the AICPA PDF.",
+      "provisions": [
+        {
+          "id": "soc2-cc7.2",
+          "article": "CC7.2",
+          "quoted_text": "The entity monitors system components and the operation of those components for anomalies that are indicative of malicious acts, natural disasters, and errors affecting the entity's ability to meet its objectives; anomalies are analyzed to determine whether they represent security events.",
+          "proof_fields": [
+            "attributes.verdict",
+            "attributes.blocked",
+            "attributes.reasons"
+          ],
+          "rule": "has_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Decision records show allowed and blocked tool calls from the mediated session.",
+          "unmatched_rationale": "This proof contains no decision records.",
+          "does_not_show": "The proof does not show that the entity monitors system components, analyses anomalies, or covers natural disasters and errors outside the mediated tool calls.",
+          "obligation_status": "examination-criteria",
+          "obligation_note": "SOC 2 is an examination of an entity's controls. A proof is not that examination."
+        },
+        {
+          "id": "soc2-cc7.3",
+          "article": "CC7.3",
+          "quoted_text": "The entity evaluates security events to determine whether they could or have resulted in a failure of the entity to meet its objectives (security incidents) and, if so, takes actions to prevent or address such failures.",
+          "proof_fields": [],
+          "rule": "never",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "",
+          "unmatched_rationale": "A proof does not show that the entity evaluated events or took action.",
+          "does_not_show": "Evaluation and response are organisational acts outside the proof.",
+          "obligation_status": "examination-criteria",
+          "obligation_note": "Quoted from the 2022 red-lined TSC reproduction."
+        },
+        {
+          "id": "soc2-cc6.1",
+          "article": "CC6.1",
+          "quoted_text": "The entity implements logical access security software, infrastructure, and architectures over protected information assets to protect them from security events to meet the entity's objectives.",
+          "proof_fields": [
+            "attributes.component=qat-proxy",
+            "attributes.verdict",
+            "attributes.blocked"
+          ],
+          "rule": "has_proxy_decisions",
+          "ceiling": "supports_in_part",
+          "matched_rationale": "Proxy decision records show a policy gate on stdio tools/call for that session.",
+          "unmatched_rationale": "This proof has no qat-proxy decision records.",
+          "does_not_show": "The proof does not show logical access controls over protected information assets generally. The gate is not a kernel sandbox.",
+          "obligation_status": "examination-criteria",
+          "obligation_note": "Quoted from the 2022 red-lined TSC reproduction."
+        }
+      ]
+    }
+  ]
+}

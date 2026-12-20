@@ -21,22 +21,27 @@ use serde_json::{json, Value};
 
 pub mod attestation;
 pub mod capsule;
+pub mod controls;
 pub mod demo;
 pub mod digest;
 pub mod dossier;
 pub mod escrow;
+pub mod exec;
 pub mod flight;
 pub mod proxy;
 pub mod receipt;
 pub mod redact;
 pub mod wargame;
+pub mod wrap;
 
 pub use capsule::CapsuleCommands;
+pub use controls::ControlsArgs;
 pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
 pub use wargame::WargameArgs;
+pub use wrap::WrapArgs;
 
 /// Top-level CLI definition.
 #[derive(Debug, Parser)]
@@ -80,7 +85,7 @@ pub enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Join a federated QUIC peer or serve a local mesh listener.
+    /// One mTLS QUIC request/response. There is no peer discovery.
     Mesh {
         #[command(subcommand)]
         command: MeshCommands,
@@ -121,6 +126,18 @@ pub enum Commands {
     /// proof summary go to stderr so stdout carries only JSON-RPC lines.
     #[command(visible_alias = "mcp", after_help = proxy::PROXY_AFTER_HELP)]
     Proxy(ProxyArgs),
+    /// Find MCP client configs and put `qat proxy` in front of stdio servers.
+    ///
+    /// `qat wrap` rewrites Claude Desktop, Claude Code, Cursor, VS Code,
+    /// GitHub Copilot and Gemini CLI MCP configuration so each chosen stdio
+    /// server is launched as `qat proxy --auto-scope --proof-out ... -- <original>`.
+    /// The original bytes are saved beside each file and recorded in a
+    /// manifest under the QAT home. `qat wrap --undo` restores those bytes.
+    /// `qat wrap --list` only reports what would be rewritten.
+    ///
+    /// HTTP, SSE and WebSocket entries are listed and left unchanged.
+    /// This command edits client configuration. It is not a sandbox.
+    Wrap(WrapArgs),
     /// Run a deterministic offline Flight Recorder scenario and print a Receipt.
     ///
     /// `qat demo --catch-escape` feeds a fixed set of MCP `tools/call` requests
@@ -153,6 +170,16 @@ pub enum Commands {
     /// verification instructions with an explicit "what this does not prove"
     /// panel.
     Dossier(DossierArgs),
+    /// Map a verified `.qat-proof` onto quoted framework provisions.
+    ///
+    /// The mapping is a data file (`standards/controls/mapping.json`, embedded
+    /// in the binary). Each row quotes the provision, names the document,
+    /// article, version and retrieval date, lists the proof fields that bear
+    /// on it, and records `supports_in_part` or `does_not_address`. The shipped
+    /// mapping does not emit `satisfies`. A partial row is not a compliance
+    /// finding. `--public-key` pins the ledger key; without it, verification
+    /// is consistency under the key embedded in the proof.
+    Controls(ControlsArgs),
     /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
     ///
     /// `qat capsule export --record <id> --out x.capsule` derives an
@@ -190,6 +217,8 @@ pub enum Commands {
         #[command(subcommand)]
         command: EscrowCommands,
     },
+    /// Run one Wasm module in the qat-exec kernel and record the report in the ledger.
+    Exec(exec::ExecArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
 }
@@ -252,7 +281,7 @@ pub struct ScopeMintArgs {
 /// Mesh subcommands.
 #[derive(Debug, Subcommand)]
 pub enum MeshCommands {
-    /// Connect to a remote QAT QUIC endpoint and exchange a signed hello frame.
+    /// Connect to one QUIC address and exchange a single JSON hello. No discovery.
     Join {
         /// Remote QUIC socket address, e.g. 127.0.0.1:4433.
         peer: String,
@@ -263,7 +292,7 @@ pub enum MeshCommands {
         #[arg(long)]
         message: Option<String>,
     },
-    /// Run a bounded local QUIC listener that responds to join frames.
+    /// Listen for a bounded number of one-shot join requests. No peer list is kept.
     Serve {
         /// Bind address. Keep loopback by default.
         #[arg(long, default_value = "127.0.0.1:4443")]
@@ -1814,10 +1843,12 @@ pub fn run(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
+        Some(Commands::Wrap(args)) => wrap::run_wrap(&args),
         Some(Commands::Demo(args)) => demo::run_demo(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
+        Some(Commands::Controls(args)) => controls::run_controls(&args),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
@@ -1828,6 +1859,7 @@ pub fn run(cli: Cli) -> Result<()> {
             EscrowCommands::Status(args) => escrow::run_escrow_status(&args),
             EscrowCommands::Revoke(args) => escrow::run_escrow_revoke(&args),
         },
+        Some(Commands::Exec(args)) => exec::run_exec(&args),
     }
 }
 
@@ -2069,6 +2101,34 @@ mod tests {
     }
 
     #[test]
+    fn controls_parses_proof_json_and_pin_flags() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "controls",
+            "--proof",
+            "session.qat-proof",
+            "--json",
+            "--html",
+            "map.html",
+            "--public-key",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Controls(args)) => {
+                assert_eq!(args.proof.as_os_str(), "session.qat-proof");
+                assert!(args.json);
+                assert_eq!(args.html.as_deref(), Some(Path::new("map.html")));
+                assert_eq!(
+                    args.public_key.as_deref(),
+                    Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+                );
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
     fn dossier_parses_proof_and_out_flags() {
         let cli = Cli::try_parse_from([
             "qat",
@@ -2266,6 +2326,10 @@ mod tests {
             true
         );
 
+        let key = document["original"]["ledger_public_key"]
+            .as_str()
+            .expect("ledger key")
+            .to_string();
         let verify_cli = Cli::try_parse_from([
             "qat",
             "proof",
@@ -2273,15 +2337,20 @@ mod tests {
             out.to_str().expect("out path"),
             "--original",
             proof.to_str().expect("proof path"),
+            "--public-key",
+            &key,
         ])
         .expect("parse verify-redacted");
         run(verify_cli).expect("verify-redacted command runs");
 
-        // Without --original the library reports self-consistent-only, not a
-        // signature-backed verification.
+        // Without --original, or without a pinned ledger key, the result is
+        // not a pass.
         let report = redact::verify_redacted_document(&document, None, None);
-        assert!(report.ok);
-        assert_eq!(report.verdict, "self-consistent-only");
+        assert!(!report.ok);
+        assert_eq!(report.verdict, "rejected");
         assert!(!report.anchored);
+        let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
+        assert!(!unpinned.ok);
+        assert!(!unpinned.anchored);
     }
 }

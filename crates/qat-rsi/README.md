@@ -44,6 +44,23 @@ SynthesisRequest ──► Synthesizer ──► Rust guest source
   into an isolated Cargo project; `qat/rsi-tool-template` remains the editable
   canonical copy. A unit test asserts embedded, host and on-disk WIT are
   byte-identical.
+* `validate_guest_source` is an allowlist: the source must keep the `#![no_std]`
+  WIT scaffold and must not contain host constructs such as `std::`, `include!`,
+  `asm!`, `libc::` or `#[link`. `RsiEngine::synthesize_and_mount` calls
+  `runtime.authorize("synthesize", ScopeTarget::Process("cargo"))` before the
+  host build. The Cargo subprocess starts with a cleared environment and
+  restores only `BUILD_ENV_ALLOWLIST` (`PATH`, `RUSTUP_HOME`,
+  `HOME`/`USERPROFILE`, temp dirs, Windows MSVC linker variables, and
+  `ProgramFiles` so rustc can run `vswhere`). When Visual Studio is installed,
+  the host MSVC `link.exe` is prepended to `PATH`, and `LIB`/`INCLUDE` are
+  filled from the MSVC and Windows SDK library directories when vcvars did not
+  set them. That keeps Git Bash from substituting Coreutils `link.exe` and
+  lets the MSVC linker find `kernel32.lib`.
+  `CARGO_HOME` is replaced with an isolated directory that reuses the registry
+  cache and does not copy the operator `config.toml`. Guest checks ignore
+  whitespace and comments, so `include_bytes ! (` and `env ! (` are rejected.
+  Ambient secrets are not inherited. This is not a filesystem jail: Cargo still
+  reads the isolated project directory and the shared target dir.
 * Every invocation gets a fresh `Store` and instance. Limits: fuel (Wasmtime
   fuel metering), wall-clock epoch watchdog, linear-memory/table store limits,
   input cap and output cap. Fuel exhaustion and epoch timeouts become

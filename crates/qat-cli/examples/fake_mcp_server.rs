@@ -33,6 +33,10 @@ fn main() -> ExitCode {
     }
 
     eprintln!("fake-mcp: started");
+    match std::env::var("QAT_HOME") {
+        Ok(value) => eprintln!("fake-mcp: QAT_HOME={value}"),
+        Err(_) => eprintln!("fake-mcp: QAT_HOME=<unset>"),
+    }
     let stdin = std::io::stdin();
     let mut reader = stdin.lock();
     let stdout = std::io::stdout();
