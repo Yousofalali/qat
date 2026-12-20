@@ -26,6 +26,7 @@ pub mod demo;
 pub mod digest;
 pub mod dossier;
 pub mod escrow;
+pub mod exec;
 pub mod flight;
 pub mod proxy;
 pub mod receipt;
@@ -84,7 +85,7 @@ pub enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Join a federated QUIC peer or serve a local mesh listener.
+    /// One mTLS QUIC request/response. There is no peer discovery.
     Mesh {
         #[command(subcommand)]
         command: MeshCommands,
@@ -216,6 +217,8 @@ pub enum Commands {
         #[command(subcommand)]
         command: EscrowCommands,
     },
+    /// Run one Wasm module in the qat-exec kernel and record the report in the ledger.
+    Exec(exec::ExecArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
 }
@@ -278,7 +281,7 @@ pub struct ScopeMintArgs {
 /// Mesh subcommands.
 #[derive(Debug, Subcommand)]
 pub enum MeshCommands {
-    /// Connect to a remote QAT QUIC endpoint and exchange a signed hello frame.
+    /// Connect to one QUIC address and exchange a single JSON hello. No discovery.
     Join {
         /// Remote QUIC socket address, e.g. 127.0.0.1:4433.
         peer: String,
@@ -289,7 +292,7 @@ pub enum MeshCommands {
         #[arg(long)]
         message: Option<String>,
     },
-    /// Run a bounded local QUIC listener that responds to join frames.
+    /// Listen for a bounded number of one-shot join requests. No peer list is kept.
     Serve {
         /// Bind address. Keep loopback by default.
         #[arg(long, default_value = "127.0.0.1:4443")]
@@ -1856,6 +1859,7 @@ pub fn run(cli: Cli) -> Result<()> {
             EscrowCommands::Status(args) => escrow::run_escrow_status(&args),
             EscrowCommands::Revoke(args) => escrow::run_escrow_revoke(&args),
         },
+        Some(Commands::Exec(args)) => exec::run_exec(&args),
     }
 }
 
