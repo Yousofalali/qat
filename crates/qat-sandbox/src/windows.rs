@@ -81,30 +81,49 @@ fn wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().chain(std::iter::once(0)).collect()
 }
 
+/// `HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS)`.
+const PROFILE_ALREADY_EXISTS: i32 = 0x8007_00B7_u32 as i32;
+
+static PROBE_NONCE: AtomicU64 = AtomicU64::new(0);
+
 fn appcontainer_available() -> bool {
-    let name = wide(OsStr::new("qat.sandbox.probe"));
-    let display = wide(OsStr::new("QAT sandbox probe"));
-    let mut sid: PSID = ptr::null_mut();
-    // SAFETY: valid NUL-terminated strings; sid is written on success.
-    let hr = unsafe {
-        CreateAppContainerProfile(
-            name.as_ptr(),
-            display.as_ptr(),
-            display.as_ptr(),
-            ptr::null(),
-            0,
-            &mut sid,
-        )
-    };
-    if hr < 0 {
-        return false;
+    // A fixed profile name races with concurrent probes: the second
+    // `CreateAppContainerProfile` fails with already-exists and the host is
+    // reported as unable to confine, while a later spawn still succeeds.
+    for _ in 0..8 {
+        let unique = format!(
+            "qat.probe.{}.{}",
+            std::process::id(),
+            PROBE_NONCE.fetch_add(1, Ordering::Relaxed)
+        );
+        let name = wide(OsStr::new(&unique));
+        let display = wide(OsStr::new("QAT sandbox probe"));
+        let mut sid: PSID = ptr::null_mut();
+        // SAFETY: valid NUL-terminated strings; sid is written on success.
+        let hr = unsafe {
+            CreateAppContainerProfile(
+                name.as_ptr(),
+                display.as_ptr(),
+                display.as_ptr(),
+                ptr::null(),
+                0,
+                &mut sid,
+            )
+        };
+        if hr == PROFILE_ALREADY_EXISTS {
+            continue;
+        }
+        if hr < 0 {
+            return false;
+        }
+        // SAFETY: sid was allocated by CreateAppContainerProfile.
+        unsafe {
+            FreeSid(sid);
+            DeleteAppContainerProfile(name.as_ptr());
+        }
+        return true;
     }
-    // SAFETY: sid was allocated by CreateAppContainerProfile.
-    unsafe {
-        FreeSid(sid);
-        DeleteAppContainerProfile(name.as_ptr());
-    }
-    true
+    false
 }
 
 /// A confined Windows child.

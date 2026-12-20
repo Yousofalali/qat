@@ -164,6 +164,24 @@ fn appcontainer_denies_outside_read_connect_and_process_create() {
 }
 
 #[test]
+fn concurrent_probes_report_appcontainer_consistently() {
+    if std::env::var_os(HELPER_ENV).is_some() {
+        return;
+    }
+    let threads: Vec<_> = (0..16)
+        .map(|_| std::thread::spawn(|| probe().appcontainer))
+        .collect();
+    let results: Vec<bool> = threads
+        .into_iter()
+        .map(|thread| thread.join().expect("probe thread"))
+        .collect();
+    assert!(
+        results.iter().all(|available| *available == results[0]),
+        "probe disagreed across threads: {results:?}"
+    );
+}
+
+#[test]
 fn required_confinement_refuses_when_appcontainer_is_missing() {
     if std::env::var_os(HELPER_ENV).is_some() {
         return;
