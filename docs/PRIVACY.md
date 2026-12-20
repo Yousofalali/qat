@@ -45,12 +45,11 @@ qat proof verify-redacted <OUT.redacted.json>
   JSON summary (counts, original head/key/bundle hash/proof SHA-256, and the
   exact verify command).
 * `verify-redacted` prints a `qat.redacted-proof-verify/1` JSON report and
-  exits `0` only when `ok == true`. Passing `--original` is what makes the
-  verdict `verified-against-original`; see §4.
-* `--public-key` pins the ledger Ed25519 key. With `--original`, actual
-  signature verification must use that key; without `--original` a matching
-  pin is only a string consistency check and never produces an anchored
-  verdict.
+  exits `0` only when `ok == true`. A pass requires both `--original` and
+  `--public-key`. Omitting either is `rejected`; see §4.
+* `--public-key` pins the ledger Ed25519 key. Signature verification of the
+  original must use that key. A matching key string without `--original` is
+  not a pass.
 
 ### Field selectors
 
@@ -177,9 +176,10 @@ The document also carries `format`, `kind: redacted-projection`,
 
 | `verdict` | `ok` | `anchored` | Meaning |
 |---|---|---|---|
-| `verified-against-original` | true | true | Steps 1–10 passed: everything in the projection was checked against a valid signed original. |
-| `self-consistent-only` | true | false | Steps 1–6 passed and no `--original` was supplied. The document is internally consistent only; **no signature, chain or origin claim was verified**. |
-| `rejected` | false | false | At least one check failed; `errors` lists each failure. |
+| `verified-against-original` | true | true | Steps 1–10 passed, `--original` was supplied, and `--public-key` pinned the ledger key. |
+| `rejected` | false | false | At least one check failed, or `--original` was omitted, or `--public-key` was omitted. Internal consistency alone is not a pass. `errors` lists each failure. |
+
+A missing `--original` or a missing `--public-key` is `rejected` with `ok: false`. The previous `self-consistent-only` verdict is no longer a successful result.
 
 `signature_verification` is `performed-on-original` when `--original` was
 supplied (whether or not it passed), otherwise `not-performed`. `anchored` is
@@ -189,7 +189,7 @@ true only for `verified-against-original`.
 key, if given) — and nothing else. The redactor's metadata, commitments and
 openings are all recomputed. Without the original, the verifier explicitly
 cannot tell whether the unredacted projection or the commitments came from any
-signed proof; that is why the verdict is only `self-consistent-only`.
+signed proof; that is why the result is `rejected`.
 
 **Freshness, completeness and identity** carry the same limits as
 `qat proof verify`: a valid signed snapshot is not proof that nothing was
@@ -262,9 +262,10 @@ If a field's value space is small, do not rely on its commitment for secrecy.
 * `signing_key`: **`software-ed25519 (not hardware-bound)`**. `qat-ledger`
   loads an Ed25519 seed from a plain JSON key file under the QAT home
   (`keys/ledger.ed25519`, or the documented sibling compatibility path) or
-  uses an ephemeral in-memory key. It is **not** created in, wrapped by, or
-  bound to a TPM, CNG key handle, or DPAPI blob. The report includes
-  `hardware_bound: false` and the resolved key path.
+  uses an ephemeral in-memory key. On Unix the file is created `0600` and a
+  group- or other-accessible key is refused on load. It is **not** created
+  in, wrapped by, or bound to a TPM, CNG key handle, or DPAPI blob. The
+  report includes `hardware_bound: false` and the resolved key path.
 * `hardware_attestation`: `{"performed": false, "status": "not_performed"}`.
   No TPM quote is requested, no remote-attestation statement is verified, and
   no key is attested as hardware-bound. Doctor reports this explicitly on
@@ -306,7 +307,7 @@ qat proof redact --proof session.qat-proof --out session.open.json \
 qat proof verify-redacted session.open.json --original session.qat-proof \
   --public-key <64-hex-ledger-key>
 
-# Without the original: only self-consistent-only, never signature-verified.
+# Without the original or the pinned key: rejected, exit 1.
 qat proof verify-redacted session.open.json
 ```
 

@@ -9,6 +9,12 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
+- **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
+- **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:
