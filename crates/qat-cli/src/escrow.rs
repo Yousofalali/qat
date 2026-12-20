@@ -11,21 +11,27 @@
 //! passed explicitly. A pinned key alone still lets any policy-satisfying proof
 //! from that ledger release the escrow, so `escrow lock --expected-proof-head
 //! <hex>` binds the escrow to one exact proof head; checks refuse unbound
-//! escrows unless `--allow-unbound-proof` is passed explicitly.
+//! escrows unless `--allow-unbound-proof` is passed explicitly. Unbound mode
+//! cannot satisfy a policy that depends on the whole session
+//! (`require_zero_denied_calls` or `require_zero_out_of_scope`): a prefix
+//! snapshot taken before the first denial would otherwise pass.
 //!
 //! This is a **local gate, not a bank**: there is no custody, no payment rail,
-//! no key management and no trusted timestamp. The proof is the only signed
-//! *external* artefact, but the escrow state itself is now Ed25519-signed by
-//! the local operator key in the QAT home (`escrow-signing.key`): every
-//! lock/check/revoke write signs the whole escrow object (every field except
-//! `signature`), and every load verifies that signature against the operator
-//! key before acting. Flipping `state`, `released`, a receipt field or any
-//! other field makes verification fail closed. A local attacker who can also
-//! replace the QAT home's operator key is outside this trust boundary. Payload
+//! no key management and no trusted timestamp. The proof is the signed
+//! *external* artefact. The escrow state itself is Ed25519-signed by the local
+//! operator key in the QAT home (`escrow-signing.key`): every lock/check/revoke
+//! write signs the whole escrow object (every field except `signature`), and
+//! every load verifies that signature against the operator key before acting.
+//! Flipping `state`, `released`, a receipt field or any other field makes
+//! verification fail closed. The latest file digest is also recorded in the
+//! QAT ledger under the same home, so restoring an earlier, still-valid signed
+//! copy is refused. A local attacker who can also replace the QAT home's
+//! operator key and rewrite the ledger is outside this trust boundary. Payload
 //! bytes are embedded base64 while locked — "release" only sets a flag, it does
 //! not withhold the payload from anyone who can read the file. See
 //! `docs/ESCROW.md` for the full contract and threat model.
 
+use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -35,7 +41,8 @@ use chrono::{DateTime, NaiveDate, SecondsFormat, TimeZone, Utc};
 use clap::{Args, Subcommand, ValueEnum};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use qat_brain::canonical_json;
-use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeKind, SijillBundle};
+use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeDraft, NodeKind, SijillBundle};
+use qat_core_lib::QatRuntime;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -281,6 +288,13 @@ pub enum Grader {
 }
 
 impl Policy {
+    /// True when the policy is a statement about the whole session. A prefix
+    /// proof can hide a later denial or out-of-scope call, so unbound mode
+    /// cannot be used to satisfy these gates.
+    pub fn requires_complete_session(&self) -> bool {
+        self.require_zero_denied_calls || self.require_zero_out_of_scope
+    }
+
     /// Parse and sanity-check a policy before sealing it into an escrow.
     pub fn validate(&self) -> Result<()> {
         if let Some(expires_on) = &self.expires_on {
@@ -881,6 +895,7 @@ pub(crate) fn evaluate_policy(
         .filter(|node| {
             node.kind == NodeKind::OperatorDecision
                 && node_attr_str(node, "record_type") != Some("tool_result")
+                && node_attr_str(node, "record_type") != Some("escrow_state")
         })
         .collect();
     let operator_decisions = decisions.len();
@@ -1208,6 +1223,7 @@ fn load_escrow(path: &Path, home: &Path) -> Result<EscrowFile> {
     escrow
         .validate()
         .with_context(|| format!("validating escrow file {}", path.display()))?;
+    enforce_escrow_freshness(path, home, &escrow)?;
     Ok(escrow)
 }
 
@@ -1226,13 +1242,130 @@ fn save_escrow(path: &Path, escrow: &mut EscrowFile, home: &Path) -> Result<()> 
         .and_then(|name| name.to_str())
         .unwrap_or("escrow.json");
     let temp = path.with_file_name(format!(".{file_name}.{}.tmp", Uuid::new_v4().simple()));
+    let previous = if path.exists() {
+        Some(
+            std::fs::read(path)
+                .with_context(|| format!("reading {} before replace", path.display()))?,
+        )
+    } else {
+        None
+    };
     std::fs::write(&temp, format!("{text}\n"))
         .with_context(|| format!("writing {}", temp.display()))?;
     match std::fs::rename(&temp, path) {
-        Ok(()) => Ok(()),
+        Ok(()) => match record_escrow_state(home, path, escrow) {
+            Ok(()) => Ok(()),
+            Err(error) => {
+                let restored = match previous {
+                    Some(bytes) => std::fs::write(path, bytes),
+                    None => std::fs::remove_file(path),
+                };
+                if let Err(restore_error) = restored {
+                    return Err(error).context(format!(
+                        "ledger record failed and restoring {} also failed: {restore_error}",
+                        path.display()
+                    ));
+                }
+                Err(error).context(
+                    "ledger record failed; escrow file restored to the previous signed copy",
+                )
+            }
+        },
         Err(error) => {
             let _ = std::fs::remove_file(&temp);
             Err(error).with_context(|| format!("replacing escrow file {}", path.display()))
+        }
+    }
+}
+
+fn file_sha256(path: &Path) -> Result<String> {
+    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(sha256_hex(&bytes))
+}
+
+fn latest_escrow_digest(runtime: &QatRuntime, escrow_id: &str) -> Result<Option<String>> {
+    let snapshot = runtime
+        .ledger
+        .checkout("")
+        .map_err(|error| anyhow!(error.to_string()))?;
+    let mut latest: Option<(u64, String)> = None;
+    for node in snapshot.nodes.values() {
+        if node_attr_str(node, "record_type") != Some("escrow_state") {
+            continue;
+        }
+        if node_attr_str(node, "escrow_id") != Some(escrow_id) {
+            continue;
+        }
+        let Some(digest) = node_attr_str(node, "file_sha256") else {
+            continue;
+        };
+        if latest
+            .as_ref()
+            .map(|(sequence, _)| node.sequence > *sequence)
+            .unwrap_or(true)
+        {
+            latest = Some((node.sequence, digest.to_string()));
+        }
+    }
+    Ok(latest.map(|(_, digest)| digest))
+}
+
+fn record_escrow_state(home: &Path, path: &Path, escrow: &EscrowFile) -> Result<()> {
+    let runtime = QatRuntime::open(home).map_err(|error| anyhow!(error.to_string()))?;
+    let digest = file_sha256(path)?;
+    record_escrow_state_with_runtime(&runtime, escrow, &digest)
+}
+
+fn record_escrow_state_with_runtime(
+    runtime: &QatRuntime,
+    escrow: &EscrowFile,
+    digest: &str,
+) -> Result<()> {
+    let mut attributes = BTreeMap::new();
+    attributes.insert("record_type".to_string(), json!("escrow_state"));
+    attributes.insert("escrow_id".to_string(), json!(escrow.escrow_id));
+    attributes.insert("state".to_string(), json!(escrow.state.as_str()));
+    attributes.insert("file_sha256".to_string(), json!(digest));
+    if let Some(signature) = &escrow.signature {
+        attributes.insert("escrow_signature".to_string(), json!(signature));
+    }
+    runtime
+        .append_node(NodeDraft {
+            kind: NodeKind::SkillArtifact,
+            label: format!("escrow {} {}", escrow.escrow_id, escrow.state.as_str()),
+            attributes,
+            evidence: EvidenceClass::Observed,
+            parents: Vec::new(),
+            created_at_us: None,
+        })
+        .map_err(|error| anyhow!(error.to_string()))?;
+    Ok(())
+}
+
+fn enforce_escrow_freshness(path: &Path, home: &Path, escrow: &EscrowFile) -> Result<()> {
+    let runtime = QatRuntime::open(home).map_err(|error| anyhow!(error.to_string()))?;
+    let verify = runtime
+        .ledger
+        .verify()
+        .map_err(|error| anyhow!(error.to_string()))?;
+    if !verify.valid {
+        bail!(
+            "QAT ledger under {} failed verification; escrow freshness cannot be checked",
+            home.display()
+        );
+    }
+    let current = file_sha256(path)?;
+    match latest_escrow_digest(&runtime, &escrow.escrow_id)? {
+        Some(recorded) if recorded != current => bail!(
+            "escrow file {} does not match the latest ledger record for {}; restoring an earlier signed copy is refused",
+            path.display(),
+            escrow.escrow_id
+        ),
+        Some(_) => Ok(()),
+        None => {
+            // Pre-upgrade signed files have no ledger record yet. Record the
+            // current bytes as the baseline; later rollbacks are then refused.
+            record_escrow_state_with_runtime(&runtime, escrow, &current)
         }
     }
 }
@@ -1512,6 +1645,12 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
         None if !args.allow_unbound_proof => Some(
             "escrow has no expected_proof_head binding (lock it with --expected-proof-head <hex>); \
              pass --allow-unbound-proof to explicitly accept replay of any policy-satisfying proof signed by the pinned key"
+                .to_string(),
+        ),
+        None if escrow.policy.requires_complete_session() => Some(
+            "unbound mode cannot satisfy a policy that depends on the whole session \
+             (require_zero_denied_calls or require_zero_out_of_scope); a prefix proof taken \
+             before the first denial would otherwise pass. Lock with --expected-proof-head <hex>"
                 .to_string(),
         ),
         _ => None,
@@ -1977,7 +2116,7 @@ pub fn run_escrow_status(args: &EscrowStatusArgs) -> Result<()> {
         }
     }
     out.divider();
-    out.note("state lives in this escrow file; it is not signed and anyone who can write the file can edit it");
+    out.note("state is Ed25519-signed; the latest file digest is recorded in the QAT ledger, and a rolled-back copy is refused");
     println!("{}", out.render());
     Ok(())
 }
@@ -2186,5 +2325,112 @@ mod tests {
             format!("{error:#}").contains("signature"),
             "unexpected error: {error:#}"
         );
+    }
+
+    #[test]
+    fn escrow_state_is_recorded_as_a_skill_artifact_not_an_operator_decision() {
+        let home = tempfile::tempdir().expect("temp home");
+        let path = home.path().join("escrow.json");
+        let policy = Policy {
+            min_observed_receipts: 1,
+            ..Policy::default()
+        };
+        let policy_sha = policy_sha256(&policy).expect("policy hash");
+        let mut escrow = EscrowFile {
+            format: ESCROW_FORMAT.to_string(),
+            escrow_id: "esc-unit-kind".to_string(),
+            kind: EscrowKind::Token,
+            created_at: rfc3339(Utc::now()),
+            created_at_us: 1,
+            policy,
+            policy_sha256: policy_sha,
+            expected_proof_head: Some("a".repeat(64)),
+            payload: PayloadRecord::commitment_only(),
+            state: EscrowState::Locked,
+            release: None,
+            last_check: None,
+            revoked_at: None,
+            revoke_reason: None,
+            signer_public_key: None,
+            signature: None,
+        };
+        save_escrow(&path, &mut escrow, home.path()).expect("signed save");
+        let runtime = QatRuntime::open(home.path()).expect("runtime");
+        let snapshot = runtime.ledger.checkout("").expect("checkout");
+        let records: Vec<_> = snapshot
+            .nodes
+            .values()
+            .filter(|node| node_attr_str(node, "record_type") == Some("escrow_state"))
+            .collect();
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].kind, NodeKind::SkillArtifact);
+        assert_ne!(records[0].kind, NodeKind::OperatorDecision);
+    }
+
+    #[test]
+    fn failed_ledger_append_restores_the_previous_escrow_file() {
+        let home = tempfile::tempdir().expect("temp home");
+        let path = home.path().join("escrow.json");
+        let policy = Policy {
+            min_observed_receipts: 1,
+            ..Policy::default()
+        };
+        let policy_sha = policy_sha256(&policy).expect("policy hash");
+        let mut escrow = EscrowFile {
+            format: ESCROW_FORMAT.to_string(),
+            escrow_id: "esc-unit-restore".to_string(),
+            kind: EscrowKind::Token,
+            created_at: rfc3339(Utc::now()),
+            created_at_us: 1,
+            policy,
+            policy_sha256: policy_sha,
+            expected_proof_head: Some("a".repeat(64)),
+            payload: PayloadRecord::commitment_only(),
+            state: EscrowState::Locked,
+            release: None,
+            last_check: None,
+            revoked_at: None,
+            revoke_reason: None,
+            signer_public_key: None,
+            signature: None,
+        };
+        save_escrow(&path, &mut escrow, home.path()).expect("first save");
+        let previous = std::fs::read(&path).expect("read locked bytes");
+
+        let db = home.path().join("ledger.db");
+        let mut targets = vec![db.clone()];
+        for suffix in ["-wal", "-shm"] {
+            let sidecar = home.path().join(format!("ledger.db{suffix}"));
+            if sidecar.exists() {
+                targets.push(sidecar);
+            }
+        }
+        for target in &targets {
+            let mut permissions = std::fs::metadata(target)
+                .expect("ledger metadata")
+                .permissions();
+            permissions.set_readonly(true);
+            std::fs::set_permissions(target, permissions).expect("make ledger read-only");
+        }
+
+        escrow.state = EscrowState::Revoked;
+        escrow.revoked_at = Some(rfc3339(Utc::now()));
+        escrow.revoke_reason = Some("ledger should refuse this write".to_string());
+        let error = save_escrow(&path, &mut escrow, home.path())
+            .expect_err("read-only ledger must fail the state record");
+        for target in &targets {
+            let mut permissions = std::fs::metadata(target)
+                .expect("ledger metadata")
+                .permissions();
+            permissions.set_readonly(false);
+            std::fs::set_permissions(target, permissions).expect("restore ledger permissions");
+        }
+        assert!(
+            format!("{error:#}").contains("ledger record failed"),
+            "unexpected error: {error:#}"
+        );
+        assert_eq!(std::fs::read(&path).expect("restored bytes"), previous);
+        let loaded = load_escrow(&path, home.path()).expect("previous signed copy still loads");
+        assert_eq!(loaded.state, EscrowState::Locked);
     }
 }

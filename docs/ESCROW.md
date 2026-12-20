@@ -169,20 +169,32 @@ The escrow file (`format: "qat-escrow/1"`) is pretty-printed JSON with:
   and proof head / bundle hash / record count / ledger key / issued-at.
 
 On load, every command re-checks the format, policy digest, payload digest and
-size, and the release receipt hash. Those checks detect corruption or naive
-edits; they are integrity checks, not authentication (see below).
+size, the release receipt hash, the Ed25519 state signature, and the latest
+file digest recorded in the QAT ledger under the same `--home`. A restored
+earlier signed copy fails the ledger freshness check.
 
 ## Threat model and what this does NOT do
 
 * **No custody, no payment rail, no legal escrow.** It does not hold funds,
   move money, enforce a contract, or involve a third party. "Escrow" here means
   a local file whose payload is released only after a proof passes.
-* **The escrow file is not signed.** It is ordinary local state. Anyone who can
-  write the file can set `state` to `released`, swap the payload, or recompute
-  the SHA-256 fields. The digest checks only catch accidents. The proof is the
-  signed artefact; the release hash is a binding commitment, not a signature.
-  For an adversarial setting, verify the proof yourself, pin the ledger public
-  key out of band, and store/compare the release receipt hash elsewhere.
+* **The escrow file is Ed25519-signed, and the latest digest lives in the ledger.**
+  Every lock/check/revoke write signs the whole escrow object with the operator
+  key in the QAT home (`escrow-signing.key`). Load verifies that signature.
+  The SHA-256 of the written file is then appended to the QAT ledger as an
+  `escrow_state` record (`SkillArtifact`, not an `operator_decision`, so it
+  cannot satisfy `min_observed_receipts`). If that ledger append fails, the
+  escrow file is restored to the previous signed copy. Restoring an earlier, genuinely signed copy (for
+  example to undo a revoke or a release) is refused because the file digest no
+  longer matches the latest ledger record. An attacker who can replace both
+  the operator key and the ledger is outside this boundary. The proof remains
+  the signed *external* artefact; pin `ledger_public_key` out of band.
+* **Unbound mode cannot satisfy a whole-session policy.** `--allow-unbound-proof`
+  still accepts any policy-satisfying proof from the pinned key, but only when
+  the policy does not depend on the whole session. `require_zero_denied_calls`
+  and `require_zero_out_of_scope` refuse unbound release: a prefix snapshot
+  taken before the first denial would otherwise pass. Bind those escrows with
+  `--expected-proof-head`.
 * **Self-contained proofs prove possession of the embedded key.** `qat proof
   verify` / `SijillBundle::verify_json` checks internal consistency and the
   embedded Ed25519 key, as documented in `docs/QAT_PROOF_SPEC.md`. Trusting the
@@ -200,8 +212,9 @@ edits; they are integrity checks, not authentication (see below).
 * **Zero escapes is evidence about the exact signed wargame vector set**, not a
   proof of zero escapes in the universe. The grader checks summary/record
   consistency only.
-* **No ledger database is touched by `check`.** No network, no RPC server, no
-  key storage beyond the proof itself.
+* **`check` reads and writes the local QAT ledger** under `--home` to record
+  the latest escrow file digest. It does not use the network. The proof itself
+  is still verified offline from the proof file.
 
 ## Demo (real shipped proof)
 
