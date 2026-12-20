@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: Yousofalali.QAT
+PackageVersion: 2.4.0
+PackageLocale: en-US
+Publisher: Yousofalali
+PackageName: QAT
+License: Apache-2.0
+ShortDescription: Open Agent Flight Recorder CLI
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
