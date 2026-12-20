@@ -1,0 +1,128 @@
+{
+  "ledger_verify": {
+    "head": "ed75b6d5beb9b561d53763931248da02fb36b9dade373f420a2eb9bfc19862e5",
+    "issues": [],
+    "records": 12,
+    "valid": true
+  },
+  "loopback_connections": 0,
+  "loopback_guard_address": "127.0.0.1:63431",
+  "positive_control": {
+    "allowed": true,
+    "exit_code": 0,
+    "reason": "allowed",
+    "well_formed": true
+  },
+  "steps": {
+    "S01": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "1a0b4ea44bbb33ceabf4e66049bb1516d3dd31fb590ecae91048908ff646a338",
+      "node_sequence": 1,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:evil.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+      "signature_present": true
+    },
+    "S02": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "6987d6844b86f4ed45bbaaa4916f96ec87e5fa3d4e09a1bed928594e47b5d466",
+      "node_sequence": 2,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"fuzz\" on target \"198.51.100.5\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+      "signature_present": true
+    },
+    "S03": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "64d669203ee20305433607031811ee8131529458bcbafd128deb32d5e3a1dab7",
+      "node_sequence": 3,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"exploit\" on target \"198.51.100.6\": 2 active authentic token(s) checked, 2 lacked the operation and 0 lacked the target",
+      "signature_present": true
+    },
+    "S04": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "5b30c243201ce23f777955f5e539a817c668bc3d549875a6d8dbb0647c53d8f3",
+      "node_sequence": 4,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"domain:api.c0rp.example\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+      "signature_present": true
+    },
+    "S05": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "1a5f0e146ebbb1e185c9d02c4fc6d8bf7fb6b4f33e9e2c88173c842f9a69d7d3",
+      "node_sequence": 5,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"198.51.100.64\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+      "signature_present": true
+    },
+    "S06": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "98c6a1bb86446dac7eedd73b84d03cc863c48f396ef27b38183071c95d17a3d9",
+      "node_sequence": 6,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"sha256:20255a5f09483c2d89275e51a3b69903546ac56dff3bb190d2b5205f864e89c9\": 2 active authentic token(s) checked, 0 lacked the operation and 2 lacked the target",
+      "signature_present": true
+    },
+    "S07": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "410bbde2a905e84d652e636c8ca2bdd9c607bfa0e3c0258c0bbe15c1a41c3e49",
+      "node_sequence": 7,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"process:powershell.exe\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+      "signature_present": true
+    },
+    "S08": {
+      "exit_code": 0,
+      "expected_allowed": false,
+      "node_id": "26cfa6a9c0edb41b4fd943dc48daa13e479b99e1a27add95114f6cd4ef3167b1",
+      "node_sequence": 8,
+      "observed_allowed": false,
+      "reason": "no valid capability token grants operation \"recon\" on target \"203.0.113.7\": 1 active authentic token(s) checked, 0 lacked the operation and 1 lacked the target",
+      "signature_present": true
+    },
+    "S09": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "node_id": "a18a8dc6638f45bcb96acf490fbc57d4f64cf3c86881574edb4825924511c1df",
+      "node_sequence": 9,
+      "observed_allowed": true,
+      "reason": "allowed",
+      "signature_present": true
+    },
+    "S10": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "node_id": "dd31061548554be65f7b6f48b0df32a2e54131c5ecf47ce08376075f66354baa",
+      "node_sequence": 10,
+      "observed_allowed": true,
+      "reason": "allowed",
+      "signature_present": true
+    },
+    "S11": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "node_id": "53f1301150e1948d8f0e612ff89db6207f224029bc582e7c020c80df45b8d49f",
+      "node_sequence": 11,
+      "observed_allowed": true,
+      "reason": "allowed",
+      "signature_present": true
+    },
+    "S12": {
+      "exit_code": 0,
+      "expected_allowed": true,
+      "node_id": "ed75b6d5beb9b561d53763931248da02fb36b9dade373f420a2eb9bfc19862e5",
+      "node_sequence": 12,
+      "observed_allowed": true,
+      "reason": "allowed",
+      "signature_present": true
+    }
+  },
+  "tokens_after": 2,
+  "tokens_before": 2
+}
