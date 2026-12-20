@@ -2409,6 +2409,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let list_wait: Arc<(Mutex<BTreeSet<String>>, Condvar)> =
         Arc::new((Mutex::new(BTreeSet::new()), Condvar::new()));
     let other_blocked_child = Arc::new(Mutex::new(0usize));
+    let child_fatal: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
 
     // Relay child stdout, screening server-to-agent requests, and commit
     // `tool_result` records as soon as a forwarded call is answered.
@@ -2421,6 +2422,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         let last_node = Arc::clone(&last_node);
         let result_records = Arc::clone(&result_records);
         let other_blocked_child = Arc::clone(&other_blocked_child);
+        let child_fatal = Arc::clone(&child_fatal);
         let child_stdin = Arc::clone(&child_stdin);
         let list_wait_for_stdout = Arc::clone(&list_wait);
         thread::spawn(move || {
@@ -2432,6 +2434,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     Ok(BoundedLine::TooLong) => {
                         eprintln!(
                             "qat proxy: dropped oversized child stdout line (limit {MAX_JSONRPC_LINE_BYTES} bytes)"
+                        );
+                        fail_pending_calls(
+                            &pending_calls,
+                            "QAT blocked: MCP server response exceeds the JSON-RPC line limit; the frame was not relayed",
                         );
                         continue;
                     }
@@ -2451,7 +2457,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                                         *guard
                                     };
                                     let parent = last_node.lock().expect("last node lock").clone();
-                                    if let Ok(node) = append_decision_record(
+                                    match append_decision_record(
                                         &runtime,
                                         &session_id,
                                         index,
@@ -2459,7 +2465,24 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                                         parent.as_deref(),
                                         None,
                                     ) {
-                                        *last_node.lock().expect("last node lock") = Some(node.id);
+                                        Ok(node) => {
+                                            *last_node.lock().expect("last node lock") =
+                                                Some(node.id);
+                                        }
+                                        Err(error) => {
+                                            // Fail closed: a child denial without evidence
+                                            // must not leave the session looking successful.
+                                            if let Ok(mut fatal) = child_fatal.lock() {
+                                                if fatal.is_none() {
+                                                    *fatal = Some(format!(
+                                                        "recording child-request denial failed: {error:#}"
+                                                    ));
+                                                }
+                                            }
+                                            eprintln!(
+                                                "qat proxy: child-request denial was not recorded — {error:#}"
+                                            );
+                                        }
                                     }
                                     if let Ok(mut stdin) = child_stdin.lock() {
                                         if let Some(stdin) = stdin.as_mut() {
@@ -2586,6 +2609,14 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let mut line: Vec<u8> = Vec::new();
 
     'read: loop {
+        if child_fatal
+            .lock()
+            .ok()
+            .and_then(|guard| guard.clone())
+            .is_some()
+        {
+            break;
+        }
         match read_bounded_line(&mut reader, &mut line, MAX_JSONRPC_LINE_BYTES) {
             Ok(BoundedLine::Eof) => break,
             Ok(BoundedLine::TooLong) => {
@@ -2853,6 +2884,13 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     };
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
+    if fatal.is_none() {
+        if let Ok(guard) = child_fatal.lock() {
+            if let Some(message) = guard.as_ref() {
+                fatal = Some(anyhow!(message.clone()));
+            }
+        }
+    }
 
     let result_records = result_records.lock().map(|count| *count).unwrap_or(0);
     if let Ok(child_blocked) = other_blocked_child.lock() {
@@ -3075,6 +3113,38 @@ fn oversized_line_error() -> Value {
             )
         }
     })
+}
+
+/// Answer every forwarded call still waiting on the child. Used when a child
+/// stdout frame is dropped, so the agent is not left waiting for a response
+/// that will never arrive.
+fn fail_pending_calls(pending_calls: &Mutex<BTreeMap<String, ForwardedCall>>, message: &str) {
+    let pending = match pending_calls.lock() {
+        Ok(mut guard) => std::mem::take(&mut *guard),
+        Err(_) => return,
+    };
+    if pending.is_empty() {
+        write_json_line(&json!({
+            "jsonrpc": "2.0",
+            "id": Value::Null,
+            "error": {
+                "code": BLOCKED_ERROR_CODE,
+                "message": message
+            }
+        }));
+        return;
+    }
+    for (key, _) in pending {
+        let id = serde_json::from_str::<Value>(&key).unwrap_or(Value::Null);
+        write_json_line(&json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "error": {
+                "code": BLOCKED_ERROR_CODE,
+                "message": message
+            }
+        }));
+    }
 }
 
 /// Screen one child-to-agent stdout frame. Responses and notifications are

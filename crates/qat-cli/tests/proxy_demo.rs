@@ -2289,6 +2289,61 @@ fn proxy_rejects_oversized_jsonrpc_lines_and_keeps_the_session_open() {
 }
 
 #[test]
+fn proxy_answers_pending_calls_when_the_child_response_is_oversized() {
+    let dir = TempDir::new("proxy-oversized-child");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let log = dir.path().join("fake-mcp-oversized-child.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+        "--oversized-tools-call".into(),
+    ];
+    let requests = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}),
+    ];
+    let run = run_qat_live(&args, &requests, Duration::from_secs(90));
+    assert!(
+        !run.timed_out,
+        "proxy hung waiting on an oversized child response\nstderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("oversized child stdout line"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    let messages = json_lines(&run.stdout);
+    let responses = by_id(&messages);
+    assert_eq!(responses[&2]["error"]["code"], -32001);
+    assert!(
+        responses[&2]["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("line limit"),
+        "pending call must be answered when the child frame is dropped:\n{}",
+        run.stdout
+    );
+    assert!(
+        !run.stdout.contains(&"x".repeat(64)),
+        "oversized child payload must not be relayed"
+    );
+    assert_eq!(read_log(&log).len(), 1);
+}
+
+#[test]
 fn proxy_default_denies_child_sampling_requests() {
     let dir = TempDir::new("proxy-child-sampling");
     let workspace = dir.path().join("workspace");

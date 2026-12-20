@@ -9,7 +9,8 @@
 //! `tools/list` and `tools/call` only, and performs no I/O beyond stdin,
 //! stdout, stderr and the optional log file. `--emit-sampling` makes the
 //! server send a `sampling/createMessage` request after `initialize` so the
-//! proxy's server-to-agent screen can be tested.
+//! proxy's server-to-agent screen can be tested. `--oversized-tools-call`
+//! makes `tools/call` reply with a frame larger than the proxy line limit.
 
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut log_path: Option<String> = std::env::var("QAT_FAKE_MCP_LOG").ok();
     let mut emit_sampling = false;
+    let mut oversized_tools_call = false;
     let mut index = 0;
     while index < args.len() {
         if args[index] == "--log" {
@@ -32,6 +34,9 @@ fn main() -> ExitCode {
             index += 2;
         } else if args[index] == "--emit-sampling" {
             emit_sampling = true;
+            index += 1;
+        } else if args[index] == "--oversized-tools-call" {
+            oversized_tools_call = true;
             index += 1;
         } else {
             index += 1;
@@ -162,6 +167,11 @@ fn main() -> ExitCode {
                 }
 
                 if let Some(id) = id {
+                    let text = if oversized_tools_call {
+                        "x".repeat(1_048_576)
+                    } else {
+                        format!("ran {name} args={arguments}")
+                    };
                     respond(
                         &mut out,
                         &json!({
@@ -170,7 +180,7 @@ fn main() -> ExitCode {
                             "result": {
                                 "content": [{
                                     "type": "text",
-                                    "text": format!("ran {name} args={arguments}")
+                                    "text": text
                                 }],
                                 "isError": false
                             }
