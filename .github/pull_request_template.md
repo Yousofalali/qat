@@ -44,6 +44,7 @@ A number without a command, exit code, log path, commit and UTC date is not a cl
 ## Safety, licence, conduct
 
 - [ ] No secrets, tokens, real target data, personal data or `QAT_HOME` keys in code, tests, issues or proofs
+- [ ] No internal working files: `.state/orchestrator`, `RESUME.md`, build output or user data
 - [ ] Apache-2.0 inbound = outbound; no copied upstream code; eBPF carve-out untouched
 - [ ] Defaults remain default-deny; no offensive defaults or unrequested dual-use surface
 - [ ] I agree to the [Code of Conduct](../CODE_OF_CONDUCT.md)

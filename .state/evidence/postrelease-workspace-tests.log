@@ -72,19 +72,19 @@ warning: unused field `authors` in `workspace.package`
 help: consider removing the field `workspace.package.authors`
 warning: workspace (manifest) generated 10 warnings
    Compiling ort-sys v2.0.0-rc.15
-   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
    Compiling ort v2.0.0-rc.15
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
-   Compiling qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
-   Compiling qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
-   Compiling qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
-   Compiling qat-rsi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-rsi)
-   Compiling qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
-   Compiling qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
-   Compiling qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-strike v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-strike)
+   Compiling qat-re v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-re)
+   Compiling qat-forge v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-forge)
+   Compiling qat-ring0 v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0)
+   Compiling qat-rsi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-rsi)
+   Compiling qat-hud v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-hud)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-cybernetics v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cybernetics)
+   Compiling qat-ffi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ffi)
     Finished `test` profile [optimized] target(s) in 13.58s
      Running unittests src\lib.rs (target\debug\build\qat-brain/2c65a9ff66ba8ee6\out\qat_brain-2c65a9ff66ba8ee6.exe)
 

@@ -194,11 +194,11 @@ warning: workspace (manifest) generated 20 warnings
     Checking windows-core v0.101.0
     Checking sptr v0.3.2
     Checking encoding_rs v0.8.44
-    Checking qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
-    Checking qat-ring0 v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0)
-    Checking qat-forge v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-forge)
-    Checking qat-cybernetics v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cybernetics)
-    Checking qat-re v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-re)
+    Checking qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
+    Checking qat-ring0 v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0)
+    Checking qat-forge v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-forge)
+    Checking qat-cybernetics v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cybernetics)
+    Checking qat-re v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-re)
     Checking windows-core v0.61.2
     Checking windows-time v0.101.0
     Checking windows-future v0.101.0
@@ -244,34 +244,34 @@ warning: workspace (manifest) generated 20 warnings
     Checking der-parser v10.0.0
     Checking idna_adapter v1.2.2
     Checking cranelift-bforest v0.117.2
-    Checking qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
+    Checking qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
     Checking idna v1.1.0
     Checking postcard v1.2.0
     Checking rkyv v0.8.18
     Checking x509-parser v0.18.1
-    Checking qat-ring0-ebpf v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ring0-ebpf)
+    Checking qat-ring0-ebpf v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ring0-ebpf)
     Checking url v2.5.9
     Checking rcgen v0.14.12
-    Checking qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+    Checking qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
     Checking wat v1.264.0
     Checking hyper v1.13.1
     Checking tokio-rustls v0.26.6
     Checking tower v0.5.3
     Checking quinn v0.11.12
     Checking tower-http v0.6.11
-    Checking qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
+    Checking qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
     Checking hyper-util v0.1.22
     Checking wasmprinter v0.224.1
     Checking hyper-rustls v0.27.11
     Checking cranelift-codegen v0.117.0
     Checking reqwest v0.12.28
     Checking wasmtime-environ v30.0.0
-    Checking qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
+    Checking qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
     Checking uiautomation v0.26.0
-    Checking qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-    Checking qat-strike v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-strike)
-    Checking qat-ffi v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ffi)
-    Checking qat-hud v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-hud)
+    Checking qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+    Checking qat-strike v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-strike)
+    Checking qat-ffi v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ffi)
+    Checking qat-hud v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-hud)
 error[E0583]: file not found for module `debug_bridge`
   --> crates\qat-hud\src\lib.rs:17:1
    |
@@ -317,7 +317,7 @@ error[E0277]: the trait bound `Handle: From<HWND>` is not satisfied
     |                                                       ^^^^ the trait `From<HWND>` is not implemented for `Handle`
     |
 help: `Handle` implements trait `From<T>`
-   --> C:\Users\Yousof\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\uiautomation-0.26.0\src\types.rs:243:1
+   --> C:\Users\example\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\uiautomation-0.26.0\src\types.rs:243:1
     |
 243 | impl From<HWND> for Handle {
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^ `From<windows::Win32::Foundation::HWND>`
@@ -340,7 +340,7 @@ note: if you're trying to build a new `windows::windows_core::Error` consider us
       windows::windows_core::Error::new
       windows::windows_core::Error::from_hresult
       windows::windows_core::Error::from_win32
-   --> C:\Users\Yousof\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-result-0.3.4\src\error.rs:82:5
+   --> C:\Users\example\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-result-0.3.4\src\error.rs:82:5
     |
  82 |     pub const fn empty() -> Self {
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

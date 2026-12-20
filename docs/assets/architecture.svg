@@ -325,7 +325,7 @@
   </g>
 
   <!-- Evidence footer -->
-  <text x="64" y="782" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="7.8" letter-spacing="0.45" fill="#6E7C8E">qat 1.0.0 · qat doctor --json @ 2026-12-20T15:42:10Z · host DESKTOP-SQC5678</text>
+  <text x="64" y="782" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="7.8" letter-spacing="0.45" fill="#6E7C8E">qat 1.0.0 · qat doctor --json @ 2026-12-20T15:42:10Z · host EXAMPLE-HOST</text>
   <text x="1216" y="782" text-anchor="end" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="7.8" letter-spacing="0.45" fill="#6E7C8E">EVIDENCE: .state/evidence/hardware-matrix-doctor.json · final-smoke.log</text>
 
   <rect width="1280" height="800" fill="url(#arch-vignette)" pointer-events="none"/>

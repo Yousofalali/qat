@@ -28,7 +28,7 @@
       "--out",
       "..\\bench\\results\\qat-bench-v0"
     ],
-    "cwd": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\python",
+    "cwd": "C:\\Users\\example\\Desktop\\QATT\\qat\\python",
     "shell": "python -m qat_bench run --task QB-01 QB-02 QB-03 QB-04 --trials 5 --out '..\\bench\\results\\qat-bench-v0'"
   },
   "registered_tasks": [
