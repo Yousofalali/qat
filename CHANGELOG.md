@@ -12,6 +12,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 ## [Unreleased]
 
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
+- **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 
 ## [2.4.0] - 2026-12-20
 
