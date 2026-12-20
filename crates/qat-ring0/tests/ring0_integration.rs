@@ -15,9 +15,8 @@ use qat_core_lib::mesh::{decode_frame, Bytes};
 use qat_core_lib::QatRuntime;
 use qat_ring0::{
     now_unix_us, render_ebpf_source, response_rcode, response_status, udp_dns_exchange, BpfAction,
-    DnsVerdict, EnforcementCapability, LsmHook, PolicyAnnouncement, PolicyRequest, Ring0Engine,
-    TrapAnnouncement, TrapHit, TrapSeverity, TOPIC_POLICY, TOPIC_TRAP, TOPIC_TRAP_DNS,
-    TOPIC_TRAP_HTTP, TYPE_A,
+    DnsVerdict, LsmHook, PolicyAnnouncement, PolicyRequest, Ring0Engine, TrapAnnouncement, TrapHit,
+    TrapSeverity, TOPIC_POLICY, TOPIC_TRAP, TOPIC_TRAP_DNS, TOPIC_TRAP_HTTP, TYPE_A,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::broadcast;
@@ -65,17 +64,20 @@ async fn policy_emit_records_ledger_and_bus_with_honest_capability() {
     let runtime = open_runtime(&dir).await;
     let engine = Ring0Engine::new(Arc::clone(&runtime));
 
-    assert_eq!(
-        engine.enforced(),
-        engine.capability() == EnforcementCapability::Full
+    assert!(
+        !engine.enforced(),
+        "capability alone is not a loaded policy"
     );
     #[cfg(not(target_os = "linux"))]
     {
-        assert_eq!(engine.capability(), EnforcementCapability::Unsupported);
+        assert_eq!(
+            engine.capability(),
+            qat_ring0::EnforcementCapability::Unsupported
+        );
         assert!(!engine.enforced(), "Windows must never claim enforcement");
         assert_eq!(
             engine.capability_report().capability,
-            EnforcementCapability::Unsupported
+            qat_ring0::EnforcementCapability::Unsupported
         );
         assert!(!engine.capability_report().kernel_bpf_lsm);
     }

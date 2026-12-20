@@ -878,6 +878,8 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
     let exe = std::env::current_exe().context("resolving the qat executable")?;
     let proxy_args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--workspace".into(),
         workspace.display().to_string(),

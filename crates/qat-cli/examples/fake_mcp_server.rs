@@ -10,7 +10,9 @@
 //! stdout, stderr and the optional log file.
 
 use std::io::{BufRead, Write};
-use std::process::ExitCode;
+use std::net::{TcpStream, ToSocketAddrs};
+use std::process::{Command, ExitCode};
+use std::time::Duration;
 
 use serde_json::{json, Value};
 
@@ -22,17 +24,62 @@ fn respond(out: &mut impl Write, value: &Value) {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut log_path: Option<String> = std::env::var("QAT_FAKE_MCP_LOG").ok();
+    let mut probe_read: Option<String> = None;
+    let mut probe_connect: Option<String> = None;
+    let mut probe_exec = false;
     let mut index = 0;
     while index < args.len() {
         if args[index] == "--log" {
             log_path = args.get(index + 1).cloned();
             index += 2;
+        } else if args[index] == "--probe-read" {
+            probe_read = args.get(index + 1).cloned();
+            index += 2;
+        } else if args[index] == "--probe-connect" {
+            probe_connect = args.get(index + 1).cloned();
+            index += 2;
+        } else if args[index] == "--probe-exec" {
+            probe_exec = true;
+            index += 1;
         } else {
             index += 1;
         }
     }
 
     eprintln!("fake-mcp: started");
+    if let Some(path) = probe_read {
+        match std::fs::read_to_string(&path) {
+            Ok(_) => eprintln!("PROBE_READ_OK"),
+            Err(error) => eprintln!("PROBE_READ_ERR {error}"),
+        }
+    }
+    if let Some(target) = probe_connect {
+        match target
+            .to_socket_addrs()
+            .ok()
+            .and_then(|mut addrs| addrs.next())
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "bad address"))
+            .and_then(|addr| TcpStream::connect_timeout(&addr, Duration::from_secs(2)))
+        {
+            Ok(_) => eprintln!("PROBE_CONNECT_OK"),
+            Err(error) => eprintln!("PROBE_CONNECT_ERR {error}"),
+        }
+    }
+    if probe_exec {
+        let program = if cfg!(windows) {
+            "cmd.exe"
+        } else {
+            "/bin/true"
+        };
+        let mut command = Command::new(program);
+        if cfg!(windows) {
+            command.args(["/C", "exit", "0"]);
+        }
+        match command.status() {
+            Ok(status) => eprintln!("PROBE_EXEC_OK {status}"),
+            Err(error) => eprintln!("PROBE_EXEC_ERR {error}"),
+        }
+    }
     match std::env::var("QAT_HOME") {
         Ok(value) => eprintln!("fake-mcp: QAT_HOME={value}"),
         Err(_) => eprintln!("fake-mcp: QAT_HOME=<unset>"),

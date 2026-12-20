@@ -119,7 +119,7 @@ impl std::fmt::Debug for Ring0Engine {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Ring0Engine")
             .field("capability", &self.capability)
-            .field("enforced", &self.capability.enforced())
+            .field("enforced", &self.enforced())
             .field("last_policy_node", &self.last_policy_node_id())
             .finish_non_exhaustive()
     }
@@ -156,10 +156,12 @@ impl Ring0Engine {
         &self.capability_report
     }
 
-    /// True only when the host can actually enforce BPF-LSM. Never true on
-    /// Windows.
+    /// True only when a kernel policy is loaded and active for a child.
+    /// Host capability alone is not enforcement: this engine does not attach
+    /// BPF programs, so the flag stays false even when [`Self::capability`]
+    /// is [`EnforcementCapability::Full`].
     pub fn enforced(&self) -> bool {
-        self.capability.enforced()
+        false
     }
 
     /// Ledger node id of the most recently emitted policy.
@@ -294,7 +296,7 @@ impl Ring0Engine {
         attributes.insert(
             "evidence_note".to_string(),
             serde_json::json!(
-                "policy proposal (Inferred); kernel enforcement is only claimed on hosts whose capability is Full"
+                "policy proposal (Inferred); enforced stays false until a policy is loaded and active for a child"
             ),
         );
 

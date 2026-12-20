@@ -469,6 +469,7 @@ fn plain_spawn(spec: &SpawnSpec) -> Result<std::process::Child, SandboxError> {
     let mut command = Command::new(&spec.program);
     command
         .args(&spec.args)
+        .env_remove("QAT_HOME")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

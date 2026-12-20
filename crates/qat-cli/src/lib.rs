@@ -31,6 +31,7 @@ pub mod flight;
 pub mod proxy;
 pub mod receipt;
 pub mod redact;
+pub mod sandbox_session;
 pub mod wargame;
 pub mod wrap;
 
@@ -794,8 +795,12 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         .unwrap_or("unknown")
         .to_string();
     let mut warnings = Vec::new();
-    if wsl["state"] != "available" {
-        warnings.push("WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable.".to_string());
+    let sandbox = qat_sandbox::probe();
+    if sandbox.best_backend == "unconfined" {
+        warnings.push(format!(
+            "No operating-system confinement backend on this host ({}); qat proxy --sandbox required will refuse to start a server.",
+            sandbox.detail
+        ));
     }
     if zword.is_none() {
         warnings.push(
@@ -839,7 +844,15 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         "wsl2": wsl,
         "linux_ring0": {
             "status": "UNVERIFIED",
-            "reason": if wsl["state"] == "available" { "WSL2 present but eBPF runtime not executed by doctor" } else { "WSL2 is not installed on this host" }
+            "enforced": false,
+            "reason": "doctor does not execute the Ring-0 eBPF runtime and does not start a confined child, so no session policy is loaded"
+        },
+        "sandbox": {
+            "platform": sandbox.platform,
+            "best_backend": sandbox.best_backend,
+            "enforced": false,
+            "detail": sandbox.detail,
+            "appcontainer": sandbox.appcontainer
         },
         "runtime": {
             "ledger_valid": ledger_valid,
@@ -973,6 +986,22 @@ pub fn render_doctor(report: &Value) -> String {
         report["linux_ring0"]["reason"]
             .as_str()
             .unwrap_or("not verified")
+    ));
+    lines.push(format!("  enforced: {}", report["linux_ring0"]["enforced"]));
+    lines.push(String::new());
+    lines.push("SANDBOX".to_string());
+    lines.push(format!(
+        "  platform: {}",
+        report["sandbox"]["platform"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!(
+        "  best backend: {}",
+        report["sandbox"]["best_backend"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!("  enforced: {}", report["sandbox"]["enforced"]));
+    lines.push(format!(
+        "  detail: {}",
+        report["sandbox"]["detail"].as_str().unwrap_or("-")
     ));
     if let Some(warnings) = report["warnings"].as_array() {
         if !warnings.is_empty() {
@@ -2014,6 +2043,7 @@ mod tests {
                     Some(Path::new("session.qat-proof"))
                 );
                 assert_eq!(args.command, vec!["python", "server.py", "--stdio"]);
+                assert_eq!(args.sandbox, crate::proxy::SandboxMode::Auto);
             }
             other => panic!("unexpected command: {other:?}"),
         }
@@ -2026,6 +2056,7 @@ mod tests {
             Some(Commands::Proxy(args)) => {
                 assert!(!args.auto_scope);
                 assert_eq!(args.command, vec!["my-server"]);
+                assert_eq!(args.sandbox, crate::proxy::SandboxMode::Auto);
             }
             other => panic!("unexpected command: {other:?}"),
         }
@@ -2352,5 +2383,33 @@ mod tests {
         let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
         assert!(!unpinned.ok);
         assert!(!unpinned.anchored);
+    }
+
+    #[test]
+    fn doctor_keeps_ring0_unverified_and_sandbox_backend_separate() {
+        let home = tempfile::tempdir().expect("temp QAT home");
+        let runtime = QatRuntime::open(home.path()).expect("open runtime");
+        let report = collect_doctor(&runtime, false);
+        assert_eq!(report["linux_ring0"]["status"], "UNVERIFIED");
+        assert_eq!(report["linux_ring0"]["enforced"], false);
+        assert!(
+            report["linux_ring0"].get("backend").is_none(),
+            "linux_ring0 must not copy a sandbox backend: {}",
+            report["linux_ring0"]
+        );
+        assert_ne!(report["linux_ring0"]["status"], "AVAILABLE");
+        assert!(report["sandbox"]["best_backend"].is_string());
+        assert_eq!(report["sandbox"]["enforced"], false);
+        let rendered = render_doctor(&report);
+        let ring0 = rendered
+            .split("LINUX / RING-0")
+            .nth(1)
+            .and_then(|rest| rest.split("SANDBOX").next())
+            .expect("doctor prints a Ring-0 section");
+        assert!(
+            !ring0.contains("backend:"),
+            "Ring-0 section must not print a sandbox backend:\n{ring0}"
+        );
+        assert!(rendered.contains("best backend:"));
     }
 }
