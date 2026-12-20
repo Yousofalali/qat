@@ -183,8 +183,9 @@ The emitted object has exactly six fields, in this order:
 
 * `tier` is always `"T0"`.
 * `verdict` is `"allow"`, `"deny"`, or `"review"`.
-* `policy_version` is `qat-brain.t0/<crate version>` (currently
-  `qat-brain.t0/1.0.0`). It is part of the hash: any rule, matching or
+* `policy_version` is the T0 **policy revision** `qat-brain.t0/1.0.0` — not the
+  crate release version; it stays stable across QAT 1.1.0 (unchanged rules).
+  Bump it deliberately when a rule, matching or
   canonicalization change must bump the crate version.
 * `decision_hash` is the **lowercase hex BLAKE3-256** digest of the canonical
   JSON of the decision object **without** `decision_hash` — the five fields
