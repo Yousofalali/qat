@@ -42,6 +42,9 @@ pub struct ToolDescriptor {
     pub mounted_at_us: i64,
     /// Number of sandbox assertions that passed before the mount.
     pub tests_passed: usize,
+    /// Number of sandbox cases executed before the mount.
+    #[serde(default)]
+    pub tests_total: usize,
 }
 
 /// Evidence that the candidate passed the deterministic sandbox before mount.
@@ -240,6 +243,7 @@ impl HotToolRegistry {
             source_sha256: sha256_hex(artifact.source.as_deref().unwrap_or("").as_bytes()),
             mounted_at_us,
             tests_passed: passed,
+            tests_total: test_cases.len(),
         };
         let replaced = guard
             .insert(

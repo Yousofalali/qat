@@ -124,7 +124,10 @@ class QatReliefData {
   /// The newest live event is a block/denial (crimson alert + filaments).
   final bool liveBlocked;
 
-  /// The newest live event is a non-blocked proof (raises the seal).
+  /// The newest live event is a non-blocked `proof` line in the unsigned
+  /// local JSONL feed. This never raises the PROOF VERIFIED seal: that seal
+  /// is set only after this HUD session exports a proof the core reports as
+  /// verified.
   final bool liveProof;
 
   QatLiveEvent? get liveLatest => liveEvents.isEmpty ? null : liveEvents.last;
@@ -208,7 +211,7 @@ class QatReliefData {
       final String issue = evidence.issues.isNotEmpty ? evidence.issues.first : 'CHAIN VERIFICATION FAILED';
       alertLine = 'INVALID · $issue';
     } else if (killTriggered) {
-      alertLine = 'KILL SWITCH TRIGGERED · EXECUTION HALTED';
+      alertLine = 'KILL SWITCH TRIGGERED · HUD ANALYSIS AND SYNTHESIS GATED';
     } else if (liveBlocked) {
       final String descriptor = liveLatest!.descriptor.toUpperCase();
       final String verdict = liveLatest.verdict.isEmpty ? 'BLOCKED' : liveLatest.verdict.toUpperCase();
@@ -240,12 +243,12 @@ class QatReliefData {
       recentEvents = events.length;
     }
     final double energy = hasData ? (recentEvents / 8.0).clamp(0.0, 1.0).toDouble() : 0.0;
+    // The unsigned local JSONL feed is operator-supplied input. A `proof`
+    // line in that file must never raise PROOF VERIFIED.
     final bool manualProof = lastProof != null && lastProof.ok && lastProof.verified;
-    final bool proofVerified = manualProof || liveProof;
-    final String proofSha = manualProof
-        ? lastProof.sha256
-        : (liveProof ? (liveLatest!.sha256.isNotEmpty ? liveLatest.sha256 : liveLatest.head) : '');
-    final String proofHead = manualProof ? lastProof.head : (liveProof ? liveLatest!.head : '');
+    final bool proofVerified = manualProof;
+    final String proofSha = manualProof ? lastProof.sha256 : '';
+    final String proofHead = manualProof ? lastProof.head : '';
 
     final Map<String, QatTimelineRecord> recordsById = <String, QatTimelineRecord>{
       for (final QatTimelineRecord record in [...frameRecords, ...snapshot?.timeline ?? const <QatTimelineRecord>[]])

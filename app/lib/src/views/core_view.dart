@@ -1374,7 +1374,7 @@ class _KillPillState extends State<_KillPill> {
     final double s = widget.scale;
     return Tooltip(
       message: armed
-          ? 'Hardware hook armed · Esc twice within 900 ms halts active engines. Click to acknowledge / reset. Esc ×2.'
+          ? 'Hardware hook armed · Esc twice within 900 ms gates HUD-initiated analysis and synthesis. Click to acknowledge / reset. Esc ×2.'
           : 'Click to arm the hardware double-Esc kill switch · Esc ×2 triggers once armed.',
       child: Semantics(
         button: true,

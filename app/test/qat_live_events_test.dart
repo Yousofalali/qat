@@ -210,7 +210,7 @@ void main() {
       );
     });
 
-    test('proof event raises the seal and clears the live alert', () {
+    test('unsigned live proof event does not raise the PROOF VERIFIED seal', () {
       final QatLiveFeedState feed = QatLiveEvents.parse(
         _jsonl(<Map<String, dynamic>>[
           <String, dynamic>{'kind': 'blocked', 'verdict': 'blocked', 'subject': 'ring0 write'},
@@ -220,11 +220,31 @@ void main() {
       );
       final QatReliefData data = _derive(sample, feed.events);
       expect(data.liveProof, isTrue);
-      expect(data.proofVerified, isTrue);
-      expect(data.proofSha, '5321deadbeefcafe');
+      expect(data.proofVerified, isFalse);
+      expect(data.proofSha, isEmpty);
       expect(data.alert, isFalse);
       expect(data.liveBlocked, isFalse);
       expect(data.strands.firstWhere((QatReliefStrandSeed seed) => seed.id == 'live-2').tone, QatReliefTone.cyan);
+    });
+
+    test('a verified session export raises the seal even when the live feed is silent', () {
+      final QatReliefData data = QatReliefData.derive(
+        snapshot: sample,
+        topology: sample.topology,
+        frameRecords: sample.timeline,
+        displayedRecords: sample.stats.records,
+        replay: false,
+        syncError: '',
+        lastProof: const QatProofExport(
+          ok: true,
+          verified: true,
+          sha256: 'abc123',
+          head: 'head-1',
+        ),
+      );
+      expect(data.proofVerified, isTrue);
+      expect(data.proofSha, 'abc123');
+      expect(data.proofHead, 'head-1');
     });
 
     test('without live events the derivation is unchanged', () {
@@ -235,6 +255,16 @@ void main() {
       expect(data.liveProof, isFalse);
       expect(data.proofVerified, isFalse);
       expect(data.strands.any((QatReliefStrandSeed seed) => seed.id.startsWith('live-')), isFalse);
+    });
+
+    test('a triggered kill switch does not claim that execution halted', () {
+      final Map<String, dynamic> json = qatSampleSnapshot();
+      json['kill_switch'] = <String, dynamic>{'armed': true, 'generation': 1, 'triggered': true};
+      final QatSnapshot triggered = QatSnapshot.fromJson(json);
+      final QatReliefData data = _derive(triggered, const <QatLiveEvent>[]);
+      expect(data.killTriggered, isTrue);
+      expect(data.alertLine, contains('HUD ANALYSIS AND SYNTHESIS GATED'));
+      expect(data.alertLine, isNot(contains('EXECUTION HALTED')));
     });
   });
 
@@ -363,7 +393,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const ValueKey<String>('core-live-blocked-caption')), findsNothing);
       expect(find.byKey(const ValueKey<String>('core-live-caption')), findsOneWidget);
-      expect(find.textContaining('PROOF VERIFIED'), findsWidgets);
+      expect(find.textContaining('PROOF VERIFIED'), findsNothing);
       expect(tester.widget<Text>(find.byKey(const ValueKey<String>('core-status-label'))).data, 'LIVE');
       expect(find.byKey(const ValueKey<String>('core-feed-count')), findsOneWidget);
 

@@ -300,7 +300,7 @@ class _ForgePanel extends StatelessWidget {
                             Text('AWAITING SYNTHESIS', style: qatText(size: compact ? 13 : 15, color: QatColors.bone, weight: FontWeight.w600, tracking: 1.0, height: 1.2)),
                             const SizedBox(height: 4),
                             Text(
-                              'snapshot.rsi.last is null. Compile, sandbox-test and hot-mount a Wasm tool to populate this core.',
+                              'HUD synthesize always requests the built-in hex-decode tool. snapshot.rsi.last is null until that real engine cycle runs.',
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: qatMono(size: compact ? 8.7 : 9.3, color: QatColors.sandDim, height: 1.45),
