@@ -63,6 +63,30 @@ async fn synthesize_compile_mount_invoke_hot_swap_and_distill_signed_skill() {
         })
         .with_synthesizer(Arc::new(TemplateSynthesizer::new()));
     let engine = Arc::new(RsiEngine::with_config(runtime.clone(), config).expect("engine"));
+    let denied = engine
+        .synthesize_and_mount(&SynthesisRequest::new(
+            TOOL,
+            "Normalize JSON into compact canonical JSON with sorted object keys",
+            ToolOperation::JsonNormalize,
+        ))
+        .await
+        .expect_err("synthesize must be scope-gated");
+    assert!(
+        matches!(denied, qat_rsi::RsiError::ScopeDenied(_)),
+        "error={denied:?}"
+    );
+    runtime
+        .scope
+        .mint(qat_core_lib::scope::MintRequest {
+            subject: "qat-rsi-test".to_string(),
+            cidrs: Vec::new(),
+            domains: Vec::new(),
+            processes: vec!["cargo".to_string()],
+            binary_sha256: Vec::new(),
+            operations: vec!["synthesize".to_string()],
+            ttl_secs: 3600,
+        })
+        .expect("mint synthesize token");
 
     // ---- version 1: JSON normalize -> compile -> sandbox -> hot mount ------
     let v1_request = SynthesisRequest::new(

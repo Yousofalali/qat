@@ -44,6 +44,15 @@ SynthesisRequest ──► Synthesizer ──► Rust guest source
   into an isolated Cargo project; `qat/rsi-tool-template` remains the editable
   canonical copy. A unit test asserts embedded, host and on-disk WIT are
   byte-identical.
+* `validate_guest_source` is an allowlist: the source must keep the `#![no_std]`
+  WIT scaffold and must not contain host constructs such as `std::`, `include!`,
+  `asm!`, `libc::` or `#[link`. `RsiEngine::synthesize_and_mount` calls
+  `runtime.authorize("synthesize", ScopeTarget::Process("cargo"))` before the
+  host build. The Cargo subprocess starts with a cleared environment and
+  restores only `BUILD_ENV_ALLOWLIST` (`PATH`, `CARGO_HOME`, `RUSTUP_HOME`,
+  `HOME`/`USERPROFILE`, temp dirs, and the Windows loader variables). Ambient
+  secrets are not inherited. This is not a filesystem jail: Cargo still reads
+  the isolated project directory and the shared target dir.
 * Every invocation gets a fresh `Store` and instance. Limits: fuel (Wasmtime
   fuel metering), wall-clock epoch watchdog, linear-memory/table store limits,
   input cap and output cap. Fuel exhaustion and epoch timeouts become

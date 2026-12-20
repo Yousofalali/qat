@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use qat_core_lib::scope::ScopeTarget;
 use qat_core_lib::QatRuntime;
 use qat_ledger::{EvidenceClass, NodeDraft, NodeKind};
 use serde::{Deserialize, Serialize};
@@ -145,13 +146,24 @@ impl ReEngine {
     /// Inspect an artifact: streamed SHA-256, size, detected kind, zword image
     /// metadata, entry points, and bounded imports.
     pub fn inspect(&self, path: &Path) -> Result<BinaryReport, ReError> {
+        self.authorize_analyze(path)?;
         let analyzer = self.zword()?;
         self.inspect_with(&analyzer, path)
+    }
+
+    fn authorize_analyze(&self, path: &Path) -> Result<(), ReError> {
+        let absolute = crate::process::validate_input_file(path)?;
+        let (sha256, _) = util::sha256_file(&absolute)?;
+        self.runtime
+            .authorize("analyze", ScopeTarget::BinarySha256(sha256))?;
+        Ok(())
     }
 
     fn inspect_with(&self, analyzer: &ZwordAnalyzer, path: &Path) -> Result<BinaryReport, ReError> {
         let absolute = crate::process::validate_input_file(path)?;
         let (sha256, size) = util::sha256_file(&absolute)?;
+        self.runtime
+            .authorize("analyze", ScopeTarget::BinarySha256(sha256.clone()))?;
         let kind = ArtifactRouter::detect(&absolute)?;
         let inspected = analyzer.inspect(&absolute)?;
 
@@ -252,6 +264,7 @@ impl ReEngine {
     /// `function` is a zword name or `0x` address; `None` decompiles the image
     /// entry (`--entry`). The zword status and pseudocode are carried verbatim.
     pub fn analyze(&self, path: &Path, function: Option<&str>) -> Result<ReReport, ReError> {
+        self.authorize_analyze(path)?;
         let analyzer = self.zword()?;
         let binary = self.inspect_with(&analyzer, path)?;
         let decompilation = analyzer.decompile(Path::new(&binary.path), function)?;

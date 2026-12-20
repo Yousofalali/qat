@@ -200,10 +200,10 @@ impl ToolBuilder {
             .arg("--manifest-path")
             .arg(&manifest_path)
             .arg("--locked")
-            .env("CARGO_TERM_COLOR", "never")
             .stdin(Stdio::null())
             .stdout(Stdio::from(stdout_file))
             .stderr(Stdio::from(stderr_file));
+        apply_confined_build_env(&mut command);
 
         let started = Instant::now();
         let mut child = command.spawn().map_err(|error| {
@@ -292,11 +292,72 @@ fn tail_text(text: &str, max_chars: usize) -> String {
     tail
 }
 
-/// Cheap static validation of a generated guest before invoking Cargo.
+/// Environment variables the host Cargo build may inherit. Everything else is
+/// cleared so a synthesis request cannot read the operator's ambient secrets.
+pub const BUILD_ENV_ALLOWLIST: &[&str] = &[
+    "PATH",
+    "CARGO",
+    "CARGO_HOME",
+    "RUSTUP_HOME",
+    "RUSTUP_TOOLCHAIN",
+    "RUSTC",
+    "HOME",
+    "USERPROFILE",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "SYSTEMROOT",
+    "SystemRoot",
+    "PATHEXT",
+    "COMSPEC",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "NUMBER_OF_PROCESSORS",
+];
+
+/// Drop the inherited environment and restore only [`BUILD_ENV_ALLOWLIST`].
+pub fn apply_confined_build_env(command: &mut Command) {
+    command.env_clear();
+    for key in BUILD_ENV_ALLOWLIST {
+        if let Some(value) = std::env::var_os(key) {
+            command.env(key, value);
+        }
+    }
+    command.env("CARGO_TERM_COLOR", "never");
+}
+
+/// Required guest scaffold. Each entry must appear in the source.
+const REQUIRED_GUEST_MARKERS: &[&str] = &[
+    "#![no_std]",
+    "wit_bindgen::generate!",
+    "world: \"tool\"",
+    "impl Guest for",
+    "fn run(",
+    "export!(",
+];
+
+/// Host-capability constructs a guest must not contain. The template uses
+/// `core`/`alloc` only; `std` and process/fs/net APIs are rejected.
+const FORBIDDEN_GUEST_MARKERS: &[&str] = &[
+    "std::",
+    "extern crate std",
+    "include!",
+    "include_str!",
+    "include_bytes!",
+    "asm!",
+    "global_asm!",
+    "libc::",
+    "std::process",
+    "std::fs",
+    "std::net",
+    "#[link",
+];
+
+/// Allowlist check of a generated guest before invoking Cargo.
 ///
-/// This is not a compiler: it catches obviously non-conforming model output
-/// (missing WIT macro, wrong world, missing `run`, not `no_std`) so the build
-/// pipeline fails fast. The real proof is compilation plus sandbox tests.
+/// The source must contain the WIT/`no_std` scaffold and must not contain
+/// host-capability constructs. Compilation plus sandbox tests remain the
+/// runtime proof.
 pub fn validate_guest_source(source: &str) -> Result<(), RsiError> {
     if source.trim().is_empty() {
         return Err(RsiError::Synthesis("generated source is empty".to_string()));
@@ -307,17 +368,17 @@ pub fn validate_guest_source(source: &str) -> Result<(), RsiError> {
             source.len()
         )));
     }
-    for needle in [
-        "#![no_std]",
-        "wit_bindgen::generate!",
-        "world: \"tool\"",
-        "impl Guest for",
-        "fn run(",
-        "export!(",
-    ] {
+    for needle in REQUIRED_GUEST_MARKERS {
         if !source.contains(needle) {
             return Err(RsiError::Synthesis(format!(
                 "generated source is missing required element `{needle}`"
+            )));
+        }
+    }
+    for needle in FORBIDDEN_GUEST_MARKERS {
+        if source.contains(needle) {
+            return Err(RsiError::Synthesis(format!(
+                "generated source contains forbidden host construct `{needle}`"
             )));
         }
     }

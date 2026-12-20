@@ -9,7 +9,11 @@
 //!    fallback).
 //! 2. **Build** — [`ToolBuilder`] materializes the embedded standalone
 //!    `rsi-tool-template` project and compiles it with
-//!    `cargo build --target wasm32-wasip2 --release --locked`.
+//!    `cargo build --target wasm32-wasip2 --release --locked`. The host
+//!    environment is cleared down to [`builder::BUILD_ENV_ALLOWLIST`], and
+//!    [`validate_guest_source`] rejects host-capability constructs before
+//!    Cargo runs. [`RsiEngine::synthesize_and_mount`] authorizes
+//!    `synthesize` for process `cargo` first.
 //! 3. **Sandbox** — [`WasmToolRuntime`] runs the `qat:tool/tool` WIT component
 //!    with fuel, epoch, memory, input and output limits; the guest imports
 //!    nothing and the linker is empty.
@@ -157,5 +161,32 @@ mod tests {
         let body = &TEMPLATE_LIB_RS[start..end];
         assert!(body.contains("export!(Tool);"));
         assert!(body.contains("struct Tool;"));
+    }
+
+    #[test]
+    fn guest_source_allowlist_rejects_host_constructs_and_accepts_the_template() {
+        validate_guest_source(TEMPLATE_LIB_RS).expect("template source is allowed");
+        let mut hostile = TEMPLATE_LIB_RS.to_string();
+        hostile.push_str("\nfn leak() { let _ = std::fs::read(\"secret\"); }\n");
+        let error = validate_guest_source(&hostile).expect_err("std::fs must be rejected");
+        assert!(error.to_string().contains("std::"), "{error}");
+        let missing = TEMPLATE_LIB_RS.replace("#![no_std]", "#![no_std] // kept");
+        // The marker is still present; drop it entirely for the negative case.
+        let without_nostd = TEMPLATE_LIB_RS.replace("#![no_std]", "");
+        let error = validate_guest_source(&without_nostd).expect_err("missing no_std");
+        assert!(error.to_string().contains("#![no_std]"), "{error}");
+        let _ = missing;
+    }
+
+    #[test]
+    fn confined_build_env_does_not_keep_an_unlisted_variable() {
+        std::env::set_var("QAT_RSI_SECRET_SENTINEL", "should-not-leak");
+        let mut command = std::process::Command::new("cargo");
+        builder::apply_confined_build_env(&mut command);
+        let leaked = command
+            .get_envs()
+            .any(|(key, _)| key == "QAT_RSI_SECRET_SENTINEL");
+        assert!(!leaked, "unlisted environment variables must be cleared");
+        std::env::remove_var("QAT_RSI_SECRET_SENTINEL");
     }
 }

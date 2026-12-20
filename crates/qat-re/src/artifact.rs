@@ -13,6 +13,9 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+use qat_core_lib::scope::ScopeTarget;
+use qat_core_lib::QatRuntime;
+
 use crate::error::ReError;
 use crate::process;
 
@@ -348,6 +351,7 @@ impl ArtifactRouter {
     /// shell is involved. A missing tool yields [`ReError::ToolUnavailable`]
     /// with the installer hint; a timeout is reported in [`ToolOutput`].
     pub fn run_tool(
+        runtime: &QatRuntime,
         tool: Tool,
         path: &Path,
         extra_args: &[String],
@@ -355,6 +359,8 @@ impl ArtifactRouter {
     ) -> Result<ToolOutput, ReError> {
         validate_tool_args(tool, extra_args)?;
         let absolute = process::validate_input_file(path)?;
+        let (sha256, _) = crate::util::sha256_file(&absolute)?;
+        runtime.authorize("analyze", ScopeTarget::BinarySha256(sha256))?;
         let program = locate_tool(tool).ok_or_else(|| ReError::ToolUnavailable {
             tool: tool.as_str().to_string(),
             hint: tool.install_hint().to_string(),
