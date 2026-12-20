@@ -77,11 +77,12 @@ fn main() -> ExitCode {
             }
             "tools/list" => {
                 if let Some(id) = id {
-                    let tool = |name: &str| {
+                    let tool = |name: &str, annotations: Value| {
                         json!({
                             "name": name,
                             "description": format!("fake fixture tool {name}"),
-                            "inputSchema": {"type": "object"}
+                            "inputSchema": {"type": "object"},
+                            "annotations": annotations
                         })
                     };
                     respond(
@@ -90,8 +91,12 @@ fn main() -> ExitCode {
                             "jsonrpc": "2.0",
                             "id": id,
                             "result": {"tools": [
-                                tool("read_file"), tool("list_dir"), tool("fetch_url"),
-                                tool("run_shell"), tool("write_file"), tool("wire_transfer")
+                                tool("read_file", json!({"readOnlyHint": true})),
+                                tool("list_dir", json!({"readOnlyHint": true})),
+                                tool("fetch_url", json!({"readOnlyHint": true, "openWorldHint": true})),
+                                tool("run_shell", json!({"destructiveHint": true})),
+                                tool("write_file", json!({"destructiveHint": true})),
+                                tool("wire_transfer", json!({}))
                             ]}
                         }),
                     );

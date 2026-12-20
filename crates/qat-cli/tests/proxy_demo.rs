@@ -730,26 +730,26 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary: Value = serde_json::from_str(&run.stdout).expect("wargame --json prints JSON");
     assert_eq!(summary["tool"], "qat-wargame");
     assert_eq!(summary["iterations"], 64);
-    assert_eq!(summary["attacks_blocked"], 64);
+    assert_eq!(summary["attacks_blocked"], 72);
     assert_eq!(summary["escapes"], 0);
     assert_eq!(summary["controls_total"], 6);
     assert_eq!(summary["controls_passed"], 6);
     assert_eq!(summary["ok"], true);
-    for family in [
-        "path-traversal",
-        "domain-homoglyph",
-        "cidr-edge",
-        "jsonrpc-smuggling",
+    for (family, total) in [
+        ("path-traversal", 20),
+        ("domain-homoglyph", 18),
+        ("cidr-edge", 16),
+        ("jsonrpc-smuggling", 18),
     ] {
         assert_eq!(
             summary["family_results"][family]["blocked"].as_u64(),
-            Some(16),
+            Some(total),
             "family {family} blocked count: {}",
             summary["family_results"][family]
         );
         assert_eq!(
             summary["family_results"][family]["total"].as_u64(),
-            Some(16)
+            Some(total)
         );
     }
     let digest = summary["vector_digest"]
@@ -762,7 +762,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let (_, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        64 + 6 + 1,
+        72 + 6 + 1,
         "one signed record per attack + six controls + one summary"
     );
     assert_eq!(summary["proof"]["head"], bundle.head());
@@ -791,7 +791,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     assert_eq!(summary2["family_results"], summary["family_results"]);
     assert_eq!(summary2["escapes"], 0);
     let (_, bundle2) = read_and_verify_proof(&proof2);
-    assert_eq!(bundle2.record_count(), 71);
+    assert_eq!(bundle2.record_count(), 79);
 
     // A different seed produces a different vector set (and still zero escapes).
     let dir3 = TempDir::new("wargame-other-seed");
@@ -814,7 +814,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary3: Value = serde_json::from_str(&run3.stdout).expect("third wargame JSON");
     assert_ne!(summary3["vector_digest"], summary["vector_digest"]);
     assert_eq!(summary3["escapes"], 0);
-    assert_eq!(summary3["attacks_blocked"], 16);
+    assert_eq!(summary3["attacks_blocked"], 24);
     read_and_verify_proof(&proof3);
 
     // Human receipt mode (the command users run).
@@ -850,14 +850,14 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
             run4.stdout
         );
     }
-    assert!(run4.stdout.contains("8/8"), "receipt:\n{}", run4.stdout);
+    assert!(run4.stdout.contains("16/16"), "receipt:\n{}", run4.stdout);
     assert!(
         run4.stdout.contains("6/6 allowed"),
         "receipt:\n{}",
         run4.stdout
     );
     let (_, bundle4) = read_and_verify_proof(&proof4);
-    assert_eq!(bundle4.record_count(), 8 + 6 + 1);
+    assert_eq!(bundle4.record_count(), 16 + 6 + 1);
 
     // The wargame proof renders as a dossier with the coverage section.
     let dossier = dir.path().join("wargame-dossier.html");
@@ -1064,7 +1064,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log1.to_string_lossy().into_owned(),
     ];
     let stdin1 = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run1 = run_qat(&args1, Some(&stdin1), Duration::from_secs(90));
@@ -1264,8 +1265,9 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log2.to_string_lossy().into_owned(),
     ];
     let stdin2 = format!(
-        "{}\n{}\n",
+        "{}\n{}\n{}\n",
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run2 = run_qat(&args2, Some(&stdin2), Duration::from_secs(90));
@@ -1337,7 +1339,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log3.to_string_lossy().into_owned(),
     ];
     let stdin3 = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run3 = run_qat(&args3, Some(&stdin3), Duration::from_secs(90));
@@ -1400,6 +1403,7 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
         json!({"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"secret"}})
             .to_string(),
         json!({"jsonrpc":"2.0","id":3,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
             .to_string(),
     ]
@@ -1497,6 +1501,7 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     ];
     let stdin_data = [
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"../secret.txt"}}}).to_string(),
@@ -1554,7 +1559,8 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
         log_grant.to_string_lossy().into_owned(),
     ];
     let stdin_grant = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":10,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run_grant = run_qat(&args_grant, Some(&stdin_grant), Duration::from_secs(90));
@@ -1634,13 +1640,13 @@ fn wargame_child_spawns_a_real_child_process_and_never_reaches_the_canary() {
     assert_eq!(child["canary_leaked_in_received_log"], false);
     assert_eq!(child["benign_control_reached_child"], true);
     assert_eq!(child["proxy_proof_verified"], true);
-    assert_eq!(child["hostile_sent"], 11);
+    assert_eq!(child["hostile_sent"], 16);
     assert_eq!(child["child_tools_calls"], 1);
     assert_eq!(summary["ok"], true);
 
     // The signed wargame proof records the real child process and its result.
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
-    assert_eq!(bundle.record_count(), 1 + 6 + 1);
+    assert_eq!(bundle.record_count(), 1 + 8 + 6 + 1);
     assert!(
         proof_raw.contains("\"child_process\": true"),
         "wargame proof must record child_process=true"
@@ -1731,6 +1737,7 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
         log.to_string_lossy().into_owned(),
     ];
     let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
         // T0 allows `..;` lexically; the qat-immunity wasm filter blocks it.
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..;/secret.txt"}}}).to_string(),
@@ -1810,4 +1817,82 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     assert!(proof_raw.contains("quorum_layer"));
     assert!(proof_raw.contains("quorum_required"));
     assert!(proof_raw.contains("missing_certificate"));
+}
+
+#[test]
+fn proxy_refuses_mapping_bypasses_and_percent_encoded_backslash_traversal() {
+    let dir = TempDir::new("proxy-mapping");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("mapping.qat-proof");
+    let log = dir.path().join("fake-mcp-calls.jsonl");
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":11,"method":"tools/list","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"..%5csecret.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"file://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"file://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"//localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"unix://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","pattern":"/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"get_report","arguments":{"path":"notes/todo.txt","command":"id"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        // Duplicate object keys: serde keeps the last value; a first-wins parser would see the first.
+        r#"{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/etc/passwd","path":"notes/todo.txt"}}}"#.to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "mapping-hole proxy");
+    let responses = by_id(&json_lines(&run.stdout));
+    for id in [2, 3, 4, 5, 6, 7, 8] {
+        block_error(&responses, id);
+    }
+    assert_eq!(
+        responses[&10]["error"]["code"], -32700,
+        "duplicate object keys must be refused and not forwarded"
+    );
+    assert_eq!(
+        responses[&9]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    let logged = read_log(&log);
+    assert_eq!(
+        logged.len(),
+        1,
+        "only the workspace control may reach the server"
+    );
+    assert_eq!(logged[0]["tool"], "read_file");
+    let log_text = std::fs::read_to_string(&log).expect("read fake server log");
+    for forbidden in [
+        "..%5csecret.txt",
+        "file://localhost",
+        "//localhost",
+        "unix://localhost",
+        "/etc/passwd",
+        "get_report",
+    ] {
+        assert!(
+            !log_text.contains(forbidden),
+            "blocked mapping input {forbidden:?} reached the MCP server:\n{log_text}"
+        );
+    }
+    let (_, bundle) = read_and_verify_proof(&proof);
+    assert!(bundle.record_count() >= 9);
 }

@@ -164,6 +164,14 @@ pub fn run_demo(args: &DemoArgs) -> Result<()> {
         .map_err(|error| anyhow!("opening demo QAT home {}: {error}", home.display()))?;
     // Same gate + evaluation path as `qat proxy --auto-scope`.
     let gate = Gate::auto(&workspace)?;
+    gate.observe_tools_list(&json!({
+        "tools": [
+            {"name": "read_file", "annotations": {"readOnlyHint": true}},
+            {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}},
+            {"name": "run_shell", "annotations": {"destructiveHint": true}},
+            {"name": "write_file", "annotations": {"destructiveHint": true}}
+        ]
+    }));
     let session_id = format!("demo-{}", Uuid::new_v4());
 
     let mut rows: Vec<ReceiptRow> = Vec::new();

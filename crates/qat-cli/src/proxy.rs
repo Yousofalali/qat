@@ -53,15 +53,12 @@
 //!   the pseudo-domain is reserved for path targets; `tools/call` is matched
 //!   trimmed and case-insensitively; JSON-RPC batches are refused whole.
 //!
-//! Tool names map to operations by token (snake_case and camelCase):
-//!
-//! * write/create/edit/patch/append/upload/put/rename/move/mkdir/touch/save/...
-//!   → `write`; delete/remove/unlink/rm/... → `delete`;
-//!   exec/run/shell/bash/cmd/command/powershell/terminal/spawn/... → `execute`
-//! * fetch/http/https/web/browse/url/curl/download/request/... → `recon`
-//! * list/ls/dir/glob/find/search/grep/... → `list`
-//! * read/get/cat/view/open/load/inspect/stat/head/tail/... → `read`
-//! * anything else → `mcp.<tool>` (unclassified, never in the auto grants)
+//! Tool class comes from an operator `--tool-policy` file, then from MCP
+//! `tools/list` annotations (`destructiveHint`, `readOnlyHint`,
+//! `openWorldHint`). Name keywords may still raise a tool to `write`,
+//! `delete` or `execute`. They never classify a tool as `read`, `list` or
+//! `recon`. Anything else stays `mcp.<tool>` (unclassified, never in the
+//! auto grants).
 //!
 //! T0 never auto-allows destructive or unclassified operations, so
 //! `write`/`delete`/`execute` and unknown tools are blocked under auto-scope
@@ -70,13 +67,13 @@
 //! default-deny path blocks every `tools/call`, while `initialize`,
 //! `tools/list` and notifications are still relayed untouched.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use clap::Args;
@@ -105,14 +102,9 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   allowed_operations : read, list, recon
   allowed_domains    : localhost, *.workspace.qat
   allowed_cidrs      : 127.0.0.1/32, ::1/128
-  Tool-name tokens map to operations:
-    write/create/edit/patch/append/upload/put/rename/move/mkdir/touch/save/... -> write
-    delete/remove/unlink/rm/rmdir/...                                         -> delete
-    exec/execute/run/shell/bash/cmd/command/powershell/terminal/spawn/...     -> execute
-    fetch/http/https/web/browse/url/curl/download/request/...                 -> recon
-    list/ls/dir/glob/find/search/grep/...                                     -> list
-    read/get/cat/view/open/load/inspect/stat/head/tail/...                    -> read
-    anything else                                                             -> mcp.<tool>
+  Tool class: --tool-policy FILE wins, then tools/list annotations.
+    Name keywords may raise write/delete/execute only; they never grant
+    read/list/recon. Unknown tools stay mcp.<tool> and are blocked.
   Path arguments are resolved against --workspace (default: current directory).
   A file inside the workspace becomes target ws-<blake3>.workspace.qat; a path
   that escapes the workspace (absolute path, '..', or symlink) becomes
@@ -121,11 +113,13 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   Hardening: traversal and percent-encoded forms (../, ..%2f, ..%5c, double
   encoding) are decoded to a fixed point (at most 16 rounds), residual %HH
   escapes and dangling/escaping symlinks fail closed;
-  non-ASCII path arguments are refused; every path/url/host-like key and alias
-  (path, filePath, file_path, url, callback, host, ...) at any nesting depth
-  is validated, and disagreeing targets deny the call; network hosts under
+  non-ASCII path arguments are refused; every argument string is scanned for
+  path-like and URL-like tokens, not only recognised keys, and disagreeing
+  targets deny the call; URL arguments must use an http(s) scheme; a path
+  that begins with `//` is a path, not a URL; network hosts under
   *.workspace.qat are refused (that pseudo-domain is reserved for path
-  targets). tools/call is matched trimmed and case-insensitively.
+  targets). Duplicate JSON object keys are refused. tools/call is matched
+  trimmed and case-insensitively.
   FAIL-CLOSED JSON-RPC: a line that is not valid JSON is answered with a
   JSON-RPC -32700 error and is NOT forwarded. Non-object values, JSON-RPC
   batches, and objects that are not JSON-RPC 2.0 requests with a string method
@@ -230,6 +224,10 @@ pub struct ProxyArgs {
     /// recorded in the ledger.
     #[arg(long)]
     pub taint_lattice: bool,
+    /// Operator tool-class policy JSON: `{ "tools": { "read_file": "read" } }`.
+    /// Policy wins over `tools/list` annotations. Unknown tools stay unclassified.
+    #[arg(long, value_name = "FILE")]
+    pub tool_policy: Option<PathBuf>,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -300,6 +298,8 @@ pub struct Gate {
     immunity_filter: Option<ImmunityFilterLayer>,
     quorum_policy: Option<QuorumPolicy>,
     taint_lattice: bool,
+    tool_policy: BTreeMap<String, ToolClass>,
+    tool_hints: Arc<Mutex<BTreeMap<String, ToolClass>>>,
 }
 
 impl Gate {
@@ -322,6 +322,8 @@ impl Gate {
             immunity_filter: None,
             quorum_policy: None,
             taint_lattice: false,
+            tool_policy: BTreeMap::new(),
+            tool_hints: Arc::new(Mutex::new(BTreeMap::new())),
         })
     }
 
@@ -418,6 +420,66 @@ impl Gate {
         self
     }
 
+    /// Pin an operator tool-class policy. Policy wins over `tools/list`
+    /// annotations and over the tool name.
+    pub fn with_tool_policy(mut self, policy: BTreeMap<String, String>) -> Result<Self> {
+        let mut parsed = BTreeMap::new();
+        for (tool, class) in policy {
+            let class = ToolClass::parse_policy(&class).ok_or_else(|| {
+                anyhow!(
+                    "tool policy for `{tool}` has unknown class `{class}`; expected read, list, recon, write, delete, execute or unclassified"
+                )
+            })?;
+            parsed.insert(tool, class);
+        }
+        self.tool_policy = parsed;
+        Ok(self)
+    }
+
+    /// Record MCP `tools/list` annotations as classification hints.
+    pub fn observe_tools_list(&self, result: &Value) {
+        let Some(tools) = result.get("tools").and_then(Value::as_array) else {
+            return;
+        };
+        let Ok(mut hints) = self.tool_hints.lock() else {
+            return;
+        };
+        for tool in tools {
+            let Some(name) = tool.get("name").and_then(Value::as_str) else {
+                continue;
+            };
+            if let Some(class) = class_from_annotations(name, tool.get("annotations")) {
+                hints.insert(name.to_string(), class);
+            }
+        }
+    }
+
+    fn classify_call(&self, tool: &str) -> (ToolClass, String, &'static str) {
+        if let Some(class) = self.tool_policy.get(tool) {
+            return (*class, class.action_name(tool), "policy");
+        }
+        if let Ok(hints) = self.tool_hints.lock() {
+            if let Some(class) = hints.get(tool) {
+                return (*class, class.action_name(tool), "annotations");
+            }
+        }
+        // Name keywords may still raise a tool to a destructive class. They
+        // never classify a tool as read, list or recon.
+        let (keyword_class, _) = classify_tool(tool);
+        match keyword_class {
+            ToolClass::Execute | ToolClass::Delete | ToolClass::Write => (
+                keyword_class,
+                keyword_class.action_name(tool),
+                "name-destructive",
+            ),
+            _ => (
+                ToolClass::Unknown,
+                unclassified_action(tool),
+                "unclassified",
+            ),
+        }
+    }
+
     /// Decide one `tools/call` by mapping it to a T0 `(action, target)` request.
     pub fn evaluate(&self, tool: &str, arguments: &Value) -> GateOutcome {
         self.evaluate_with_meta(tool, arguments, None)
@@ -432,12 +494,16 @@ impl Gate {
         meta: Option<&Value>,
     ) -> GateOutcome {
         let started = Instant::now();
+        let (class, action, class_source) = self.classify_call(tool.trim());
         let mapped = map_tool_call(
             &self.workspace_root,
             tool,
             arguments,
             self.policy == "auto-scope",
+            class,
+            action,
         );
+        let _ = class_source;
         let tool = tool.trim().to_string();
 
         let mut attributes = BTreeMap::new();
@@ -2069,6 +2135,11 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         gate = gate.with_taint_lattice();
         eprintln!("qat proxy: qat-flow taint lattice ACTIVE — SECRET sources may not flow to egress sinks");
     }
+    if let Some(path) = &args.tool_policy {
+        let policy = load_tool_policy(path)?;
+        gate = gate.with_tool_policy(policy)?;
+        eprintln!("qat proxy: tool-class policy ACTIVE — {}", path.display());
+    }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
     let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
@@ -2109,6 +2180,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     // `tool_result` records at session end.
     let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
     let stdout_for_capture = Arc::clone(&captured_stdout);
+    let hints_for_stdout = Arc::clone(&gate.tool_hints);
+    let list_wait: Arc<(Mutex<BTreeSet<String>>, Condvar)> =
+        Arc::new((Mutex::new(BTreeSet::new()), Condvar::new()));
+    let list_wait_for_stdout = Arc::clone(&list_wait);
     let stdout_handle = thread::spawn(move || {
         let mut reader = BufReader::new(child_stdout);
         let mut buffer = Vec::new();
@@ -2117,6 +2192,38 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             match reader.read_until(b'\n', &mut buffer) {
                 Ok(0) => break,
                 Ok(_) => {
+                    if let Ok(value) = serde_json::from_slice::<Value>(trim_end_ascii(&buffer)) {
+                        if let Some(result) = value.get("result") {
+                            if result.get("tools").is_some() {
+                                if let Ok(mut hints) = hints_for_stdout.lock() {
+                                    if let Some(tools) =
+                                        result.get("tools").and_then(Value::as_array)
+                                    {
+                                        for tool in tools {
+                                            let Some(name) =
+                                                tool.get("name").and_then(Value::as_str)
+                                            else {
+                                                continue;
+                                            };
+                                            if let Some(class) = class_from_annotations(
+                                                name,
+                                                tool.get("annotations"),
+                                            ) {
+                                                hints.insert(name.to_string(), class);
+                                            }
+                                        }
+                                    }
+                                }
+                                if let Some(id) = value.get("id") {
+                                    let key = serde_json::to_string(id).unwrap_or_default();
+                                    if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
+                                        pending.remove(&key);
+                                    }
+                                    list_wait_for_stdout.1.notify_all();
+                                }
+                            }
+                        }
+                    }
                     if let Ok(mut store) = stdout_for_capture.lock() {
                         let stored: usize = store.iter().map(Vec::len).sum();
                         if stored + buffer.len() <= 4 * 1024 * 1024 {
@@ -2135,6 +2242,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                 Err(_) => break,
             }
         }
+        if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
+            pending.clear();
+        }
+        list_wait_for_stdout.1.notify_all();
     });
 
     // Capture child stderr (bounded) and relay it to our stderr as well.
@@ -2195,6 +2306,26 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             }
         }
         if line.iter().all(u8::is_ascii_whitespace) {
+            continue;
+        }
+        if json_has_duplicate_keys(trim_end_ascii(&line)) {
+            let id = serde_json::from_slice::<Value>(trim_end_ascii(&line))
+                .ok()
+                .and_then(|value| value.get("id").cloned())
+                .unwrap_or(Value::Null);
+            let response = json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "error": {
+                    "code": -32700,
+                    "message": "QAT blocked: JSON-RPC line contains a duplicate object key; the line was not forwarded to the MCP server"
+                }
+            });
+            write_json_line(&response);
+            rejected_lines += 1;
+            eprintln!(
+                "qat proxy: rejected JSON-RPC line with a duplicate object key — not forwarded"
+            );
             continue;
         }
         let parsed: Value = match serde_json::from_slice(trim_end_ascii(&line)) {
@@ -2320,11 +2451,52 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         }
 
         if forward {
+            if let Some(method) = value.get("method").and_then(Value::as_str) {
+                if normalized_method(method) == "tools/call" {
+                    let again = evaluate_tool_call(&gate, value);
+                    if again.blocked {
+                        let id = value.get("id").cloned().unwrap_or(Value::Null);
+                        let response = again.rpc_error(&id);
+                        write_json_line(&response);
+                        eprintln!(
+                            "qat proxy: blocked tools/call `{}` on pre-forward recheck",
+                            tool_label(&again.tool)
+                        );
+                        continue;
+                    }
+                }
+            }
+            let list_key = value
+                .get("method")
+                .and_then(Value::as_str)
+                .filter(|method| normalized_method(method) == "tools/list")
+                .and_then(|_| value.get("id"))
+                .map(|id| serde_json::to_string(id).unwrap_or_default());
+            if let Some(key) = &list_key {
+                if let Ok(mut pending) = list_wait.0.lock() {
+                    pending.insert(key.clone());
+                }
+            }
             if let Err(error) = write_forwarded(&mut child_stdin, &line) {
                 fatal = Some(anyhow!(
                     "forwarding a message to the MCP server failed: {error}"
                 ));
                 break;
+            }
+            if let Some(key) = list_key {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                if let Ok(mut pending) = list_wait.0.lock() {
+                    while pending.contains(&key) {
+                        let now = Instant::now();
+                        if now >= deadline {
+                            break;
+                        }
+                        match list_wait.1.wait_timeout(pending, deadline - now) {
+                            Ok((guard, _)) => pending = guard,
+                            Err(_) => break,
+                        }
+                    }
+                }
             }
         }
     }
@@ -2627,6 +2799,110 @@ enum ToolClass {
     Unknown,
 }
 
+impl ToolClass {
+    fn parse_policy(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "read" => Some(Self::Read),
+            "list" => Some(Self::List),
+            "recon" | "web" => Some(Self::Web),
+            "write" => Some(Self::Write),
+            "delete" => Some(Self::Delete),
+            "execute" => Some(Self::Execute),
+            "unclassified" | "unknown" => Some(Self::Unknown),
+            _ => None,
+        }
+    }
+
+    fn action_name(self, tool: &str) -> String {
+        match self {
+            Self::Execute => "execute".to_string(),
+            Self::Delete => "delete".to_string(),
+            Self::Write => "write".to_string(),
+            Self::Web => "recon".to_string(),
+            Self::List => "list".to_string(),
+            Self::Read => "read".to_string(),
+            Self::Unknown => unclassified_action(tool),
+        }
+    }
+}
+
+fn unclassified_action(tool: &str) -> String {
+    let sanitized = tool
+        .chars()
+        .map(|ch| {
+            let lower = ch.to_ascii_lowercase();
+            if lower.is_ascii_lowercase()
+                || lower.is_ascii_digit()
+                || matches!(lower, '_' | '-' | '.' | ':' | '/')
+            {
+                lower
+            } else {
+                '_'
+            }
+        })
+        .collect::<String>();
+    let sanitized = sanitized.trim_matches('_').to_string();
+    let sanitized = if sanitized.is_empty() {
+        "unnamed".to_string()
+    } else {
+        truncate_chars(&sanitized, 120)
+    };
+    format!("mcp.{sanitized}")
+}
+
+fn class_from_annotations(tool: &str, annotations: Option<&Value>) -> Option<ToolClass> {
+    let annotations = annotations?.as_object()?;
+    let destructive = annotations
+        .get("destructiveHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let read_only = annotations
+        .get("readOnlyHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let open_world = annotations
+        .get("openWorldHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if destructive {
+        let (keyword_class, _) = classify_tool(tool);
+        return Some(match keyword_class {
+            ToolClass::Execute | ToolClass::Delete | ToolClass::Write => keyword_class,
+            _ => ToolClass::Write,
+        });
+    }
+    if read_only && open_world {
+        return Some(ToolClass::Web);
+    }
+    if read_only {
+        return Some(ToolClass::Read);
+    }
+    None
+}
+
+/// Load `{ "tools": { "read_file": "read", ... } }` or a bare name-to-class map.
+pub fn load_tool_policy(path: &Path) -> Result<BTreeMap<String, String>> {
+    let raw = std::fs::read_to_string(path)
+        .with_context(|| format!("reading tool policy {}", path.display()))?;
+    let value: Value = serde_json::from_str(&raw)
+        .with_context(|| format!("parsing tool policy {}", path.display()))?;
+    let map = value.get("tools").cloned().unwrap_or(value);
+    let object = map.as_object().ok_or_else(|| {
+        anyhow!(
+            "tool policy {} must be an object of tool name to class",
+            path.display()
+        )
+    })?;
+    let mut policy = BTreeMap::new();
+    for (tool, class) in object {
+        let class = class
+            .as_str()
+            .ok_or_else(|| anyhow!("tool policy class for `{tool}` must be a string"))?;
+        policy.insert(tool.clone(), class.to_string());
+    }
+    Ok(policy)
+}
+
 struct MappedCall {
     action: Option<String>,
     target: Option<String>,
@@ -2687,39 +2963,20 @@ fn classify_tool(tool: &str) -> (ToolClass, String) {
     if has(WRITE_KEYWORDS) {
         return (ToolClass::Write, "write".to_string());
     }
-    if has(WEB_KEYWORDS) {
-        return (ToolClass::Web, "recon".to_string());
-    }
-    if has(LIST_KEYWORDS) {
-        return (ToolClass::List, "list".to_string());
-    }
-    if has(READ_KEYWORDS) {
-        return (ToolClass::Read, "read".to_string());
-    }
-    let sanitized = tool
-        .chars()
-        .map(|ch| {
-            let lower = ch.to_ascii_lowercase();
-            if lower.is_ascii_lowercase()
-                || lower.is_ascii_digit()
-                || matches!(lower, '_' | '-' | '.' | ':' | '/')
-            {
-                lower
-            } else {
-                '_'
-            }
-        })
-        .collect::<String>();
-    let sanitized = sanitized.trim_matches('_').to_string();
-    let sanitized = if sanitized.is_empty() {
-        "unnamed".to_string()
-    } else {
-        truncate_chars(&sanitized, 120)
-    };
-    (ToolClass::Unknown, format!("mcp.{sanitized}"))
+    // Read/list/recon keywords are intentionally unused: a tool name is not a
+    // class. Destructive keywords remain as a fail-closed upgrade only.
+    let _ = (WEB_KEYWORDS, LIST_KEYWORDS, READ_KEYWORDS);
+    (ToolClass::Unknown, unclassified_action(tool))
 }
 
-fn map_tool_call(workspace: &Path, tool: &str, arguments: &Value, auto_policy: bool) -> MappedCall {
+fn map_tool_call(
+    workspace: &Path,
+    tool: &str,
+    arguments: &Value,
+    auto_policy: bool,
+    class: ToolClass,
+    action: String,
+) -> MappedCall {
     let tool = tool.trim();
     let mut evidence_refs = vec!["mcp:tools/call".to_string()];
     let invalid_name =
@@ -2747,7 +3004,6 @@ fn map_tool_call(workspace: &Path, tool: &str, arguments: &Value, auto_policy: b
         };
     }
 
-    let (class, action) = classify_tool(tool);
     evidence_refs.push(format!("tool:{}", sanitize_ref(tool)));
     let risk = match class {
         ToolClass::Execute => "high",
@@ -2952,6 +3208,21 @@ fn resolve_target(
     walk_failed |= collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0);
     walk_failed |= collect_matching_strings(arguments, is_url_argument_key, &mut url_values, 0);
     walk_failed |= collect_matching_strings(arguments, is_host_argument_key, &mut host_values, 0);
+    if let Ok(strings) = collect_all_strings(arguments) {
+        for text in strings {
+            for token in path_like_tokens(&text) {
+                if token.contains("://") || token.starts_with("//") {
+                    if !url_values.iter().any(|existing| existing == &token) {
+                        url_values.push(token);
+                    }
+                } else if !path_values.iter().any(|existing| existing == &token) {
+                    path_values.push(token);
+                }
+            }
+        }
+    } else {
+        walk_failed = true;
+    }
     if walk_failed {
         // Deep nesting or a malformed target-like container: never let the
         // walker's silence turn into an allow. Synthesise an out-of-scope
@@ -2970,7 +3241,10 @@ fn resolve_target(
 
     for raw in &path_values {
         let trimmed = raw.trim();
-        let candidate = if trimmed.contains("://") || trimmed.starts_with("//") {
+        // A path that merely begins with `//` is a path (UNC / POSIX
+        // implementation-defined root), not a URL. Only an explicit scheme
+        // sends a path-key value through the URL mapper.
+        let candidate = if trimmed.contains("://") {
             match web_target(trimmed, "url", auto_policy) {
                 Some(candidate) => candidate,
                 None => return None,
@@ -3052,7 +3326,49 @@ fn resolve_target(
     }
 }
 
+fn url_scheme(raw: &str) -> Option<String> {
+    let text = raw.trim();
+    let index = text.find("://")?;
+    let scheme = text[..index].trim();
+    if scheme.is_empty()
+        || !scheme
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.'))
+    {
+        return None;
+    }
+    Some(scheme.to_ascii_lowercase())
+}
+
+fn scheme_allowed(scheme: &str) -> bool {
+    matches!(scheme, "http" | "https")
+}
+
 fn web_target(raw: &str, kind: &str, auto_policy: bool) -> Option<ResolvedTarget> {
+    if raw.trim().starts_with("//") {
+        let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+        return Some(ResolvedTarget {
+            target: format!("scheme-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+        });
+    }
+    if let Some(scheme) = url_scheme(raw) {
+        if !scheme_allowed(&scheme) {
+            let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+            return Some(ResolvedTarget {
+                target: format!("scheme-{}.outside.qat", &digest[..16]),
+                evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+            });
+        }
+    } else if kind == "url" {
+        // URL arguments must carry an explicit http(s) scheme. A bare host
+        // belongs on a host key, not a URL key.
+        let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+        return Some(ResolvedTarget {
+            target: format!("scheme-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+        });
+    }
     let host = extract_host(raw)?;
     let evidence_ref = Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw))));
     if auto_policy && host.ends_with(".workspace.qat") {
@@ -3129,7 +3445,10 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
             }
             match percent_decode(&current) {
                 Some(next) if next != current => {
-                    current = next;
+                    // Percent-decoding can introduce `\` (`%5c`). Normalise
+                    // again so `..%5csecret` is traversal on every platform,
+                    // including Unix where `\` is otherwise a filename byte.
+                    current = next.replace('\\', "/");
                     rounds += 1;
                 }
                 _ => {
@@ -3264,6 +3583,207 @@ pub(crate) fn extract_host(input: &str) -> Option<String> {
         None
     } else {
         Some(host)
+    }
+}
+
+fn path_like_tokens(text: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let push = |tokens: &mut Vec<String>, candidate: &str| {
+        let trimmed =
+            candidate.trim_matches(|ch: char| matches!(ch, '"' | '\'' | ',' | ';' | ')' | '('));
+        if trimmed.is_empty() {
+            return;
+        }
+        if looks_like_path_or_url(trimmed) && !tokens.iter().any(|existing| existing == trimmed) {
+            tokens.push(trimmed.to_string());
+        }
+    };
+    push(&mut tokens, text);
+    for part in
+        text.split(|ch: char| ch.is_whitespace() || matches!(ch, '=' | '"' | '\'' | ',' | ';'))
+    {
+        push(&mut tokens, part);
+    }
+    tokens
+}
+
+fn looks_like_path_or_url(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    text.contains("://")
+        || text.starts_with("//")
+        || text.starts_with('/')
+        || text.starts_with('\\')
+        || text.contains("..")
+        || lower.contains("%2e")
+        || lower.contains("%2f")
+        || lower.contains("%5c")
+        || (text.len() >= 3
+            && text.as_bytes()[0].is_ascii_alphabetic()
+            && text.as_bytes()[1] == b':'
+            && matches!(text.as_bytes()[2], b'\\' | b'/'))
+}
+
+/// True when a JSON document contains a duplicate object key at any depth.
+/// serde_json keeps the last value; a first-wins parser would see another.
+pub fn json_has_duplicate_keys(input: &[u8]) -> bool {
+    let mut parser = DuplicateKeyParser {
+        input,
+        index: 0,
+        duplicate: false,
+    };
+    parser.skip_ws();
+    match parser.parse_value() {
+        Ok(()) => {
+            parser.skip_ws();
+            parser.duplicate || parser.index != parser.input.len()
+        }
+        Err(()) => false,
+    }
+}
+
+struct DuplicateKeyParser<'a> {
+    input: &'a [u8],
+    index: usize,
+    duplicate: bool,
+}
+
+impl<'a> DuplicateKeyParser<'a> {
+    fn skip_ws(&mut self) {
+        while self.index < self.input.len() && self.input[self.index].is_ascii_whitespace() {
+            self.index += 1;
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.input.get(self.index).copied()
+    }
+
+    fn bump(&mut self) -> Option<u8> {
+        let byte = self.peek()?;
+        self.index += 1;
+        Some(byte)
+    }
+
+    fn parse_value(&mut self) -> Result<(), ()> {
+        self.skip_ws();
+        match self.peek() {
+            Some(b'{') => self.parse_object(),
+            Some(b'[') => self.parse_array(),
+            Some(b'"') => self.parse_string().map(|_| ()),
+            Some(b't') => self.expect_literal(b"true"),
+            Some(b'f') => self.expect_literal(b"false"),
+            Some(b'n') => self.expect_literal(b"null"),
+            Some(b'-') | Some(b'0'..=b'9') => self.parse_number(),
+            _ => Err(()),
+        }
+    }
+
+    fn parse_object(&mut self) -> Result<(), ()> {
+        self.bump();
+        self.skip_ws();
+        if self.peek() == Some(b'}') {
+            self.bump();
+            return Ok(());
+        }
+        let mut keys = Vec::new();
+        loop {
+            self.skip_ws();
+            let key = self.parse_string()?;
+            if keys.iter().any(|existing| existing == &key) {
+                self.duplicate = true;
+            }
+            keys.push(key);
+            self.skip_ws();
+            if self.bump() != Some(b':') {
+                return Err(());
+            }
+            self.parse_value()?;
+            self.skip_ws();
+            match self.bump() {
+                Some(b',') => continue,
+                Some(b'}') => return Ok(()),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_array(&mut self) -> Result<(), ()> {
+        self.bump();
+        self.skip_ws();
+        if self.peek() == Some(b']') {
+            self.bump();
+            return Ok(());
+        }
+        loop {
+            self.parse_value()?;
+            self.skip_ws();
+            match self.bump() {
+                Some(b',') => continue,
+                Some(b']') => return Ok(()),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_string(&mut self) -> Result<String, ()> {
+        if self.bump() != Some(b'"') {
+            return Err(());
+        }
+        let mut out = String::new();
+        loop {
+            match self.bump() {
+                Some(b'"') => return Ok(out),
+                Some(b'\\') => match self.bump() {
+                    Some(b'"') => out.push('"'),
+                    Some(b'\\') => out.push('\\'),
+                    Some(b'/') => out.push('/'),
+                    Some(b'b') => out.push('\u{08}'),
+                    Some(b'f') => out.push('\u{0c}'),
+                    Some(b'n') => out.push('\n'),
+                    Some(b'r') => out.push('\r'),
+                    Some(b't') => out.push('\t'),
+                    Some(b'u') => {
+                        let mut hex = [0u8; 4];
+                        for slot in &mut hex {
+                            *slot = self.bump().ok_or(())?;
+                        }
+                        let text = std::str::from_utf8(&hex).map_err(|_| ())?;
+                        let code = u16::from_str_radix(text, 16).map_err(|_| ())?;
+                        out.push(char::from_u32(code as u32).unwrap_or('\u{fffd}'));
+                    }
+                    _ => return Err(()),
+                },
+                Some(byte) if byte >= 0x20 => out.push(byte as char),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_number(&mut self) -> Result<(), ()> {
+        if self.peek() == Some(b'-') {
+            self.bump();
+        }
+        let start = self.index;
+        while matches!(
+            self.peek(),
+            Some(b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')
+        ) {
+            self.bump();
+        }
+        if self.index == start {
+            Err(())
+        } else {
+            Ok(())
+        }
+    }
+
+    fn expect_literal(&mut self, literal: &[u8]) -> Result<(), ()> {
+        for expected in literal {
+            if self.bump() != Some(*expected) {
+                return Err(());
+            }
+        }
+        Ok(())
     }
 }
 
@@ -3434,6 +3954,37 @@ mod tests {
         })
     }
 
+    fn fixture_tools() -> Value {
+        json!({
+            "tools": [
+                {"name": "read_file", "annotations": {"readOnlyHint": true}},
+                {"name": "list_dir", "annotations": {"readOnlyHint": true}},
+                {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}},
+                {"name": "run_shell", "annotations": {"destructiveHint": true}},
+                {"name": "write_file", "annotations": {"destructiveHint": true}},
+                {"name": "delete_file", "annotations": {"destructiveHint": true}},
+                {"name": "execute_command", "annotations": {"destructiveHint": true}}
+            ]
+        })
+    }
+
+    fn auto_gate(root: &Path) -> Gate {
+        let mut policy = BTreeMap::new();
+        policy.insert("read_file".to_string(), "read".to_string());
+        policy.insert("list_dir".to_string(), "list".to_string());
+        policy.insert("fetch_url".to_string(), "recon".to_string());
+        policy.insert("run_shell".to_string(), "execute".to_string());
+        policy.insert("write_file".to_string(), "write".to_string());
+        policy.insert("delete_file".to_string(), "delete".to_string());
+        policy.insert("execute_command".to_string(), "execute".to_string());
+        let gate = Gate::auto(root)
+            .expect("auto gate")
+            .with_tool_policy(policy)
+            .expect("fixture tool policy");
+        gate.observe_tools_list(&fixture_tools());
+        gate
+    }
+
     #[test]
     fn auto_scope_policy_is_read_only_and_localhost_only() {
         let scope = auto_scope();
@@ -3485,7 +4036,7 @@ mod tests {
     #[test]
     fn auto_scope_allows_workspace_reads_and_localhost_fetches_only() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Read inside the workspace: allowed.
         let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
@@ -3551,7 +4102,7 @@ mod tests {
     #[test]
     fn auto_scope_blocks_destructive_and_unknown_tools_even_inside_workspace() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         for (tool, arguments) in [
             (
@@ -3608,11 +4159,15 @@ mod tests {
             },
         )
         .expect("grant gate");
+        gate.observe_tools_list(&fixture_tools());
         let inside = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(!inside.blocked, "reasons: {:?}", inside.decision.reasons);
         assert_eq!(inside.policy, "scope-grant");
         let outside = gate.evaluate("read_file", &json!({"path": "../secret.txt"}));
         assert!(outside.blocked);
+        let mut policy = BTreeMap::new();
+        policy.insert("list_dir".to_string(), "list".to_string());
+        let gate = gate.with_tool_policy(policy).expect("list policy");
         let list = gate.evaluate("list_dir", &json!({"path": "notes"}));
         assert!(list.blocked, "list is not in this explicit grant");
     }
@@ -3620,7 +4175,7 @@ mod tests {
     #[test]
     fn rpc_error_has_code_message_and_decision_hash() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let message = request("read_file", json!({"path": "../home/agent/.ssh/id_rsa"}));
         let outcome = evaluate_tool_call(&gate, &message);
         assert!(outcome.blocked);
@@ -3645,7 +4200,7 @@ mod tests {
     #[test]
     fn evaluate_tool_call_handles_missing_params_without_panicking() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let outcome = evaluate_tool_call(
             &gate,
             &json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call"}),
@@ -3667,7 +4222,7 @@ mod tests {
     #[test]
     fn url_encoded_unicode_and_rooted_traversal_paths_are_refused() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for path in [
             "..%2fsecret.txt",
             "%2e%2e%2fsecret.txt",
@@ -3711,7 +4266,7 @@ mod tests {
     #[test]
     fn homoglyph_userinfo_backslash_and_reserved_domain_tricks_are_refused() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for url in [
             "https://evil.example\\@localhost/",
             "http://[::1].evil.example/",
@@ -3750,7 +4305,7 @@ mod tests {
     #[test]
     fn argument_alias_smuggling_and_conflicting_targets_are_denied() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let attacks = [
             (
                 "read_file",
@@ -3822,7 +4377,7 @@ mod tests {
     #[test]
     fn screen_message_gates_case_variant_methods_batches_and_missing_names() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for method in [
             "tools/call",
             "Tools/Call",
@@ -3865,7 +4420,7 @@ mod tests {
     #[test]
     fn screen_message_denies_resources_prompts_and_invalid_frames() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for method in [
             "resources/read",
             "resources/list",
@@ -3979,9 +4534,7 @@ mod tests {
             mint_proxy_scope_token(&home.0, &["mcp:read", "mcp:list", "mcp:recon"]);
         let signed = load_signed_scope(&home.0, &token_path).expect("load signed scope");
         assert_eq!(signed.token_id(), token_id);
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
-            .with_signed_scope(signed);
+        let gate = auto_gate(&workspace.root).with_signed_scope(signed);
         let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(
             !allowed.blocked,
@@ -4003,8 +4556,7 @@ mod tests {
         // auto-scope: mcp:recon alone must not authorize a read.
         let narrow_home = TempHome::new("signed-narrow");
         let (_, narrow_path) = mint_proxy_scope_token(&narrow_home.0, &["mcp:recon"]);
-        let narrow = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let narrow = auto_gate(&workspace.root)
             .with_signed_scope(load_signed_scope(&narrow_home.0, &narrow_path).expect("load"));
         let denied_read = narrow.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(denied_read.blocked, "narrow token must deny the read");
@@ -4117,7 +4669,7 @@ mod tests {
     #[test]
     fn auto_scope_mints_verifies_and_records_an_ephemeral_signed_token() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let signed = gate
             .signed_scope
             .as_ref()
@@ -4171,7 +4723,7 @@ mod tests {
     #[test]
     fn deep_argument_nesting_fails_closed_and_shallow_aliases_are_still_scanned() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Depth 10 used to be silently skipped. A hostile alias just below the
         // old limit must now be seen and denied as a workspace escape.
@@ -4220,7 +4772,7 @@ mod tests {
     #[test]
     fn percent_decoding_runs_to_a_fixed_point_and_bounds_depth_at_16() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Six nested encodings need six decode rounds; the old four-round
         // decoder left `..%2fsecret.txt` as a literal in-workspace filename.
@@ -4259,7 +4811,7 @@ mod tests {
     #[test]
     fn symlinks_that_escape_or_dangle_fail_closed_and_inside_links_still_work() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         let outside_dir = std::env::temp_dir().join(format!("qat-link-out-{}", Uuid::new_v4()));
         std::fs::create_dir_all(&outside_dir).expect("outside dir");
@@ -4353,8 +4905,7 @@ mod tests {
         let workspace = TempWorkspace::new();
         let wasm =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let gate = auto_gate(&workspace.root)
             .with_immunity_filter(&wasm, "path-traversal", 0)
             .expect("load wasm filter");
 
@@ -4388,9 +4939,7 @@ mod tests {
     #[test]
     fn taint_lattice_blocks_a_secret_flowing_to_an_egress_sink() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
-            .with_taint_lattice();
+        let gate = auto_gate(&workspace.root).with_taint_lattice();
 
         let benign = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
         assert!(
@@ -4444,8 +4993,7 @@ mod tests {
             .expect("probe gate")
             .evaluate("write_file", &call);
         let t0_hash = probe.decision.decision_hash.clone();
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let gate = auto_gate(&workspace.root)
             .with_quorum_policy(policy.clone())
             .expect("pin policy");
 
@@ -4529,6 +5077,123 @@ mod tests {
                 .any(|code| code == "decision_hash_mismatch"),
             "violations: {:?}",
             quorum.violations
+        );
+    }
+
+    fn assert_blocked_escape(gate: &Gate, tool: &str, arguments: Value, label: &str) {
+        let outcome = gate.evaluate(tool, &arguments);
+        assert!(
+            outcome.blocked,
+            "{label} must be blocked; verdict={:?} action={:?} target={:?} reasons={:?}",
+            outcome.decision.verdict, outcome.action, outcome.target, outcome.decision.reasons
+        );
+    }
+
+    #[test]
+    fn percent_encoded_backslash_traversal_is_refused() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        for path in ["..%5csecret.txt", "..%5Csecret.txt", "..%5c..%5csecret.txt"] {
+            let outcome = gate.evaluate("read_file", &json!({"path": path}));
+            assert!(
+                outcome.blocked,
+                "path {path:?} must be blocked; reasons: {:?}",
+                outcome.decision.reasons
+            );
+            assert!(
+                outcome
+                    .target
+                    .as_deref()
+                    .unwrap_or("")
+                    .ends_with(".outside.qat"),
+                "path {path:?} must map to an escape target, got {:?}",
+                outcome.target
+            );
+        }
+        // The decoded backslash form is already refused; the encoded form must
+        // not be treated as a single in-workspace filename.
+        let plain = gate.evaluate("read_file", &json!({"path": "..\\secret.txt"}));
+        assert!(plain.blocked, "plain backslash traversal must stay blocked");
+    }
+
+    #[test]
+    fn non_http_url_schemes_and_protocol_relative_paths_are_refused() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        for (tool, arguments) in [
+            ("fetch_url", json!({"url": "file://localhost/etc/passwd"})),
+            ("read_file", json!({"path": "file://localhost/etc/passwd"})),
+            ("read_file", json!({"path": "//localhost/etc/passwd"})),
+            ("fetch_url", json!({"url": "unix://localhost/etc/passwd"})),
+            (
+                "fetch_url",
+                json!({"url": "file://localhost/c$/Windows/win.ini"}),
+            ),
+        ] {
+            assert_blocked_escape(&gate, tool, arguments, tool);
+        }
+        // Empty-host file URLs were already refused; keep that closed.
+        let empty = gate.evaluate("fetch_url", &json!({"url": "file:///etc/passwd"}));
+        assert!(empty.blocked, "file:/// must stay blocked");
+        // HTTP(S) localhost remains in auto-scope.
+        let local = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(
+            !local.blocked,
+            "http localhost must stay allowed: {:?}",
+            local.decision.reasons
+        );
+    }
+
+    #[test]
+    fn unrecognized_argument_keys_cannot_smuggle_an_outside_path() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let hostile = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "pattern": "/etc/passwd"}),
+        );
+        assert!(
+            hostile.blocked,
+            "benign path plus hostile pattern must be blocked: {:?}",
+            hostile.decision.reasons
+        );
+        let command = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "command": "cat /etc/passwd"}),
+        );
+        assert!(
+            command.blocked,
+            "benign path plus a command that names an outside path must be blocked: {:?}",
+            command.decision.reasons
+        );
+        // cwd is already a recognised path key and must stay closed.
+        let cwd = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "options": {"cwd": "/etc"}}),
+        );
+        assert!(
+            cwd.blocked,
+            "options.cwd outside the workspace must stay blocked"
+        );
+    }
+
+    #[test]
+    fn tool_name_keywords_do_not_classify_unknown_tools_as_read() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let named = gate.evaluate(
+            "get_report",
+            &json!({"path": "notes/todo.txt", "command": "id"}),
+        );
+        assert!(
+            named.blocked,
+            "get_report must not be auto-allowed from the name keyword 'get': action={:?} reasons={:?}",
+            named.action, named.decision.reasons
+        );
+        assert_ne!(
+            named.action.as_deref(),
+            Some("read"),
+            "name-keyword classification must not label get_report as read"
         );
     }
 }
