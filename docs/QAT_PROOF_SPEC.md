@@ -211,3 +211,9 @@ JSON schema `$id`, and must invalidate old comparisons until re-verified.
 `schemas/sijill-proof.schema.json` is a JSON Schema 2020-12 description of this
 document; the stdlib structural validator used in tests covers the keywords it
 uses, not the full 2020-12 metaschema (see [`STANDARDS.md`](STANDARDS.md)).
+
+**Redacted projections are not Sijill proofs.** `qat proof redact` writes a
+separate `qat.redacted-proof/1` document that replaces selected original values
+with salted BLAKE3 commitments; the original signature covers the original
+proof only and never the projection. See [PRIVACY.md](PRIVACY.md) for the exact
+format, verifier recipe and non-guarantees.

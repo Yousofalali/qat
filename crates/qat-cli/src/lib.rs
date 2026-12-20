@@ -19,6 +19,7 @@ use qat_core_lib::scope::{parse_scope_target, parse_ttl, ActionRequest, MintRequ
 use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 
+pub mod attestation;
 pub mod capsule;
 pub mod demo;
 pub mod digest;
@@ -27,6 +28,7 @@ pub mod escrow;
 pub mod flight;
 pub mod proxy;
 pub mod receipt;
+pub mod redact;
 pub mod wargame;
 
 pub use capsule::CapsuleCommands;
@@ -349,6 +351,61 @@ pub enum ProofCommands {
         /// fails unless the bundle was signed by exactly this key. Without it
         /// the result is SELF-CONSISTENT ONLY under the key embedded in the
         /// bundle, which is not an identity check.
+        #[arg(long, value_name = "HEX", alias = "pin-key")]
+        public_key: Option<String>,
+    },
+    /// Create a selective-disclosure redacted projection of a signed proof.
+    ///
+    /// The original proof's BLAKE3 chain and Ed25519 signatures are verified
+    /// first. Selected field values are replaced by salted BLAKE3 commitments
+    /// in a separate `qat.redacted-proof/1` document; the original signature
+    /// covers the ORIGINAL proof only and is never claimed to cover the
+    /// redacted projection.
+    ///
+    /// `--fields` accepts repeatable/comma-separated selectors: RFC 6901 JSON
+    /// Pointers (`/snapshot/records/0/node/label`), dotted paths
+    /// (`snapshot.records.0.node.label`), or bare object key names (`label`,
+    /// which match every copy of that key in the proof). Known mirror copies
+    /// between `snapshot.records[*].node|edge` and `snapshot.nodes|edges[id]`
+    /// are redacted together. With no `--fields`, every leaf value is redacted.
+    ///
+    /// `--reveal` keeps selected redacted fields as `openings` (original value
+    /// + salt) or, for a container selector, keeps that subtree in the clear.
+    ///
+    /// Verify the result with `qat proof verify-redacted <OUT> --original
+    /// <IN>`; without `--original` a verifier can only report
+    /// `self-consistent-only`. See docs/PRIVACY.md for exact guarantees and
+    /// non-guarantees.
+    Redact {
+        /// Signed `.qat-proof` to redact.
+        #[arg(long)]
+        proof: PathBuf,
+        /// Write the `qat.redacted-proof/1` JSON projection here.
+        #[arg(long)]
+        out: PathBuf,
+        /// Field selectors to redact (repeatable, comma-separated).
+        #[arg(long, value_delimiter = ',', value_name = "SELECTOR")]
+        fields: Vec<String>,
+        /// Redacted fields/containers to reveal (repeatable, comma-separated).
+        #[arg(long, value_delimiter = ',', value_name = "SELECTOR")]
+        reveal: Vec<String>,
+    },
+    /// Verify a `qat.redacted-proof/1` projection, ideally with its original proof.
+    ///
+    /// Recomputes every salted BLAKE3 field commitment and every opening. With
+    /// `--original <proof>` it also verifies the original Sijill proof end to
+    /// end (BLAKE3 chain + Ed25519 signatures, optional `--public-key` pin) and
+    /// requires every unredacted value and every commitment to match it; only
+    /// then is the verdict `verified-against-original`. Without `--original`
+    /// the verdict is at most `self-consistent-only`. The redacted projection
+    /// itself is never signed.
+    VerifyRedacted {
+        /// Redacted projection JSON produced by `qat proof redact`.
+        path: PathBuf,
+        /// The exact original signed `.qat-proof` the projection was made from.
+        #[arg(long, value_name = "PROOF")]
+        original: Option<PathBuf>,
+        /// Pin the original ledger Ed25519 public key (64 lowercase hex).
         #[arg(long, value_name = "HEX", alias = "pin-key")]
         public_key: Option<String>,
     },
@@ -702,6 +759,11 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
     let wsl = wsl_status();
     let flutter_ok = toolchain["flutter"].is_string() || toolchain["flutter_path"].is_string();
     let wasm_ok = toolchain["wasm32_wasip2"] == true;
+    let attestation = attestation::collect_attestation(runtime.ledger.key_path());
+    let tpm_state = attestation["tpm"]["state"]
+        .as_str()
+        .unwrap_or("unknown")
+        .to_string();
     let mut warnings = Vec::new();
     if wsl["state"] != "available" {
         warnings.push("WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable.".to_string());
@@ -725,6 +787,12 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         json!({"name": "zword", "ok": zword.is_some(), "required": false, "detail": zword.as_ref().map(|p| p.display().to_string())}),
         json!({"name": "hud_release", "ok": hud.is_some(), "required": false, "detail": hud.as_ref().map(|p| p.display().to_string())}),
         json!({"name": "wsl2", "ok": wsl["state"] == "available", "required": false, "detail": wsl}),
+        json!({
+            "name": "tpm",
+            "ok": tpm_state == "ready",
+            "required": false,
+            "detail": format!("state={tpm_state}; {} (presence/readiness probe only, not attestation)", attestation["tpm"]["detail"].as_str().unwrap_or(""))
+        }),
     ];
     let ok = ledger_valid && wasm_ok;
     json!({
@@ -736,6 +804,9 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         "data_dir": runtime.data_dir.display().to_string(),
         "toolchain": toolchain,
         "hardware": hardware_report(),
+        "attestation": attestation,
+        "tpm": tpm_state,
+        "signing_key": attestation::SIGNING_KEY_LABEL,
         "wsl2": wsl,
         "linux_ring0": {
             "status": "UNVERIFIED",
@@ -858,6 +929,11 @@ pub fn render_doctor(report: &Value) -> String {
                 .join(" ; "))
             .unwrap_or_default()
     ));
+    if report["attestation"].is_object() {
+        lines.extend(attestation::render_attestation_lines(
+            &report["attestation"],
+        ));
+    }
     lines.push(String::new());
     lines.push("LINUX / RING-0".to_string());
     lines.push(format!(
@@ -1638,6 +1714,84 @@ pub fn run(cli: Cli) -> Result<()> {
                     }
                 }
             }
+            ProofCommands::Redact {
+                proof,
+                out,
+                fields,
+                reveal,
+            } => {
+                let raw = std::fs::read_to_string(&proof)
+                    .with_context(|| format!("reading {}", proof.display()))?;
+                let document = redact::build_redacted_projection(&raw, &fields, &reveal)
+                    .with_context(|| format!("redacting {}", proof.display()))?;
+                let pretty = serde_json::to_string_pretty(&document)?;
+                if let Some(parent) = out.parent() {
+                    if !parent.as_os_str().is_empty() {
+                        std::fs::create_dir_all(parent)
+                            .with_context(|| format!("creating {}", parent.display()))?;
+                    }
+                }
+                std::fs::write(&out, format!("{pretty}\n"))
+                    .with_context(|| format!("writing {}", out.display()))?;
+                let redaction_count = document.redactions.len();
+                let revealed = document.openings.len();
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&json!({
+                        "ok": true,
+                        "format": redact::FORMAT,
+                        "proof": proof.display().to_string(),
+                        "out": out.display().to_string(),
+                        "redactions": redaction_count,
+                        "revealed": revealed,
+                        "hidden": redaction_count.saturating_sub(revealed),
+                        "head": document.original.head.clone(),
+                        "ledger_public_key": document.original.ledger_public_key.clone(),
+                        "bundle_hash": document.original.bundle_hash.clone(),
+                        "proof_sha256": document.original.proof_sha256.clone(),
+                        "notice": redact::NOTICE,
+                        "signature_verification": "original-proof-only; the redacted projection is NOT signed",
+                        "verify": format!(
+                            "qat proof verify-redacted {} --original {}",
+                            out.display(),
+                            proof.display()
+                        ),
+                    }))?
+                );
+                Ok(())
+            }
+            ProofCommands::VerifyRedacted {
+                path,
+                original,
+                public_key,
+            } => {
+                let raw = std::fs::read_to_string(&path)
+                    .with_context(|| format!("reading {}", path.display()))?;
+                let document: Value = serde_json::from_str(&raw)
+                    .with_context(|| format!("parsing redacted projection {}", path.display()))?;
+                let original_raw = match &original {
+                    Some(original) => Some(
+                        std::fs::read_to_string(original)
+                            .with_context(|| format!("reading {}", original.display()))?,
+                    ),
+                    None => None,
+                };
+                let pinned = public_key
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|key| !key.is_empty());
+                let report =
+                    redact::verify_redacted_document(&document, original_raw.as_deref(), pinned);
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                if report.ok {
+                    Ok(())
+                } else {
+                    Err(anyhow!(
+                        "redacted projection verification failed: {} error(s)",
+                        report.errors.len()
+                    ))
+                }
+            }
         },
         Some(Commands::Brain { command }) => match command {
             BrainCommands::Decide { input, json: _ } => {
@@ -2010,5 +2164,124 @@ mod tests {
             }) => assert!(!receipt),
             other => panic!("unexpected command: {other:?}"),
         }
+    }
+
+    #[test]
+    fn proof_redact_and_verify_redacted_parse() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "proof",
+            "redact",
+            "--proof",
+            "in.qat-proof",
+            "--out",
+            "out.redacted.json",
+            "--fields",
+            "label,command",
+            "--reveal",
+            "label",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Proof {
+                command:
+                    ProofCommands::Redact {
+                        proof,
+                        out,
+                        fields,
+                        reveal,
+                    },
+            }) => {
+                assert_eq!(proof, PathBuf::from("in.qat-proof"));
+                assert_eq!(out, PathBuf::from("out.redacted.json"));
+                assert_eq!(fields, vec!["label".to_string(), "command".to_string()]);
+                assert_eq!(reveal, vec!["label".to_string()]);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+
+        let cli = Cli::try_parse_from([
+            "qat",
+            "proof",
+            "verify-redacted",
+            "r.json",
+            "--original",
+            "o.qat-proof",
+            "--public-key",
+            "ab",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Proof {
+                command:
+                    ProofCommands::VerifyRedacted {
+                        path,
+                        original,
+                        public_key,
+                    },
+            }) => {
+                assert_eq!(path, PathBuf::from("r.json"));
+                assert_eq!(original, Some(PathBuf::from("o.qat-proof")));
+                assert_eq!(public_key.as_deref(), Some("ab"));
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn proof_redact_then_verify_redacted_cli_roundtrip() {
+        let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof");
+        let raw = std::fs::read_to_string(&fixture).expect("read fixture");
+        let dir = tempfile::tempdir().expect("tempdir");
+        let proof = dir.path().join("input.qat-proof");
+        let out = dir.path().join("projection.redacted.json");
+        std::fs::write(&proof, &raw).expect("write proof");
+
+        let cli = Cli::try_parse_from([
+            "qat",
+            "proof",
+            "redact",
+            "--proof",
+            proof.to_str().expect("proof path"),
+            "--out",
+            out.to_str().expect("out path"),
+            "--fields",
+            "snapshot.records.0.node.label",
+            "--reveal",
+            "snapshot.records.0.node.label",
+        ])
+        .expect("parse redact");
+        run(cli).expect("redact command runs");
+
+        let document: Value =
+            serde_json::from_str(&std::fs::read_to_string(&out).expect("read projection"))
+                .expect("parse projection");
+        assert_eq!(document["format"], redact::FORMAT);
+        assert_eq!(document["openings"].as_array().map(Vec::len), Some(2));
+        assert_eq!(
+            document["projection"]["snapshot"]["records"][0]["node"]["label"]
+                .get(redact::MARKER_KEY)
+                .is_some(),
+            true
+        );
+
+        let verify_cli = Cli::try_parse_from([
+            "qat",
+            "proof",
+            "verify-redacted",
+            out.to_str().expect("out path"),
+            "--original",
+            proof.to_str().expect("proof path"),
+        ])
+        .expect("parse verify-redacted");
+        run(verify_cli).expect("verify-redacted command runs");
+
+        // Without --original the library reports self-consistent-only, not a
+        // signature-backed verification.
+        let report = redact::verify_redacted_document(&document, None, None);
+        assert!(report.ok);
+        assert_eq!(report.verdict, "self-consistent-only");
+        assert!(!report.anchored);
     }
 }
