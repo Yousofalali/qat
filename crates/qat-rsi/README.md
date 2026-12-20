@@ -50,7 +50,11 @@ SynthesisRequest ──► Synthesizer ──► Rust guest source
   `runtime.authorize("synthesize", ScopeTarget::Process("cargo"))` before the
   host build. The Cargo subprocess starts with a cleared environment and
   restores only `BUILD_ENV_ALLOWLIST` (`PATH`, `RUSTUP_HOME`,
-  `HOME`/`USERPROFILE`, temp dirs, and the Windows MSVC linker variables).
+  `HOME`/`USERPROFILE`, temp dirs, Windows MSVC linker variables, and
+  `ProgramFiles` so rustc can run `vswhere`). When Visual Studio is installed,
+  the host MSVC `link.exe` is prepended to `PATH` and pinned with
+  `CARGO_TARGET_*_PC_WINDOWS_MSVC_LINKER` so Git Bash cannot substitute
+  Coreutils `link.exe`.
   `CARGO_HOME` is replaced with an isolated directory that reuses the registry
   cache and does not copy the operator `config.toml`. Guest checks ignore
   whitespace and comments, so `include_bytes ! (` and `env ! (` are rejected.

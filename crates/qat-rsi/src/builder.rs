@@ -326,6 +326,11 @@ pub const BUILD_ENV_ALLOWLIST: &[&str] = &[
     "UniversalCRTSdkDir",
     "UCRTVersion",
     "WindowsLibPath",
+    "VCToolsVersion",
+    // rustc locates vswhere.exe under these directories when vcvars is not set.
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "ProgramW6432",
 ];
 
 /// Drop the inherited environment and restore only [`BUILD_ENV_ALLOWLIST`].
@@ -343,6 +348,8 @@ pub fn apply_confined_build_env(command: &mut Command) {
     if let Some(path) = confined_path() {
         command.env("PATH", path);
     }
+    #[cfg(windows)]
+    pin_host_msvc_linker(command);
     if let Ok(cargo_home) = isolated_cargo_home() {
         command.env("CARGO_HOME", cargo_home);
     }
@@ -351,16 +358,130 @@ pub fn apply_confined_build_env(command: &mut Command) {
 
 fn confined_path() -> Option<OsString> {
     let current = std::env::var_os("PATH")?;
-    let Some(tools) = std::env::var_os("VCToolsInstallDir") else {
+    let Some(link) = find_msvc_link_exe() else {
         return Some(current);
     };
-    let linker_dir = PathBuf::from(tools).join("bin").join("Hostx64").join("x64");
-    if !linker_dir.join("link.exe").is_file() {
+    let Some(linker_dir) = link.parent() else {
         return Some(current);
-    }
-    let mut paths = vec![linker_dir];
+    };
+    let mut paths = vec![linker_dir.to_path_buf()];
     paths.extend(std::env::split_paths(&current));
     std::env::join_paths(paths).ok()
+}
+
+/// Host build scripts compile for the MSVC triple. Pin that linker so a Git
+/// Bash `PATH` cannot substitute Coreutils `link.exe`.
+#[cfg(windows)]
+fn pin_host_msvc_linker(command: &mut Command) {
+    let Some(link) = find_msvc_link_exe() else {
+        return;
+    };
+    if let Some(key) = host_msvc_linker_env() {
+        command.env(key, link);
+    }
+}
+
+#[cfg(windows)]
+fn host_msvc_linker_env() -> Option<&'static str> {
+    match std::env::consts::ARCH {
+        "x86_64" => Some("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER"),
+        "aarch64" => Some("CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"),
+        "x86" => Some("CARGO_TARGET_I686_PC_WINDOWS_MSVC_LINKER"),
+        _ => None,
+    }
+}
+
+fn find_msvc_link_exe() -> Option<PathBuf> {
+    #[cfg(not(windows))]
+    {
+        None
+    }
+    #[cfg(windows)]
+    {
+        linker_from_vc_tools_dir().or_else(linker_from_vswhere)
+    }
+}
+
+#[cfg(windows)]
+fn linker_from_vc_tools_dir() -> Option<PathBuf> {
+    let tools = PathBuf::from(std::env::var_os("VCToolsInstallDir")?);
+    link_exe_in_tools_dir(&tools)
+}
+
+#[cfg(windows)]
+fn linker_from_vswhere() -> Option<PathBuf> {
+    let program_files = std::env::var_os("ProgramFiles(x86)")
+        .or_else(|| std::env::var_os("ProgramFiles"))
+        .or_else(|| std::env::var_os("ProgramW6432"))?;
+    let vswhere = PathBuf::from(program_files)
+        .join("Microsoft Visual Studio")
+        .join("Installer")
+        .join("vswhere.exe");
+    if !vswhere.is_file() {
+        return None;
+    }
+    let output = Command::new(vswhere)
+        .args([
+            "-latest",
+            "-products",
+            "*",
+            "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property",
+            "installationPath",
+        ])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let install = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if install.is_empty() {
+        return None;
+    }
+    latest_link_exe_under_vs(Path::new(&install))
+}
+
+#[cfg(windows)]
+fn latest_link_exe_under_vs(vs_install: &Path) -> Option<PathBuf> {
+    let msvc_root = vs_install.join("VC").join("Tools").join("MSVC");
+    let mut versions: Vec<PathBuf> = fs::read_dir(msvc_root)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    versions.sort();
+    versions
+        .into_iter()
+        .rev()
+        .find_map(|version| link_exe_in_tools_dir(&version))
+}
+
+#[cfg(windows)]
+fn link_exe_in_tools_dir(tools: &Path) -> Option<PathBuf> {
+    let (host, target) = match std::env::consts::ARCH {
+        "x86_64" => ("Hostx64", "x64"),
+        "aarch64" => ("Hostarm64", "arm64"),
+        "x86" => ("Hostx86", "x86"),
+        _ => return None,
+    };
+    let preferred = tools.join("bin").join(host).join(target).join("link.exe");
+    if preferred.is_file() {
+        return Some(preferred);
+    }
+    for host_dir in ["Hostx64", "Hostarm64", "Hostx86"] {
+        for target_dir in ["x64", "arm64", "x86"] {
+            let candidate = tools
+                .join("bin")
+                .join(host_dir)
+                .join(target_dir)
+                .join("link.exe");
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
 }
 
 fn isolated_cargo_home() -> Result<PathBuf, RsiError> {

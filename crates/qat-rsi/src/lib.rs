@@ -211,5 +211,25 @@ mod tests {
             "isolated Cargo home must not reuse the operator config"
         );
         std::env::remove_var("QAT_RSI_SECRET_SENTINEL");
+        #[cfg(windows)]
+        {
+            let linker = command.get_envs().find(|(key, _)| {
+                *key == "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER"
+                    || *key == "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"
+                    || *key == "CARGO_TARGET_I686_PC_WINDOWS_MSVC_LINKER"
+            });
+            let (_, Some(path)) = linker.expect("confined build must pin the MSVC linker");
+            let path = std::path::Path::new(path);
+            assert!(
+                path.is_file(),
+                "pinned MSVC linker must exist: {}",
+                path.display()
+            );
+            assert_eq!(
+                path.file_name().and_then(|name| name.to_str()),
+                Some("link.exe"),
+                "pinned linker must be MSVC link.exe"
+            );
+        }
     }
 }
