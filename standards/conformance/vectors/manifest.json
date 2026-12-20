@@ -11,7 +11,7 @@
     "wasm_sha256": "1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2",
     "wasm_bytes": 407999,
     "shim": "docs/wasm/verify_shim.js",
-    "shim_sha256": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",
+    "shim_sha256": "36866a7f9e43453264099afbf73fd9d12a6199e0ebdb334cadedfae53eb72c3b",
     "report_schema": "qat-verify-report/1",
     "runner": "node (verified with v24.20.0); WebAssembly.instantiate via docs/wasm/verify_shim.js; no network"
   },

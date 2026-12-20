@@ -24,7 +24,7 @@
     return out;
   }
 
-  async function run(wasmSource, inputText) {
+  async function run(wasmSource, inputText, options) {
     let bytes;
     if (wasmSource instanceof ArrayBuffer) bytes = new Uint8Array(wasmSource);
     else if (ArrayBuffer.isView(wasmSource)) bytes = new Uint8Array(wasmSource.buffer, wasmSource.byteOffset, wasmSource.byteLength);
@@ -37,6 +37,8 @@
     const enc = new TextEncoder();
     const dec = new TextDecoder('utf-8');
     const input = enc.encode(inputText == null ? '' : String(inputText));
+    const publicKey = options && options.publicKey ? String(options.publicKey) : '';
+    const envEntries = publicKey ? [enc.encode('QAT_PUBLIC_KEY=' + publicKey + '\0')] : [];
     let inPos = 0;
     let mem = null;
     const outChunks = [];
@@ -79,8 +81,22 @@
         w32(nread, total);
         return 0;
       },
-      environ_sizes_get(countPtr, sizePtr) { w32(countPtr, 0); w32(sizePtr, 0); return 0; },
-      environ_get() { return 0; },
+      environ_sizes_get(countPtr, sizePtr) {
+        let size = 0;
+        for (const entry of envEntries) size += entry.length;
+        w32(countPtr, envEntries.length);
+        w32(sizePtr, size);
+        return 0;
+      },
+      environ_get(environPtr, bufPtr) {
+        let buf = bufPtr;
+        for (let i = 0; i < envEntries.length; i++) {
+          w32(environPtr + i * 4, buf);
+          new Uint8Array(mem.buffer, buf, envEntries[i].length).set(envEntries[i]);
+          buf += envEntries[i].length;
+        }
+        return 0;
+      },
       clock_time_get(_id, _precision, ptr) {
         const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
         const ns = BigInt(Math.floor(now)) * 1000000n;

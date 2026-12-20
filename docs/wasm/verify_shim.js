@@ -68,11 +68,13 @@
     return { module: await WebAssembly.compile(bytes), bytes: bytes.length };
   }
 
-  async function run(wasmSource, inputText) {
+  async function run(wasmSource, inputText, options) {
     var prepared = await compile(wasmSource);
     var encoder = new TextEncoder();
     var decoder = new TextDecoder('utf-8');
     var input = encoder.encode(inputText == null ? '' : String(inputText));
+    var publicKey = options && options.publicKey ? String(options.publicKey) : '';
+    var envEntries = publicKey ? [encoder.encode('QAT_PUBLIC_KEY=' + publicKey + '\0')] : [];
     var inPos = 0;
     var memory = null;
     var outChunks = [];
@@ -117,11 +119,21 @@
         return 0;
       },
       environ_sizes_get: function (countPtr, sizePtr) {
-        w32(countPtr, 0);
-        w32(sizePtr, 0);
+        var size = 0;
+        for (var e = 0; e < envEntries.length; e++) size += envEntries[e].length;
+        w32(countPtr, envEntries.length);
+        w32(sizePtr, size);
         return 0;
       },
-      environ_get: function () { return 0; },
+      environ_get: function (environPtr, bufPtr) {
+        var buf = bufPtr;
+        for (var i = 0; i < envEntries.length; i++) {
+          w32(environPtr + i * 4, buf);
+          new Uint8Array(memory.buffer, buf, envEntries[i].length).set(envEntries[i]);
+          buf += envEntries[i].length;
+        }
+        return 0;
+      },
       clock_time_get: function (_id, _precision, ptr) {
         var now = (typeof performance !== 'undefined' && performance.now)
           ? performance.now()
@@ -165,8 +177,8 @@
     };
   }
 
-  async function verify(wasmSource, inputText) {
-    var result = await run(wasmSource, inputText);
+  async function verify(wasmSource, inputText, options) {
+    var result = await run(wasmSource, inputText, options);
     if (!result.report) {
       throw new Error(
         'qat_verify.wasm did not return a JSON report (exit ' +

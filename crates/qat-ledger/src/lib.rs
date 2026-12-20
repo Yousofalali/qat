@@ -85,7 +85,9 @@
 //!
 //! // Signed Sijill proof: self-contained and cryptographically verifiable.
 //! let proof = ledger.export_sijill("")?;
-//! proof.verify()?;
+//! proof.verify()?; // self-consistency under the embedded key, not a full pass
+//! let trust = proof.check_trust(Some(&ledger.public_key_hex()));
+//! assert!(trust.ok && trust.identity_verified);
 //! proof.verify_with_public_key(&ledger.public_key_hex())?;
 //! let json = proof.to_json_pretty();
 //! let markdown = proof.to_markdown();
@@ -186,15 +188,19 @@
 //! [`SijillBundle::verify`] re-checks the entire chain, every record hash and
 //! signature, parent/endpoint references, snapshot-map consistency, the head,
 //! the `as_of_us` bound, and the bundle signature **without** the ledger
-//! database. [`SijillBundle::verify_with_public_key`] additionally pins the
-//! expected ledger key. [`SijillBundle::to_markdown`] renders the proof for
-//! review and prints its self-verification verdict; [`SijillBundle::to_json_pretty`]
-//! is the authoritative `.qat-proof` JSON form. [`verify_sijill_json`] parses
-//! and verifies a `.qat-proof` document in one step.
+//! database. `Ok` from that call is self-consistency under the embedded key.
+//! [`SijillBundle::check_trust`] returns the machine-readable result: `ok` is
+//! true only when a caller-supplied pin matches. [`SijillBundle::verify_with_public_key`]
+//! additionally pins the expected ledger key. [`SijillBundle::to_markdown`]
+//! renders the proof for review and prints its self-verification verdict;
+//! [`SijillBundle::to_json_pretty`] is the authoritative `.qat-proof` JSON
+//! form. [`verify_sijill_json`] parses a `.qat-proof` document and checks
+//! self-consistency.
 //!
 //! Note that self-contained verification establishes internal consistency and
 //! possession of the embedded signing key, not that the key is the identity you
-//! expect — use [`SijillBundle::verify_with_public_key`] for that.
+//! expect — use [`SijillBundle::check_trust`] or
+//! [`SijillBundle::verify_with_public_key`] for that.
 
 #![forbid(unsafe_code)]
 
@@ -217,4 +223,4 @@ pub use model::{
     EdgeDraft, EvidenceClass, IntegrityReport, LedgerEdge, LedgerNode, LedgerRecord, NodeDraft,
     NodeKind, RecordType, Snapshot, GENESIS_HASH, LEDGER_FORMAT, SCHEMA_VERSION, SIJILL_FORMAT,
 };
-pub use sijill::{verify_sijill_json, SijillBundle};
+pub use sijill::{verify_sijill_json, ProofTrustReport, SijillBundle};

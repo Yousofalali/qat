@@ -13,8 +13,10 @@ pub const REPORT_SCHEMA: &str = "qat-verify-report/1";
 /// Verifier identity written into every report.
 pub const VERIFIER: &str = concat!("qat-verify-wasm ", env!("CARGO_PKG_VERSION"));
 
-/// Top-level verdict: every check passed.
+/// Top-level verdict: every check passed and the caller pinned the ledger key.
 pub const VERDICT_VALID: &str = "valid";
+/// Top-level verdict: the bundle is self-consistent, and no pin was supplied.
+pub const VERDICT_UNPINNED: &str = "unpinned";
 /// Top-level verdict: the bundle parsed but at least one verification check failed.
 pub const VERDICT_INVALID: &str = "invalid";
 /// Top-level verdict: the input was not a parsable `.qat-proof` document.
@@ -173,9 +175,19 @@ pub struct VerifyReport {
     pub schema: &'static str,
     /// Verifier identity ([`VERIFIER`]).
     pub verifier: &'static str,
-    /// `true` only when the verdict is `valid`.
+    /// `true` only when the proof is self-consistent and signed by the pinned key.
     pub ok: bool,
-    /// `valid`, `invalid` or `error`.
+    /// True when every chain, digest, signature, and bundle check succeeds.
+    pub self_consistent: bool,
+    /// True only when a pin was supplied and matches the ledger key.
+    pub identity_verified: bool,
+    /// `pinned`, `unpinned`, `mismatch`, or `invalid`.
+    pub trust: &'static str,
+    /// Caller-supplied pin, lowercased, when one was given.
+    pub pinned_public_key: Option<String>,
+    /// True only for a pinned full pass.
+    pub key_pinned: bool,
+    /// `valid`, `unpinned`, `invalid` or `error`.
     pub verdict: &'static str,
     /// `None` when valid; otherwise the exact verifier error text
     /// (`sijill proof verification failed: ...` or `record codec error: ...`).
@@ -210,6 +222,11 @@ impl VerifyReport {
             schema: REPORT_SCHEMA,
             verifier: VERIFIER,
             ok: false,
+            self_consistent: false,
+            identity_verified: false,
+            trust: "invalid",
+            pinned_public_key: None,
+            key_pinned: false,
             verdict: VERDICT_ERROR,
             error: Some(message.clone()),
             format: None,

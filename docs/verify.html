@@ -622,6 +622,10 @@ body.verify { overflow-x: hidden; }
           </div>
           <p class="drop-status" id="wasmStatus" role="status">Loading qat_verify.wasm…</p>
         </div>
+        <label class="hint" for="pinKey">Ledger public key to pin (64 hex). A full pass requires this key. The key inside the proof is not a pin.</label>
+        <input id="pinKey" type="text" spellcheck="false" autocomplete="off" placeholder="64-hex ledger public key" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);background:rgba(2,4,6,.68);color:#cbd9da;font:12px var(--mono)" />
+        <button type="button" class="btn btn-small" id="verifyPinBtn" style="margin-top:8px">Verify with this key</button>
+        <p class="hint">Bundled sample expected key: <code>4d140bbc2c081e3e59bd6eb1a0199c52b717d8ecc0123c648b029bc60cdb92d2</code>. Paste it to pin the sample. Loading the sample without a pin reports self-consistency only.</p>
         <p class="inline-error" id="globalError" role="alert" hidden></p>
       </section>
 
@@ -833,7 +837,7 @@ body.verify { overflow-x: hidden; }
           <h3>Not claimed</h3>
           <ul>
             <li>No SQLite ledger, <code>QAT_HOME</code> or private key is read. This is the portable proof format, verified offline — not a live database check.</li>
-            <li>The embedded public key is trusted. Self-consistency is not identity: pin a known ledger key out of band if that matters.</li>
+            <li>A self-consistent proof is not a full pass. <code>ok</code> and the Verified badge require the ledger public key pasted above to match. The key embedded in the proof is not trusted by itself.</li>
             <li>No revocation, freshness, transparency-log inclusion or external timestamp authority. <code>issued_at_us</code> is the exporter's clock.</li>
             <li>No network requests. No model calls. Nothing is uploaded — the proof stays in this tab.</li>
             <li>JSON whitespace and key order are deliberately not covered (the canonical bytes are); changing them does not invalidate a proof.</li>
@@ -1653,6 +1657,8 @@ body.verify { overflow-x: hidden; }
       var first = raw.first_invalid != null ? raw.first_invalid : deriveFirstInvalid(raw);
       return {
         ok: raw.ok,
+        self_consistent: raw.self_consistent === true,
+        trust: raw.trust || '',
         records: typeof raw.records === 'number' ? raw.records : ((raw.snapshot && typeof raw.snapshot.record_count === 'number') ? raw.snapshot.record_count : recs.length),
         head: raw.head != null ? raw.head : ((raw.snapshot && raw.snapshot.head) || ''),
         verified: raw.verified != null ? !!raw.verified : raw.ok,
@@ -1684,9 +1690,10 @@ body.verify { overflow-x: hidden; }
   /* ---------- result header ---------- */
   function renderResult(report, run, source, proof, fileSha) {
     var ok = report.ok === true;
+    var unpinned = !ok && report.self_consistent === true && report.trust === 'unpinned';
     $('resultSection').hidden = false;
-    $('resultBanner').setAttribute('data-verdict', ok ? 'valid' : 'invalid');
-    $('verdict').textContent = ok ? 'VERIFIED' : 'INVALID';
+    $('resultBanner').setAttribute('data-verdict', ok ? 'valid' : (unpinned ? 'unpinned' : 'invalid'));
+    $('verdict').textContent = ok ? 'VERIFIED' : (unpinned ? 'SELF-CONSISTENT' : 'INVALID');
     $('verdictDetail').textContent = 'qat_verify.wasm · verdict ' + ((state.richReport && state.richReport.verdict) || (ok ? 'valid' : 'invalid')) + ' · exit ' + run.exitCode;
     $('sourceLine').textContent = (source || 'proof') + ' · ' + (state.rawText ? state.rawText.length.toLocaleString('en-US') : '0') + ' chars' + (fileSha ? ' · SHA-256 ' + shortHex(fileSha, 16) : '');
 
@@ -1719,6 +1726,12 @@ body.verify { overflow-x: hidden; }
     var tamperBox = $('tamperBox');
     if (ok) {
       tamperBox.hidden = true;
+    } else if (unpinned) {
+      tamperBox.hidden = false;
+      $('tamperTitle').textContent = 'Self-consistent only';
+      $('tamperReason').textContent = 'The proof is internally consistent under the key embedded in it. That is not a full pass. Paste the ledger public key and verify again.';
+      $('errorCount').textContent = '0';
+      $('errorList').innerHTML = '';
     } else {
       tamperBox.hidden = false;
       var fi = report.first_invalid;
@@ -2405,8 +2418,9 @@ body.verify { overflow-x: hidden; }
     try {
       var bytes = state.bytes;
       if (!bytes) { bytes = await fetchWasmBytes(); state.bytes = bytes; }
+      var pin = ($('pinKey') && $('pinKey').value || '').trim().toLowerCase();
       var run = window.QatVerifyWasm
-        ? await window.QatVerifyWasm.run(bytes, text)
+        ? await window.QatVerifyWasm.run(bytes, text, pin ? { publicKey: pin } : undefined)
         : await window.QatBrainWasm.run(bytes, text);
       var rawReport = run.report || null;
       if (!rawReport) {
@@ -2452,7 +2466,7 @@ body.verify { overflow-x: hidden; }
         state.selected = null;
       }
       updateAll();
-      setWasmStatus(wasmIdentity() + ' · ' + (report.ok ? 'verified' : 'verification failed') + ' in your browser', report.ok);
+      setWasmStatus(wasmIdentity() + ' · ' + (report.ok ? 'pinned pass' : (report.trust === 'unpinned' ? 'self-consistent only' : 'verification failed')) + ' in your browser', report.ok);
       if (opts && opts.scroll) {
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         $('resultSection').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -2600,6 +2614,13 @@ body.verify { overflow-x: hidden; }
     var input = $('fileInput');
 
     $('chooseBtn').addEventListener('click', function (ev) { ev.stopPropagation(); input.click(); });
+    $('verifyPinBtn').addEventListener('click', function () {
+      if (!state.rawText) {
+        showGlobalError('Load a .qat-proof before pinning a ledger key.');
+        return;
+      }
+      verifyText(state.rawText, state.source || 'proof', { scroll: true });
+    });
     input.addEventListener('change', function () {
       var file = input.files && input.files[0];
       if (file) { verifyFile(file); }

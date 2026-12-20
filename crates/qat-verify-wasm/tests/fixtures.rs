@@ -28,8 +28,14 @@ fn clean_vector_verifies_with_full_per_record_report() {
         report.verifier,
         concat!("qat-verify-wasm ", env!("CARGO_PKG_VERSION"))
     );
-    assert!(report.ok, "clean vector must verify: {:?}", report.error);
-    assert_eq!(report.verdict, "valid");
+    assert!(
+        report.self_consistent,
+        "clean vector must be self-consistent: {:?}",
+        report.error
+    );
+    assert!(!report.ok, "unpinned self-consistency is not a full pass");
+    assert_eq!(report.verdict, "unpinned");
+    assert_eq!(report.trust, "unpinned");
     assert_eq!(report.error, None);
     assert!(report.issues.is_empty());
     assert!(report.flagged_records.is_empty());
@@ -148,8 +154,13 @@ fn smoke_final_proof_from_release_cli_verifies() {
         "c4a220bfd97ff94e12b84d55bf4da6885d0a1f1e92574354f91cd157862f1710"
     );
     let report = inspect_json(&text);
-    assert!(report.ok, "smoke proof must verify: {:?}", report.error);
-    assert_eq!(report.verdict, "valid");
+    assert!(
+        report.self_consistent,
+        "smoke proof must be self-consistent: {:?}",
+        report.error
+    );
+    assert!(!report.ok);
+    assert_eq!(report.verdict, "unpinned");
     assert_eq!(report.records.len(), 1);
     assert_eq!(report.flagged_records, Vec::<usize>::new());
     let snapshot = report.snapshot.as_ref().unwrap();
@@ -211,11 +222,12 @@ fn bench_v0_300_record_clean_proof_verifies() {
     );
     let report = inspect_json(&text);
     assert!(
-        report.ok,
-        "bench clean proof must verify: {:?}",
+        report.self_consistent,
+        "bench clean proof must be self-consistent: {:?}",
         report.error
     );
-    assert_eq!(report.verdict, "valid");
+    assert!(!report.ok);
+    assert_eq!(report.verdict, "unpinned");
     assert_eq!(report.records.len(), 300);
     assert!(report.flagged_records.is_empty());
     assert!(report.issues.is_empty());
@@ -288,4 +300,26 @@ fn bench_v0_tampered_proof_is_rejected_with_mirror_partition_issues() {
     assert_eq!(report.error.as_deref(), Some(expected_error.as_str()));
     let err = SijillBundle::verify_json(&text).expect_err("tampered proof must not verify");
     assert_eq!(err.to_string(), expected_error);
+}
+
+#[test]
+fn pinned_clean_vector_is_the_only_full_pass() {
+    let text = read_fixture(CLEAN_VECTOR);
+    let unpinned = inspect_json(&text);
+    assert!(unpinned.self_consistent);
+    assert!(!unpinned.ok);
+    assert_eq!(unpinned.trust, "unpinned");
+
+    let pinned = qat_verify_wasm::inspect_json_with_public_key(&text, Some(CLEAN_KEY));
+    assert!(pinned.ok);
+    assert!(pinned.self_consistent);
+    assert!(pinned.identity_verified);
+    assert_eq!(pinned.trust, "pinned");
+    assert_eq!(pinned.verdict, "valid");
+
+    let mismatch = qat_verify_wasm::inspect_json_with_public_key(&text, Some(&"11".repeat(32)));
+    assert!(mismatch.self_consistent);
+    assert!(!mismatch.ok);
+    assert_eq!(mismatch.trust, "mismatch");
+    assert_eq!(mismatch.verdict, "invalid");
 }

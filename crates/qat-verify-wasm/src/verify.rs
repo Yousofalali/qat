@@ -19,7 +19,7 @@ use crate::model::{
 };
 use crate::report::{
     Check, RecordChecks, RecordReport, SnapshotSummary, VerifyReport, REPORT_SCHEMA,
-    VERDICT_INVALID, VERDICT_VALID, VERIFIER,
+    VERDICT_INVALID, VERDICT_UNPINNED, VERDICT_VALID, VERIFIER,
 };
 
 /// A verification failure with the same `Display` text as the corresponding
@@ -75,9 +75,11 @@ impl SijillBundle {
 }
 
 /// Verify a parsed bundle, returning the ledger's joined diagnostics on failure.
+///
+/// `Ok` is self-consistency under the embedded key, not a full pass.
 pub fn verify_bundle(bundle: &SijillBundle) -> Result<(), VerifyError> {
     let report = analyze_bundle(bundle);
-    if report.ok {
+    if report.self_consistent {
         Ok(())
     } else {
         Err(VerifyError::ProofInvalid(report.issues.join("; ")))
@@ -86,9 +88,16 @@ pub fn verify_bundle(bundle: &SijillBundle) -> Result<(), VerifyError> {
 
 /// Parse and inspect a `.qat-proof` JSON document. Never fails: malformed
 /// input becomes a report with `verdict: "error"` and `ok: false`.
+///
+/// Without a pin, a self-consistent proof is `trust: "unpinned"` and `ok: false`.
 pub fn inspect_json(json: &str) -> VerifyReport {
+    inspect_json_with_public_key(json, None)
+}
+
+/// Parse and inspect a proof, pinning `public_key` when the caller supplies one.
+pub fn inspect_json_with_public_key(json: &str, public_key: Option<&str>) -> VerifyReport {
     match SijillBundle::from_json(json) {
-        Ok(bundle) => analyze_bundle(&bundle),
+        Ok(bundle) => analyze_bundle_with_pin(&bundle, public_key),
         Err(error) => VerifyReport::for_error(error.to_string()),
     }
 }
@@ -117,6 +126,14 @@ fn short_id(id: &str) -> String {
 /// `SijillBundle::verify` would join with `"; "`; the per-record `issues`
 /// vectors partition the record-localised entries in the same order.
 pub fn analyze_bundle(bundle: &SijillBundle) -> VerifyReport {
+    analyze_bundle_with_pin(bundle, None)
+}
+
+/// Verify a bundle and apply an optional ledger-key pin.
+pub fn analyze_bundle_with_pin(
+    bundle: &SijillBundle,
+    pinned_public_key: Option<&str>,
+) -> VerifyReport {
     let snapshot = &bundle.snapshot;
     let mut issues: Vec<String> = Vec::new();
     let mut checks: Vec<Check> = Vec::new();
@@ -537,21 +554,57 @@ pub fn analyze_bundle(bundle: &SijillBundle) -> VerifyReport {
         detail: bundle_signature_detail,
     });
 
-    let ok = issues.is_empty();
-    let error = if ok {
-        None
+    let self_consistent = issues.is_empty();
+    let pinned = pinned_public_key
+        .map(str::trim)
+        .filter(|key| !key.is_empty())
+        .map(str::to_ascii_lowercase);
+    let identity_verified = self_consistent
+        && pinned
+            .as_deref()
+            .is_some_and(|expected| expected == bundle.ledger_public_key);
+    let trust = if !self_consistent {
+        "invalid"
+    } else if pinned.is_none() {
+        "unpinned"
+    } else if identity_verified {
+        "pinned"
     } else {
+        "mismatch"
+    };
+    let ok = identity_verified;
+    let error = if !self_consistent {
         Some(format!(
             "sijill proof verification failed: {}",
             issues.join("; ")
         ))
+    } else if trust == "mismatch" {
+        Some(format!(
+            "bundle was signed by {} but the pinned public key is {}",
+            bundle.ledger_public_key,
+            pinned.as_deref().unwrap_or("")
+        ))
+    } else {
+        None
+    };
+    let verdict = if ok {
+        VERDICT_VALID
+    } else if trust == "unpinned" {
+        VERDICT_UNPINNED
+    } else {
+        VERDICT_INVALID
     };
 
     VerifyReport {
         schema: REPORT_SCHEMA,
         verifier: VERIFIER,
         ok,
-        verdict: if ok { VERDICT_VALID } else { VERDICT_INVALID },
+        self_consistent,
+        identity_verified,
+        trust,
+        pinned_public_key: pinned,
+        key_pinned: identity_verified,
+        verdict,
         error,
         format: Some(bundle.format.clone()),
         issued_at_us: Some(bundle.issued_at_us),

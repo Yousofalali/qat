@@ -26,7 +26,10 @@
 //!   it.
 //!
 //! Self-contained verification proves internal consistency and possession of
-//! the embedded signing key. To anchor a proof to an identity you already
+//! the embedded signing key. [`SijillBundle::verify`] returning `Ok` is that
+//! self-consistency check, not a full pass. [`SijillBundle::check_trust`] is
+//! the machine-readable result: `ok` is true only when a caller-supplied pin
+//! matches the ledger key. To anchor a proof to an identity you already
 //! trust, call [`SijillBundle::verify_with_public_key`] with the ledger's
 //! public key obtained out of band (for example from the runtime that created
 //! the ledger).
@@ -111,11 +114,13 @@ impl SijillBundle {
         Ok(canonical_json(&value))
     }
 
-    /// Verify the bundle end to end, using the public key embedded in it.
+    /// Check internal consistency using the public key embedded in the bundle.
     ///
     /// Returns `Ok(())` only when every chain, digest, signature, graph,
-    /// snapshot-consistency, and bundle-signature check succeeds. On failure
-    /// the error lists the diagnostics.
+    /// snapshot-consistency, and bundle-signature check succeeds. `Ok` is
+    /// self-consistency, not a full pass: any key can sign a consistent
+    /// bundle. Use [`SijillBundle::check_trust`] for the result a consumer
+    /// should display. On failure the error lists the diagnostics.
     pub fn verify(&self) -> Result<(), LedgerError> {
         let mut issues: Vec<String> = Vec::new();
 
@@ -234,11 +239,63 @@ impl SijillBundle {
             .map_err(|error| LedgerError::Codec(format!("cannot parse sijill proof JSON: {error}")))
     }
 
-    /// Parse and verify a `.qat-proof` JSON document, returning the bundle.
+    /// Parse a `.qat-proof` JSON document and check internal consistency.
+    ///
+    /// `Ok` means the bundle is self-consistent under its embedded key. It is
+    /// not a full pass. Use [`SijillBundle::check_trust`] to separate that
+    /// result from a pinned identity check.
     pub fn verify_json(json: &str) -> Result<Self, LedgerError> {
         let bundle = Self::from_json(json)?;
         bundle.verify()?;
         Ok(bundle)
+    }
+
+    /// Separate self-consistency from a pinned identity check.
+    ///
+    /// `ok` and `identity_verified` are true only when `pinned_public_key` is
+    /// supplied and equals this bundle's ledger key, and [`Self::verify`]
+    /// succeeds. A missing pin leaves a self-consistent bundle at
+    /// `trust: "unpinned"` with `ok: false`. A pin that does not match is
+    /// `trust: "mismatch"`. An inconsistent bundle is `trust: "invalid"`.
+    pub fn check_trust(&self, pinned_public_key: Option<&str>) -> ProofTrustReport {
+        let consistency = self.verify();
+        let self_consistent = consistency.is_ok();
+        let mut issues = match consistency {
+            Ok(()) => Vec::new(),
+            Err(LedgerError::ProofInvalid(message)) => {
+                message.split("; ").map(str::to_string).collect()
+            }
+            Err(error) => vec![error.to_string()],
+        };
+        let pinned = pinned_public_key
+            .map(str::trim)
+            .filter(|key| !key.is_empty())
+            .map(str::to_ascii_lowercase);
+        let (identity_verified, trust) = match pinned.as_deref() {
+            None if self_consistent => (false, "unpinned"),
+            None => (false, "invalid"),
+            Some(expected) if self_consistent && expected == self.ledger_public_key => {
+                (true, "pinned")
+            }
+            Some(expected) if self_consistent => {
+                issues.push(format!(
+                    "bundle was signed by {} but the pinned public key is {expected}",
+                    self.ledger_public_key
+                ));
+                (false, "mismatch")
+            }
+            Some(_) => (false, "invalid"),
+        };
+        ProofTrustReport {
+            ok: identity_verified,
+            self_consistent,
+            identity_verified,
+            trust,
+            ledger_public_key: self.ledger_public_key.clone(),
+            pinned_public_key: pinned,
+            key_pinned: identity_verified,
+            issues,
+        }
     }
 
     /// Pretty-printed JSON for writing a `.qat-proof` file.
@@ -460,9 +517,32 @@ impl SijillBundle {
     }
 }
 
-/// Parse and verify a `.qat-proof` JSON document.
+/// Parse a `.qat-proof` JSON document and check internal consistency.
+///
+/// `Ok` is self-consistency under the embedded key, not a full pass.
 pub fn verify_sijill_json(json: &str) -> Result<SijillBundle, LedgerError> {
     SijillBundle::verify_json(json)
+}
+
+/// Machine-readable proof check. `ok` is true only for a pinned match.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProofTrustReport {
+    /// True only when the proof is self-consistent and signed by the pinned key.
+    pub ok: bool,
+    /// True when every chain, digest, signature, and bundle check succeeds.
+    pub self_consistent: bool,
+    /// True only when a pin was supplied and matches the ledger key.
+    pub identity_verified: bool,
+    /// `pinned`, `unpinned`, `mismatch`, or `invalid`.
+    pub trust: &'static str,
+    /// Ledger key embedded in the bundle.
+    pub ledger_public_key: String,
+    /// Caller-supplied pin, lowercased, when one was given.
+    pub pinned_public_key: Option<String>,
+    /// True only for a pinned full pass.
+    pub key_pinned: bool,
+    /// Consistency diagnostics, plus a pin mismatch when the bundle is otherwise consistent.
+    pub issues: Vec<String>,
 }
 
 fn utc_text(micros: i64) -> String {
