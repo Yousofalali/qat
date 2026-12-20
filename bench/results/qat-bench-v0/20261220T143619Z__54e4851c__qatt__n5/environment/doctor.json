@@ -1,0 +1,165 @@
+{
+  "checks": [
+    {
+      "detail": [],
+      "name": "ledger_integrity",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "rustup target",
+      "name": "wasm32_wasip2",
+      "ok": true,
+      "required": true
+    },
+    {
+      "detail": "Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git | Framework • revision 493b58a7f9 (10 days ago) • 2026-12-10 11:52:49 -0800 | Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (10 days ago) • 2026-12-10 00:27:21.000Z | Tools • Dart 3.14.3 • DevTools 2.61.0",
+      "name": "flutter_toolchain",
+      "ok": true,
+      "required": false
+    },
+    {
+      "detail": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe",
+      "name": "zword",
+      "ok": true,
+      "required": false
+    },
+    {
+      "detail": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
+      "name": "hud_release",
+      "ok": true,
+      "required": false
+    },
+    {
+      "detail": {
+        "exit_code": 50,
+        "reason": "Windows Subsystem for Linux is not installed on this host",
+        "state": "unavailable"
+      },
+      "name": "wsl2",
+      "ok": false,
+      "required": false
+    }
+  ],
+  "component": "qat-doctor",
+  "data_dir": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home",
+  "fixes": [],
+  "generated_utc": "2026-12-20T14:36:22.188Z",
+  "hardware": {
+    "directml_build_supported": true,
+    "gpus": [
+      "Intel(R) Arc(TM) 140T GPU (16GB)"
+    ],
+    "intel_arc_igpu": true,
+    "intel_npu_candidate": true,
+    "npus": [
+      "Intel(R) AI Boost",
+      "Microsoft Input Configuration Device"
+    ],
+    "nvidia_cuda_candidate": false
+  },
+  "linux_ring0": {
+    "reason": "WSL2 is not installed on this host",
+    "status": "UNVERIFIED"
+  },
+  "ok": true,
+  "platform": {
+    "arch": "x86_64",
+    "family": "windows",
+    "os": "windows"
+  },
+  "runtime": {
+    "head": null,
+    "hud": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../app/build/windows/x64/runner/Release/qat.exe",
+    "ledger_issues": [],
+    "ledger_valid": true,
+    "local_backend": {
+      "anomaly": {
+        "error": null,
+        "execution_provider": null,
+        "fallback_reason": null,
+        "file": "anomaly.onnx",
+        "inputs": [],
+        "outputs": [],
+        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\anomaly.onnx",
+        "state": "absent"
+      },
+      "anomaly_backend": "statistical:online-token-rarity",
+      "cpu_fallback_reason": null,
+      "cpu_fallback_used": false,
+      "directml_active": false,
+      "directml_attempted": false,
+      "directml_build_supported": true,
+      "embedding": {
+        "error": null,
+        "execution_provider": null,
+        "fallback_reason": null,
+        "file": "embedding.onnx",
+        "inputs": [],
+        "outputs": [],
+        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\embedding.onnx",
+        "state": "absent"
+      },
+      "embedding_backend": "hashing-trick:blake3-384",
+      "model_dir": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models",
+      "notes": [
+        "no optional ONNX model is active in `C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models`; using deterministic hashing embeddings and the online statistical anomaly model"
+      ],
+      "ort_runtime_available": true,
+      "ort_runtime_error": null,
+      "ort_version": "ort 2.0.0-rc.15 / ONNX Runtime API 31.x",
+      "whisper_available": false,
+      "whisper_decoder": {
+        "error": null,
+        "execution_provider": null,
+        "fallback_reason": null,
+        "file": "whisper_decoder.onnx",
+        "inputs": [],
+        "outputs": [],
+        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_decoder.onnx",
+        "state": "absent"
+      },
+      "whisper_encoder": {
+        "error": null,
+        "execution_provider": null,
+        "fallback_reason": null,
+        "file": "whisper_encoder.onnx",
+        "inputs": [],
+        "outputs": [],
+        "path": "C:\\Users\\Yousof\\AppData\\Local\\Temp\\qat-bench-doctor-a4is3v5l\\home\\models\\whisper_encoder.onnx",
+        "state": "absent"
+      }
+    },
+    "records": 0,
+    "route": {
+      "kind": "local",
+      "reason": "forced_local"
+    },
+    "route_label": "local:ForcedLocal",
+    "scope_issuer": "3141a31003907576d3f696bfcf41ad01667a5a906bedf1a5aedc5f5f7ccbb26f",
+    "scope_tokens": 0,
+    "zword": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\crates\\qat-cli\\../../tools\\zword.exe"
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "flutter": "Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git | Framework • revision 493b58a7f9 (10 days ago) • 2026-12-10 11:52:49 -0800 | Engine • hash c2f14115add05f48beb96e5b5fbd13086b6e8dd7 (revision 9512202666) (10 days ago) • 2026-12-10 00:27:21.000Z | Tools • Dart 3.14.3 • DevTools 2.61.0",
+    "flutter_path": "C:\\flutter\\bin\\flutter.bat",
+    "flutter_rust_bridge_codegen": "C:\\Users\\Yousof\\.cargo\\bin\\flutter_rust_bridge_codegen.exe",
+    "git": "git version 2.56.1.windows.1",
+    "node": "v24.20.0",
+    "python": "Python 3.14.10",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rustup": "rustup 1.29.3 (edbc831ce 2026-11-02)",
+    "uv": "uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)",
+    "wasm32_wasip2": true
+  },
+  "version": "1.0.0",
+  "warnings": [
+    "WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable."
+  ],
+  "wsl2": {
+    "exit_code": 50,
+    "reason": "Windows Subsystem for Linux is not installed on this host",
+    "state": "unavailable"
+  }
+}

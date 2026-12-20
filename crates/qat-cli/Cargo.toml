@@ -1,0 +1,24 @@
+[package]
+name = "qat-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT unified CLI: doctor, scope, replay, mesh, bench and HUD bootstrap"
+
+[lib]
+name = "qat_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat"
+path = "src/main.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+anyhow = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }

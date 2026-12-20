@@ -1,0 +1,22 @@
+[package]
+name = "qat-ring0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "qat_ring0"
+path = "src/lib.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+qat-ring0-ebpf = { path = "../qat-ring0-ebpf" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+hex = { workspace = true }
+rand = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

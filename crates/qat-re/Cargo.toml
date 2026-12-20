@@ -1,0 +1,23 @@
+[package]
+name = "qat-re"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "qat_re"
+path = "src/lib.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+qat-ledger = { workspace = true }
+qat-scope = { workspace = true }
+chrono = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,23 @@
+[package]
+name = "qat-scope"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Default-deny, Ed25519-signed capability scope engine for PROJECT QAT"
+
+[lib]
+name = "qat_scope"
+path = "src/lib.rs"
+
+[dependencies]
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+ipnet = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

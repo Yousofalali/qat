@@ -1,0 +1,1455 @@
+//! QAT unified command-line surface.
+//!
+//! Running `qat` with no arguments launches the Flutter tactical HUD when a
+//! release build is present. The `doctor`, `scope`, `replay` and `mesh`
+//! subcommands work headlessly and are also the primitives used by QAT Bench.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use anyhow::{anyhow, Context, Result};
+use chrono::{SecondsFormat, Utc};
+use clap::{Args, Parser, Subcommand};
+use qat_core_lib::ledger::{EdgeDraft, EvidenceClass, NodeDraft, NodeKind};
+use qat_core_lib::mesh::{MeshFrame, QuicMeshEndpoint};
+use qat_core_lib::router::RouteDecision;
+use qat_core_lib::scope::{parse_scope_target, parse_ttl, ActionRequest, MintRequest};
+use qat_core_lib::QatRuntime;
+use serde_json::{json, Value};
+
+/// Top-level CLI definition.
+#[derive(Debug, Parser)]
+#[command(
+    name = "qat",
+    version,
+    about = "QAT (قَطّ) — the open Agent Flight Recorder",
+    long_about = "QAT (قَطّ) is the open Agent Flight Recorder — bound the agent, record the evidence, prove what it did. Run `qat` with no arguments to launch the HUD, or use the headless commands below."
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Commands>,
+}
+
+/// Headless commands.
+#[derive(Debug, Subcommand)]
+pub enum Commands {
+    /// Inspect host capabilities, models, toolchain and runtime health.
+    Doctor {
+        /// Provision missing local dependencies that QAT can install safely.
+        #[arg(long)]
+        fix: bool,
+        /// Emit machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Mint, list and revoke default-deny capability tokens.
+    Scope {
+        #[command(subcommand)]
+        command: ScopeCommands,
+    },
+    /// Headless time-travel audit and signed Sijill proof export.
+    Replay {
+        /// Full or unique-prefix merkle hash, RFC 3339 timestamp, or empty for head.
+        #[arg(default_value = "")]
+        target: String,
+        /// Write a signed `.qat-proof` or Markdown report to this path.
+        #[arg(long)]
+        proof: Option<PathBuf>,
+        /// Print full deterministic snapshot JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Join a federated QUIC peer or serve a local mesh listener.
+    Mesh {
+        #[command(subcommand)]
+        command: MeshCommands,
+    },
+    /// Append evidence-classed nodes and verify the signed ledger.
+    Ledger {
+        #[command(subcommand)]
+        command: LedgerCommands,
+    },
+    /// Verify a signed Sijill `.qat-proof` offline.
+    Proof {
+        #[command(subcommand)]
+        command: ProofCommands,
+    },
+    /// Launch the Flutter tactical HUD.
+    Ui,
+}
+
+/// Capability-token subcommands.
+#[derive(Debug, Subcommand)]
+pub enum ScopeCommands {
+    /// Mint a signed capability token, persisted in ~/.qat/scopes.
+    Mint(ScopeMintArgs),
+    /// List tokens visible to this issuer.
+    List {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Revoke and tombstone a token id.
+    Revoke { token_id: String },
+    /// Evaluate one concrete action against the default-deny capability engine.
+    Check {
+        /// Operation to authorize, e.g. recon, fuzz, instrument, active-defense or exploit.
+        #[arg(long)]
+        operation: String,
+        /// Target expression: bare IP/CIDR/SHA-256, or domain:, process:, sha256:.
+        #[arg(long)]
+        target: String,
+        /// Emit machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+/// Arguments for `qat scope mint`.
+#[derive(Debug, Args, Clone)]
+pub struct ScopeMintArgs {
+    /// CIDR or IP grant. Repeat for multiple networks.
+    #[arg(long = "cidr")]
+    pub cidrs: Vec<String>,
+    /// Exact domain or *.wildcard grant. Repeat as needed.
+    #[arg(long = "domain")]
+    pub domains: Vec<String>,
+    /// Exact process name grant. Repeat as needed.
+    #[arg(long = "process")]
+    pub processes: Vec<String>,
+    /// Lowercase SHA-256 of an authorized binary. Repeat as needed.
+    #[arg(long = "sha256")]
+    pub binary_sha256: Vec<String>,
+    /// Allowed operation (recon, fuzz, instrument, active-defense, exploit, mcp:<tool>), or *.
+    #[arg(long = "operation", default_value = "*")]
+    pub operations: Vec<String>,
+    /// Validity duration: 15m, 1h, 24h, 7d.
+    #[arg(long, default_value = "24h")]
+    pub ttl: String,
+    /// Principal printed inside the token.
+    #[arg(long, default_value = "operator")]
+    pub subject: String,
+    /// Emit the complete token JSON.
+    #[arg(long)]
+    pub json: bool,
+}
+
+/// Mesh subcommands.
+#[derive(Debug, Subcommand)]
+pub enum MeshCommands {
+    /// Connect to a remote QAT QUIC endpoint and exchange a signed hello frame.
+    Join {
+        /// Remote QUIC socket address, e.g. 127.0.0.1:4433.
+        peer: String,
+        /// Server name expected in the peer certificate.
+        #[arg(long, default_value = "localhost")]
+        server_name: String,
+        /// Optional message sent in the hello payload.
+        #[arg(long)]
+        message: Option<String>,
+    },
+    /// Run a bounded local QUIC listener that responds to join frames.
+    Serve {
+        /// Bind address. Keep loopback by default.
+        #[arg(long, default_value = "127.0.0.1:4443")]
+        bind: String,
+        /// Exit after handling this many requests.
+        #[arg(long, default_value_t = 1)]
+        once: u32,
+    },
+}
+
+/// Ledger subcommands.
+#[derive(Debug, Subcommand)]
+pub enum LedgerCommands {
+    /// Append one evidence-classed node to the signed hash chain.
+    Append {
+        /// Node kind: host, service, binary, symbol, vulnerability, exploit-chain, patch, decoy-node, syscall-event, skill-artifact.
+        #[arg(long)]
+        kind: String,
+        /// Human-readable node label.
+        #[arg(long)]
+        label: String,
+        /// Evidence class: observed or inferred.
+        #[arg(long, default_value = "observed")]
+        evidence: String,
+        /// Attribute in key=value form; value is parsed as JSON when valid. Repeatable.
+        #[arg(long = "attribute")]
+        attributes: Vec<String>,
+        /// Parent node id or unique prefix. Repeatable.
+        #[arg(long = "parent")]
+        parents: Vec<String>,
+        /// Emit full node JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Verify chain, hashes, signatures, parents and metadata anchor.
+    Verify {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print current nodes.
+    List {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Append one signed edge between two existing nodes.
+    Edge {
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        to: String,
+        #[arg(long)]
+        relation: String,
+        #[arg(long, default_value = "observed")]
+        evidence: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Deterministically seed a benchmark ledger (100 hosts, 100 services,
+    /// 50 binaries and 50 edges by default).
+    Seed {
+        /// Total number of records to append (>= 4).
+        #[arg(long, default_value_t = 300)]
+        records: usize,
+        /// PRNG seed (decimal or 0x-prefixed hex).
+        #[arg(long, default_value = "0x51A7")]
+        seed: String,
+        /// Base timestamp in Unix microseconds.
+        #[arg(long, default_value_t = 1_767_225_600_000_000)]
+        base_us: i64,
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+/// Proof subcommands.
+#[derive(Debug, Subcommand)]
+pub enum ProofCommands {
+    /// Verify a `.qat-proof` JSON bundle without touching the ledger.
+    Verify { path: PathBuf },
+}
+
+fn now_iso() -> String {
+    Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
+}
+
+fn decode_output(bytes: &[u8]) -> String {
+    if bytes.len() >= 2
+        && bytes
+            .chunks(2)
+            .filter(|pair| pair.len() == 2 && pair[1] == 0)
+            .count()
+            > bytes.len() / 4
+    {
+        let units: Vec<u16> = bytes
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        String::from_utf16_lossy(&units)
+    } else {
+        String::from_utf8_lossy(bytes).into_owned()
+    }
+}
+
+fn run_capture(program: &str, args: &[&str]) -> Option<(i32, String, String)> {
+    let output = Command::new(program).args(args).output().ok()?;
+    let stdout = decode_output(&output.stdout).trim().to_string();
+    let stderr = decode_output(&output.stderr).trim().to_string();
+    Some((output.status.code().unwrap_or(-1), stdout, stderr))
+}
+
+fn first_line(text: &str) -> String {
+    text.lines()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("")
+        .trim()
+        .to_string()
+}
+
+fn find_program(name: &str) -> Option<PathBuf> {
+    if cfg!(windows) {
+        let output = Command::new("where.exe").arg(name).output().ok()?;
+        let text = decode_output(&output.stdout);
+        let first = text.lines().find(|line| !line.trim().is_empty())?;
+        let path = PathBuf::from(first.trim());
+        path.exists().then_some(path)
+    } else {
+        let output = Command::new("which").arg(name).output().ok()?;
+        let text = decode_output(&output.stdout);
+        let first = text.lines().find(|line| !line.trim().is_empty())?;
+        let path = PathBuf::from(first.trim());
+        path.exists().then_some(path)
+    }
+}
+
+fn flutter_program() -> Option<PathBuf> {
+    if let Ok(explicit) = std::env::var("QAT_FLUTTER") {
+        let path = PathBuf::from(explicit);
+        if path.exists() {
+            return Some(path);
+        }
+    }
+    if let Some(found) = find_program(if cfg!(windows) {
+        "flutter.bat"
+    } else {
+        "flutter"
+    }) {
+        return Some(found);
+    }
+    for candidate in ["C:\\flutter\\bin\\flutter.bat", "C:\\flutter\\bin\\flutter"] {
+        let path = PathBuf::from(candidate);
+        if path.exists() {
+            return Some(path);
+        }
+    }
+    None
+}
+
+fn zword_candidates() -> Vec<PathBuf> {
+    let mut paths = Vec::new();
+    if let Ok(explicit) = std::env::var("QAT_ZWORD_BIN") {
+        paths.push(PathBuf::from(explicit));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            paths.push(
+                dir.join("tools")
+                    .join(if cfg!(windows) { "zword.exe" } else { "zword" }),
+            );
+            paths.push(dir.join(if cfg!(windows) { "zword.exe" } else { "zword" }));
+        }
+    }
+    paths.push(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tools")
+            .join(if cfg!(windows) { "zword.exe" } else { "zword" }),
+    );
+    paths
+}
+
+/// Locate the bundled Apache-2.0 zword binary.
+pub fn find_zword() -> Option<PathBuf> {
+    zword_candidates().into_iter().find(|path| path.is_file())
+}
+
+/// Locate the Flutter release HUD executable.
+pub fn find_hud() -> Option<PathBuf> {
+    let exe_name = if cfg!(windows) {
+        "qat-hud.exe"
+    } else {
+        "qat-hud"
+    };
+    let plain_hud = if cfg!(windows) { "qat.exe" } else { "qat" };
+    let mut candidates = Vec::new();
+    if let Ok(explicit) = std::env::var("QAT_HUD_BIN") {
+        candidates.push(PathBuf::from(explicit));
+    }
+    let current = std::env::current_exe().ok();
+    if let Some(dir) = current.as_ref().and_then(|exe| exe.parent()) {
+        candidates.push(dir.join(exe_name));
+        let candidate = dir.join(plain_hud);
+        if current
+            .as_ref()
+            .map(|exe| exe.as_path() != candidate.as_path())
+            .unwrap_or(true)
+        {
+            candidates.push(candidate);
+        }
+    }
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let release = if cfg!(windows) {
+        manifest.join("../../app/build/windows/x64/runner/Release/qat.exe")
+    } else {
+        manifest.join("../../app/build/linux/x64/release/bundle/qat")
+    };
+    candidates.push(release);
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("app/build/windows/x64/runner/Release/qat.exe"));
+    }
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+/// Launch the Flutter HUD and return its process id.
+pub fn launch_hud(args: &[String]) -> Result<u32> {
+    let hud = find_hud().ok_or_else(|| {
+        anyhow!(
+            "no Flutter HUD binary found; build it with `flutter build windows --release` in qat/app or set QAT_HUD_BIN"
+        )
+    })?;
+    let mut command = Command::new(&hud);
+    command.args(args);
+    if let Some(dir) = hud.parent() {
+        command.current_dir(dir);
+    }
+    let child = command
+        .spawn()
+        .with_context(|| format!("launching {}", hud.display()))?;
+    Ok(child.id())
+}
+
+fn powershell_rows(script: &str) -> Vec<String> {
+    if !cfg!(windows) {
+        return Vec::new();
+    }
+    let output = Command::new("powershell.exe")
+        .args(["-NoProfile", "-Command", script])
+        .output();
+    match output {
+        Ok(result) => decode_output(&result.stdout)
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(ToOwned::to_owned)
+            .collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+fn wsl_status() -> Value {
+    match run_capture("wsl", &["--status"]) {
+        Some((code, stdout, stderr)) => {
+            let combined = format!("{stdout}\n{stderr}");
+            let normalized = combined.to_ascii_lowercase();
+            if normalized.contains("not installed") {
+                json!({
+                    "state": "unavailable",
+                    "reason": "Windows Subsystem for Linux is not installed on this host",
+                    "exit_code": code,
+                })
+            } else {
+                json!({
+                    "state": "available",
+                    "detail": first_line(&combined),
+                    "exit_code": code,
+                })
+            }
+        }
+        None => json!({"state": "unavailable", "reason": "wsl executable not found"}),
+    }
+}
+
+fn provision_wasm_target() -> Value {
+    let installed = run_capture("rustup", &["target", "list", "--installed"])
+        .map(|(_, stdout, _)| stdout.lines().any(|line| line.trim() == "wasm32-wasip2"))
+        .unwrap_or(false);
+    if installed {
+        return json!({"ok": true, "action": "already_installed", "target": "wasm32-wasip2"});
+    }
+    match run_capture("rustup", &["target", "add", "wasm32-wasip2"]) {
+        Some((0, stdout, stderr)) => json!({
+            "ok": true,
+            "action": "installed",
+            "target": "wasm32-wasip2",
+            "detail": first_line(if stdout.is_empty() { &stderr } else { &stdout }),
+        }),
+        Some((code, stdout, stderr)) => json!({
+            "ok": false,
+            "action": "install_failed",
+            "target": "wasm32-wasip2",
+            "exit_code": code,
+            "detail": format!("{stdout}\n{stderr}").trim(),
+        }),
+        None => json!({"ok": false, "action": "rustup_missing", "target": "wasm32-wasip2"}),
+    }
+}
+
+fn toolchain_report() -> Value {
+    let flutter_path = flutter_program();
+    let flutter_line = flutter_path
+        .as_ref()
+        .and_then(|path| run_capture(&path.display().to_string(), &["--version"]))
+        .map(|(_, stdout, _)| stdout.lines().take(4).collect::<Vec<_>>().join(" | "))
+        .unwrap_or_default();
+    let mut report = serde_json::Map::new();
+    for (name, args) in [
+        ("rustc", vec!["--version"]),
+        ("cargo", vec!["--version"]),
+        ("rustup", vec!["--version"]),
+        ("python", vec!["--version"]),
+        ("uv", vec!["--version"]),
+        ("node", vec!["--version"]),
+        ("git", vec!["--version"]),
+    ] {
+        let value = run_capture(name, &args)
+            .map(|(_, stdout, stderr)| {
+                first_line(if stdout.is_empty() { &stderr } else { &stdout })
+            })
+            .filter(|line| !line.is_empty());
+        report.insert(name.to_string(), json!(value));
+    }
+    report.insert(
+        "flutter".to_string(),
+        json!(if flutter_line.is_empty() {
+            None
+        } else {
+            Some(flutter_line)
+        }),
+    );
+    report.insert(
+        "flutter_path".to_string(),
+        json!(flutter_path.map(|path| path.display().to_string())),
+    );
+    let is_installed = |name: &str| find_program(name).map(|path| path.display().to_string());
+    report.insert(
+        "flutter_rust_bridge_codegen".to_string(),
+        json!(is_installed("flutter_rust_bridge_codegen")),
+    );
+    let wasm = run_capture("rustup", &["target", "list", "--installed"])
+        .map(|(_, stdout, _)| stdout.lines().any(|line| line.trim() == "wasm32-wasip2"))
+        .unwrap_or(false);
+    report.insert("wasm32_wasip2".to_string(), json!(wasm));
+    Value::Object(report)
+}
+
+fn hardware_report() -> Value {
+    let video =
+        powershell_rows("Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }");
+    let npu = powershell_rows("Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match 'NPU|AI Boost|Neural' } | ForEach-Object { $_.Name }");
+    let gpu_joined = video.join(" ; ").to_ascii_lowercase();
+    let npu_joined = npu.join(" ; ").to_ascii_lowercase();
+    json!({
+        "gpus": video,
+        "npus": npu,
+        "intel_arc_igpu": gpu_joined.contains("arc"),
+        "nvidia_cuda_candidate": gpu_joined.contains("nvidia"),
+        "intel_npu_candidate": npu_joined.contains("ai boost") || npu_joined.contains("npu") || npu_joined.contains("neural"),
+        "directml_build_supported": qat_core_lib::router::directml_build_supported(),
+    })
+}
+
+/// Collect the complete doctor report. `fix` provisions only safe local items.
+pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
+    let mut fixes = Vec::new();
+    let toolchain = toolchain_report();
+    if fix {
+        if toolchain["wasm32_wasip2"] != true {
+            fixes.push(provision_wasm_target());
+        } else {
+            fixes.push(
+                json!({"ok": true, "action": "already_installed", "target": "wasm32-wasip2"}),
+            );
+        }
+        for relative in ["models", "proofs", "scopes", "mesh"] {
+            let path = runtime.data_dir.join(relative);
+            let result = std::fs::create_dir_all(&path);
+            fixes.push(json!({"ok": result.is_ok(), "action": "ensure_dir", "path": path.display().to_string()}));
+        }
+    }
+    let backend = runtime.router.backend_report();
+    let route = runtime.router.route();
+    let route_text = match &route {
+        RouteDecision::Cloud { model, .. } => format!("cloud:{model}"),
+        RouteDecision::Local { reason } => format!("local:{reason:?}"),
+    };
+    let ledger = runtime.ledger.verify();
+    let (ledger_valid, ledger_issues) = match &ledger {
+        Ok(report) => (report.valid, report.issues.clone()),
+        Err(error) => (false, vec![error.to_string()]),
+    };
+    let token_count = runtime
+        .scope
+        .tokens()
+        .map(|tokens| tokens.len())
+        .unwrap_or(0);
+    let zword = find_zword();
+    let hud = find_hud();
+    let wsl = wsl_status();
+    let flutter_ok = toolchain["flutter"].is_string() || toolchain["flutter_path"].is_string();
+    let wasm_ok = toolchain["wasm32_wasip2"] == true;
+    let mut warnings = Vec::new();
+    if wsl["state"] != "available" {
+        warnings.push("WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable.".to_string());
+    }
+    if zword.is_none() {
+        warnings.push(
+            "zword binary not found (set QAT_ZWORD_BIN); qat-re decompilation requires it."
+                .to_string(),
+        );
+    }
+    if hud.is_none() {
+        warnings.push(
+            "Flutter HUD qat.exe not built yet; run `flutter build windows --release` in qat/app."
+                .to_string(),
+        );
+    }
+    let checks = vec![
+        json!({"name": "ledger_integrity", "ok": ledger_valid, "required": true, "detail": ledger_issues}),
+        json!({"name": "wasm32_wasip2", "ok": wasm_ok, "required": true, "detail": "rustup target"}),
+        json!({"name": "flutter_toolchain", "ok": flutter_ok, "required": false, "detail": toolchain["flutter"]}),
+        json!({"name": "zword", "ok": zword.is_some(), "required": false, "detail": zword.as_ref().map(|p| p.display().to_string())}),
+        json!({"name": "hud_release", "ok": hud.is_some(), "required": false, "detail": hud.as_ref().map(|p| p.display().to_string())}),
+        json!({"name": "wsl2", "ok": wsl["state"] == "available", "required": false, "detail": wsl}),
+    ];
+    let ok = ledger_valid && wasm_ok;
+    json!({
+        "ok": ok,
+        "component": "qat-doctor",
+        "version": env!("CARGO_PKG_VERSION"),
+        "generated_utc": now_iso(),
+        "platform": {"os": std::env::consts::OS, "arch": std::env::consts::ARCH, "family": std::env::consts::FAMILY},
+        "data_dir": runtime.data_dir.display().to_string(),
+        "toolchain": toolchain,
+        "hardware": hardware_report(),
+        "wsl2": wsl,
+        "linux_ring0": {
+            "status": "UNVERIFIED",
+            "reason": if wsl["state"] == "available" { "WSL2 present but eBPF runtime not executed by doctor" } else { "WSL2 is not installed on this host" }
+        },
+        "runtime": {
+            "ledger_valid": ledger_valid,
+            "ledger_issues": ledger_issues,
+            "records": runtime.ledger.len().unwrap_or(0),
+            "head": runtime.ledger.head().unwrap_or(None),
+            "scope_tokens": token_count,
+            "scope_issuer": runtime.scope.public_key_hex(),
+            "route": route,
+            "route_label": route_text,
+            "local_backend": backend,
+            "zword": zword.as_ref().map(|p| p.display().to_string()),
+            "hud": hud.as_ref().map(|p| p.display().to_string()),
+        },
+        "checks": checks,
+        "warnings": warnings,
+        "fixes": fixes,
+    })
+}
+
+/// Human-readable doctor output.
+pub fn render_doctor(report: &Value) -> String {
+    let mut lines = Vec::new();
+    lines.push(format!(
+        "QAT {VERSION} doctor",
+        VERSION = env!("CARGO_PKG_VERSION")
+    ));
+    lines.push(format!(
+        "generated: {}",
+        report["generated_utc"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!(
+        "data dir:  {}",
+        report["data_dir"].as_str().unwrap_or("-")
+    ));
+    lines.push(String::new());
+    lines.push("CHECKS".to_string());
+    if let Some(checks) = report["checks"].as_array() {
+        for check in checks {
+            let ok = check["ok"] == true;
+            let required = check["required"] == true;
+            let mark = if ok {
+                "OK"
+            } else if required {
+                "FAIL"
+            } else {
+                "WARN"
+            };
+            lines.push(format!(
+                "  [{mark:<4}] {:<24} {}",
+                check["name"].as_str().unwrap_or("?"),
+                match &check["detail"] {
+                    Value::String(text) => text.clone(),
+                    Value::Null => String::new(),
+                    other => other.to_string(),
+                }
+            ));
+        }
+    }
+    lines.push(String::new());
+    lines.push("RUNTIME".to_string());
+    let runtime = &report["runtime"];
+    lines.push(format!(
+        "  route:        {}",
+        runtime["route_label"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!(
+        "  ledger:       valid={} records={} head={}",
+        runtime["ledger_valid"],
+        runtime["records"],
+        runtime["head"].as_str().unwrap_or("(empty)")
+    ));
+    lines.push(format!(
+        "  scope:        {} token(s), issuer {}",
+        runtime["scope_tokens"],
+        runtime["scope_issuer"].as_str().unwrap_or("-")
+    ));
+    if let Some(zword) = runtime["zword"].as_str() {
+        lines.push(format!("  zword:        {zword}"));
+    }
+    if let Some(hud) = runtime["hud"].as_str() {
+        lines.push(format!("  hud:          {hud}"));
+    }
+    lines.push(format!(
+        "  local ORT:    available={}",
+        runtime["local_backend"]["ort_runtime_available"]
+    ));
+    lines.push(format!(
+        "  DirectML:     build={} active={} cpu_fallback={}",
+        runtime["local_backend"]["directml_build_supported"],
+        runtime["local_backend"]["directml_active"],
+        runtime["local_backend"]["cpu_fallback_used"]
+    ));
+    lines.push(String::new());
+    lines.push("HARDWARE".to_string());
+    let hardware = &report["hardware"];
+    lines.push(format!(
+        "  GPUs: {}",
+        hardware["gpus"]
+            .as_array()
+            .map(|items| items
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(" ; "))
+            .unwrap_or_default()
+    ));
+    lines.push(format!(
+        "  NPUs: {}",
+        hardware["npus"]
+            .as_array()
+            .map(|items| items
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(" ; "))
+            .unwrap_or_default()
+    ));
+    lines.push(String::new());
+    lines.push("LINUX / RING-0".to_string());
+    lines.push(format!(
+        "  status: {} — {}",
+        report["linux_ring0"]["status"]
+            .as_str()
+            .unwrap_or("UNVERIFIED"),
+        report["linux_ring0"]["reason"]
+            .as_str()
+            .unwrap_or("not verified")
+    ));
+    if let Some(warnings) = report["warnings"].as_array() {
+        if !warnings.is_empty() {
+            lines.push(String::new());
+            lines.push("WARNINGS".to_string());
+            for warning in warnings {
+                lines.push(format!("  - {}", warning.as_str().unwrap_or("")));
+            }
+        }
+    }
+    lines.join("\n")
+}
+
+/// Run `qat scope mint`.
+pub fn run_scope_mint(runtime: &QatRuntime, args: &ScopeMintArgs) -> Result<Value> {
+    let ttl_secs = parse_ttl(&args.ttl).map_err(|error| anyhow!(error.to_string()))?;
+    let token = runtime
+        .scope
+        .mint(MintRequest {
+            subject: args.subject.clone(),
+            cidrs: args.cidrs.clone(),
+            domains: args.domains.clone(),
+            processes: args.processes.clone(),
+            binary_sha256: args.binary_sha256.clone(),
+            operations: args.operations.clone(),
+            ttl_secs,
+        })
+        .map_err(|error| anyhow!(error.to_string()))?;
+    Ok(serde_json::to_value(&token)?)
+}
+
+/// Run `qat replay`.
+pub fn run_replay(
+    runtime: &QatRuntime,
+    target: &str,
+    proof: Option<&Path>,
+    json_output: bool,
+) -> Result<()> {
+    let snapshot = runtime
+        .ledger
+        .checkout(target)
+        .map_err(|error| anyhow!(error.to_string()))?;
+    let integrity = runtime
+        .ledger
+        .verify()
+        .map_err(|error| anyhow!(error.to_string()))?;
+    if let Some(path) = proof {
+        let bundle = runtime
+            .ledger
+            .write_sijill(target, path)
+            .map_err(|error| anyhow!(error.to_string()))?;
+        eprintln!(
+            "sijill exported: {} (head {}, {} records, verified={})",
+            path.display(),
+            bundle.head(),
+            bundle.record_count(),
+            bundle.verify().is_ok()
+        );
+    }
+    if json_output {
+        println!("{}", serde_json::to_string_pretty(&snapshot)?);
+        return Ok(());
+    }
+    println!("QAT time-travel audit");
+    println!(
+        "target:       {}",
+        if target.is_empty() { "(head)" } else { target }
+    );
+    println!(
+        "head:         {}",
+        if snapshot.head.is_empty() {
+            "(empty)"
+        } else {
+            &snapshot.head
+        }
+    );
+    println!("as_of_us:     {}", snapshot.as_of_us);
+    println!(
+        "as_of_utc:    {}",
+        chrono::DateTime::<Utc>::from_timestamp_micros(snapshot.as_of_us)
+            .map(|value| value.to_rfc3339_opts(SecondsFormat::Millis, true))
+            .unwrap_or_else(|| "-".to_string())
+    );
+    println!("records:      {}", snapshot.records.len());
+    println!("nodes:        {}", snapshot.nodes.len());
+    println!("edges:        {}", snapshot.edges.len());
+    println!(
+        "integrity:    {} ({} issue(s)){}",
+        if integrity.valid { "VALID" } else { "INVALID" },
+        integrity.issues.len(),
+        if integrity.issues.is_empty() {
+            String::new()
+        } else {
+            format!("\nissues: {}", integrity.issues.join(" | "))
+        }
+    );
+    println!();
+    println!("OBSERVED / INFERRED STATE");
+    for node in snapshot.nodes.values() {
+        println!(
+            "  #{:<4} {:<14} {:<10} {}  {}",
+            node.sequence,
+            serde_json::to_value(node.kind)
+                .ok()
+                .and_then(|value| value.as_str().map(ToOwned::to_owned))
+                .unwrap_or_else(|| "Node".to_string()),
+            if node.evidence == EvidenceClass::Observed {
+                "OBSERVED"
+            } else {
+                "INFERRED"
+            },
+            &node.id[..node.id.len().min(12)],
+            node.label
+        );
+    }
+    for edge in snapshot.edges.values() {
+        println!(
+            "  #{:<4} {:<14} {:<10} {} → {}",
+            edge.sequence,
+            "Edge",
+            if edge.evidence == EvidenceClass::Observed {
+                "OBSERVED"
+            } else {
+                "INFERRED"
+            },
+            &edge.from[..edge.from.len().min(10)],
+            &edge.to[..edge.to.len().min(10)]
+        );
+    }
+    Ok(())
+}
+
+async fn run_mesh_join(
+    runtime: &QatRuntime,
+    peer: &str,
+    server_name: &str,
+    message: Option<&str>,
+) -> Result<()> {
+    let addr = tokio::net::lookup_host(peer)
+        .await
+        .with_context(|| format!("resolving {peer}"))?
+        .next()
+        .ok_or_else(|| anyhow!("no address resolved for {peer}"))?;
+    let pki_dir = runtime.data_dir.join("mesh");
+    let endpoint = QuicMeshEndpoint::bind("127.0.0.1:0".parse()?, &pki_dir, "qat-cli")
+        .map_err(|error| anyhow!(error.to_string()))?;
+    let connection =
+        tokio::time::timeout(Duration::from_secs(15), endpoint.connect(addr, server_name))
+            .await
+            .map_err(|_| anyhow!("QUIC connect timed out"))?
+            .map_err(|error| anyhow!(error.to_string()))?;
+    let payload = json!({
+        "event": "mesh.join",
+        "node": "qat-cli",
+        "version": env!("CARGO_PKG_VERSION"),
+        "message": message.unwrap_or("hello from qat"),
+        "timestamp_utc": now_iso(),
+    });
+    let frame =
+        MeshFrame::json("mesh.join", &payload).map_err(|error| anyhow!(error.to_string()))?;
+    let reply = tokio::time::timeout(Duration::from_secs(15), connection.rpc(&frame))
+        .await
+        .map_err(|_| anyhow!("QUIC RPC timed out"))?
+        .map_err(|error| anyhow!(error.to_string()))?;
+    let reply_value: Value = reply
+        .json_payload()
+        .map_err(|error| anyhow!(error.to_string()))?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&json!({
+            "ok": true,
+            "peer": addr.to_string(),
+            "server_name": server_name,
+            "alpn": connection.alpn_protocol(),
+            "reply": reply_value,
+        }))?
+    );
+    Ok(())
+}
+
+async fn run_mesh_serve(runtime: &QatRuntime, bind: &str, once: u32) -> Result<()> {
+    let addr = tokio::net::lookup_host(bind)
+        .await
+        .with_context(|| format!("resolving {bind}"))?
+        .next()
+        .ok_or_else(|| anyhow!("no address resolved for {bind}"))?;
+    let pki_dir = runtime.data_dir.join("mesh");
+    let endpoint = QuicMeshEndpoint::bind(addr, &pki_dir, "qat-cli-server")
+        .map_err(|error| anyhow!(error.to_string()))?;
+    println!("QAT mesh listener: {}", endpoint.local_addr());
+    for _ in 0..once {
+        let connection = tokio::time::timeout(Duration::from_secs(60), endpoint.accept())
+            .await
+            .map_err(|_| anyhow!("waiting for peer timed out"))?
+            .map_err(|error| anyhow!(error.to_string()))?;
+        let request = tokio::time::timeout(Duration::from_secs(15), connection.accept_rpc())
+            .await
+            .map_err(|_| anyhow!("waiting for RPC timed out"))?
+            .map_err(|error| anyhow!(error.to_string()))?;
+        let received: Value = request
+            .frame
+            .json_payload()
+            .unwrap_or_else(|_| json!({"raw_bytes": request.frame.payload.len()}));
+        eprintln!(
+            "mesh join from {:?}: {}",
+            connection.remote_address(),
+            received
+        );
+        let reply = json!({
+            "event": "mesh.joined",
+            "node": "qat-cli-server",
+            "version": env!("CARGO_PKG_VERSION"),
+            "remote": connection.remote_address().to_string(),
+            "alpn": connection.alpn_protocol(),
+            "timestamp_utc": now_iso(),
+            "echo": received,
+        });
+        let frame =
+            MeshFrame::json("mesh.joined", &reply).map_err(|error| anyhow!(error.to_string()))?;
+        request
+            .respond(&frame)
+            .await
+            .map_err(|error| anyhow!(error.to_string()))?;
+        // Keep the QUIC connection alive briefly so the peer can ACK the reply
+        // before a one-shot listener exits and drops its endpoint.
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    Ok(())
+}
+
+/// Dispatch a parsed command. `None` launches the HUD.
+pub fn run(cli: Cli) -> Result<()> {
+    match cli.command {
+        None => {
+            let pid = launch_hud(&[])?;
+            println!("QAT HUD launched (pid {pid})");
+            Ok(())
+        }
+        Some(Commands::Ui) => {
+            let pid = launch_hud(&[])?;
+            println!("QAT HUD launched (pid {pid})");
+            Ok(())
+        }
+        Some(Commands::Doctor { fix, json }) => {
+            let runtime = QatRuntime::open_default().map_err(|error| anyhow!(error.to_string()))?;
+            let report = collect_doctor(&runtime, fix);
+            if json {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                println!("{}", render_doctor(&report));
+            }
+            if report["ok"] == true {
+                Ok(())
+            } else {
+                Err(anyhow!("doctor required checks failed"))
+            }
+        }
+        Some(Commands::Scope { command }) => {
+            let runtime = QatRuntime::open_default().map_err(|error| anyhow!(error.to_string()))?;
+            match command {
+                ScopeCommands::Mint(args) => {
+                    let token = run_scope_mint(&runtime, &args)?;
+                    if args.json {
+                        println!("{}", serde_json::to_string_pretty(&token)?);
+                    } else {
+                        println!("capability minted");
+                        println!("id:        {}", token["id"].as_str().unwrap_or("-"));
+                        println!("subject:   {}", token["subject"].as_str().unwrap_or("-"));
+                        println!("expires:   {}", token["expires_at_us"]);
+                        println!(
+                            "file:      {}/scopes/{}.qat-scope",
+                            runtime.data_dir.display(),
+                            token["id"].as_str().unwrap_or("-")
+                        );
+                        println!("operations: {}", token["grants"]["operations"]);
+                        println!("domains:   {}", token["grants"]["domains"]);
+                        println!("cidrs:     {}", token["grants"]["cidrs"]);
+                    }
+                }
+                ScopeCommands::List { json } => {
+                    let tokens = runtime
+                        .scope
+                        .tokens()
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&tokens)?);
+                    } else {
+                        println!("scope issuer: {}", runtime.scope.public_key_hex());
+                        if tokens.is_empty() {
+                            println!("no capability tokens; default-deny is active");
+                        }
+                        let now = Utc::now().timestamp_micros();
+                        for token in tokens {
+                            let state = if token.not_before_us <= now && now < token.expires_at_us {
+                                "ACTIVE"
+                            } else {
+                                "INACTIVE"
+                            };
+                            println!(
+                                "{}  {:<8}  {}  expires {}",
+                                token.id, state, token.subject, token.expires_at_us
+                            );
+                        }
+                    }
+                }
+                ScopeCommands::Revoke { token_id } => {
+                    let removed = runtime
+                        .scope
+                        .revoke(&token_id)
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    println!(
+                        "{}",
+                        json!({"ok": true, "token_id": token_id, "removed": removed})
+                    );
+                }
+                ScopeCommands::Check {
+                    operation,
+                    target,
+                    json,
+                } => {
+                    let parsed =
+                        parse_scope_target(&target).map_err(|error| anyhow!(error.to_string()))?;
+                    let request = ActionRequest::new(operation, parsed);
+                    let report = match runtime.scope.authorize(request) {
+                        Ok(authorization) => {
+                            json!({"allowed": true, "authorization": authorization})
+                        }
+                        Err(denied) => json!({"allowed": false, "denied": denied}),
+                    };
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&report)?);
+                    } else if report["allowed"] == true {
+                        println!(
+                            "ALLOW {}",
+                            report["authorization"]["token_id"].as_str().unwrap_or("-")
+                        );
+                    } else {
+                        println!(
+                            "DENY  {}",
+                            report["denied"]["reason"].as_str().unwrap_or("denied")
+                        );
+                    }
+                }
+            }
+            Ok(())
+        }
+        Some(Commands::Replay {
+            target,
+            proof,
+            json,
+        }) => {
+            let runtime = QatRuntime::open_default().map_err(|error| anyhow!(error.to_string()))?;
+            run_replay(&runtime, &target, proof.as_deref(), json)
+        }
+        Some(Commands::Mesh { command }) => {
+            let runtime = QatRuntime::open_default().map_err(|error| anyhow!(error.to_string()))?;
+            let handle = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            match command {
+                MeshCommands::Join {
+                    peer,
+                    server_name,
+                    message,
+                } => handle.block_on(run_mesh_join(
+                    &runtime,
+                    &peer,
+                    &server_name,
+                    message.as_deref(),
+                )),
+                MeshCommands::Serve { bind, once } => {
+                    handle.block_on(run_mesh_serve(&runtime, &bind, once))
+                }
+            }
+        }
+        Some(Commands::Ledger { command }) => {
+            let runtime = QatRuntime::open_default().map_err(|error| anyhow!(error.to_string()))?;
+            match command {
+                LedgerCommands::Append {
+                    kind,
+                    label,
+                    evidence,
+                    attributes,
+                    parents,
+                    json,
+                } => {
+                    let kind_key = kind.to_ascii_lowercase().replace('-', "_");
+                    let node_kind = NodeKind::from_name(&kind_key).ok_or_else(|| {
+                        anyhow!(
+                            "unknown node kind `{kind}`; valid: {}",
+                            NodeKind::ALL
+                                .iter()
+                                .map(|kind| kind.as_str())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        )
+                    })?;
+                    let evidence_class = EvidenceClass::from_name(&evidence.to_ascii_lowercase())
+                        .ok_or_else(|| {
+                        anyhow!("unknown evidence class `{evidence}`; use observed or inferred")
+                    })?;
+                    let mut parsed_attributes = std::collections::BTreeMap::new();
+                    for pair in attributes {
+                        let (key, value) = pair
+                            .split_once('=')
+                            .ok_or_else(|| anyhow!("attribute must be key=value: {pair}"))?;
+                        let parsed: Value = serde_json::from_str(value)
+                            .unwrap_or_else(|_| Value::String(value.to_string()));
+                        parsed_attributes.insert(key.to_string(), parsed);
+                    }
+                    let node = runtime
+                        .ledger
+                        .append_node(NodeDraft {
+                            kind: node_kind,
+                            label,
+                            attributes: parsed_attributes,
+                            evidence: evidence_class,
+                            parents,
+                            created_at_us: None,
+                        })
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&node)?);
+                    } else {
+                        println!("appended {} #{} {}", node.kind, node.sequence, node.id);
+                        println!("label: {}", node.label);
+                        println!("blake3: {}", node.blake3);
+                        println!("sha256: {}", node.sha256);
+                        println!("evidence: {}", node.evidence);
+                    }
+                }
+                LedgerCommands::Verify { json } => {
+                    let report = runtime
+                        .ledger
+                        .verify()
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&report)?);
+                    } else {
+                        println!(
+                            "ledger {} · {} record(s) · head {}",
+                            if report.valid { "VALID" } else { "INVALID" },
+                            report.records,
+                            if report.head.is_empty() {
+                                "(empty)"
+                            } else {
+                                &report.head
+                            }
+                        );
+                        for issue in &report.issues {
+                            println!("  - {issue}");
+                        }
+                    }
+                    if !report.valid {
+                        return Err(anyhow!("ledger integrity verification failed"));
+                    }
+                }
+                LedgerCommands::List { json } => {
+                    let snapshot = runtime
+                        .ledger
+                        .checkout("")
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&snapshot)?);
+                    } else {
+                        for node in snapshot.nodes.values() {
+                            println!(
+                                "#{:<4} {:<14} {:<8} {}  {}",
+                                node.sequence,
+                                node.kind,
+                                node.evidence,
+                                &node.id[..node.id.len().min(12)],
+                                node.label
+                            );
+                        }
+                        println!(
+                            "{} node(s), {} edge(s), head {}",
+                            snapshot.nodes.len(),
+                            snapshot.edges.len(),
+                            if snapshot.head.is_empty() {
+                                "(empty)"
+                            } else {
+                                &snapshot.head
+                            }
+                        );
+                    }
+                }
+                LedgerCommands::Edge {
+                    from,
+                    to,
+                    relation,
+                    evidence,
+                    json,
+                } => {
+                    let evidence_class = EvidenceClass::from_name(&evidence.to_ascii_lowercase())
+                        .ok_or_else(|| {
+                        anyhow!("unknown evidence class `{evidence}`; use observed or inferred")
+                    })?;
+                    let edge = runtime
+                        .ledger
+                        .append_edge(EdgeDraft {
+                            from,
+                            to,
+                            relation,
+                            evidence: evidence_class,
+                            created_at_us: None,
+                        })
+                        .map_err(|error| anyhow!(error.to_string()))?;
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&edge)?);
+                    } else {
+                        println!("appended edge #{} {}", edge.sequence, edge.id);
+                        println!("relation: {}", edge.relation);
+                    }
+                }
+                LedgerCommands::Seed {
+                    records,
+                    seed,
+                    base_us,
+                    json,
+                } => {
+                    if records < 4 {
+                        return Err(anyhow!("--records must be at least 4"));
+                    }
+                    let seed_value = if let Some(hex) =
+                        seed.strip_prefix("0x").or_else(|| seed.strip_prefix("0X"))
+                    {
+                        u64::from_str_radix(hex, 16)
+                            .map_err(|_| anyhow!("invalid hex seed `{seed}`"))?
+                    } else {
+                        seed.parse::<u64>()
+                            .map_err(|_| anyhow!("invalid seed `{seed}`"))?
+                    };
+                    let mut rng = seed_value ^ 0x9E37_79B9_7F4A_7C15;
+                    let mut next = || {
+                        rng ^= rng << 13;
+                        rng ^= rng >> 7;
+                        rng ^= rng << 17;
+                        rng
+                    };
+                    let edges = (records / 6).clamp(1, records.saturating_sub(3));
+                    let nodes_total = records - edges;
+                    let hosts = (nodes_total * 2 / 5).max(1);
+                    let services = (nodes_total * 2 / 5).max(1);
+                    let mut host_ids: Vec<String> = Vec::new();
+                    let mut service_ids: Vec<String> = Vec::new();
+                    let mut binary_ids: Vec<String> = Vec::new();
+                    let mut appended_nodes = 0usize;
+                    let mut appended_edges = 0usize;
+                    for index in 0..nodes_total {
+                        let at = base_us.saturating_add(index as i64 * 1_000);
+                        let (kind, label, attrs) = if index < hosts {
+                            (
+                                NodeKind::Host,
+                                format!("bench-host-{index:03}"),
+                                json!({"role": "host", "index": index, "seed": seed_value, "nonce": next()}),
+                            )
+                        } else if index < hosts + services {
+                            let local = index - hosts;
+                            (
+                                NodeKind::Service,
+                                format!("bench-service-{local:03}"),
+                                json!({"role": "service", "port": 8000 + (local as u64 % 1000), "index": local, "seed": seed_value, "nonce": next()}),
+                            )
+                        } else {
+                            let local = index - hosts - services;
+                            (
+                                NodeKind::Binary,
+                                format!("bench-binary-{local:03}"),
+                                json!({"role": "binary", "sha256": format!("{:064x}", next()), "index": local, "seed": seed_value}),
+                            )
+                        };
+                        let mut attributes = std::collections::BTreeMap::new();
+                        if let Value::Object(map) = attrs {
+                            for (key, value) in map {
+                                attributes.insert(key, value);
+                            }
+                        }
+                        let parent = if kind == NodeKind::Service && !host_ids.is_empty() {
+                            vec![host_ids[index % host_ids.len()].clone()]
+                        } else {
+                            Vec::new()
+                        };
+                        let node = runtime
+                            .ledger
+                            .append_node(NodeDraft {
+                                kind,
+                                label,
+                                attributes,
+                                evidence: EvidenceClass::Observed,
+                                parents: parent,
+                                created_at_us: Some(at),
+                            })
+                            .map_err(|error| anyhow!(error.to_string()))?;
+                        match kind {
+                            NodeKind::Host => host_ids.push(node.id),
+                            NodeKind::Service => service_ids.push(node.id),
+                            NodeKind::Binary => binary_ids.push(node.id),
+                            _ => {}
+                        }
+                        appended_nodes += 1;
+                    }
+                    let relations = ["observed_on", "derived_from", "listens_on", "links_to"];
+                    for index in 0..edges {
+                        let at = base_us.saturating_add((nodes_total + index) as i64 * 1_000);
+                        let from = binary_ids
+                            .get(index % binary_ids.len().max(1))
+                            .cloned()
+                            .or_else(|| host_ids.first().cloned())
+                            .ok_or_else(|| anyhow!("seed could not select edge source"))?;
+                        let to = service_ids
+                            .get((index * 7 + 3) % service_ids.len().max(1))
+                            .cloned()
+                            .or_else(|| host_ids.first().cloned())
+                            .ok_or_else(|| anyhow!("seed could not select edge target"))?;
+                        runtime
+                            .ledger
+                            .append_edge(EdgeDraft {
+                                from,
+                                to,
+                                relation: relations[index % relations.len()].to_string(),
+                                evidence: if index % 3 == 0 {
+                                    EvidenceClass::Inferred
+                                } else {
+                                    EvidenceClass::Observed
+                                },
+                                created_at_us: Some(at),
+                            })
+                            .map_err(|error| anyhow!(error.to_string()))?;
+                        appended_edges += 1;
+                    }
+                    let report = json!({
+                        "ok": true,
+                        "seed": seed,
+                        "seed_value": seed_value,
+                        "base_us": base_us,
+                        "records": appended_nodes + appended_edges,
+                        "nodes": appended_nodes,
+                        "edges": appended_edges,
+                        "hosts": host_ids.len(),
+                        "services": service_ids.len(),
+                        "binaries": binary_ids.len(),
+                        "head": runtime.ledger.head().map_err(|error| anyhow!(error.to_string()))?,
+                    });
+                    if json {
+                        println!("{}", serde_json::to_string_pretty(&report)?);
+                    } else {
+                        println!("seeded {} record(s): {} host(s), {} service(s), {} binary(ies), {} edge(s)", appended_nodes + appended_edges, host_ids.len(), service_ids.len(), binary_ids.len(), appended_edges);
+                        println!("head: {}", report["head"].as_str().unwrap_or(""));
+                    }
+                }
+            }
+            Ok(())
+        }
+        Some(Commands::Proof { command }) => match command {
+            ProofCommands::Verify { path } => {
+                let raw = std::fs::read_to_string(&path)
+                    .with_context(|| format!("reading {}", path.display()))?;
+                match qat_core_lib::ledger::SijillBundle::verify_json(&raw) {
+                    Ok(bundle) => {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&json!({
+                                "ok": true,
+                                "path": path.display().to_string(),
+                                "head": bundle.head(),
+                                "records": bundle.record_count(),
+                                "ledger_public_key": bundle.ledger_public_key,
+                            }))?
+                        );
+                        Ok(())
+                    }
+                    Err(error) => {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&json!({
+                                "ok": false,
+                                "path": path.display().to_string(),
+                                "error": error.to_string(),
+                            }))?
+                        );
+                        Err(anyhow!("sijill verification failed"))
+                    }
+                }
+            }
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn cli_definition_is_consistent() {
+        Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn scope_mint_parses_repeatable_flags() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "scope",
+            "mint",
+            "--cidr",
+            "127.0.0.1/32",
+            "--cidr",
+            "10.0.0.0/8",
+            "--domain",
+            "localhost",
+            "--ttl",
+            "1h",
+            "--operation",
+            "recon",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Scope {
+                command: ScopeCommands::Mint(args),
+            }) => {
+                assert_eq!(args.cidrs.len(), 2);
+                assert_eq!(args.domains, vec!["localhost"]);
+                assert_eq!(args.ttl, "1h");
+                assert_eq!(args.operations, vec!["recon"]);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+}

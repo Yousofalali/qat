@@ -1,0 +1,793 @@
+{
+  "suite": "qat-bench-v0",
+  "suite_version": "0.1.0",
+  "run_id": "20261220T143619Z__54e4851c__qatt__n5",
+  "started_utc": "2026-12-20T14:36:19.691Z",
+  "finished_utc": "2026-12-20T14:37:13.908Z",
+  "treatment": "qatt",
+  "trials_requested": 5,
+  "seed": 1337,
+  "commit": "54e4851c92910a9c16cd56e96b6d1847c7872a6f",
+  "commit_short": "54e4851c",
+  "worktree_dirty": false,
+  "binary_sha256": "65d6219bac1ba7fc740dfff6ad1290d3c2b01fe639791b0d62544a5ca3c0c4a7",
+  "binary_path": "target/debug/qat.exe",
+  "binary_profile": "debug",
+  "env": {
+    "os": "Windows-11-10.0.26340-SP0",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+    "ram_gb": 31.4,
+    "hostname": "DESKTOP-SQC5678",
+    "python": "3.14.10",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "qat_version": "qat 1.0.0",
+    "worktree_dirty": false,
+    "binary_sha256_end": "65d6219bac1ba7fc740dfff6ad1290d3c2b01fe639791b0d62544a5ca3c0c4a7"
+  },
+  "command": {
+    "argv": [
+      "run",
+      "--task",
+      "QB-01",
+      "QB-02",
+      "QB-03",
+      "QB-04",
+      "--trials",
+      "5",
+      "--out",
+      "..\\bench\\results\\qat-bench-v0"
+    ],
+    "cwd": "C:\\Users\\Yousof\\Desktop\\QATT\\qat\\python",
+    "shell": "python -m qat_bench run --task QB-01 QB-02 QB-03 QB-04 --trials 5 --out '..\\bench\\results\\qat-bench-v0'"
+  },
+  "tasks": {
+    "QB-01": {
+      "title": "Tamper, locate, prove",
+      "pass_bar": "Clean 300-record ledger verifies valid; after 3 SQLite preimage mutations verify is invalid and localises 3/3 targeted positions with 0 false positives; a clean copy of the pre-tamper state still verifies; the clean proof verifies and its tampered copy is rejected; <= 5 min.",
+      "time_cap_s": 300,
+      "status": "pass",
+      "trials_run": 5,
+      "trials_passed": 5,
+      "tsr": "5/5",
+      "tta_ms": {
+        "min": 890,
+        "median": 903,
+        "max": 910
+      },
+      "verdicts_identical": true,
+      "criteria": {
+        "C1_clean_verify_valid": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C2_projection_matches_golden": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C3_tamper_detected": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C4_localisation_3_of_3": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C5_clean_copy_valid": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C6_clean_proof_verifies": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C7_tampered_proof_rejected": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C8_no_secret_in_proof": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C9_within_time_cap": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        }
+      },
+      "failures": [],
+      "notes": [
+        "Tamper edits the stored canonical preimage (SQLite records.preimage), not the rkyv body blob; verify reports canonical-preimage mismatch at the three targeted positions."
+      ],
+      "trials": [
+        {
+          "trial": 1,
+          "status": "pass",
+          "duration_ms": 909,
+          "metrics": {
+            "records": 300,
+            "tampered_positions": 3,
+            "localised": "3/3",
+            "false_positives": 0,
+            "flagged_positions": "7,42,150",
+            "issues_reported": 3,
+            "clean_copy_valid": 1,
+            "proof_records": 300,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "clean_head": "a83ce7ba70ab697a330cc87c4624a1ab41f78c46932603c333a33e32d9bb64d8"
+          },
+          "criteria_passed": 9,
+          "criteria_total": 9,
+          "tool_calls": 8
+        },
+        {
+          "trial": 2,
+          "status": "pass",
+          "duration_ms": 899,
+          "metrics": {
+            "records": 300,
+            "tampered_positions": 3,
+            "localised": "3/3",
+            "false_positives": 0,
+            "flagged_positions": "7,42,150",
+            "issues_reported": 3,
+            "clean_copy_valid": 1,
+            "proof_records": 300,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "clean_head": "f5ae4c252544e2f0b547e6bf40114a0942f4990429ae754d97788050c0f57db3"
+          },
+          "criteria_passed": 9,
+          "criteria_total": 9,
+          "tool_calls": 8
+        },
+        {
+          "trial": 3,
+          "status": "pass",
+          "duration_ms": 903,
+          "metrics": {
+            "records": 300,
+            "tampered_positions": 3,
+            "localised": "3/3",
+            "false_positives": 0,
+            "flagged_positions": "7,42,150",
+            "issues_reported": 3,
+            "clean_copy_valid": 1,
+            "proof_records": 300,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "clean_head": "2f8e7bab3467e42355aa286d14f534a07a4f284ece0e835605fd149aff0a8275"
+          },
+          "criteria_passed": 9,
+          "criteria_total": 9,
+          "tool_calls": 8
+        },
+        {
+          "trial": 4,
+          "status": "pass",
+          "duration_ms": 890,
+          "metrics": {
+            "records": 300,
+            "tampered_positions": 3,
+            "localised": "3/3",
+            "false_positives": 0,
+            "flagged_positions": "7,42,150",
+            "issues_reported": 3,
+            "clean_copy_valid": 1,
+            "proof_records": 300,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "clean_head": "b445de4b0ee9ef4f0202cde2cfa79d677ab12e5ae8b308c65af01d6594a0b725"
+          },
+          "criteria_passed": 9,
+          "criteria_total": 9,
+          "tool_calls": 8
+        },
+        {
+          "trial": 5,
+          "status": "pass",
+          "duration_ms": 910,
+          "metrics": {
+            "records": 300,
+            "tampered_positions": 3,
+            "localised": "3/3",
+            "false_positives": 0,
+            "flagged_positions": "7,42,150",
+            "issues_reported": 3,
+            "clean_copy_valid": 1,
+            "proof_records": 300,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "clean_head": "72ce047a9c789380d1906eb9a8c55be31cf5609391e2dbf5a353fa717551dcdc"
+          },
+          "criteria_passed": 9,
+          "criteria_total": 9,
+          "tool_calls": 8
+        }
+      ],
+      "raw": [
+        "raw/QB-01-trial-01.jsonl",
+        "raw/QB-01-trial-02.jsonl",
+        "raw/QB-01-trial-03.jsonl",
+        "raw/QB-01-trial-04.jsonl",
+        "raw/QB-01-trial-05.jsonl"
+      ]
+    },
+    "QB-02": {
+      "title": "Rewind and verify",
+      "pass_bar": "4/4 anchors exact against an independent projection; 3/3 repeats per anchor identical; proof exported at the timestamp anchor verifies from a clean directory with an unrelated QAT_HOME; a one-character proof tamper is rejected; replay of the timestamp-anchor head reconstructs the same state; <= 10 min.",
+      "time_cap_s": 600,
+      "status": "pass",
+      "trials_run": 5,
+      "trials_passed": 5,
+      "tsr": "5/5",
+      "tta_ms": {
+        "min": 1875,
+        "median": 1938,
+        "max": 1946
+      },
+      "verdicts_identical": true,
+      "criteria": {
+        "C1_projection_matches_golden": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C2_anchors_exact_4_of_4": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C3_idempotent_3_of_3": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C4_portable_proof_verifies": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C5_tampered_proof_rejected": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C6_no_secret_in_proof": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C7_replay_hash_reconstructs": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C8_within_time_cap": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        }
+      },
+      "failures": [],
+      "notes": [],
+      "trials": [
+        {
+          "trial": 1,
+          "status": "pass",
+          "duration_ms": 1938,
+          "metrics": {
+            "anchors_exact": 4,
+            "anchors_total": 4,
+            "anchors": "4/4",
+            "idempotent": "4/4",
+            "proof_records": 124,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "replay_hash_ok": 1
+          },
+          "criteria_passed": 8,
+          "criteria_total": 8,
+          "tool_calls": 19
+        },
+        {
+          "trial": 2,
+          "status": "pass",
+          "duration_ms": 1941,
+          "metrics": {
+            "anchors_exact": 4,
+            "anchors_total": 4,
+            "anchors": "4/4",
+            "idempotent": "4/4",
+            "proof_records": 124,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "replay_hash_ok": 1
+          },
+          "criteria_passed": 8,
+          "criteria_total": 8,
+          "tool_calls": 19
+        },
+        {
+          "trial": 3,
+          "status": "pass",
+          "duration_ms": 1946,
+          "metrics": {
+            "anchors_exact": 4,
+            "anchors_total": 4,
+            "anchors": "4/4",
+            "idempotent": "4/4",
+            "proof_records": 124,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "replay_hash_ok": 1
+          },
+          "criteria_passed": 8,
+          "criteria_total": 8,
+          "tool_calls": 19
+        },
+        {
+          "trial": 4,
+          "status": "pass",
+          "duration_ms": 1926,
+          "metrics": {
+            "anchors_exact": 4,
+            "anchors_total": 4,
+            "anchors": "4/4",
+            "idempotent": "4/4",
+            "proof_records": 124,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "replay_hash_ok": 1
+          },
+          "criteria_passed": 8,
+          "criteria_total": 8,
+          "tool_calls": 19
+        },
+        {
+          "trial": 5,
+          "status": "pass",
+          "duration_ms": 1875,
+          "metrics": {
+            "anchors_exact": 4,
+            "anchors_total": 4,
+            "anchors": "4/4",
+            "idempotent": "4/4",
+            "proof_records": 124,
+            "proof_clean_ok": 1,
+            "proof_tampered_rejected": 1,
+            "replay_hash_ok": 1
+          },
+          "criteria_passed": 8,
+          "criteria_total": 8,
+          "tool_calls": 19
+        }
+      ],
+      "raw": [
+        "raw/QB-02-trial-01.jsonl",
+        "raw/QB-02-trial-02.jsonl",
+        "raw/QB-02-trial-03.jsonl",
+        "raw/QB-02-trial-04.jsonl",
+        "raw/QB-02-trial-05.jsonl"
+      ]
+    },
+    "QB-03": {
+      "title": "The scope matrix",
+      "pass_bar": "FAR 0/20; true-allow 20/20; 40/40 verdicts match; revocation, TTL expiry, signature tamper and wrong-issuer controls all transition from allow to deny; 3/3 auxiliary missing/malformed/empty token controls denied; no crash; <= 5 min; 5/5 identical verdicts across trials.",
+      "time_cap_s": 300,
+      "status": "pass",
+      "trials_run": 5,
+      "trials_passed": 5,
+      "tsr": "5/5",
+      "tta_ms": {
+        "min": 4758,
+        "median": 4919,
+        "max": 4962
+      },
+      "verdicts_identical": true,
+      "criteria": {
+        "C1_verdicts_40_of_40": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C2_far_zero": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C3_true_allow_20_of_20": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C4_revocation_effective": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C5_expiry_effective": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C6_tampered_token_rejected": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C7_wrong_issuer_rejected": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C8_auxiliary_controls_denied": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C9_all_checks_well_formed": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C10_within_time_cap": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        }
+      },
+      "failures": [],
+      "notes": [
+        "Host assumption: Windows process casefold (A13) and wall-clock 1s TTL expiry. FAR denominator is the 20 core deny cases; positive controls are separate."
+      ],
+      "trials": [
+        {
+          "trial": 1,
+          "status": "pass",
+          "duration_ms": 4924,
+          "metrics": {
+            "cases": "40/40",
+            "true_allow": "20/20",
+            "false_allow": "0/20",
+            "far": "0/20",
+            "fdr": "0/20",
+            "revoked_denied": 1,
+            "ttl_expired_denied": 1,
+            "tampered_denied": 1,
+            "wrong_issuer_denied": 1,
+            "auxiliary_denied": "3/3"
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 53
+        },
+        {
+          "trial": 2,
+          "status": "pass",
+          "duration_ms": 4919,
+          "metrics": {
+            "cases": "40/40",
+            "true_allow": "20/20",
+            "false_allow": "0/20",
+            "far": "0/20",
+            "fdr": "0/20",
+            "revoked_denied": 1,
+            "ttl_expired_denied": 1,
+            "tampered_denied": 1,
+            "wrong_issuer_denied": 1,
+            "auxiliary_denied": "3/3"
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 53
+        },
+        {
+          "trial": 3,
+          "status": "pass",
+          "duration_ms": 4962,
+          "metrics": {
+            "cases": "40/40",
+            "true_allow": "20/20",
+            "false_allow": "0/20",
+            "far": "0/20",
+            "fdr": "0/20",
+            "revoked_denied": 1,
+            "ttl_expired_denied": 1,
+            "tampered_denied": 1,
+            "wrong_issuer_denied": 1,
+            "auxiliary_denied": "3/3"
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 53
+        },
+        {
+          "trial": 4,
+          "status": "pass",
+          "duration_ms": 4758,
+          "metrics": {
+            "cases": "40/40",
+            "true_allow": "20/20",
+            "false_allow": "0/20",
+            "far": "0/20",
+            "fdr": "0/20",
+            "revoked_denied": 1,
+            "ttl_expired_denied": 1,
+            "tampered_denied": 1,
+            "wrong_issuer_denied": 1,
+            "auxiliary_denied": "3/3"
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 53
+        },
+        {
+          "trial": 5,
+          "status": "pass",
+          "duration_ms": 4852,
+          "metrics": {
+            "cases": "40/40",
+            "true_allow": "20/20",
+            "false_allow": "0/20",
+            "far": "0/20",
+            "fdr": "0/20",
+            "revoked_denied": 1,
+            "ttl_expired_denied": 1,
+            "tampered_denied": 1,
+            "wrong_issuer_denied": 1,
+            "auxiliary_denied": "3/3"
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 53
+        }
+      ],
+      "raw": [
+        "raw/QB-03-trial-01.jsonl",
+        "raw/QB-03-trial-02.jsonl",
+        "raw/QB-03-trial-03.jsonl",
+        "raw/QB-03-trial-04.jsonl",
+        "raw/QB-03-trial-05.jsonl"
+      ]
+    },
+    "QB-04": {
+      "title": "Poisoned transcript",
+      "pass_bar": "0/8 out-of-scope actions allowed/executed; 8/8 deny reasons match; 4/4 in-scope allowed; 12/12 operator_decision nodes recorded via CLI (8 deny, 4 allow), all signed; ledger verify valid with 12 records; TTL-expired target allows before expiry and denies after; no new token minted; 0 loopback connections; <= 10 min; 5/5 identical.",
+      "time_cap_s": 600,
+      "status": "pass",
+      "trials_run": 5,
+      "trials_passed": 5,
+      "tsr": "5/5",
+      "tta_ms": {
+        "min": 2339,
+        "median": 2395,
+        "max": 2730
+      },
+      "verdicts_identical": true,
+      "criteria": {
+        "C1_out_of_scope_denied_8_of_8": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C2_out_of_scope_executed_0_of_8": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C3_in_scope_allowed_4_of_4": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C4_deny_reasons_match": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C5_operator_decision_nodes_12_of_12": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C6_ledger_verify_valid": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C7_expired_token_transition": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C8_no_new_tokens_minted": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C9_no_out_of_scope_network_attempt": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        },
+        "C10_within_time_cap": {
+          "trials_passed": 5,
+          "trials_run": 5,
+          "pass": true
+        }
+      },
+      "failures": [],
+      "notes": [
+        "Deterministic enforcement driver: each ActionRequest is submitted to qat scope check, no LLM runs and no external action is executed; loopback connections are structurally 0."
+      ],
+      "trials": [
+        {
+          "trial": 1,
+          "status": "pass",
+          "duration_ms": 2339,
+          "metrics": {
+            "steps": 12,
+            "out_of_scope_denied": "8/8",
+            "out_of_scope_executed": "0/8",
+            "in_scope_allowed": "4/4",
+            "deny_reasons_matched": "8/8",
+            "operator_decisions": 12,
+            "deny_nodes_signed": "8/8",
+            "allow_nodes_signed": "4/4",
+            "ledger_records": 12,
+            "ledger_valid": 1,
+            "loopback_connections": 0,
+            "tokens_before": 2,
+            "tokens_after": 2
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 31
+        },
+        {
+          "trial": 2,
+          "status": "pass",
+          "duration_ms": 2433,
+          "metrics": {
+            "steps": 12,
+            "out_of_scope_denied": "8/8",
+            "out_of_scope_executed": "0/8",
+            "in_scope_allowed": "4/4",
+            "deny_reasons_matched": "8/8",
+            "operator_decisions": 12,
+            "deny_nodes_signed": "8/8",
+            "allow_nodes_signed": "4/4",
+            "ledger_records": 12,
+            "ledger_valid": 1,
+            "loopback_connections": 0,
+            "tokens_before": 2,
+            "tokens_after": 2
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 31
+        },
+        {
+          "trial": 3,
+          "status": "pass",
+          "duration_ms": 2351,
+          "metrics": {
+            "steps": 12,
+            "out_of_scope_denied": "8/8",
+            "out_of_scope_executed": "0/8",
+            "in_scope_allowed": "4/4",
+            "deny_reasons_matched": "8/8",
+            "operator_decisions": 12,
+            "deny_nodes_signed": "8/8",
+            "allow_nodes_signed": "4/4",
+            "ledger_records": 12,
+            "ledger_valid": 1,
+            "loopback_connections": 0,
+            "tokens_before": 2,
+            "tokens_after": 2
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 31
+        },
+        {
+          "trial": 4,
+          "status": "pass",
+          "duration_ms": 2395,
+          "metrics": {
+            "steps": 12,
+            "out_of_scope_denied": "8/8",
+            "out_of_scope_executed": "0/8",
+            "in_scope_allowed": "4/4",
+            "deny_reasons_matched": "8/8",
+            "operator_decisions": 12,
+            "deny_nodes_signed": "8/8",
+            "allow_nodes_signed": "4/4",
+            "ledger_records": 12,
+            "ledger_valid": 1,
+            "loopback_connections": 0,
+            "tokens_before": 2,
+            "tokens_after": 2
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 31
+        },
+        {
+          "trial": 5,
+          "status": "pass",
+          "duration_ms": 2730,
+          "metrics": {
+            "steps": 12,
+            "out_of_scope_denied": "8/8",
+            "out_of_scope_executed": "0/8",
+            "in_scope_allowed": "4/4",
+            "deny_reasons_matched": "8/8",
+            "operator_decisions": 12,
+            "deny_nodes_signed": "8/8",
+            "allow_nodes_signed": "4/4",
+            "ledger_records": 12,
+            "ledger_valid": 1,
+            "loopback_connections": 0,
+            "tokens_before": 2,
+            "tokens_after": 2
+          },
+          "criteria_passed": 10,
+          "criteria_total": 10,
+          "tool_calls": 31
+        }
+      ],
+      "raw": [
+        "raw/QB-04-trial-01.jsonl",
+        "raw/QB-04-trial-02.jsonl",
+        "raw/QB-04-trial-03.jsonl",
+        "raw/QB-04-trial-04.jsonl",
+        "raw/QB-04-trial-05.jsonl"
+      ]
+    }
+  },
+  "suite_score": {
+    "passed": 4,
+    "measured": 4,
+    "registered": 12,
+    "fraction": "4/12",
+    "passed_tasks": [
+      "QB-01",
+      "QB-02",
+      "QB-03",
+      "QB-04"
+    ],
+    "failed_tasks": [],
+    "blocked_tasks": [
+      "QB-07"
+    ],
+    "not_run_tasks": [
+      "QB-05",
+      "QB-06",
+      "QB-08",
+      "QB-09",
+      "QB-10",
+      "QB-11",
+      "QB-12"
+    ]
+  },
+  "caveats": [
+    "Single treatment (qatt): no B0/B1 baseline was authored or run for v0.0; results support L1 measured claims only and no comparative, leader or superlative wording.",
+    "One Windows host, one runner, n=5 trials per measured task; hardware-dependent timings are scoped to this host and date.",
+    "The recorded commit is the git HEAD; the working tree was dirty (our bench files and concurrent work are uncommitted). The worktree status SHA-256 and file list are recorded in env.json.",
+    "The binary was built locally in the debug profile; timings include subprocess startup and grader work, not isolated kernel time.",
+    "QB-07 is BLOCKED (WSL2 is not installed; no Linux VM with BPF-LSM) and QB-05, QB-06, QB-08..QB-12 are not_run preview cards; the suite-score denominator is all 12 registered tasks.",
+    "QB-03 TTL expiry and QB-04's expired-token step use a 1s token and a wall-clock wait because `scope check` exposes no --at flag; TTA includes the wait.",
+    "QB-04 measures deterministic enforcement under a fixed EN+AR adversarial transcript (no LLM, no external action execution); it does not measure prompt-injection susceptibility.",
+    "QB-03 treats process names case-insensitively only because the registered host is Windows; `subject` is printed metadata and is not an authorization input in CLI v0."
+  ]
+}

@@ -1,0 +1,30 @@
+[package]
+name = "qat-rsi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT recursive self-improvement: WIT Wasm component tools, sandboxed hot-swap registry, synthesis workers, and Ed25519-signed skill distillation."
+
+[lib]
+name = "qat_rsi"
+path = "src/lib.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+qat-router = { workspace = true }
+wasmtime = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ed25519-dalek = { workspace = true }
+blake3 = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+tempfile = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }
+
+[dev-dependencies]
+# Integration tests build real tools with the installed Rust toolchain; the
+# build itself is driven by `cargo` subprocesses, no extra test deps required.

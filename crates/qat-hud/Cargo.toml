@@ -1,0 +1,28 @@
+[package]
+name = "qat-hud"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "qat_hud"
+path = "src/lib.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+uiautomation = { workspace = true }
+windows = { workspace = true, features = [
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_Security",
+] }
+
+[dev-dependencies]
+bytes = { workspace = true }
+tokio = { workspace = true }

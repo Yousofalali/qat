@@ -1,0 +1,589 @@
+name: Release
+
+# Release pipeline for PROJECT QAT.
+#
+#   * push of a v* tag  -> builds Windows x64 (CLI + Flutter HUD + Inno Setup)
+#                          and Linux x64 CLI (tar.gz + .deb + AppImage), runs
+#                          audit + SBOM, attests the artifacts, publishes a
+#                          GitHub Release with SHA256SUMS.txt.
+#   * workflow_dispatch -> build-only run for the version you type; artifacts
+#                          are uploaded to the workflow run, no Release is made.
+#
+# See docs/RELEASE.md for the release gates and local reproduction commands.
+# No secrets are used: only the scoped GITHUB_TOKEN. Actions are pinned to exact
+# release tags (bump deliberately); the Inno Setup and zword downloads are
+# pinned by version and SHA-256 in this file.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build; must equal [workspace.package] version in Cargo.toml. Build-only (no GitHub Release).'
+        required: true
+        default: '1.0.0'
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qat-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: '1.100.1'
+  FLUTTER_VERSION: '3.50.3'
+  INNO_VERSION: '6.7.4'
+  INNO_URL: 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+  INNO_SHA256: 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c'
+  APPIMAGE_TOOL_URL: 'https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage'
+  APPIMAGE_TOOL_SHA256: 'ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0'
+  # Optional repository variables override the pinned Linux zword asset (e.g. a mirror).
+  QAT_ZWORD_LINUX_URL: ${{ vars.QAT_ZWORD_LINUX_URL }}
+  QAT_ZWORD_LINUX_SHA256: ${{ vars.QAT_ZWORD_LINUX_SHA256 }}
+
+jobs:
+  meta:
+    name: Release metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      publish: ${{ steps.meta.outputs.publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve version, validate against Cargo.toml
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          manifest_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+          if [ -z "$manifest_version" ]; then
+            echo "::error::Could not read [workspace.package] version from Cargo.toml"
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = "push" ]; then
+            tag="$REF_NAME"
+            version="${tag#v}"
+            publish=true
+            if [ "$REF_TYPE" != "tag" ]; then
+              echo "::error::A push release must run at a tag ref (got $REF_TYPE)"
+              exit 1
+            fi
+          else
+            version="${INPUT_VERSION:-$manifest_version}"
+            tag="v$version"
+            publish=false
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version '$version' (expected x.y.z)"
+            exit 1
+          fi
+          if [ "$version" != "$manifest_version" ]; then
+            echo "::error::Version $version does not match Cargo.toml ($manifest_version). Bump Cargo.toml first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          {
+            echo "### QAT release metadata"
+            echo ""
+            echo "- version: \`$version\`"
+            echo "- tag: \`$tag\`"
+            echo "- publish GitHub Release: \`$publish\`"
+            echo "- commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  audit:
+    name: Audit and SBOM
+    needs: meta
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Install cargo-audit and cargo-cyclonedx (pinned versions)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo install --locked cargo-audit --version 0.23.0
+          cargo install --locked cargo-cyclonedx --version 0.5.10
+          cargo audit --version
+          cargo cyclonedx --version
+
+      # Blocking: the pinned lockfile passes RustSec (wasmtime 36.0.25,
+      # curve25519-dalek 5.1.0, libsqlite3-sys 0.41.0; chrono is an allowed
+      # unmaintained warning only). The report is uploaded on every run.
+      - name: cargo audit (RustSec advisories; blocking)
+        id: audit
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          cargo audit --file Cargo.lock 2>&1 | tee audit-report.txt
+          audit_exit=${PIPESTATUS[0]}
+          set -e
+          echo "audit_exit=${audit_exit}" >> "$GITHUB_ENV"
+          exit "$audit_exit"
+
+      - name: Record audit result in the job summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "### cargo audit"
+            echo ""
+            if [ "${audit_exit:-1}" = "0" ]; then
+              echo "Result: exit 0; no RustSec vulnerabilities reported (unmaintained warnings are recorded in the report)."
+            else
+              echo "Result: audit failed; the release job is blocked. See audit-report artifact."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f audit-report.txt ]; then
+            tail -n 40 audit-report.txt >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: audit-report
+          path: audit-report.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Generate CycloneDX SBOMs (per crate + merged workspace SBOM)
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          cargo cyclonedx --format json --spec-version 1.5 --target all
+          mkdir -p sbom/crates
+          find crates -maxdepth 3 -name '*.cdx.json' -exec cp {} sbom/crates/ \;
+          count="$(find sbom/crates -name '*.cdx.json' | wc -l)"
+          echo "cargo-cyclonedx produced $count per-crate SBOMs"
+          [ "$count" -ge 1 ] || { echo "::error::no SBOMs were produced"; exit 1; }
+          python3 scripts/merge-cyclonedx.py \
+            --input-dir sbom/crates \
+            --output "sbom/qat-${VERSION}.cdx.json" \
+            --version "$VERSION"
+          python3 -m json.tool "sbom/qat-${VERSION}.cdx.json" > /dev/null
+          (cd sbom && sha256sum "qat-${VERSION}.cdx.json" crates/*.cdx.json > SHA256SUMS.txt)
+          ls -l sbom sbom/crates
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sbom
+          path: sbom/
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-x64:
+    name: Windows x64 (CLI + HUD + installer)
+    needs: [meta, audit]
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain (with wasm32-wasip2 for qat doctor)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-wasip2
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            app/rust -> target
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build release CLI (cargo build --release -p qat-cli --locked)
+        shell: bash
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Build Flutter Windows release
+        shell: pwsh
+        working-directory: app
+        run: |
+          $ErrorActionPreference = 'Stop'
+          flutter config --enable-windows-desktop
+          flutter pub get
+          flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { throw "flutter build windows --release failed with exit code $LASTEXITCODE" }
+
+      - name: Install Inno Setup 6.7.4 (pinned download, SHA-256 verified, per-user silent install)
+        id: inno
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          Invoke-WebRequest -Uri $env:INNO_URL -OutFile $installer -UseBasicParsing
+          $actual = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:INNO_SHA256) {
+            throw "Inno Setup SHA-256 mismatch: expected $($env:INNO_SHA256), got $actual"
+          }
+          Write-Host "Inno Setup 6.7.4 SHA-256 verified: $actual"
+          $proc = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Inno Setup installer exited with code $($proc.ExitCode)" }
+          $iscc = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) { throw "ISCC.exe was not found at $iscc" }
+          Write-Host "ISCC=$iscc"
+          "ISCC_PATH=$iscc" >> $env:GITHUB_OUTPUT
+
+      - name: Stage dist/qat, write manifest + checksums, zip, and build installer
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/package-release.ps1 `
+            -Version $env:VERSION `
+            -SkipCliBuild -SkipFlutterBuild `
+            -BuildInstaller -IsccPath "${{ steps.inno.outputs.ISCC_PATH }}"
+          if ($LASTEXITCODE -ne 0) { throw "package-release.ps1 failed with exit code $LASTEXITCODE" }
+          Get-ChildItem dist | Select-Object Name, Length, LastWriteTime
+          Write-Host '--- SHA256SUMS.txt ---'
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Download SBOM for attestation
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: sbom
+          path: sbom
+
+      - name: Note attestation availability (private repository)
+        if: ${{ github.event.repository.private }}
+        shell: bash
+        run: |
+          {
+            echo "### Artifact attestations skipped"
+            echo ""
+            echo "GitHub artifact attestations are available for public repositories (or GitHub Enterprise)."
+            echo "This repository is private, so the attestation steps were skipped; checksums and the SBOM were still produced."
+            echo "Flip the repository public before publishing if you need verifiable attestations (see docs/RELEASE.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest Windows build provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64.zip
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64-setup.exe
+
+      - name: Attest Windows SBOM
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64.zip
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64-setup.exe
+          sbom-path: sbom/qat-${{ needs.meta.outputs.version }}.cdx.json
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-x64
+          path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64.zip
+            dist/qat-v${{ needs.meta.outputs.version }}-windows-x64-setup.exe
+            dist/SHA256SUMS-windows-x64.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-x64:
+    name: Linux x64 CLI (tar.gz + deb + AppImage recipe)
+    needs: [meta, audit]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain (with wasm32-wasip2 for qat doctor)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-wasip2
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI (cargo build --release -p qat-cli --locked)
+        shell: bash
+        run: cargo build --release -p qat-cli --locked
+
+      # The Linux binary is built and smoke-tested with the CPU-only ONNX
+      # Runtime path; Linux eBPF/Ring-0 enforcement is NOT exercised and remains
+      # UNVERIFIED (see docs/RELEASE.md).
+      - name: Smoke-test Linux CLI (version + doctor)
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          export QAT_HOME="$RUNNER_TEMP/qat-home"
+          ./target/release/qat --version | tee cli-version.txt
+          grep -q "qat ${VERSION}" cli-version.txt
+          if ./target/release/qat doctor > doctor-linux.txt 2>&1; then
+            echo "qat doctor: required checks passed"
+          else
+            echo "NOTE: qat doctor exited non-zero on this runner (informational; see docs/RELEASE.md)."
+          fi
+          tail -n 40 doctor-linux.txt
+
+      - name: Fetch Linux zword asset (pinned upstream v0.2.3; optional)
+        id: zword
+        shell: bash
+        continue-on-error: true
+        run: bash scripts/fetch-zword-linux.sh --out-dir build/zword-linux
+
+      - name: Note if zword for Linux is unavailable
+        if: steps.zword.outcome != 'success'
+        shell: bash
+        run: |
+          {
+            echo "### zword for Linux was not bundled"
+            echo ""
+            echo "The pinned upstream zword v0.2.3 asset could not be downloaded or verified."
+            echo "The Linux artifacts are still built without zword and record the gap in manifest.json."
+            echo "To supply a prebuilt asset, set repository variables \`QAT_ZWORD_LINUX_URL\` and \`QAT_ZWORD_LINUX_SHA256\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download appimagetool 1.9.1 (pinned, SHA-256 verified; optional)
+        id: appimage
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          curl -fsSL --proto '=https' --retry 3 --retry-delay 2 -o "$tool" "$APPIMAGE_TOOL_URL"
+          echo "$APPIMAGE_TOOL_SHA256  $tool" | sha256sum -c -
+          chmod +x "$tool"
+          echo "APPIMAGE_TOOL=$tool" >> "$GITHUB_ENV"
+
+      - name: Stage Linux artifacts (tar.gz, .deb, AppImage when appimagetool is available)
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          extra=(--zword-dir build/zword-linux)
+          if [ -x "$RUNNER_TEMP/appimagetool-x86_64.AppImage" ]; then
+            extra+=(--appimage-tool "$RUNNER_TEMP/appimagetool-x86_64.AppImage")
+          else
+            echo "NOTE: appimagetool unavailable; the AppImage step will be skipped and the AppDir recipe retained." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          bash scripts/package-linux.sh --version "$VERSION" --binary target/release/qat --dist-dir dist "${extra[@]}"
+          cp dist/SHA256SUMS.txt dist/SHA256SUMS-linux-x64.txt
+          ls -l dist
+          cat dist/SHA256SUMS-linux-x64.txt
+
+      - name: Download SBOM for attestation
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: sbom
+          path: sbom
+
+      - name: Note attestation availability (private repository)
+        if: ${{ github.event.repository.private }}
+        shell: bash
+        run: |
+          {
+            echo "### Artifact attestations skipped"
+            echo ""
+            echo "GitHub artifact attestations are available for public repositories (or GitHub Enterprise)."
+            echo "This repository is private, so the attestation steps were skipped; checksums and the SBOM were still produced."
+            echo "Flip the repository public before publishing if you need verifiable attestations (see docs/RELEASE.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest Linux build provenance (tar.gz + deb)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.tar.gz
+            dist/qat_*_amd64.deb
+
+      - name: Attest Linux AppImage provenance
+        if: ${{ !github.event.repository.private && hashFiles(format('dist/qat-v{0}-linux-x64.AppImage', needs.meta.outputs.version)) != '' }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.AppImage
+
+      - name: Attest Linux SBOM (tar.gz + deb)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.tar.gz
+            dist/qat_*_amd64.deb
+          sbom-path: sbom/qat-${{ needs.meta.outputs.version }}.cdx.json
+
+      - name: Attest Linux AppImage SBOM
+        if: ${{ !github.event.repository.private && hashFiles(format('dist/qat-v{0}-linux-x64.AppImage', needs.meta.outputs.version)) != '' }}
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-path: dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.AppImage
+          sbom-path: sbom/qat-${{ needs.meta.outputs.version }}.cdx.json
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: linux-x64
+          path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.tar.gz
+            dist/qat_*_amd64.deb
+            dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.AppImage
+            dist/SHA256SUMS-linux-x64.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: [meta, audit, windows-x64, linux-x64]
+    if: ${{ needs.meta.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download all workflow artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          path: release-assets
+
+      - name: Assemble release files and final SHA256SUMS.txt
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cp "release-assets/windows-x64/qat-v${VERSION}-windows-x64.zip" release/
+          cp "release-assets/windows-x64/qat-v${VERSION}-windows-x64-setup.exe" release/
+          cp "release-assets/linux-x64/qat-v${VERSION}-linux-x64.tar.gz" release/
+          cp release-assets/linux-x64/qat_*_amd64.deb release/
+          if [ -f "release-assets/linux-x64/qat-v${VERSION}-linux-x64.AppImage" ]; then
+            cp "release-assets/linux-x64/qat-v${VERSION}-linux-x64.AppImage" release/
+          fi
+          cp "release-assets/sbom/qat-${VERSION}.cdx.json" release/
+          ( cd release && sha256sum -- qat-* qat_*.deb > SHA256SUMS.txt )
+          ( cd release && sha256sum -c SHA256SUMS.txt )
+          echo '--- release assets ---'
+          ls -l release
+          echo '--- SHA256SUMS.txt ---'
+          cat release/SHA256SUMS.txt
+
+      - name: Write release notes
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<EOF
+          ## QAT ${TAG}
+
+          QAT is a sovereign, local-first cybernetics operating layer. This release publishes the Windows x64 desktop bundle and the Linux x64 command-line interface.
+
+          ### Assets
+
+          - \`qat-v${VERSION}-windows-x64.zip\` — portable tree: CLI \`qat.exe\`, Flutter HUD \`qat-hud.exe\`, \`qat_core.dll\`, \`flutter_windows.dll\`, \`data/\`, bundled \`tools/zword.exe\`, licences, \`manifest.json\`, \`SHA256SUMS.txt\`.
+          - \`qat-v${VERSION}-windows-x64-setup.exe\` — per-user Inno Setup installer (Start Menu shortcuts, user PATH, uninstaller).
+          - \`qat-v${VERSION}-linux-x64.tar.gz\` — Linux CLI tarball (consumed by \`install.sh\`; \`.deb\` and \`.AppImage\` when built).
+          - \`qat_${VERSION}_amd64.deb\` and \`qat-v${VERSION}-linux-x64.AppImage\` — Linux packages when produced by the CI job.
+          - \`qat-${VERSION}.cdx.json\` — CycloneDX 1.5 workspace SBOM (Rust dependencies).
+          - \`SHA256SUMS.txt\` — SHA-256 for every asset above.
+
+          ### Verify before installing
+
+          \`\`\`bash
+          sha256sum -c SHA256SUMS.txt
+          gh attestation verify qat-v${VERSION}-windows-x64.zip --repo Yousofalali/qat
+          \`\`\`
+
+          When this repository is public, build provenance and SBOM attestations are stored in GitHub's attestation store and can be checked with \`gh attestation verify <asset> --repo Yousofalali/qat\`. On a private repository the workflow skips attestation steps (GitHub only offers artifact attestations for public repositories or GitHub Enterprise); checksums and the SBOM are still produced. See \`docs/INSTALL.md\` and \`docs/RELEASE.md\` for checksum, signing and SBOM details.
+
+          ### Limitations to know
+
+          - Linux release artifacts are CLI-only; no Linux HUD is built or shipped. Linux eBPF/Ring-0 enforcement is not exercised by CI and remains UNVERIFIED.
+          - Windows: requires Windows 10 version 1903+ or Windows 11 (x64). \`DirectML.dll\` is a Windows system component and is not bundled; the Microsoft Visual C++ 2015-2022 x64 Redistributable is also required.
+          - Read \`docs/RELEASE.md\` (release gates), \`THIRD_PARTY_NOTICES.md\` and \`LICENSE\` before redistributing.
+          EOF
+          cat release-notes.md
+
+      - name: Publish GitHub Release (or add assets to an existing one)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+            gh release edit "$TAG" --title "QAT $TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" release/* --verify-tag --title "QAT $TAG" --notes-file release-notes.md
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'

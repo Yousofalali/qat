@@ -1,0 +1,10 @@
+#!/bin/sh
+# AppImage entry point for the QAT Linux CLI.
+# The AppDir stores the payload under usr/lib/qat/ (like the .deb package), so
+# point the CLI at the bundled zword binary, which find_zword() honours first.
+HERE="$(dirname "$(readlink -f "$0")")"
+if [ -x "$HERE/usr/lib/qat/tools/zword" ]; then
+    QAT_ZWORD_BIN="$HERE/usr/lib/qat/tools/zword"
+    export QAT_ZWORD_BIN
+fi
+exec "$HERE/usr/bin/qat" "$@"

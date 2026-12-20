@@ -1,0 +1,30 @@
+[package]
+name = "qat-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT Flutter-facing service layer and dashboard projection"
+
+[lib]
+name = "qat_ffi"
+path = "src/lib.rs"
+
+[dependencies]
+qat-core = { workspace = true }
+qat-cybernetics = { workspace = true }
+qat-re = { workspace = true }
+qat-forge = { workspace = true }
+qat-strike = { workspace = true }
+qat-ring0 = { workspace = true }
+qat-rsi = { workspace = true }
+qat-hud = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
