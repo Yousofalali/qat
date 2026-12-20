@@ -81,8 +81,8 @@ pub const RECIPE: &[&str] = &[
     "3. For every opening, require a matching revealed redaction with the same salt and value_type; recompute commitment = hex(BLAKE3('qat.redacted-proof/v1/field' || 0x00 || salt[32] || 0x00 || canonical_json({path, value}))) and require equality with the manifest commitment.",
     "4. Require every revealed redaction to have exactly one opening and every hidden redaction to have none.",
     "5. Compare unredacted projection fields format, issued_at_us, ledger_public_key, bundle_hash and snapshot.head with the original reference; a mismatch is rejected. A match is only a consistency check, not proof of origin.",
-    "6. WITHOUT --original the document is only self-consistent: no Ed25519 signature or BLAKE3 chain has been verified, and nothing proves the commitments or unredacted values came from the signed original. The verdict is self-consistent-only.",
-    "7. WITH --original: verify the original .qat-proof end to end (BLAKE3 chain, record and bundle Ed25519 signatures), require --public-key (if given) to equal the ledger key, and require sha256(exact original bytes) = original.proof_sha256.",
+    "6. WITHOUT --original, or WITHOUT --public-key, the result is rejected. Internal consistency is not a pass. A pass requires the signed original and a pinned ledger public key.",
+    "7. WITH --original and --public-key: verify the original .qat-proof end to end (BLAKE3 chain, record and bundle Ed25519 signatures), require --public-key to equal the ledger key, and require sha256(exact original bytes) = original.proof_sha256.",
     "8. WITH --original: require original head, ledger_public_key, bundle_hash, format, issued_at_us and record count to equal the original reference; recompute every redaction commitment from the original value at its path and the manifest salt; require every opening value to equal the original value.",
     "9. WITH --original: replace every redaction path in a copy of the original with its marker and require the result to equal projection exactly (all unredacted content is bound to the signed original). Report verified-against-original only when steps 7-9 pass; otherwise rejected.",
     "10. The redacted projection itself is never signed and is never covered by the original signature. The original file is not modified or erased.",
@@ -1409,8 +1409,20 @@ pub fn verify_redacted_document(
         );
     }
 
-    let ok = errors.is_empty();
-    let anchored = ok && original_raw.is_some() && original_verified;
+    let structurally_ok = errors.is_empty();
+    let anchored = structurally_ok && original_raw.is_some() && original_verified;
+    let pinned = pinned_trimmed.is_some();
+    // A result reads as a pass only when the signed original was verified and
+    // the ledger key was pinned. Internal consistency alone is not a pass.
+    if structurally_ok && original_raw.is_none() {
+        errors
+            .push("no original proof was supplied: internal consistency is not a pass".to_string());
+    } else if structurally_ok && !pinned {
+        errors.push(
+            "ledger public key was not pinned: an unpinned verification is not a pass".to_string(),
+        );
+    }
+    let ok = errors.is_empty() && anchored && pinned;
     let verdict = if !ok {
         "rejected"
     } else if anchored {
@@ -1498,16 +1510,18 @@ mod tests {
         assert_eq!(value["openings"].as_array().map(Vec::len), Some(0));
 
         let unanchored = verify_redacted_document(&value, None, None);
-        assert!(unanchored.ok, "{:?}", unanchored.errors);
-        assert_eq!(unanchored.verdict, "self-consistent-only");
+        assert!(!unanchored.ok, "unanchored verification must not pass");
+        assert_eq!(unanchored.verdict, "rejected");
         assert!(!unanchored.anchored);
         assert_eq!(unanchored.signature_verification, "not-performed");
-        assert!(unanchored
-            .warnings
-            .iter()
-            .any(|warning| warning.contains("No --original proof supplied")));
 
-        let anchored = verify_redacted_document(&value, Some(&raw), None);
+        let key = value["original"]["ledger_public_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let unpinned = verify_redacted_document(&value, Some(&raw), None);
+        assert!(!unpinned.ok, "unpinned verification must not pass");
+        let anchored = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(anchored.ok, "{:?}", anchored.errors);
         assert_eq!(anchored.verdict, "verified-against-original");
         assert!(anchored.anchored);
@@ -1559,7 +1573,11 @@ mod tests {
                 > 5
         );
 
-        let report = verify_redacted_document(&value, Some(&raw), None);
+        let key = value["original"]["ledger_public_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let report = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(report.ok, "{:?}", report.errors);
         assert!(report.anchored);
         assert_eq!(report.verdict, "verified-against-original");
@@ -1567,8 +1585,8 @@ mod tests {
         assert!(report.hidden > 5);
 
         let unanchored = verify_redacted_document(&value, None, None);
-        assert!(unanchored.ok);
-        assert_eq!(unanchored.verdict, "self-consistent-only");
+        assert!(!unanchored.ok);
+        assert_eq!(unanchored.verdict, "rejected");
     }
 
     #[test]
@@ -1618,11 +1636,15 @@ mod tests {
         // Honest limit: without the original, an unredacted field is not
         // anchored to any signature, so the document is merely self-consistent.
         let loose = verify_redacted_document(&value, None, None);
-        assert!(loose.ok);
-        assert_eq!(loose.verdict, "self-consistent-only");
+        assert!(!loose.ok);
+        assert_eq!(loose.verdict, "rejected");
         assert!(!loose.anchored);
 
-        let anchored = verify_redacted_document(&value, Some(&raw), None);
+        let key = value["original"]["ledger_public_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let anchored = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(!anchored.ok);
         assert!(!anchored.anchored);
         assert_eq!(anchored.verdict, "rejected");
@@ -1736,7 +1758,11 @@ mod tests {
         assert!(!text.contains("final-smoke host"));
         assert!(!text.contains("\"windows\""));
         assert!(value["redactions"].as_array().map(Vec::len).unwrap_or(0) > 10);
-        let report = verify_redacted_document(&value, Some(&raw), None);
+        let key = value["original"]["ledger_public_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let report = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(report.ok, "{:?}", report.errors);
         assert!(report.anchored);
 
@@ -1750,7 +1776,11 @@ mod tests {
         assert!(openings
             .iter()
             .all(|opening| !opening["path"].as_str().unwrap_or("").ends_with("/label")));
-        let report = verify_redacted_document(&value, Some(&raw), None);
+        let key = value["original"]["ledger_public_key"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let report = verify_redacted_document(&value, Some(&raw), Some(&key));
         assert!(report.ok, "{:?}", report.errors);
         assert!(report.anchored);
     }
