@@ -144,8 +144,12 @@ wiring, so a fresh release build must be checked.
 **ONNX Runtime licence.** MIT, Copyright (c) Microsoft Corporation:
 <https://github.com/microsoft/onnxruntime/blob/v1.31.0/LICENSE>. ONNX
 Runtime's binary also incorporates third-party components; upstream ships a
-`ThirdPartyNotices.txt` at the repository root for v1.31.0. That file is
-not currently in this repository. It must be included in the release notice
+`ThirdPartyNotices.txt` at the repository root for v1.31.0. That file is now
+checked in at [`packaging/notices/onnxruntime-ThirdPartyNotices.txt`](packaging/notices/onnxruntime-ThirdPartyNotices.txt)
+(338,088 bytes; SHA-256
+`143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3`;
+source tag v1.31.0, git blob `75af6ad7e3db5c34e9ff923734ea49056c578d5f`).
+The packagers include it in `licenses/`; it must stay in the release notice
 bundle whenever a binary linked with ONNX Runtime is distributed.
 
 **DirectML licence — not open source.** `DirectML.dll` is Microsoft DirectML,
