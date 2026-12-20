@@ -1033,6 +1033,16 @@ mod tests {
         fs::write(path, text).expect("write");
     }
 
+    fn fixture_qat_bin() -> PathBuf {
+        // Host-absolute path whose file name is qat / qat.exe, matching wrap detection.
+        let name = if cfg!(windows) { "qat.exe" } else { "qat" };
+        std::env::temp_dir().join("qat-wrap-fixture").join(name)
+    }
+
+    fn fixture_qat_bin_text() -> String {
+        fixture_qat_bin().display().to_string()
+    }
+
     fn args_for(home_cfg: &Path, qat_home: &Path, workspace: &Path, os: &str) -> WrapArgs {
         WrapArgs {
             list: false,
@@ -1041,7 +1051,7 @@ mod tests {
             servers: Vec::new(),
             workspace: Some(workspace.to_path_buf()),
             home: Some(qat_home.to_path_buf()),
-            qat_bin: Some(PathBuf::from("/opt/qat/qat")),
+            qat_bin: Some(fixture_qat_bin()),
             deny_all: false,
             json: false,
             config_home: Some(home_cfg.to_path_buf()),
@@ -1175,7 +1185,7 @@ mod tests {
 
         let wrapped: Value = serde_json::from_str(&fs::read_to_string(&desktop).unwrap()).unwrap();
         let files = &wrapped["mcpServers"]["files"];
-        assert_eq!(files["command"], "/opt/qat/qat");
+        assert_eq!(files["command"], fixture_qat_bin_text());
         assert_eq!(files["env"]["TOKEN"], "keep-me");
         assert_eq!(files["args"][0], "proxy");
         assert_eq!(files["args"][1], "--auto-scope");
@@ -1203,7 +1213,10 @@ mod tests {
         let vscode_wrapped: Value =
             serde_json::from_str(&fs::read_to_string(&vscode).expect("vscode rewritten as JSON"))
                 .expect("json");
-        assert_eq!(vscode_wrapped["servers"]["play"]["command"], "/opt/qat/qat");
+        assert_eq!(
+            vscode_wrapped["servers"]["play"]["command"],
+            fixture_qat_bin_text()
+        );
         assert_eq!(vscode_wrapped["servers"]["play"]["type"], "stdio");
 
         let claude_wrapped: Value =
@@ -1211,7 +1224,7 @@ mod tests {
         assert_eq!(claude_wrapped["numStartups"], 4);
         assert_eq!(
             claude_wrapped["projects"]["/work/app"]["mcpServers"]["local-tool"]["command"],
-            "/opt/qat/qat"
+            fixture_qat_bin_text()
         );
 
         let second = execute_wrap(&args).expect("second wrap");
@@ -1260,7 +1273,10 @@ mod tests {
             assert_eq!(report.rewritten.len(), 1, "{os}: {report:?}");
             let wrapped: Value =
                 serde_json::from_str(&fs::read_to_string(&desktop).unwrap()).unwrap();
-            assert_eq!(wrapped["mcpServers"]["files"]["command"], "/opt/qat/qat");
+            assert_eq!(
+                wrapped["mcpServers"]["files"]["command"],
+                fixture_qat_bin_text()
+            );
             let _ = fs::remove_dir_all(&root);
         }
     }
