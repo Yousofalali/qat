@@ -521,9 +521,55 @@ impl Honeytoken {
     }
 }
 
+/// Placeholder stored in place of a credential-bearing header value.
+pub const REDACTED_HEADER_VALUE: &str = "[redacted by qat: credential header]";
+
+/// Request headers whose values are credentials or session material. The decoy
+/// records that such a header was sent, never its value: hits are copied into
+/// the signed ledger and exported proofs, which must not become a store of
+/// captured secrets.
+pub const CREDENTIAL_HEADERS: [&str; 12] = [
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "cookie2",
+    "set-cookie",
+    "x-api-key",
+    "api-key",
+    "apikey",
+    "x-auth-token",
+    "x-access-token",
+    "x-amz-security-token",
+    "x-csrf-token",
+];
+
+/// True when `name` (any case) is a credential-bearing header.
+pub fn is_credential_header(name: &str) -> bool {
+    let lowered = name.trim().to_ascii_lowercase();
+    CREDENTIAL_HEADERS.contains(&lowered.as_str())
+}
+
+/// Copy of `headers` with every credential-bearing value replaced by
+/// [`REDACTED_HEADER_VALUE`]. Keys are kept so the hit still shows *that* a
+/// credential header was presented.
+pub fn redact_credential_headers(headers: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    headers
+        .iter()
+        .map(|(name, value)| {
+            if is_credential_header(name) {
+                (name.clone(), REDACTED_HEADER_VALUE.to_string())
+            } else {
+                (name.clone(), value.clone())
+            }
+        })
+        .collect()
+}
+
 /// One observed HTTP request against the decoy mesh.
 ///
-/// `headers` keys are lowercased, duplicate values joined with `", "`.
+/// `headers` keys are lowercased, duplicate values joined with `", "`, and
+/// credential-bearing values (see [`CREDENTIAL_HEADERS`]) replaced with
+/// [`REDACTED_HEADER_VALUE`] before the hit is stored or recorded.
 /// `token` is the identifier of the honeytoken whose value appeared anywhere
 /// in the request (path, query, headers or body), if any. `severity` is the
 /// policy baseline, escalated for repeat sources and forced to `Critical` when
@@ -536,7 +582,7 @@ pub struct TrapHit {
     pub path: String,
     /// HTTP method (uppercase as parsed).
     pub method: String,
-    /// Lowercased request headers.
+    /// Lowercased request headers; credential values are redacted.
     pub headers: BTreeMap<String, String>,
     /// Unix timestamp in microseconds when the request was handled.
     pub ts: i64,
@@ -561,6 +607,31 @@ pub struct TrapHit {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn credential_headers_are_redacted_and_others_kept() {
+        let mut headers = BTreeMap::new();
+        headers.insert("authorization".to_string(), "Bearer hunter2".to_string());
+        headers.insert("Cookie".to_string(), "sid=abc".to_string());
+        headers.insert("x-api-key".to_string(), "k-123".to_string());
+        headers.insert("user-agent".to_string(), "probe/1.0".to_string());
+        headers.insert("host".to_string(), "127.0.0.1".to_string());
+        let redacted = redact_credential_headers(&headers);
+        assert_eq!(redacted["authorization"], REDACTED_HEADER_VALUE);
+        assert_eq!(redacted["Cookie"], REDACTED_HEADER_VALUE);
+        assert_eq!(redacted["x-api-key"], REDACTED_HEADER_VALUE);
+        assert_eq!(redacted["user-agent"], "probe/1.0");
+        assert_eq!(redacted["host"], "127.0.0.1");
+        let json = serde_json::to_string(&redacted).unwrap();
+        assert!(!json.contains("hunter2"));
+        assert!(!json.contains("sid=abc"));
+        assert!(!json.contains("k-123"));
+        // Negative cases: ordinary headers are not treated as credentials.
+        assert!(!is_credential_header("user-agent"));
+        assert!(!is_credential_header("authorization-note"));
+        assert!(is_credential_header("AUTHORIZATION"));
+        assert!(is_credential_header(" cookie "));
+    }
 
     #[test]
     fn default_policy_has_expected_lures() {
