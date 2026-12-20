@@ -1,0 +1,22 @@
+[package]
+name = "qat-tracekit-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Independent verifier for Tracekit tracekit.bundle.v2 evidence, written from the published format and test vectors"
+repository.workspace = true
+
+[lib]
+name = "qat_tracekit_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-tracekit-verify"
+path = "src/main.rs"
+
+[dependencies]
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+miniz_oxide = "0.8"
