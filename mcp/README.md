@@ -14,7 +14,7 @@ It runs **local read-only commands** plus the pure deterministic `qat brain deci
 | `qat_brain_decide` | `qat brain decide --input -` (request JSON) | yes (pure function) |
 | `qat_scope_check` | `qat scope check --operation … --target … --json` | yes |
 | `qat_ledger_verify` | `qat ledger verify [--json]` | yes |
-| `qat_proof_verify` | `qat proof verify <path>` | yes |
+| `qat_proof_verify` | `qat proof verify <path> [--public-key HEX]` | yes |
 
 Transport: newline-delimited JSON-RPC 2.0 on stdin/stdout. Methods: `initialize`,
 `notifications/initialized`, `ping`, `tools/list`, `tools/call`.
@@ -25,7 +25,7 @@ Protocol version advertised: `2025-06-18`.
 From the repo root (after `cargo build --release -p qat-cli` — or use a release binary):
 
 ```powershell
-# QAT_BIN is optional: the server auto-detects target/release/qat.exe, dist/qat/qat.exe, or PATH
+# QAT_BIN is optional: the server looks for qat or qat.exe under target/release, target/debug, dist/qat, then PATH
 python mcp/qat_mcp_server.py
 ```
 

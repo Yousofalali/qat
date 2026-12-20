@@ -21,6 +21,54 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
+/// Bytes copied out of an input path so later tool opens cannot observe a
+/// replacement of the original file.
+#[derive(Debug)]
+pub struct InputSnapshot {
+    /// Path the caller asked to analyze.
+    pub original: std::path::PathBuf,
+    /// Temporary file that holds the bytes that were hashed and authorized.
+    pub path: std::path::PathBuf,
+    /// SHA-256 of [`Self::path`].
+    pub sha256: String,
+    /// Byte length of [`Self::path`].
+    pub size: u64,
+}
+
+impl Drop for InputSnapshot {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// Copy `path` to a private temporary file and hash the copy.
+pub fn snapshot_input(path: &Path) -> Result<InputSnapshot, ReError> {
+    let original = crate::process::validate_input_file(path)?;
+    let bytes = std::fs::read(&original)?;
+    let sha256 = sha256_hex(&bytes);
+    let size = bytes.len() as u64;
+    static NEXT_SNAPSHOT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let nonce = NEXT_SNAPSHOT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let path = std::env::temp_dir().join(format!(
+        "qat-re-snap-{}-{nonce}-{sha256}",
+        std::process::id()
+    ));
+    std::fs::write(&path, &bytes)?;
+    let (copied_sha, copied_size) = sha256_file(&path)?;
+    if copied_sha != sha256 || copied_size != size {
+        let _ = std::fs::remove_file(&path);
+        return Err(ReError::PathRejected(
+            "snapshot digest changed while copying the input".to_string(),
+        ));
+    }
+    Ok(InputSnapshot {
+        original,
+        path,
+        sha256,
+        size,
+    })
+}
+
 /// Stream a file through SHA-256 and return `(lowercase hex, byte length)`.
 pub fn sha256_file(path: &Path) -> Result<(String, u64), ReError> {
     let mut file = File::open(path)?;

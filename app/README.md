@@ -1,17 +1,68 @@
-# qat_demo
+# QAT Windows HUD
 
-A new Flutter project.
+The Flutter desktop HUD for QAT, the open Agent Flight Recorder. It talks to
+the Rust core through `flutter_rust_bridge` (`app/rust` → `crates/qat-ffi` →
+`qat_core.dll` on Windows).
 
-## Getting Started
+This HUD is a Windows 11 x64 application. Linux and macOS HUD builds are not
+supported.
 
-This project is a starting point for a Flutter application.
+## What the HUD shows
 
-A few resources to get you started if this is your first Flutter project:
+- Ledger snapshot, chain verification, topology and timeline from `qatInit` /
+  `qatSnapshot`.
+- Proof export, scope list/mint, replay/checkout, zword analysis and RSI
+  synthesis, when those engines succeed.
+- The hardware double-Esc kill switch.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Prerequisites
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Windows 11 x64
+- Flutter 3.50.x (CI pins 3.50.3)
+- Rust 1.92 or newer (CI pins 1.100.1)
+- Visual Studio 2022 with the Desktop development with C++ workload
+
+## Run
+
+```powershell
+cd app
+flutter pub get
+flutter run -d windows
+```
+
+`qat` with no arguments, or `qat ui`, launches the release HUD when it is
+installed next to the CLI.
+
+## Test
+
+Widget and unit tests use a scripted Dart gateway and do not load Rust:
+
+```powershell
+cd app
+flutter analyze
+flutter test
+```
+
+The native path is covered by the integration test. It fails if
+`qat_core.dll` is missing, `RustLib.init()` throws, or `qatInit` does not
+return a verified snapshot:
+
+```powershell
+cd app
+flutter test integration_test/hud_smoke_test.dart -d windows
+```
+
+The same Rust service layer can be exercised without Flutter:
+
+```powershell
+cargo test -p qat-ffi
+cargo run -p qat-ffi --example ffi_smoke -- $env:TEMP\qat-ffi-smoke
+```
+
+## Honest limits
+
+- Widget tests use a scripted Dart gateway. They do not prove the Rust
+  library loaded.
+- The HUD does not discover mesh peers.
+- Audio capture is not wired; the command deck says so.
+- Linux HUD runtime is unverified.

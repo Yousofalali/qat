@@ -1,0 +1,84 @@
+# Evidence checks: the published verification evidence must reproduce from a
+# clean clone, and the browser verifier must be the build of this source.
+#
+# Kept in its own workflow file so it merges cleanly beside other workflow
+# changes. Every job is read-only and uploads nothing.
+name: Evidence
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qat-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: '1.100.1'
+
+jobs:
+  conformance:
+    name: Verifier conformance + wasm rebuild
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Conformance suite (docs/wasm/qat_verify.wasm under Node)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          python3 --version
+          python3 standards/conformance/conformance.py --out "$RUNNER_TEMP/conformance-report.json"
+
+      - name: Headless smoke of the shipped wasm through the browser shim
+        shell: bash
+        run: node crates/qat-verify-wasm/scripts/headless_smoke.cjs
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-wasip1
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Checked-in wasm is the rebuild of this commit
+        shell: bash
+        env:
+          QAT_RUST_TOOLCHAIN: ${{ env.RUST_TOOLCHAIN }}
+        run: scripts/build_verify_wasm.sh --check
+
+      - name: Conformance manifest pins the checked-in wasm
+        shell: bash
+        run: |
+          set -euo pipefail
+          pinned="$(python3 -c "import json; print(json.load(open('standards/conformance/vectors/manifest.json'))['reference_verifier']['wasm_sha256'])")"
+          actual="$(sha256sum docs/wasm/qat_verify.wasm | cut -d' ' -f1)"
+          echo "manifest pins $pinned"
+          echo "file hashes  $actual"
+          test "$pinned" = "$actual"
+
+      - name: verify.html computes the wasm hash instead of hard-coding one
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The page must derive the digest from the fetched bytes. A 64-hex
+          # literal assigned to the wasm digest variable is the defect this guards.
+          if grep -nE "WASM_SHA *= *'[0-9a-f]{64}'" docs/verify.html; then
+            echo "docs/verify.html hard-codes a wasm SHA-256; it must compute it from the fetched bytes" >&2
+            exit 1
+          fi
+          grep -q "sha256BytesHex(bytes)" docs/verify.html

@@ -18,6 +18,18 @@ use tempfile::TempDir;
 /// Fixed reference instant: 2023-11-14T22:13:20Z in microseconds.
 const T0: i64 = 1_700_000_000_000_000;
 
+fn restrict_owner_only(path: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).expect("chmod 0600");
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+}
+
 struct Fixture {
     _dir: TempDir,
     keys: PathBuf,
@@ -1135,6 +1147,7 @@ fn corrupt_or_truncated_issuer_key_files_are_reported_and_never_replaced() {
         fs::create_dir_all(&keys).expect("create keys dir");
         let key_path = keys.join(ISSUER_KEY_FILE);
         fs::write(&key_path, contents).expect("write corrupt key");
+        restrict_owner_only(&key_path);
 
         let error = ScopeEngine::open(&keys, &scopes).expect_err("corrupt key must fail");
         assert!(
@@ -1146,6 +1159,37 @@ fn corrupt_or_truncated_issuer_key_files_are_reported_and_never_replaced() {
             contents,
             "a corrupt key file must not be overwritten"
         );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn world_readable_issuer_key_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let keys = dir.path().join("keys");
+    let scopes = dir.path().join("scopes");
+    let engine = ScopeEngine::open(&keys, &scopes).expect("open");
+    let key_path = keys.join(ISSUER_KEY_FILE);
+    let mode = fs::metadata(&key_path)
+        .expect("metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(mode, 0o600);
+    drop(engine);
+
+    fs::set_permissions(&key_path, fs::Permissions::from_mode(0o644)).expect("chmod 0644");
+    let error = ScopeEngine::open(&keys, &scopes).expect_err("world-readable issuer key");
+    match error {
+        ScopeError::InvalidIssuerKey { reason, .. } => {
+            assert!(
+                reason.contains("0600") || reason.contains("group or other"),
+                "unexpected reason: {reason}"
+            );
+        }
+        other => panic!("unexpected error: {other}"),
     }
 }
 
