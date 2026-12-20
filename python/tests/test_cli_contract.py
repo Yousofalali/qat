@@ -47,6 +47,8 @@ def test_doctor_reports_toolchain_and_unverified_linux(qat: QatRunner) -> None:
     assert report["component"] == "qat-doctor"
     assert report["toolchain"]["rustc"]
     assert report["toolchain"]["wasm32_wasip2"] is True
+    wasm = next(check for check in report["checks"] if check["name"] == "wasm32_wasip2")
+    assert wasm["required"] is False
     assert report["runtime"]["ledger_valid"] is True
     assert report["runtime"]["route_label"].startswith("local:")
     assert "intel_arc_igpu" in report["hardware"]
