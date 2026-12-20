@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:qat/src/model/qat_diff.dart';
+import 'package:qat/src/model/qat_escrow_timeline.dart';
 import 'package:qat/src/model/qat_models.dart';
 import 'package:qat/src/model/qat_relief.dart';
 import 'package:qat/src/services/qat_window.dart';
@@ -2500,7 +2501,18 @@ class _RightSijillPlane extends StatelessWidget {
                     ),
                   ),
           ),
-          SizedBox(height: 4 * s),
+          SizedBox(height: 8 * s),
+          Container(
+            height: 1,
+            color: QatColors.platinum.withValues(alpha: 0.08),
+          ),
+          SizedBox(height: 8 * s),
+          _EscrowImmunityLane(
+            key: const ValueKey<String>('core-escrow-immunity-lane'),
+            scale: s,
+            steps: buildEscrowImmunityLane(controller.liveEvents),
+          ),
+          SizedBox(height: 6 * s),
           Text(
             'Scroll wheel over the relief or use [ ] to time-travel · R replay',
             maxLines: 1,
@@ -2528,6 +2540,233 @@ class _RightSijillPlane extends StatelessWidget {
     } else {
       unawaited(controller.checkoutAt(target));
     }
+  }
+}
+
+/// Compact escrow → check → release → immunity-capsule lane in the Sijill
+/// plane (THE RELIEF HUD). Mirrors the docs/verify.html "Escrow & immunity
+/// timeline" simulation; it is labelled DEMO because no escrow file or capsule
+/// is read. When the existing live feed has events, a sixth LIVE node is
+/// appended and toned by the latest event.
+class _EscrowImmunityLane extends StatefulWidget {
+  const _EscrowImmunityLane({
+    super.key,
+    required this.scale,
+    required this.steps,
+  });
+
+  final double scale;
+  final List<QatEscrowLaneStep> steps;
+
+  @override
+  State<_EscrowImmunityLane> createState() => _EscrowImmunityLaneState();
+}
+
+class _EscrowImmunityLaneState extends State<_EscrowImmunityLane> {
+  int _selected = 0;
+
+  Color _tone(QatLaneTone tone) => switch (tone) {
+    QatLaneTone.gold => QatColors.sealedGold,
+    QatLaneTone.cyan => QatColors.redSeaCyan,
+    QatLaneTone.crimson => QatColors.nabataeanHot,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final double s = widget.scale;
+    final List<QatEscrowLaneStep> steps = widget.steps;
+    if (steps.isEmpty) return const SizedBox.shrink();
+    final int index = _selected.clamp(0, steps.length - 1);
+    final QatEscrowLaneStep step = steps[index];
+    final Color stepTone = _tone(step.tone);
+    final int liveCount = steps.where((QatEscrowLaneStep e) => e.live).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Text(
+              'ESCROW · IMMUNITY // TIMELINE',
+              style: qatMono(
+                size: 6.9 * s,
+                color: QatColors.sealedGold.withValues(alpha: 0.86),
+                weight: FontWeight.w700,
+                tracking: 1.1,
+                height: 1.15,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              liveCount > 0 ? 'DEMO + LIVE $liveCount' : 'SIM · DEMO',
+              style: qatMono(
+                size: 6.2 * s,
+                color: QatColors.sealedGold.withValues(alpha: 0.64),
+                weight: FontWeight.w600,
+                tracking: 0.9,
+                height: 1.15,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 6 * s),
+        SizedBox(
+          height: 35 * s,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (int i = 0; i < steps.length; i++)
+                Expanded(child: _buildNode(steps[i], i, index, s)),
+            ],
+          ),
+        ),
+        SizedBox(height: 2 * s),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                '${step.lane} · ${step.detail}',
+                key: const ValueKey<String>('core-escrow-lane-detail'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: qatMono(
+                  size: 7.1 * s,
+                  color: stepTone.withValues(alpha: 0.88),
+                  tracking: 0.25,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            _laneArrow(
+              '‹',
+              index > 0,
+              () => setState(() => _selected = index - 1),
+              s,
+              'Previous escrow timeline step',
+            ),
+            SizedBox(width: 2 * s),
+            Text(
+              '${index + 1}/${steps.length}',
+              style: qatMono(
+                size: 6.6 * s,
+                color: QatColors.platinum.withValues(alpha: 0.42),
+                height: 1.15,
+              ),
+            ),
+            SizedBox(width: 2 * s),
+            _laneArrow(
+              '›',
+              index < steps.length - 1,
+              () => setState(() => _selected = index + 1),
+              s,
+              'Next escrow timeline step',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNode(QatEscrowLaneStep step, int i, int selected, double s) {
+    final Color tone = _tone(step.tone);
+    final bool active = i == selected;
+    final bool past = i < selected;
+    return InkWell(
+      key: ValueKey<String>('core-escrow-lane-step-$i'),
+      onTap: () => setState(() => _selected = i),
+      borderRadius: BorderRadius.circular(4),
+      child: Padding(
+        padding: EdgeInsets.only(right: 3 * s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 5.5 * s,
+                  height: 5.5 * s,
+                  decoration: BoxDecoration(
+                    color: (active || past) ? tone : QatColors.abyss,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: tone.withValues(alpha: active ? 1.0 : 0.55),
+                      width: 0.8,
+                    ),
+                    boxShadow: active
+                        ? <BoxShadow>[
+                            BoxShadow(
+                              color: tone.withValues(alpha: 0.55),
+                              blurRadius: 7,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+                if (i < widget.steps.length - 1)
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: tone.withValues(alpha: 0.26),
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(height: 3 * s),
+            Text(
+              (i + 1).toString().padLeft(2, '0'),
+              style: qatMono(
+                size: 6.0 * s,
+                color: QatColors.platinum.withValues(alpha: 0.33),
+                tracking: 0.4,
+                height: 1.1,
+              ),
+            ),
+            Text(
+              step.tag,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: qatMono(
+                size: 6.3 * s,
+                color: tone.withValues(alpha: active ? 1.0 : 0.66),
+                weight: FontWeight.w700,
+                tracking: 0.7,
+                height: 1.15,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _laneArrow(
+    String glyph,
+    bool enabled,
+    VoidCallback onTap,
+    double s,
+    String tip,
+  ) {
+    return Tooltip(
+      message: tip,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4 * s, vertical: 1 * s),
+          child: Text(
+            glyph,
+            style: qatMono(
+              size: 10.5 * s,
+              color: enabled
+                  ? QatColors.platinum.withValues(alpha: 0.72)
+                  : QatColors.platinum.withValues(alpha: 0.18),
+              height: 1.0,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

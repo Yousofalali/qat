@@ -148,7 +148,10 @@ breaks hashes and signatures and reports the record position/sequence.
 - **Not a truth oracle.** The proof carries labels and hashes. It does not decide
   whether an agent was honest or a tool result was correct.
 - **Not confidential.** Bundles are not encrypted. Labels and attributes are visible
-  to anyone holding the file. There is no automatic redaction or DLP layer in v1.0.0.
+  to anyone holding the file. v2.1.0 adds `qat proof redact`, which writes a separate
+  commitment-based redacted projection (not signed; the original signature covers the
+  original only — see [PRIVACY.md](PRIVACY.md)). There is no automatic redaction or
+  DLP layer.
 - **Not revocable.** There is no proof revocation, expiry or online status check.
 
 ## 6. What an Agent Flight Recorder is not

@@ -241,10 +241,17 @@ simulated.
 
 ### Does QAT encrypt or redact proofs?
 
-No. Proof JSON is plaintext; labels and attributes are visible to anyone with the
-file. Do not put secrets in ledger labels/attributes. The ledger private key is never
-included (tested). No automatic redaction, DLP, retention or encryption exists in
-v1.0.0.
+Proof JSON is plaintext by default: labels and attributes are visible to anyone
+with the file, so do not put secrets in ledger labels/attributes. The ledger private
+key is never included (tested). v2.1.0 adds `qat proof redact`, which writes a
+separate `qat.redacted-proof/1` **redacted projection**: selected field values are
+replaced by salted BLAKE3 commitments with optional openings. The original stays
+untouched and its Ed25519 signature covers the original only — the projection itself
+is not signed, and low-entropy hidden values can still be guessed because salts and
+commitments are public. Verify it with `qat proof verify-redacted <projection>
+--original <proof>`; without the original the result is only `self-consistent-only`.
+There is no automatic redaction, DLP, retention or encryption. See
+[PRIVACY.md](PRIVACY.md) for the exact guarantees and non-guarantees.
 
 ### How do I report a vulnerability?
 

@@ -46,6 +46,29 @@ Exit codes: `0` = released / replay / status / lock / revoke succeeded;
 `1` = proof rejected, policy failed, revoked, or a usage/IO error. `check`
 still prints its JSON report (and writes `--out`) before exiting non-zero.
 
+## Visual timeline — verifier and THE RELIEF HUD
+
+The [verifier](verify.html) has an **Escrow & immunity timeline** drawer: open it
+from the rail card or `Ctrl/⌘+K → "Escrow & immunity timeline"`. A time-machine
+scrubber steps through `lock → check → released` (with the `release_hash`) on
+the released path, or `lock → check refused → no release → revoked` on the
+refused path, interleaved with immunity capsule events (`path_traversal`, 600
+mutations) and the wasm32-wasip2 guest verdict (600/600 blocked, 11/11 benign
+allowed). Tones match the HUD: gold = sealed escrow / capsule, cyan = verified /
+released, crimson = refused / revoked.
+
+**Both timelines are a simulation** and say so: the escrow values are
+illustrative deterministic demo data; no escrow file or capsule is read. The
+immunity figures mirror the seed-42 artifact in [IMMUNITY.md](IMMUNITY.md). Real
+records come from `qat escrow status --json` and `qat-immunity verify <capsule>`.
+The same lane is in THE RELIEF HUD's Sijill plane (`core-escrow-immunity-lane`):
+five demo steps plus, when the live feed has events, a sixth **LIVE** node
+toned by the latest event (crimson on a block).
+
+Screenshots (1440×900, deterministic demo): [released path](assets/v2.1.0-escrow-timeline-1440x900.png) · [WASM verdict](assets/v2.1.0-immunity-wasm-1440x900.png) · [refused path](assets/v2.1.0-escrow-refused-1440x900.png) · [HUD Sijill lane](assets/v2.1.0-sijill-escrow-timeline-1440x900.png).
+
+![Escrow & immunity timeline — released path (simulation)](assets/v2.1.0-escrow-timeline-1440x900.png)
+
 ## Commands
 
 ### `qat escrow lock`

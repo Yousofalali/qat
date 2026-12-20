@@ -501,6 +501,70 @@ body.verify { overflow-x: hidden; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ---------- escrow & immunity timeline (simulation) ---------- */
+.escrow-card .hint { margin: 0 0 10px; font-size: 9.5px; line-height: 1.55; }
+.et-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 13px; padding: 9px 11px; border: 1px solid rgba(229, 193, 88, .34); border-left: 2px solid var(--gold); background: rgba(229, 193, 88, .055); color: var(--muted); font: 9px/1.6 var(--mono); }
+.et-banner strong { color: var(--gold-ink); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+.et-banner code { color: var(--gold-ink); }
+.et-banner a, .drawer-note a { color: var(--cyan-ink); }
+.et-scenarios { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 13px; }
+.et-scenario { flex: 1 1 160px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; background: rgba(4, 7, 10, .55); color: var(--ink-2); font: 9px/1.35 var(--mono); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, color .18s; }
+.et-scenario small { display: block; margin-top: 2px; color: var(--faint); font-size: 8px; }
+.et-scenario:hover { border-color: rgba(0, 240, 255, .36); }
+.et-scenario[aria-pressed="true"] { border-color: rgba(0, 240, 255, .58); background: rgba(0, 240, 255, .06); color: #fff; }
+.et-scenario[aria-pressed="true"] small { color: var(--cyan-ink); }
+.et-scenario.et-refused[aria-pressed="true"] { border-color: rgba(255, 30, 66, .58); background: rgba(255, 30, 66, .075); color: var(--crimson-ink); }
+.et-scenario.et-refused[aria-pressed="true"] small { color: var(--crimson-ink); }
+.et-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 2px; color: var(--faint); font: 8px/1.5 var(--mono); letter-spacing: .04em; }
+.et-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.et-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.et-track { position: relative; display: flex; gap: 0; overflow-x: auto; padding: 10px 2px 4px; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .25) transparent; }
+.et-track::before { content: ""; position: absolute; left: 12px; right: 12px; top: 24px; height: 1px; background: linear-gradient(90deg, rgba(229, 193, 88, .5), rgba(0, 240, 255, .38) 55%, rgba(255, 30, 66, .4)); pointer-events: none; }
+.et-step { position: relative; z-index: 1; flex: 1 0 76px; min-width: 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 0 4px 5px; border: 0; background: transparent; color: var(--faint); text-align: left; cursor: pointer; }
+.et-step .et-dot { display: block; width: 11px; height: 11px; margin: 2px 0 5px; border-radius: 50%; border: 1px solid currentColor; background: rgba(4, 7, 10, .95); box-shadow: 0 0 0 3px rgba(4, 7, 10, .9); transition: box-shadow .18s, background .18s; }
+.et-step .et-no { font: 7.5px/1 var(--mono); letter-spacing: .07em; color: var(--faint); }
+.et-step .et-k { font: 7px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.et-step .et-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: 9px/1.35 var(--sans); }
+.et-step.tone-gold { color: var(--gold); }
+.et-step.tone-cyan { color: var(--cyan); }
+.et-step.tone-crimson { color: var(--crimson); }
+.et-step.tone-gold .et-k { color: var(--gold-ink); }
+.et-step.tone-cyan .et-k { color: var(--cyan-ink); }
+.et-step.tone-crimson .et-k { color: var(--crimson-ink); }
+.et-step.done .et-dot { background: currentColor; }
+.et-step.current .et-dot { background: currentColor; box-shadow: 0 0 0 3px rgba(4, 7, 10, .9), 0 0 14px currentColor; }
+.et-step.current .et-t, .et-step:hover .et-t { color: #fff; }
+.et-step.future { opacity: .38; }
+.et-step:hover { opacity: 1; }
+.et-step:focus-visible { outline-offset: 1px; }
+.et-timebar { margin: 6px 0 0; }
+.et-detail { margin-top: 9px; padding: 13px 15px 12px; border: 1px solid var(--line); border-left: 2px solid var(--line); border-radius: 2px; background: rgba(3, 5, 8, .5); }
+.et-detail.tone-gold { border-left-color: var(--gold); background: linear-gradient(180deg, rgba(229, 193, 88, .055), rgba(3, 5, 8, .5) 60%); }
+.et-detail.tone-cyan { border-left-color: var(--cyan); background: linear-gradient(180deg, rgba(0, 240, 255, .045), rgba(3, 5, 8, .5) 60%); }
+.et-detail.tone-crimson { border-left-color: var(--crimson); background: linear-gradient(180deg, rgba(255, 30, 66, .06), rgba(3, 5, 8, .5) 60%); }
+.et-detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+.et-lane { font: 8px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.et-when { font: 8px/1.4 var(--mono); color: var(--faint); white-space: nowrap; }
+.et-detail h3 { margin: 0 0 6px; font: 500 21px/1.2 var(--sans); letter-spacing: -.02em; color: #fff; }
+.et-detail.tone-gold h3 { color: var(--gold-ink); }
+.et-detail.tone-cyan h3 { color: #eafcfd; }
+.et-detail.tone-crimson h3 { color: var(--crimson-ink); }
+.et-body { margin: 0; color: var(--ink-2); font-size: 11.5px; line-height: 1.62; }
+.et-facts { display: grid; grid-template-columns: 126px minmax(0, 1fr); gap: 5px 12px; margin: 11px 0 0; padding: 9px 0 0; border-top: 1px solid var(--line-soft); font: 9px/1.55 var(--mono); }
+.et-facts dt { color: var(--faint); text-transform: uppercase; letter-spacing: .07em; font-size: 8px; }
+.et-facts dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.et-facts dd strong { color: var(--cyan-ink); font-weight: 500; }
+.et-detail.tone-gold .et-facts dd strong { color: var(--gold-ink); }
+.et-detail.tone-crimson .et-facts dd strong { color: var(--crimson-ink); }
+.et-hash { display: inline-block; max-width: 100%; padding: 1px 4px; border: 1px solid rgba(0, 240, 255, .16); background: rgba(2, 4, 7, .55); color: #c6e9ec; font: 8.5px/1.55 var(--mono); word-break: break-all; }
+.et-note { margin: 10px 0 0; padding-left: 9px; border-left: 1px solid var(--line); color: var(--muted); font: 9px/1.6 var(--mono); }
+@media (max-width: 720px) {
+  .et-track::before { top: 24px; }
+  .et-step { flex-basis: 76px; min-width: 76px; }
+  .et-facts { grid-template-columns: 1fr; gap: 2px 0; }
+  .et-facts dd { margin-bottom: 5px; }
+}
+
 </style>
 </head>
 <body class="verify">
@@ -587,6 +651,13 @@ body.verify { overflow-x: hidden; }
         <p class="hint">Recomputes canonical JSON preimages, BLAKE3 + SHA-256 ids, Ed25519 signatures, <code>prev_hash</code>, parent DAG, snapshot mirrors, head match and the signed bundle hash. No ledger, no private key, no network.</p>
         <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="checksDetails">Full check matrix <span aria-hidden="true">↗</span></button>
       </details>
+
+      <section class="rail-card panel-frost escrow-card" aria-labelledby="escrowTeaserTitle">
+        <div class="rail-head"><span class="label">03 / Escrow &amp; Immunity</span><span class="rail-state">SIMULATION</span></div>
+        <h2 id="escrowTeaserTitle">Seal → check → release.</h2>
+        <p class="hint">A deterministic timeline: escrow lock, policy check, release hash, immunity capsule and the WASM verdict.</p>
+        <button type="button" class="btn btn-small" data-open-drawer="escrowTimeline" data-focus-after="etDetail">Open Escrow &amp; Immunity timeline <span aria-hidden="true">↗</span></button>
+      </section>
     </aside>
 
     <section id="resultSection" hidden aria-label="Verification result">
@@ -775,6 +846,42 @@ body.verify { overflow-x: hidden; }
   </div>
 </aside>
 
+<aside class="drawer" id="escrowTimeline" role="dialog" aria-modal="true" aria-labelledby="escrowTimelineTitle" aria-hidden="true" inert>
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow"><span class="idx">03</span> / Escrow &amp; Immunity · simulation</p>
+      <h2 id="escrowTimelineTitle">Escrow &amp; Immunity timeline.</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="Close escrow and immunity timeline">×</button>
+  </header>
+  <div class="drawer-body">
+    <p class="et-banner"><strong>Simulation</strong><span>Deterministic demo data — no escrow file or capsule is read here. Escrow values are illustrative. Immunity figures mirror the seed-42 <code>path_traversal</code> artifact recorded in <a href="IMMUNITY.md">IMMUNITY.md</a>.</span></p>
+    <div class="et-scenarios" role="group" aria-label="Choose the escrow outcome">
+      <button type="button" class="et-scenario" data-et-scenario="released" aria-pressed="true">Released path<small>Lock → check passes → release hash</small></button>
+      <button type="button" class="et-scenario et-refused" data-et-scenario="refused" aria-pressed="false">Refused path<small>Lock → check fails → no release</small></button>
+    </div>
+    <div class="et-legend" aria-label="Tone legend">
+      <span><i style="background: var(--gold); box-shadow: 0 0 8px var(--gold)"></i>gold · sealed escrow / capsule</span>
+      <span><i style="background: var(--cyan); box-shadow: 0 0 8px var(--cyan)"></i>cyan · verified / released</span>
+      <span><i style="background: var(--crimson); box-shadow: 0 0 8px var(--crimson)"></i>crimson · refused / revoked</span>
+    </div>
+    <div class="et-track" id="etTrack" role="group" aria-label="Escrow and immunity timeline steps"></div>
+    <div class="time-bar et-timebar">
+      <div class="time-buttons" role="group" aria-label="Escrow timeline time-machine controls">
+        <button type="button" class="tbtn" id="etFirst" aria-label="First event" title="First event">⏮</button>
+        <button type="button" class="tbtn" id="etPrev" aria-label="Previous event" title="Previous event">◀</button>
+        <button type="button" class="tbtn tbtn-play" id="etPlay" aria-pressed="false" title="Play the escrow and immunity timeline">▶ Play</button>
+        <button type="button" class="tbtn" id="etNext" aria-label="Next event" title="Next event">▶</button>
+        <button type="button" class="tbtn" id="etLast" aria-label="Last event" title="Last event">⏭</button>
+      </div>
+      <div class="time-range-wrap"><input type="range" class="step-range" id="etRange" min="1" max="6" step="1" value="1" aria-label="Scrub through the escrow and immunity timeline" /></div>
+      <span class="step-label" id="etStepLabel">step — / —</span>
+    </div>
+    <div class="et-detail" id="etDetail" aria-live="polite" tabindex="-1"></div>
+    <p class="drawer-note">Timeline anatomy follows <a href="ESCROW.md">ESCROW.md</a> (lock → check → release receipt / refusal) and <a href="IMMUNITY.md">IMMUNITY.md</a> (capsule family, mutation count, WASM host agreement). Real records come from <code>qat escrow status --json</code> and <code>qat-immunity verify &lt;capsule&gt;</code>; they are not loaded in this page.</p>
+  </div>
+</aside>
+
 <div class="palette-layer" id="paletteLayer" hidden>
   <div class="palette-scrim" data-close-palette></div>
   <section class="palette" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="paletteLabel">
@@ -809,6 +916,9 @@ body.verify { overflow-x: hidden; }
       </button>
       <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://steadywrk.app/yousof" data-keywords="author profile">
         <span class="cmd-kind">Link</span><span class="cmd-label">/yousof<small>steadywrk.app/yousof</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-10" role="option" aria-selected="false" tabindex="-1" data-cmd="drawer:escrowTimeline" data-keywords="escrow immunity timeline capsule release hash wasm mutation simulation">
+        <span class="cmd-kind">Open</span><span class="cmd-label">Escrow &amp; Immunity timeline<small>Lock → check → release hash · capsule family, mutation count &amp; WASM verdict</small></span><span class="cmd-go" aria-hidden="true">↵</span>
       </button>
     </div>
     <p class="palette-empty" id="paletteEmpty" hidden>No command matches that signal.</p>
@@ -2572,6 +2682,306 @@ body.verify { overflow-x: hidden; }
   }
 
   boot();
+})();
+</script>
+<script>
+/* QAT v2.1.0 — Escrow & immunity timeline (deterministic SIMULATION; no ledger or capsule is read). */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var drawer = doc.getElementById('escrowTimeline');
+  if (!drawer) { return; }
+
+  function byId(id) { return doc.getElementById(id); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Demo-only facts. The immunity figures mirror the recorded seed-42 artifact
+     in docs/IMMUNITY.md (path_traversal · 600 mutations · 11 benign controls ·
+     wasm32-wasip2 guest agreement). Escrow values are illustrative. */
+  var H = {
+    payload: '9f2c0b4e7a1d6c3f8e5b2a9d0c7f4e1b6a3d8c5f2e9b0a7d4c1f8e6b3a9d2c7f',
+    policy: '0c4d9a2e6b71f3c85d8a1e6b9c2f7d4a0e3b8c5f1a7d9e2c4b6f8a0d3e5c7b91',
+    proofHead: '4b7e2c9a1d5f8e3b6c0a7d2f9e4b1c8a5d3f6e0b9c2a7d4f1e8b5c3a9d6f0e2b',
+    release: 'e8a4c61f39d27b05a0c4e8f2d6b9a3c7e1f5d0b8a2c6e9f3d7b1a5c0e4f8d2b6',
+    mutation: '4525e242de5f60ae287fa2c658ab38c5c39b58ec8a9f79527afe20c9b3f61216'
+  };
+
+  var LOCK = {
+    lane: 'ESCROW', tag: 'lock', tone: 'gold', short: 'Locked', when: 'T+0s · 21:41:07Z',
+    title: 'Escrow locked',
+    body: '<code>qat escrow lock</code> seals the payload under the policy and writes state <code>locked</code>. It never evaluates a proof. Demo values — no escrow file is opened.',
+    facts: [
+      ['escrow_id', 'esc-demo-7f3a9c'],
+      ['kind', 'token'],
+      ['state', 'locked'],
+      ['policy_sha256', { hash: H.policy }],
+      ['payload_sha256', { hash: H.payload }],
+      ['created_at', '2026-12-20T21:41:07Z']
+    ],
+    note: 'Lock only seals the payload; release is a separate, proof-gated step.'
+  };
+
+  var CHECK_OK = {
+    lane: 'ESCROW', tag: 'check', tone: 'cyan', short: 'Check', when: 'T+2s · 21:41:09Z',
+    title: 'Proof verified · policy passes',
+    body: 'The offline verifier checks the bundle, then the policy runs over the signed records. The release gate sees zero denied calls and zero out-of-scope calls <strong>over the recorded trace</strong>.',
+    facts: [
+      ['proof_state', 'verified'],
+      ['proof_head', { hash: H.proofHead }],
+      ['records', '7'],
+      ['policy_checks', 'require_zero_denied_calls · require_zero_out_of_scope'],
+      ['receipts', 'min_observed_receipts 1 · grader wargame_escapes_zero'],
+      ['verdict', 'pass → release eligible']
+    ],
+    note: 'Policy scope is the recorded trace; it is not a live firewall guarantee.'
+  };
+
+  var RELEASED = {
+    lane: 'ESCROW', tag: 'released', tone: 'cyan', short: 'Released', when: 'T+2s · 21:41:09Z',
+    title: 'Escrow released · release hash',
+    body: 'The escrow file records state <code>released</code> with a release receipt. The hash commits to escrow id, kind, release time, payload SHA-256, policy SHA-256, proof head and proof issue time.',
+    facts: [
+      ['state', 'released'],
+      ['release_hash', { hash: H.release, strong: true }],
+      ['released_at', '2026-12-20T21:41:09Z'],
+      ['payload_sha256', { hash: H.payload }],
+      ['policy_sha256', { hash: H.policy }],
+      ['proof_issued_at', '2026-12-20T21:40:58Z']
+    ],
+    note: 'A replay with the same proof returns this receipt unchanged; a different proof is refused.'
+  };
+
+  var CAPSULE = {
+    lane: 'IMMUNITY', tag: 'capsule', tone: 'gold', short: 'Capsule', when: 'T+84s · 21:42:31Z',
+    title: 'Immunity capsule · path_traversal',
+    body: 'A deterministic rule is derived from (family, seed) and replayed over 600 mutations + 11 benign controls. The capsule mirrors the seed-42 artifact in <a href="IMMUNITY.md">IMMUNITY.md</a>: <code>immunity-8702c07b33c02345.capsule.json</code>.',
+    facts: [
+      ['family', 'path_traversal'],
+      ['seed', '0x000000000000002a (42)'],
+      ['mutation_count', '600'],
+      ['benign_count', '11'],
+      ['mutation_digest', { hash: H.mutation }],
+      ['rule_id', 'qat-immunity.path-traversal/2'],
+      ['capsule_hash', { hash: '8702c07b33c02345…a945' }]
+    ],
+    note: 'The rule is derived from (family, seed), not fitted to the mutation corpus.'
+  };
+
+  var WASM = {
+    lane: 'IMMUNITY', tag: 'wasm verdict', tone: 'cyan', short: 'WASM verdict', when: 'T+85s · 21:42:32Z',
+    title: 'WASM agrees: 600/600 blocked',
+    body: 'The wasm32-wasip2 guest re-evaluates every mutation and benign control. All 600 mutations block, all 11 benign controls allow, and the host and WASM verdicts agree.',
+    facts: [
+      ['wasm_guest', 'qat-immunity-filter.wasm'],
+      ['wasm_bytes', '832,672'],
+      ['mutations_blocked', '600 / 600'],
+      ['benign_allowed', '11 / 11'],
+      ['host_wasm_agreement', 'true'],
+      ['evidence', '3 families × 3 seeds · 5400/5400 blocked · 99/99 benign']
+    ],
+    note: 'The capsule is an exact-target projection; it is not a general-purpose WAF.'
+  };
+
+  var REPLAY = {
+    lane: 'ESCROW', tag: 'replay', tone: 'cyan', short: 'Replay', when: 'T+118s · 21:43:05Z',
+    title: 'Replay returns the same receipt',
+    body: 'Re-running <code>qat escrow check</code> with the same proof is an idempotent replay: the recorded receipt is returned unchanged. A different proof against the released escrow is refused.',
+    facts: [
+      ['release_hash', { hash: H.release, strong: true }],
+      ['released_at', '2026-12-20T21:41:09Z'],
+      ['recheck', 'released · receipt unchanged'],
+      ['different_proof', 'refused'],
+      ['wasm_reverify', 'mutations 600/600 · benign 11/11']
+    ],
+    note: 'Idempotent on the same proof only.'
+  };
+
+  var CHECK_FAIL = {
+    lane: 'ESCROW', tag: 'check', tone: 'crimson', short: 'Check refused', when: 'T+2s · 21:41:09Z',
+    title: 'Check refused · escrow stays locked',
+    body: 'The proof fails verification before the policy runs: editing one node label leaves record 3’s <code>id</code> different from the recomputed BLAKE3 digest. The escrow stays <code>locked</code> and no release is recorded.',
+    facts: [
+      ['proof_state', 'rejected'],
+      ['reason', 'record 3 · id != blake3(canonical)'],
+      ['policy_evaluated', 'no — proof rejected first'],
+      ['escrow_state', 'locked'],
+      ['release', 'null']
+    ],
+    note: 'A failed check never writes a release receipt.'
+  };
+
+  var NO_RELEASE = {
+    lane: 'ESCROW', tag: 'no release', tone: 'crimson', short: 'No release', when: 'T+2s · 21:41:09Z',
+    title: 'No release receipt · hash withheld',
+    body: '<code>check</code> records the failure and the exact reasons. There is no release_hash, no released_at and no payload release. Re-running the same bad proof fails the same way.',
+    facts: [
+      ['release_hash', 'withheld — none'],
+      ['release', 'null'],
+      ['state', 'locked'],
+      ['reasons', 'record 3 id mismatch · signature over rejected id fails'],
+      ['last_check', 'ok: false']
+    ],
+    note: 'Crimson marks a refused gate; nothing was released.'
+  };
+
+  var REVOKE = {
+    lane: 'ESCROW', tag: 'revoked', tone: 'crimson', short: 'Revoked', when: 'T+118s · 21:43:05Z',
+    title: 'Operator revokes the locked escrow',
+    body: '<code>qat escrow revoke</code> moves a locked escrow to terminal state <code>revoked</code>; later checks always refuse. A released escrow cannot be revoked.',
+    facts: [
+      ['state', 'revoked'],
+      ['reason', 'operator cancelled'],
+      ['terminal', 'true'],
+      ['check_after', 'refused'],
+      ['released_at', '—']
+    ],
+    note: 'Revocation is the terminal state for a locked escrow.'
+  };
+
+  var SCENARIOS = {
+    released: { steps: [LOCK, CHECK_OK, RELEASED, CAPSULE, WASM, REPLAY] },
+    refused: { steps: [LOCK, CHECK_FAIL, NO_RELEASE, CAPSULE, WASM, REVOKE] }
+  };
+
+  var etState = { scenario: 'released', step: 1, timer: null, playing: false };
+  var track = byId('etTrack');
+  var detail = byId('etDetail');
+  var range = byId('etRange');
+  var label = byId('etStepLabel');
+  var playBtn = byId('etPlay');
+  var firstBtn = byId('etFirst');
+  var prevBtn = byId('etPrev');
+  var nextBtn = byId('etNext');
+  var lastBtn = byId('etLast');
+
+  function steps() { return SCENARIOS[etState.scenario].steps; }
+
+  function renderTrack() {
+    var list = steps();
+    track.innerHTML = list.map(function (st, i) {
+      return '<button type="button" class="et-step tone-' + st.tone + '" data-et-step="' + (i + 1) + '" aria-label="Step ' + (i + 1) + ': ' + esc(st.title) + '">' +
+        '<span class="et-dot" aria-hidden="true"></span>' +
+        '<span class="et-no">' + pad2(i + 1) + ' · ' + esc(st.lane) + '</span>' +
+        '<span class="et-k">' + esc(st.tag) + '</span>' +
+        '<span class="et-t">' + esc(st.short) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function factHtml(value) {
+    if (value && typeof value === 'object') {
+      if (value.strong) { return '<strong>' + esc(value.hash) + '</strong>'; }
+      return '<span class="et-hash">' + esc(value.hash) + '</span>';
+    }
+    return esc(value);
+  }
+
+  function renderDetail() {
+    var list = steps();
+    var st = list[etState.step - 1];
+    if (!st) { detail.innerHTML = ''; return; }
+    detail.className = 'et-detail tone-' + st.tone;
+    detail.innerHTML =
+      '<div class="et-detail-top"><span class="et-lane">' + esc(st.lane) + ' · ' + esc(st.tag) + '</span><span class="et-when">' + esc(st.when) + '</span></div>' +
+      '<h3>' + esc(st.title) + '</h3>' +
+      '<p class="et-body">' + st.body + '</p>' +
+      '<dl class="et-facts">' + st.facts.map(function (f) {
+        return '<dt>' + esc(f[0]) + '</dt><dd>' + factHtml(f[1]) + '</dd>';
+      }).join('') + '</dl>' +
+      '<p class="et-note">' + st.note + '</p>';
+  }
+
+  function updateUi() {
+    var list = steps();
+    var total = list.length;
+    var cur = Math.min(total, Math.max(1, etState.step));
+    etState.step = cur;
+    var buttons = track.querySelectorAll('.et-step');
+    Array.prototype.forEach.call(buttons, function (b) {
+      var n = Number(b.getAttribute('data-et-step'));
+      b.classList.toggle('done', n < cur);
+      b.classList.toggle('current', n === cur);
+      b.classList.toggle('future', n > cur);
+      if (n === cur) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
+    });
+    range.max = String(total);
+    range.value = String(cur);
+    range.disabled = total <= 1;
+    firstBtn.disabled = cur <= 1;
+    prevBtn.disabled = cur <= 1;
+    nextBtn.disabled = cur >= total;
+    lastBtn.disabled = cur >= total;
+    var st = list[cur - 1];
+    label.textContent = 'step ' + cur + ' / ' + total + ' · ' + (st ? st.short.toLowerCase() : '—');
+    renderDetail();
+  }
+
+  function setStep(n) {
+    etState.step = Math.min(steps().length, Math.max(1, Number(n) || 1));
+    updateUi();
+  }
+
+  function stopPlay() {
+    if (etState.timer) { clearInterval(etState.timer); etState.timer = null; }
+    etState.playing = false;
+    if (playBtn) { playBtn.textContent = '▶ Play'; playBtn.setAttribute('aria-pressed', 'false'); }
+  }
+
+  function togglePlay() {
+    if (etState.playing) { stopPlay(); return; }
+    if (etState.step >= steps().length) { setStep(1); }
+    etState.playing = true;
+    playBtn.textContent = '❚❚ Pause';
+    playBtn.setAttribute('aria-pressed', 'true');
+    etState.timer = setInterval(function () {
+      if (!drawer.classList.contains('open')) { stopPlay(); return; }
+      if (etState.step >= steps().length) { stopPlay(); return; }
+      setStep(etState.step + 1);
+      if (etState.step >= steps().length) { stopPlay(); }
+    }, 1500);
+  }
+
+  function setScenario(name) {
+    if (!SCENARIOS[name] || name === etState.scenario) { return; }
+    stopPlay();
+    etState.scenario = name;
+    etState.step = 1;
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-et-scenario]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-et-scenario') === name ? 'true' : 'false');
+    });
+    renderTrack();
+    updateUi();
+  }
+
+  drawer.addEventListener('click', function (ev) {
+    var stepBtn = ev.target.closest ? ev.target.closest('.et-step') : null;
+    if (stepBtn) { stopPlay(); setStep(stepBtn.getAttribute('data-et-step')); return; }
+    var scBtn = ev.target.closest ? ev.target.closest('[data-et-scenario]') : null;
+    if (scBtn) { setScenario(scBtn.getAttribute('data-et-scenario')); return; }
+  });
+
+  firstBtn.addEventListener('click', function () { stopPlay(); setStep(1); });
+  prevBtn.addEventListener('click', function () { stopPlay(); setStep(etState.step - 1); });
+  nextBtn.addEventListener('click', function () { stopPlay(); setStep(etState.step + 1); });
+  lastBtn.addEventListener('click', function () { stopPlay(); setStep(steps().length); });
+  playBtn.addEventListener('click', togglePlay);
+  range.addEventListener('input', function () { stopPlay(); setStep(Number(range.value)); });
+  range.addEventListener('change', function () { setStep(Number(range.value)); });
+
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (!drawer.classList.contains('open')) { stopPlay(); }
+    }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  renderTrack();
+  updateUi();
 })();
 </script>
 </body>

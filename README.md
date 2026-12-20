@@ -70,7 +70,7 @@
       "programmingLanguage": ["Rust", "Dart", "Python"],
       "runtimePlatform": ["Windows 11 x64"],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "author": { "@id": "https://steadywrk.app/yousof#person" },
       "publisher": { "@id": "https://steadywrk.app/#organization" },
       "keywords": ["agent flight recorder", "agent security", "tamper-evident ledger", "Ed25519", "BLAKE3", "offline proof", "MCP server"]
@@ -83,7 +83,7 @@
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "Windows 11 x64",
       "url": "https://yousofalali.github.io/qat/",
-      "softwareVersion": "2.1.0",
+      "softwareVersion": "2.2.0",
       "isAccessibleForFree": true,
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -175,7 +175,7 @@
 
 - **Bound it.** No scope, no action. Ed25519 capability tokens bind an exact CIDR / domain / process / binary SHA-256 / operation, carry a TTL, and can be revoked before the call runs. The decision engine is **default-deny**.
 - **Record it.** Every node and edge is content-addressed (BLAKE3 + SHA-256), Ed25519-signed, hash-chained and parent-linked in a Merkle-DAG. Every record is typed **`observed`** or **`inferred`** — reasoning is never presented as fact.
-- **Prove it.** `qat proof verify` checks a Sijill `.qat-proof` offline — no server, no account. Change one covered byte and verification fails at the exact record.
+- **Prove it.** `qat proof verify` checks a Sijill `.qat-proof` offline — no server, no account. Change one covered byte and verification fails at the exact record. Need to share only part of it? `qat proof redact` writes a separate, commitment-based redacted projection (not a signed proof) — see [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Replay it.** `qat replay` reconstructs the state at any record or timestamp.
 - **Stop it.** Revocation and TTL make later scope checks deny; the HUD hardware kill switch (Esc ×2) gates subsequent HUD-initiated analysis/synthesis and exposes honest `armed` / `generation` / `triggered` telemetry.
 - **Built in Aqaba, open to everyone.** Apache-2.0 core. Arabic + English. A control layer for mediated tools — not a sandbox for arbitrary code. We say so up front.
