@@ -4,8 +4,8 @@
 `qat/` git repository (working tree at the time of writing; initial snapshot
 HEAD around `2b5cefb`, final dependency refresh on HEAD around `c1ebfd5`;
 Wave 2 engine work was landing concurrently). **Reference trees:**
-`C:\Users\Yousof\Desktop\QATT\raw` (23 upstream snapshots) and
-`C:\Users\Yousof\Desktop\QATT\packed` (XML exports); neither is inside the
+`C:\Users\example\Desktop\QATT\raw` (23 upstream snapshots) and
+`C:\Users\example\Desktop\QATT\packed` (XML exports); neither is inside the
 `qat` git repository.
 
 **Related files:** `LICENSE`, `NOTICE`, `CREDITS.md`,
@@ -345,7 +345,7 @@ equally integrated at this snapshot.
 
 ## 5. Verification commands
 
-Run from `C:\Users\Yousof\Desktop\QATT` (PowerShell 7) unless noted.
+Run from `C:\Users\example\Desktop\QATT` (PowerShell 7) unless noted.
 These are the checks behind section 3; a release run should save their
 output with a timestamp and the repository HEAD.
 
@@ -400,7 +400,7 @@ research notes from the QAT side, and walks every regular raw file.
 from pathlib import Path
 import hashlib
 
-root = Path(r"C:\Users\Yousof\Desktop\QATT")
+root = Path(r"C:\Users\example\Desktop\QATT")
 qat, raw = root / "qat", root / "raw"
 skip_qat = {".git", "target", "build", ".dart_tool", "ephemeral", ".state", "dist"}
 

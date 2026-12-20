@@ -3,7 +3,7 @@
 **Version:** QAT 1.0.0 · **Status:** core crates implemented and tested on Windows.
 **Authoritative state:** `.state/WAVE_STATE.json` · `.state/WAVE_1_INTERFACES.md`.
 
-## Toolchain actually verified (2026-12-20, host DESKTOP-SQC5678)
+## Toolchain actually verified (2026-12-20, host EXAMPLE-HOST)
 
 Rust 1.100.1 / Cargo 1.100.1 · targets `x86_64-pc-windows-msvc`, `wasm32-wasip2` ·
 Python 3.13.17 · uv 0.13.9 · Flutter 3.50.3 / Dart 3.14.3 (installed at `C:\flutter`) ·
