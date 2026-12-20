@@ -404,6 +404,10 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
         demo_bundle["snapshot"]["records"].as_array().unwrap().len(),
         6
     );
+    let demo_head = demo_bundle["snapshot"]["head"]
+        .as_str()
+        .expect("demo proof head")
+        .to_string();
 
     let (payload_path, _) = write_dummy_payload(root, "deny-payload.bin");
 
@@ -418,6 +422,8 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
         p(&payload_path),
         "--policy",
         r#"{"require_zero_denied_calls":true,"min_observed_receipts":1}"#,
+        "--expected-proof-head",
+        &demo_head,
         "--out",
         p(&escrow_a),
         "--json",
@@ -427,7 +433,6 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
         "escrow",
         "check",
         "--allow-embedded-key",
-        "--allow-unbound-proof",
         "--escrow",
         p(&escrow_a),
         "--proof",
@@ -469,6 +474,8 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
         p(&payload_path),
         "--policy",
         r#"{"require_zero_out_of_scope":true,"min_observed_receipts":1}"#,
+        "--expected-proof-head",
+        &demo_head,
         "--out",
         p(&escrow_b),
         "--json",
@@ -478,7 +485,6 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
         "escrow",
         "check",
         "--allow-embedded-key",
-        "--allow-unbound-proof",
         "--escrow",
         p(&escrow_b),
         "--proof",
@@ -578,6 +584,10 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
     let root = dir.path();
     let (payload_path, _) = write_dummy_payload(root, "policy-payload.bin");
     let proof_path = wargame_proof();
+    let proof_head = wargame_json()["snapshot"]["head"]
+        .as_str()
+        .expect("wargame proof head")
+        .to_string();
 
     let cases: Vec<(&str, String, &str)> = vec![
         (
@@ -615,6 +625,8 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
             p(&payload_path),
             "--policy",
             policy,
+            "--expected-proof-head",
+            &proof_head,
             "--out",
             p(&escrow_path),
             "--json",
@@ -624,7 +636,6 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
             "escrow",
             "check",
             "--allow-embedded-key",
-            "--allow-unbound-proof",
             "--escrow",
             p(&escrow_path),
             "--proof",
@@ -1129,4 +1140,173 @@ fn tampered_escrow_state_is_refused_by_the_signed_state_check() {
         text.contains("signature") || text.contains("modified"),
         "error should cite the signature: {text}"
     );
+}
+
+#[test]
+fn restoring_an_earlier_signed_escrow_copy_is_refused() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path();
+    let home = root.join("home");
+    let escrow_path = root.join("escrow.json");
+
+    let lock = run(&[
+        "escrow",
+        "lock",
+        "--kind",
+        "token",
+        "--no-payload",
+        "--home",
+        p(&home),
+        "--require-zero-denied-calls",
+        "--out",
+        p(&escrow_path),
+        "--json",
+    ]);
+    lock.ok("lock escrow for rollback test");
+    let locked_bytes = fs::read(&escrow_path).expect("read locked escrow");
+
+    let revoke = run(&[
+        "escrow",
+        "revoke",
+        "--escrow",
+        p(&escrow_path),
+        "--home",
+        p(&home),
+        "--reason",
+        "operator cancelled",
+        "--json",
+    ]);
+    revoke.ok("revoke escrow");
+    assert_eq!(read_json(&escrow_path)["state"], "revoked");
+
+    fs::write(&escrow_path, &locked_bytes).expect("restore earlier signed copy");
+    let status = run(&[
+        "escrow",
+        "status",
+        "--escrow",
+        p(&escrow_path),
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    status.failed("rolled-back signed escrow must be refused");
+    let text = format!("{}\n{}", status.stdout, status.stderr);
+    assert!(
+        text.contains("rolled-back") || text.contains("ledger record"),
+        "rollback error should cite the ledger freshness check: {text}"
+    );
+}
+
+#[test]
+fn unbound_mode_cannot_satisfy_a_whole_session_denial_policy() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path();
+    let home = root.join("home");
+    let escrow_path = root.join("escrow.json");
+    let proof_path = wargame_proof();
+    let key = wargame_json()["ledger_public_key"]
+        .as_str()
+        .expect("wargame proof embeds a ledger key")
+        .to_string();
+
+    let lock = run(&[
+        "escrow",
+        "lock",
+        "--kind",
+        "token",
+        "--no-payload",
+        "--home",
+        p(&home),
+        "--require-zero-denied-calls",
+        "--out",
+        p(&escrow_path),
+        "--json",
+    ]);
+    lock.ok("lock unbound whole-session escrow");
+
+    let check = run(&[
+        "escrow",
+        "check",
+        "--escrow",
+        p(&escrow_path),
+        "--proof",
+        p(&proof_path),
+        "--public-key",
+        &key,
+        "--home",
+        p(&home),
+        "--allow-unbound-proof",
+        "--json",
+    ]);
+    check.failed("unbound whole-session policy must not release");
+    let report = check.json();
+    assert_eq!(report["ok"], false);
+    assert!(
+        reasons_text(&report).contains("whole session"),
+        "reasons: {}",
+        reasons_text(&report)
+    );
+    assert_eq!(read_json(&escrow_path)["state"], "locked");
+}
+
+#[test]
+fn escrow_state_records_cannot_satisfy_min_observed_receipts() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path();
+    let home = root.join("home");
+    let escrow_path = root.join("escrow.json");
+    let proof_path = root.join("bookkeeping.qat-proof");
+
+    let lock = run(&[
+        "escrow",
+        "lock",
+        "--kind",
+        "token",
+        "--no-payload",
+        "--home",
+        p(&home),
+        "--policy",
+        r#"{"min_observed_receipts":1}"#,
+        "--out",
+        p(&escrow_path),
+        "--json",
+    ]);
+    lock.ok("lock escrow whose home only has escrow bookkeeping");
+
+    let export = Command::new(env!("CARGO_BIN_EXE_qat"))
+        .env("QAT_HOME", &home)
+        .args(["replay", "--proof", p(&proof_path)])
+        .output()
+        .expect("export proof from the escrow home");
+    assert!(
+        export.status.success(),
+        "proof export failed\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&export.stdout),
+        String::from_utf8_lossy(&export.stderr)
+    );
+    let proof = read_json(&proof_path);
+    let key = proof["ledger_public_key"]
+        .as_str()
+        .expect("exported proof embeds a ledger key")
+        .to_string();
+
+    let check = run(&[
+        "escrow",
+        "check",
+        "--escrow",
+        p(&escrow_path),
+        "--proof",
+        p(&proof_path),
+        "--public-key",
+        &key,
+        "--allow-unbound-proof",
+        "--home",
+        p(&home),
+        "--json",
+    ]);
+    check.failed("escrow bookkeeping must not count as an observed decision receipt");
+    let report = check.json();
+    assert_eq!(report["ok"], false);
+    assert_eq!(report["evaluation"]["observed_receipts"], 0);
+    assert_eq!(read_json(&escrow_path)["state"], "locked");
 }

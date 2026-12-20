@@ -222,6 +222,12 @@ impl RsiEngine {
         request: &SynthesisRequest,
     ) -> Result<SynthesisMountReport, RsiError> {
         request.validate()?;
+        self.runtime
+            .authorize(
+                "synthesize",
+                qat_core_lib::scope::ScopeTarget::Process("cargo".to_string()),
+            )
+            .map_err(|error| RsiError::ScopeDenied(error.to_string()))?;
         let mut outcome = self.synthesize(request).await?;
         let mut attempt = self.build_and_mount(request, &outcome).await;
         if attempt.is_err() && outcome.backend == crate::synthesizer::SynthesisBackend::DeepSeek {

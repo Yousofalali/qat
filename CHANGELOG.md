@@ -11,6 +11,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **HUD window on a small display** — the Windows HUD now clamps its initial size and position to the monitor work area, and the minimum size cannot exceed that work area. A 1024×768 display no longer clips the default 1440×900 window.
 
 ## [2.4.0] - 2026-12-20
