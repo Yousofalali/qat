@@ -1,6 +1,6 @@
 # Quickstart — from zero to a verified `.qat-proof`
 
-**QAT v1.0.0 · Windows 11 x64 (verified) · Linux CLI (configured, not verified on the build host) · ~5 minutes**
+**QAT v2.2.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
 
 This walkthrough uses only commands that exist in the `qat` binary. It proves one
 thing end to end: a small signed evidence chain, a deterministic replay, a portable
@@ -13,7 +13,7 @@ a target — that is the point; the evidence path works on its own.
 ## 0. Get `qat`
 
 **Install (Windows):** follow [INSTALL.md](INSTALL.md) — one of
-`qat-v1.0.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
+`qat-v2.2.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
 The install adds the CLI and the HUD. Verify the download against `SHA256SUMS.txt`
 first ([INSTALL.md §Verify a download by hand](INSTALL.md#verify-a-download-by-hand)).
 
@@ -209,10 +209,10 @@ value does.
 
 ### What verification does not tell you
 
-`qat proof verify` trusts the `ledger_public_key` embedded in the bundle. A
-self-consistent bundle from any key will pass. To bind a proof to a known ledger, pin
-the key out of band with `SijillBundle::verify_with_public_key` (library API; CLI v0
-has no `--public-key` flag), and compare the printed key with the one your
+`qat proof verify` trusts the `ledger_public_key` embedded in the bundle unless you
+pin it with `--public-key <64-hex>` (v2.0.0+). A self-consistent bundle from any key
+will pass an unpinned check. To bind a proof to a known ledger, pass the key and
+compare the printed key with the one your
 `$QAT_HOME\keys\ledger.ed25519` produced. There is no external timestamp, transparency
 log, witness, revocation or coverage field — see [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md)
 and [THREAT_MODEL.md](THREAT_MODEL.md).
@@ -293,8 +293,8 @@ Use `--json` on `scope list`, `ledger append`, `ledger verify`, `ledger list`,
 | `qat proof verify` fails after editing JSON | You changed a signed value. Formatting/whitespace changes are allowed; covered-field changes are the tamper case. |
 | `qat replay <timestamp>` returns 0 records | The timestamp is before the first record. Use the head id or a later UTC time. |
 | `error: a value is required for '--once <ONCE>'` | `--once` takes a count: `--once 1`, or omit it. |
-| Proof verification passes with an unfamiliar key | `qat proof verify` trusts the embedded key. Pin it out of band; compare `ledger_public_key`. |
+| Proof verification passes with an unfamiliar key | Expected without a pin: `qat proof verify` trusts the embedded key. Re-run with `--public-key <64-hex>` and compare `ledger_public_key`. |
 | `qat doctor` shows WSL2 unavailable | Expected on this host; Linux/Ring-0 is UNVERIFIED. Not a blocker for the CLI. |
 
-Full command surface: [ARCHITECTURE.md](ARCHITECTURE.md) §3.2. More questions:
+Full command surface: [COMMANDS.md](COMMANDS.md). More questions:
 [FAQ.md](FAQ.md).

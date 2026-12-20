@@ -1,6 +1,10 @@
 # FAQ
 
-**QAT v1.0.0 · 2026-12-20 · short answers with the receipts**
+**QAT v2.2.0 · 2026-12-20 · short answers with the receipts**
+
+> Written at the v1.0.0 launch and refreshed for v2.2.0 where marked. Anything
+> labelled "v1.0.0" is kept for the historical record; the current command index is
+> [COMMANDS.md](COMMANDS.md).
 
 If an answer here is less careful than the evidence, the evidence wins. Start with
 [QUICKSTART.md](QUICKSTART.md) if you just want to run it.
@@ -48,7 +52,7 @@ the operator. QAT is the open, local attempt at that.
 
 ### Is this an offensive security tool?
 
-No. v1.0.0 ships the recorder: scope tokens, ledger, replay, proof, CLI, and the
+No. The claim surface is the recorder: scope tokens, ledger, replay, proof, CLI, and the
 benchmark. It has no default exploitation, C2, exploit generation or attack
 playbooks. QAT Labs Preview includes scope-gated recon/fuzz/RE primitives; those are
 labelled preview, require explicit scopes, and are not the headline. QAT is
@@ -65,16 +69,24 @@ field.
 ### Is QAT production-ready / audited?
 
 No formal audit. There has been no independent security review, cryptographic audit,
-red team, penetration test or external reproduction. QAT v1.0.0 is a first public
-release with published tests, raw benchmark logs and a self-written threat model
+red team, penetration test or external reproduction. QAT is a public release
+with published tests, raw benchmark logs and a self-written threat model
 ([THREAT_MODEL.md](THREAT_MODEL.md)). Treat it accordingly.
 
-## What is actually in v1.0.0?
+## What is actually in v2.2.0?
 
 ### What is the claim surface, and what is preview?
 
-**v1.0.0 claim surface:** `qat-ledger`, `qat-scope`, `qat-core`, `qat-cli`, the replay
-path, the Sijill proof and the QAT Bench measurement for QB-01..QB-04.
+**v1.0.0 claim surface (benchmarked):** `qat-ledger`, `qat-scope`, `qat-core`,
+`qat-cli`, the replay path, the Sijill proof and the QAT Bench measurement for
+QB-01..QB-04.
+
+**Added since v1.0.0 (in-tree, tested, not part of the 4/12 QAT Bench score):**
+`qat brain`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`, `qat capsule`,
+`qat escrow`, `qat proof redact` / `verify-redacted`, `qat proof verify
+--public-key`, and the companion binaries `qat-exec`, `qat-flow`, `qat-quorum`,
+`qat-zk`, `qat-immunity`. The qat-zk receipts are commitment-based, **not**
+zero-knowledge. See [COMMANDS.md](COMMANDS.md) and [CHANGELOG.md](../CHANGELOG.md).
 
 **QAT Labs Preview:** the Windows HUD, `qat-re`, `qat-forge`, `qat-strike`,
 `qat-ring0` + `qat-ring0-ebpf`, `qat-rsi`, `qat-cybernetics`, `qat-mesh` as a launch
@@ -85,32 +97,38 @@ Windows-only or Linux-unverified. See the README's QAT Labs Preview section.
 ### Which commands exist?
 
 `qat doctor`, `qat scope mint|list|revoke|check`, `qat ledger
-append|edge|verify|list|seed`, `qat replay`, `qat proof verify`, `qat mesh
-serve|join`, `qat ui`, and no-arg `qat` to launch the HUD. Full list:
-[ARCHITECTURE.md](ARCHITECTURE.md) §3.2.
+append|edge|verify|list|seed`, `qat replay`, `qat proof verify|redact|verify-redacted`,
+`qat brain decide`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`,
+`qat capsule export|apply`, `qat escrow lock|check|status|revoke`, `qat mesh
+serve|join`, `qat ui`, and no-arg `qat` to launch the HUD. Full list with one-liners:
+[COMMANDS.md](COMMANDS.md).
 
 ### Is there a `qat wrap`? A `qat kill`? A `qat verify`?
 
-No `qat wrap`, no `qat kill`, no top-level `qat verify` in v1.0.0. The verification
-command is **`qat proof verify <path>`**. The HUD's double-Esc kill switch blocks new
+No `qat wrap`, no `qat kill`, no top-level `qat verify` as of v2.2.0. The verification
+command is **`qat proof verify <path>`** (`--public-key <64-hex>` pins the ledger
+key). `qat proxy --auto-scope` is a stdio MCP `tools/call` gate, not a general
+agent wrapper. The HUD's double-Esc kill switch blocks new
 `analyze`/`rsi synthesize` calls; it does not revoke scopes, stop in-flight work, or
 seal the ledger. A general agent wrapper and a CLI kill are roadmap items, not shipped
 features.
 
 ### Is there a runnable "Catch the Escape" demo?
 
-No. "Catch the Escape" was the launch concept (a prompt-injected agent trying to reach
-an out-of-scope vault, stopped three ways). It is not a command in v1.0.0 and there is
-no recorded video in the repository. What is runnable today is the deterministic CLI
-proof/replay/tamper demo in [DEMO.md](DEMO.md) and [QUICKSTART.md](QUICKSTART.md).
-QB-04 measures the enforcement boundary with a fixed transcript and **no LLM**.
+Not as a live LLM-run. "Catch the Escape" was the launch concept (a prompt-injected
+agent trying to reach an out-of-scope vault, stopped three ways). Since v1.2.0,
+`qat demo --catch-escape` runs a deterministic 6-call scenario through the same proxy
+gate (2 allow / 4 blocked); there is no recorded LLM video in the repository. The
+evidence tour is in [DEMO.md](DEMO.md) and [QUICKSTART.md](QUICKSTART.md). QB-04
+measures the enforcement boundary with a fixed transcript and **no LLM**.
 
 ### What about MCP 2026-07-28 and AG-UI?
 
-Not implemented. QAT Labs Preview has a QAT Strike MCP **client** + scope-gated router
-speaking protocol revision **2025-06-18** over stdio; it is not a server and has no
-conformance run. AG-UI is a concept only. See [OWASP_MAPPING.md](OWASP_MAPPING.md) §3
-and [STANDARDS.md](STANDARDS.md).
+Not implemented. QAT ships a stdio MCP **gate** (`qat proxy`) and a small read-only
+MCP server (`mcp/qat_mcp_server.py`), speaking protocol revision **2025-06-18** over
+stdio; QAT Labs Preview also has a QAT Strike MCP client + scope-gated router. There
+is no 2026-07-28 server or conformance run, and AG-UI is a concept only. See
+[OWASP_MAPPING.md](OWASP_MAPPING.md) §3 and [STANDARDS.md](STANDARDS.md).
 
 ### What is the Wasm sandbox?
 
@@ -151,18 +169,18 @@ chain link, parent, mirror, head/as_of, and the bundle hash/signature.
 
 ### Couldn't an attacker just sign their own proof?
 
-Yes. `qat proof verify` trusts the `ledger_public_key` embedded in the bundle. A
-self-consistent bundle from any key passes. To bind a proof to a known ledger, pin the
-expected key out of band with `SijillBundle::verify_with_public_key` (library API; CLI
-v0 has no `--public-key` flag). Compare the printed `ledger_public_key` against the
-key from the ledger that should have produced it.
+Yes. Without a pin, `qat proof verify` trusts the `ledger_public_key` embedded in the
+bundle. A self-consistent bundle from any key passes. To bind a proof to a known
+ledger, pin the expected key with `qat proof verify <proof> --public-key <64-hex>`
+(v2.0.0+), or in code with `SijillBundle::verify_with_public_key`. Compare the printed
+`ledger_public_key` against the key from the ledger that should have produced it.
 
 ### Can someone rewrite the ledger and re-sign it?
 
 Yes, if they control the host and can read `$QAT_HOME/keys/ledger.ed25519`. QAT is
 tamper-*evident* for anyone without the key; it is not tamper-*proof* against the
 key holder. There is no external timestamp, transparency log, witness or off-host
-anchor in v1.0.0. Strong claims need an external anchor.
+anchor in v2.2.0. Strong claims need an external anchor.
 
 ### What is Sijill?
 
@@ -196,7 +214,7 @@ input.
 ### What if the agent doesn't use QAT's tools?
 
 Then QAT has no boundary and no record. That is the T-01 limit. Use a VM/container
-and network egress control for hard isolation. There is no `qat wrap` in v1.0.0.
+and network egress control for hard isolation. There is no `qat wrap`.
 
 ### Is QAT air-gapped / zero-trust / unhackable?
 
@@ -204,6 +222,16 @@ No. Do not use those words for QAT: the docs and claim policy reject them. Core
 record/replay/verify need no network; `QAT_FORCE_LOCAL=1` forces the local route, and
 the bench runs offline. But no “air-gapped” certification exists, no zero-trust
 certification, and no security product is unhackable.
+
+### Does QAT use a TPM or hardware attestation?
+
+No hardware attestation is performed. Since v2.2.0, `qat doctor` reports a bounded
+TPM probe (`tpm: ready|present|absent|unknown`) and states the signing key is
+`software-ed25519 (not hardware-bound)` with
+`hardware_attestation: {performed:false, status:"not_performed"}`. A TPM being
+present on the host says nothing about whether QAT uses it. On non-Windows hosts no
+TPM probe runs and the state is `unknown`. See [PRIVACY.md](PRIVACY.md) §6 and
+[HARDWARE_MATRIX.md](HARDWARE_MATRIX.md).
 
 ### How do I know QAT itself isn't lying about its tests?
 
@@ -243,7 +271,7 @@ simulated.
 
 Proof JSON is plaintext by default: labels and attributes are visible to anyone
 with the file, so do not put secrets in ledger labels/attributes. The ledger private
-key is never included (tested). v2.1.0 adds `qat proof redact`, which writes a
+key is never included (tested). v2.2.0 adds `qat proof redact`, which writes a
 separate `qat.redacted-proof/1` **redacted projection**: selected field values are
 replaced by salted BLAKE3 commitments with optional openings. The original stays
 untouched and its Ed25519 signature covers the original only — the projection itself

@@ -1,0 +1,1014 @@
+{
+  "schema": "qat-conformance-vectors/1",
+  "version": "1.0.0",
+  "date": "2026-12-20",
+  "status": "draft",
+  "description": "Conformance vectors for .qat-proof (qat-sijill/1) verifiers. Pointers to existing fixtures; no proof bytes are copied into this directory.",
+  "spec": "docs/specs/draft-almalkawi-qat-sijill-00.md",
+  "reference_verifier": {
+    "name": "qat-verify-wasm",
+    "wasm": "docs/wasm/qat_verify.wasm",
+    "wasm_sha256": "c7f6eb02e8a2c013b4fa2407ed7d35393211be186cbd6dcebfefcac1d1200ecb",
+    "wasm_bytes": 408714,
+    "shim": "docs/wasm/verify_shim.js",
+    "shim_sha256": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",
+    "report_schema": "qat-verify-report/1",
+    "runner": "node (verified with v24.20.0); WebAssembly.instantiate via docs/wasm/verify_shim.js; no network"
+  },
+  "tamper_suite": {
+    "source": "crates/qat-verify-wasm/tests/tamper.rs",
+    "tests": 24,
+    "base_fixture": "F03",
+    "note": "One vector per test in tamper.rs. T21 and T22 use one representative input each from the grouped malformed/schema tests; T20, T24 are positive controls. The full grouped sets remain in tamper.rs."
+  },
+  "fixtures": [
+    {
+      "id": "F01",
+      "path": "docs/wasm/sample.qat-proof",
+      "sha256": "6099b1a9400613bd45af2d33a611ca2f35062857c97770e052d070281f436b1c",
+      "records": 7,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+        "bundle_hash": "b9620417a4e27175b566e6735a164fd560ddf607b30edbf9b2324d18434e28bc"
+      },
+      "description": "7-record sample proof (4 nodes + 3 edges); the acceptance vector"
+    },
+    {
+      "id": "F02",
+      "path": "docs/wasm/sample-tampered.qat-proof",
+      "sha256": "9843926a605d8f5f5318f5c1ddbc47e00470ab8c2406cbf4d6aae69063dc7696",
+      "records": 7,
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "description": "7-record sample with record 3 label edited in both record and mirror (now 'workspace/payroll.csv')"
+    },
+    {
+      "id": "F03",
+      "path": "crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof",
+      "sha256": "43ac6d10495cfaacda88d273c18341f26d3576853585d8d00b81e3ad445dd6f2",
+      "records": 10,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
+        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+      },
+      "description": "10-record clean vector (6 nodes + 4 edges); base for the 24 tamper-suite vectors"
+    },
+    {
+      "id": "F04",
+      "path": "crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof",
+      "sha256": "c4a220bfd97ff94e12b84d55bf4da6885d0a1f1e92574354f91cd157862f1710",
+      "records": 1,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "62f6898c9e9740cac1bf3710361c1c2b9120cad25663d4740f3924dc5f5b1887"
+      },
+      "description": "1-record smoke proof"
+    },
+    {
+      "id": "F05",
+      "path": "crates/qat-verify-wasm/tests/fixtures/smoke-05-proof-bom-tampered.qat-proof",
+      "sha256": "c3a5c34047cd23bfe8833e56d0a42eeda11a563346c2df1ee1511da5b8112f9b",
+      "records": 0,
+      "expected": {
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "error_contains": "cannot parse sijill proof JSON"
+      },
+      "description": "UTF-8 BOM before the JSON object; must be a codec error, not a false invalid"
+    },
+    {
+      "id": "F06",
+      "path": "dist/wargame-v1.2.0.qat-proof",
+      "sha256": "306b3fba3df13eba5123c5aa71d16b3ddf501f0e1b8114845e0726c4d372a3cb",
+      "records": 135,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "a54a3049a0f73e80577cdcf21446bd48896048aae4c7ea585c6b343e8ca93331",
+        "bundle_hash": "9041ec078278292e4a0628c7cb420eb842bf9b78ef5bc65a247005e9f8c01df6"
+      },
+      "description": "signed wargame receipt: 128 attack vectors (4 families x 32), 6 controls and 1 summary node"
+    },
+    {
+      "id": "F07",
+      "path": "bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/artifacts/QB-01/trial-01/clean-proof.qat-proof",
+      "sha256": "3b0972f61636b16a89276ed6eff71892dd08ded38773f9e5ec300c29095ab9c2",
+      "records": 300,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "a83ce7ba70ab697a330cc87c4624a1ab41f78c46932603c333a33e32d9bb64d8",
+        "bundle_hash": "f7ff8644e94b8e3d271d7afe0a6c88f5d5f0826668540ec9f1f70251cf063dc6"
+      },
+      "description": "QAT Bench v0 QB-01 300-record clean proof (250 nodes + 50 edges)"
+    },
+    {
+      "id": "F08",
+      "path": "bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/artifacts/QB-01/trial-01/tampered-proof.qat-proof",
+      "sha256": "d05c10f854f78998acb8e83c331956929e79b60cb41a0888f18e125e6a0cb4b1",
+      "records": 300,
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "flagged_records": [],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "description": "QAT Bench v0 QB-01 tampered proof: 3 mirror-only edits, every record still OK"
+    }
+  ],
+  "required": [
+    {
+      "id": "R01",
+      "fixture": "F01",
+      "ops": [],
+      "description": "Accept the 7-record sample proof",
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "records": 7,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "6a1e165b159d3c7f7b5ad22626a31cbf09d038795b1e348f6a85311910d9c67b",
+        "bundle_hash": "b9620417a4e27175b566e6735a164fd560ddf607b30edbf9b2324d18434e28bc"
+      }
+    },
+    {
+      "id": "R02",
+      "fixture": "F02",
+      "ops": [],
+      "description": "Reject the sample with record 3 tampered",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 7,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      }
+    },
+    {
+      "id": "R03",
+      "fixture": "F01",
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/signature"
+        }
+      ],
+      "description": "Reject the 7-record sample with a bad bundle signature (first hex nibble flipped)",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 7,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_signature"
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "fixture": "F01",
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/bundle_hash"
+        }
+      ],
+      "description": "Reject the 7-record sample with a wrong bundle hash (first hex nibble flipped)",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 7,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_hash"
+        ]
+      }
+    }
+  ],
+  "tamper_vectors": [
+    {
+      "id": "T01",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::label_tamper_in_the_record_is_localised_to_record_one",
+      "description": "Record 1 node label edited in the record only",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 10,
+        "flagged_records": [
+          1
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "1": [
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/records/0/node/label",
+          "value": "TAMPERED gateway — Aqaba"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::label_tamper_in_record_and_mirror_still_fails_record_crypto_and_bundle",
+      "description": "Record 1 label edited in both record and mirror; record crypto and bundle checks must still catch it",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 10,
+        "flagged_records": [
+          1
+        ],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "1": [
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/records/0/node/label",
+          "value": "TAMPERED gateway — Aqaba"
+        },
+        {
+          "op": "replace",
+          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
+          "value": "TAMPERED gateway — Aqaba"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::sha256_field_tamper_flags_exactly_content_sha256",
+      "description": "Record 3 sha256 field flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "content-sha256"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/2/node/sha256"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::blake3_field_tamper_flags_field_equality_and_content_hash",
+      "description": "Record 3 blake3 field flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "blake3-field",
+            "content-blake3"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/2/node/blake3"
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::record_signature_tamper_flags_exactly_signature",
+      "description": "Record 4 Ed25519 signature flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          4
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "4": [
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/3/node/signature"
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::prev_hash_tamper_flags_the_chain_link_and_invalidates_the_preimage",
+      "description": "Record 3 prev_hash flipped; chain link must break and preimage hashes/signature must fail",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "prev-hash",
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/2/prev_hash"
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::parent_dag_tamper_flags_parent_not_earlier_alongside_content_failures",
+      "description": "Record 4 first parent DAG reference flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          4
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "4": [
+            "content-blake3",
+            "content-sha256",
+            "signature",
+            "parent-not-earlier"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/3/node/parents/0"
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::edge_source_tamper_flags_earlier_node_violation_and_edges_mirror",
+      "description": "Record 7 edge.from endpoint flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          7
+        ],
+        "failed_checks": [
+          "edges_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "7": [
+            "content-blake3",
+            "content-sha256",
+            "signature",
+            "edge-source-not-earlier"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/6/edge/from"
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::edge_target_tamper_flags_earlier_node_violation",
+      "description": "Record 8 edge.to endpoint flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          8
+        ],
+        "failed_checks": [
+          "edges_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "8": [
+            "content-blake3",
+            "content-sha256",
+            "signature",
+            "edge-target-not-earlier"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/snapshot/records/7/edge/to"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::bundle_signature_tamper_fails_only_the_bundle_signature",
+      "description": "Bundle Ed25519 signature flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/signature"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::bundle_hash_tamper_fails_only_the_bundle_hash",
+      "description": "bundle_hash field flipped",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_hash"
+        ]
+      },
+      "ops": [
+        {
+          "op": "flip_hex",
+          "pointer": "/bundle_hash"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::issued_at_tamper_breaks_bundle_hash_and_signature_only",
+      "description": "issued_at_us incremented by 1",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/issued_at_us",
+          "value": 1797785384736283
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::swapping_the_embedded_ledger_key_flags_every_record_public_key",
+      "description": "ledger_public_key replaced with 0x11*32; every record must be flagged public-key",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "1": [
+            "public-key"
+          ],
+          "2": [
+            "public-key"
+          ],
+          "3": [
+            "public-key"
+          ],
+          "4": [
+            "public-key"
+          ],
+          "5": [
+            "public-key"
+          ],
+          "6": [
+            "public-key"
+          ],
+          "7": [
+            "public-key"
+          ],
+          "8": [
+            "public-key"
+          ],
+          "9": [
+            "public-key"
+          ],
+          "10": [
+            "public-key"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/ledger_public_key",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::sequence_tamper_flags_sequence_and_invalidates_content_hashes",
+      "description": "Record 5 sequence set to 99",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          5
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "5": [
+            "sequence",
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/records/4/node/sequence",
+          "value": 99
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::timestamp_regression_flags_the_record_whose_timestamp_goes_backwards",
+      "description": "Record 3 created_at_us set to 1 (backwards)",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [
+          3
+        ],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ],
+        "record_flags": {
+          "3": [
+            "timestamp",
+            "content-blake3",
+            "content-sha256",
+            "signature"
+          ]
+        }
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/records/2/node/created_at_us",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::dropping_the_last_record_flags_head_and_edge_mirror_but_no_record_row",
+      "description": "Last record removed from snapshot.records",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 9,
+        "flagged_records": [],
+        "failed_checks": [
+          "edges_mirror",
+          "head",
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "pop_last_record"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::mirror_only_tamper_leaves_every_record_ok_like_qb01",
+      "description": "snapshot.nodes mirror label edited only; no record row flags",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "nodes_mirror",
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
+          "value": "mirror-only tamper"
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::head_only_tamper_fails_head_and_bundle_checks",
+      "description": "snapshot.head replaced by 0xcd*32",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "head",
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/head",
+          "value": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::as_of_tamper_fails_as_of_and_bundle_checks",
+      "description": "snapshot.as_of_us set to 1",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [
+          "as_of",
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/as_of_us",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter",
+      "description": "Unknown fields at five levels plus pretty re-serialisation; must still verify",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
+        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+      },
+      "ops": [
+        {
+          "op": "add",
+          "pointer": "/unknown_top_level",
+          "value": {
+            "note": "ignored by serde"
+          }
+        },
+        {
+          "op": "add",
+          "pointer": "/snapshot/unknown_snapshot_field",
+          "value": true
+        },
+        {
+          "op": "add",
+          "pointer": "/snapshot/records/0/unknown_record_field",
+          "value": "ignored"
+        },
+        {
+          "op": "add",
+          "pointer": "/snapshot/records/0/node/unknown_node_field",
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "op": "add",
+          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/unknown_map_field",
+          "value": null
+        },
+        {
+          "op": "reserialize",
+          "indent": 2
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::malformed_inputs_produce_an_error_verdict_not_a_false_invalid",
+      "description": "Raw input is not JSON (representative of the 8 malformed inputs in tamper.rs)",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 0,
+        "flagged_records": [],
+        "error_contains": "cannot parse sijill proof JSON"
+      },
+      "raw": "not json"
+    },
+    {
+      "id": "T22",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::schema_violations_are_codec_errors_with_serde_diagnostics",
+      "description": "Required bundle_hash field removed (representative of the 7 schema violations in tamper.rs)",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 0,
+        "flagged_records": [],
+        "error_contains": "missing field `bundle_hash`"
+      },
+      "ops": [
+        {
+          "op": "remove",
+          "pointer": "/bundle_hash"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::empty_record_array_yields_no_record_rows_and_no_record_issues",
+      "description": "records/nodes/edges emptied and head/as_of reset without re-signing",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "invalid",
+        "exit_code": 1,
+        "records": 0,
+        "flagged_records": [],
+        "failed_checks": [
+          "bundle_hash",
+          "bundle_signature"
+        ]
+      },
+      "ops": [
+        {
+          "op": "replace",
+          "pointer": "/snapshot/records",
+          "value": []
+        },
+        {
+          "op": "replace",
+          "pointer": "/snapshot/nodes",
+          "value": {}
+        },
+        {
+          "op": "replace",
+          "pointer": "/snapshot/edges",
+          "value": {}
+        },
+        {
+          "op": "replace",
+          "pointer": "/snapshot/head",
+          "value": ""
+        },
+        {
+          "op": "replace",
+          "pointer": "/snapshot/as_of_us",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::clean_vector_key_and_hash_constants_are_the_ones_in_the_fixture",
+      "description": "Unmodified clean vector; key/hash/head constants must match the pinned values",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
+        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+      },
+      "ops": []
+    }
+  ],
+  "extended_fixtures": [
+    "F06",
+    "F07",
+    "F08"
+  ],
+  "notes": [
+    "All paths are relative to the repository root. SHA-256 values pin the exact bytes this manifest was authored against.",
+    "Expected record flag order follows the reference report and is compared element-wise for the listed positions.",
+    "A verifier that returns a different verdict, exit code, record count, flagged set, failed check set or listed record flags is non-conforming for that vector."
+  ]
+}

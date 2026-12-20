@@ -1,10 +1,12 @@
 # Demo — proof, not a movie
 
-**QAT v1.0.0 · 2026-12-20 · ~90 seconds, one terminal, no model, no network**
+**QAT v2.2.0 · 2026-12-20 · ~90 seconds, one terminal, no model, no network**
 
 > **Honest state first:** the "Catch the Escape" prompt-injection demo from the launch
-> concept is **not runnable in v1.0.0**. There is no `qat demo`, no `qat wrap`, no
-> recorded video in the repository. What is runnable — and what this page is — is a
+> concept is **not a live LLM demo**; there is no `qat wrap` and no recorded video in
+> the repository. Since v1.2.0, `qat demo --catch-escape` runs a deterministic 6-call
+> version of it through the same proxy gate (2 allow / 4 blocked). What this page
+> walks is the
 > deterministic tour of the evidence path: scope → record → replay → proof → tamper.
 > It runs no LLM and no agent, and executes no target. That is a limitation, not a
 > sleight of hand.
@@ -73,8 +75,8 @@ Be explicit if you present this:
   unrecorded action did not happen.
 - **Not a benchmark result.** The recorded QAT Bench numbers are in
   [BENCHMARKS.md](BENCHMARKS.md); this demo is a walkthrough.
-- **No key pinning.** `qat proof verify` trusts the embedded public key; pin out of
-  band for identity.
+- **No key pinning by default.** `qat proof verify` trusts the embedded public key
+  unless you pass `--public-key <64-hex>`.
 
 ## 3. Optional beats
 

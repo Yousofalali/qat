@@ -1,4 +1,4 @@
-cff-version: 2.2.0
+cff-version: 2.3.0
 message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
 title: "QAT (قَطّ): The Open Agent Flight Recorder"
 type: software

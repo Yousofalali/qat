@@ -1,6 +1,6 @@
 # What is an Agent Flight Recorder?
 
-**QAT (قَطّ) v1.0.0 · 2026-12-20 · the definition QAT is built against**
+**QAT (قَطّ) v2.2.0 · 2026-12-20 · the definition QAT is built against** (core written for the v1.0.0 launch; v2.x status noted inline)
 
 > **An Agent Flight Recorder is an independent, tamper-evident, replayable record of an
 > autonomous agent's actions, the authority under which it acted, and the observed
@@ -12,7 +12,7 @@ actually did. Autonomous agents have prompts, dashboards and log lines. QAT is a
 attempt to give them the other two.
 
 This page defines the category, separates its four primitives, and states exactly how
-far QAT v1.0.0 gets. It is also the honest gap list.
+far QAT gets (the v1.0.0 baseline, re-checked at v2.2.0). It is also the honest gap list.
 
 ---
 
@@ -136,9 +136,8 @@ breaks hashes and signatures and reports the record position/sequence.
   coverage-declaration field.
 - **Not identity by itself.** `qat proof verify` trusts the `ledger_public_key`
   embedded in the bundle. A self-consistent bundle from any key will pass. To bind it
-  to a known ledger, pin the key out of band with
-  `SijillBundle::verify_with_public_key` (library API; CLI v0 has no `--public-key`
-  flag).
+  to a known ledger, pin the key with `qat proof verify <proof> --public-key <64-hex>`
+  (CLI, v2.0.0+) or in code with `SijillBundle::verify_with_public_key`.
 - **Not external time.** `issued_at_us` and record timestamps come from the host
   clock. There is no RFC 3161 timestamp, transparency log, witness countersignature
   or freshness proof.
@@ -148,7 +147,7 @@ breaks hashes and signatures and reports the record position/sequence.
 - **Not a truth oracle.** The proof carries labels and hashes. It does not decide
   whether an agent was honest or a tool result was correct.
 - **Not confidential.** Bundles are not encrypted. Labels and attributes are visible
-  to anyone holding the file. v2.1.0 adds `qat proof redact`, which writes a separate
+  to anyone holding the file. v2.2.0 adds `qat proof redact`, which writes a separate
   commitment-based redacted projection (not signed; the original signature covers the
   original only — see [PRIVACY.md](PRIVACY.md)). There is no automatic redaction or
   DLP layer.
@@ -177,7 +176,11 @@ breaks hashes and signatures and reports the record position/sequence.
   open implementation with this exact combination; that is a statement about our
   reading, not a ranking.
 
-## 7. Where QAT v1.0.0 falls short of the definition
+## 7. Where QAT v1.0.0 fell short of the definition (status at v2.2.0)
+
+The table below is the v1.0.0 launch assessment. Since then v2.0.0 added
+`qat proof verify --public-key` and `qat-verify-wasm` (the browser verifier), and
+v2.2.0 added `qat proof redact`; the gaps not named there still stand.
 
 The definition says **independent**. QAT v1.0.0 is *operator-independent from the
 agent*, not independent from the operator. Concretely:
@@ -188,9 +191,9 @@ agent*, not independent from the operator. Concretely:
 | Recording mode / trust level is visible in the proof | **Not implemented.** `qat-sijill/1` has no trust-level or recording-mode field. |
 | Coverage declaration (which tools were mediated, which were not) | **Not implemented.** |
 | External timestamp / witness / transparency anchor | **Not implemented.** |
-| Independent verifier implementation | **Not published in v1.0.0.** The verifier is the Rust `qat-ledger` code; the proof format and `record_preimage()` are public so a second implementation can be written. |
+| Independent verifier implementation | **Not an independent third-party implementation.** The Rust `qat-ledger` verifier and the `qat-verify-wasm` browser verifier are both first-party; the proof format and `record_preimage()` are public so a second implementation can be written. |
 | Formal audit | **None.** See [THREAT_MODEL.md](THREAT_MODEL.md) and `SECURITY.md`. |
-| Agent wrapper / general mediator | **Not shipped.** `qat` has no `wrap` or `kill` command. Engines call `authorize` internally; QAT Labs includes a scope-gated MCP router. |
+| Agent wrapper / general mediator | **Partly shipped.** `qat` still has no `wrap` or `kill` command. `qat proxy --auto-scope` is a stdio MCP `tools/call` gate (v1.2.0+); engines call `authorize` internally, and QAT Labs includes a scope-gated MCP router. |
 
 These are the gaps a serious reviewer should press on. They are listed here, in the
 [threat model](THREAT_MODEL.md), and in the [FAQ](FAQ.md) rather than discovered later.

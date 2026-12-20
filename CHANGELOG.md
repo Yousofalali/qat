@@ -9,6 +9,17 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.3.0] - 2026-12-20
+
+**The Alliance release — standard, benchmark, certification, consistency.** On top of v2.2.0:
+
+- **Agent Evidence Alliance** charter + open letter + working groups (Wire Spec, Conformance, Benchmark, Certification, Policy); **QAT Verified** certification program (Recorded -> Contained -> Proof-gated).
+- **Conformance suite** `standards/conformance/` — `conformance.py` over `qat_verify.wasm`, 8 fixture pointers, 24 tamper vectors: **36/36 passed**; recorded report.
+- **ProofBench — Agent Escape Leaderboard**: `bench/proofbench/` runner + RESULTS + signed baseline receipt (128/128 blocked, 0 escapes, 6/6 controls, median 0.023 ms); `docs/leaderboard.html`.
+- **`docs/enterprise.html`** — Fortune 500 + Jordan landing page (offer ladder, wedge assets, honest boundaries); **`docs/COMMANDS.md`**, **`docs/CONSISTENCY_REPORT.md`**, `docs/PRIVACY.md` v2.2 redaction notes; ~17 docs refreshed to v2.2.0 (no public-key, TPM, --child, Linux CLI CI vs Ring-0 UNVERIFIED).
+- **Hugging Face dataset card** (`packaging/hf-dataset/README.md`).
+- `docs/index.html` footer ProofBench link; call-for-review issue #1 and six `good first issue` on-ramps.
+
 ## [2.2.0] - 2026-12-20
 
 **Objective close-out: hardware honesty, selective disclosure, timelines.** On top of v2.1.0:
