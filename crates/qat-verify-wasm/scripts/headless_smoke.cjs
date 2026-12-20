@@ -67,11 +67,23 @@ function recordIds(value) {
 const results = [];
 let failed = 0;
 
-async function runCase(name, text, check) {
+function proofPin(text) {
+  try {
+    const key = JSON.parse(text).ledger_public_key;
+    return typeof key === 'string' && /^[0-9a-f]{64}$/.test(key) ? key : '';
+  } catch (_error) {
+    return '';
+  }
+}
+
+async function runCase(name, text, check, options) {
   let result;
   let report;
   try {
-    result = await runner.run(wasm, text);
+    const pin = options && Object.prototype.hasOwnProperty.call(options, 'publicKey')
+      ? options.publicKey
+      : proofPin(text);
+    result = await runner.run(wasm, text, pin ? { publicKey: pin } : undefined);
     report = JSON.parse(String(result.stdout || '').trim());
     check(report, result);
   } catch (error) {
@@ -123,6 +135,9 @@ function expectValid(report, result, records, nodeCount, edgeCount) {
   assert.equal(result.stderr, '');
   assert.equal(report.ok, true);
   assert.equal(report.verified, true);
+  assert.equal(report.self_consistent, true);
+  assert.equal(report.identity_verified, true);
+  assert.equal(report.trust, 'pinned');
   assert.equal(report.verdict, 'valid');
   assert.equal(report.error, null);
   assert.equal(report.first_invalid, null);
@@ -207,6 +222,35 @@ async function main() {
   const clean = load(cleanPath);
   const cleanValue = JSON.parse(clean);
   const ids = recordIds(cleanValue);
+
+  await runCase('clean vector without a pin is self-consistent only', clean, (report, result) => {
+    assert.equal(result.exitCode, 2);
+    assert.equal(report.ok, false);
+    assert.equal(report.verified, false);
+    assert.equal(report.self_consistent, true);
+    assert.equal(report.identity_verified, false);
+    assert.equal(report.trust, 'unpinned');
+    assert.equal(report.verdict, 'unpinned');
+    assert.equal(report.records, 10);
+    assert.equal(report.error, null);
+    assert.deepEqual(report.errors, []);
+    assert.equal(report.first_invalid, null);
+  }, { publicKey: '' });
+
+  await runCase('clean vector pinned to a different key reports the mismatch', clean, (report, result) => {
+    assert.equal(result.exitCode, 1);
+    assert.equal(report.ok, false);
+    assert.equal(report.verified, false);
+    assert.equal(report.self_consistent, true);
+    assert.equal(report.identity_verified, false);
+    assert.equal(report.trust, 'mismatch');
+    assert.equal(report.verdict, 'invalid');
+    assert.deepEqual(report.issues, []);
+    assert.match(String(report.error), /pinned public key/);
+    assert.deepEqual(report.errors, [report.error]);
+    assert.equal(report.first_invalid.position, null);
+    assert.equal(report.first_invalid.reason, report.error);
+  }, { publicKey: '11'.repeat(32) });
 
   await runCase('clean vector (release CLI, 10 records: 6 nodes + 4 edges)', clean, (report, result) => {
     expectValid(report, result, 10, 6, 4);

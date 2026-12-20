@@ -965,7 +965,9 @@ fn export_proof(
             "format": format,
             "head": bundle.head(),
             "records": bundle.record_count(),
-            "verified": bundle.verify().is_ok(),
+            "verified": bundle
+                .verify_with_public_key(&state.runtime.ledger.public_key_hex())
+                .is_ok(),
         })),
     ))
 }

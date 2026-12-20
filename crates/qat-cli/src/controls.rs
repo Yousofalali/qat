@@ -347,7 +347,9 @@ pub(crate) fn evaluate(
 
 fn verify_proof(raw: &str, public_key: Option<&str>) -> Result<SijillBundle> {
     let bundle = SijillBundle::verify_json(raw).map_err(|error| anyhow!("{error}"))?;
-    bundle.verify().map_err(|error| anyhow!("{error}"))?;
+    bundle
+        .verify_self_consistency()
+        .map_err(|error| anyhow!("{error}"))?;
     if let Some(expected) = public_key {
         let expected = expected.trim().to_ascii_lowercase();
         if expected.len() != 64 || !expected.chars().all(|ch| ch.is_ascii_hexdigit()) {

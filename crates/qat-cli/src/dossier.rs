@@ -843,7 +843,7 @@ pub fn run_dossier(args: &DossierArgs) -> Result<()> {
             args.proof.display()
         )
     })?;
-    bundle.verify().map_err(|error| {
+    bundle.verify_self_consistency().map_err(|error| {
         anyhow!(
             "proof {} failed offline verification: {error}",
             args.proof.display()

@@ -53,13 +53,23 @@ fn assert_report_invariants(report: &VerifyReport) {
     assert_eq!(report.flagged_records, expected_flagged);
     let checks_ok = report.checks.iter().all(|check| check.ok);
     assert_eq!(
-        report.ok,
+        report.self_consistent,
         report.issues.is_empty() && checks_ok && report.flagged_records.is_empty()
     );
-    assert_eq!(report.error.is_some(), !report.ok);
-    if report.ok {
-        assert_eq!(report.verdict, "valid");
+    assert_eq!(report.ok, report.identity_verified);
+    assert!(!report.ok || report.self_consistent);
+    if report.trust == "unpinned" {
+        assert!(report.self_consistent);
+        assert!(!report.ok);
+        assert_eq!(report.verdict, "unpinned");
         assert!(report.error.is_none());
+    } else if report.ok {
+        assert_eq!(report.verdict, "valid");
+        assert_eq!(report.trust, "pinned");
+        assert!(report.error.is_none());
+    } else if report.verdict == "invalid" && report.self_consistent {
+        assert_eq!(report.trust, "mismatch");
+        assert!(report.error.is_some());
     } else if report.verdict == "invalid" {
         assert_eq!(
             report.error.as_deref(),
@@ -85,11 +95,16 @@ fn assert_parity(json: &str, label: &str) {
     match real {
         Ok(_) => {
             assert!(
-                report.ok,
+                report.self_consistent,
                 "[{label}] qat-ledger accepted, ours rejected: {:?}",
                 report.error
             );
-            assert_eq!(report.verdict, "valid", "[{label}]");
+            assert!(
+                !report.ok,
+                "[{label}] unpinned self-consistency must not be a full pass"
+            );
+            assert_eq!(report.verdict, "unpinned", "[{label}]");
+            assert_eq!(report.trust, "unpinned", "[{label}]");
             assert!(report.issues.is_empty(), "[{label}]");
             assert!(report.checks.iter().all(|check| check.ok), "[{label}]");
             assert!(
@@ -99,6 +114,10 @@ fn assert_parity(json: &str, label: &str) {
         }
         Err(error) => {
             let expected = error.to_string();
+            assert!(
+                !report.self_consistent,
+                "[{label}] qat-ledger rejected, ours accepted"
+            );
             assert!(!report.ok, "[{label}] qat-ledger rejected, ours accepted");
             assert_eq!(
                 report.error.as_deref(),
@@ -328,7 +347,8 @@ fn real_ledger_exports_match_the_oracle() {
     let (typed, pretty) = typed_ledger_bundle();
     assert_parity(&pretty, "clean real ledger export");
     let report = inspect_json(&pretty);
-    assert!(report.ok, "{:?}", report.error);
+    assert!(report.self_consistent, "{:?}", report.error);
+    assert!(!report.ok);
     assert_eq!(report.records.len(), 6);
     assert_eq!(report.snapshot.as_ref().unwrap().node_count, 4);
     assert_eq!(report.snapshot.as_ref().unwrap().edge_count, 2);
@@ -379,8 +399,9 @@ fn empty_ledger_export_is_valid_with_zero_records() {
     let text = exported.to_json_pretty();
     assert_parity(&text, "empty ledger export");
     let report = inspect_json(&text);
-    assert!(report.ok, "{:?}", report.error);
-    assert_eq!(report.verdict, "valid");
+    assert!(report.self_consistent, "{:?}", report.error);
+    assert!(!report.ok);
+    assert_eq!(report.verdict, "unpinned");
     assert!(report.records.is_empty());
     assert!(report.flagged_records.is_empty());
     assert!(report.issues.is_empty());
@@ -438,7 +459,8 @@ fn every_node_kind_and_both_evidence_classes_are_accepted() {
     let text = ledger.export_sijill("").expect("export").to_json_pretty();
     assert_parity(&text, "all eleven node kinds");
     let report = inspect_json(&text);
-    assert!(report.ok, "{:?}", report.error);
+    assert!(report.self_consistent, "{:?}", report.error);
+    assert!(!report.ok);
     assert_eq!(report.records.len(), 12);
     let kinds: Vec<&str> = report
         .records
@@ -475,7 +497,8 @@ fn bench_v0_clean_and_tampered_proofs_match_the_oracle() {
     let clean = read_repo_text(BENCH_PROOF_REL);
     assert_parity(&clean, "QB-01 clean 300-record proof");
     let report = inspect_json(&clean);
-    assert!(report.ok);
+    assert!(report.self_consistent);
+    assert!(!report.ok);
     assert_eq!(report.records.len(), 300);
     let tampered = read_repo_text(BENCH_TAMPERED_REL);
     assert_parity(&tampered, "QB-01 tampered 300-record proof");
@@ -773,7 +796,8 @@ fn independently_resealed_intact_bundle_is_accepted_by_the_real_verifier() {
             .map(|error| error.to_string())
     );
     let report = assert_resealed_parity(&bundle, "independently re-sealed intact bundle");
-    assert!(report.ok, "{:?}", report.error);
+    assert!(report.self_consistent, "{:?}", report.error);
+    assert!(!report.ok);
     assert_eq!(report.records.len(), 6);
     assert_eq!(report.records[2].parents.len(), 2);
     assert_eq!(

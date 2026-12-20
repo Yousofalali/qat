@@ -5,19 +5,25 @@
 //! smoke harness. It reads one `.qat-proof` JSON document from stdin, prints
 //! exactly one compact JSON object and exits:
 //!
-//! * `0` — valid: every check passed;
-//! * `1` — invalid or unparseable (the JSON report is still printed).
+//! * `0` — pinned full pass: every check passed and `QAT_PUBLIC_KEY` matches;
+//! * `2` — self-consistent only: every check passed, and no pin was supplied;
+//! * `1` — invalid, unparseable, or pinned to a different key.
 //!
 //! The top-level contract is:
 //!
 //! ```json
 //! {"ok":true,"records":7,"head":"<hex>","verified":true,"errors":[],"first_invalid":null}
+//!
+//! `ok` and `verified` are true only for a pinned full pass. Set
+//! `QAT_PUBLIC_KEY` to the 64-hex ledger key. Without it, a self-consistent
+//! proof prints `ok: false`, `trust: "unpinned"`, and exits 2.
 //! ```
 //!
 //! `first_invalid` is `{position, sequence, id, record_type, reason}` for a
 //! record-local failure, or `{position:null, sequence:null, id:null,
-//! record_type:null, reason}` for a bundle/parse-level failure, and `null`
-//! for a valid bundle.
+//! record_type:null, reason}` for a bundle/parse-level failure, including a
+//! pin mismatch on an otherwise self-consistent proof. It is `null` for a
+//! pinned full pass and for an unpinned self-consistent proof.
 //!
 //! The same object also carries the richer `qat-verify-report/1` fields used
 //! by the browser inspector: `schema`, `verifier`, `verdict`, `error`,
@@ -33,7 +39,7 @@ use std::io::{Read, Write};
 
 use serde_json::{json, Map, Value};
 
-use qat_verify_wasm::{inspect_json, VerifyReport, VERDICT_VALID};
+use qat_verify_wasm::{inspect_json_with_public_key, VerifyReport};
 
 const FALLBACK_REPORT: &str = concat!(
     "{\"ok\":false,\"records\":0,\"head\":\"\",\"verified\":false,",
@@ -44,7 +50,7 @@ const FALLBACK_REPORT: &str = concat!(
 
 /// The first failing record (one-based position), or the bundle/parse failure.
 fn first_invalid(report: &VerifyReport) -> Value {
-    if report.ok {
+    if report.ok || (report.self_consistent && report.trust == "unpinned") {
         return Value::Null;
     }
     for position in &report.flagged_records {
@@ -99,10 +105,25 @@ fn contract_report(report: &VerifyReport) -> Value {
         .snapshot
         .as_ref()
         .map_or_else(String::new, |snapshot| snapshot.head.clone());
-    let errors: Vec<String> = report.issues.clone();
+    // `issues` holds chain diagnostics. A pin mismatch leaves the chain intact,
+    // so the reason lives in `error` and must still reach `errors`.
+    let errors: Vec<String> = if report.issues.is_empty() {
+        report.error.iter().cloned().collect()
+    } else {
+        report.issues.clone()
+    };
     let verified = report.ok;
 
     object.insert("ok".to_string(), Value::Bool(report.ok));
+    object.insert(
+        "self_consistent".to_string(),
+        Value::Bool(report.self_consistent),
+    );
+    object.insert(
+        "identity_verified".to_string(),
+        Value::Bool(report.identity_verified),
+    );
+    object.insert("trust".to_string(), Value::String(report.trust.to_string()));
     object.insert("records".to_string(), json!(record_count));
     object.insert("head".to_string(), Value::String(head));
     object.insert("verified".to_string(), Value::Bool(verified));
@@ -113,10 +134,15 @@ fn contract_report(report: &VerifyReport) -> Value {
 }
 
 fn main() {
+    let pinned = std::env::var("QAT_PUBLIC_KEY").ok();
+    let pinned = pinned
+        .as_deref()
+        .map(str::trim)
+        .filter(|key| !key.is_empty());
     let mut bytes = Vec::new();
     let report = match std::io::stdin().read_to_end(&mut bytes) {
         Ok(_) => match String::from_utf8(bytes) {
-            Ok(text) => inspect_json(&text),
+            Ok(text) => inspect_json_with_public_key(&text, pinned),
             Err(error) => VerifyReport::for_error(format!(
                 "record codec error: cannot parse sijill proof JSON: input is not valid UTF-8 ({error})"
             )),
@@ -124,10 +150,12 @@ fn main() {
         Err(error) => VerifyReport::for_error(format!("cannot read stdin: {error}")),
     };
 
-    // The contract is exit 0 for a valid bundle, 1 for everything else; the
-    // JSON report is always printed either way.
-    let code = if report.verdict == VERDICT_VALID {
+    // Exit 0 only for a pinned full pass. A self-consistent unpinned proof
+    // exits 2. Invalid proofs, pin mismatches, and parse errors exit 1.
+    let code = if report.ok {
         0
+    } else if report.self_consistent && report.trust == "unpinned" {
+        2
     } else {
         1
     };

@@ -15,9 +15,8 @@
 //! * the bundle BLAKE3 `bundle_hash` and Ed25519 bundle signature.
 //!
 //! It performs **no** SQLite / ledger-database work, needs no `QAT_HOME`, no
-//! private key and no network, and it trusts the public key embedded in the
-//! bundle. Pinning a known ledger identity is an out-of-band comparison, just
-//! as with `qat proof verify` / `SijillBundle::verify`.
+//! private key and no network. A self-consistent bundle is not a full pass.
+//! `ok` is true only when the caller pins the ledger key and that pin matches.
 //!
 //! The JSON report (schema [`REPORT_SCHEMA`]) carries a top-level verdict,
 //! bundle-level checks, the exact `qat-ledger` diagnostics, and one row per
@@ -59,6 +58,9 @@ pub use model::{
 };
 pub use report::{
     Check, RecordChecks, RecordReport, SnapshotSummary, VerifyReport, REPORT_SCHEMA, VERDICT_ERROR,
-    VERDICT_INVALID, VERDICT_VALID, VERIFIER,
+    VERDICT_INVALID, VERDICT_UNPINNED, VERDICT_VALID, VERIFIER,
 };
-pub use verify::{analyze_bundle, inspect_json, verify_bundle, VerifyError};
+pub use verify::{
+    analyze_bundle, analyze_bundle_with_pin, inspect_json, inspect_json_with_public_key,
+    verify_bundle, VerifyError,
+};

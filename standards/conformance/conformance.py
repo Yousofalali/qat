@@ -57,7 +57,9 @@ const cases = JSON.parse(fs.readFileSync(casesPath, 'utf8'));
   const rows = [];
   for (const c of cases) {
     try {
-      const res = await shim.run(wasm, c.proof);
+      let publicKey = '';
+      try { publicKey = JSON.parse(c.proof).ledger_public_key || ''; } catch (_err) { publicKey = ''; }
+      const res = await shim.run(wasm, c.proof, publicKey ? { publicKey } : undefined);
       rows.push({
         id: c.id,
         exit_code: res.exitCode,

@@ -24,10 +24,14 @@ const BAD_SIG: &str =
 const KIT_TRUST: &str = "crates/qat-tracekit-verify/testdata/tracekit/kit/vectors/trust.json";
 
 #[test]
-fn clean_qat_proof_verifies_without_claiming_a_pin_or_an_external_time() {
+fn clean_qat_proof_without_a_pin_is_not_verified() {
     let report = verify(&read(CLEAN_PROOF), &Options::default());
     assert_eq!(report.format, Some("qat-sijill/1"));
-    assert_eq!(report.verdict, "verified");
+    assert_eq!(report.verdict, "unverifiable");
+    assert_eq!(
+        report.detail,
+        "unpinned proof is not verified; pin the ledger public key"
+    );
     assert!(report.established.signer.established);
     assert_eq!(report.established.signer.value.as_deref(), Some(CLEAN_KEY));
     assert!(!report.established.key_pinned.established);

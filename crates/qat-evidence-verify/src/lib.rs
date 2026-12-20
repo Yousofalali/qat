@@ -27,8 +27,8 @@ pub struct Options<'a> {
     /// Tracekit trust config JSON. Required to verify a Tracekit bundle.
     pub trust: Option<&'a [u8]>,
     /// Expected QAT ledger public key, 64 lowercase hex characters.
-    /// When absent, a valid proof still verifies and the key is reported as
-    /// not pinned.
+    /// When absent, a self-consistent proof is not verified and the key is
+    /// reported as not pinned.
     pub pinned_key: Option<&'a str>,
 }
 
@@ -123,7 +123,7 @@ fn verify_qat(evidence: &[u8], options: &Options<'_>) -> Report {
     };
     let inspected = qat_verify_wasm::inspect_json(text);
     let embedded = inspected.ledger_public_key.clone();
-    if !inspected.ok {
+    if !inspected.self_consistent {
         let detail = inspected
             .error
             .unwrap_or_else(|| "sijill proof verification failed".to_string());
@@ -135,7 +135,18 @@ fn verify_qat(evidence: &[u8], options: &Options<'_>) -> Report {
     }
 
     let pin = pin_claim(embedded.as_deref(), options.pinned_key);
-    if options.pinned_key.is_some() && !pin.established {
+    if options.pinned_key.is_none() {
+        let mut established = qat_verified_claims(embedded.as_deref().unwrap_or(""));
+        established.key_pinned = pin;
+        return Report {
+            schema: REPORT_SCHEMA,
+            format: Some("qat-sijill/1"),
+            verdict: "unverifiable",
+            detail: "unpinned proof is not verified; pin the ledger public key".to_string(),
+            established,
+        };
+    }
+    if !pin.established {
         let mut established = qat_verified_claims(embedded.as_deref().unwrap_or(""));
         established.key_pinned = pin.clone();
         return failed("qat-sijill/1", &pin.detail, established);

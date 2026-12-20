@@ -1946,7 +1946,9 @@ pub fn write_and_verify_proof(runtime: &QatRuntime, path: &Path) -> Result<Proxy
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("re-reading proof {}", path.display()))?;
     let verified = match SijillBundle::verify_json(&raw) {
-        Ok(verified) => verified.verify().is_ok(),
+        Ok(verified) => verified
+            .verify_with_public_key(&runtime.ledger.public_key_hex())
+            .is_ok(),
         Err(error) => {
             return Err(anyhow!(
                 "offline verification of proof {} failed: {error}",

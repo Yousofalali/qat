@@ -598,7 +598,7 @@ fn unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter() {
         json!(null);
     let report = inspect_value(&extra);
     assert!(
-        report.ok,
+        report.self_consistent,
         "unknown fields must be ignored: {:?}",
         report.error
     );
@@ -611,7 +611,7 @@ fn unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter() {
     assert_ne!(reserialized, read_fixture(CLEAN_VECTOR));
     let report = inspect_json(&reserialized);
     assert!(
-        report.ok,
+        report.self_consistent,
         "reordered/pretty JSON must verify: {:?}",
         report.error
     );

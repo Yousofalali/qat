@@ -339,7 +339,7 @@ fn independent_verify_proof_json(json: &str) {
         );
     }
     bundle
-        .verify()
+        .verify_self_consistency()
         .expect("crate verifies the independently checked proof");
 }
 
@@ -349,7 +349,7 @@ fn expect_rejected(value: &Value, context: &str) {
         Ok(bundle) => bundle,
         Err(error) => panic!("{context}: tampered proof should still parse: {error}"),
     };
-    let outcome = bundle.verify();
+    let outcome = bundle.verify_self_consistency();
     assert!(outcome.is_err(), "{context}: tampered proof was accepted");
     assert!(
         SijillBundle::verify_json(&text).is_err(),
@@ -372,7 +372,10 @@ fn export_verifies_standalone_and_independently() {
     assert_eq!(bundle.bundle_hash.len(), 64);
     assert_eq!(bundle.signature.len(), 128);
 
-    bundle.verify().expect("self-contained verify");
+    bundle
+        .verify_self_consistency()
+        .expect("self-contained verify");
+    assert!(bundle.verify().is_err());
     bundle
         .verify_with_public_key(&ledger.public_key_hex())
         .expect("pinned verify");
@@ -398,7 +401,9 @@ fn export_verifies_standalone_and_independently() {
 
     let markdown = bundle.to_markdown();
     assert!(markdown.starts_with("# QAT Sijill Proof\n"));
-    assert!(markdown.contains("**Self-verification:** valid"));
+    assert!(markdown.contains(
+        "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+    ));
     assert!(markdown.contains(&bundle.snapshot.head));
     assert!(markdown.contains(&bundle.bundle_hash));
     assert!(markdown.contains("web-01"));
@@ -426,7 +431,9 @@ fn proofs_for_earlier_checkouts_and_empty_ledgers_verify() {
         .expect("export at service");
     assert_eq!(service_proof.snapshot.record_count(), 2);
     assert_eq!(service_proof.snapshot.head, service_id);
-    service_proof.verify().expect("earlier proof verifies");
+    service_proof
+        .verify_self_consistency()
+        .expect("earlier proof verifies");
     independent_verify_proof_json(&service_proof.to_json_pretty());
 
     let between = ledger
@@ -443,18 +450,24 @@ fn proofs_for_earlier_checkouts_and_empty_ledgers_verify() {
                 .expect("last")
                 .created_at_us()
     );
-    between.verify().expect("between proof verifies");
+    between
+        .verify_self_consistency()
+        .expect("between proof verifies");
     independent_verify_proof_json(&between.to_json_pretty());
 
     let empty_ledger = Ledger::in_memory().expect("empty ledger");
     let empty = empty_ledger.export_sijill("").expect("empty export");
     assert_eq!(empty.snapshot.head, "");
     assert!(empty.snapshot.is_empty());
-    empty.verify().expect("empty proof verifies");
+    empty
+        .verify_self_consistency()
+        .expect("empty proof verifies");
     independent_verify_proof_json(&empty.to_json_pretty());
     let markdown = empty.to_markdown();
     assert!(markdown.contains("The snapshot contains no records."));
-    assert!(markdown.contains("**Self-verification:** valid"));
+    assert!(markdown.contains(
+        "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+    ));
     assert!(markdown.contains("(empty ledger)"));
     assert_eq!(empty.record_count(), 0);
 }
@@ -595,10 +608,12 @@ fn tampering_any_part_of_the_proof_json_is_rejected() {
 
     // Control: the untouched value still verifies, and its Markdown says so.
     let untouched: SijillBundle = serde_json::from_value(original).expect("untouched");
-    untouched.verify().expect("untouched verifies");
-    assert!(untouched
-        .to_markdown()
-        .contains("**Self-verification:** valid"));
+    untouched
+        .verify_self_consistency()
+        .expect("untouched verifies");
+    assert!(untouched.to_markdown().contains(
+        "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+    ));
 }
 
 #[test]
@@ -606,7 +621,7 @@ fn tampered_bundle_markdown_reports_invalid_verdict() {
     let ledger = evidence_ledger();
     let mut bundle = ledger.export_sijill("").expect("export");
     bundle.snapshot.head = "ab".repeat(32);
-    assert!(bundle.verify().is_err());
+    assert!(bundle.verify_self_consistency().is_err());
     let markdown = bundle.to_markdown();
     assert!(
         markdown.contains("**Self-verification:** INVALID"),
@@ -626,7 +641,9 @@ fn write_sijill_writes_json_and_markdown_artifacts() {
     assert!(text.ends_with('\n'));
     let parsed = SijillBundle::from_json(&text).expect("proof parses");
     assert_eq!(parsed, bundle);
-    parsed.verify().expect("written proof verifies");
+    parsed
+        .verify_self_consistency()
+        .expect("written proof verifies");
     independent_verify_proof_json(&text);
 
     let markdown_path = dir.path().join("proofs").join("evidence.md");
@@ -635,9 +652,13 @@ fn write_sijill_writes_json_and_markdown_artifacts() {
         .expect("write markdown");
     let markdown = std::fs::read_to_string(&markdown_path).expect("read markdown");
     assert!(markdown.starts_with("# QAT Sijill Proof"));
-    assert!(markdown.contains("**Self-verification:** valid"));
+    assert!(markdown.contains(
+        "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+    ));
     assert_eq!(md_bundle.snapshot, bundle.snapshot);
-    md_bundle.verify().expect("bundle behind markdown verifies");
+    md_bundle
+        .verify_self_consistency()
+        .expect("bundle behind markdown verifies");
 
     // A timestamp target produces the same snapshot as checkout.
     let timestamp = (T0 + 2_500).to_string();
@@ -651,13 +672,17 @@ fn write_sijill_writes_json_and_markdown_artifacts() {
     );
     assert_eq!(timed.snapshot.as_of_us, T0 + 2_500);
     assert_eq!(timed.snapshot.record_count(), 3);
-    timed.verify().expect("timed proof verifies");
+    timed
+        .verify_self_consistency()
+        .expect("timed proof verifies");
     let timed_text = std::fs::read_to_string(&timed_path).expect("read timed");
     independent_verify_proof_json(&timed_text);
 
     // Writing over an existing proof replaces it atomically.
     let second = ledger.write_sijill("", &proof_path).expect("rewrite proof");
-    second.verify().expect("rewritten proof verifies");
+    second
+        .verify_self_consistency()
+        .expect("rewritten proof verifies");
     assert_eq!(
         SijillBundle::from_json(&std::fs::read_to_string(&proof_path).expect("read"))
             .expect("parse"),
@@ -668,7 +693,9 @@ fn write_sijill_writes_json_and_markdown_artifacts() {
     let empty = Ledger::in_memory().expect("empty");
     let empty_path = dir.path().join("empty.qat-proof");
     let empty_bundle = empty.write_sijill("", &empty_path).expect("write empty");
-    empty_bundle.verify().expect("empty proof verifies");
+    empty_bundle
+        .verify_self_consistency()
+        .expect("empty proof verifies");
     let empty_text = std::fs::read_to_string(&empty_path).expect("read empty");
     assert_eq!(
         SijillBundle::verify_json(&empty_text).expect("verify empty"),
@@ -688,6 +715,6 @@ fn malformed_proof_json_is_a_typed_error() {
     value.as_object_mut().expect("object").remove("signature");
     let text = serde_json::to_string(&value).expect("serialize");
     if let Ok(bundle) = serde_json::from_str::<SijillBundle>(&text) {
-        assert!(bundle.verify().is_err());
+        assert!(bundle.verify_self_consistency().is_err());
     }
 }
