@@ -3,7 +3,9 @@
 use std::net::IpAddr;
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
+use std::fmt;
+
+use serde::{Deserialize, Serialize, Serializer};
 
 /// Default DeepSeek model used when `QAT_DEEPSEEK_MODEL` is not set.
 pub const DEFAULT_MODEL: &str = "DeepSeek-V4.1-Flash-1214";
@@ -25,11 +27,12 @@ pub const DEFAULT_PROBE_ADDR: &str = "api.deepseek.com:443";
 /// `endpoint` may be either a full Chat Completions URL or a base URL; see
 /// [`RouterConfig::chat_completions_url`]. `probe_addr` is a `host:port` TCP
 /// target (an `http(s)://` URL is also accepted and reduced to host:port).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Deserialize)]
 pub struct RouterConfig {
     /// Cloud OpenAI-compatible endpoint (full URL or base URL).
     pub endpoint: String,
     /// Bearer token for the cloud endpoint. Remote endpoints require it.
+    /// Debug and Serialize never emit this value.
     pub api_key: Option<String>,
     /// Cloud model name.
     pub model: String,
@@ -173,6 +176,14 @@ impl RouterConfig {
         self
     }
 
+    /// True when a non-empty API key is configured. The key itself is not returned.
+    pub fn api_key_configured(&self) -> bool {
+        self.api_key
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|key| !key.is_empty())
+    }
+
     /// Clear the API key.
     pub fn without_api_key(mut self) -> Self {
         self.api_key = None;
@@ -207,6 +218,55 @@ impl RouterConfig {
     pub fn with_probe_addr(mut self, probe_addr: impl Into<String>) -> Self {
         self.probe_addr = probe_addr.into();
         self
+    }
+}
+
+impl fmt::Debug for RouterConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RouterConfig")
+            .field("endpoint", &self.endpoint)
+            .field(
+                "api_key",
+                &if self.api_key_configured() {
+                    Some("<redacted>")
+                } else {
+                    None
+                },
+            )
+            .field("model", &self.model)
+            .field("local_model_dir", &self.local_model_dir)
+            .field("force_local", &self.force_local)
+            .field("timeout_secs", &self.timeout_secs)
+            .field("probe_addr", &self.probe_addr)
+            .finish()
+    }
+}
+
+impl Serialize for RouterConfig {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        #[derive(Serialize)]
+        struct Redacted<'a> {
+            endpoint: &'a str,
+            api_key: Option<&'static str>,
+            model: &'a str,
+            local_model_dir: &'a PathBuf,
+            force_local: bool,
+            timeout_secs: u64,
+            probe_addr: &'a str,
+        }
+        Redacted {
+            endpoint: &self.endpoint,
+            api_key: None,
+            model: &self.model,
+            local_model_dir: &self.local_model_dir,
+            force_local: self.force_local,
+            timeout_secs: self.timeout_secs,
+            probe_addr: &self.probe_addr,
+        }
+        .serialize(serializer)
     }
 }
 
@@ -353,5 +413,30 @@ mod tests {
         assert_eq!(config.probe_target(), "127.0.0.1:7777");
         let host_port = RouterConfig::default().with_probe_addr("127.0.0.1:7778");
         assert_eq!(host_port.probe_target(), "127.0.0.1:7778");
+    }
+
+    #[test]
+    fn api_key_is_redacted_from_debug_and_serialize() {
+        let secret = "super-secret-router-key";
+        let config = RouterConfig::default().with_api_key(secret);
+        let debug = format!("{config:?}");
+        assert!(
+            !debug.contains(secret),
+            "Debug must not print the API key: {debug}"
+        );
+        assert!(debug.contains("<redacted>"));
+        let json = serde_json::to_string(&config).expect("serialize config");
+        assert!(
+            !json.contains(secret),
+            "Serialize must not emit the API key: {json}"
+        );
+        let loaded: RouterConfig =
+            serde_json::from_str(&json).expect("redacted JSON still deserializes");
+        assert!(loaded.api_key.is_none());
+        let restored: RouterConfig = serde_json::from_str(&format!(
+            r#"{{"endpoint":"https://api.deepseek.com/v1/chat/completions","api_key":"{secret}","model":"m","local_model_dir":"","force_local":false,"timeout_secs":60,"probe_addr":"api.deepseek.com:443"}}"#
+        ))
+        .expect("deserialize still accepts a key from a private config file");
+        assert_eq!(restored.api_key.as_deref(), Some(secret));
     }
 }

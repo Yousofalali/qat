@@ -1941,6 +1941,7 @@ dependencies = [
  "hex",
  "qat-brain",
  "qat-core",
+ "qat-exec",
  "qat-flow",
  "qat-immunity",
  "qat-quorum",
