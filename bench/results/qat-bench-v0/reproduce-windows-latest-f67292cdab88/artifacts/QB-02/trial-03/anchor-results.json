@@ -1,0 +1,70 @@
+{
+  "anchors": [
+    {
+      "exact": true,
+      "expected_as_of_us": 1767225600000000,
+      "expected_head": "4de23089ece2bd9a3bba5588e6de0f810cf3c52d6c2c74aaa311da8176c78a1a",
+      "expected_projection_sha256": "1bff4ea7912958bf1658caf7ff2cf9d7baecba241dabb027c41f0ebf6b4f0df2",
+      "expected_records": 1,
+      "idempotent": true,
+      "name": "genesis",
+      "observed_as_of_us": 1767225600000000,
+      "observed_head": "4de23089ece2bd9a3bba5588e6de0f810cf3c52d6c2c74aaa311da8176c78a1a",
+      "observed_records": 1,
+      "target": "4de23089ece2bd9a3bba5588e6de0f810cf3c52d6c2c74aaa311da8176c78a1a"
+    },
+    {
+      "exact": true,
+      "expected_as_of_us": 1767225600123456,
+      "expected_head": "511a206af62082ad2a6bdc63696912b091e3e6a6f3388d6b6ddfb97535a843a5",
+      "expected_projection_sha256": "f41132a40d458101ea6488e743aaf4999cd17315dd4468c00bf9a52ac3ab529f",
+      "expected_records": 124,
+      "idempotent": true,
+      "name": "timestamp_between_events",
+      "observed_as_of_us": 1767225600123456,
+      "observed_head": "511a206af62082ad2a6bdc63696912b091e3e6a6f3388d6b6ddfb97535a843a5",
+      "observed_records": 124,
+      "target": "1767225600123456"
+    },
+    {
+      "exact": true,
+      "expected_as_of_us": 1767225600232000,
+      "expected_head": "64fa640c84f5084e402836a8fdb3fe35911f06d5e638d513f771ac4653d07f39",
+      "expected_projection_sha256": "230ba8cf818154665ec768b6c21b1095666f8ca88b765e5a6d249ec96fdaa8b3",
+      "expected_records": 233,
+      "idempotent": true,
+      "name": "node_hash_prefix_12",
+      "observed_as_of_us": 1767225600232000,
+      "observed_head": "64fa640c84f5084e402836a8fdb3fe35911f06d5e638d513f771ac4653d07f39",
+      "observed_records": 233,
+      "target": "64fa640c84f5"
+    },
+    {
+      "exact": true,
+      "expected_as_of_us": 1767225600299000,
+      "expected_head": "c6ab6770282413f705904c5dccc9ace401decbbb6a6430804e35898f0daaa541",
+      "expected_projection_sha256": "76742fe5708c0a3abcd63209b1cde8b790c534361487bf707ffec2fb8a679e03",
+      "expected_records": 300,
+      "idempotent": true,
+      "name": "head",
+      "observed_as_of_us": 1767225600299000,
+      "observed_head": "c6ab6770282413f705904c5dccc9ace401decbbb6a6430804e35898f0daaa541",
+      "observed_records": 300,
+      "target": ""
+    }
+  ],
+  "proof": {
+    "head": "511a206af62082ad2a6bdc63696912b091e3e6a6f3388d6b6ddfb97535a843a5",
+    "key_pinned": false,
+    "ledger_public_key": "7d9236194fe3c79b5dcbcf390ceaa22cbcbb1642feb174b4053e600d0fb61e41",
+    "ok": true,
+    "path": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\qat-bench-QB-02-03-khf84h6o\\portable\\portable.qat-proof",
+    "pinned_public_key": null,
+    "records": 124
+  },
+  "tampered_proof": {
+    "error": "sijill proof verification failed: snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error",
+    "ok": false,
+    "path": "D:\\a\\_temp\\qat-bench-reproduce\\reproduce-windows-latest-f67292cdab88\\artifacts\\QB-02\\trial-03\\tampered-proof.qat-proof"
+  }
+}
