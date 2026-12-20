@@ -182,7 +182,7 @@ Localisation is by record position and check, not by field. For example, a label
 | Verdicts | `valid`, `invalid`, `error` | `report.rs:16-21` |
 | Local key file format (out of band) | `qat-ledger-key/1` | `crates/qat-ledger/src/keys.rs:47` |
 
-The `verifier` string identifies the build, not the wire format: the currently checked-in [`docs/wasm/qat_verify.wasm`](../wasm/qat_verify.wasm) embeds `qat-verify-wasm 1.1.0`, whereas the source tree is 1.2.0. A verifier implementation MUST bump `qat-sijill/1` if any field, canonicalisation rule, preimage, digest, signature, or check changes; it MUST bump `qat-verify-report/1` if the report shape or meaning changes. Record `version` is `1` and is signed.
+The `verifier` string identifies the build, not the wire format: the currently checked-in [`docs/wasm/qat_verify.wasm`](../wasm/qat_verify.wasm) is built from this source tree by `scripts/build_verify_wasm.sh` and embeds the workspace version (`qat-verify-wasm 2.4.0` at the time of writing); CI fails if the checked-in file differs from a rebuild. A verifier implementation MUST bump `qat-sijill/1` if any field, canonicalisation rule, preimage, digest, signature, or check changes; it MUST bump `qat-verify-report/1` if the report shape or meaning changes. Record `version` is `1` and is signed.
 
 The wasm CLI's stdout wrapper (`main.rs:85-113`) keeps the `qat-verify-report/1` fields, replaces the `records` array with its integer count, moves per-record rows to `record_reports`, and adds `ok`, `records`, `head`, `verified`, `errors`, and `first_invalid` (`{position, sequence, id, record_type, reason}`, or `null` when valid).
 

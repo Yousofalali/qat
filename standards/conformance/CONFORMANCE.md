@@ -10,11 +10,12 @@ adversarial vectors are welcome through the repository issue tracker.
 | Format under test | `.qat-proof` bundle, `qat-sijill/1` (see [`docs/specs/draft-almalkawi-qat-sijill-00.md`](../../docs/specs/draft-almalkawi-qat-sijill-00.md)) |
 | Machine-readable vectors | [`vectors/manifest.json`](vectors/manifest.json) (`qat-conformance-vectors/1`, 1.0.0) |
 | Reference verifier | [`docs/wasm/qat_verify.wasm`](../../docs/wasm/qat_verify.wasm), driven through [`docs/wasm/verify_shim.js`](../../docs/wasm/verify_shim.js) |
-| Reference wasm SHA-256 | `c7f6eb02e8a2c013b4fa2407ed7d35393211be186cbd6dcebfefcac1d1200ecb` (408,714 bytes) |
+| Reference wasm SHA-256 | `1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2` (407,999 bytes, `qat-verify-wasm 2.4.0`) |
 | Reference report schema | `qat-verify-report/1` |
 | Conformance report schema | `qat-conformance-report/1` |
 | Runner | [`conformance.py`](conformance.py) — Python 3.9+ stdlib and Node 18+ only |
-| First recorded run | 2026-12-20 · 36/36 cases passed · Node v24.20.0, Windows x64 · [report](results/conformance-report.json) |
+| Recorded run | 2026-12-20 · 36/36 cases passed · Node v22.24.0, Linux x64 · [report](results/conformance-report.json) |
+| Rebuild the reference wasm | `scripts/build_verify_wasm.sh --check` (Rust 1.100.1, `wasm32-wasip1`, `--locked`, remapped paths) |
 
 > **Honest scope.** This suite checks that a verifier produces the right verdict,
 > localisation and report fields for a fixed, finite set of proofs and mutations.
@@ -170,7 +171,7 @@ that anchor the suite to real repository artifacts:
 | F03 | [`clean-vector.qat-proof`](../../crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof) | 10 | valid |
 | F04 | [`smoke-05-proof.qat-proof`](../../crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof) | 1 | valid |
 | F05 | [`smoke-05-proof-bom-tampered.qat-proof`](../../crates/qat-verify-wasm/tests/fixtures/smoke-05-proof-bom-tampered.qat-proof) | 0 | error (leading BOM) |
-| F06 | [`dist/wargame-v1.2.0.qat-proof`](../../dist/wargame-v1.2.0.qat-proof) | 135 | valid (128 attack + 6 control + 1 summary records) |
+| F06 | [`wargame-v1.2.0.qat-proof`](../../crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof) | 135 | valid (128 attack + 6 control + 1 summary records) |
 | F07 | [QB-01 clean proof](../../bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/artifacts/QB-01/trial-01/clean-proof.qat-proof) | 300 | valid |
 | F08 | [QB-01 tampered proof](../../bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/artifacts/QB-01/trial-01/tampered-proof.qat-proof) | 300 | invalid (3 mirror-only edits; no record flags) |
 
@@ -194,7 +195,7 @@ integrity failure instead of a pass.
   "manifest": { "path": "...", "sha256": "...", "schema": "qat-conformance-vectors/1", "version": "1.0.0", "date": "2026-12-20" },
   "verifier": {
     "name": "qat-verify-wasm", "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256_expected": "...", "wasm_sha256_actual": "...", "wasm_bytes": 408714,
+    "wasm_sha256_expected": "...", "wasm_sha256_actual": "...", "wasm_bytes": 407999,
     "shim": "docs/wasm/verify_shim.js", "shim_sha256_expected": "...", "shim_sha256_actual": "...",
     "report_schema": "qat-verify-report/1", "node": "...", "node_version": "v24.20.0"
   },
@@ -337,10 +338,19 @@ input and both outputs.
   `strategy/CERTIFICATION_PROGRAM.md` in the QATT strategy workspace.
 - **Recorded run.** The checked-in
   [`results/conformance-report.json`](results/conformance-report.json) was
-  produced on 2026-12-20 from this repository with the pinned wasm, Node
-  v24.20.0 and Python 3.13 on Windows x64: **36/36 passed**. Re-run the command
-  above to reproduce it; the report contains the exact hashes and per-case
-  timings.
+  produced on 2026-12-20 from a clean checkout of this repository with the
+  pinned wasm, Node v22.24.0 and Python 3.12 on Linux x64: **36/36 passed**.
+  Re-run the command above to reproduce it; the report contains the exact
+  hashes and per-case timings. The first recorded run (Windows x64, Node
+  v24.20.0) could not be reproduced from a clone: its manifest pinned the
+  SHA-256 of a CRLF copy of F02 and pointed F06 at `dist/`, which is
+  git-ignored. Both manifest entries were corrected, the reference wasm was
+  rebuilt from the v2.4.0 source (the previous file reported
+  `qat-verify-wasm 2.0.0`), and the report was recorded again.
+- **Reproduce in CI.** The `Verifier conformance + wasm rebuild` job in
+  `.github/workflows/evidence.yml` runs the suite on every push and pull
+  request and fails unless `scripts/build_verify_wasm.sh --check` shows the
+  checked-in wasm is byte-identical to a rebuild of the same commit.
 
 ## 6. Adding vectors
 
@@ -349,6 +359,6 @@ the fixture pointer (or mutation ops) and the exact expected `verdict`,
 `exit_code`, `records`, `flagged_records`, `failed_checks` and any
 `record_flags`. Update the count and version. Do not copy large proof files into
 `vectors/`; point at the existing fixture under `docs/wasm/`, `crates/`, `bench/`
-or `dist/` and pin its SHA-256. An adversarial vector that the reference fails
+or `crates/` and pin its SHA-256. An adversarial vector that the reference fails
 is the most useful contribution: include the proof, expected behaviour, and the
 spec clause it violates.

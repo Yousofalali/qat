@@ -1476,8 +1476,10 @@ body.verify { overflow-x: hidden; }
   var GRAPH_LIMIT = 64;
   var CARD_W = 168, CARD_H = 88, GAP_X = 32, GAP_Y = 18, PAD = 16;
   var ROW_LIMIT = 6;
-  var WASM_BYTES = 408714;
-  var WASM_SHA = '7d1b0f63b2fd2ea58f7be7a2a67e220ccdcfc4e218dc5595fdac2c369ad8fada';
+  /* Filled in at load time from the bytes actually fetched; nothing here is hard-coded. */
+  var WASM_BYTES = null;
+  var WASM_SHA = null;
+  var WASM_BUILD = null;
   var SAMPLE_URL = 'wasm/sample.qat-proof';
   var TAMPERED_URL = 'wasm/sample-tampered.qat-proof';
 
@@ -1532,6 +1534,27 @@ body.verify { overflow-x: hidden; }
       return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
     }
     return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+  function sha256BytesHex(buffer) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', buffer).then(hexOf);
+    }
+    return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+  /* "qat_verify.wasm · N bytes · SHA-256 xxxxxxxxxxxx…" from the measured values. */
+  function wasmIdentity() {
+    var bytes = WASM_BYTES === null ? '? bytes' : WASM_BYTES.toLocaleString('en-US') + ' bytes';
+    var sha = WASM_SHA ? 'SHA-256 ' + shortHex(WASM_SHA, 12) : 'SHA-256 not computed (WebCrypto unavailable)';
+    var build = WASM_BUILD ? ' · ' + WASM_BUILD : '';
+    return 'qat_verify.wasm · ' + bytes + ' · ' + sha + build;
+  }
+  /* The build string ("qat-verify-wasm <version>") is compiled into the module. */
+  function wasmBuildString(buffer) {
+    try {
+      var text = new TextDecoder('latin1').decode(new Uint8Array(buffer));
+      var m = /qat-verify-wasm \d+\.\d+\.\d+/.exec(text);
+      return m ? m[0] : null;
+    } catch (e) { return null; }
   }
   function fmtTime(us) {
     try {
@@ -2429,7 +2452,7 @@ body.verify { overflow-x: hidden; }
         state.selected = null;
       }
       updateAll();
-      setWasmStatus('qat_verify.wasm · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · ' + (report.ok ? 'verified' : 'verification failed') + ' in your browser', report.ok);
+      setWasmStatus(wasmIdentity() + ' · ' + (report.ok ? 'verified' : 'verification failed') + ' in your browser', report.ok);
       if (opts && opts.scroll) {
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         $('resultSection').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -2673,7 +2696,13 @@ body.verify { overflow-x: hidden; }
     } catch (e) { sampleKind = 'clean'; }
     fetchWasmBytes().then(function (bytes) {
       state.bytes = bytes;
-      setWasmStatus('qat_verify.wasm ready · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · loading the bundled sample proof…', false);
+      WASM_BYTES = bytes.byteLength;
+      WASM_BUILD = wasmBuildString(bytes);
+      return sha256BytesHex(bytes).then(function (hex) { WASM_SHA = hex; }, function () { WASM_SHA = null; });
+    }).then(function () {
+      var status = $('wasmStatus');
+      if (status) { status.title = WASM_SHA ? 'SHA-256 of wasm/qat_verify.wasm as fetched by this page: ' + WASM_SHA : ''; }
+      setWasmStatus(wasmIdentity() + ' · ready · loading the bundled sample proof…', false);
       return loadSample(sampleKind);
     }).catch(function (err) {
       showGlobalError('Could not load qat_verify.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
