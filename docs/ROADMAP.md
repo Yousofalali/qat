@@ -1,8 +1,8 @@
-# QAT roadmap — after v1.0.0 (historical; current release v2.2.0)
+# QAT roadmap — after v1.0.0 (historical; current release v2.4.0)
 
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
 
-> **Current state (v2.2.0):** This page is kept as the post-v1.0.0 planning record. Since
+> **Current state (v2.4.0):** This page is kept as the post-v1.0.0 planning record. Since
 > it was written, `qat brain`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`,
 > `qat capsule`, `qat escrow`, `qat proof redact` / `verify-redacted` and
 > `qat proof verify --public-key` shipped, along with the `qat-exec`, `qat-flow`,

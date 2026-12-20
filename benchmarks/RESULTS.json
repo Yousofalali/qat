@@ -17,7 +17,7 @@
       "host": {
         "arch": "x86_64",
         "family": "windows",
-        "hostname": "DESKTOP-SQC5678",
+        "hostname": "EXAMPLE-HOST",
         "os": "windows"
       },
       "measured_at_utc": "2026-12-20T15:48:40.263Z",

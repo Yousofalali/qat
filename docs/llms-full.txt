@@ -5,7 +5,7 @@
 > ledger (*black box*), deterministic replay, and a signed Sijill `.qat-proof` that
 > anyone can verify offline. **Agents act. QAT proves.** From Aqaba, with proof.
 
-**Version:** 1.0.0 · **Released:** 2026-12-20 · **Canonical repo:** https://github.com/Yousofalali/qat
+**Version:** 2.4.0 · **Released:** 2026-12-20 · **Canonical repo:** https://github.com/Yousofalali/qat
 **This file:** extended index for AI readers. Root [../llms.txt](../llms.txt) is the short index.
 **Licence:** Apache-2.0 for QAT's original code; one GPL-2.0-only eBPF carve-out; zword Apache-2.0
 external binary; Flutter BSD-3-Clause scaffold. See [../LICENSE](../LICENSE), [../NOTICE](../NOTICE),
