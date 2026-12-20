@@ -5,7 +5,7 @@ analyze: status="partial" lines=5 cfg_blocks=1 call_nodes=1 hex_preview=17
 rsi: tools=1 skills=1 backend="template" wasm="fc3b9829b3c934df0322c5d750031d59d274466d31e0d187d5b598f3809a50c2" output=""hello""
 kill_switch: armed=true generation=0 triggered=false
 snapshot: nodes=13 records=13 verified=true kill_armed=true rsi_tools=1
-proof: path="C:\\Users\\Yousof\\Desktop\\QATT\\qat\\.state\\smoke\\ffi-home\\proofs\\sijill-20261220T143309Z.qat-proof" sha256="638ce04f999a9a50f6c92771b5f69ce4e52bcf663fef0871445f58cf3a383705" verified=true
+proof: path="C:\\Users\\example\\Desktop\\QATT\\qat\\.state\\smoke\\ffi-home\\proofs\\sijill-20261220T143309Z.qat-proof" sha256="638ce04f999a9a50f6c92771b5f69ce4e52bcf663fef0871445f58cf3a383705" verified=true
 FFI smoke passed
 
 --- stderr ---

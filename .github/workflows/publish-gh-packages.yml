@@ -1,0 +1,43 @@
+name: Publish wrappers to GitHub Packages (npm)
+
+# Credential-free publishing path: uses the workflow's own GITHUB_TOKEN
+# (packages: write) to publish the two thin launchers to GitHub's npm registry
+# (npm.pkg.github.com) under the @yousofalali scope. No npmjs.org account needed.
+# Install: npm install @yousofalali/qat-proxy --registry=https://npm.pkg.github.com
+# (GitHub Packages npm requires an authenticated token for install.)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  gh-packages-npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@yousofalali'
+
+      - name: Publish @yousofalali/qat-proxy to GitHub Packages
+        working-directory: packaging/npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm publish --registry https://npm.pkg.github.com --access public || {
+            echo "publish failed (may already exist for this version)"; exit 1;
+          }

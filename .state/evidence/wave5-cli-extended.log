@@ -129,9 +129,9 @@ help: consider removing the field `workspace.package.repository`
 warning: workspace (manifest) generated 18 warnings
    Compiling ort-sys v2.0.0-rc.15
    Compiling ort v2.0.0-rc.15
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
-   Compiling qat-cli v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-cli)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-cli v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-cli)
     Finished `test` profile [optimized] target(s) in 5.72s
      Running unittests src\lib.rs (target\debug\build\qat-cli/8d666556cd356dc3\out\qat_cli-8d666556cd356dc3.exe)
 

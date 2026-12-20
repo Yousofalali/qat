@@ -75,7 +75,7 @@ Authoritative: `.state/FINAL_BUILD_MANIFEST.json`, `docs/BUILD_MANIFEST.md`,
 | `dist/qat-v1.0.0-windows-x64.zip` | 66,825,016 | `5d5dc7838a35fddb2350bcf52eedd03cecc96c492a54c2f6bb2d07060cf3c61b` |
 | `dist/qat-v1.0.0-windows-x64-setup.exe` | 42,775,773 | `cc6003cd5aa369f2e071fa76b903aefd02cbf1657cd6aa558742b67f9a1b96e5` |
 | `tools/zword.exe` | 43,342,336 | `b6b1582389e1e6fb6904d81368ebaaeb475288f20e1cc71df843b603d30854e0` |
-| `sbom/qat-1.0.0.cdx.json` | 497,570 | `2c6fcd81d7fb225d867e64fc2eb812cab052401ce930c259f3f7f766bf6bf371` |
+| `sbom/qat-1.0.0.cdx.json` | 483,036 | `c1427376b0105ad9b8f8823df1d15b7421c73e90bf52d65a4441efd01e15fabc` |
 
 The zip/installer were repackaged at 18:09 after the last HUD rebuild; `dist/qat/qat_core.dll`
 matches `app/.../Release/qat_core.dll`. Notice gaps remain 2 (zword's own THIRD-PARTY-NOTICES,
