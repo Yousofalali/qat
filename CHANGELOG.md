@@ -9,6 +9,10 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [Unreleased]
+
+- **HUD window on a small display** — the Windows HUD now clamps its initial size and position to the monitor work area, and the minimum size cannot exceed that work area. A 1024×768 display no longer clips the default 1440×900 window.
+
 ## [2.4.0] - 2026-12-20
 
 **The Report & Contributor release.** On top of v2.3.0:
