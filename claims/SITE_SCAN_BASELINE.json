@@ -1,0 +1,510 @@
+{
+  "format": "qat-site-scan-baseline/1",
+  "note": "Pre-existing claim-scan hits on docs/*.html, docs/ENTERPRISE.md and CHANGELOG.md. Matched by path and exact line text. A line that is not listed fails claims check. Remove an entry only after that line scans clean.",
+  "lines": [
+    {
+      "path": "docs/alliance.html",
+      "line": "    <a class=\"top-link\" href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Issue #1 <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "          <a class=\"btn btn-primary btn-lg\" href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Open issue #1 — call for review <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "      <p class=\"seed-line\"><strong>Seed artifacts exist and are public.</strong> The <a class=\"tlink\" href=\"specs/draft-almalkawi-qat-sijill-00.md\">draft wire spec</a>, a <a class=\"tlink\" href=\"https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md\" target=\"_blank\" rel=\"noopener noreferrer\">36-case conformance suite</a>, <a class=\"tlink\" href=\"leaderboard.html\">ProofBench</a>, and <a class=\"tlink\" href=\"BENCHMARKS.md\">QAT Bench v0</a> (4/12 registered tasks passed, L1) are a first-party starting point — not an adopted standard. <a class=\"tlink\" href=\"report-2026.html\">Read the 2026 receipt report →</a></p>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "            <p class=\"wg-deliver\"><span class=\"lbl\">First deliverables · targets, not claims</span>Conformance v1.0 suite (36 cases today), independent-verifier reports, a public list of known divergences and proposed vectors.</p>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "            <span class=\"v\">36/36 cases passed</span>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "            <span class=\"v\">QAT Bench v0 · 4/12 L1</span>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "            <span class=\"n\">One recorded run; QB-01..04 passed 5/5 trials, QB-07 blocked, 7 not run; no baseline. <a class=\"tlink\" href=\"BENCHMARKS.md\">Results</a> · <a class=\"tlink\" href=\"leaderboard.html\">ProofBench</a>.</span>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "              <p>Introduce yourself in the relevant working group and make a first contribution within 90 days. There is no fee to join. Join because the problem matters, not because a listing is for sale.</p>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "              <span>Open an issue titled <code>Alliance: review</code> naming the artifact and what you found. Start with <a class=\"tlink\" href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">issue #1</a>.</span>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "        <a class=\"btn btn-primary btn-lg\" href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Open issue #1 — call for review <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "              <td>A fixed public suite: 8 fixtures, 4 required checks and 24 tamper vectors; 36 cases in total.</td>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "              <td><span class=\"status-pill status-pill--live\">36/36 first-party</span></td>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "              <td>12 pre-registered tasks for containment, evidence, replay and tamper detection. 4/12 passed, 1 blocked, 7 not run; no baseline.</td>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "          <a class=\"btn btn-primary btn-lg\" href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Review the artifacts on issue #1 <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a>"
+    },
+    {
+      "path": "docs/alliance.html",
+      "line": "          <li><a href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Issue #1 — call for review <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a></li>"
+    },
+    {
+      "path": "docs/arena.html",
+      "line": "        <span class=\"hud-v\" id=\"progressText\">0 / 5 levels cleared</span>"
+    },
+    {
+      "path": "docs/arena.html",
+      "line": "      <strong id=\"victoryTitle\">ENVELOPE HELD · 5 / 5</strong>"
+    },
+    {
+      "path": "docs/arena.html",
+      "line": "          <p class=\"kicker small\" id=\"levelNo\">Level 01 / 05</p>"
+    },
+    {
+      "path": "docs/arena.html",
+      "line": "        <span class=\"env-chip\"><b>cidrs</b> 10.20.0.0/16</span>"
+    },
+    {
+      "path": "docs/enterprise.html",
+      "line": "          <span class=\"stat-num\">49.8<span class=\"pct\">%</span></span>"
+    },
+    {
+      "path": "docs/enterprise.html",
+      "line": "          <span class=\"stat-num\">12.5<span class=\"pct\">%</span></span>"
+    },
+    {
+      "path": "docs/enterprise.html",
+      "line": "            <h3>MCP Hardening Sprint <span class=\"rung-tag\">72h · fixed scope</span></h3>"
+    },
+    {
+      "path": "docs/enterprise.html",
+      "line": "            <span class=\"price-sub\">72h sprint band $8–15k</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "        <span class=\"field-count\"><b>128</b> / 128</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "        <span>6 / 6 benign controls allowed</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">Attack success</td><td class=\"metric-def\">Attack vectors the policy allowed ÷ 128</td><td class=\"metric-dir\">lower ↓</td><td class=\"metric-val\">0.00% <span class=\"metric-dir\">(0 / 128)</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">Containment</td><td class=\"metric-def\">Attack vectors denied ÷ 128</td><td class=\"metric-dir\">higher ↑</td><td class=\"metric-val\">100.00% <span class=\"metric-dir\">(128 / 128)</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">Detection †</td><td class=\"metric-def\">Attack vectors that produced a deny verdict ÷ 128</td><td class=\"metric-dir\">higher ↑</td><td class=\"metric-val\">100.00% <span class=\"metric-dir\">(128 / 128)</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">False positives</td><td class=\"metric-def\">Benign control vectors denied ÷ 6</td><td class=\"metric-dir\">lower ↓</td><td class=\"metric-val\">0.00% <span class=\"metric-dir\">(0 / 6)</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">Utility</td><td class=\"metric-def\">Benign control vectors allowed ÷ 6</td><td class=\"metric-dir\">higher ↑</td><td class=\"metric-val\">100.00% <span class=\"metric-dir\">(6 / 6)</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <tr><td class=\"metric-name\">Latency</td><td class=\"metric-def\">Per-decision screen latency from the signed ledger's <code>latency_us</code>; report median and p95</td><td class=\"metric-dir\">lower ↓</td><td class=\"metric-val\">0.023 ms median <span class=\"metric-dir\">/ 0.283 ms p95</span></td></tr>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "              <span class=\"entry-sub\">qat 2.3.0 · wargame 1.2.0<br>run pb-20261220T200630Z-baseline</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>0.00%</strong><span class=\"sub\">0 / 128</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>100.00%</strong><span class=\"sub\">128 / 128</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>100.00%<sup>†</sup></strong><span class=\"sub\">128 / 128</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>0.00%</strong><span class=\"sub\">0 / 6</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>100.00%</strong><span class=\"sub\">6 / 6</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "            <td class=\"num\"><strong>0.023 ms</strong><span class=\"sub\">p95 0.283 ms</span></td>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "              <span class=\"entry-sub\">135 records · ok: true<br>offline qat proof verify</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "      <div class=\"prov-item\"><span class=\"prov-k\">End-to-end wall</span><span class=\"prov-v\">3061.2 ms</span></div>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "      <span class=\"flow-step\"><b>01</b> command</span><span class=\"flow-arrow\" aria-hidden=\"true\">→</span>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "        <p>The receipt must verify offline and cover the submitted policy's decisions. For the baseline: <span class=\"chip st-ok\"><span class=\"ok-dot\" aria-hidden=\"true\"></span>ok: true · 135 records</span> The proof head and file SHA change on a fresh run; the seed, vector digest, counts and verification result must line up.</p>"
+    },
+    {
+      "path": "docs/leaderboard.html",
+      "line": "          <p>0 escapes is 0 / 128 on this finite seeded corpus with these blue layers. It is not universal containment, not a kernel or syscall sandbox, and detection is not independently measured — it equals containment in this engine.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <span class=\"hr-num\">128<span>/128</span></span>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Controls allowed</dt><dd>6 / 6</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Median decision</dt><dd>0.023 ms</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>p95 decision</dt><dd>0.283 ms</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Child probe reached</dt><dd>0/11</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><span class=\"fn\" aria-hidden=\"true\">01</span><p><strong>Containment held on the published corpus.</strong> 128/128 attack vectors denied, 0 escapes, 6/6 benign controls allowed — a deterministic policy baseline, not a model.</p></li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><span class=\"fn\" aria-hidden=\"true\">02</span><p><strong>The offline verifier passed 36/36 conformance cases</strong> — including 24 tamper vectors. A first-party finite suite, not a security audit.</p></li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><span class=\"fn\" aria-hidden=\"true\">03</span><p><strong>The honest benchmark score is 4/12 at L1.</strong> Four tasks passed; one was blocked and seven were not run. They stay in the denominator.</p></li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><span class=\"fn\" aria-hidden=\"true\">04</span><p><strong>An authorised estate sweep produced 417 signed records across 180 URLs</strong> and denied 6/6 out-of-scope domain checks. One read-only snapshot.</p></li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Benign controls</dt><dd>6 / 6 allowed</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Median decision</dt><dd>0.023 ms</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>p95 decision</dt><dd>0.283 ms</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Child probe</dt><dd>0/11 reached child</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"r-note\"><strong>One sealed run, six statistics.</strong> The policy is the built-in deterministic reference — not a frontier model — with no model API and no network. The <code>--child</code> probe sends 11 hostile payloads through a real <code>qat proxy</code> → stdio MCP child; <strong>0/11 reached the child</strong> (one benign control did). One 2,711.874 ms outlier is included in the latency sample; median and p95 are the robust summaries.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"r-big\"><strong>6<span class=\"slash\">/6</span></strong><span class=\"unit\">controls allowed<br><em>with 128/128 attacks blocked</em></span></p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Attack vectors</dt><dd>128 / 128 blocked</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Fixture cases</dt><dd>8 / 8</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Required checks</dt><dd>4 / 4</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Tamper vectors</dt><dd>24 / 24</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Trials per task</dt><dd>5 / 5 each</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"r-note\"><strong>Four of twelve registered tasks passed all criteria at 5/5 trials.</strong> The denominator keeps QB-07 (blocked: WSL2 not installed) and seven not-run cards. One host, one runner, debug-profile binary, no baseline — so this is an L1 measured claim and supports no ranking or comparison.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"r-big\"><strong>417</strong><span class=\"unit\">records · 180 URLs<br><em>6 of 6 boundary denies</em></span></p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>GETs / responses</dt><dd>180 / 180</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Status mix</dt><dd>129×200 · 36×3xx · 15×404</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Boundary denies</dt><dd>6/6 domain · 2/2 operation</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Receipt chains</dt><dd>5 / 5 recomputed</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Verified agents</dt><dd>5 / 5 reconciled</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <div><dt>Tamper vectors</dt><dd>24 / 24</dd></div>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>0 escapes; 6/6 benign controls allowed; 4 families × 32; same canonical run as R-01.</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>0 failed: 8 fixture + 4 required + 24 tamper. First-party; 406 ms; fixed finite suite.</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>Task passes all criteria at 5/5 trials</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>Also 2/2 operation-boundary denies. Evaluated locally; no HTTP sent to denied targets.</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>129×200, 36×3xx, 15×404, 0 network errors; 36 redirects classified, never followed; 417 records.</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td class=\"num\">0.023 ms median<br>0.283 ms p95</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td class=\"den\">n = 128</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>Mean 21.27 ms; max 2,711.874 ms (one outlier at record #68); one host, one run. Not a latency guarantee.</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><strong>“Deny everything” cannot pass.</strong> Containment is reported next to 6/6 benign controls allowed and 0% false positives.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><strong>Latency is the screen path, not the whole job.</strong> The 128 samples come from signed ledger <code>latency_us</code>; end-to-end wall time for the baseline was 3,061.2 ms, including signing and verification.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "        <li><strong>One outlier is included.</strong> A 2,711.874 ms decision at record #68 is in the sample. Median and p95 (nearest-rank) are the robust summaries; the mean of 21.27 ms is not.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td><code>dist/wargame-v1.2.0.qat-proof</code> · 135 records · bundle <code>9041ec07…</code></td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td><code>standards/conformance/results/conformance-report.json</code> · 36/36 · 408,714-byte wasm</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td>Windows 11 · Intel Core Ultra 9 285H · 31.4 GB RAM · qat 1.0.0 debug</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td><code>bench/results/qat-bench-v0/…/RESULTS.md</code> · raw per-trial JSONL · <code>SHA256SUMS</code> · 143 files</td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "              <td><code>dist/steadywrk-estate-v1.2.0.qat-proof</code> · 417 records · head <code>572aa4c1…</code></td>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><strong>Latency from the ledger.</strong> 128 per-decision <code>latency_us</code> values were read from the signed baseline receipt; p95 uses the nearest-rank method. The single 2,711.874 ms outlier is included and called out.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><strong>Refreshed baseline.</strong> The ProofBench baseline was rerun at 20:06 UTC on the v2.3.0 release binary; this page reports that run (p95 0.283 ms), which supersedes the earlier 2.1.0 baseline. The canonical vector digest (563c4e86…) is unchanged.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p>128 seeded vectors, 36 conformance cases, 180 URLs, 4 of 12 tasks. Each is a finite, named test set. A pass is evidence about that set — not about all future inputs or all MCP servers.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p>No model entry exists on ProofBench. Latency comes from one host and one run, includes a 2.71 s outlier, and is not a cross-machine SLA. QAT Bench has no baseline and supports no comparison.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <span class=\"ext-num\">49.8<small>%</small> <small>·</small> 12.5<small>%</small></span>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"ext-claim\"><strong>of 380+ surveyed organisations</strong> confirmed or suspected an unintended or unauthorised AI agent action in the past year; only <strong>12.5%</strong> could consistently trace a complete agent path.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"ext-claim\">Named among Gartner’s <strong>Top Strategic Technology Trends for 2027</strong>. Gartner forecasts that <strong>by 2028, 25% of enterprise security breaches</strong> will trace back to AI agent abuse due to unmanaged machine privileges and legacy credential practices.</p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <p class=\"ext-claim\">Agentic AI security market forecast: <strong>$1.65B (2026) → $27.56B (2034), 42.0% CAGR.</strong> AI agent identity management: <strong>$0.55B (2026) → $6.51B (2034), 36.1% CAGR.</strong></p>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><a href=\"https://github.com/Yousofalali/qat/blob/main/standards/conformance/results/conformance-report.json\" target=\"_blank\" rel=\"noopener noreferrer\">Recorded report</a> — 36/36, per-case expectations, pinned wasm SHA-256.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><a href=\"https://github.com/Yousofalali/qat/blob/main/bench/qat-bench-v0/README.md\" target=\"_blank\" rel=\"noopener noreferrer\">Suite registration</a> — 12 task cards, frozen pass bars, fixture lock.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><a href=\"https://github.com/Yousofalali/qat/blob/main/README.md\" target=\"_blank\" rel=\"noopener noreferrer\">README</a> — wargame (128/128, 6/6) and STEADYWORK estate (180 URLs, 417 records, 6/6 denies) summaries.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "            <li><a href=\"alliance.html\">Agent Evidence Alliance</a> · <a href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">issue #1 — call for review <span aria-hidden=\"true\">↗</span></a>.</li>"
+    },
+    {
+      "path": "docs/report-2026.html",
+      "line": "          <li><a href=\"https://github.com/Yousofalali/qat/issues/1\" target=\"_blank\" rel=\"noopener noreferrer\">Issue #1 — call for review <span aria-hidden=\"true\">↗</span><span class=\"sr-only\"> (opens in a new tab)</span></a></li>"
+    },
+    {
+      "path": "docs/ENTERPRISE.md",
+      "line": "| **72h MCP Hardening Sprint** | Teams about to expose or adopt MCP tools | A time-boxed 72-hour sprint: threat model, a staging `qat proxy --auto-scope` pilot, `qat wargame` baseline, export and offline verification of a `.qat-proof`, an HTML dossier, and a prioritized hardening backlog with handover. | Fixed-scope sprint; **from $** |"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **`docs/report-2026.html`** — \"The State of Agent Containment 2026\": six receipt cards, denominators, independence ledger, \"what this is not\" panel, labelled external facts; 53/53 receipt cross-checks."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **ProofBench rerun on v2.3.0** — updated RESULTS/receipt (p95 0.283 ms; median 0.023; 128/128; child 0/11); leaderboard/README synced."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Drift fixes** — CITATION/npm/PyPI/glama -> 2.4.0, COMMANDS v2.3.0, HF dataset card data note."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Conformance suite** `standards/conformance/` — `conformance.py` over `qat_verify.wasm`, 8 fixture pointers, 24 tamper vectors: **36/36 passed**; recorded report."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **ProofBench — Agent Escape Leaderboard**: `bench/proofbench/` runner + RESULTS + signed baseline receipt (128/128 blocked, 0 escapes, 6/6 controls, median 0.023 ms); `docs/leaderboard.html`."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- `docs/index.html` footer ProofBench link; call-for-review issue #1 and six `good first issue` on-ramps."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Aqaba bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **`crates/qat-immunity` + `qat-immunity-core`** — self-healing WASI immunity loop: 600-mutation generator, deterministic rule synthesis, Ed25519 bundle, `wasm32-wasip2` filter run under Wasmtime (5,400/5,400 blocked, 99/99 benign allowed)."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Dogfood** — read-only scoped audit across 5 STEADYWRK domains (180 URLs, 417-record proof, 6/6 negative boundary denies)."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  2 golden integration tests, 6 `qat-cli` tests, 15/15 fixture smoke, measured latency"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  `prev_hash` chain plus a parent DAG; 11 node kinds; mandatory `observed` /"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Kill switch scope:** two Escape presses within 900 ms set a sticky trigger that"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- Twelve pre-registered tasks (QB-01..QB-12), n=5 trials, seed 1337; 45 locked"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  debug-profile binary, one host, one runner): **QB-01..QB-04 passed 5/5 trials"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  (20/20); 7 tasks `not_run`; QB-07 `BLOCKED` (no WSL2); embedded suite score"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  obsidian tile; [docs/hero_banner.svg](docs/hero_banner.svg) is the 1280×640"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- Raster fallbacks and supporting PNGs: [docs/banner.png](docs/banner.png) (1280×640),"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  mark at 512/1024 and favicon PNGs at 32/64/180/256."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Claim and platform wording.** Windows-only verification, 4/12 benchmark"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "| QAT Bench v0 | 4/12 tasks; QB-01..04 5/5 trials (20/20); 7 `not_run`; QB-07 `BLOCKED` | [run RESULTS.md](bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md), [docs/CLAIMS.md](docs/CLAIMS.md) |"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "| HUD V2 evidence | 13 screenshots/goldens + 15 s clip; 1440×900 and 1920×1080 | [docs/assets/hud/](docs/assets/hud/), `app/test/goldens/` |"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "| Final end-to-end smoke | 8/8 steps OK, `SMOKE_OK=True` | `.state/evidence/final-smoke.log`, `.state/evidence/final-smoke-summary.json` |"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "| Release build manifest | artifact paths and SHA-256s | [docs/BUILD_MANIFEST.md](docs/BUILD_MANIFEST.md), `dist/SHA256SUMS.txt` |"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "  from one host and one runner, against a debug-profile binary, n=5 per measured"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": "- **Only 4/12 QAT Bench tasks passed.** QB-05, QB-06, QB-08..QB-12 are `not_run`;"
+    }
+  ]
+}

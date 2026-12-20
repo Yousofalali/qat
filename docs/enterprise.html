@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yousofalali.github.io/qat/enterprise.html" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
-/* QAT v2.2.0 — Enterprise & sovereign brief. Self-contained: inline CSS, zero scripts.
+/* QAT v2.4.0 — Enterprise & sovereign brief. Self-contained: inline CSS, zero scripts.
    Tokens and hairlines match the v2.1.0 Decision Field identity; lighter than the console by design. */
 :root {
   --void: #030406;
@@ -524,15 +524,15 @@ button { font: inherit; }
           <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">02</span> / Offer ladder</span></p>
           <h2 id="ladder-title">Start with a sprint.<br><span class="dim">End with a sovereign evidence room.</span></h2>
         </div>
-        <p class="section-lede">Six ways to engage — from a fixed-scope audit to an air-gapped evidence room. Every track is scoped, then quoted in writing. <strong>No logo wall, no fake discounts.</strong></p>
+        <p class="section-lede">Six ways to engage — from a fixed-scope audit to an evidence room a reviewer checks offline. Every track is scoped, then quoted in writing. <strong>No logo wall, no fake discounts.</strong></p>
       </div>
 
       <ol class="ladder">
         <li class="rung">
           <span class="rung-no" aria-hidden="true">01</span>
           <div class="rung-main">
-            <h3>QAT Verified <span class="rung-tag">certification</span></h3>
-            <p>An evidence audit and conformance pack for an agent or MCP server — a dossier your buyer can re-verify offline, plus a badge licence tied to the audited build.</p>
+            <h3>QAT Verified <span class="rung-tag">evidence audit</span></h3>
+            <p>A scoped evidence audit for an agent or MCP server. The buyer re-checks the signed <code>.qat-proof</code> with <code>qat proof verify</code> and reads the HTML dossier from <code>qat dossier</code>. No QAT Verified certificate has been issued.</p>
             <p class="rung-who">For agent vendors · MCP servers · agentic SaaS</p>
           </div>
           <div class="rung-price">
@@ -574,7 +574,7 @@ button { font: inherit; }
           <span class="rung-no" aria-hidden="true">04</span>
           <div class="rung-main">
             <h3>Sovereign Agent Evidence Room <span class="rung-tag">annual programme</span></h3>
-            <p>An air-gap-capable evidence room for banks, telecoms and ministries: Arabic + English dossiers, retention and export, offline verification, and board-ready reporting around the open core.</p>
+            <p>An evidence room for banks, telecoms and ministries: an English dossier from <code>qat dossier</code>, offline verification with <code>qat proof verify</code> or the browser verifier, and retention agreed in the engagement. The open CLI does not ship an Arabic dossier.</p>
             <p class="rung-who">For regulated institutions and sovereign programs</p>
           </div>
           <div class="rung-price">
@@ -641,7 +641,7 @@ button { font: inherit; }
         <li class="wedge">
           <div class="wedge-top"><span class="wedge-tag">02 · print-ready</span><span class="wedge-time">BOARD</span></div>
           <h3>Board-ready dossier</h3>
-          <p><code>qat dossier</code> renders chain of custody, blocked actions and control mapping (OWASP Agentic ASI01–10, NIST AI RMF, EU AI Act evidence, SOC 2 CC) into one self-contained HTML file.</p>
+          <p><code>qat dossier</code> renders an executive summary, chain of custody, blocked and allowed actions, and the signed ledger replay into one self-contained HTML file. The reader checks the proof with <code>qat proof verify</code>.</p>
           <div class="wedge-links">
             <a class="card-link" href="ENTERPRISE.md">How the evidence path works <span aria-hidden="true">→</span></a>
           </div>
@@ -676,7 +676,7 @@ button { font: inherit; }
           <li><code>qat dossier</code><span>brief the board</span></li>
         </ol>
       </div>
-      <p class="asset-note">Your reviewers will ask for SBOM and provenance, a DPA and air-gap option, a named security contact, a pilot with success criteria. So will we — ask for all of it in writing on the first call.</p>
+      <p class="asset-note">Your reviewers will ask for SBOM and provenance, a DPA and an offline verification path, a named security contact, a pilot with success criteria. So will we — ask for all of it in writing on the first call.</p>
     </div>
   </section>
 
@@ -690,8 +690,8 @@ button { font: inherit; }
           <h2 id="jordan-title" class="jordan-en">From Aqaba, with proof.</h2>
         </div>
         <div>
-          <p class="section-lede"><strong>Arabic-first</strong>, air-gap-capable, and mapped to the frameworks this region answers to — <strong>Jordan PDPL</strong>, <strong>SDAIA / Saudi PDPL</strong>, <strong>UAE PDPL</strong> and <strong>NIST AI RMF</strong>. A Jordanian founder shipping the trust layer for AI agents, from Aqaba.</p>
-          <p class="section-lede">The region is putting AI into banks, networks and government faster than the assurance layer exists. QAT is built so the evidence travels: Arabic + English dossiers, local verification, no dependency on a vendor cloud.</p>
+          <p class="section-lede">Offline verification a reviewer can run without a vendor cloud. Framework questions for <strong>Jordan PDPL</strong>, <strong>SDAIA / Saudi PDPL</strong>, <strong>UAE PDPL</strong> and <strong>NIST AI RMF</strong> are scoped with counsel. The open CLI does not emit a control mapping. A Jordanian founder shipping the trust layer for AI agents, from Aqaba.</p>
+          <p class="section-lede">The region is putting AI into banks, networks and government faster than the assurance layer exists. QAT is built so the evidence travels: an English dossier from <code>qat dossier</code>, local verification, no dependency on a vendor cloud.</p>
           <p class="ar-line" lang="ar" dir="rtl">عربي أولاً. سيادي. قابل للتحقق دون اتصال.</p>
         </div>
       </div>
@@ -710,7 +710,7 @@ button { font: inherit; }
         <li class="sector">
           <span class="sector-ar" lang="ar" dir="rtl">الوزارات</span>
           <h3>Ministries</h3>
-          <p>Sovereign, air-gap-capable evidence rooms and Arabic-first dossiers.</p>
+          <p>Evidence rooms checked offline with <code>qat proof verify</code>, and English dossiers from <code>qat dossier</code>.</p>
         </li>
         <li class="sector">
           <span class="sector-ar" lang="ar" dir="rtl">الجامعات</span>

@@ -261,9 +261,10 @@ image). On Linux, install Rust first if you want a green doctor; the CLI itself 
 
 ## Uninstall
 
-- **Windows (installer or `install.ps1`)**: Settings → Apps → QAT → Uninstall (or the
-  `Uninstall QAT` Start Menu shortcut). This removes the files and the PATH entry. Then delete
+- **Windows (`install.ps1`)**: `install.ps1` has no uninstall command. Delete
+  `%LOCALAPPDATA%\QAT` and remove that directory from the user PATH. Then delete
   `%USERPROFILE%\.qat` if you also want to remove the ledger, keys and capability tokens.
+  The separate setup executable, when used, is uninstalled from Windows Settings → Apps.
   For a manual install: delete `%LOCALAPPDATA%\QAT`, remove it from your user PATH, and remove
   `%USERPROFILE%\.qat` (optional).
 - **Linux**: `rm -rf ~/.local/qat ~/.local/bin/qat` (or `sudo dpkg -r qat` / `sudo apt remove qat`

@@ -21,7 +21,9 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, Mapping, Optional, Union
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Union
+
+from qat_proof import append_record, seal_proof
 
 __all__ = ["QatCrewCallback", "with_qat_crew_callback"]
 
@@ -92,6 +94,8 @@ class QatCrewCallback:
         events_file: Optional[Union[str, os.PathLike]] = None,
         *,
         include_payloads: Optional[bool] = None,
+        proof_out: Optional[Union[str, os.PathLike]] = None,
+        qat_cmd: Optional[Union[str, os.PathLike, Sequence[str]]] = None,
     ) -> None:
         self.events_file = (
             Path(events_file).expanduser() if events_file is not None else _default_events_file()
@@ -99,6 +103,15 @@ class QatCrewCallback:
         if include_payloads is None:
             include_payloads = _env_bool("QAT_EVENTS_INCLUDE_PAYLOADS")
         self.include_payloads = bool(include_payloads)
+        self.proof_out = Path(proof_out).expanduser() if proof_out is not None else (
+            Path(os.environ["QAT_PROOF_OUT"]).expanduser() if os.environ.get("QAT_PROOF_OUT") else None
+        )
+        if qat_cmd is None:
+            self.qat_cmd = [os.environ.get("QAT_BIN") or "qat"]
+        elif isinstance(qat_cmd, (str, os.PathLike)):
+            self.qat_cmd = [os.fspath(qat_cmd)]
+        else:
+            self.qat_cmd = list(qat_cmd)
         self._lock = threading.Lock()
 
     def _record(self, kind: str, args: tuple, kwargs: dict) -> None:
@@ -126,6 +139,17 @@ class QatCrewCallback:
         line = json.dumps(event, ensure_ascii=False, separators=(",", ":"), default=str)
         with self._lock, self.events_file.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
+        if self.proof_out is not None:
+            append_record(
+                f"crew:{kind}",
+                {
+                    "adapter": _ADAPTER,
+                    "event": event["event"],
+                    "tool": event.get("tool"),
+                    "event_id": event["event_id"],
+                },
+                qat_cmd=self.qat_cmd,
+            )
 
     def step(self, *args: Any, **kwargs: Any) -> None:
         """CrewAI ``step_callback``: record a ``crew_step`` event."""
@@ -137,6 +161,19 @@ class QatCrewCallback:
 
     def __call__(self, *args: Any, **kwargs: Any) -> None:
         self.step(*args, **kwargs)
+
+    def pre_tool(self, ctx: Any) -> None:
+        """CrewAI ``PRE_TOOL_CALL`` hook: record the tool name before it runs."""
+        self._record("tool_start", ( {"tool": getattr(ctx, "tool_name", None)}, ), {})
+
+    def post_tool(self, ctx: Any) -> None:
+        """CrewAI ``POST_TOOL_CALL`` hook: record the tool name after it runs."""
+        self._record("tool_end", ( {"tool": getattr(ctx, "tool_name", None)}, ), {})
+
+    def seal(self) -> Dict[str, Any]:
+        if self.proof_out is None:
+            raise RuntimeError("seal() needs proof_out or QAT_PROOF_OUT")
+        return seal_proof(self.proof_out, qat_cmd=self.qat_cmd)
 
 
 def with_qat_crew_callback(
