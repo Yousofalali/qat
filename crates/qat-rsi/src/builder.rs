@@ -349,7 +349,7 @@ pub fn apply_confined_build_env(command: &mut Command) {
         command.env("PATH", path);
     }
     #[cfg(windows)]
-    pin_host_msvc_linker(command);
+    apply_msvc_library_env(command);
     if let Ok(cargo_home) = isolated_cargo_home() {
         command.env("CARGO_HOME", cargo_home);
     }
@@ -369,26 +369,110 @@ fn confined_path() -> Option<OsString> {
     std::env::join_paths(paths).ok()
 }
 
-/// Host build scripts compile for the MSVC triple. Pin that linker so a Git
-/// Bash `PATH` cannot substitute Coreutils `link.exe`.
+/// GitHub Actions does not run vcvars, so `LIB`/`INCLUDE` are usually unset.
+/// rustc adds SDK `/LIBPATH` only when it discovers the toolchain itself; a
+/// PATH-resolved `link.exe` still needs these search paths to find `kernel32.lib`.
 #[cfg(windows)]
-fn pin_host_msvc_linker(command: &mut Command) {
+fn apply_msvc_library_env(command: &mut Command) {
+    if std::env::var_os("LIB").is_some() && std::env::var_os("INCLUDE").is_some() {
+        return;
+    }
     let Some(link) = find_msvc_link_exe() else {
         return;
     };
-    if let Some(key) = host_msvc_linker_env() {
-        command.env(key, link);
+    let Some(tools) = msvc_tools_dir_from_link(&link) else {
+        return;
+    };
+    let Some(arch) = msvc_target_arch_dir() else {
+        return;
+    };
+    if std::env::var_os("LIB").is_none() {
+        let mut libs = vec![tools.join("lib").join(arch)];
+        libs.extend(windows_sdk_dirs("Lib", arch, "kernel32.lib"));
+        if let Ok(joined) = std::env::join_paths(libs.into_iter().filter(|path| path.is_dir())) {
+            command.env("LIB", joined);
+        }
+    }
+    if std::env::var_os("INCLUDE").is_none() {
+        let mut includes = vec![tools.join("include")];
+        includes.extend(windows_sdk_dirs("Include", arch, ""));
+        if let Ok(joined) = std::env::join_paths(includes.into_iter().filter(|path| path.is_dir()))
+        {
+            command.env("INCLUDE", joined);
+        }
     }
 }
 
 #[cfg(windows)]
-fn host_msvc_linker_env() -> Option<&'static str> {
+fn msvc_tools_dir_from_link(link: &Path) -> Option<PathBuf> {
+    // .../MSVC/<ver>/bin/Hostx64/x64/link.exe
+    Some(link.parent()?.parent()?.parent()?.parent()?.to_path_buf())
+}
+
+#[cfg(windows)]
+fn msvc_target_arch_dir() -> Option<&'static str> {
     match std::env::consts::ARCH {
-        "x86_64" => Some("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER"),
-        "aarch64" => Some("CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"),
-        "x86" => Some("CARGO_TARGET_I686_PC_WINDOWS_MSVC_LINKER"),
+        "x86_64" => Some("x64"),
+        "aarch64" => Some("arm64"),
+        "x86" => Some("x86"),
         _ => None,
     }
+}
+
+#[cfg(windows)]
+fn windows_sdk_dirs(kind: &str, arch: &str, required_file: &str) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    for key in ["ProgramFiles(x86)", "ProgramFiles", "ProgramW6432"] {
+        if let Some(program_files) = std::env::var_os(key) {
+            roots.push(
+                PathBuf::from(program_files)
+                    .join("Windows Kits")
+                    .join("10")
+                    .join(kind),
+            );
+        }
+    }
+    let Some(version_dir) = roots
+        .into_iter()
+        .find_map(|root| latest_sdk_version_dir(&root, kind, arch, required_file))
+    else {
+        return Vec::new();
+    };
+    if kind == "Lib" {
+        ["ucrt", "um", "ucrt_enclave"]
+            .into_iter()
+            .map(|part| version_dir.join(part).join(arch))
+            .collect()
+    } else {
+        ["ucrt", "um", "shared", "winrt", "cppwinrt"]
+            .into_iter()
+            .map(|part| version_dir.join(part))
+            .collect()
+    }
+}
+
+#[cfg(windows)]
+fn latest_sdk_version_dir(
+    root: &Path,
+    kind: &str,
+    arch: &str,
+    required_file: &str,
+) -> Option<PathBuf> {
+    let mut versions: Vec<PathBuf> = fs::read_dir(root)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    versions.sort();
+    versions.into_iter().rev().find(|version| {
+        if required_file.is_empty() {
+            version.join("um").is_dir()
+        } else if kind == "Lib" {
+            version.join("um").join(arch).join(required_file).is_file()
+        } else {
+            version.join("um").is_dir()
+        }
+    })
 }
 
 fn find_msvc_link_exe() -> Option<PathBuf> {

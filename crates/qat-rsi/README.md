@@ -52,9 +52,10 @@ SynthesisRequest ──► Synthesizer ──► Rust guest source
   restores only `BUILD_ENV_ALLOWLIST` (`PATH`, `RUSTUP_HOME`,
   `HOME`/`USERPROFILE`, temp dirs, Windows MSVC linker variables, and
   `ProgramFiles` so rustc can run `vswhere`). When Visual Studio is installed,
-  the host MSVC `link.exe` is prepended to `PATH` and pinned with
-  `CARGO_TARGET_*_PC_WINDOWS_MSVC_LINKER` so Git Bash cannot substitute
-  Coreutils `link.exe`.
+  the host MSVC `link.exe` is prepended to `PATH`, and `LIB`/`INCLUDE` are
+  filled from the MSVC and Windows SDK library directories when vcvars did not
+  set them. That keeps Git Bash from substituting Coreutils `link.exe` and
+  lets the MSVC linker find `kernel32.lib`.
   `CARGO_HOME` is replaced with an isolated directory that reuses the registry
   cache and does not copy the operator `config.toml`. Guest checks ignore
   whitespace and comments, so `include_bytes ! (` and `env ! (` are rejected.

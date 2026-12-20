@@ -213,23 +213,27 @@ mod tests {
         std::env::remove_var("QAT_RSI_SECRET_SENTINEL");
         #[cfg(windows)]
         {
-            let linker = command.get_envs().find(|(key, _)| {
-                *key == "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER"
-                    || *key == "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"
-                    || *key == "CARGO_TARGET_I686_PC_WINDOWS_MSVC_LINKER"
-            });
-            let (_, path) = linker.expect("confined build must pin the MSVC linker");
-            let path = path.expect("pinned MSVC linker path must be set");
-            let path = std::path::Path::new(path);
+            let path = command
+                .get_envs()
+                .find(|(key, _)| *key == "PATH")
+                .and_then(|(_, value)| value)
+                .expect("confined PATH");
+            let first = std::env::split_paths(path)
+                .next()
+                .expect("PATH must contain the MSVC linker directory");
             assert!(
-                path.is_file(),
-                "pinned MSVC linker must exist: {}",
-                path.display()
+                first.join("link.exe").is_file(),
+                "PATH must start with MSVC link.exe, got {}",
+                first.display()
             );
-            assert_eq!(
-                path.file_name().and_then(|name| name.to_str()),
-                Some("link.exe"),
-                "pinned linker must be MSVC link.exe"
+            let lib = command
+                .get_envs()
+                .find(|(key, _)| *key == "LIB")
+                .and_then(|(_, value)| value)
+                .expect("confined build must set LIB so link.exe can find kernel32.lib");
+            assert!(
+                std::env::split_paths(lib).any(|dir| dir.join("kernel32.lib").is_file()),
+                "LIB must include the Windows SDK directory that contains kernel32.lib"
             );
         }
     }
