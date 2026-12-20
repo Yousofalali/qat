@@ -79,7 +79,7 @@ Together, T1–T5 define the claim: QAT is evidence about the recorded boundary 
 
 ## 5 Evaluation
 
-**Measurement stance.** All QAT-specific numbers are first-party results recorded on 20 December 2026 on one Windows 11 x64 host (DESKTOP-SQC5678, Intel Core Ultra 9 285H) unless stated. QAT Bench v0 used commit `54e4851c` and a debug `qat.exe`; the ProofBench baseline and child probe used a release binary reporting `qat 2.1.0` / wargame `1.2.0` (commit `bb2c248`). Timings are not pooled across builds. Artifacts are in the QAT repository under `bench/results/qat-bench-v0/<run-id>/`, `bench/proofbench/`, and `standards/conformance/` [2].
+**Measurement stance.** All QAT-specific numbers are first-party results recorded on 20 December 2026 on one Windows 11 x64 host (EXAMPLE-HOST, Intel Core Ultra 9 285H) unless stated. QAT Bench v0 used commit `54e4851c` and a debug `qat.exe`; the ProofBench baseline and child probe used a release binary reporting `qat 2.1.0` / wargame `1.2.0` (commit `bb2c248`). Timings are not pooled across builds. Artifacts are in the QAT repository under `bench/results/qat-bench-v0/<run-id>/`, `bench/proofbench/`, and `standards/conformance/` [2].
 
 **Table 1. Measured results at draft time.**
 

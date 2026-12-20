@@ -5,43 +5,43 @@ _Written 2026-12-20 17:00 Asia/Amman by the orchestrator; keep it current._
 ## What this is
 
 **PROJECT QAT (قَطّ)** — a sovereign, distributed, cryptographically attested, self-evolving cybernetics OS.
-Being built in `C:\Users\Yousof\Desktop\QATT\qat` (Rust workspace + planned Flutter HUD) by a live DSH session,
+Being built in `C:\Users\example\Desktop\QATT\qat` (Rust workspace + planned Flutter HUD) by a live DSH session,
 orchestrated and audited by a second DSH Desktop session.
 
 - Goal (full campaign text): `.state/orchestrator/reference/QATT_GOAL.md`
 - State machine: `.state/WAVE_STATE.json`, `.state/SOURCE_MAP.json`, `.state/WAVE_<N>_HANDOFF.md`
 - Orchestrator channel: `.state/orchestrator/` (directive, research, adoption matrix, growth, strategy, licence)
 - GitHub (private for now): https://github.com/Yousofalali/qat — `origin` main
-- Working orchestration assets: `C:\Users\Yousof\Documents\deepseek-harness\default-workspace\qatt-orchestrator\`
+- Working orchestration assets: `C:\Users\example\Documents\deepseek-harness\default-workspace\qatt-orchestrator\`
   (mirrored into `.state/orchestrator/` every checkpoint)
 
 ## Live sessions / services
 
 - QATT build session id: `session-22b369cb-d79a-4c2e-9fda-c9d3d9b6168b`
-  (cwd `C:\Users\Yousof\Desktop\QATT`; DSH `web` profile on `http://127.0.0.1:3080`; `--no-open --port 3080`
-  started from `C:\Users\Yousof\Desktop\QATT`; its tokenized URL is printed at startup, token changes each boot).
+  (cwd `C:\Users\example\Desktop\QATT`; DSH `web` profile on `http://127.0.0.1:3080`; `--no-open --port 3080`
+  started from `C:\Users\example\Desktop\QATT`; its tokenized URL is printed at startup, token changes each boot).
 - Orchestrator session: the DSH Desktop GUI at `http://127.0.0.1:39711` (session id in runtime context; root agent
   `lead`, cwd `default-workspace`).
-- Session logs (zstd jsonl): `C:\Users\Yousof\.dsh\sessions\--C-Users-Yousof-Desktop-QATT--\<session-id>\session.v4.jsonl.zstd`
-  (decompress with Node `zlib.zstdDecompressSync` — Node here: `C:\Users\Yousof\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`).
-- DSH CLI wrapper: `C:\Users\Yousof\deepseek harness\resources\runtime\cli\bin\dsh.cmd`
-- DSH home: `C:\Users\Yousof\.dsh`; web profile: `~/.dsh/profiles/web`; desktop profile: `~/.dsh/profiles/desktop`.
+- Session logs (zstd jsonl): `C:\Users\example\.dsh\sessions\--C-Users-example-Desktop-QATT--\<session-id>\session.v4.jsonl.zstd`
+  (decompress with Node `zlib.zstdDecompressSync` — Node here: `C:\Users\example\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`).
+- DSH CLI wrapper: `C:\Users\example\deepseek harness\resources\runtime\cli\bin\dsh.cmd`
+- DSH home: `C:\Users\example\.dsh`; web profile: `~/.dsh/profiles/web`; desktop profile: `~/.dsh/profiles/desktop`.
 
 ## How to resume after a break / usage cut
 
-1. `cd C:\Users\Yousof\Desktop\QATT\qat && git pull` (or `git fetch origin && git status`).
+1. `cd C:\Users\example\Desktop\QATT\qat && git pull` (or `git fetch origin && git status`).
 2. Read, in order: `RESUME.md` → `.state/WAVE_STATE.json` → latest `.state/WAVE_*_HANDOFF.md` →
    `.state/orchestrator/ORCHESTRATOR_DIRECTIVE.md` → `.state/orchestrator/ADOPTION_MATRIX.md` →
    `.state/orchestrator/MASTERPLAN_100X.md`.
 3. Check whether a QATT DSH instance is up on :3080 (`Get-NetTCPConnection -LocalPort 3080`); if not, start it:
-   `cmd.exe /c ""C:\Users\Yousof\deepseek harness\resources\runtime\cli\bin\dsh.cmd" web --no-open --port 3080"`
-   with workdir `C:\Users\Yousof\Desktop\QATT`. The startup line prints the fresh tokenized URL.
+   `cmd.exe /c ""C:\Users\example\deepseek harness\resources\runtime\cli\bin\dsh.cmd" web --no-open --port 3080"`
+   with workdir `C:\Users\example\Desktop\QATT`. The startup line prints the fresh tokenized URL.
 4. Read the last ~50 events of the QATT session log to see where the agent stopped.
 5. To steer it: `POST http://127.0.0.1:3080/api/session/prompt` (cookie from the tokenized URL) with
    `{"type":"client-request","rpcId":"<uuid>","method":"session/prompt","payload":{"args":{"request":{"requestId":"<uuid>","sessionId":"session-22b369cb-d79a-4c2e-9fda-c9d3d9b6168b","mode":"steer","content":[{"type":"text","text":"..."}],"clientTimeZone":"Asia/Amman"}}}}`
    (`mode` = `steer` for next input opportunity, `queue` for after the turn). This is the working orchestrator bridge.
 6. Re-arm the checkpoint loop if it is not running (it must stay in a managed background job):
-   `powershell -NoProfile -File C:\Users\Yousof\Desktop\QATT\qat\.state\checkpoint-loop.ps1`
+   `powershell -NoProfile -File C:\Users\example\Desktop\QATT\qat\.state\checkpoint-loop.ps1`
 7. Work the `NEXT` section of the orchestrator directorate; update state; push.
 
 ## Checkpointing / realtime persistence
@@ -51,15 +51,15 @@ orchestrated and audited by a second DSH Desktop session.
   mirrors ALL of `qatt-orchestrator\**` (docs + growth assets + tools) into `.state\orchestrator\`, `git add -A`, commits `checkpoint <time>`, pushes `origin main`.
 - Ignored on purpose: `/target/`, `**/build/`, `**/.dart_tool/`, `.state/build/`, `*.db*`, logs, node_modules, venvs.
 - Never commit: `raw/`, `packed/`, `*.zip` (the 23 upstream repositories — separate licences; not ours to redistribute).
-- Manual checkpoint: `git -C C:\Users\Yousof\Desktop\QATT\qat add -A; git -C ... commit -m "..."; git -C ... push`.
+- Manual checkpoint: `git -C C:\Users\example\Desktop\QATT\qat add -A; git -C ... commit -m "..."; git -C ... push`.
 - Do not put secrets in the repo (`DEEPSEEK_API_KEY`, tokens). Check before flipping public.
 
 ## If the :3080 launch token stops working (401 "Connect to this Host")
 
 The launch token is random per host process (not persisted). The orchestrator hit this at 17:27 on 2026-12-20 and fixed it by restarting the host:
 
-1. Kill the `:3080` listener (old `dsh web` job), then relaunch from `C:\Users\Yousof\Desktop\QATT`:
-   `cmd.exe /c ""C:\Users\Yousof\deepseek harness\resources\runtime\cli\bin\dsh.cmd" web --no-open --port 3080"`
+1. Kill the `:3080` listener (old `dsh web` job), then relaunch from `C:\Users\example\Desktop\QATT`:
+   `cmd.exe /c ""C:\Users\example\deepseek harness\resources\runtime\cli\bin\dsh.cmd" web --no-open --port 3080"`
 2. Read the startup line `dsh web: http://127.0.0.1:3080/?token=...`; save the token in `%TEMP%\qatt_web_token.txt` (NEVER in the repo).
 3. Resume: `python .state\orchestrator\tools\steer.py --probe` (reads `%TEMP%\qatt_web_token.txt`), then send a resume prompt
    (`python .state\orchestrator\tools\steer.py --file .state\orchestrator\SERVER_RESTART_17_33.md --mode queue`).

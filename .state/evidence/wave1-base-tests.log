@@ -141,13 +141,13 @@ warning: unused field `repository` in `workspace.package`
    |
 help: consider removing the field `workspace.package.repository`
 warning: workspace (manifest) generated 20 warnings
-   Compiling qat-mesh v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-mesh)
-   Compiling qat-scope v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-scope)
-   Compiling qat-ledger v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-ledger)
+   Compiling qat-mesh v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-mesh)
+   Compiling qat-scope v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-scope)
+   Compiling qat-ledger v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-ledger)
    Compiling ort-sys v2.0.0-rc.15
    Compiling ort v2.0.0-rc.15
-   Compiling qat-router v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-router)
-   Compiling qat-core v1.0.0 (C:\Users\Yousof\Desktop\QATT\qat\crates\qat-core)
+   Compiling qat-router v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-router)
+   Compiling qat-core v1.0.0 (C:\Users\example\Desktop\QATT\qat\crates\qat-core)
     Finished `test` profile [optimized] target(s) in 7.19s
      Running unittests src\lib.rs (target\debug\build\qat-core/d24dcbb3ea2a0940\out\qat_core_lib-d24dcbb3ea2a0940.exe)
 
