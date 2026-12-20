@@ -1,0 +1,24 @@
+{
+  "version": "2.4.0",
+  "description": "Open Agent Flight Recorder CLI",
+  "homepage": "https://github.com/Yousofalali/qat",
+  "license": "Apache-2.0",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Yousofalali/qat/releases/download/v2.4.0/qat-v2.4.0-windows-x64.zip",
+      "hash": "caaa58f68d721529a42e41bbc66c2beb007f858d7c1244278c02fdd86e99b5a2",
+      "extract_dir": "qat"
+    }
+  },
+  "bin": "qat.exe",
+  "checkver": {
+    "github": "https://github.com/Yousofalali/qat"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/Yousofalali/qat/releases/download/v$version/qat-v$version-windows-x64.zip"
+      }
+    }
+  }
+}
