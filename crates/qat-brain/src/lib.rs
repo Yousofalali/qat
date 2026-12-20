@@ -131,7 +131,12 @@ pub const TIER: &str = "T0";
 ///
 /// It is part of every decision and every `decision_hash`; bump the crate
 /// version whenever a rule, match or canonicalization semantics change.
-pub const POLICY_VERSION: &str = concat!("qat-brain.t0/", env!("CARGO_PKG_VERSION"));
+/// Revision of the T0 rule/matching policy, **not** the crate release version.
+/// The policy rules are unchanged between QAT 1.0.0 and 1.1.0, so the decision
+/// hashes stay stable across the release-version bump. Bump this deliberately
+/// (and regenerate the golden fixtures) whenever a rule, matching rule, reason
+/// string or hash preimage changes.
+pub const POLICY_VERSION: &str = "qat-brain.t0/1.0.0";
 
 /// Operations that T0 may auto-allow when every other gate passes.
 pub const READ_ONLY_OPERATIONS: &[&str] = &[
