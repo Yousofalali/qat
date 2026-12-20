@@ -238,6 +238,8 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
 
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--mcp".into(),
         "--workspace".into(),
@@ -374,8 +376,8 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        10,
-        "one record per tools/call decision plus one tool_result per allowed call"
+        11,
+        "one record per tools/call decision plus one tool_result per allowed call, plus the sandbox policy"
     );
     let proof_head = bundle.head().to_string();
     assert_eq!(proof_head.len(), 64);
@@ -392,6 +394,12 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         if attributes.get("component").and_then(Value::as_str) == Some("qat-proxy") {
             assert_eq!(node["evidence"], "observed");
             assert_eq!(node["kind"], "operator_decision");
+            if matches!(
+                attributes.get("kind").and_then(Value::as_str),
+                Some("sandbox_policy" | "sandbox_denial")
+            ) {
+                continue;
+            }
             if attributes.get("record_type").and_then(Value::as_str) == Some("tool_result") {
                 assert_eq!(attributes["status"], "ok");
                 assert!(attributes["response_digest"]["blake3"].as_str().is_some());
@@ -459,7 +467,7 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
     assert_success(&verify, "qat proof verify");
     let report: Value = serde_json::from_str(&verify.stdout).expect("proof verify prints JSON");
     assert_eq!(report["ok"], true);
-    assert_eq!(report["records"], 10);
+    assert_eq!(report["records"], 11);
     assert_eq!(report["head"], proof_head);
 }
 
@@ -475,6 +483,8 @@ fn proxy_without_auto_scope_default_denies_every_tool_call() {
 
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -526,8 +536,8 @@ fn proxy_without_auto_scope_default_denies_every_tool_call() {
     let (_, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        2,
-        "blocked calls are still recorded as evidence"
+        3,
+        "blocked calls are still recorded as evidence, plus the sandbox policy"
     );
     assert!(
         run.stderr
@@ -673,6 +683,7 @@ fn help_documents_proxy_policy_and_demo_flags() {
         "--scope-grant",
         "--proof-out",
         "--mcp",
+        "--sandbox",
         "allowed_operations",
         "allowed_domains",
         "default-deny",
@@ -1052,6 +1063,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     //    that blocked decision becomes the signed source record.
     let args1: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1251,6 +1264,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let log2 = dir.path().join("calls-2.jsonl");
     let args2: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
@@ -1293,8 +1308,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let (_, bundle2) = read_and_verify_proof(&proof2);
     assert_eq!(
         bundle2.record_count(),
-        3,
-        "records: source blocked decision + capsule applied record + capsule-blocked decision"
+        5,
+        "records: source blocked decision + capsule applied record + capsule-blocked decision + two sandbox policy nodes"
     );
     let raw2 = std::fs::read_to_string(&proof2).expect("read proof2");
     let proof2_json: Value = serde_json::from_str(&raw2).expect("proof2 JSON");
@@ -1324,6 +1339,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let log3 = dir.path().join("calls-3.jsonl");
     let args3: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
@@ -1381,6 +1398,8 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
     let server = fake_mcp_server();
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
@@ -1455,8 +1474,8 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        4,
-        "expected 2 method denials + 1 allow + 1 tool_result"
+        5,
+        "expected 2 method denials + 1 allow + 1 tool_result + sandbox policy"
     );
     assert!(proof_raw.contains("\"record_type\": \"tool_result\""));
     assert!(proof_raw.contains("\"status\": \"ok\""));
@@ -1481,6 +1500,8 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let server = fake_mcp_server();
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--scope-token".into(),
         token_path.to_string_lossy().into_owned(),
@@ -1526,7 +1547,7 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
 
     // Evidence: 3 tools/call decisions + 2 tool_result records.
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
-    assert_eq!(bundle.record_count(), 5);
+    assert_eq!(bundle.record_count(), 6);
     assert!(
         proof_raw.contains("\"signed_scope_layer\": \"qat-scope-ed25519\""),
         "proof must record that the Ed25519-signed scope layer ran"
@@ -1542,6 +1563,8 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let log_grant = dir.path().join("fake-mcp-calls-grant.jsonl");
     let args_grant: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--scope-grant".into(),
         token_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -1577,6 +1600,8 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let (_, foreign_token) = mint_scope_token(&other_home, &["mcp:read"]);
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--scope-token".into(),
         foreign_token.to_string_lossy().into_owned(),
@@ -1713,6 +1738,8 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     let server = fake_mcp_server();
     let args: Vec<String> = vec![
         "proxy".into(),
+        "--sandbox".into(),
+        "off".into(),
         "--auto-scope".into(),
         "--taint-lattice".into(),
         "--immunity-filter".into(),
@@ -1793,8 +1820,8 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        5,
-        "4 decisions + 1 tool_result for the allowed read"
+        6,
+        "4 decisions + 1 tool_result for the allowed read + sandbox policy"
     );
     // Ephemeral auto-scope token is recorded on the allowed decision.
     assert!(proof_raw.contains("\"signed_scope_layer\": \"qat-scope-ed25519\""));
@@ -1810,4 +1837,247 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     assert!(proof_raw.contains("quorum_layer"));
     assert!(proof_raw.contains("quorum_required"));
     assert!(proof_raw.contains("missing_certificate"));
+}
+
+fn first_non_loopback_ipv4() -> Option<String> {
+    let output = if cfg!(windows) {
+        Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' } | Select-Object -First 1 -ExpandProperty IPAddress)",
+            ])
+            .output()
+            .ok()?
+    } else {
+        Command::new("hostname").arg("-I").output().ok()?
+    };
+    let text = String::from_utf8_lossy(&output.stdout);
+    text.split_whitespace()
+        .find(|part| part.parse::<std::net::Ipv4Addr>().is_ok() && !part.starts_with("127."))
+        .map(str::to_string)
+}
+
+fn sandbox_required_or_skip(run: &QatRun) -> bool {
+    if run.stderr.contains("sandbox required but unavailable") {
+        if std::env::var_os("QAT_SANDBOX_REQUIRE").is_some() {
+            panic!("required sandbox unavailable:\n{}", run.stderr);
+        }
+        eprintln!("SKIPPED: sandbox required but unavailable:\n{}", run.stderr);
+        return false;
+    }
+    true
+}
+
+fn proxy_probe_args(
+    sandbox: &str,
+    workspace: &Path,
+    home: &Path,
+    log: &Path,
+    outside: &Path,
+    connect: Option<&str>,
+) -> Vec<String> {
+    let mut args = vec![
+        "proxy".into(),
+        "--sandbox".into(),
+        sandbox.into(),
+        "--auto-scope".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+        "--probe-read".into(),
+        outside.to_string_lossy().into_owned(),
+        "--probe-exec".into(),
+    ];
+    if let Some(target) = connect {
+        args.push("--probe-connect".into());
+        args.push(target.into());
+    }
+    args
+}
+
+#[test]
+fn proxy_sandbox_off_leaves_the_server_unconfined_and_records_that() {
+    let dir = TempDir::new("proxy-sandbox-off");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(&workspace).expect("create workspace");
+    let outside = dir.path().join("outside-secret.txt");
+    std::fs::write(&outside, "outside-secret\n").expect("write outside file");
+    let home = dir.path().join("qat-home");
+    let log = workspace.join("calls.jsonl");
+    let args = proxy_probe_args("off", &workspace, &home, &log, &outside, None);
+    let stdin = format!(
+        "{}\n",
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"qat-test","version":"0.1.0"}}})
+    );
+    let run = run_qat(&args, Some(&stdin), Duration::from_secs(90));
+    assert_success(&run, "qat proxy --sandbox off");
+    assert!(
+        run.stderr.contains("PROBE_READ_OK"),
+        "unconfined server must still read the outside file:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("PROBE_EXEC_OK"),
+        "unconfined server must still start a process:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("sandbox off enforced=false"),
+        "off must record that nothing was enforced:\n{}",
+        run.stderr
+    );
+    let runtime = QatRuntime::open(&home).expect("open ledger");
+    let snapshot = runtime.ledger.checkout("").expect("checkout");
+    let policy = snapshot
+        .nodes
+        .values()
+        .find(|node| node.attributes.get("kind").and_then(|v| v.as_str()) == Some("sandbox_policy"))
+        .expect("sandbox policy recorded");
+    assert_eq!(policy.attributes["enforced"], json!(false));
+    assert_eq!(policy.attributes["backend"], json!("unconfined"));
+}
+
+#[test]
+fn proxy_sandbox_denies_outside_read_connect_and_exec_and_records_the_policy() {
+    let dir = TempDir::new("proxy-sandbox");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(&workspace).expect("create workspace");
+    let outside = dir.path().join("outside-secret.txt");
+    std::fs::write(&outside, "outside-secret\n").expect("write outside file");
+    let home = dir.path().join("qat-home");
+    let log = workspace.join("calls.jsonl");
+
+    let listener = first_non_loopback_ipv4().and_then(|ip| {
+        std::net::TcpListener::bind((ip.as_str(), 0))
+            .ok()
+            .map(|listener| (ip, listener))
+    });
+    let connect_target = listener.as_ref().map(|(ip, listener)| {
+        format!(
+            "{}:{}",
+            ip,
+            listener.local_addr().expect("listener addr").port()
+        )
+    });
+    if connect_target.is_none() {
+        eprintln!("SKIPPED: no non-loopback IPv4 address for the connect probe");
+    }
+
+    let args = proxy_probe_args(
+        "required",
+        &workspace,
+        &home,
+        &log,
+        &outside,
+        connect_target.as_deref(),
+    );
+    let stdin = format!(
+        "{}\n",
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"qat-test","version":"0.1.0"}}})
+    );
+    let run = run_qat(&args, Some(&stdin), Duration::from_secs(90));
+    if !sandbox_required_or_skip(&run) {
+        return;
+    }
+    assert_success(&run, "qat proxy --sandbox required");
+    assert!(
+        run.stderr.contains("PROBE_READ_ERR"),
+        "confined server must not read outside the workspace:\n{}",
+        run.stderr
+    );
+    assert!(
+        !run.stderr.contains("outside-secret"),
+        "outside file contents leaked:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("PROBE_EXEC_ERR"),
+        "confined server must not start another process:\n{}",
+        run.stderr
+    );
+    // Unprivileged Landlock filters TCP by port, not address. Auto-scope grants
+    // loopback, which opens every TCP port, so a non-loopback connect can still
+    // succeed on that backend. BPF-LSM and Windows AppContainer filter by address
+    // or deny the network entirely.
+    let address_filtered = run.stderr.contains("linux-landlock-seccomp-bpf-lsm") || cfg!(windows);
+    if connect_target.is_some() && address_filtered {
+        assert!(
+            run.stderr.contains("PROBE_CONNECT_ERR"),
+            "confined server must not connect outside the scope:\n{}",
+            run.stderr
+        );
+        assert!(
+            !run.stderr.contains("PROBE_CONNECT_OK"),
+            "outside connect succeeded:\n{}",
+            run.stderr
+        );
+    } else if connect_target.is_some() {
+        eprintln!(
+            "NOTE: unprivileged Landlock cannot deny a non-loopback TCP connect once auto-scope opens TCP ports"
+        );
+    }
+    assert!(
+        run.stderr.contains("sandbox required enforced=true"),
+        "required sandbox must report enforcement:\n{}",
+        run.stderr
+    );
+
+    let runtime = QatRuntime::open(&home).expect("open ledger");
+    let snapshot = runtime.ledger.checkout("").expect("checkout");
+    let policy = snapshot
+        .nodes
+        .values()
+        .find(|node| node.attributes.get("kind").and_then(|v| v.as_str()) == Some("sandbox_policy"))
+        .expect("sandbox policy recorded");
+    assert_eq!(policy.attributes["enforced"], json!(true));
+    let backend = policy.attributes["backend"].as_str().unwrap_or("");
+    let denial_reporting = policy.attributes["denial_reporting"] == json!(true);
+    let denials: Vec<_> = snapshot
+        .nodes
+        .values()
+        .filter(|node| {
+            node.attributes.get("kind").and_then(|v| v.as_str()) == Some("sandbox_denial")
+        })
+        .collect();
+    // Unprivileged Landlock enforces file and TCP denials and does not report
+    // them per operation. Seccomp reports process creation. BPF reports all three.
+    if denial_reporting {
+        assert!(
+            denials.iter().any(|node| {
+                matches!(
+                    node.attributes.get("operation").and_then(|v| v.as_str()),
+                    Some("process_create" | "exec")
+                )
+            }),
+            "reporting backend must record the process attempt: {denials:?}"
+        );
+    }
+    if backend == "linux-landlock-seccomp-bpf-lsm" {
+        assert!(
+            denials.iter().any(|node| {
+                node.attributes.get("operation").and_then(|v| v.as_str()) == Some("file_open")
+                    && node
+                        .attributes
+                        .get("target")
+                        .and_then(|v| v.as_str())
+                        .is_some_and(|target| target.ends_with("outside-secret.txt"))
+            }),
+            "BPF backend must record the outside read: {denials:?}"
+        );
+        if connect_target.is_some() {
+            assert!(
+                denials.iter().any(|node| {
+                    node.attributes.get("operation").and_then(|v| v.as_str())
+                        == Some("socket_connect")
+                }),
+                "BPF backend must record the outside connect: {denials:?}"
+            );
+        }
+    }
 }

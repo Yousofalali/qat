@@ -51,9 +51,12 @@ def test_doctor_reports_toolchain_and_unverified_linux(qat: QatRunner) -> None:
     assert report["runtime"]["route_label"].startswith("local:")
     assert "intel_arc_igpu" in report["hardware"]
     assert report["wsl2"]["state"] in {"available", "unavailable"}
-    if report["wsl2"]["state"] == "unavailable":
-        assert report["linux_ring0"]["status"] == "UNVERIFIED"
-        assert "not installed" in report["linux_ring0"]["reason"].lower()
+    # Doctor probes the host. It never starts a confined child, so it must
+    # not claim that a session policy is enforced.
+    assert report["linux_ring0"]["enforced"] is False
+    assert report["sandbox"]["enforced"] is False
+    assert report["linux_ring0"]["status"] in {"AVAILABLE", "UNAVAILABLE"}
+    assert "does not start a confined child" in report["linux_ring0"]["reason"]
 
 
 def test_default_deny_mint_allow_outside_and_revoke(qat: QatRunner) -> None:

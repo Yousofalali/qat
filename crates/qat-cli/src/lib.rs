@@ -29,6 +29,7 @@ pub mod flight;
 pub mod proxy;
 pub mod receipt;
 pub mod redact;
+pub mod sandbox_session;
 pub mod wargame;
 
 pub use capsule::CapsuleCommands;
@@ -765,8 +766,12 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         .unwrap_or("unknown")
         .to_string();
     let mut warnings = Vec::new();
-    if wsl["state"] != "available" {
-        warnings.push("WSL2/Linux is unavailable: Ring-0 eBPF runtime verification is UNVERIFIED; generated policy and host-neutral checks remain usable.".to_string());
+    let sandbox = qat_sandbox::probe();
+    if sandbox.best_backend == "unconfined" {
+        warnings.push(format!(
+            "No operating-system confinement backend on this host ({}); qat proxy --sandbox required will refuse to start a server.",
+            sandbox.detail
+        ));
     }
     if zword.is_none() {
         warnings.push(
@@ -809,8 +814,22 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
         "signing_key": attestation::SIGNING_KEY_LABEL,
         "wsl2": wsl,
         "linux_ring0": {
-            "status": "UNVERIFIED",
-            "reason": if wsl["state"] == "available" { "WSL2 present but eBPF runtime not executed by doctor" } else { "WSL2 is not installed on this host" }
+            "status": if sandbox.platform == "linux" && sandbox.best_backend != "unconfined" { "AVAILABLE" } else { "UNAVAILABLE" },
+            "enforced": false,
+            "reason": "doctor probes the host and does not start a confined child, so no session policy is loaded",
+            "backend": sandbox.best_backend,
+            "detail": sandbox.detail,
+            "landlock_abi": sandbox.landlock_abi,
+            "seccomp": sandbox.seccomp,
+            "bpf_lsm": sandbox.bpf_lsm,
+            "bpf_privileged": sandbox.bpf_privileged
+        },
+        "sandbox": {
+            "platform": sandbox.platform,
+            "best_backend": sandbox.best_backend,
+            "enforced": false,
+            "detail": sandbox.detail,
+            "appcontainer": sandbox.appcontainer
         },
         "runtime": {
             "ledger_valid": ledger_valid,
@@ -944,6 +963,26 @@ pub fn render_doctor(report: &Value) -> String {
         report["linux_ring0"]["reason"]
             .as_str()
             .unwrap_or("not verified")
+    ));
+    lines.push(format!("  enforced: {}", report["linux_ring0"]["enforced"]));
+    lines.push(format!(
+        "  backend: {}",
+        report["linux_ring0"]["backend"].as_str().unwrap_or("-")
+    ));
+    lines.push(String::new());
+    lines.push("SANDBOX".to_string());
+    lines.push(format!(
+        "  platform: {}",
+        report["sandbox"]["platform"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!(
+        "  best backend: {}",
+        report["sandbox"]["best_backend"].as_str().unwrap_or("-")
+    ));
+    lines.push(format!("  enforced: {}", report["sandbox"]["enforced"]));
+    lines.push(format!(
+        "  detail: {}",
+        report["sandbox"]["detail"].as_str().unwrap_or("-")
     ));
     if let Some(warnings) = report["warnings"].as_array() {
         if !warnings.is_empty() {
@@ -1982,6 +2021,7 @@ mod tests {
                     Some(Path::new("session.qat-proof"))
                 );
                 assert_eq!(args.command, vec!["python", "server.py", "--stdio"]);
+                assert_eq!(args.sandbox, crate::proxy::SandboxMode::Auto);
             }
             other => panic!("unexpected command: {other:?}"),
         }
@@ -1994,6 +2034,7 @@ mod tests {
             Some(Commands::Proxy(args)) => {
                 assert!(!args.auto_scope);
                 assert_eq!(args.command, vec!["my-server"]);
+                assert_eq!(args.sandbox, crate::proxy::SandboxMode::Auto);
             }
             other => panic!("unexpected command: {other:?}"),
         }

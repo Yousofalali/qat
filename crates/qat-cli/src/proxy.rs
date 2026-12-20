@@ -17,11 +17,12 @@
 //!
 //! # Honesty
 //!
-//! This is a **stdio JSON-RPC policy gate**, not syscall-level interception.
-//! It cannot see or stop anything the MCP server does outside the tool calls
-//! that pass through this pipe: no network namespaces, no file sandboxes, no
-//! eBPF. Tools that are allowed can still perform whatever their own code
-//! does. The gate is a real, fail-closed policy decision on each `tools/call`.
+//! This is a **stdio JSON-RPC policy gate**. The gate itself decides
+//! `tools/call` and does not intercept syscalls. `--sandbox` (default `auto`)
+//! starts the MCP server under the operating-system policy derived from the
+//! same workspace and scope; `enforced` is true only when that policy is
+//! loaded for this child. `--sandbox off` leaves the previous unconfined
+//! spawn. The gate is a real, fail-closed policy decision on each `tools/call`.
 //!
 //! # `--auto-scope` policy (T0, fail-closed)
 //!
@@ -73,13 +74,12 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
 
 use anyhow::{anyhow, bail, Context, Result};
-use clap::Args;
+use clap::{Args, ValueEnum};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use qat_brain::{decide, Decision, DecisionRequest, ScopeRequest, Verdict};
 use qat_core_lib::ledger::{EvidenceClass, LedgerNode, NodeDraft, NodeKind, SijillBundle};
@@ -176,6 +176,18 @@ EXAMPLES
 
 This is a stdio JSON-RPC 2.0 policy gate, NOT syscall-level interception.";
 
+/// How `qat proxy` confines the MCP server process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Default)]
+pub enum SandboxMode {
+    /// Confine when the host supports a backend; otherwise run unconfined and record that.
+    #[default]
+    Auto,
+    /// Refuse to start the server unless the operating system confines it.
+    Required,
+    /// Start the server with no operating-system confinement.
+    Off,
+}
+
 /// Arguments for `qat proxy`.
 #[derive(Debug, Args, Clone)]
 pub struct ProxyArgs {
@@ -230,6 +242,12 @@ pub struct ProxyArgs {
     /// recorded in the ledger.
     #[arg(long)]
     pub taint_lattice: bool,
+    /// Operating-system confinement for the MCP server. `auto` confines when
+    /// the host can and otherwise starts unconfined with `enforced: false`.
+    /// `required` refuses to start the server unless a backend confines it.
+    /// `off` keeps the previous unconfined spawn.
+    #[arg(long, value_enum, default_value_t = SandboxMode::Auto)]
+    pub sandbox: SandboxMode,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -360,6 +378,12 @@ impl Gate {
     /// Canonical workspace root used for path containment.
     pub fn workspace_root(&self) -> &Path {
         &self.workspace_root
+    }
+
+    /// The inline scope the gate decides with, if any. The sandbox policy is
+    /// derived from this same grant.
+    pub fn scope(&self) -> Option<&ScopeRequest> {
+        self.scope.as_ref()
     }
 
     /// Layer verified immunity-capsule deny rules over the T0 gate. A matching
@@ -2083,25 +2107,16 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
     let session_id = Uuid::new_v4().to_string();
 
-    let mut child = Command::new(&args.command[0])
-        .args(&args.command[1..])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("spawning MCP server `{}`", args.command.join(" ")))?;
+    let mut child = crate::sandbox_session::spawn_proxy_child(args, &gate, &runtime, &session_id)?;
 
     let mut child_stdin = child
-        .stdin
-        .take()
+        .take_stdin()
         .ok_or_else(|| anyhow!("MCP server stdin pipe was not created"))?;
     let child_stdout = child
-        .stdout
-        .take()
+        .take_stdout()
         .ok_or_else(|| anyhow!("MCP server stdout pipe was not created"))?;
     let child_stderr = child
-        .stderr
-        .take()
+        .take_stderr()
         .ok_or_else(|| anyhow!("MCP server stderr pipe was not created"))?;
 
     // Relay child stdout byte-for-byte, preserving line boundaries, and keep a
@@ -2343,6 +2358,11 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             None
         }
     };
+    if let Err(error) = crate::sandbox_session::record_denials(&runtime, &session_id, &mut child) {
+        if fatal.is_none() {
+            fatal = Some(error);
+        }
+    }
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
 
