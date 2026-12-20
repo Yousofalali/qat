@@ -26,6 +26,7 @@ pub mod demo;
 pub mod digest;
 pub mod dossier;
 pub mod escrow;
+pub mod evidence;
 pub mod exec;
 pub mod flight;
 pub mod proxy;
@@ -180,6 +181,15 @@ pub enum Commands {
     /// finding. `--public-key` pins the ledger key; without it, verification
     /// is consistency under the key embedded in the proof.
     Controls(ControlsArgs),
+    /// Export or verify a self-contained offline evidence-room kit.
+    ///
+    /// The kit holds the proof, the pinned public key, a copy of this binary,
+    /// the wasm verifier, a browser page that loads only kit files, checksums
+    /// and instructions. Verification needs no network.
+    EvidenceRoom {
+        #[command(subcommand)]
+        command: evidence::EvidenceCommands,
+    },
     /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
     ///
     /// `qat capsule export --record <id> --out x.capsule` derives an
@@ -1849,6 +1859,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
         Some(Commands::Controls(args)) => controls::run_controls(&args),
+        Some(Commands::EvidenceRoom { command }) => evidence::run_evidence(&command),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
