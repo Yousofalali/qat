@@ -7,8 +7,8 @@
 //! receipt bound to the proof head, payload hash and policy hash.
 //!
 //! Trust root: `escrow check` requires a pinned ledger key (`--public-key` /
-//! `--pin-key`) and refuses an unpinned proof unless `--allow-embedded-key` is
-//! passed explicitly. A pinned key alone still lets any policy-satisfying proof
+//! `--pin-key`). An unpinned proof is refused; `--allow-embedded-key` is
+//! rejected. A pinned key alone still lets any policy-satisfying proof
 //! from that ledger release the escrow, so `escrow lock --expected-proof-head
 //! <hex>` binds the escrow to one exact proof head; checks refuse unbound
 //! escrows unless `--allow-unbound-proof` is passed explicitly.
@@ -171,9 +171,9 @@ pub struct EscrowCheckArgs {
     #[arg(long = "public-key", alias = "pin-key", value_name = "HEX")]
     pub public_key: Option<String>,
 
-    /// Explicitly allow using the key embedded in the proof (unpinned).
-    /// Self-consistency only: NOT an identity check.
-    #[arg(long)]
+    /// Refused. Kept so older scripts fail with a clear error instead of
+    /// releasing an escrow on an unpinned proof.
+    #[arg(long, hide = true)]
     pub allow_embedded_key: bool,
 
     /// Explicitly allow releasing an escrow that has no --expected-proof-head
@@ -1436,19 +1436,25 @@ pub fn run_escrow_check(args: &EscrowCheckArgs) -> Result<()> {
     let escrow_path = &args.escrow;
     let home = escrow_home(&args.home);
     let mut escrow = load_escrow(escrow_path, &home)?;
-    // Trust root: escrow check refuses to verify against the key embedded in
-    // the proof unless the operator explicitly opts into that weaker mode.
+    // Trust root: escrow check always requires a pinned ledger key. The old
+    // --allow-embedded-key opt-out is refused: an unpinned proof is not an
+    // identity check and must not release a payload.
+    if args.allow_embedded_key {
+        bail!(
+            "escrow check refuses --allow-embedded-key: an unpinned proof is not an identity check. \
+             Pass --public-key <64-hex> (alias --pin-key)."
+        );
+    }
     let pinned_key = args
         .public_key
         .as_deref()
         .map(str::trim)
         .filter(|key| !key.is_empty())
         .map(str::to_ascii_lowercase);
-    if pinned_key.is_none() && !args.allow_embedded_key {
+    if pinned_key.is_none() {
         bail!(
             "escrow check requires a pinned ledger public key: pass --public-key <64-hex> (alias --pin-key). \
-             Without a pin the proof only proves self-consistency under a key it carries itself. \
-             Pass --allow-embedded-key to explicitly accept that weaker check."
+             Without a pin the proof only proves self-consistency under a key it carries itself."
         );
     }
     let now = Utc::now();

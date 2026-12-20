@@ -10,7 +10,7 @@ QAT is a local-first flight recorder for agents: a default-deny stdio MCP gate, 
 **Use this skill when:**
 
 - You run or wrap a stdio MCP server and want default-deny tool-call policy plus a session proof: `qat proxy --auto-scope -- <cmd>`.
-- Someone hands you a `.qat-proof` and you must check it offline: `qat proof verify`.
+- Someone hands you a `.qat-proof` and you must check it offline: `qat proof verify <proof> --public-key <64-hex>`.
 - You need a readable incident/compliance handoff from a proof: `qat dossier`.
 - You want a seeded red-vs-blue check of the proxy policy: `qat wargame`.
 - You do **not** need syscall/kernel sandboxing, generic LLM moderation, or compliance certification.
@@ -31,14 +31,14 @@ qat proxy --auto-scope --workspace . --proof-out session.qat-proof -- python ./m
 ## 2. Verify and package evidence
 
 ```bash
-qat proof verify session.qat-proof
-qat dossier --proof session.qat-proof --out incident.html
+qat proof verify session.qat-proof --public-key <64-hex>
+qat dossier --proof session.qat-proof --public-key <64-hex> --out incident.html
 qat wargame --iterations 128 --proof-out wargame.qat-proof
 ```
 
-- `proof verify` checks Ed25519 signatures and the BLAKE3 chain offline, prints `{"ok": true, "records": ..., "head": ..., "ledger_public_key": ...}`, and exits non-zero on tamper. It trusts the embedded ledger key unless you compare that key out of band.
-- `proof verify <proof> --public-key <64-hex>` pins the ledger key (v2.0.0+); without a pin the check is self-consistent-only. `qat proof redact --proof IN --out OUT` writes a separate `qat.redacted-proof/1` projection (not signed, not encryption); verify it with `qat proof verify-redacted OUT --original IN`.
-- `dossier` renders only after the proof verifies. The result is one self-contained HTML file: inline CSS, no scripts or external assets.
+- `proof verify <proof> --public-key <64-hex>` is the full pass: Ed25519 signatures and the BLAKE3 chain, pinned to that ledger key, `"ok": true`, exit 0. Without a pin, a self-consistent proof prints `"ok": false`, `"trust": "unpinned"`, and exits 2. Tamper exits 1.
+- `qat proof redact --proof IN --out OUT` writes a separate `qat.redacted-proof/1` projection (not signed, not encryption); a full `verify-redacted` pass needs `--original IN --public-key <64-hex>`.
+- `dossier` renders only after the proof verifies against `--public-key`. The result is one self-contained HTML file: inline CSS, no scripts or external assets.
 - `wargame` runs deterministic seeded attack and control vectors, exits non-zero on an escape or wrongly blocked control, and writes a signed receipt. Add `--json` for a machine-readable summary; `--child` also spawns a real `qat proxy` + stdio MCP child with an on-disk canary (v2.1.0).
 - `qat brain decide --input request.json` evaluates one offline allow/deny/review request (T0 only).
 - `qat escrow lock|check|status|revoke` gates a payload release on an offline-verified, pinned proof (v2.0.0); it is a local cryptographic gate, not a bank. `qat doctor` reports TPM presence only, not hardware attestation.

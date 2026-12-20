@@ -36,6 +36,10 @@ pub struct DossierArgs {
         default_value = "dist/incident-dossier.html"
     )]
     pub out: PathBuf,
+    /// Pin the ledger Ed25519 public key (64 lowercase hex). Required: a
+    /// dossier is rendered only after the proof verifies against this key.
+    #[arg(long, value_name = "HEX", alias = "pin-key")]
+    pub public_key: String,
 }
 
 const STYLE: &str = r##"
@@ -550,7 +554,7 @@ pub fn render_dossier(bundle: &SijillBundle, proof_label: &str) -> String {
     html.push_str("</style></head><body><main>");
 
     // Hero.
-    html.push_str("<div class=\"topline\"><span class=\"brand\">QAT · Flight Recorder · Incident Dossier</span><span class=\"pill verified\">✓ VERIFIED OFFLINE</span></div>");
+    html.push_str("<div class=\"topline\"><span class=\"brand\">QAT · Flight Recorder · Incident Dossier</span><span class=\"pill verified\">✓ VERIFIED · PINNED KEY</span></div>");
     html.push_str("<h1>Incident Dossier</h1>");
     html.push_str("<p class=\"lede\">A sealed, offline-verifiable record of what an agent tried, what the QAT policy gate blocked, and what the signed ledger proves. Rendered only from a proof that passed Ed25519 signature and BLAKE3 hash-chain verification.</p>");
     html.push_str("<div class=\"chips\">");
@@ -799,8 +803,9 @@ pub fn render_dossier(bundle: &SijillBundle, proof_label: &str) -> String {
     html.push_str("<div class=\"rules\"><div class=\"card\"><h4>Offline verification</h4>");
     let _ = write!(
         html,
-        "<p>Run the shipped verifier against the exact proof file this dossier was rendered from:</p><pre>qat proof verify {}</pre>",
-        esc(proof_label)
+        "<p>Run the shipped verifier against the exact proof file this dossier was rendered from, pinning the ledger key this dossier was checked against:</p><pre>qat proof verify {} --public-key {}</pre>",
+        esc(proof_label),
+        esc(&bundle.ledger_public_key)
     );
     html.push_str("<p>Or use the browser/WASM verifier for the same bundle. Verification recomputes every record hash, the <code>prev_hash</code> chain, Ed25519 signatures, parent links and the metadata anchor; it makes no network calls.</p></div>");
     html.push_str("<div class=\"card\"><h4>What this does not prove</h4>");
@@ -824,13 +829,19 @@ pub fn render_dossier(bundle: &SijillBundle, proof_label: &str) -> String {
 pub fn run_dossier(args: &DossierArgs) -> Result<()> {
     let raw = std::fs::read_to_string(&args.proof)
         .with_context(|| format!("reading proof {}", args.proof.display()))?;
+    let pinned = args.public_key.trim().to_ascii_lowercase();
+    if pinned.is_empty() {
+        return Err(anyhow!(
+            "qat dossier requires --public-key <64-hex>: an unpinned proof is not a full verification"
+        ));
+    }
     let bundle = SijillBundle::verify_json(&raw).map_err(|error| {
         anyhow!(
             "proof {} failed offline verification: {error}",
             args.proof.display()
         )
     })?;
-    bundle.verify().map_err(|error| {
+    bundle.verify_with_public_key(&pinned).map_err(|error| {
         anyhow!(
             "proof {} failed offline verification: {error}",
             args.proof.display()
@@ -857,7 +868,7 @@ pub fn run_dossier(args: &DossierArgs) -> Result<()> {
         .filter(|node| decision_row(node).is_some())
         .count();
     println!(
-        "dossier: {} ({} bytes, {} records, {} decisions, offline verification PASSED)",
+        "dossier: {} ({} bytes, {} records, {} decisions, pinned verification PASSED)",
         args.out.display(),
         html.len(),
         bundle.record_count(),

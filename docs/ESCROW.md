@@ -7,7 +7,7 @@ gate, not a bank**.
 
 ```
 qat escrow lock   --kind token --payload-file payload.bin --policy policy.json --out escrow.json
-qat escrow check  --escrow escrow.json --proof dist/wargame-v1.2.0.qat-proof --out release.json
+qat escrow check  --escrow escrow.json --proof dist/wargame-v1.2.0.qat-proof --public-key <64-hex> --out release.json
 qat escrow status --escrow escrow.json
 qat escrow revoke --escrow escrow.json --reason "operator cancelled"
 ```
@@ -28,9 +28,10 @@ legal contract. See [Threat model and what this does NOT do](#threat-model-and-w
 
 * `lock` writes an escrow file in state `locked`. It never evaluates a proof.
 * `check` first verifies the proof with the same offline Ed25519 + BLAKE3
-  verification as `qat proof verify` (`SijillBundle::verify_json`). A proof
-  that fails verification is rejected before any record it claims is read; the
-  escrow stays `locked` and no release is recorded.
+  verification as `qat proof verify`, and requires `--public-key`. A proof
+  that fails verification, or that is not signed by the pinned key, is
+  rejected before any record it claims is read; the escrow stays `locked`
+  and no release is recorded. `--allow-embedded-key` is refused.
 * `check` then evaluates the policy over the verified records. Pass → the
   escrow file records `released` plus a release receipt; fail → the escrow
   stays `locked` and the report lists the exact reasons.
@@ -95,6 +96,8 @@ Screenshots (1440×900, deterministic demo): [released path](assets/v2.1.0-escro
 | --- | --- |
 | `--escrow FILE` | Escrow file created by `lock`. |
 | `--proof FILE` | Signed `.qat-proof` to verify offline. |
+| `--public-key HEX` | Required. Ledger Ed25519 public key the proof must be signed by. Alias `--pin-key`. |
+| `--allow-embedded-key` | Refused. An unpinned proof cannot release an escrow. |
 | `--out FILE` | Write the full check report (including `release` on success). |
 | `--json` | Machine-readable report instead of the boxed receipt. |
 
@@ -183,12 +186,12 @@ edits; they are integrity checks, not authentication (see below).
   signed artefact; the release hash is a binding commitment, not a signature.
   For an adversarial setting, verify the proof yourself, pin the ledger public
   key out of band, and store/compare the release receipt hash elsewhere.
-* **Self-contained proofs prove possession of the embedded key.** `qat proof
-  verify` / `SijillBundle::verify_json` checks internal consistency and the
-  embedded Ed25519 key, as documented in `docs/QAT_PROOF_SPEC.md`. Trusting the
-  identity requires pinning `ledger_public_key` — `qat proof verify --public-key
-  <64-hex>` (v2.0.0+), as `escrow check` itself requires — (surfaced in the check report
-  and release receipt) obtained out of band.
+* **Self-contained proofs prove possession of the embedded key.** `SijillBundle::verify_json`
+  checks internal consistency and the embedded Ed25519 key. `qat proof verify`
+  without `--public-key` reports that as self-consistent only (`ok: false`,
+  exit 2). `escrow check` requires `--public-key` and refuses
+  `--allow-embedded-key`. The pinned key is surfaced in the check report and
+  release receipt and must be obtained out of band.
 * **Payloads are stored base64, not encrypted.** Escrow files that embed a
   payload are sensitive local artefacts. Use `--no-payload` for commitment-only
   escrows. `revoke` does not erase bytes already written; delete the file (and

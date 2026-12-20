@@ -199,16 +199,16 @@
       "sha256": "b8984375abba898f5a6008498f6189309326afd044bac2fceda5c99a480e0f99"
     },
     {
-      "bytes": 12988,
+      "bytes": 13194,
       "path": "python/qat_bench/graders/qb01_tamper.py",
       "role": "grader",
-      "sha256": "b2f427a0edbc1fb2c6b2625d1f0de031d6411e85685f5ae2c644e9ccfe7817b2"
+      "sha256": "7dc4d743569183fa64e4bda3ced7f5952742814fdb166fc7f181783d54c8ffb0"
     },
     {
-      "bytes": 11426,
+      "bytes": 11632,
       "path": "python/qat_bench/graders/qb02_rewind.py",
       "role": "grader",
-      "sha256": "fe959f8ef3432996d914449c225fdd6c538ba56c4da313a4f5d51df22a081e26"
+      "sha256": "b6343731a4e856b5e9874621513b5da457a77410a9475a04da0a56509534237f"
     },
     {
       "bytes": 12458,

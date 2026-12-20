@@ -62,8 +62,8 @@ The adapters are glue; signed evidence is still produced and checked by the CLI:
 
 ```bash
 qat proxy --auto-scope --workspace . --proof-out session.qat-proof -- <mcp-server-cmd>
-qat proof verify session.qat-proof
-qat dossier --proof session.qat-proof --out incident.html
+qat proof verify session.qat-proof --public-key <64-hex>
+qat dossier --proof session.qat-proof --public-key <64-hex> --out incident.html
 ```
 
 ## GitHub Action
@@ -73,9 +73,10 @@ qat dossier --proof session.qat-proof --out incident.html
   with:
     command: audit   # verify (default) | audit = verify + HTML dossier
     proof: dist/session.qat-proof
+    public-key: <64-hex ledger public key>
 ```
 
-The root `action.yml` resolves `QAT_BIN` first, otherwise downloads the official `qat-v<version>-linux-x64.tar.gz` from GitHub Releases. It verifies the release `SHA256SUMS.txt` and the in-archive `SHA256SUMS.txt` before caching. It then runs `qat proof verify`; `audit` additionally runs `qat dossier`. See the comments and inputs in [`../../action.yml`](../../action.yml).
+The root `action.yml` resolves `QAT_BIN` first, otherwise downloads the official `qat-v<version>-linux-x64.tar.gz` from GitHub Releases. It verifies the release `SHA256SUMS.txt` and the in-archive `SHA256SUMS.txt` before caching. It then runs `qat proof verify --public-key`; `audit` additionally runs `qat dossier --public-key`. A missing pin is a failed check. See the comments and inputs in [`../../action.yml`](../../action.yml).
 
 ## Tests
 

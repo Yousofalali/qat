@@ -152,7 +152,9 @@ def tour(qat: Path, bus: Bus) -> bool:
         r = step("ledger-verify", ["ledger", "verify", "--json"])
         proof = str(tmp / "gauntlet.qat-proof")
         r = step("replay-proof", ["replay", "--proof", proof])
-        step("proof-verify", ["proof", "verify", proof])
+        key_path = tmp / "home" / "keys" / "ledger.ed25519"
+        pinned = json.loads(key_path.read_text(encoding="utf-8"))["public_key"]
+        step("proof-verify", ["proof", "verify", proof, "--public-key", pinned])
         bus.emit("TOUR_DONE", ok=ok)
         return ok
     finally:

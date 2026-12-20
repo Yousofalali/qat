@@ -89,8 +89,8 @@ TOOLS = [
     },
     {
         "name": "qat_proof_verify",
-        "description": "Verify a .qat-proof (Sijill) bundle offline. Read-only.",
-        "inputSchema": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}}, "additionalProperties": False},
+        "description": "Verify a .qat-proof (Sijill) bundle offline against a pinned ledger public key. Read-only. A full pass requires public_key.",
+        "inputSchema": {"type": "object", "required": ["path", "public_key"], "properties": {"path": {"type": "string"}, "public_key": {"type": "string", "description": "64-hex ledger Ed25519 public key to pin"}}, "additionalProperties": False},
     },
 ]
 
@@ -117,7 +117,10 @@ def call_tool(name: str, args: dict) -> dict:
         p = str(args.get("path", ""))
         if not Path(p).exists():
             return {"content": [{"type": "text", "text": f"error: file not found: {p}"}], "isError": True}
-        rc, out, err = run_qat(["proof", "verify", p])
+        public_key = str(args.get("public_key", "")).strip()
+        if not public_key:
+            return {"content": [{"type": "text", "text": "error: public_key is required; an unpinned check is not a full pass"}], "isError": True}
+        rc, out, err = run_qat(["proof", "verify", p, "--public-key", public_key])
     else:
         return {"content": [{"type": "text", "text": f"error: unknown tool {name!r}"}], "isError": True}
     return {"content": [{"type": "text", "text": as_text(rc, out, err)}], "isError": rc not in (0, 3)}

@@ -217,6 +217,16 @@ fn read_log(path: &Path) -> Vec<Value> {
     }
 }
 
+fn home_ledger_public_key(home: &Path) -> String {
+    let raw = std::fs::read_to_string(home.join("keys").join("ledger.ed25519"))
+        .unwrap_or_else(|error| panic!("reading ledger key in {}: {error}", home.display()));
+    let value: Value = serde_json::from_str(&raw).expect("ledger key file is JSON");
+    value["public_key"]
+        .as_str()
+        .expect("ledger key file has public_key")
+        .to_string()
+}
+
 fn read_and_verify_proof(path: &Path) -> (String, SijillBundle) {
     let raw = std::fs::read_to_string(path)
         .unwrap_or_else(|error| panic!("reading proof {}: {error}", path.display()));
@@ -450,15 +460,23 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         run.stderr
     );
 
-    // The existing `qat proof verify` command accepts the freshly written proof.
+    // A full pass requires the producing ledger's public key.
+    let pinned_key = home_ledger_public_key(&home);
     let verify = run_qat(
-        &owned(&["proof", "verify", &proof.to_string_lossy()]),
+        &owned(&[
+            "proof",
+            "verify",
+            &proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
+        ]),
         None,
         Duration::from_secs(60),
     );
     assert_success(&verify, "qat proof verify");
     let report: Value = serde_json::from_str(&verify.stdout).expect("proof verify prints JSON");
     assert_eq!(report["ok"], true);
+    assert_eq!(report["identity_verified"], true);
     assert_eq!(report["records"], 10);
     assert_eq!(report["head"], proof_head);
 }
@@ -611,14 +629,22 @@ fn demo_catch_escape_prints_receipt_and_seals_a_verified_proof() {
     assert!(out.contains("offline verification PASSED"));
 
     // The demo ledger is a real signed ledger (verified by the CLI too).
+    let pinned_key = home_ledger_public_key(&home);
     let verify = run_qat(
-        &owned(&["proof", "verify", &proof.to_string_lossy()]),
+        &owned(&[
+            "proof",
+            "verify",
+            &proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
+        ]),
         None,
         Duration::from_secs(60),
     );
     assert_success(&verify, "qat proof verify (demo)");
     let report: Value = serde_json::from_str(&verify.stdout).expect("proof verify JSON");
     assert_eq!(report["ok"], true);
+    assert_eq!(report["identity_verified"], true);
     assert_eq!(report["records"], 6);
     assert_eq!(report["head"], head);
 
@@ -861,11 +887,14 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
 
     // The wargame proof renders as a dossier with the coverage section.
     let dossier = dir.path().join("wargame-dossier.html");
+    let pinned_key = home_ledger_public_key(&home);
     let dossier_run = run_qat(
         &owned(&[
             "dossier",
             "--proof",
             &proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
             "--out",
             &dossier.to_string_lossy(),
         ]),
@@ -915,11 +944,14 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
 
     let out_one = dir.path().join("dossier.html");
     let out_two = dir.path().join("dossier-two.html");
+    let pinned_key = home_ledger_public_key(&home);
     let first = run_qat(
         &owned(&[
             "dossier",
             "--proof",
             &proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
             "--out",
             &out_one.to_string_lossy(),
         ]),
@@ -928,7 +960,7 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
     );
     assert_success(&first, "qat dossier");
     assert!(
-        first.stdout.contains("offline verification PASSED"),
+        first.stdout.contains("pinned verification PASSED"),
         "stdout:\n{}",
         first.stdout
     );
@@ -939,7 +971,7 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
         "<!DOCTYPE html>",
         "<title>QAT Incident Dossier",
         "Incident Dossier",
-        "VERIFIED OFFLINE",
+        "VERIFIED · PINNED KEY",
         "Executive summary",
         "Chain of custody",
         "Blocked actions",
@@ -992,6 +1024,8 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
             "dossier",
             "--proof",
             &proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
             "--out",
             &out_two.to_string_lossy(),
         ]),
@@ -1014,6 +1048,8 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
             "dossier",
             "--proof",
             &tampered_proof.to_string_lossy(),
+            "--public-key",
+            &pinned_key,
             "--out",
             &tampered_out.to_string_lossy(),
         ]),

@@ -207,9 +207,11 @@ jobs:
         run: |
           set -euo pipefail
           ./target/release/qat demo --catch-escape --home "$RUNNER_TEMP/qat-demo-home" --proof-out "$RUNNER_TEMP/demo.qat-proof"
-          ./target/release/qat proof verify "$RUNNER_TEMP/demo.qat-proof"
+          DEMO_KEY="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["public_key"])' "$RUNNER_TEMP/qat-demo-home/keys/ledger.ed25519")"
+          ./target/release/qat proof verify "$RUNNER_TEMP/demo.qat-proof" --public-key "$DEMO_KEY"
           ./target/release/qat wargame --iterations 32 --home "$RUNNER_TEMP/qat-wg-home" --proof-out "$RUNNER_TEMP/wargame.qat-proof"
-          ./target/release/qat proof verify "$RUNNER_TEMP/wargame.qat-proof"
+          WG_KEY="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["public_key"])' "$RUNNER_TEMP/qat-wg-home/keys/ledger.ed25519")"
+          ./target/release/qat proof verify "$RUNNER_TEMP/wargame.qat-proof" --public-key "$WG_KEY"
 
       - name: Linux Ring-0 host crate compiles (runtime NOT exercised)
         run: |

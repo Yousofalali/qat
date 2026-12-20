@@ -155,7 +155,8 @@ the full `{as_of_us, head, records, nodes, edges}` snapshot.
 
 ```powershell
 qat replay --proof .\demo.qat-proof
-qat proof verify .\demo.qat-proof
+$key = (Get-Content "$env:QAT_HOME\keys\ledger.ed25519" | ConvertFrom-Json).public_key
+qat proof verify .\demo.qat-proof --public-key $key
 ```
 
 `qat replay --proof` writes the signed **Sijill** bundle (`qat-sijill/1`). Any
@@ -170,14 +171,17 @@ key. It prints JSON like:
 ```json
 {
   "head": "…",
+  "identity_verified": true,
   "ledger_public_key": "…",
   "ok": true,
   "path": "demo.qat-proof",
-  "records": 3
+  "records": 3,
+  "trust": "pinned"
 }
 ```
 
-and exits 0. It checks every record's preimage, BLAKE3 id, SHA-256, Ed25519
+and exits 0 only when `--public-key` matches. Without a pin, a self-consistent
+proof prints `"ok": false`, `"trust": "unpinned"` and exits 2. It checks every record's preimage, BLAKE3 id, SHA-256, Ed25519
 signature, `prev_hash` link, parent/edge ordering, the `nodes`/`edges` mirrors, the
 snapshot head/as_of, and the bundle hash + signature.
 
@@ -188,7 +192,7 @@ Copy the proof, change one covered character, and verify again:
 ```powershell
 Copy-Item .\demo.qat-proof .\demo.original.qat-proof
 (Get-Content .\demo.qat-proof -Raw).Replace("demo-host", "demo-hosT") | Set-Content .\demo.qat-proof -NoNewline
-qat proof verify .\demo.qat-proof
+qat proof verify .\demo.qat-proof --public-key $key
 ```
 
 Exit code **1**, JSON `"ok": false`, and an error naming the record position and
@@ -209,11 +213,10 @@ value does.
 
 ### What verification does not tell you
 
-`qat proof verify` trusts the `ledger_public_key` embedded in the bundle unless you
-pin it with `--public-key <64-hex>` (v2.0.0+). A self-consistent bundle from any key
-will pass an unpinned check. To bind a proof to a known ledger, pass the key and
-compare the printed key with the one your
-`$QAT_HOME\keys\ledger.ed25519` produced. There is no external timestamp, transparency
+A full pass requires `--public-key <64-hex>`. Without a pin, a self-consistent
+bundle from any key is reported as `"trust": "unpinned"` with `"ok": false` and
+exit 2. Pin the key from `$QAT_HOME\keys\ledger.ed25519` (or another out-of-band
+copy) to bind the proof to that ledger. There is no external timestamp, transparency
 log, witness, revocation or coverage field — see [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md)
 and [THREAT_MODEL.md](THREAT_MODEL.md).
 
@@ -293,7 +296,7 @@ Use `--json` on `scope list`, `ledger append`, `ledger verify`, `ledger list`,
 | `qat proof verify` fails after editing JSON | You changed a signed value. Formatting/whitespace changes are allowed; covered-field changes are the tamper case. |
 | `qat replay <timestamp>` returns 0 records | The timestamp is before the first record. Use the head id or a later UTC time. |
 | `error: a value is required for '--once <ONCE>'` | `--once` takes a count: `--once 1`, or omit it. |
-| Proof verification passes with an unfamiliar key | Expected without a pin: `qat proof verify` trusts the embedded key. Re-run with `--public-key <64-hex>` and compare `ledger_public_key`. |
+| Unpinned `qat proof verify` exits 2 | Expected. The proof may be self-consistent; that is not a full pass. Re-run with `--public-key <64-hex>`. |
 | `qat doctor` shows WSL2 unavailable | Expected on this host; Linux/Ring-0 is UNVERIFIED. Not a blocker for the CLI. |
 
 Full command surface: [COMMANDS.md](COMMANDS.md). More questions:

@@ -44,9 +44,10 @@ qat proof verify-redacted <OUT.redacted.json>
   refused and nothing is written. It then writes the projection and prints a
   JSON summary (counts, original head/key/bundle hash/proof SHA-256, and the
   exact verify command).
-* `verify-redacted` prints a `qat.redacted-proof-verify/1` JSON report and
-  exits `0` only when `ok == true`. Passing `--original` is what makes the
-  verdict `verified-against-original`; see §4.
+* `verify-redacted` prints a JSON report. CLI `"ok": true` and exit `0` only
+  when the verdict is `verified-against-original` and `--public-key` matches.
+  `self-consistent-only`, or `verified-against-original` without a pin, prints
+  `"ok": false` and exits `2`. A failed check exits `1`. See §4.
 * `--public-key` pins the ledger Ed25519 key. With `--original`, actual
   signature verification must use that key; without `--original` a matching
   pin is only a string consistency check and never produces an anchored
@@ -175,11 +176,11 @@ The document also carries `format`, `kind: redacted-projection`,
 
 **Verdicts**
 
-| `verdict` | `ok` | `anchored` | Meaning |
+| `verdict` | library checks | CLI `ok` / exit | Meaning |
 |---|---|---|---|
-| `verified-against-original` | true | true | Steps 1–10 passed: everything in the projection was checked against a valid signed original. |
-| `self-consistent-only` | true | false | Steps 1–6 passed and no `--original` was supplied. The document is internally consistent only; **no signature, chain or origin claim was verified**. |
-| `rejected` | false | false | At least one check failed; `errors` lists each failure. |
+| `verified-against-original` | pass | `true` / 0 only with `--public-key`; otherwise `false` / 2 | Steps 1–10 passed: everything in the projection was checked against a valid signed original. |
+| `self-consistent-only` | pass | `false` / 2 | Steps 1–6 passed and no `--original` was supplied. The document is internally consistent only; **no signature, chain or origin claim was verified**. |
+| `rejected` | fail | `false` / 1 | At least one check failed; `errors` lists each failure. |
 
 `signature_verification` is `performed-on-original` when `--original` was
 supplied (whether or not it passed), otherwise `not-performed`. `anchored` is

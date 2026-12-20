@@ -14,7 +14,7 @@ It runs **local read-only commands** plus the pure deterministic `qat brain deci
 | `qat_brain_decide` | `qat brain decide --input -` (request JSON) | yes (pure function) |
 | `qat_scope_check` | `qat scope check --operation … --target … --json` | yes |
 | `qat_ledger_verify` | `qat ledger verify [--json]` | yes |
-| `qat_proof_verify` | `qat proof verify <path>` | yes |
+| `qat_proof_verify` | `qat proof verify <path> --public-key <64-hex>` | yes |
 
 Transport: newline-delimited JSON-RPC 2.0 on stdin/stdout. Methods: `initialize`,
 `notifications/initialized`, `ping`, `tools/list`, `tools/call`.

@@ -34,14 +34,15 @@ qat ledger append --kind vulnerability --label "hypothesis: auth bypass" `
 
 qat replay
 qat replay --proof .\demo.qat-proof
-qat proof verify .\demo.qat-proof
+$key = (Get-Content "$env:QAT_HOME\keys\ledger.ed25519" | ConvertFrom-Json).public_key
+qat proof verify .\demo.qat-proof --public-key $key
 
 Copy-Item .\demo.qat-proof .\demo.original.qat-proof
 (Get-Content .\demo.qat-proof -Raw).Replace("demo-host", "demo-hosT") |
     Set-Content .\demo.qat-proof -NoNewline
-qat proof verify .\demo.qat-proof                        # exit 1, "ok": false
+qat proof verify .\demo.qat-proof --public-key $key      # exit 1, "ok": false
 Move-Item .\demo.original.qat-proof .\demo.qat-proof -Force
-qat proof verify .\demo.qat-proof                        # exit 0, "ok": true
+qat proof verify .\demo.qat-proof --public-key $key      # exit 0, "ok": true
 ```
 
 ### What each beat proves
@@ -52,7 +53,7 @@ qat proof verify .\demo.qat-proof                        # exit 0, "ok": true
 | `scope check` × 2 | `127.0.0.1` allowed; `10.0.0.1` denied. No token, no action. | the verdict is deterministic |
 | `ledger append` | One `host` and one `service` recorded; a hypothesis recorded as `inferred` | `observed` / `observed` / `inferred` |
 | `qat replay` | State at head (or at a record id / timestamp): nodes, edges, integrity | deterministic snapshot |
-| `--proof` + `proof verify` | Self-contained signed Sijill; every hash, signature, link and bundle check passes | signer = embedded ledger key |
+| `--proof` + `proof verify --public-key` | Self-contained signed Sijill; every hash, signature, link and bundle check passes against the pinned ledger key | signer = pinned ledger key |
 | one-character edit + `proof verify` | Exit 1; error names record position/sequence and digest/signature failure | tamper detected |
 | restore + `proof verify` | Passes again | it was the content, not the file's whitespace |
 
@@ -75,8 +76,9 @@ Be explicit if you present this:
   unrecorded action did not happen.
 - **Not a benchmark result.** The recorded QAT Bench numbers are in
   [BENCHMARKS.md](BENCHMARKS.md); this demo is a walkthrough.
-- **No key pinning by default.** `qat proof verify` trusts the embedded public key
-  unless you pass `--public-key <64-hex>`.
+- **A full pass requires a pin.** `qat proof verify` without `--public-key`
+  reports a self-consistent proof as `"ok": false` and exits 2. Pass the ledger
+  key from `$QAT_HOME\keys\ledger.ed25519`.
 
 ## 3. Optional beats
 

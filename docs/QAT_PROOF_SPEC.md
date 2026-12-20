@@ -9,7 +9,8 @@ A *Sijill* (سِجِلّ, "register/record") proof is a portable, self-contained
 snapshot of a ledger at a point in time. It is produced by
 `qat replay [TARGET] --proof <path>` (a `.md`/`.markdown` extension renders a
 human report; any other extension writes JSON) and verified offline by
-`qat proof verify <path>`.
+`qat proof verify <path> --public-key <64-hex>`. An unpinned check is
+self-consistency only.
 
 - Exporter: `Ledger::export_sijill` / `write_sijill` in `crates/qat-ledger/src/sijill.rs`.
 - Verifier: `qat proof verify` → `SijillBundle::verify_json` → `SijillBundle::verify`.
@@ -130,11 +131,12 @@ signature check and the bundle signature check.
 
 ## 5. Verification algorithm (`SijillBundle::verify`)
 
-`qat proof verify <path>` verifies the bundle end to end **without touching the
-ledger database, QAT_HOME or any private key**. It returns exit 0 with JSON
-`{"ok": true, "head": ..., "records": N, "ledger_public_key": ...}` when all
-checks pass, or exit 1 with `{"ok": false, "error": ...}` when any fails. The
-checks, in implementation order, are:
+`qat proof verify <path>` checks the bundle end to end **without touching the
+ledger database, QAT_HOME or any private key**. A full pass is exit 0 with
+`"ok": true` only when `--public-key <64-hex>` matches. Without a pin, a
+self-consistent bundle exits 2 with `"ok": false` and `"trust": "unpinned"`.
+An invalid bundle or a pin mismatch exits 1 with `{"ok": false, "error": ...}`.
+The checks, in implementation order, are:
 
 1. `format == "qat-sijill/1"`; `ledger_public_key` is 64 lowercase hex.
 2. For every record in `snapshot.records` (`verify_record_sequence`):
@@ -153,14 +155,29 @@ checks, in implementation order, are:
 5. Recompute `bundle_hash` and the Ed25519 bundle signature from the canonical
    payload; both must verify with `ledger_public_key`.
 
-`verify_json` is the same as `verify`: without a pin it **trusts the public key
-embedded in the bundle**. A self-consistent bundle signed by any key therefore
-passes. To bind a bundle to a known ledger identity, pin the expected public key
-with `qat proof verify <path> --public-key <64-hex>` (v2.0.0+) or
-`SijillBundle::verify_with_public_key` in code. The QB-01/QB-02 checks verify the recorded proof from an
-unrelated QAT_HOME and compare its `ledger_public_key` against the emitting
-ledger's key; they do not claim that CLI verification alone authenticates
-identity.
+`SijillBundle::verify_json` / `verify` check internal consistency and **trust the
+public key embedded in the bundle**. A self-consistent bundle signed by any key
+therefore passes that library check. That is not a full pass.
+
+`qat proof verify` reports the two results separately:
+
+- Exit `0`, `"ok": true`, `"trust": "pinned"`, `"identity_verified": true` only
+  when `--public-key <64-hex>` (alias `--pin-key`) matches the bundle key and
+  the bundle verifies.
+- Exit `2`, `"ok": false`, `"self_consistent": true`, `"trust": "unpinned"`
+  when the bundle is internally consistent and no key was pinned. This is not
+  a full pass.
+- Exit `1`, `"ok": false` when the bundle is invalid or signed by a different
+  key than the pin.
+
+`qat dossier` and `qat escrow check` require `--public-key`. Escrow refuses
+`--allow-embedded-key`. The GitHub Action requires a `public-key` input and
+treats only a pinned CLI pass as verified.
+
+Library callers that need an identity check must use
+`SijillBundle::verify_with_public_key`. The QB-01/QB-02 checks pin the emitting
+ledger's `public_key` from `$QAT_HOME/keys/ledger.ed25519`, not the key copied
+out of the proof.
 
 ## 6. What tampering breaks (and what it does not)
 
@@ -195,10 +212,10 @@ before any tampering:
 - SHA-256 of the proof file: `3b0972f61636b16a89276ed6eff71892dd08ded38773f9e5ec300c29095ab9c2`
 - Contents: 300 records, 250 nodes, 50 edges; `format` `qat-sijill/1`;
   `bundle_hash` and `ledger_public_key` are in the file.
-- Verify with `qat proof verify <path>`. The proof was produced with the
-  per-QAT_HOME key of that trial, so it is self-consistent rather than pinned
-  to this document; the ledger public key is printed by the verifier and is
-  recorded in the trial's raw evidence.
+- Verify with `qat proof verify <path> --public-key <64-hex>`, using the
+  ledger public key recorded in the trial's raw evidence. The proof was
+  produced with the per-QAT_HOME key of that trial. An unpinned check of the
+  same file is self-consistency only.
 - A tampered copy (same three semantic edits) is stored beside it as
   `tampered-proof.qat-proof` and is rejected; the QB-02 artifacts contain the
   timestamp-anchor proof and its one-character-tampered copy.
