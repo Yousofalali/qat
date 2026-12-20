@@ -21,8 +21,9 @@
 //!
 //! `first_invalid` is `{position, sequence, id, record_type, reason}` for a
 //! record-local failure, or `{position:null, sequence:null, id:null,
-//! record_type:null, reason}` for a bundle/parse-level failure, and `null`
-//! for a valid bundle.
+//! record_type:null, reason}` for a bundle/parse-level failure, including a
+//! pin mismatch on an otherwise self-consistent proof. It is `null` for a
+//! pinned full pass and for an unpinned self-consistent proof.
 //!
 //! The same object also carries the richer `qat-verify-report/1` fields used
 //! by the browser inspector: `schema`, `verifier`, `verdict`, `error`,
@@ -49,7 +50,7 @@ const FALLBACK_REPORT: &str = concat!(
 
 /// The first failing record (one-based position), or the bundle/parse failure.
 fn first_invalid(report: &VerifyReport) -> Value {
-    if report.self_consistent {
+    if report.ok || (report.self_consistent && report.trust == "unpinned") {
         return Value::Null;
     }
     for position in &report.flagged_records {
@@ -104,7 +105,13 @@ fn contract_report(report: &VerifyReport) -> Value {
         .snapshot
         .as_ref()
         .map_or_else(String::new, |snapshot| snapshot.head.clone());
-    let errors: Vec<String> = report.issues.clone();
+    // `issues` holds chain diagnostics. A pin mismatch leaves the chain intact,
+    // so the reason lives in `error` and must still reach `errors`.
+    let errors: Vec<String> = if report.issues.is_empty() {
+        report.error.iter().cloned().collect()
+    } else {
+        report.issues.clone()
+    };
     let verified = report.ok;
 
     object.insert("ok".to_string(), Value::Bool(report.ok));

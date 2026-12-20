@@ -232,7 +232,25 @@ async function main() {
     assert.equal(report.trust, 'unpinned');
     assert.equal(report.verdict, 'unpinned');
     assert.equal(report.records, 10);
+    assert.equal(report.error, null);
+    assert.deepEqual(report.errors, []);
+    assert.equal(report.first_invalid, null);
   }, { publicKey: '' });
+
+  await runCase('clean vector pinned to a different key reports the mismatch', clean, (report, result) => {
+    assert.equal(result.exitCode, 1);
+    assert.equal(report.ok, false);
+    assert.equal(report.verified, false);
+    assert.equal(report.self_consistent, true);
+    assert.equal(report.identity_verified, false);
+    assert.equal(report.trust, 'mismatch');
+    assert.equal(report.verdict, 'invalid');
+    assert.deepEqual(report.issues, []);
+    assert.match(String(report.error), /pinned public key/);
+    assert.deepEqual(report.errors, [report.error]);
+    assert.equal(report.first_invalid.position, null);
+    assert.equal(report.first_invalid.reason, report.error);
+  }, { publicKey: '11'.repeat(32) });
 
   await runCase('clean vector (release CLI, 10 records: 6 nodes + 4 edges)', clean, (report, result) => {
     expectValid(report, result, 10, 6, 4);

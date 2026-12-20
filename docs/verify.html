@@ -1480,10 +1480,15 @@ body.verify { overflow-x: hidden; }
   var GRAPH_LIMIT = 64;
   var CARD_W = 168, CARD_H = 88, GAP_X = 32, GAP_Y = 18, PAD = 16;
   var ROW_LIMIT = 6;
+<<<<<<< HEAD
   /* Filled in at load time from the bytes actually fetched; nothing here is hard-coded. */
   var WASM_BYTES = null;
   var WASM_SHA = null;
   var WASM_BUILD = null;
+=======
+  var WASM_BYTES = 410906;
+  var WASM_SHA = '746628b6badf5ec794465b887a7fbfe75e378941eeb5f514cbf57540bd17a368';
+>>>>>>> b51422b (verify: show the pin-mismatch reason in the wasm report)
   var SAMPLE_URL = 'wasm/sample.qat-proof';
   var TAMPERED_URL = 'wasm/sample-tampered.qat-proof';
 
@@ -1653,7 +1658,10 @@ body.verify { overflow-x: hidden; }
     if (raw.schema === 'qat-verify-report/1' || Array.isArray(raw.record_reports)) {
       var recs = Array.isArray(raw.record_reports) ? raw.record_reports : (Array.isArray(raw.records) ? raw.records : []);
       var issues = Array.isArray(raw.issues) ? raw.issues : [];
-      var errors = Array.isArray(raw.errors) ? raw.errors : issues;
+      var errors = Array.isArray(raw.errors) ? raw.errors.slice() : issues.slice();
+      if (errors.length === 0 && raw.error && raw.trust !== 'unpinned') {
+        errors = [String(raw.error)];
+      }
       var first = raw.first_invalid != null ? raw.first_invalid : deriveFirstInvalid(raw);
       return {
         ok: raw.ok,

@@ -322,4 +322,9 @@ fn pinned_clean_vector_is_the_only_full_pass() {
     assert!(!mismatch.ok);
     assert_eq!(mismatch.trust, "mismatch");
     assert_eq!(mismatch.verdict, "invalid");
+    assert!(mismatch.issues.is_empty());
+    assert!(mismatch
+        .error
+        .as_deref()
+        .is_some_and(|reason| reason.contains("pinned public key")));
 }
