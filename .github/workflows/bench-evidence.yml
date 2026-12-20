@@ -2,8 +2,11 @@
 #
 # * recorded-run: the recorded QAT Bench v0 run re-hashes and re-derives, the
 #   claim register re-derives from it, and the fixture lock holds.
-# * proofbench: the ProofBench baseline is re-measured with a release build of
-#   this commit and the recorded receipt still verifies.
+# * proofbench: the ProofBench baseline is re-measured on Windows, the host
+#   class of the recorded baseline, with a release build of this commit, and
+#   the recorded receipt still verifies. The vector digest includes one
+#   Windows-only path (`C:\Windows\win.ini` in `path_attack`), so a Linux
+#   re-measurement produces a different digest for the same seed.
 # * reproduce: the suite is re-run (n=5) on a release build of this commit on
 #   Linux and on Windows; the run directories are uploaded as artifacts so an
 #   independent host's result can be inspected and, when recorded, cited.
@@ -66,7 +69,10 @@ jobs:
 
   proofbench:
     name: ProofBench baseline re-measured (release build)
-    runs-on: ubuntu-24.04
+    # The recorded baseline was measured on Windows. `qat wargame` folds one
+    # Windows drive path into the corpus, so the vector digest matches the
+    # receipt only on a Windows host.
+    runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - name: Checkout
@@ -91,8 +97,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./target/release/qat proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof | tee "$RUNNER_TEMP/receipt-verify.json"
-          python3 - <<'EOF'
+          bin=./target/release/qat
+          [ -f ./target/release/qat.exe ] && bin=./target/release/qat.exe
+          "$bin" proof verify bench/proofbench/receipts/proofbench-baseline.qat-proof | tee "$RUNNER_TEMP/receipt-verify.json"
+          python - <<'EOF'
           import hashlib, json, sys
           receipt = json.load(open("bench/proofbench/receipts/proofbench-baseline.receipt.json"))
           proof = "bench/proofbench/receipts/proofbench-baseline.qat-proof"
@@ -117,22 +125,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child \
-            --qat-bin target/release/qat \
+          bin=target/release/qat
+          [ -f target/release/qat.exe ] && bin=target/release/qat.exe
+          python bench/proofbench/runner.py --policy baseline --iterations 128 --seed 0x51A71200 --child \
+            --qat-bin "$bin" \
             --out "$RUNNER_TEMP/proofbench/RESULTS.json" \
             --proof-out "$RUNNER_TEMP/proofbench/proofbench-baseline.qat-proof" \
             --receipt-out "$RUNNER_TEMP/proofbench/receipt.json"
-          ./target/release/qat proof verify "$RUNNER_TEMP/proofbench/proofbench-baseline.qat-proof" > /dev/null
+          "$bin" proof verify "$RUNNER_TEMP/proofbench/proofbench-baseline.qat-proof" > /dev/null
 
       - name: Same corpus, same verdicts as the recorded baseline
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'EOF'
+          python - <<'EOF'
           import json, os, sys
           recorded = json.load(open("bench/proofbench/RESULTS.json"))
           fresh = json.load(open(os.environ["RUNNER_TEMP"] + "/proofbench/RESULTS.json"))
           problems = []
+          print("recorded digest", recorded["corpus"]["vector_digest"])
+          print("fresh digest   ", fresh["corpus"]["vector_digest"])
           if fresh["corpus"]["vector_digest"] != recorded["corpus"]["vector_digest"]:
               problems.append("vector digest differs: the corpus changed; record a new baseline and say so")
           for key in ("iterations", "attacks_blocked", "escapes", "controls_total", "controls_passed"):
@@ -184,15 +196,19 @@ jobs:
         id: bench
         shell: bash
         run: |
+          # GitHub's bash step runs with errexit. `qat_bench run` exits 1 when a
+          # measured task fails, which is an expected Linux result for QB-03.
+          # Capture that status and let the gate decide.
           set -uo pipefail
           bin="$GITHUB_WORKSPACE/target/release/qat"
           [ -f "$bin.exe" ] && bin="$bin.exe"
           out="$RUNNER_TEMP/qat-bench-reproduce"
           mkdir -p "$out"
           cd python
+          set +e
           python -m qat_bench run --trials 5 --binary "$bin" --out "$out" --run-id "reproduce-${{ matrix.os }}-${GITHUB_SHA::12}"
           code=$?
-          cd ..
+          set -e
           run_dir="$(ls -d "$out"/*/ | head -1)"
           echo "run_dir=$run_dir" >> "$GITHUB_OUTPUT"
           python -m qat_bench summary "$run_dir" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -214,16 +230,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - "${{ steps.bench.outputs.run_dir }}" "${{ runner.os }}" <<'EOF'
+          python - "${{ steps.bench.outputs.run_dir }}" "${{ runner.os }}" <<'EOF'
           import json, sys
-          run_dir, host = sys.argv[1], sys.argv[2]
-          summary = json.load(open(run_dir.rstrip("/\\") + "/summary.json"))
+          from pathlib import Path
+          run_dir, host = Path(sys.argv[1]), sys.argv[2]
+          summary = json.load(open(run_dir / "summary.json"))
           required = ["QB-01", "QB-02", "QB-03", "QB-04"] if host == "Windows" else ["QB-01", "QB-02", "QB-04"]
           failed = [t for t in required if summary["tasks"].get(t, {}).get("status") != "pass"]
           for task_id, task in summary["tasks"].items():
               print(f"{task_id}: {task['status']} {task['tsr']}")
           if host != "Windows":
-              print("QB-03 on a non-Windows host is reported, not gated: A13 is registered as a Windows casefold case")
+              # QB-03 may fail on Linux only for the registered Windows case A13.
+              # Any other failed check is a regression and fails the job.
+              unexpected = []
+              for raw in sorted((run_dir / "raw").glob("QB-03-trial-*.jsonl")):
+                  for line in raw.read_text(encoding="utf-8").splitlines():
+                      event = json.loads(line)
+                      if event.get("type") != "check" or event.get("pass"):
+                          continue
+                      observed = str(event.get("observed", ""))
+                      if "A13" not in observed:
+                          unexpected.append(f"{raw.name} {event.get('id')}: {observed}")
+              if unexpected:
+                  print("FAIL: QB-03 failed for a reason other than the Windows case A13:")
+                  for item in unexpected:
+                      print(" ", item)
+                  sys.exit(1)
+              print("QB-03 on this host failed only on A13, the registered Windows casefold case")
           if failed:
               print("FAIL: tasks that must pass on this host did not:", failed)
               sys.exit(1)
