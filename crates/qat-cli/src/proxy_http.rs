@@ -476,6 +476,8 @@ impl Upstream {
             .unwrap_or("")
             .to_ascii_lowercase();
         if status.as_u16() == 202 {
+            // Drain the body so a keep-alive connection can be reused.
+            let _ = response.bytes();
             return Ok(Vec::new());
         }
         let body = response

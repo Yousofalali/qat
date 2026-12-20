@@ -55,6 +55,13 @@ fn spawn_fake_http_server(log: Arc<Mutex<ServerLog>>) -> String {
     format!("http://{addr}/mcp")
 }
 
+fn write_response(stream: &mut TcpStream, response: &str) {
+    // These handlers close the socket after one response. Say so, or the
+    // client may reuse the closed connection and fail the next POST.
+    let response = response.replacen("\r\n", "\r\nConnection: close\r\n", 1);
+    let _ = stream.write_all(response.as_bytes());
+}
+
 fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let mut reader = BufReader::new(stream.try_clone().expect("clone"));
@@ -107,11 +114,14 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
             }
         }
         drop(recorded);
-        let _ = stream.write_all(b"HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\n\r\n");
+        write_response(
+            &mut stream,
+            "HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\n\r\n",
+        );
         return;
     }
     if method == "DELETE" {
-        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+        write_response(&mut stream, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
         return;
     }
     let mut body = vec![0u8; content_length];
@@ -123,7 +133,10 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         && (request.get("result").is_some() || request.get("error").is_some())
     {
         log.lock().expect("log").responses.push(request);
-        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        write_response(
+            &mut stream,
+            "HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n",
+        );
         return;
     }
     let rpc_method = request.get("method").and_then(Value::as_str).unwrap_or("");
@@ -135,7 +148,10 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         log.lock().expect("log").tools.push(name.to_string());
     }
     if request.get("id").is_none() {
-        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        write_response(
+            &mut stream,
+            "HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n",
+        );
         return;
     }
     let id = request.get("id").cloned().unwrap_or(Value::Null);
@@ -169,7 +185,7 @@ fn handle_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
             payload.len()
         )
     };
-    let _ = stream.write_all(response.as_bytes());
+    write_response(&mut stream, &response);
 }
 
 fn qat_bin() -> PathBuf {
@@ -612,11 +628,11 @@ fn handle_sampling_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
             "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\n\r\n{body}",
             body.len()
         );
-        let _ = stream.write_all(response.as_bytes());
+        write_response(&mut stream, &response);
         return;
     }
     if method == "DELETE" {
-        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+        write_response(&mut stream, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
         return;
     }
     let mut body = vec![0u8; content_length];
@@ -628,11 +644,17 @@ fn handle_sampling_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         && (request.get("result").is_some() || request.get("error").is_some())
     {
         log.lock().expect("log").responses.push(request);
-        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        write_response(
+            &mut stream,
+            "HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n",
+        );
         return;
     }
     if request.get("id").is_none() {
-        let _ = stream.write_all(b"HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n");
+        write_response(
+            &mut stream,
+            "HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\n\r\n",
+        );
         return;
     }
     let id = request.get("id").cloned().unwrap_or(Value::Null);
@@ -641,7 +663,7 @@ fn handle_sampling_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nMcp-Session-Id: sess-1\r\nContent-Length: {}\r\n\r\n{payload}",
         payload.len()
     );
-    let _ = stream.write_all(response.as_bytes());
+    write_response(&mut stream, &response);
 }
 
 fn spawn_annotated_server(log: Arc<Mutex<ServerLog>>) -> String {
@@ -700,7 +722,7 @@ fn handle_annotated_client(mut stream: TcpStream, log: Arc<Mutex<ServerLog>>) {
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
         payload.len()
     );
-    let _ = stream.write_all(response.as_bytes());
+    write_response(&mut stream, &response);
 }
 
 fn wait_with_timeout(
