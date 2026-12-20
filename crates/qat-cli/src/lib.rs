@@ -2326,6 +2326,10 @@ mod tests {
             true
         );
 
+        let key = document["original"]["ledger_public_key"]
+            .as_str()
+            .expect("ledger key")
+            .to_string();
         let verify_cli = Cli::try_parse_from([
             "qat",
             "proof",
@@ -2333,15 +2337,20 @@ mod tests {
             out.to_str().expect("out path"),
             "--original",
             proof.to_str().expect("proof path"),
+            "--public-key",
+            &key,
         ])
         .expect("parse verify-redacted");
         run(verify_cli).expect("verify-redacted command runs");
 
-        // Without --original the library reports self-consistent-only, not a
-        // signature-backed verification.
+        // Without --original, or without a pinned ledger key, the result is
+        // not a pass.
         let report = redact::verify_redacted_document(&document, None, None);
-        assert!(report.ok);
-        assert_eq!(report.verdict, "self-consistent-only");
+        assert!(!report.ok);
+        assert_eq!(report.verdict, "rejected");
         assert!(!report.anchored);
+        let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
+        assert!(!unpinned.ok);
+        assert!(!unpinned.anchored);
     }
 }

@@ -67,7 +67,7 @@ pub const VERIFIER_RECIPE: &[&str] = &[
     "5. For each disclosure, decode salt (32 bytes) and build descriptor={index,record_type,record}; recompute BLAKE3('qat-zk/v1/record' || 0x00 || salt || 0x00 || canonical_json(descriptor)) and compare with commitments[index].",
     "6. Recompute disclosed record counts and require they do not exceed the claimed aggregates. If every record is disclosed, recompute all claims and the policy verdict from the opened records.",
     "7. If the original qat-sijill/1 proof is supplied, compare bundle_hash, ledger_public_key and record count, recompute all claims from its records and require the disclosed records to equal the source records. Sijill's own signatures must be verified separately (qat-verify-wasm or `qat proof verify`).",
-    "8. If an attestation is present, recompute the digest BLAKE3('qat-zk/v1/attestation' || 0x00 || canonical_json(receipt without attestation)) and verify the Ed25519 signature. If an issuer public key is pinned, require it to match.",
+    "8. Require an issuer attestation and a pinned issuer public key. Recompute the digest BLAKE3('qat-zk/v1/attestation' || 0x00 || canonical_json(receipt without attestation)) and verify the Ed25519 signature. Require the attestation public key to equal the pinned issuer. An unsigned or unpinned receipt is invalid.",
     "9. Report honestly: this is NOT zero-knowledge; compliance of undisclosed records is an issuer attestation unless all records are opened or the source proof is supplied.",
 ];
 
@@ -665,13 +665,10 @@ fn verify_attestation(
     pinned_issuer: Option<&str>,
 ) -> Result<Option<IssuerInfo>, String> {
     match &receipt.attestation {
-        None => match pinned_issuer {
-            Some(_) => Err(
-                "an issuer public key was pinned but the receipt carries no attestation"
-                    .to_string(),
-            ),
-            None => Ok(None),
-        },
+        None => Err(
+            "the receipt carries no issuer attestation; an unsigned receipt is not a pass"
+                .to_string(),
+        ),
         Some(attestation) => {
             if attestation.alg != "ed25519" {
                 return Err(format!(
@@ -1457,18 +1454,30 @@ pub fn verify_receipt(
             );
             ctx.crypto
                 .push("Ed25519 issuer attestation over the canonical receipt digest".to_string());
+            if pinned_issuer.is_none() {
+                ctx.check(
+                    "issuer-pin",
+                    false,
+                    "attestation verified, but no issuer public key was pinned; an unpinned receipt is not a pass",
+                );
+                ctx.issuer = Some(info);
+                return ctx
+                    .invalid("issuer public key is not pinned; an unpinned receipt is not a pass");
+            }
+            ctx.check(
+                "issuer-pin",
+                true,
+                "pinned issuer public key matches the attestation",
+            );
             ctx.issuer = Some(info);
         }
         Ok(None) => {
             ctx.check(
                 "issuer-attestation",
-                true,
-                "no attestation present: the receipt is unsigned and its claims are unauthenticated",
+                false,
+                "no attestation present: an unsigned receipt is not a pass",
             );
-            ctx.trusted.push(
-                "issuer identity and created_at_us (the receipt is unsigned; no issuer is authenticated)"
-                    .to_string(),
-            );
+            return ctx.invalid("unsigned receipt is not a pass");
         }
     }
 
@@ -1620,9 +1629,17 @@ mod tests {
         ProveOptions {
             reveal,
             salt_seed: Some([42u8; 32]),
-            signing_seed: None,
+            signing_seed: Some([7u8; 32]),
             created_at_us: 1_700_000_000_000_000,
         }
+    }
+
+    fn issuer_hex() -> String {
+        hex::encode(
+            ed25519_dalek::SigningKey::from_bytes(&[7u8; 32])
+                .verifying_key()
+                .to_bytes(),
+        )
     }
 
     #[test]
@@ -1652,7 +1669,7 @@ mod tests {
         assert!(!receipt.zero_knowledge);
         assert_eq!(receipt.disclosures.len(), 2);
         assert_eq!(receipt.claims.total_records, 2);
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(report.ok, "report: {report:#?}");
         assert_eq!(report.verdict, "verified-full-disclosure");
         assert_eq!(report.disclosures_verified, 2);
@@ -1670,7 +1687,7 @@ mod tests {
         let receipt =
             prove_from_proof(&proof, &policy, &options(Reveal::Indices(vec![0]))).unwrap();
         assert_eq!(receipt.disclosures.len(), 1);
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(report.ok, "report: {report:#?}");
         assert_eq!(report.verdict, "verified-openings-claims-trusted");
         assert_eq!(report.disclosures_verified, 1);
@@ -1689,7 +1706,7 @@ mod tests {
         let proof = sample_proof(&[("host", "a", "observed"), ("host", "b", "observed")]);
         let policy = policy(json!({"min_records": 2}));
         let receipt = prove_from_proof(&proof, &policy, &options(Reveal::None)).unwrap();
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert_eq!(report.verdict, "verified-claims-trusted");
         assert_eq!(report.disclosures_verified, 0);
     }
@@ -1700,7 +1717,7 @@ mod tests {
         let policy = policy(json!({}));
         let mut receipt = prove_from_proof(&proof, &policy, &options(Reveal::All)).unwrap();
         receipt.disclosures[0].record["label"] = json!("tampered");
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert_eq!(report.verdict, "invalid");
         assert!(report
@@ -1715,7 +1732,7 @@ mod tests {
         let policy = policy(json!({}));
         let mut receipt = prove_from_proof(&proof, &policy, &options(Reveal::All)).unwrap();
         receipt.commitments[0] = "0".repeat(64);
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1731,7 +1748,7 @@ mod tests {
         receipt.claims.inferred_records = 1;
         receipt.claims.observed_records = 1;
         receipt.claims.all_observed = false;
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1745,7 +1762,7 @@ mod tests {
         let policy = policy(json!({}));
         let mut receipt = prove_from_proof(&proof, &policy, &options(Reveal::All)).unwrap();
         receipt.zero_knowledge = true;
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1759,7 +1776,7 @@ mod tests {
         let base_policy = policy(json!({}));
         let receipt = prove_from_proof(&proof, &base_policy, &options(Reveal::All)).unwrap();
         let other = policy(json!({"min_records": 2}));
-        let report = verify_receipt(&receipt, &other, None, None);
+        let report = verify_receipt(&receipt, &other, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1788,7 +1805,7 @@ mod tests {
         assert_eq!(receipt.claims.in_scope_records, 1);
         assert_eq!(receipt.claims.out_of_scope_records, 1);
         assert!(receipt.claims.compliant);
-        assert!(verify_receipt(&receipt, &policy, None, None).ok);
+        assert!(verify_receipt(&receipt, &policy, None, Some(&issuer_hex())).ok);
     }
 
     #[test]
@@ -1796,13 +1813,13 @@ mod tests {
         let proof = sample_proof(&[("host", "a", "observed"), ("host", "b", "observed")]);
         let policy = policy(json!({"min_records": 2}));
         let receipt = prove_from_proof(&proof, &policy, &options(Reveal::None)).unwrap();
-        let report = verify_receipt(&receipt, &policy, Some(&proof), None);
+        let report = verify_receipt(&receipt, &policy, Some(&proof), Some(&issuer_hex()));
         assert!(report.ok, "report: {report:#?}");
         assert_eq!(report.verdict, "verified-against-source");
 
         let mut tampered = proof.clone();
         tampered["snapshot"]["records"][1]["node"]["evidence"] = json!("inferred");
-        let report = verify_receipt(&receipt, &policy, Some(&tampered), None);
+        let report = verify_receipt(&receipt, &policy, Some(&tampered), Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1811,7 +1828,7 @@ mod tests {
 
         let mut other = sample_proof(&[("host", "x", "observed"), ("host", "y", "observed")]);
         other["bundle_hash"] = json!("d".repeat(64));
-        let report = verify_receipt(&receipt, &policy, Some(&other), None);
+        let report = verify_receipt(&receipt, &policy, Some(&other), Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1829,10 +1846,9 @@ mod tests {
         let attestation = receipt.attestation.clone().unwrap();
         assert_eq!(attestation.alg, "ed25519");
 
-        let report = verify_receipt(&receipt, &policy, None, None);
-        assert!(report.ok, "report: {report:#?}");
-        assert_eq!(report.issuer.as_ref().unwrap().signature_valid, true);
-        assert_eq!(report.issuer.as_ref().unwrap().pinned, false);
+        let unpinned = verify_receipt(&receipt, &policy, None, None);
+        assert!(!unpinned.ok, "unpinned signed receipt must not pass");
+        assert_eq!(unpinned.verdict, "invalid");
 
         let ok_pin = verify_receipt(&receipt, &policy, None, Some(&attestation.public_key));
         assert!(ok_pin.ok);
@@ -1848,10 +1864,26 @@ mod tests {
     }
 
     #[test]
+    fn unsigned_receipt_is_not_a_pass() {
+        let proof = sample_proof(&[("host", "a", "observed")]);
+        let policy = policy(json!({}));
+        let mut opts = options(Reveal::All);
+        opts.signing_seed = None;
+        let receipt = prove_from_proof(&proof, &policy, &opts).unwrap();
+        let report = verify_receipt(&receipt, &policy, None, None);
+        assert!(!report.ok);
+        assert_eq!(report.verdict, "invalid");
+        let pinned = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
+        assert!(!pinned.ok);
+    }
+
+    #[test]
     fn unsigned_receipt_fails_when_issuer_is_pinned() {
         let proof = sample_proof(&[("host", "a", "observed")]);
         let policy = policy(json!({}));
-        let receipt = prove_from_proof(&proof, &policy, &options(Reveal::All)).unwrap();
+        let mut opts = options(Reveal::All);
+        opts.signing_seed = None;
+        let receipt = prove_from_proof(&proof, &policy, &opts).unwrap();
         let report = verify_receipt(&receipt, &policy, None, Some(&"1".repeat(64)));
         assert!(!report.ok);
         assert!(report
@@ -1868,7 +1900,7 @@ mod tests {
         opts.signing_seed = Some([7u8; 32]);
         let mut receipt = prove_from_proof(&proof, &policy, &opts).unwrap();
         receipt.created_at_us += 1;
-        let report = verify_receipt(&receipt, &policy, None, None);
+        let report = verify_receipt(&receipt, &policy, None, Some(&issuer_hex()));
         assert!(!report.ok);
         assert!(report
             .checks
@@ -1896,6 +1928,6 @@ mod tests {
         let second = prove_from_proof(&proof, &policy, &options(Reveal::Indices(vec![1]))).unwrap();
         assert_eq!(first.records_root, second.records_root);
         assert_eq!(first.commitments, second.commitments);
-        assert!(verify_receipt(&second, &policy, None, None).ok);
+        assert!(verify_receipt(&second, &policy, None, Some(&issuer_hex())).ok);
     }
 }
