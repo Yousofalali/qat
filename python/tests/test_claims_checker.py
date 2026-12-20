@@ -17,7 +17,10 @@ from qat_bench.claims import (  # noqa: E402
     check_claims,
     load_claims,
     numeric_tokens,
+    scan_html,
     scan_text,
+    site_scan_paths,
+    site_violations_outside_baseline,
     validate_claims,
 )
 
@@ -103,6 +106,50 @@ def test_current_claim_surfaces_scan_clean() -> None:
     report = check_claims(ROOT)
     assert report["ok"], report["violations"]
     assert "docs/CLAIMS.md" in report["docs"]["scanned"]
+    assert "docs/enterprise.html" in report["docs"]["scanned"]
+    assert "CHANGELOG.md" in report["docs"]["scanned"]
+    assert "docs/ENTERPRISE.md" in report["docs"]["scanned"]
+
+
+def test_html_scan_flags_visible_air_gapped_and_ignores_style() -> None:
+    html = "\n".join(
+        [
+            "<style>.bar { width: 100%; }</style>",
+            "<p>The room is air-gapped.</p>",
+            "<p>Price stays on the page.</p>",
+        ]
+    )
+    violations = scan_html(html, {"QATT-0001": "L1"}, "page.html")
+    assert any("air-gapped" in item for item in violations)
+    assert not any("100%" in item for item in violations)
+
+
+def test_html_scan_honours_ignore_comment() -> None:
+    html = "<p>The room is air-gapped.</p> <!-- claims:ignore -->"
+    assert scan_html(html, {}, "page.html") == []
+
+
+def test_site_baseline_hides_a_listed_line_and_reports_a_new_one(tmp_path: Path) -> None:
+    page = tmp_path / "docs"
+    page.mkdir()
+    target = page / "note.html"
+    target.write_text("<p>The room is air-gapped.</p>\n", encoding="utf-8")
+    listed = scan_html(target.read_text(encoding="utf-8"), {}, "docs/note.html")
+    assert listed
+    baseline = [{"path": "docs/note.html", "line": "<p>The room is air-gapped.</p>"}]
+    assert site_violations_outside_baseline(tmp_path, listed, baseline) == []
+    target.write_text("<p>The room is air-gapped and unhackable.</p>\n", encoding="utf-8")
+    fresh = scan_html(target.read_text(encoding="utf-8"), {}, "docs/note.html")
+    leftover = site_violations_outside_baseline(tmp_path, fresh, baseline)
+    assert leftover
+    assert any("unhackable" in item or "air-gapped" in item for item in leftover)
+
+
+def test_site_scan_paths_include_html_enterprise_brief_and_changelog() -> None:
+    paths = site_scan_paths(ROOT)
+    assert "docs/enterprise.html" in paths
+    assert "docs/ENTERPRISE.md" in paths
+    assert "CHANGELOG.md" in paths
 
 
 def test_mutated_claim_with_unbacked_number_fails() -> None:
