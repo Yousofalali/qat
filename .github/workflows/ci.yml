@@ -149,6 +149,10 @@ jobs:
         working-directory: app
         run: flutter test
 
+      - name: Native HUD integration test (fails if qat_core.dll is missing or qatInit fails)
+        working-directory: app
+        run: flutter test integration_test/hud_smoke_test.dart -d windows
+
       - name: Build Windows release
         working-directory: app
         run: flutter build windows --release
