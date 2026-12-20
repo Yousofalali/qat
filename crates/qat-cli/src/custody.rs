@@ -106,7 +106,7 @@ pub fn refuse_extra_key_links(home: &Path) -> Result<()> {
         dirs.push(parent.join("keys"));
     }
     for dir in dirs {
-        for name in ["ledger.ed25519", "scope.ed25519"] {
+        for name in ["ledger.ed25519", "scope.ed25519", "rsi-skills.ed25519"] {
             let path = dir.join(name);
             if !path.is_file() {
                 continue;

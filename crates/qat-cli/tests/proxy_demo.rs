@@ -2142,3 +2142,39 @@ fn proxy_refuses_a_ledger_key_with_a_second_hard_link() {
         run.stderr
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn proxy_refuses_an_rsi_skill_key_with_a_second_hard_link() {
+    let dir = TempDir::new("custody-rsi-hardlink");
+    let home = dir.path().join("qat-home");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(home.join("keys")).expect("keys");
+    std::fs::create_dir_all(&workspace).expect("workspace");
+    let key = home.join("keys").join("rsi-skills.ed25519");
+    std::fs::write(&key, "11".repeat(32) + "\n").expect("write skill key");
+    let alias = dir.path().join("rsi-skills-alias.ed25519");
+    std::fs::hard_link(&key, &alias).expect("hard link the skill key");
+
+    let setup: Vec<String> = vec![
+        "proxy".into(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+    ];
+    let stdin_data = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n";
+    let run = run_qat(&setup, Some(stdin_data), Duration::from_secs(90));
+    assert!(
+        !run.status.map(|status| status.success()).unwrap_or(false),
+        "proxy must refuse an RSI skill key with a second directory entry\nstderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("directory entries"),
+        "refusal should name the extra link:\n{}",
+        run.stderr
+    );
+}
