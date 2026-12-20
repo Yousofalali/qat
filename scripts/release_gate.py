@@ -39,7 +39,7 @@ SW_MERGE_SHA = "1423ea57"
 SW_PR = 2317
 PROFILE_URL = "https://steadywrk.app/yousof"
 QAT_LINK = "github.com/Yousofalali/qat"
-DEFAULT_PUBLIC_DIR = r"C:\Users\Yousof\Desktop\QATT\qat-public"
+DEFAULT_PUBLIC_DIR = r"C:\Users\example\Desktop\QATT\qat-public"
 TARGET_TAG = "v1.1.0"
 
 

@@ -14,6 +14,7 @@
   <a href="LICENSE"><img alt="Licence: Apache-2.0 (core)" src="https://img.shields.io/badge/licence-Apache--2.0%20(core)-blue?style=flat-square" /></a> <!-- claims:ignore -->
   <a href="docs/BENCHMARKS.md"><img alt="QAT Bench v0: 4/12 tasks run" src="https://img.shields.io/badge/QAT%20Bench%20v0-4%2F12%20tasks%20run-0B7285?style=flat-square" /></a> <!-- claims:ignore -->
   <a href="docs/QUICKSTART.md"><img alt="Windows 11 x64 verified" src="https://img.shields.io/badge/Windows%2011%20x64-verified-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="https://doi.org/10.5281/zenodo.25463794"><img alt="DOI: 10.5281/zenodo.25463794" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25463794.svg" /></a> <!-- claims:ignore -->
   <img alt="Linux / Ring-0 unverified" src="https://img.shields.io/badge/Linux%20%2F%20Ring--0-UNVERIFIED-critical?style=flat-square" /> <!-- claims:ignore -->
   <img alt="Languages: English and Arabic" src="https://img.shields.io/badge/language-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-6f42c1?style=flat-square" /> <!-- claims:ignore -->
 </p>
@@ -387,7 +388,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 - **Status:** v2.4.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
-- **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); no DOI is claimed yet.
+- **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); archived DOI: [10.5281/zenodo.25463794](https://doi.org/10.5281/zenodo.25463794).
 - **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
 - **Licence of contributions:** Apache-2.0 (inbound = outbound).
 

@@ -334,15 +334,18 @@ fn checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head() {
     assert_eq!(ledger.checkout("   ").expect("whitespace"), head);
 
     // Full id, unique prefix (any case), and explicit selectors.
+    // Prefixes are resolved against every record id, including the edge.
     let at_first = ledger.checkout(&first.id).expect("first id");
     assert_eq!(at_first.record_count(), 1);
     assert_eq!(at_first.head, first.id);
     assert_eq!(at_first.as_of_us, T0);
+    let early_nodes = [first.clone(), second.clone(), third.clone()];
+    let first_prefix = unique_prefix(&early_nodes, &first, &[edge.id.as_str()]);
     for selector in [
         format!("id:{}", first.id),
-        format!("blake3:{}", &first.id[..16]),
-        first.id[..8].to_string(),
-        first.id[..8].to_ascii_uppercase(),
+        format!("blake3:{}", first_prefix),
+        first_prefix.clone(),
+        first_prefix.to_ascii_uppercase(),
     ] {
         assert_eq!(
             ledger.checkout(&selector).expect("selector"),
@@ -351,7 +354,8 @@ fn checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head() {
         );
     }
 
-    let at_second = ledger.checkout(&second.id[..20]).expect("second prefix");
+    let second_prefix = unique_prefix(&early_nodes, &second, &[edge.id.as_str()]);
+    let at_second = ledger.checkout(&second_prefix).expect("second prefix");
     assert_eq!(at_second.record_count(), 2);
     assert_eq!(at_second.head, second.id);
 
@@ -434,12 +438,17 @@ fn checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head() {
         ));
         timestamp += 1_000;
     }
+    // Checkout ambiguity is resolved against every record id, including the
+    // edge. Counting only node ids made this assertion fail whenever the
+    // random edge id shared the colliding first hex character.
+    let mut record_ids: Vec<String> = all_nodes.iter().map(|node| node.id.clone()).collect();
+    record_ids.push(edge.id.clone());
     let mut buckets: BTreeMap<char, Vec<String>> = BTreeMap::new();
-    for node in &all_nodes {
+    for id in &record_ids {
         buckets
-            .entry(node.id.chars().next().expect("id char"))
+            .entry(id.chars().next().expect("id char"))
             .or_default()
-            .push(node.id.clone());
+            .push(id.clone());
     }
     let (prefix, ids) = buckets
         .iter()
