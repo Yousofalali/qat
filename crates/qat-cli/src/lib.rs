@@ -21,6 +21,7 @@ use serde_json::{json, Value};
 
 pub mod attestation;
 pub mod capsule;
+pub mod custody;
 pub mod demo;
 pub mod digest;
 pub mod dossier;
@@ -143,6 +144,9 @@ pub enum Commands {
     /// Internal stdio MCP child used by `qat wargame --child`.
     #[command(hide = true)]
     WargameChild(wargame::WargameChildArgs),
+    /// Internal launcher that denies the MCP server access to the QAT home.
+    #[command(hide = true)]
+    CustodyExec(custody::CustodyExecArgs),
     /// Render a signed `.qat-proof` as a self-contained HTML incident dossier.
     ///
     /// The dossier is rendered only from a proof that passes offline Ed25519 +
@@ -1817,6 +1821,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::Demo(args)) => demo::run_demo(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
+        Some(Commands::CustodyExec(args)) => custody::run_custody_exec(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),

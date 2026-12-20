@@ -26,8 +26,9 @@
 //! The spawned MCP server does not inherit `QAT_HOME`. Mediated `tools/call`
 //! path arguments that resolve inside `--home` are denied, including when
 //! `--home` sits inside the workspace (the documented `--home .qat` layout).
-//! A process running as the same OS account can still open the key files
-//! directly; that needs OS isolation, which this gate does not provide.
+//! The server is started under an OS restriction that denies opening `--home`
+//! and reading this process's memory. A different process the agent starts
+//! itself is not covered by that restriction.
 //!
 //! # `--auto-scope` policy (T0, fail-closed)
 //!
@@ -2115,14 +2116,28 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
     let session_id = Uuid::new_v4().to_string();
 
-    let mut child = Command::new(&args.command[0])
-        .args(&args.command[1..])
-        .env_remove("QAT_HOME")
+    let custody = crate::custody::prepare_proxy_deny(&home)?;
+    let launcher = std::env::current_exe().context("resolving qat executable for key custody")?;
+    let mut command = Command::new(&launcher);
+    command
+        .arg("custody-exec")
+        .arg("--deny")
+        .arg(&home)
+        .env_remove("QAT_HOME");
+    if let Some(guard) = custody.as_ref() {
+        if let Some(sid) = guard.sid() {
+            command.env("QAT_CUSTODY_SID", sid);
+        }
+    }
+    let mut child = command
+        .arg("--")
+        .args(&args.command)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .with_context(|| format!("spawning MCP server `{}`", args.command.join(" ")))?;
+    let _custody = custody;
 
     let mut child_stdin = child
         .stdin

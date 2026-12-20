@@ -1939,6 +1939,7 @@ dependencies = [
  "clap",
  "ed25519-dalek",
  "hex",
+ "libc",
  "qat-brain",
  "qat-core",
  "qat-flow",

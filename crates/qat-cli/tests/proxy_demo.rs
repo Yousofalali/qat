@@ -1913,3 +1913,181 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
         "proxy must still create the ledger key under --home"
     );
 }
+
+fn custody_probe() -> PathBuf {
+    let binary = qat_binary();
+    let debug_dir = binary
+        .parent()
+        .expect("qat binary should live in target/debug")
+        .to_path_buf();
+    let name = if cfg!(windows) {
+        "custody_probe.exe"
+    } else {
+        "custody_probe"
+    };
+    let candidate = debug_dir.join("examples").join(name);
+    assert!(
+        candidate.is_file(),
+        "custody probe missing at {}; build it with `cargo build -p qat-cli --example custody_probe`",
+        candidate.display()
+    );
+    candidate
+}
+
+#[cfg(unix)]
+#[test]
+fn custody_exec_cannot_read_the_denied_home() {
+    let dir = TempDir::new("custody-exec");
+    let home = dir.path().join("qat-home");
+    let keys = home.join("keys");
+    std::fs::create_dir_all(&keys).expect("create keys");
+    let key = keys.join("ledger.ed25519");
+    std::fs::write(&key, b"same-account-secret").expect("write key");
+    let workspace_file = dir.path().join("notes.txt");
+    std::fs::write(&workspace_file, b"workspace notes\n").expect("write notes");
+
+    let open = std::fs::read(&key).expect("same account can read the key before restriction");
+    assert_eq!(open, b"same-account-secret");
+
+    let denied = Command::new(qat_binary())
+        .args([
+            "custody-exec",
+            "--deny",
+            home.to_str().expect("utf8 home"),
+            "--",
+            custody_probe().to_str().expect("utf8 probe"),
+            "read",
+            key.to_str().expect("utf8 key"),
+        ])
+        .output()
+        .expect("run custody-exec");
+    assert_eq!(
+        denied.status.code(),
+        Some(2),
+        "restricted child must not read the key\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&denied.stdout),
+        String::from_utf8_lossy(&denied.stderr)
+    );
+
+    let allowed = Command::new(qat_binary())
+        .args([
+            "custody-exec",
+            "--deny",
+            home.to_str().expect("utf8 home"),
+            "--",
+            custody_probe().to_str().expect("utf8 probe"),
+            "read",
+            workspace_file.to_str().expect("utf8 notes"),
+        ])
+        .output()
+        .expect("run custody-exec for workspace file");
+    assert!(
+        allowed.status.success(),
+        "restricted child must still read a file outside the home\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&allowed.stdout),
+        String::from_utf8_lossy(&allowed.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&allowed.stdout).contains("READ_OK"),
+        "workspace read did not succeed: {}",
+        String::from_utf8_lossy(&allowed.stdout)
+    );
+}
+
+#[test]
+fn proxy_mcp_child_cannot_open_the_ledger_key() {
+    let dir = TempDir::new("custody-proxy-read");
+    let home = dir.path().join("qat-home");
+    let key = home.join("keys").join("ledger.ed25519");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        custody_probe().to_string_lossy().into_owned(),
+        "read".into(),
+        key.to_string_lossy().into_owned(),
+    ];
+    let run = run_qat(&args, Some(""), Duration::from_secs(90));
+    assert!(
+        run.stdout.contains("READ_DENIED") || run.stderr.contains("READ_DENIED"),
+        "spawned server must be denied the ledger key\nstdout:\n{}\nstderr:\n{}",
+        run.stdout,
+        run.stderr
+    );
+    assert!(
+        !run.stdout.contains("READ_OK") && !run.stderr.contains("READ_OK"),
+        "spawned server read the ledger key\nstdout:\n{}\nstderr:\n{}",
+        run.stdout,
+        run.stderr
+    );
+    assert!(
+        std::fs::read(&key).is_ok(),
+        "the operator account can still read the key"
+    );
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn custody_exec_cannot_open_the_parent_memory() {
+    let dir = TempDir::new("custody-mem");
+    let home = dir.path().join("qat-home");
+    std::fs::create_dir_all(&home).expect("home");
+    let denied = Command::new(qat_binary())
+        .args([
+            "custody-exec",
+            "--deny",
+            home.to_str().expect("utf8 home"),
+            "--",
+            custody_probe().to_str().expect("utf8 probe"),
+            "parent-mem",
+        ])
+        .output()
+        .expect("run parent memory probe");
+    assert_eq!(
+        denied.status.code(),
+        Some(2),
+        "restricted child must not open the parent memory\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&denied.stdout),
+        String::from_utf8_lossy(&denied.stderr)
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn proxy_refuses_a_ledger_key_with_a_second_hard_link() {
+    let dir = TempDir::new("custody-hardlink");
+    let home = dir.path().join("qat-home");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(&workspace).expect("workspace");
+    let setup: Vec<String> = vec![
+        "proxy".into(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+    ];
+    let stdin_data = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n";
+    let run = run_qat(&setup, Some(stdin_data), Duration::from_secs(90));
+    assert_success(&run, "qat proxy hard-link setup");
+
+    let key = home.join("keys").join("ledger.ed25519");
+    let alias = dir.path().join("ledger-alias.ed25519");
+    std::fs::hard_link(&key, &alias).expect("hard link the ledger key");
+
+    let run = run_qat(&setup, Some(stdin_data), Duration::from_secs(90));
+    assert!(
+        !run.status.map(|status| status.success()).unwrap_or(false),
+        "proxy must refuse a key with a second directory entry\nstderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("directory entries"),
+        "refusal should name the extra link:\n{}",
+        run.stderr
+    );
+}
