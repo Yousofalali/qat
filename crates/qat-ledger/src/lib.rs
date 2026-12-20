@@ -85,7 +85,8 @@
 //!
 //! // Signed Sijill proof: self-contained and cryptographically verifiable.
 //! let proof = ledger.export_sijill("")?;
-//! proof.verify()?; // self-consistency under the embedded key, not a full pass
+//! proof.verify_self_consistency()?; // chain check under the embedded key
+//! assert!(proof.verify().is_err()); // unpinned is not a full pass
 //! let trust = proof.check_trust(Some(&ledger.public_key_hex()));
 //! assert!(trust.ok && trust.identity_verified);
 //! proof.verify_with_public_key(&ledger.public_key_hex())?;
@@ -185,17 +186,20 @@
 //! canonical payload. The payload is the canonical JSON of
 //! `{format, issued_at_us, ledger_public_key, snapshot}`.
 //!
-//! [`SijillBundle::verify`] re-checks the entire chain, every record hash and
-//! signature, parent/endpoint references, snapshot-map consistency, the head,
-//! the `as_of_us` bound, and the bundle signature **without** the ledger
-//! database. `Ok` from that call is self-consistency under the embedded key.
-//! [`SijillBundle::check_trust`] returns the machine-readable result: `ok` is
-//! true only when a caller-supplied pin matches. [`SijillBundle::verify_with_public_key`]
-//! additionally pins the expected ledger key. [`SijillBundle::to_markdown`]
-//! renders the proof for review and prints its self-verification verdict;
-//! [`SijillBundle::to_json_pretty`] is the authoritative `.qat-proof` JSON
-//! form. [`verify_sijill_json`] parses a `.qat-proof` document and checks
-//! self-consistency.
+//! [`SijillBundle::verify_self_consistency`] re-checks the entire chain, every
+//! record hash and signature, parent/endpoint references, snapshot-map
+//! consistency, the head, the `as_of_us` bound, and the bundle signature
+//! **without** the ledger database. `Ok` from that call is self-consistency
+//! under the embedded key. [`SijillBundle::verify`] refuses to call that
+//! result a full pass: it has no pin, so a self-consistent bundle returns
+//! `Err`. [`SijillBundle::check_trust`] returns the machine-readable result:
+//! `ok` is true only when a caller-supplied pin matches.
+//! [`SijillBundle::verify_with_public_key`] additionally pins the expected
+//! ledger key. [`SijillBundle::to_markdown`] renders the proof for review and
+//! prints the unpinned verdict; [`SijillBundle::to_json_pretty`] is the
+//! authoritative `.qat-proof` JSON form. [`verify_sijill_json`] parses a
+//! `.qat-proof` document and checks self-consistency. Its `Ok` is not a full
+//! pass.
 //!
 //! Note that self-contained verification establishes internal consistency and
 //! possession of the embedded signing key, not that the key is the identity you

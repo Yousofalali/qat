@@ -967,7 +967,7 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
     let proxy_proof_verified = std::fs::read_to_string(&proxy_proof)
         .ok()
         .and_then(|raw| SijillBundle::verify_json(&raw).ok())
-        .map(|bundle| bundle.verify().is_ok())
+        .map(|bundle| bundle.verify_self_consistency().is_ok())
         .unwrap_or(false);
 
     let ok = started

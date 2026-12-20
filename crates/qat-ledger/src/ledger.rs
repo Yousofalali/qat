@@ -611,7 +611,9 @@ impl Ledger {
 
     /// Export a signed Sijill proof bundle for the snapshot selected by
     /// `target`. The bundle is self-contained and can be verified later with
-    /// [`SijillBundle::verify`] without the ledger database.
+    /// [`SijillBundle::verify_self_consistency`] without the ledger database.
+    /// A full pass still requires [`SijillBundle::check_trust`] or
+    /// [`SijillBundle::verify_with_public_key`].
     pub fn export_sijill(&self, target: &str) -> Result<SijillBundle, LedgerError> {
         let snapshot = self.checkout(target)?;
         SijillBundle::seal(&self.key, snapshot, now_us())

@@ -12,8 +12,8 @@
 //! signature         = Ed25519 over the 32 raw BLAKE3 digest bytes
 //! ```
 //!
-//! [`SijillBundle::verify`] checks all of the following without touching the
-//! ledger database:
+//! [`SijillBundle::verify_self_consistency`] checks all of the following
+//! without touching the ledger database:
 //!
 //! * the bundle format marker and the `bundle_hash` / Ed25519 bundle signature;
 //! * every record's canonical preimage, BLAKE3 id, SHA-256 digest, and Ed25519
@@ -26,9 +26,12 @@
 //!   it.
 //!
 //! Self-contained verification proves internal consistency and possession of
-//! the embedded signing key. [`SijillBundle::verify`] returning `Ok` is that
-//! self-consistency check, not a full pass. [`SijillBundle::check_trust`] is
-//! the machine-readable result: `ok` is true only when a caller-supplied pin
+//! the embedded signing key. [`SijillBundle::verify`] has no pin, so it never
+//! returns `Ok`: a self-consistent bundle is refused as unpinned, and an
+//! inconsistent bundle returns the chain diagnostics.
+//! [`SijillBundle::verify_json`] parses a document and checks that chain only;
+//! its `Ok` is not a full pass. [`SijillBundle::check_trust`] is the
+//! machine-readable result: `ok` is true only when a caller-supplied pin
 //! matches the ledger key. To anchor a proof to an identity you already
 //! trust, call [`SijillBundle::verify_with_public_key`] with the ledger's
 //! public key obtained out of band (for example from the runtime that created
@@ -121,7 +124,7 @@ impl SijillBundle {
     /// self-consistency, not a full pass: any key can sign a consistent
     /// bundle. Use [`SijillBundle::check_trust`] for the result a consumer
     /// should display. On failure the error lists the diagnostics.
-    pub fn verify(&self) -> Result<(), LedgerError> {
+    pub fn verify_self_consistency(&self) -> Result<(), LedgerError> {
         let mut issues: Vec<String> = Vec::new();
 
         if self.format != SIJILL_FORMAT {
@@ -215,14 +218,29 @@ impl SijillBundle {
         }
     }
 
+    /// Full-pass check. This method has no pin, so it never returns `Ok`.
+    ///
+    /// A self-consistent bundle fails because an unpinned proof is not a full
+    /// pass. An inconsistent bundle fails with the chain diagnostics from
+    /// [`SijillBundle::verify_self_consistency`]. Call
+    /// [`SijillBundle::check_trust`] or
+    /// [`SijillBundle::verify_with_public_key`] when the ledger key is known.
+    pub fn verify(&self) -> Result<(), LedgerError> {
+        self.verify_self_consistency()?;
+        Err(LedgerError::ProofInvalid(
+            "unpinned proof is not a full pass; pin the ledger public key with check_trust or verify_with_public_key"
+                .to_string(),
+        ))
+    }
+
     /// Verify the bundle and require it to be signed by the pinned public key.
     ///
-    /// [`SijillBundle::verify`] alone accepts any self-consistent bundle; this
-    /// method additionally rejects bundles produced by a different key, which
-    /// is what an independent verifier wants when the ledger identity is known
-    /// out of band.
+    /// [`SijillBundle::verify`] refuses an unpinned proof even when the chain
+    /// is intact. This method checks self-consistency and then rejects bundles
+    /// produced by a different key, which is what an independent verifier
+    /// wants when the ledger identity is known out of band.
     pub fn verify_with_public_key(&self, expected_public_key_hex: &str) -> Result<(), LedgerError> {
-        self.verify()?;
+        self.verify_self_consistency()?;
         let expected = expected_public_key_hex.trim().to_ascii_lowercase();
         if expected != self.ledger_public_key {
             return Err(LedgerError::ProofInvalid(format!(
@@ -246,19 +264,20 @@ impl SijillBundle {
     /// result from a pinned identity check.
     pub fn verify_json(json: &str) -> Result<Self, LedgerError> {
         let bundle = Self::from_json(json)?;
-        bundle.verify()?;
+        bundle.verify_self_consistency()?;
         Ok(bundle)
     }
 
     /// Separate self-consistency from a pinned identity check.
     ///
     /// `ok` and `identity_verified` are true only when `pinned_public_key` is
-    /// supplied and equals this bundle's ledger key, and [`Self::verify`]
-    /// succeeds. A missing pin leaves a self-consistent bundle at
-    /// `trust: "unpinned"` with `ok: false`. A pin that does not match is
-    /// `trust: "mismatch"`. An inconsistent bundle is `trust: "invalid"`.
+    /// supplied and equals this bundle's ledger key, and
+    /// [`Self::verify_self_consistency`] succeeds. A missing pin leaves a
+    /// self-consistent bundle at `trust: "unpinned"` with `ok: false`. A pin
+    /// that does not match is `trust: "mismatch"`. An inconsistent bundle is
+    /// `trust: "invalid"`.
     pub fn check_trust(&self, pinned_public_key: Option<&str>) -> ProofTrustReport {
-        let consistency = self.verify();
+        let consistency = self.verify_self_consistency();
         let self_consistent = consistency.is_ok();
         let mut issues = match consistency {
             Ok(()) => Vec::new(),
@@ -315,13 +334,15 @@ impl SijillBundle {
 
     /// Human-readable Markdown rendering of the same proof.
     ///
-    /// The Markdown starts with the verification verdict of
-    /// [`SijillBundle::verify`] so that a reader sees immediately whether the
-    /// bundle is intact. The JSON form remains the authoritative artifact.
+    /// The Markdown starts with the unpinned trust verdict so that a reader
+    /// sees immediately whether the bundle is intact and that a missing pin
+    /// is not a full pass. The JSON form remains the authoritative artifact.
     pub fn to_markdown(&self) -> String {
         let snapshot = &self.snapshot;
-        let verdict = match self.verify() {
-            Ok(()) => "valid".to_string(),
+        let verdict = match self.verify_self_consistency() {
+            Ok(()) => {
+                "UNPINNED - self-consistent under the embedded key; not a full pass".to_string()
+            }
             Err(error) => format!("INVALID - {error}"),
         };
         let mut out = String::new();
@@ -500,8 +521,9 @@ impl SijillBundle {
         let _ = writeln!(
             out,
             "A verifier recomputes all of the above, then checks the bundle hash and signature over \
-             the canonical payload. Use `SijillBundle::verify` for a self-contained check (it trusts \
-             the embedded key) or pin the ledger identity with `SijillBundle::verify_with_public_key`."
+             the canonical payload. `SijillBundle::verify` refuses an unpinned proof. Use \
+             `SijillBundle::verify_self_consistency` for the chain check, and pin the ledger \
+             identity with `SijillBundle::check_trust` or `SijillBundle::verify_with_public_key`."
         );
         out
     }
@@ -624,7 +646,16 @@ mod tests {
     fn proof_round_trip_verifies_as_json_and_markdown() {
         let ledger = ledger_with_chain();
         let bundle = ledger.export_sijill("").expect("export");
-        bundle.verify().expect("valid proof");
+        bundle.verify_self_consistency().expect("valid proof");
+        let unpinned = bundle
+            .verify()
+            .expect_err("unpinned proof is not a full pass");
+        assert!(
+            unpinned
+                .to_string()
+                .contains("unpinned proof is not a full pass"),
+            "{unpinned}"
+        );
         bundle
             .verify_with_public_key(&ledger.public_key_hex())
             .expect("pinned proof");
@@ -632,7 +663,9 @@ mod tests {
         let json = bundle.to_json_pretty();
         let parsed: SijillBundle = serde_json::from_str(&json).expect("parse proof JSON");
         assert_eq!(parsed, bundle);
-        parsed.verify().expect("parsed proof verifies");
+        parsed
+            .verify_self_consistency()
+            .expect("parsed proof verifies");
         assert_eq!(
             SijillBundle::verify_json(&json)
                 .expect("verify_json")
@@ -644,7 +677,9 @@ mod tests {
         assert!(markdown.contains("# QAT Sijill Proof"));
         assert!(markdown.contains(&bundle.snapshot.head));
         assert!(markdown.contains(&bundle.bundle_hash));
-        assert!(markdown.contains("**Self-verification:** valid"));
+        assert!(markdown.contains(
+            "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+        ));
         assert!(markdown.contains("root-host"));
         assert!(markdown.contains("runs_on"));
     }
@@ -653,12 +688,16 @@ mod tests {
     fn empty_snapshot_proof_is_valid() {
         let ledger = crate::Ledger::in_memory().expect("ledger");
         let bundle = ledger.export_sijill("").expect("export empty");
-        bundle.verify().expect("empty proof verifies");
+        bundle
+            .verify_self_consistency()
+            .expect("empty proof verifies");
         assert_eq!(bundle.snapshot.head, "");
         assert_eq!(bundle.record_count(), 0);
         let markdown = bundle.to_markdown();
         assert!(markdown.contains("The snapshot contains no records."));
-        assert!(markdown.contains("**Self-verification:** valid"));
+        assert!(markdown.contains(
+            "**Self-verification:** UNPINNED - self-consistent under the embedded key; not a full pass"
+        ));
     }
 
     #[test]
@@ -666,7 +705,8 @@ mod tests {
         let first = ledger_with_chain();
         let second = ledger_with_chain();
         let bundle = first.export_sijill("").expect("export");
-        bundle.verify().expect("self-consistent");
+        bundle.verify_self_consistency().expect("self-consistent");
+        assert!(bundle.verify().is_err());
         assert!(bundle
             .verify_with_public_key(&second.public_key_hex())
             .is_err());
@@ -684,7 +724,7 @@ mod tests {
             node.label = "forged-host".to_string();
         }
         assert!(matches!(
-            tampered.verify(),
+            tampered.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -695,7 +735,7 @@ mod tests {
             node.label = "forged-host".to_string();
         }
         assert!(matches!(
-            mirrored.verify(),
+            mirrored.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -703,7 +743,7 @@ mod tests {
         let mut bad_signature = bundle.clone();
         bad_signature.signature = "00".repeat(64);
         assert!(matches!(
-            bad_signature.verify(),
+            bad_signature.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -711,7 +751,7 @@ mod tests {
         let mut bad_issue_time = bundle.clone();
         bad_issue_time.issued_at_us += 1;
         assert!(matches!(
-            bad_issue_time.verify(),
+            bad_issue_time.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -719,7 +759,7 @@ mod tests {
         let mut swapped_key = bundle.clone();
         swapped_key.ledger_public_key = "11".repeat(32);
         assert!(matches!(
-            swapped_key.verify(),
+            swapped_key.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -729,7 +769,7 @@ mod tests {
             *prev_hash = "22".repeat(32);
         }
         assert!(matches!(
-            bad_chain.verify(),
+            bad_chain.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
     }
@@ -746,7 +786,7 @@ mod tests {
         let mut dropped = bundle.clone();
         dropped.snapshot.records.pop();
         assert!(matches!(
-            dropped.verify(),
+            dropped.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
@@ -754,14 +794,14 @@ mod tests {
         let copy = duplicated.snapshot.records[0].clone();
         duplicated.snapshot.records.push(copy);
         assert!(matches!(
-            duplicated.verify(),
+            duplicated.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
 
         let mut reordered = bundle.clone();
         reordered.snapshot.records.swap(0, 1);
         assert!(matches!(
-            reordered.verify(),
+            reordered.verify_self_consistency(),
             Err(LedgerError::ProofInvalid(_))
         ));
     }
@@ -786,21 +826,23 @@ mod tests {
         }
         let resealed = SijillBundle::seal(key, bad_parent.snapshot.clone(), 1).expect("resign");
         resealed
-            .verify()
+            .verify_self_consistency()
             .expect_err("structural parent violation must not verify");
 
         // Head that does not match the newest record.
         let mut bad_head = bundle.clone();
         bad_head.snapshot.head = "cd".repeat(32);
         let resealed = SijillBundle::seal(key, bad_head.snapshot.clone(), 1).expect("resign");
-        resealed.verify().expect_err("wrong head must not verify");
+        resealed
+            .verify_self_consistency()
+            .expect_err("wrong head must not verify");
 
         // Snapshot timestamp preceding the newest record.
         let mut early = bundle.clone();
         early.snapshot.as_of_us = 1;
         let resealed = SijillBundle::seal(key, early.snapshot.clone(), 1).expect("resign");
         resealed
-            .verify()
+            .verify_self_consistency()
             .expect_err("as_of_us before head must not verify");
 
         // nodes map that no longer mirrors the replay log.
@@ -810,11 +852,15 @@ mod tests {
             .nodes
             .remove(bundle.snapshot.records[0].id());
         let resealed = SijillBundle::seal(key, mirror_break.snapshot.clone(), 1).expect("resign");
-        resealed.verify().expect_err("map mismatch must not verify");
+        resealed
+            .verify_self_consistency()
+            .expect_err("map mismatch must not verify");
 
         // Sanity: re-sealing the untouched snapshot still verifies.
         let intact = SijillBundle::seal(key, bundle.snapshot.clone(), 1).expect("resign");
-        intact.verify().expect("intact re-seal verifies");
+        intact
+            .verify_self_consistency()
+            .expect("intact re-seal verifies");
     }
 
     #[test]
@@ -822,6 +868,6 @@ mod tests {
         let ledger = ledger_with_chain();
         let mut bundle = ledger.export_sijill("").expect("export");
         bundle.format = "qat-sijill/0".to_string();
-        assert!(bundle.verify().is_err());
+        assert!(bundle.verify_self_consistency().is_err());
     }
 }

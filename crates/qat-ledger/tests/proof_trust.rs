@@ -19,6 +19,12 @@ fn signed_proof() -> (String, String) {
 fn unpinned_self_consistent_proof_is_not_ok() {
     let (json, key) = signed_proof();
     let bundle = qat_ledger::SijillBundle::verify_json(&json).expect("self-consistent");
+    let unpinned = bundle
+        .verify()
+        .expect_err("unpinned proof is not a full pass");
+    assert!(unpinned
+        .to_string()
+        .contains("unpinned proof is not a full pass"));
     let report = bundle.check_trust(None);
     assert!(report.self_consistent);
     assert!(!report.ok);

@@ -1,5 +1,5 @@
 //! The verification engine: a line-for-line semantic port of
-//! `qat-ledger`'s `SijillBundle::verify` + `verify_record_sequence`.
+//! `qat-ledger`'s `SijillBundle::verify_self_consistency` + `verify_record_sequence`.
 //!
 //! The checks run in the same order, produce the same diagnostic strings, and
 //! accept/reject exactly what the ledger verifier accepts/rejects. On top of

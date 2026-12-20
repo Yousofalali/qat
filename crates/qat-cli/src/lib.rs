@@ -1029,7 +1029,9 @@ pub fn run_replay(
             path.display(),
             bundle.head(),
             bundle.record_count(),
-            bundle.verify().is_ok()
+            bundle
+                .verify_with_public_key(&runtime.ledger.public_key_hex())
+                .is_ok()
         );
     }
     if json_output {

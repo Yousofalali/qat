@@ -581,7 +581,12 @@ fn time_travel_replay_is_deterministic_and_survives_reopen() {
     let proof_after_reopen = reopened
         .export_sijill(&edge.id)
         .expect("proof after reopen");
-    proof_after_reopen.verify().expect("proof verifies");
+    proof_after_reopen
+        .verify_self_consistency()
+        .expect("proof verifies");
+    proof_after_reopen
+        .verify_with_public_key(&reopened.public_key_hex())
+        .expect("pinned proof verifies");
     assert_eq!(proof_after_reopen.snapshot, proof_at_edge.snapshot);
     assert_eq!(proof_at_edge.snapshot, snapshot_at_edge);
 
