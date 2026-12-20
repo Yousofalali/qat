@@ -1738,12 +1738,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "qat-brain"
+version = "1.0.0"
+dependencies = [
+ "blake3",
+ "chrono",
+ "ipnet",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "qat-cli"
 version = "1.0.0"
 dependencies = [
  "anyhow",
  "chrono",
  "clap",
+ "qat-brain",
  "qat-core",
  "serde",
  "serde_json",

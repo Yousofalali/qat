@@ -1,0 +1,15 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "invalid: target '999.1.1.1' looks like an IPv4 address but is not a valid one; T0 fails closed",
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "7f94df5e7e3ae635dbaf9a208153eb3d77f4c201e845cd09e39ab2496c6f26f8"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "read",
+  "target": "localhost",
+  "scope": {
+    "allowed_cidrs": [],
+    "allowed_domains": ["localhost"],
+    "allowed_operations": ["read"]
+  },
+  "evidence": "observed",
+  "risk": "medium",
+  "operator_decision": null,
+  "evidence_refs": ["ledger:fixture-allow-domain"]
+}

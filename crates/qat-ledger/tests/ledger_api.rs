@@ -23,7 +23,11 @@ fn host(ledger: &Ledger, label: &str, at: i64) -> qat_ledger::LedgerNode {
         .expect("append host")
 }
 
-fn unique_prefix(nodes: &[qat_ledger::LedgerNode], target: &qat_ledger::LedgerNode) -> String {
+fn unique_prefix(
+    nodes: &[qat_ledger::LedgerNode],
+    target: &qat_ledger::LedgerNode,
+    other_ids: &[&str],
+) -> String {
     for length in 1..=64 {
         let prefix = &target.id[..length];
         if nodes
@@ -31,6 +35,7 @@ fn unique_prefix(nodes: &[qat_ledger::LedgerNode], target: &qat_ledger::LedgerNo
             .filter(|node| node.id.starts_with(prefix))
             .count()
             == 1
+            && !other_ids.iter().any(|id| id.starts_with(prefix))
         {
             return prefix.to_string();
         }
@@ -452,8 +457,12 @@ fn checkout_accepts_hashes_prefixes_timestamps_rfc3339_and_empty_head() {
         other => panic!("unexpected error: {other}"),
     }
 
-    // A shortest-unique prefix still resolves after the chain grew.
-    let unique = unique_prefix(&all_nodes, &first);
+    // A shortest-unique prefix still resolves after the chain grew. Ambiguity
+    // is resolved against every record id in the ledger, including the edge
+    // appended above (which is not a `LedgerNode` and so is not in
+    // `all_nodes`). Omitting it made this test depend on whether the random
+    // edge prefix happened to collide with a node prefix.
+    let unique = unique_prefix(&all_nodes, &first, &[edge.id.as_str()]);
     let via_prefix = ledger.checkout(&unique).expect("unique prefix");
     assert_eq!(via_prefix.record_count(), 1);
     assert_eq!(via_prefix.head, first.id);

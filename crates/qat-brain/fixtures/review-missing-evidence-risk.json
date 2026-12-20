@@ -1,0 +1,9 @@
+{
+  "action": "recon",
+  "target": "127.0.0.1",
+  "scope": {
+    "allowed_cidrs": ["127.0.0.1/32"],
+    "allowed_domains": ["localhost"],
+    "allowed_operations": ["recon"]
+  }
+}

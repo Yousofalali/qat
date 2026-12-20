@@ -11,6 +11,7 @@ use std::time::Duration;
 use anyhow::{anyhow, Context, Result};
 use chrono::{SecondsFormat, Utc};
 use clap::{Args, Parser, Subcommand};
+use qat_brain::Decision;
 use qat_core_lib::ledger::{EdgeDraft, EvidenceClass, NodeDraft, NodeKind};
 use qat_core_lib::mesh::{MeshFrame, QuicMeshEndpoint};
 use qat_core_lib::router::RouteDecision;
@@ -74,6 +75,11 @@ pub enum Commands {
     Proof {
         #[command(subcommand)]
         command: ProofCommands,
+    },
+    /// Deterministic offline T0 decision core: allow, deny or review one request.
+    Brain {
+        #[command(subcommand)]
+        command: BrainCommands,
     },
     /// Launch the Flutter tactical HUD.
     Ui,
@@ -228,6 +234,27 @@ pub enum LedgerCommands {
 pub enum ProofCommands {
     /// Verify a `.qat-proof` JSON bundle without touching the ledger.
     Verify { path: PathBuf },
+}
+
+/// T0 decision-core subcommands (no model, no network, no API key).
+#[derive(Debug, Subcommand)]
+pub enum BrainCommands {
+    /// Evaluate one decision request and print exactly one JSON object on stdout.
+    ///
+    /// The request is an inline-scope JSON document (see
+    /// `crates/qat-brain/README.md`). A decision is printed for allow, review
+    /// and deny; diagnostics go to stderr.
+    #[command(
+        after_help = "Exit codes: 0 = allow or review; 3 = deny; 1 = unreadable or malformed input; 2 = CLI usage error.\nOutput: exactly one compact JSON object on stdout, with tier, verdict, reasons, evidence_refs, policy_version and decision_hash."
+    )]
+    Decide {
+        /// Request JSON file path, or `-` to read the request JSON from stdin.
+        #[arg(long)]
+        input: String,
+        /// Accepted for compatibility; the output is always one JSON object.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 fn now_iso() -> String {
@@ -953,6 +980,22 @@ async fn run_mesh_serve(runtime: &QatRuntime, bind: &str, once: u32) -> Result<(
     Ok(())
 }
 
+/// Read, parse and decide one T0 request from `input` (`-` reads stdin).
+///
+/// This is the testable core of `qat brain decide`: it never exits the
+/// process. The caller maps the returned [`Verdict`] to a process exit code
+/// with [`Verdict::exit_code`] (0 allow/review, 3 deny).
+pub fn execute_brain_decide(input: &str) -> Result<Decision> {
+    let raw = if input == "-" {
+        std::io::read_to_string(std::io::stdin())
+            .context("reading the brain decision request from stdin")?
+    } else {
+        std::fs::read_to_string(input)
+            .with_context(|| format!("reading brain decision request {input}"))?
+    };
+    qat_brain::decide_json(&raw).map_err(|error| anyhow!(error))
+}
+
 /// Dispatch a parsed command. `None` launches the HUD.
 pub fn run(cli: Cli) -> Result<()> {
     match cli.command {
@@ -1409,6 +1452,19 @@ pub fn run(cli: Cli) -> Result<()> {
                 }
             }
         },
+        Some(Commands::Brain { command }) => match command {
+            BrainCommands::Decide { input, json: _ } => {
+                let decision = execute_brain_decide(&input)?;
+                println!("{}", serde_json::to_string(&decision)?);
+                let exit_code = decision.verdict.exit_code();
+                if exit_code != 0 {
+                    // The decision JSON is already on stdout; exit 3 signals a
+                    // deny to scripts. main.rs maps errors to exit 1 instead.
+                    std::process::exit(exit_code);
+                }
+                Ok(())
+            }
+        },
     }
 }
 
@@ -1416,6 +1472,7 @@ pub fn run(cli: Cli) -> Result<()> {
 mod tests {
     use super::*;
     use clap::CommandFactory;
+    use qat_brain::Verdict;
 
     #[test]
     fn cli_definition_is_consistent() {
@@ -1451,5 +1508,87 @@ mod tests {
             }
             other => panic!("unexpected command: {other:?}"),
         }
+    }
+
+    #[test]
+    fn brain_decide_parses_input_and_json_flag() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "brain",
+            "decide",
+            "--input",
+            "fixtures/allow.json",
+            "--json",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Brain {
+                command: BrainCommands::Decide { input, json },
+            }) => {
+                assert_eq!(input, "fixtures/allow.json");
+                assert!(json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn brain_decide_accepts_stdin_marker() {
+        let cli = Cli::try_parse_from(["qat", "brain", "decide", "--input", "-"]).expect("parse");
+        match cli.command {
+            Some(Commands::Brain {
+                command: BrainCommands::Decide { input, json },
+            }) => {
+                assert_eq!(input, "-");
+                assert!(!json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    fn brain_fixture(name: &str) -> String {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../qat-brain/fixtures")
+            .join(name)
+            .display()
+            .to_string()
+    }
+
+    #[test]
+    fn brain_decide_helper_runs_fixtures_and_maps_exit_codes() {
+        let allow =
+            execute_brain_decide(&brain_fixture("allow.json")).expect("allow fixture decides");
+        assert_eq!(allow.verdict, Verdict::Allow);
+        assert_eq!(allow.verdict.exit_code(), 0);
+        assert_eq!(allow.tier, "T0");
+        assert!(allow.hash_is_valid());
+
+        let review = execute_brain_decide(&brain_fixture("review-inferred.json"))
+            .expect("review fixture decides");
+        assert_eq!(review.verdict, Verdict::Review);
+        assert_eq!(review.verdict.exit_code(), 0);
+
+        let deny = execute_brain_decide(&brain_fixture("deny-missing-scope.json"))
+            .expect("deny fixture decides");
+        assert_eq!(deny.verdict, Verdict::Deny);
+        assert_eq!(deny.verdict.exit_code(), 3);
+        assert!(deny.reasons[0].starts_with("default-deny:"));
+    }
+
+    #[test]
+    fn brain_decide_helper_rejects_malformed_and_missing_input() {
+        let error = execute_brain_decide(&brain_fixture("does-not-exist.json"))
+            .expect_err("missing file must be an error");
+        assert!(error.to_string().contains("reading brain decision request"));
+
+        let temp = std::env::temp_dir().join(format!(
+            "qat-brain-cli-malformed-{}.json",
+            std::process::id()
+        ));
+        std::fs::write(&temp, "{not json").expect("write malformed fixture");
+        let error = execute_brain_decide(&temp.display().to_string())
+            .expect_err("malformed JSON must be an error");
+        let _ = std::fs::remove_file(&temp);
+        assert!(error.to_string().contains("invalid decision request JSON"));
     }
 }

@@ -21,5 +21,10 @@ serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+# DirectML/ORT native libraries are Windows-only. Enabling this feature here
+# keeps Linux (the CI Linux CLI build and future Ring-0 hosts) linkable.
+ort = { workspace = true, features = ["directml"] }
+
 [dev-dependencies]
 tempfile.workspace = true

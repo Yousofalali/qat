@@ -1,0 +1,21 @@
+[package]
+name = "qat-brain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT T0 deterministic decision core: offline, evidence-classed policy decisions with canonical BLAKE3 hashes"
+repository.workspace = true
+
+[lib]
+name = "qat_brain"
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { workspace = true }
+ipnet = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+chrono = { workspace = true }
