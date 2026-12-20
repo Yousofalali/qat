@@ -61,7 +61,9 @@ the rule from the signed incident, so a re-signed wrong family is rejected.
   means no rules. An unsigned v1 store, a bad signature, or an entry whose
   issuer is not trusted stops the proxy. `qat capsule apply` accepts a capsule
   only when `--issuer` pins the key (and records the pin) or the issuer is
-  already trusted by that home.
+  already trusted by that home. Apply takes an exclusive lock on
+  `deny-rules.json.lock` for the read-modify-write and writes through a unique
+  temporary file, so two concurrent applies cannot drop a deny rule.
 
 Decision records gain additive attributes `immunity_bundle_hash` and
 `immunity_issuer` when an incident bundle is loaded. Existing attributes are

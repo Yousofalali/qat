@@ -32,7 +32,9 @@
 //! is the trust anchor.
 
 use std::collections::BTreeMap;
+use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{anyhow, bail, Context, Result};
 use chrono::Utc;
@@ -327,8 +329,39 @@ fn sign_store(home: &Path, store: &mut Value) -> Result<()> {
     Ok(())
 }
 
-/// Write the store atomically (temp file + rename) so a crash cannot leave a
-/// half-written store that the proxy would then refuse.
+/// Exclusive lock over one home's deny-rule store. Held across the
+/// read-modify-write in `qat capsule apply` so two concurrent applies cannot
+/// drop each other's rules.
+struct StoreLock {
+    _file: File,
+}
+
+fn store_lock_path(store_path: &Path) -> PathBuf {
+    store_path.with_extension("json.lock")
+}
+
+fn lock_store(store_path: &Path) -> Result<StoreLock> {
+    if let Some(parent) = store_path.parent() {
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("creating capsule store directory {}", parent.display()))?;
+    }
+    let lock_path = store_lock_path(store_path);
+    let file = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .open(&lock_path)
+        .with_context(|| format!("opening store lock {}", lock_path.display()))?;
+    file.lock()
+        .with_context(|| format!("locking deny-rule store {}", store_path.display()))?;
+    Ok(StoreLock { _file: file })
+}
+
+static STORE_TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Write the store atomically (unique temp file + rename) so a crash cannot
+/// leave a half-written store that the proxy would then refuse, and so two
+/// writers cannot clobber a shared temporary path.
 fn write_store(path: &Path, store: &Value) -> Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
@@ -336,7 +369,15 @@ fn write_store(path: &Path, store: &Value) -> Result<()> {
     }
     let mut text = serde_json::to_string_pretty(store)?;
     text.push('\n');
-    let temp = path.with_extension("json.tmp");
+    let seq = STORE_TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let temp = path.with_file_name(format!(
+        "{}.{}.{}.tmp",
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(DENY_RULES_FILE),
+        std::process::id(),
+        seq
+    ));
     std::fs::write(&temp, text).with_context(|| format!("writing {}", temp.display()))?;
     std::fs::rename(&temp, path)
         .with_context(|| format!("renaming {} to {}", temp.display(), path.display()))
@@ -646,6 +687,7 @@ pub fn run_capsule_apply(args: &CapsuleApplyArgs) -> Result<()> {
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
 
     let store_path = deny_rules_path(&home);
+    let _store_lock = lock_store(&store_path)?;
     // An existing store must verify before it is extended; a store that fails
     // verification is never silently replaced.
     if store_path.exists() {
@@ -921,6 +963,99 @@ mod tests {
             message.contains("not a trusted issuer"),
             "unexpected error: {message}"
         );
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    fn blocked_record(home: &Path, tool: &str, target: &str) -> String {
+        let runtime = QatRuntime::open(home).expect("open home");
+        let mut attributes = BTreeMap::new();
+        attributes.insert("component".to_string(), json!("qat-proxy"));
+        attributes.insert("blocked".to_string(), json!(true));
+        attributes.insert("verdict".to_string(), json!("deny"));
+        attributes.insert("tool".to_string(), json!(tool));
+        attributes.insert("action".to_string(), json!("read"));
+        attributes.insert("target".to_string(), json!(target));
+        attributes.insert("decision_hash".to_string(), json!("ab".repeat(32)));
+        attributes.insert("reasons".to_string(), json!(["blocked for capsule test"]));
+        runtime
+            .ledger
+            .append_node(NodeDraft {
+                kind: NodeKind::OperatorDecision,
+                label: format!("blocked {tool}"),
+                attributes,
+                evidence: EvidenceClass::Observed,
+                parents: Vec::new(),
+                created_at_us: None,
+            })
+            .expect("append blocked record")
+            .id
+    }
+
+    fn export_capsule(home: &Path, record: &str, out: &Path) -> String {
+        run_capsule_export(&CapsuleExportArgs {
+            record: record.to_string(),
+            out: out.to_path_buf(),
+            home: Some(home.to_path_buf()),
+        })
+        .expect("export capsule");
+        let capsule: Value =
+            serde_json::from_str(&std::fs::read_to_string(out).expect("read capsule"))
+                .expect("capsule JSON");
+        capsule["issuer_public_key"]
+            .as_str()
+            .expect("issuer")
+            .to_string()
+    }
+
+    #[test]
+    fn concurrent_applies_keep_both_deny_rules() {
+        let home = temp_home();
+        let first_record = blocked_record(&home, "read_file", "notes/a.txt");
+        let second_record = blocked_record(&home, "list_dir", "notes/b.txt");
+        let first_capsule = home.join("a.capsule");
+        let second_capsule = home.join("b.capsule");
+        let issuer = export_capsule(&home, &first_record, &first_capsule);
+        export_capsule(&home, &second_record, &second_capsule);
+
+        let home_a = home.clone();
+        let home_b = home.clone();
+        let issuer_a = issuer.clone();
+        let issuer_b = issuer;
+        let capsule_a = first_capsule.clone();
+        let capsule_b = second_capsule.clone();
+        let first = std::thread::spawn(move || {
+            run_capsule_apply(&CapsuleApplyArgs {
+                capsule: capsule_a,
+                home: Some(home_a),
+                issuer: Some(issuer_a),
+                json: true,
+            })
+        });
+        let second = std::thread::spawn(move || {
+            run_capsule_apply(&CapsuleApplyArgs {
+                capsule: capsule_b,
+                home: Some(home_b),
+                issuer: Some(issuer_b),
+                json: true,
+            })
+        });
+        first
+            .join()
+            .expect("first apply thread")
+            .expect("first apply");
+        second
+            .join()
+            .expect("second apply thread")
+            .expect("second apply");
+
+        let rules = load_deny_rules(&home).expect("load store after concurrent apply");
+        assert_eq!(
+            rules.len(),
+            2,
+            "concurrent applies must keep both deny rules: {rules:?}"
+        );
+        assert!(rules.iter().any(|rule| rule.tool == "read_file"));
+        assert!(rules.iter().any(|rule| rule.tool == "list_dir"));
         let _ = std::fs::remove_dir_all(&home);
     }
 }
