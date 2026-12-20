@@ -21,6 +21,7 @@ use serde_json::{json, Value};
 
 pub mod attestation;
 pub mod capsule;
+pub mod controls;
 pub mod demo;
 pub mod digest;
 pub mod dossier;
@@ -33,6 +34,7 @@ pub mod wargame;
 pub mod wrap;
 
 pub use capsule::CapsuleCommands;
+pub use controls::ControlsArgs;
 pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
@@ -167,6 +169,16 @@ pub enum Commands {
     /// verification instructions with an explicit "what this does not prove"
     /// panel.
     Dossier(DossierArgs),
+    /// Map a verified `.qat-proof` onto quoted framework provisions.
+    ///
+    /// The mapping is a data file (`standards/controls/mapping.json`, embedded
+    /// in the binary). Each row quotes the provision, names the document,
+    /// article, version and retrieval date, lists the proof fields that bear
+    /// on it, and records `supports_in_part` or `does_not_address`. The shipped
+    /// mapping does not emit `satisfies`. A partial row is not a compliance
+    /// finding. `--public-key` pins the ledger key; without it, verification
+    /// is consistency under the key embedded in the proof.
+    Controls(ControlsArgs),
     /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
     ///
     /// `qat capsule export --record <id> --out x.capsule` derives an
@@ -1833,6 +1845,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
+        Some(Commands::Controls(args)) => controls::run_controls(&args),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
@@ -2078,6 +2091,34 @@ mod tests {
                 assert_eq!(args.seed, "0x51A71200");
                 assert!(args.proof_out.is_none());
                 assert!(!args.json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn controls_parses_proof_json_and_pin_flags() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "controls",
+            "--proof",
+            "session.qat-proof",
+            "--json",
+            "--html",
+            "map.html",
+            "--public-key",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Controls(args)) => {
+                assert_eq!(args.proof.as_os_str(), "session.qat-proof");
+                assert!(args.json);
+                assert_eq!(args.html.as_deref(), Some(Path::new("map.html")));
+                assert_eq!(
+                    args.public_key.as_deref(),
+                    Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+                );
             }
             other => panic!("unexpected command: {other:?}"),
         }
