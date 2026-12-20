@@ -332,6 +332,43 @@ fn environment_without_qat_home() -> Vec<u16> {
     out
 }
 
+/// Remove the workspace grant from `path` and its current descendants, then
+/// deny the AppContainer SID. Existing files do not pick up a later deny on
+/// the parent directory, so each node is updated directly.
+fn hide_tree(
+    path: &Path,
+    sid: PSID,
+    deny: u32,
+    hidden: &mut Vec<PathBuf>,
+) -> Result<(), SandboxError> {
+    set_workspace_ace(path, sid, 0, REVOKE_ACCESS).map_err(|error| {
+        SandboxError::Spawn(format!(
+            "revoking AppContainer access to {}: {error}",
+            path.display()
+        ))
+    })?;
+    set_workspace_ace(path, sid, deny, DENY_ACCESS).map_err(|error| {
+        SandboxError::Spawn(format!(
+            "denying AppContainer access to {}: {error}",
+            path.display()
+        ))
+    })?;
+    hidden.push(path.to_path_buf());
+    let meta = std::fs::symlink_metadata(path)
+        .map_err(|error| SandboxError::Spawn(format!("reading {}: {error}", path.display())))?;
+    if meta.is_dir() && !meta.file_type().is_symlink() {
+        let entries = std::fs::read_dir(path)
+            .map_err(|error| SandboxError::Spawn(format!("listing {}: {error}", path.display())))?;
+        for entry in entries {
+            let entry = entry.map_err(|error| {
+                SandboxError::Spawn(format!("listing {}: {error}", path.display()))
+            })?;
+            hide_tree(&entry.path(), sid, deny, hidden)?;
+        }
+    }
+    Ok(())
+}
+
 /// Grant or revoke the AppContainer SID's access to the workspace.
 fn set_workspace_ace(workspace: &Path, sid: PSID, access: u32, mode: i32) -> Result<(), String> {
     let path = wide(workspace.as_os_str());
@@ -566,16 +603,30 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         }
     }
 
-    // A workspace grant would otherwise cover a QAT home that lives inside
-    // it. Deny the AppContainer SID on each hidden path that exists.
+    // A workspace grant is inherited by existing children, including a QAT
+    // home that lives inside the workspace. Revoke that inherited allow on
+    // the home and every file already in it, then deny the AppContainer SID.
+    // A deny on the directory alone left `signing.key` readable on Windows CI.
     let mut hidden_denies = Vec::new();
     let deny = FILE_GENERIC_READ | FILE_GENERIC_WRITE | FILE_GENERIC_EXECUTE | DELETE;
     for path in &spec.policy.hidden_paths {
-        if path == &workspace {
+        if path == &workspace || !path.exists() {
             continue;
         }
-        if path.exists() && set_workspace_ace(path, sid, deny, DENY_ACCESS).is_ok() {
-            hidden_denies.push(path.clone());
+        if let Err(error) = hide_tree(path, sid, deny, &mut hidden_denies) {
+            let _ = set_workspace_ace(&workspace, sid, 0, REVOKE_ACCESS);
+            for granted in &extra_grants {
+                let _ = set_workspace_ace(granted, sid, 0, REVOKE_ACCESS);
+            }
+            for hidden in &hidden_denies {
+                let _ = set_workspace_ace(hidden, sid, 0, REVOKE_ACCESS);
+            }
+            // SAFETY: cleanup on failure.
+            unsafe {
+                FreeSid(sid);
+                DeleteAppContainerProfile(profile_name.as_ptr());
+            }
+            return Err(error);
         }
     }
 
