@@ -17,21 +17,21 @@ Published list prices are not set. Each engagement is quoted after a short scopi
 ## What you actually get
 
 - A working evidence path: `qat proxy --auto-scope --proof-out session.qat-proof -- <command>` → `qat proof verify` → `qat dossier`.
-- A threat-model and control mapping grounded in what the tool records, the limits of that record, and the gaps your team must own.
+- A written note of what the proof records, the limits of that record, and the gaps your team must own. The open CLI does not emit a framework control mapping.
 - Integration work that fits your environment, not a dashboard demo. Fleet Command is built with you; share your existing stack and we will scope the smallest useful layer first.
 - Finding-level handover: commands, artifacts, assumptions, unresolved risks, and owners.
 
 ## Honest scope
 
 - **QAT is a flight recorder and policy gate, not a kernel sandbox.** `qat proxy` enforces decisions at the stdio MCP `tools/call` boundary. It is not syscall/egress interception, not general LLM moderation, and not a guarantee that an agent cannot cause harm through an allowed action or another channel.
-- **The v2.2.0 CLI is not an enterprise control plane.** It does not ship SSO, RBAC, a multi-tenant fleet console, legal hold, or a full SIEM integration. Fleet Command is a scoped integration/build engagement around the open core; the exact boundary is agreed before work starts. The full command list is in [COMMANDS.md](COMMANDS.md).
+- **The v2.4.0 CLI is not an enterprise control plane.** It does not ship SSO, RBAC, a multi-tenant fleet console, legal hold, or a full SIEM integration. Fleet Command is a scoped integration/build engagement around the open core; the exact boundary is agreed before work starts. The full command list is in [COMMANDS.md](COMMANDS.md).
 - **Attestation is evidence-readiness work, not legal advice or certification.** QAT evidence can support a control narrative; it does not make an organization compliant by itself and does not imply endorsement by SDAIA, UAE or Jordanian authorities, or NIST. Applicability depends on jurisdiction, role, data, and facts only your counsel and auditors can assess. We do not sign off on compliance for you.
 - **No security guarantee.** A wargame run covers the seeded vectors in that run; a clean result is not proof that no attack exists. Reports state exactly what was tested, on which build, and with which limits.
 - **The open core stays open.** The CLI, proof verification, and local evidence workflow remain available under Apache-2.0 without a commercial agreement. Paid engagements fund integration, hardening, and evidence reporting.
 
 ## Good first conversation
 
-Tell us: how many agents/MCP servers and where they run; which tool boundary you need to bound; the jurisdiction or framework you are answering to; your deployment constraints (local, cloud, air-gapped); and the decision or deadline in front of you.
+Tell us: how many agents/MCP servers and where they run; which tool boundary you need to bound; the jurisdiction or framework you are answering to; your deployment constraints (local, cloud, or offline with no network); and the decision or deadline in front of you.
 
 **Contact:** [https://steadywrk.app/yousof](https://steadywrk.app/yousof)
 

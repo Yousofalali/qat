@@ -33,20 +33,23 @@ of coverage — see [THREAT_MODEL.md](THREAT_MODEL.md).
 | `qat replay [TARGET] [--proof PATH] [--json]` | Headless time-travel audit at a record, timestamp or head; optional Markdown/proof export. | [QUICKSTART.md](QUICKSTART.md) |
 | `qat proof verify <PATH> [--public-key <64-hex>] [--receipt]` | Verify a Sijill `.qat-proof` offline. A full pass requires `--public-key` / `--pin-key`: exit 0 and `"ok": true` only when the proof is signed by that key. Without a pin, a self-consistent proof exits 2 with `"ok": false` and `"trust": "unpinned"`. Invalid proofs and pin mismatches exit 1. | [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md) |
 | `qat proof redact --proof IN --out OUT [--fields SELECTOR]... [--reveal SELECTOR]...` | Verify the original, then write a separate `qat.redacted-proof/1` selective-disclosure projection (salted BLAKE3 commitments, optional openings; not signed, not encryption). | [PRIVACY.md](PRIVACY.md) |
-| `qat proof verify-redacted <PATH> [--original PROOF] [--public-key <64-hex>]` | Recompute commitments. A full pass (exit 0) requires `--original` and `--public-key` and verdict `verified-against-original`. `self-consistent-only` exits 2. | [PRIVACY.md](PRIVACY.md) |
+| `qat proof verify-redacted <PATH> [--original PROOF] [--public-key <64-hex>]` | Recompute commitments. A full pass (exit 0) requires `--original` and `--public-key` and verdict `verified-against-original`. Omitting either is `rejected`. | [PRIVACY.md](PRIVACY.md) |
 | `qat brain decide --input <path\|-> [--json]` | Deterministic offline T0 decision core: `allow` / `deny` / `review` with reasons and a BLAKE3 `decision_hash`. | [crates/qat-brain/README.md](../crates/qat-brain/README.md) |
 | `qat proxy [--mcp] [--auto-scope] [--workspace DIR] [--home DIR] [--proof-out FILE] [--scope-grant FILE] [--scope-token FILE] [--immunity-filter WASM] [--immunity-family F] [--immunity-seed S] [--quorum-policy FILE] [--taint-lattice] [--] <CMD>...` | Stdio JSON-RPC 2.0 / MCP firewall in front of a local MCP server. Denied `tools/call` gets JSON-RPC `-32001` and never reaches the child; every decision is a signed `observed` node; exit seals a `.qat-proof`. Alias: `qat mcp`. | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| `qat wrap [--list] [--undo] [--client ID] [--server NAME] [--workspace DIR] [--home DIR] [--qat-bin PATH] [--deny-all] [--json]` | Rewrite discovered MCP client configs so stdio servers launch through `qat proxy`, with a backup and `qat wrap --undo`. HTTP/SSE/WebSocket entries are left unchanged. | [WRAP.md](WRAP.md) |
 | `qat demo --catch-escape [--home DIR] [--proof-out FILE]` | Deterministic offline 6-call catch-escape scenario through the same gate (2 allow / 4 blocked) and a Flight Recorder receipt. | [DEMO.md](DEMO.md) |
 | `qat wargame [--iterations N] [--seed S] [--home DIR] [--proof-out FILE] [--json] [--child]` | Seedable red-vs-blue fuzzer over proxy policy; non-zero exit on any escape or wrongly blocked control. `--child` (v2.1.0) also spawns a real `qat proxy` + stdio MCP child with an on-disk canary. | [ESCROW.md](ESCROW.md) · [TAINT_LATTICE.md](TAINT_LATTICE.md) |
-| `qat dossier --proof FILE --public-key HEX [--out FILE]` | Render a self-contained HTML incident dossier only after the proof verifies against the pinned ledger key (strict CSP, no scripts). | [DEMO.md](DEMO.md) |
+| `qat dossier --proof FILE --public-key HEX [--out FILE]` | Render a self-contained HTML incident dossier only after the proof verifies against the pinned ledger key (strict CSP, no scripts), including a control-mapping section. | [CONTROL_MAPPING.md](CONTROL_MAPPING.md) |
+| `qat controls --proof FILE [--json] [--html FILE] [--out FILE] [--mapping FILE] [--public-key HEX]` | Map a verified proof onto quoted framework provisions. Each row is `supports_in_part` or `does_not_address`. Not a compliance finding. | [CONTROL_MAPPING.md](CONTROL_MAPPING.md) |
 | `qat capsule export --record ID --out FILE` | Export an Ed25519-signed immunity capsule (deny rule) from a blocked ledger record. | [IMMUNITY.md](IMMUNITY.md) |
 | `qat capsule apply <CAPSULE> [--issuer <HEX>] [--home DIR] [--json]` | Verify and apply a capsule locally; the proxy enforces applied rules over the T0 gate. | [IMMUNITY.md](IMMUNITY.md) |
 | `qat escrow lock --kind token\|approval\|settlement (--payload-file FILE \| --no-payload) [--policy JSON\|FILE] [--require-zero-denied-calls] [--require-zero-out-of-scope] [--min-observed-receipts N] [--grader JSON] [--expires-on DATE] [--expected-proof-head HEX] [--out FILE]` | Seal a payload (or commitment only) under a release policy; `--expected-proof-head` binds one proof head. Escrow state is Ed25519-signed (v2.1.0). | [ESCROW.md](ESCROW.md) |
-| `qat escrow check --escrow FILE --proof FILE --public-key HEX [--out FILE]` | Verify the proof offline against a pinned key and bound proof head; release only if the policy passes. `--allow-embedded-key` is refused. `--allow-unbound-proof` remains the explicit opt-out for a missing head binding. | [ESCROW.md](ESCROW.md) |
+| `qat escrow check --escrow FILE --proof FILE --public-key HEX [--out FILE]` | Verify the proof offline against a pinned key and bound proof head; release only if the policy passes. `--allow-embedded-key` is refused. `--allow-unbound-proof` remains the explicit opt-out for a missing head binding. Unbound mode cannot satisfy `require_zero_denied_calls` or `require_zero_out_of_scope`. A rolled-back signed escrow file is refused against the ledger. | [ESCROW.md](ESCROW.md) |
 | `qat escrow status --escrow FILE [--json]` | Print state, policy digest, release receipt and last check result. | [ESCROW.md](ESCROW.md) |
 | `qat escrow revoke --escrow FILE [--reason TEXT] [--json]` | Permanently revoke a locked escrow. | [ESCROW.md](ESCROW.md) |
-| `qat mesh serve --bind 127.0.0.1:4443 [--once 1]` | Bounded local QUIC listener (QAT Labs Preview). | [QUICKSTART.md](QUICKSTART.md) |
-| `qat mesh join <peer> [--server-name localhost] [--message TEXT]` | Connect and exchange a signed hello frame (QAT Labs Preview). | [QUICKSTART.md](QUICKSTART.md) |
+| `qat mesh serve --bind 127.0.0.1:4443 [--once 1]` | One-shot local QUIC listener: answers `--once` join requests, then exits. No peer discovery. | [MESH.md](MESH.md) |
+| `qat mesh join <peer> [--server-name localhost] [--message TEXT]` | One mTLS QUIC hello to a known address. Certificates name localhost. | [MESH.md](MESH.md) |
+| `qat exec --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--home DIR]` | Run one module through `qat-exec` and append the report digest to the signed ledger. A nonzero WASI guest exit is recorded and then returned as the process status. | [EXEC.md](EXEC.md) |
 | `qat help [COMMAND]` | Print help. | — |
 
 Internal, hidden: `qat wargame-child` is the stdio MCP child used by
@@ -81,6 +84,8 @@ $env:QAT_HOME = "$env:TEMP\qat-commands-smoke"
 .\target\release\qat.exe proof verify .\demo.qat-proof --public-key <64-hex> --receipt
 ```
 
-Every command above is implemented in the v2.4.0 tree. The command list was last checked against the v2.3.0 binary; the v2.4.0 changelog adds no CLI command. What is **not** in the
-binary: `qat wrap`, `qat kill`, `qat bench`, `qat arena`, `qat verify` (use
-`qat proof verify`). See [ROADMAP.md](ROADMAP.md) and [FAQ.md](FAQ.md).
+Every command above is implemented in the v2.4.0 tree except the gaps named next.
+The command list was last checked against the v2.3.0 binary; the v2.4.0 changelog
+adds no CLI command. What is **not** in the binary: `qat kill`, `qat bench`,
+`qat arena`, `qat verify` (use `qat proof verify`). `qat wrap` is implemented;
+see [WRAP.md](WRAP.md). See [ROADMAP.md](ROADMAP.md) and [FAQ.md](FAQ.md).

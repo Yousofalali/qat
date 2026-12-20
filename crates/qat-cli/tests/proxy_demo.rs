@@ -73,13 +73,25 @@ fn fake_mcp_server() -> PathBuf {
 }
 
 fn run_qat(args: &[String], stdin_data: Option<&str>, timeout: Duration) -> QatRun {
-    let mut child = Command::new(qat_binary())
+    run_qat_with_env(args, stdin_data, timeout, &[])
+}
+
+fn run_qat_with_env(
+    args: &[String],
+    stdin_data: Option<&str>,
+    timeout: Duration,
+    env: &[(&str, &str)],
+) -> QatRun {
+    let mut command = Command::new(qat_binary());
+    command
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn qat binary");
+        .stderr(Stdio::piped());
+    for (key, value) in env {
+        command.env(key, value);
+    }
+    let mut child = command.spawn().expect("spawn qat binary");
 
     let mut stdin = child.stdin.take().expect("qat stdin pipe");
     let mut stdout = child.stdout.take().expect("qat stdout pipe");
@@ -978,6 +990,9 @@ fn dossier_renders_self_contained_deterministic_html_and_rejects_tampered_proofs
         "Allowed actions",
         "Signed ledger replay",
         "Decision evidence",
+        "Control mapping",
+        "supports_in_part",
+        "tamper-evident",
         "Verify this dossier",
         "not syscall-level interception",
         "does not prove",
@@ -1846,4 +1861,94 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     assert!(proof_raw.contains("quorum_layer"));
     assert!(proof_raw.contains("quorum_required"));
     assert!(proof_raw.contains("missing_certificate"));
+}
+
+#[test]
+fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
+    let dir = TempDir::new("custody");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = workspace.join(".qat");
+    let proof = dir.path().join("session.qat-proof");
+    let log = dir.path().join("fake-mcp-calls.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--mcp".into(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+
+    let requests = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"qat-test","version":"0.1.0"}}}),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat/keys/ledger.ed25519"}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":".qat/keys/scope.ed25519"}}}),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_dir","arguments":{"path":".qat/keys"}}}),
+    ];
+    let stdin_data = requests
+        .iter()
+        .map(Value::to_string)
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+
+    let leaked_home = dir.path().join("leaked-qat-home");
+    let run = run_qat_with_env(
+        &args,
+        Some(&stdin_data),
+        Duration::from_secs(90),
+        &[("QAT_HOME", leaked_home.to_str().expect("utf8 home"))],
+    );
+    assert_success(&run, "qat proxy custody");
+    assert!(
+        run.stderr.contains("fake-mcp: QAT_HOME=<unset>"),
+        "MCP child must not inherit QAT_HOME:\n{}",
+        run.stderr
+    );
+    assert!(
+        !run.stderr
+            .contains(&format!("fake-mcp: QAT_HOME={}", leaked_home.display())),
+        "MCP child saw the operator QAT_HOME:\n{}",
+        run.stderr
+    );
+
+    let messages = json_lines(&run.stdout);
+    let responses = by_id(&messages);
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    for id in [3, 4, 5] {
+        let error = block_error(&responses, id);
+        let reasons = error["data"]["reasons"].as_array().expect("reasons");
+        assert!(
+            reasons
+                .iter()
+                .any(|reason| reason.as_str().unwrap_or("").starts_with("qat-home:")),
+            "call {id} must be denied as a QAT home access: {error}"
+        );
+    }
+    let forwarded = read_log(&log);
+    assert_eq!(
+        forwarded.len(),
+        1,
+        "only the workspace read may reach the MCP server: {forwarded:?}"
+    );
+    assert_eq!(forwarded[0]["arguments"]["path"], "notes/todo.txt");
+    assert!(
+        home.join("keys").join("ledger.ed25519").is_file(),
+        "proxy must still create the ledger key under --home"
+    );
 }

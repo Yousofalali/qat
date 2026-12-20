@@ -28,7 +28,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 SERVER_NAME = "qat"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "2.4.0"
 PROTOCOL_VERSION = "2025-06-18"
 TIMEOUT = 60
 
@@ -39,11 +39,18 @@ def find_qat() -> str | None:
     env = os.environ.get("QAT_BIN")
     if env and Path(env).exists():
         return env
-    for cand in (ROOT / "target" / "release" / "qat.exe", ROOT / "target" / "debug" / "qat.exe",
-                 ROOT / "dist" / "qat" / "qat.exe", ROOT / "target" / "release" / "qat"):
-        if cand.exists():
-            return str(cand)
-    return shutil.which("qat")
+    names = ("qat.exe", "qat") if os.name == "nt" else ("qat", "qat.exe")
+    roots = (
+        ROOT / "target" / "release",
+        ROOT / "target" / "debug",
+        ROOT / "dist" / "qat",
+    )
+    for root in roots:
+        for name in names:
+            cand = root / name
+            if cand.exists():
+                return str(cand)
+    return shutil.which("qat") or shutil.which("qat.exe")
 
 
 QAT = find_qat()
@@ -123,7 +130,10 @@ def call_tool(name: str, args: dict) -> dict:
         rc, out, err = run_qat(["proof", "verify", p, "--public-key", public_key])
     else:
         return {"content": [{"type": "text", "text": f"error: unknown tool {name!r}"}], "isError": True}
-    return {"content": [{"type": "text", "text": as_text(rc, out, err)}], "isError": rc not in (0, 3)}
+    # Exit 0 is success. Exit 3 is a deny: the tool ran, and the MCP result is an
+    # error so a client cannot treat the deny as an allow. Other non-zero exits
+    # are tool errors too.
+    return {"content": [{"type": "text", "text": as_text(rc, out, err)}], "isError": rc != 0}
 
 
 def handle(msg: dict) -> dict | None:

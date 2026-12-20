@@ -25,7 +25,7 @@ Protocol version advertised: `2025-06-18`.
 From the repo root (after `cargo build --release -p qat-cli` — or use a release binary):
 
 ```powershell
-# QAT_BIN is optional: the server auto-detects target/release/qat.exe, dist/qat/qat.exe, or PATH
+# QAT_BIN is optional: the server looks for qat or qat.exe under target/release, target/debug, dist/qat, then PATH
 python mcp/qat_mcp_server.py
 ```
 

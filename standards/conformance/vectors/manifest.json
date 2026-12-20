@@ -8,8 +8,8 @@
   "reference_verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256": "c7f6eb02e8a2c013b4fa2407ed7d35393211be186cbd6dcebfefcac1d1200ecb",
-    "wasm_bytes": 408714,
+    "wasm_sha256": "1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2",
+    "wasm_bytes": 407999,
     "shim": "docs/wasm/verify_shim.js",
     "shim_sha256": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",
     "report_schema": "qat-verify-report/1",
@@ -42,7 +42,7 @@
     {
       "id": "F02",
       "path": "docs/wasm/sample-tampered.qat-proof",
-      "sha256": "9843926a605d8f5f5318f5c1ddbc47e00470ab8c2406cbf4d6aae69063dc7696",
+      "sha256": "d9a86bb7d8c7ea19a3d66f427c2ac44a99726bfe9cc6cf82896ec39450d1370c",
       "records": 7,
       "expected": {
         "verdict": "invalid",
@@ -115,7 +115,7 @@
     },
     {
       "id": "F06",
-      "path": "dist/wargame-v1.2.0.qat-proof",
+      "path": "crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof",
       "sha256": "306b3fba3df13eba5123c5aa71d16b3ddf501f0e1b8114845e0726c4d372a3cb",
       "records": 135,
       "expected": {

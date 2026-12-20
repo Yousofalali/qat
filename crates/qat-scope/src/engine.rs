@@ -35,6 +35,8 @@ pub const TOKEN_FILE_EXTENSION: &str = "qat-scope";
 /// * `<key_dir>/scope.ed25519` — the 32-byte Ed25519 issuer seed as 64 hex
 ///   characters. Created on first [`ScopeEngine::open`] and loaded thereafter;
 ///   an unreadable or malformed key is an error and is never overwritten.
+///   On Unix the file is created `0600` and a group- or other-accessible key
+///   is refused on load.
 /// * `<scopes_dir>/<token-id>.qat-scope` — one pretty-printed JSON
 ///   [`CapabilityToken`] per minted capability.
 /// * `<key_dir>/scope-revocations.json` — tombstoned token identifiers written
@@ -517,10 +519,13 @@ fn load_or_create_signing_key(key_dir: &Path) -> Result<SigningKey, ScopeError> 
     let mut last_error: Option<ScopeError> = None;
     for attempt in 0..20u32 {
         match fs::read_to_string(&path) {
-            Ok(text) => match parse_issuer_key(&text, &path) {
-                Ok(key) => return Ok(key),
-                Err(error) => last_error = Some(error),
-            },
+            Ok(text) => {
+                refuse_insecure_key_permissions(&path)?;
+                match parse_issuer_key(&text, &path) {
+                    Ok(key) => return Ok(key),
+                    Err(error) => last_error = Some(error),
+                }
+            }
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 if let Some(key) = try_create_issuer_key(&path)? {
                     return Ok(key);
@@ -564,6 +569,28 @@ fn try_create_issuer_key(path: &Path) -> Result<Option<SigningKey>, ScopeError> 
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(None),
         Err(error) => Err(ScopeError::Io(error)),
     }
+}
+
+fn refuse_insecure_key_permissions(path: &Path) -> Result<(), ScopeError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let metadata = fs::metadata(path)?;
+        let mode = metadata.permissions().mode() & 0o777;
+        if mode & 0o077 != 0 {
+            return Err(ScopeError::InvalidIssuerKey {
+                path: path.to_path_buf(),
+                reason: format!(
+                    "issuer key is accessible by group or other (mode {mode:04o}); restrict it to 0600"
+                ),
+            });
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+    }
+    Ok(())
 }
 
 fn parse_issuer_key(text: &str, path: &Path) -> Result<SigningKey, ScopeError> {

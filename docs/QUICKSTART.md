@@ -51,7 +51,11 @@ recorded output.
 
 `QAT_HOME` can also be set as a normal environment variable. The default is
 `%USERPROFILE%\.qat` on Windows and `~/.qat` on Unix. **Keep `QAT_HOME` away from
-the agent you are recording** — it contains the signing keys.
+the agent you are recording** — it contains the signing keys. `qat proxy` does
+not pass `QAT_HOME` to the MCP server, and it denies mediated tool paths that
+resolve inside `--home`. A process running as the same OS account can still
+open those files directly; put the agent in a separate account, VM, or
+container if that matters.
 
 ## 2. Mint a flight envelope
 
@@ -220,10 +224,10 @@ copy) to bind the proof to that ledger. There is no external timestamp, transpar
 log, witness, revocation or coverage field — see [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md)
 and [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## 6. Optional — a QUIC hello between two local peers
+## 6. Optional — one QUIC hello on loopback
 
-`qat-mesh` is a QAT Labs Preview component. The CLI commands are real and work on
-loopback:
+`qat-mesh` is a QAT Labs Preview component. The CLI commands perform one mTLS
+QUIC request/response on a reachable address. They do not discover peers:
 
 ```powershell
 # terminal 1
@@ -237,8 +241,10 @@ The listener prints `QAT mesh listener: 127.0.0.1:4443`, the join prints a JSON 
 with `"ok": true`, the echoed message and the ALPN `qat-mesh/1`, and the server prints
 the join frame on stderr. `--once` takes a number (default 1); omit it for a
 one-request listener. Peers authenticate with a local CA stored under
-`$QAT_HOME\mesh` (mTLS; wrong CA or wrong server name is rejected by the tests). This
-is not a launch claim and not part of QAT Bench v0.
+`$QAT_HOME\mesh` (mTLS; wrong CA or wrong server name is rejected by the tests).
+Every certificate names `localhost` / `127.0.0.1`. There is no peer discovery
+and no persistent mesh. See [MESH.md](MESH.md). This is not a launch claim and
+not part of QAT Bench v0.
 
 ## 7. Optional — launch the HUD
 

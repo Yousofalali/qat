@@ -13,6 +13,8 @@
 //!   WASM, APK, ASAR, .NET, PCAP, firmware, and Electron artifacts; the leanrea
 //!   routing matrix; availability of the nine routing tools; and argv-safe
 //!   `run_tool` with per-tool argument allowlists (no shell interpolation).
+//!   `run_tool` and [`ReEngine::inspect`] / [`ReEngine::analyze`] authorize
+//!   `analyze` against the artifact SHA-256 before any subprocess starts.
 //! * [`ZwordAnalyzer`] — locates zword via `QAT_ZWORD_BIN`,
 //!   `<exe_dir>/tools/zword.exe`, or the crate-relative `tools/zword.exe`;
 //!   runs `inspect`, `decompile`, `import`, `pe-imports`, `symbols`, `callers`
