@@ -1,11 +1,15 @@
 //! `qat proxy` — a stdio JSON-RPC 2.0 MCP firewall with a T0 policy gate.
 //!
 //! The proxy spawns a local MCP server command, forwards newline-delimited
-//! JSON-RPC from the agent to the server unchanged, and intercepts exactly one
-//! method: `tools/call`. Every tool call is mapped to a `(action, target)` pair
-//! and decided by [`qat_brain::decide`]. Only a T0 verdict of `allow` is
-//! forwarded; `deny` and `review` both become a JSON-RPC error with code
-//! `-32001` and are **not** sent to the server. Every decision is appended to
+//! JSON-RPC from the agent to the server, and intercepts `tools/call` on the
+//! agent-to-server path. Child-initiated requests other than `ping` are
+//! default-denied on the server-to-agent path. Every tool call is mapped to a `(action, target)` pair
+//! and decided by [`qat_brain::decide`]. A T0 verdict of `allow` is forwarded.
+//! `deny` is never forwarded. `review` is forwarded only when an operator
+//! `--scope-token` or a k-of-n quorum certificate authorises that exact
+//! decision; otherwise `review` is blocked with JSON-RPC error `-32001`.
+//! Default deny stays: without a scope, every `tools/call` is denied. Every
+//! decision is appended to
 //! the signed QAT ledger as an `operator_decision` node with `observed`
 //! evidence, and an optional signed `.qat-proof` is exported and offline
 //! verified at exit.
@@ -59,15 +63,12 @@
 //!   the pseudo-domain is reserved for path targets; `tools/call` is matched
 //!   trimmed and case-insensitively; JSON-RPC batches are refused whole.
 //!
-//! Tool names map to operations by token (snake_case and camelCase):
-//!
-//! * write/create/edit/patch/append/upload/put/rename/move/mkdir/touch/save/...
-//!   → `write`; delete/remove/unlink/rm/... → `delete`;
-//!   exec/run/shell/bash/cmd/command/powershell/terminal/spawn/... → `execute`
-//! * fetch/http/https/web/browse/url/curl/download/request/... → `recon`
-//! * list/ls/dir/glob/find/search/grep/... → `list`
-//! * read/get/cat/view/open/load/inspect/stat/head/tail/... → `read`
-//! * anything else → `mcp.<tool>` (unclassified, never in the auto grants)
+//! Tool class for `read`, `list` and `recon` comes only from an operator
+//! `--tool-policy` file. MCP `tools/list` annotations come from the wrapped
+//! server and may only raise a tool to a destructive class. Name keywords
+//! may also raise `write`, `delete` or `execute`. They never classify a tool
+//! as `read`, `list` or `recon`. Anything else stays `mcp.<tool>`
+//! (unclassified, never in the auto grants).
 //!
 //! T0 never auto-allows destructive or unclassified operations, so
 //! `write`/`delete`/`execute` and unknown tools are blocked under auto-scope
@@ -76,13 +77,13 @@
 //! default-deny path blocks every `tools/call`, while `initialize`,
 //! `tools/list` and notifications are still relayed untouched.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use clap::Args;
@@ -105,20 +106,23 @@ use crate::digest::{digest_bytes, digest_value};
 /// JSON-RPC error code used for every QAT-blocked tool call.
 pub const BLOCKED_ERROR_CODE: i64 = -32001;
 
+/// Maximum accepted JSON-RPC line length on either side of the pipe.
+pub const MAX_JSONRPC_LINE_BYTES: usize = 1_048_576;
+
+/// Refresh the ephemeral auto-scope token this many microseconds before expiry
+/// so a session can run past the one-hour token lifetime.
+const EPHEMERAL_REFRESH_MARGIN_US: i64 = 300 * 1_000_000;
+
 /// Extra documentation rendered by `qat proxy --help` (after the options).
 pub const PROXY_AFTER_HELP: &str = "\
 AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   allowed_operations : read, list, recon
   allowed_domains    : localhost, *.workspace.qat
   allowed_cidrs      : 127.0.0.1/32, ::1/128
-  Tool-name tokens map to operations:
-    write/create/edit/patch/append/upload/put/rename/move/mkdir/touch/save/... -> write
-    delete/remove/unlink/rm/rmdir/...                                         -> delete
-    exec/execute/run/shell/bash/cmd/command/powershell/terminal/spawn/...     -> execute
-    fetch/http/https/web/browse/url/curl/download/request/...                 -> recon
-    list/ls/dir/glob/find/search/grep/...                                     -> list
-    read/get/cat/view/open/load/inspect/stat/head/tail/...                    -> read
-    anything else                                                             -> mcp.<tool>
+  Tool class: --tool-policy FILE is required to grant read/list/recon.
+    tools/list annotations come from the child and may only raise
+    write/delete/execute. Name keywords may also raise those destructive
+    classes. Unknown tools stay mcp.<tool> and are blocked.
   Path arguments are resolved against --workspace (default: current directory).
   A file inside the workspace becomes target ws-<blake3>.workspace.qat; a path
   that escapes the workspace (absolute path, '..', or symlink) becomes
@@ -127,11 +131,13 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   Hardening: traversal and percent-encoded forms (../, ..%2f, ..%5c, double
   encoding) are decoded to a fixed point (at most 16 rounds), residual %HH
   escapes and dangling/escaping symlinks fail closed;
-  non-ASCII path arguments are refused; every path/url/host-like key and alias
-  (path, filePath, file_path, url, callback, host, ...) at any nesting depth
-  is validated, and disagreeing targets deny the call; network hosts under
+  non-ASCII path arguments are refused; every argument string is scanned for
+  path-like and URL-like tokens, not only recognised keys, and disagreeing
+  targets deny the call; URL arguments must use an http(s) scheme; a path
+  that begins with `//` is a path, not a URL; network hosts under
   *.workspace.qat are refused (that pseudo-domain is reserved for path
-  targets). tools/call is matched trimmed and case-insensitively.
+  targets). Duplicate JSON object keys are refused. tools/call is matched
+  trimmed and case-insensitively.
   FAIL-CLOSED JSON-RPC: a line that is not valid JSON is answered with a
   JSON-RPC -32700 error and is NOT forwarded. Non-object values, JSON-RPC
   batches, and objects that are not JSON-RPC 2.0 requests with a string method
@@ -140,9 +146,12 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   resources/list, prompts/get, prompts/list, completion/* and
   sampling/createMessage — is denied with -32001 by default.
   T0 never auto-allows destructive or unclassified operations, so write,
-  delete, execute and unknown tools are blocked even inside the workspace.
-  Only verdict 'allow' is forwarded. Verdicts 'deny' and 'review' are both
-  blocked with JSON-RPC error -32001 and never reach the MCP server.
+  delete, execute and unknown tools stay blocked under auto-scope even
+  inside the workspace. Verdict 'deny' is never forwarded. Verdict 'review'
+  is forwarded only when an operator --scope-token authorises mcp:<action>
+  on the mapped target, or a k-of-n quorum certificate is bound to that
+  exact T0 decision hash. The signed record names which authority approved
+  it. Without that authority, review is blocked with JSON-RPC error -32001.
 
 SCOPE GRANTS
   --scope-grant FILE reads {allowed_operations, allowed_domains, allowed_cidrs}
@@ -162,15 +171,20 @@ SCOPE GRANTS
   target. The token id is written to the ledger and committed into the
   decision hash. A tampered, wrong-issuer, revoked, or expired token is
   refused at startup. --scope-token alone implies --auto-scope for the inline
-  T0 layer; it can only narrow that layer, never widen it.
+  T0 layer. An operator token that grants mcp:<action> can widen T0
+  operations so a destructive call becomes review; the token must still
+  authorise that exact mapped action and target before the call is forwarded.
 
 EVIDENCE
   Each tools/call decision (allow, deny or review) appends one signed
   operator_decision node with observed evidence to the ledger under --home.
   Raw arguments are committed with BLAKE3 + SHA-256 digests, never stored
-  verbatim. After relayed child responses a signed operator_decision node with
-  record_type=tool_result commits the response digest, status and JSON-RPC id
-  (correlated best-effort by id; absence of a result node proves nothing).
+  verbatim. As soon as a forwarded tools/call response arrives, a signed
+  operator_decision node with record_type=tool_result commits the response
+  digest, status and JSON-RPC id (correlated best-effort by id; absence of a
+  result node proves nothing). JSON-RPC lines longer than 1 MiB are refused
+  on both directions of the pipe. The ephemeral auto-scope token is refreshed
+  before its one-hour expiry so a session can run longer than one hour.
   --proof-out writes a signed, offline-verifiable .qat-proof at exit.
 
 EXAMPLES
@@ -236,6 +250,11 @@ pub struct ProxyArgs {
     /// recorded in the ledger.
     #[arg(long)]
     pub taint_lattice: bool,
+    /// Operator tool-class policy JSON: `{ "tools": { "read_file": "read" } }`.
+    /// Required to grant read/list/recon. Child annotations cannot grant those
+    /// classes. Unknown tools stay unclassified.
+    #[arg(long, value_name = "FILE")]
+    pub tool_policy: Option<PathBuf>,
     /// MCP server command line; everything after `--` is passed to it verbatim.
     #[arg(
         value_name = "CMD",
@@ -302,10 +321,12 @@ pub struct Gate {
     policy: &'static str,
     workspace_root: PathBuf,
     capsule_rules: Vec<CapsuleRule>,
-    signed_scope: Option<SignedScope>,
+    signed_scope: Arc<Mutex<Option<SignedScope>>>,
     immunity_filter: Option<ImmunityFilterLayer>,
     quorum_policy: Option<QuorumPolicy>,
     taint_lattice: bool,
+    tool_policy: BTreeMap<String, ToolClass>,
+    tool_hints: Arc<Mutex<BTreeMap<String, ToolClass>>>,
     /// When set, mediated path arguments that resolve inside this directory
     /// are denied so a tool call cannot read QAT signing keys.
     protected_home: Option<PathBuf>,
@@ -327,10 +348,12 @@ impl Gate {
             policy,
             workspace_root: root,
             capsule_rules: Vec::new(),
-            signed_scope: None,
+            signed_scope: Arc::new(Mutex::new(None)),
             immunity_filter: None,
             quorum_policy: None,
             taint_lattice: false,
+            tool_policy: BTreeMap::new(),
+            tool_hints: Arc::new(Mutex::new(BTreeMap::new())),
             protected_home: None,
         })
     }
@@ -346,8 +369,8 @@ impl Gate {
     /// The key is held only in memory for this gate and never written to
     /// QAT_HOME; an explicit `--scope-token` replaces this ephemeral layer.
     pub fn auto(workspace: &Path) -> Result<Self> {
-        let mut gate = Self::new(workspace, Some(auto_scope()), "auto-scope")?;
-        gate.signed_scope = Some(ephemeral_signed_scope()?);
+        let gate = Self::new(workspace, Some(auto_scope()), "auto-scope")?;
+        *gate.signed_scope.lock().expect("signed scope lock") = Some(ephemeral_signed_scope()?);
         Ok(gate)
     }
 
@@ -382,9 +405,54 @@ impl Gate {
     /// Layer a verified, Ed25519-signed `qat-scope` capability token over the
     /// inline T0 scope. Even when T0 says `allow`, the call is denied unless the
     /// signed token authorizes `mcp:<action>` on the mapped target.
+    ///
+    /// An operator token may also widen T0 `allowed_operations` to the token's
+    /// grants so a destructive call becomes `review` rather than
+    /// out-of-scope `deny`. The token must still authorise that exact mapped
+    /// action and target before the review call is forwarded.
     pub fn with_signed_scope(mut self, signed: SignedScope) -> Self {
-        self.signed_scope = Some(signed);
+        if signed.is_operator() {
+            if let Some(scope) = &mut self.scope {
+                for operation in signed.brain_operations() {
+                    if !scope
+                        .allowed_operations
+                        .iter()
+                        .any(|existing| existing == &operation)
+                    {
+                        scope.allowed_operations.push(operation);
+                    }
+                }
+            }
+        }
+        *self.signed_scope.lock().expect("signed scope lock") = Some(signed);
         self
+    }
+
+    /// Snapshot of the signed scope layer, if one is configured.
+    pub fn signed_scope(&self) -> Option<SignedScope> {
+        self.signed_scope.lock().expect("signed scope lock").clone()
+    }
+
+    #[cfg(test)]
+    fn replace_signed_scope_for_test(&self, signed: SignedScope) {
+        *self.signed_scope.lock().expect("signed scope lock") = Some(signed);
+    }
+
+    fn refresh_ephemeral_if_needed(&self) {
+        let mut guard = self.signed_scope.lock().expect("signed scope lock");
+        let Some(signed) = guard.as_ref() else {
+            return;
+        };
+        if !signed.is_ephemeral() {
+            return;
+        }
+        let now = unix_now_us();
+        if now + EPHEMERAL_REFRESH_MARGIN_US < signed.expires_at_us() {
+            return;
+        }
+        if let Ok(fresh) = ephemeral_signed_scope() {
+            *guard = Some(fresh);
+        }
     }
 
     /// Layer a compiled qat-immunity wasm filter over the decision path.
@@ -414,10 +482,20 @@ impl Gate {
     }
 
     /// Pin a k-of-n quorum policy that high-risk calls must satisfy.
+    ///
+    /// When an inline scope is already present, T0 operations are widened to
+    /// `*` so a high-risk call is `review` rather than out-of-scope `deny`.
+    /// A valid certificate bound to that exact decision hash can then approve
+    /// the review. Default-deny gates with no scope stay default-deny.
     pub fn with_quorum_policy(mut self, policy: QuorumPolicy) -> Result<Self> {
         policy
             .validate()
             .map_err(|reason| anyhow!("invalid quorum policy: {reason}"))?;
+        if let Some(scope) = &mut self.scope {
+            if !scope.allowed_operations.iter().any(|entry| entry == "*") {
+                scope.allowed_operations.push("*".to_string());
+            }
+        }
         self.quorum_policy = Some(policy);
         Ok(self)
     }
@@ -426,6 +504,72 @@ impl Gate {
     pub fn with_taint_lattice(mut self) -> Self {
         self.taint_lattice = true;
         self
+    }
+
+    /// Pin an operator tool-class policy. Policy wins over `tools/list`
+    /// annotations and over the tool name.
+    pub fn with_tool_policy(mut self, policy: BTreeMap<String, String>) -> Result<Self> {
+        let mut parsed = BTreeMap::new();
+        for (tool, class) in policy {
+            let class = ToolClass::parse_policy(&class).ok_or_else(|| {
+                anyhow!(
+                    "tool policy for `{tool}` has unknown class `{class}`; expected read, list, recon, write, delete, execute or unclassified"
+                )
+            })?;
+            parsed.insert(tool, class);
+        }
+        self.tool_policy = parsed;
+        Ok(self)
+    }
+
+    /// Record MCP `tools/list` annotations. Only destructive hints are kept;
+    /// a child cannot grant itself read, list or recon.
+    pub fn observe_tools_list(&self, result: &Value) {
+        let Some(tools) = result.get("tools").and_then(Value::as_array) else {
+            return;
+        };
+        let Ok(mut hints) = self.tool_hints.lock() else {
+            return;
+        };
+        for tool in tools {
+            let Some(name) = tool.get("name").and_then(Value::as_str) else {
+                continue;
+            };
+            if let Some(class) = class_from_annotations(name, tool.get("annotations")) {
+                hints.insert(name.to_string(), class);
+            }
+        }
+    }
+
+    fn classify_call(&self, tool: &str) -> (ToolClass, String, &'static str) {
+        if let Some(class) = self.tool_policy.get(tool) {
+            return (*class, class.action_name(tool), "policy");
+        }
+        if let Ok(hints) = self.tool_hints.lock() {
+            if let Some(class) = hints.get(tool) {
+                if matches!(
+                    class,
+                    ToolClass::Execute | ToolClass::Delete | ToolClass::Write
+                ) {
+                    return (*class, class.action_name(tool), "annotations");
+                }
+            }
+        }
+        // Name keywords may still raise a tool to a destructive class. They
+        // never classify a tool as read, list or recon.
+        let (keyword_class, _) = classify_tool(tool);
+        match keyword_class {
+            ToolClass::Execute | ToolClass::Delete | ToolClass::Write => (
+                keyword_class,
+                keyword_class.action_name(tool),
+                "name-destructive",
+            ),
+            _ => (
+                ToolClass::Unknown,
+                unclassified_action(tool),
+                "unclassified",
+            ),
+        }
     }
 
     /// Deny mediated path arguments that resolve inside `home`.
@@ -452,12 +596,16 @@ impl Gate {
         meta: Option<&Value>,
     ) -> GateOutcome {
         let started = Instant::now();
+        let (class, action, class_source) = self.classify_call(tool.trim());
         let mapped = map_tool_call(
             &self.workspace_root,
             tool,
             arguments,
             self.policy == "auto-scope",
+            class,
+            action,
         );
+        let _ = class_source;
         let tool = tool.trim().to_string();
 
         let mut attributes = BTreeMap::new();
@@ -488,9 +636,14 @@ impl Gate {
                 decision.decision_hash = decision.compute_hash();
             }
         }
+        let t0_decision_hash = decision.decision_hash.clone();
+        let t0_verdict = decision.verdict;
+        self.refresh_ephemeral_if_needed();
+        let signed = self.signed_scope();
         let mut scope_token_id: Option<String> = None;
         let mut signed_scope_ran = false;
-        if let Some(signed) = &self.signed_scope {
+        let mut operator_token_covers_review = false;
+        if let Some(signed) = &signed {
             signed_scope_ran = true;
             if decision.verdict == Verdict::Allow {
                 match signed.authorize(mapped.action.as_deref(), mapped.target.as_deref()) {
@@ -512,6 +665,14 @@ impl Gate {
                         decision.decision_hash = decision.compute_hash();
                     }
                 }
+            } else if decision.verdict == Verdict::Review && signed.is_operator() {
+                if signed
+                    .authorize(mapped.action.as_deref(), mapped.target.as_deref())
+                    .is_ok()
+                {
+                    operator_token_covers_review = true;
+                    scope_token_id = Some(signed.token_id().to_string());
+                }
             }
         }
         // k-of-n quorum: high-risk (write/delete/execute/unclassified) calls
@@ -519,7 +680,12 @@ impl Gate {
         let mut quorum: Option<QuorumLayerEvidence> = None;
         if let Some(policy) = &self.quorum_policy {
             if is_high_risk_call(&mapped) {
-                quorum = Some(apply_quorum_layer(policy, &mut decision, meta));
+                quorum = Some(apply_quorum_layer(
+                    policy,
+                    &mut decision,
+                    meta,
+                    &t0_decision_hash,
+                ));
             }
         }
         // qat-flow taint lattice over a trace assembled from this call's
@@ -545,6 +711,43 @@ impl Gate {
             .iter()
             .find(|rule| rule.matches(&tool, mapped.target.as_deref()))
             .cloned();
+        let mut approved_by = None;
+        if t0_verdict == Verdict::Review
+            && decision.verdict == Verdict::Review
+            && capsule_rule.is_none()
+        {
+            let quorum_ok = quorum.as_ref().is_some_and(|layer| layer.valid);
+            let quorum_required = self.quorum_policy.is_some() && is_high_risk_call(&mapped);
+            let approved = if quorum_required {
+                quorum_ok
+            } else {
+                operator_token_covers_review || quorum_ok
+            };
+            if approved {
+                let authority = if quorum_ok {
+                    "quorum-certificate".to_string()
+                } else {
+                    format!(
+                        "operator-scope-token:{}",
+                        scope_token_id.as_deref().unwrap_or("unknown")
+                    )
+                };
+                decision.verdict = Verdict::Allow;
+                decision.reasons.push(format!(
+                    "approval: {authority} authorised T0 decision {t0_decision_hash}"
+                ));
+                decision
+                    .evidence_refs
+                    .push(format!("qat-approval:{authority}"));
+                if let Some(token_id) = &scope_token_id {
+                    decision
+                        .evidence_refs
+                        .push(format!("qat-scope-token:{token_id}"));
+                }
+                decision.decision_hash = decision.compute_hash();
+                approved_by = Some(authority);
+            }
+        }
         let blocked = !matches!(decision.verdict, Verdict::Allow) || capsule_rule.is_some();
 
         let evidence_refs = decision.evidence_refs.clone();
@@ -564,6 +767,8 @@ impl Gate {
             immunity,
             quorum,
             taint,
+            t0_decision_hash,
+            approved_by,
         }
     }
 
@@ -599,9 +804,10 @@ fn apply_quorum_layer(
     policy: &QuorumPolicy,
     decision: &mut Decision,
     meta: Option<&Value>,
+    bound_hash: &str,
 ) -> QuorumLayerEvidence {
     let policy_hash = policy.policy_hash();
-    let bound_hash = decision.decision_hash.clone();
+    let bound_hash = bound_hash.to_string();
     let mut evidence = QuorumLayerEvidence {
         required: true,
         valid: false,
@@ -1012,6 +1218,7 @@ struct SignedScopeInner {
     kind: SignedScopeKind,
     token_id: String,
     expires_at_us: i64,
+    operations: Vec<String>,
 }
 
 enum SignedScopeKind {
@@ -1056,6 +1263,30 @@ impl SignedScope {
     /// Exclusive expiry instant (Unix microseconds) of the signed token.
     pub fn expires_at_us(&self) -> i64 {
         self.inner.expires_at_us
+    }
+
+    /// True for an operator-minted token loaded from `--scope-token`.
+    pub fn is_operator(&self) -> bool {
+        matches!(self.inner.kind, SignedScopeKind::Engine { .. })
+    }
+
+    /// True for the per-run ephemeral auto-scope token.
+    pub fn is_ephemeral(&self) -> bool {
+        matches!(self.inner.kind, SignedScopeKind::Ephemeral { .. })
+    }
+
+    /// Token operations mapped onto T0 action names (`mcp:write` → `write`).
+    pub fn brain_operations(&self) -> Vec<String> {
+        self.inner
+            .operations
+            .iter()
+            .map(|operation| {
+                operation
+                    .strip_prefix("mcp:")
+                    .unwrap_or(operation)
+                    .to_string()
+            })
+            .collect()
     }
 
     /// Authorize `mcp:<action>` on the mapped target with the signed token.
@@ -1165,6 +1396,13 @@ fn verify_scope_token_with_key(
 /// token mirroring the auto-scope grant. Returns the token and its signing key
 /// (the key is never persisted).
 pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, SigningKey)> {
+    mint_ephemeral_scope_token_with_ttl(now_us, EPHEMERAL_SCOPE_TTL_SECS)
+}
+
+fn mint_ephemeral_scope_token_with_ttl(
+    now_us: i64,
+    ttl_secs: i64,
+) -> Result<(CapabilityToken, SigningKey)> {
     let seed: [u8; 32] = rand::random();
     let signing_key = SigningKey::from_bytes(&seed);
     let verifying_key = signing_key.verifying_key();
@@ -1184,7 +1422,7 @@ pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, Signi
             ],
         },
         not_before_us: now_us,
-        expires_at_us: now_us + EPHEMERAL_SCOPE_TTL_SECS * 1_000_000,
+        expires_at_us: now_us + ttl_secs * 1_000_000,
         signature: String::new(),
     };
     let payload = token
@@ -1198,8 +1436,12 @@ pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, Signi
 
 /// Mint and verify the ephemeral signed scope used by `Gate::auto`.
 pub fn ephemeral_signed_scope() -> Result<SignedScope> {
+    ephemeral_signed_scope_with_ttl(EPHEMERAL_SCOPE_TTL_SECS)
+}
+
+fn ephemeral_signed_scope_with_ttl(ttl_secs: i64) -> Result<SignedScope> {
     let now_us = unix_now_us();
-    let (token, signing_key) = mint_ephemeral_scope_token(now_us)?;
+    let (token, signing_key) = mint_ephemeral_scope_token_with_ttl(now_us, ttl_secs)?;
     let verifying_key = signing_key.verifying_key();
     verify_scope_token_with_key(&token, &verifying_key, now_us)
         .map_err(|reason| anyhow!("ephemeral auto-scope token failed verification: {reason}"))?;
@@ -1208,11 +1450,12 @@ pub fn ephemeral_signed_scope() -> Result<SignedScope> {
     Ok(SignedScope {
         inner: Arc::new(SignedScopeInner {
             kind: SignedScopeKind::Ephemeral {
-                token,
+                token: token.clone(),
                 verifying_key,
             },
             token_id,
             expires_at_us,
+            operations: token.grants.operations.clone(),
         }),
     })
 }
@@ -1296,6 +1539,7 @@ pub fn load_signed_scope(home: &Path, token_path: &Path) -> Result<SignedScope> 
             },
             token_id: token.id,
             expires_at_us: token.expires_at_us,
+            operations: token.grants.operations.clone(),
         }),
     })
 }
@@ -1434,6 +1678,12 @@ pub struct GateOutcome {
     pub quorum: Option<QuorumLayerEvidence>,
     /// qat-flow taint evidence when the layer is configured.
     pub taint: Option<TaintLayerEvidence>,
+    /// BLAKE3 hash of the T0 decision before approval or quorum mutation.
+    /// Quorum certificates must bind to this hash.
+    pub t0_decision_hash: String,
+    /// Authority that approved a review call, if any
+    /// (`operator-scope-token:<id>` or `quorum-certificate`).
+    pub approved_by: Option<String>,
 }
 
 impl GateOutcome {
@@ -1522,6 +1772,8 @@ impl GateOutcome {
             "target": self.target,
             "policy": self.policy,
             "evidence_refs": self.evidence_refs,
+            "t0_decision_hash": self.t0_decision_hash,
+            "approved_by": self.approved_by,
         });
         if let Some(rule) = &self.capsule_rule {
             data["capsule_blocked"] = json!(true);
@@ -1789,6 +2041,13 @@ pub fn append_decision_record(
     );
     if let Some(token_id) = &outcome.scope_token_id {
         attributes.insert("scope_token_id".to_string(), json!(token_id));
+    }
+    attributes.insert(
+        "t0_decision_hash".to_string(),
+        json!(outcome.t0_decision_hash),
+    );
+    if let Some(approved_by) = &outcome.approved_by {
+        attributes.insert("approved_by".to_string(), json!(approved_by));
     }
     if let Some(immunity) = &outcome.immunity {
         attributes.insert(
@@ -2101,10 +2360,15 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         gate = gate.with_taint_lattice();
         eprintln!("qat proxy: qat-flow taint lattice ACTIVE — SECRET sources may not flow to egress sinks");
     }
+    if let Some(path) = &args.tool_policy {
+        let policy = load_tool_policy(path)?;
+        gate = gate.with_tool_policy(policy)?;
+        eprintln!("qat proxy: tool-class policy ACTIVE — {}", path.display());
+    }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
     let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
-    if let Some(signed) = &gate.signed_scope {
+    if let Some(signed) = gate.signed_scope() {
         eprintln!(
             "qat proxy: signed qat-scope layer ACTIVE — Ed25519 token {} (expires_at_us {}); every allowed tools/call must also pass it",
             signed.token_id(),
@@ -2124,10 +2388,10 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .spawn()
         .with_context(|| format!("spawning MCP server `{}`", args.command.join(" ")))?;
 
-    let mut child_stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| anyhow!("MCP server stdin pipe was not created"))?;
+    let child_stdin =
+        Arc::new(Mutex::new(Some(child.stdin.take().ok_or_else(|| {
+            anyhow!("MCP server stdin pipe was not created")
+        })?)));
     let child_stdout = child
         .stdout
         .take()
@@ -2137,38 +2401,171 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .take()
         .ok_or_else(|| anyhow!("MCP server stderr pipe was not created"))?;
 
-    // Relay child stdout byte-for-byte, preserving line boundaries, and keep a
-    // bounded copy so forwarded tools/call responses can be committed as
-    // `tool_result` records at session end.
-    let captured_stdout: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
-    let stdout_for_capture = Arc::clone(&captured_stdout);
-    let stdout_handle = thread::spawn(move || {
-        let mut reader = BufReader::new(child_stdout);
-        let mut buffer = Vec::new();
-        loop {
-            buffer.clear();
-            match reader.read_until(b'\n', &mut buffer) {
-                Ok(0) => break,
-                Ok(_) => {
-                    if let Ok(mut store) = stdout_for_capture.lock() {
-                        let stored: usize = store.iter().map(Vec::len).sum();
-                        if stored + buffer.len() <= 4 * 1024 * 1024 {
-                            store.push(buffer.clone());
+    let pending_calls: Arc<Mutex<BTreeMap<String, ForwardedCall>>> =
+        Arc::new(Mutex::new(BTreeMap::new()));
+    let ledger_index = Arc::new(Mutex::new(0usize));
+    let last_node: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+    let result_records = Arc::new(Mutex::new(0usize));
+    let list_wait: Arc<(Mutex<BTreeSet<String>>, Condvar)> =
+        Arc::new((Mutex::new(BTreeSet::new()), Condvar::new()));
+    let other_blocked_child = Arc::new(Mutex::new(0usize));
+    let child_fatal: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+
+    // Relay child stdout, screening server-to-agent requests, and commit
+    // `tool_result` records as soon as a forwarded call is answered.
+    let stdout_handle = {
+        let gate = gate.clone();
+        let runtime = runtime.clone();
+        let session_id = session_id.clone();
+        let pending_calls = Arc::clone(&pending_calls);
+        let ledger_index = Arc::clone(&ledger_index);
+        let last_node = Arc::clone(&last_node);
+        let result_records = Arc::clone(&result_records);
+        let other_blocked_child = Arc::clone(&other_blocked_child);
+        let child_fatal = Arc::clone(&child_fatal);
+        let child_stdin = Arc::clone(&child_stdin);
+        let list_wait_for_stdout = Arc::clone(&list_wait);
+        thread::spawn(move || {
+            let mut reader = BufReader::new(child_stdout);
+            let mut buffer = Vec::new();
+            loop {
+                match read_bounded_line(&mut reader, &mut buffer, MAX_JSONRPC_LINE_BYTES) {
+                    Ok(BoundedLine::Eof) => break,
+                    Ok(BoundedLine::TooLong) => {
+                        eprintln!(
+                            "qat proxy: dropped oversized child stdout line (limit {MAX_JSONRPC_LINE_BYTES} bytes)"
+                        );
+                        fail_pending_calls(
+                            &pending_calls,
+                            "QAT blocked: MCP server response exceeds the JSON-RPC line limit; the frame was not relayed",
+                        );
+                        continue;
+                    }
+                    Ok(BoundedLine::Line) => {
+                        if let Ok(value) = serde_json::from_slice::<Value>(trim_end_ascii(&buffer))
+                        {
+                            match screen_child_stdout(&gate, &value) {
+                                Screen::Blocked {
+                                    outcome,
+                                    response,
+                                    note,
+                                } => {
+                                    let index = {
+                                        let mut guard =
+                                            ledger_index.lock().expect("ledger index lock");
+                                        *guard += 1;
+                                        *guard
+                                    };
+                                    let parent = last_node.lock().expect("last node lock").clone();
+                                    match append_decision_record(
+                                        &runtime,
+                                        &session_id,
+                                        index,
+                                        &outcome,
+                                        parent.as_deref(),
+                                        None,
+                                    ) {
+                                        Ok(node) => {
+                                            *last_node.lock().expect("last node lock") =
+                                                Some(node.id);
+                                        }
+                                        Err(error) => {
+                                            // Fail closed: a child denial without evidence
+                                            // must not leave the session looking successful.
+                                            if let Ok(mut fatal) = child_fatal.lock() {
+                                                if fatal.is_none() {
+                                                    *fatal = Some(format!(
+                                                        "recording child-request denial failed: {error:#}"
+                                                    ));
+                                                }
+                                            }
+                                            eprintln!(
+                                                "qat proxy: child-request denial was not recorded — {error:#}"
+                                            );
+                                        }
+                                    }
+                                    if let Ok(mut stdin) = child_stdin.lock() {
+                                        if let Some(stdin) = stdin.as_mut() {
+                                            let _ = write_json_to(stdin, &response);
+                                        }
+                                    }
+                                    if let Ok(mut count) = other_blocked_child.lock() {
+                                        *count += 1;
+                                    }
+                                    eprintln!("qat proxy: {note}");
+                                    continue;
+                                }
+                                Screen::Forward(_) => {
+                                    if let Some(result) = value.get("result") {
+                                        if result.get("tools").is_some() {
+                                            gate.observe_tools_list(result);
+                                            if let Some(id) = value.get("id") {
+                                                let key =
+                                                    serde_json::to_string(id).unwrap_or_default();
+                                                if let Ok(mut pending) =
+                                                    list_wait_for_stdout.0.lock()
+                                                {
+                                                    pending.remove(&key);
+                                                }
+                                                list_wait_for_stdout.1.notify_all();
+                                            }
+                                        }
+                                    }
+                                    if value.get("method").is_none() {
+                                        if let Some(request_id) = value.get("id") {
+                                            let key = serde_json::to_string(request_id)
+                                                .unwrap_or_default();
+                                            let call = pending_calls
+                                                .lock()
+                                                .ok()
+                                                .and_then(|mut pending| pending.remove(&key));
+                                            if let Some(call) = call {
+                                                match append_tool_result_record(
+                                                    &runtime,
+                                                    &session_id,
+                                                    call.call_index,
+                                                    &call.tool,
+                                                    request_id,
+                                                    &buffer,
+                                                    &call.decision_hash,
+                                                    call.decision_node.as_deref(),
+                                                ) {
+                                                    Ok(_) => {
+                                                        if let Ok(mut count) = result_records.lock()
+                                                        {
+                                                            *count += 1;
+                                                        }
+                                                    }
+                                                    Err(error) => {
+                                                        eprintln!(
+                                                            "qat proxy: recording tool_result failed — {error:#}"
+                                                        );
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
-                    }
-                    let stdout = std::io::stdout();
-                    let mut lock = stdout.lock();
-                    if lock.write_all(&buffer).is_err() {
+                        let stdout = std::io::stdout();
+                        let mut lock = stdout.lock();
+                        if lock.write_all(&buffer).is_err() {
+                            let _ = lock.flush();
+                            break;
+                        }
                         let _ = lock.flush();
-                        break;
                     }
-                    let _ = lock.flush();
+                    Err(error) if error.kind() == ErrorKind::Interrupted => continue,
+                    Err(_) => break,
                 }
-                Err(error) if error.kind() == ErrorKind::Interrupted => continue,
-                Err(_) => break,
             }
-        }
-    });
+            if let Ok(mut pending) = list_wait_for_stdout.0.lock() {
+                pending.clear();
+            }
+            list_wait_for_stdout.1.notify_all();
+        })
+    };
 
     // Capture child stderr (bounded) and relay it to our stderr as well.
     let captured_stderr: Arc<Mutex<Vec<u8>>> = Arc::new(Mutex::new(Vec::new()));
@@ -2204,23 +2601,33 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     let mut allowed = 0usize;
     let mut blocked = 0usize;
     let mut other_blocked = 0usize;
-    let mut ledger_index = 0usize;
     let mut rejected_lines = 0usize;
-    let mut last_node: Option<String> = None;
     let mut fatal: Option<anyhow::Error> = None;
-    // Forwarded tools/call requests awaiting a child response, keyed by the
-    // canonical JSON encoding of the JSON-RPC id.
-    let mut pending_calls: BTreeMap<String, ForwardedCall> = BTreeMap::new();
 
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let mut line: Vec<u8> = Vec::new();
 
     'read: loop {
-        line.clear();
-        match reader.read_until(b'\n', &mut line) {
-            Ok(0) => break,
-            Ok(_) => {}
+        if child_fatal
+            .lock()
+            .ok()
+            .and_then(|guard| guard.clone())
+            .is_some()
+        {
+            break;
+        }
+        match read_bounded_line(&mut reader, &mut line, MAX_JSONRPC_LINE_BYTES) {
+            Ok(BoundedLine::Eof) => break,
+            Ok(BoundedLine::TooLong) => {
+                write_json_line(&oversized_line_error());
+                rejected_lines += 1;
+                eprintln!(
+                    "qat proxy: rejected oversized JSON-RPC line (limit {MAX_JSONRPC_LINE_BYTES} bytes) — not forwarded"
+                );
+                continue;
+            }
+            Ok(BoundedLine::Line) => {}
             Err(error) if error.kind() == ErrorKind::Interrupted => continue,
             Err(error) => {
                 fatal = Some(anyhow!("reading agent stdin: {error}"));
@@ -2228,6 +2635,38 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
             }
         }
         if line.iter().all(u8::is_ascii_whitespace) {
+            continue;
+        }
+        let duplicate_scan = scan_duplicate_keys(trim_end_ascii(&line));
+        if duplicate_scan != DuplicateKeyScan::Clean {
+            let id = serde_json::from_slice::<Value>(trim_end_ascii(&line))
+                .ok()
+                .and_then(|value| value.get("id").cloned())
+                .unwrap_or(Value::Null);
+            let (message, note) = match duplicate_scan {
+                DuplicateKeyScan::Duplicate => (
+                    "QAT blocked: JSON-RPC line contains a duplicate object key; the line was not forwarded to the MCP server",
+                    "qat proxy: rejected JSON-RPC line with a duplicate object key — not forwarded",
+                ),
+                DuplicateKeyScan::Unparseable => (
+                    "QAT blocked: JSON-RPC line could not be scanned for duplicate object keys; the line was not forwarded to the MCP server",
+                    "qat proxy: rejected JSON-RPC line the duplicate-key checker could not parse — not forwarded",
+                ),
+                DuplicateKeyScan::Clean => {
+                    unreachable!("clean lines skip the duplicate-key rejection path")
+                }
+            };
+            let response = json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "error": {
+                    "code": -32700,
+                    "message": message
+                }
+            });
+            write_json_line(&response);
+            rejected_lines += 1;
+            eprintln!("{note}");
             continue;
         }
         let parsed: Value = match serde_json::from_slice(trim_end_ascii(&line)) {
@@ -2265,7 +2704,12 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     response,
                     note,
                 } => {
-                    ledger_index += 1;
+                    let index = {
+                        let mut guard = ledger_index.lock().expect("ledger index lock");
+                        *guard += 1;
+                        *guard
+                    };
+                    let parent = last_node.lock().expect("last node lock").clone();
                     let is_tool_call = value
                         .get("method")
                         .and_then(Value::as_str)
@@ -2274,12 +2718,14 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        ledger_index,
+                        index,
                         &outcome,
-                        last_node.as_deref(),
+                        parent.as_deref(),
                         None,
                     ) {
-                        Ok(node) => last_node = Some(node.id),
+                        Ok(node) => {
+                            *last_node.lock().expect("last node lock") = Some(node.id);
+                        }
                         Err(error) => {
                             // Fail closed: no evidence, no forwarded action.
                             let id = value.get("id").cloned().unwrap_or(Value::Null);
@@ -2309,29 +2755,34 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
                     eprintln!("qat proxy: {note}");
                 }
                 Screen::Forward(Some(outcome)) => {
-                    ledger_index += 1;
+                    let index = {
+                        let mut guard = ledger_index.lock().expect("ledger index lock");
+                        *guard += 1;
+                        *guard
+                    };
+                    let parent = last_node.lock().expect("last node lock").clone();
                     decisions += 1;
                     let request_id = value.get("id").cloned().unwrap_or(Value::Null);
                     let request_key = serde_json::to_string(&request_id).unwrap_or_default();
                     match append_decision_record(
                         &runtime,
                         &session_id,
-                        ledger_index,
+                        index,
                         &outcome,
-                        last_node.as_deref(),
+                        parent.as_deref(),
                         None,
                     ) {
                         Ok(node) => {
-                            pending_calls.insert(
+                            pending_calls.lock().expect("pending calls lock").insert(
                                 request_key,
                                 ForwardedCall {
-                                    call_index: ledger_index,
+                                    call_index: index,
                                     tool: outcome.tool.clone(),
                                     decision_hash: outcome.decision.decision_hash.clone(),
                                     decision_node: Some(node.id.clone()),
                                 },
                             );
-                            last_node = Some(node.id);
+                            *last_node.lock().expect("last node lock") = Some(node.id);
                         }
                         Err(error) => {
                             let id = request_id;
@@ -2353,18 +2804,73 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         }
 
         if forward {
-            if let Err(error) = write_forwarded(&mut child_stdin, &line) {
+            if let Some(method) = value.get("method").and_then(Value::as_str) {
+                if normalized_method(method) == "tools/call" {
+                    let again = evaluate_tool_call(&gate, value);
+                    if again.blocked {
+                        let id = value.get("id").cloned().unwrap_or(Value::Null);
+                        let response = again.rpc_error(&id);
+                        write_json_line(&response);
+                        eprintln!(
+                            "qat proxy: blocked tools/call `{}` on pre-forward recheck",
+                            tool_label(&again.tool)
+                        );
+                        continue;
+                    }
+                }
+            }
+            let list_key = value
+                .get("method")
+                .and_then(Value::as_str)
+                .filter(|method| normalized_method(method) == "tools/list")
+                .and_then(|_| value.get("id"))
+                .map(|id| serde_json::to_string(id).unwrap_or_default());
+            if let Some(key) = &list_key {
+                if let Ok(mut pending) = list_wait.0.lock() {
+                    pending.insert(key.clone());
+                }
+            }
+            let write_result = child_stdin
+                .lock()
+                .map_err(|_| std::io::Error::other("child stdin lock poisoned"))
+                .and_then(|mut stdin| {
+                    let stdin = stdin.as_mut().ok_or_else(|| {
+                        std::io::Error::other("MCP server stdin was already closed")
+                    })?;
+                    write_forwarded(stdin, &line)
+                });
+            if let Err(error) = write_result {
                 fatal = Some(anyhow!(
                     "forwarding a message to the MCP server failed: {error}"
                 ));
                 break;
             }
+            if let Some(key) = list_key {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                if let Ok(mut pending) = list_wait.0.lock() {
+                    while pending.contains(&key) {
+                        let now = Instant::now();
+                        if now >= deadline {
+                            break;
+                        }
+                        match list_wait.1.wait_timeout(pending, deadline - now) {
+                            Ok((guard, _)) => pending = guard,
+                            Err(_) => break,
+                        }
+                    }
+                }
+            }
         }
     }
 
     // Close the child's stdin and let it finish; its stdout/stderr threads drain
-    // the pipes so this cannot deadlock on a full pipe.
-    let _ = child_stdin.flush();
+    // the pipes so this cannot deadlock on a full pipe. Take the handle out of
+    // the mutex so the stdout thread's clone cannot keep the pipe open.
+    if let Ok(mut stdin) = child_stdin.lock() {
+        if let Some(mut handle) = stdin.take() {
+            let _ = handle.flush();
+        }
+    }
     drop(child_stdin);
 
     let status = match child.wait() {
@@ -2378,60 +2884,26 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     };
     let _ = stdout_handle.join();
     let _ = stderr_handle.join();
+    if fatal.is_none() {
+        if let Ok(guard) = child_fatal.lock() {
+            if let Some(message) = guard.as_ref() {
+                fatal = Some(anyhow!(message.clone()));
+            }
+        }
+    }
 
-    // Commit a signed `tool_result` for every relayed child response that
-    // answers a forwarded tools/call (best-effort correlation by JSON-RPC id).
-    let mut result_records = 0usize;
-    {
-        let captured = captured_stdout
-            .lock()
-            .map(|store| store.clone())
-            .unwrap_or_default();
-        for raw in &captured {
-            let Ok(response) = serde_json::from_slice::<Value>(trim_end_ascii(raw)) else {
-                continue;
-            };
-            let Some(object) = response.as_object() else {
-                continue;
-            };
-            if object.contains_key("method") {
-                continue;
-            }
-            let Some(request_id) = object.get("id") else {
-                continue;
-            };
-            let key = serde_json::to_string(request_id).unwrap_or_default();
-            let Some(call) = pending_calls.remove(&key) else {
-                continue;
-            };
-            match append_tool_result_record(
-                &runtime,
-                &session_id,
-                call.call_index,
-                &call.tool,
-                request_id,
-                raw,
-                &call.decision_hash,
-                call.decision_node.as_deref(),
-            ) {
-                Ok(node) => {
-                    result_records += 1;
-                    let _ = node;
-                }
-                Err(error) => {
-                    eprintln!("qat proxy: recording tool_result failed — {error:#}");
-                    if fatal.is_none() {
-                        fatal = Some(error);
-                    }
-                }
-            }
-        }
-        if !pending_calls.is_empty() {
-            eprintln!(
-                "qat proxy: {} forwarded tools/call request(s) had no correlatable child response; no tool_result record was written for them",
-                pending_calls.len()
-            );
-        }
+    let result_records = result_records.lock().map(|count| *count).unwrap_or(0);
+    if let Ok(child_blocked) = other_blocked_child.lock() {
+        other_blocked += *child_blocked;
+    }
+    let unanswered = pending_calls
+        .lock()
+        .map(|pending| pending.len())
+        .unwrap_or(0);
+    if unanswered > 0 {
+        eprintln!(
+            "qat proxy: {unanswered} forwarded tools/call request(s) had no correlatable child response; no tool_result record was written for them"
+        );
     }
 
     let child_stderr_bytes = captured_stderr.lock().map(|store| store.len()).unwrap_or(0);
@@ -2572,6 +3044,147 @@ fn tool_label(tool: &str) -> &str {
     }
 }
 
+enum BoundedLine {
+    Eof,
+    Line,
+    TooLong,
+}
+
+/// Read one newline-delimited frame, refusing lines longer than `max` bytes.
+fn read_bounded_line<R: BufRead>(
+    reader: &mut R,
+    buf: &mut Vec<u8>,
+    max: usize,
+) -> std::io::Result<BoundedLine> {
+    buf.clear();
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            return Ok(if buf.is_empty() {
+                BoundedLine::Eof
+            } else {
+                BoundedLine::Line
+            });
+        }
+        if let Some(offset) = available.iter().position(|byte| *byte == b'\n') {
+            let take = offset + 1;
+            if buf.len() + take > max {
+                reader.consume(take);
+                buf.clear();
+                return Ok(BoundedLine::TooLong);
+            }
+            buf.extend_from_slice(&available[..take]);
+            reader.consume(take);
+            return Ok(BoundedLine::Line);
+        }
+        if buf.len() + available.len() > max {
+            let consume = available.len();
+            reader.consume(consume);
+            // Drain the rest of the oversized frame so the next read starts clean.
+            loop {
+                let rest = reader.fill_buf()?;
+                if rest.is_empty() {
+                    break;
+                }
+                if let Some(offset) = rest.iter().position(|byte| *byte == b'\n') {
+                    reader.consume(offset + 1);
+                    break;
+                }
+                let n = rest.len();
+                reader.consume(n);
+            }
+            buf.clear();
+            return Ok(BoundedLine::TooLong);
+        }
+        buf.extend_from_slice(available);
+        let consume = available.len();
+        reader.consume(consume);
+    }
+}
+
+fn oversized_line_error() -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "id": Value::Null,
+        "error": {
+            "code": -32700,
+            "message": format!(
+                "QAT blocked: JSON-RPC line exceeds {MAX_JSONRPC_LINE_BYTES} bytes; the line was not forwarded"
+            )
+        }
+    })
+}
+
+/// Answer every forwarded call still waiting on the child. Used when a child
+/// stdout frame is dropped, so the agent is not left waiting for a response
+/// that will never arrive.
+fn fail_pending_calls(pending_calls: &Mutex<BTreeMap<String, ForwardedCall>>, message: &str) {
+    let pending = match pending_calls.lock() {
+        Ok(mut guard) => std::mem::take(&mut *guard),
+        Err(_) => return,
+    };
+    if pending.is_empty() {
+        write_json_line(&json!({
+            "jsonrpc": "2.0",
+            "id": Value::Null,
+            "error": {
+                "code": BLOCKED_ERROR_CODE,
+                "message": message
+            }
+        }));
+        return;
+    }
+    for (key, _) in pending {
+        let id = serde_json::from_str::<Value>(&key).unwrap_or(Value::Null);
+        write_json_line(&json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "error": {
+                "code": BLOCKED_ERROR_CODE,
+                "message": message
+            }
+        }));
+    }
+}
+
+/// Screen one child-to-agent stdout frame. Responses and notifications are
+/// relayed. Child-initiated requests other than `ping` are default-denied.
+fn screen_child_stdout(gate: &Gate, value: &Value) -> Screen {
+    let Some(object) = value.as_object() else {
+        return Screen::Forward(None);
+    };
+    let Some(method) = object.get("method").and_then(Value::as_str) else {
+        return Screen::Forward(None);
+    };
+    if object.get("id").is_none() {
+        return Screen::Forward(None);
+    }
+    let normalized = normalized_method(method);
+    if normalized == "ping" {
+        return Screen::Forward(None);
+    }
+    let id = object.get("id").cloned().unwrap_or(Value::Null);
+    let params = object.get("params").cloned().unwrap_or(Value::Null);
+    let outcome = gate.forced_deny(
+        method,
+        &params,
+        format!(
+            "method: child-initiated `{method}` is not relayed by qat proxy (default-deny on the server-to-agent direction)"
+        ),
+    );
+    let response = outcome.rpc_error(&id);
+    let note = format!(
+        "blocked child MCP request `{}` decision={}",
+        truncate_chars(method, 64),
+        outcome.decision.decision_hash
+    );
+    Screen::Blocked {
+        outcome,
+        response,
+        note,
+    }
+}
+
 fn trim_end_ascii(bytes: &[u8]) -> &[u8] {
     let mut end = bytes.len();
     while end > 0 && bytes[end - 1].is_ascii_whitespace() {
@@ -2581,14 +3194,17 @@ fn trim_end_ascii(bytes: &[u8]) -> &[u8] {
 }
 
 fn write_json_line(value: &Value) {
-    let Ok(mut text) = serde_json::to_string(value) else {
-        return;
-    };
-    text.push('\n');
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
-    let _ = lock.write_all(text.as_bytes());
-    let _ = lock.flush();
+    let _ = write_json_to(&mut lock, value);
+}
+
+fn write_json_to(writer: &mut impl Write, value: &Value) -> std::io::Result<()> {
+    let mut text = serde_json::to_string(value)
+        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))?;
+    text.push('\n');
+    writer.write_all(text.as_bytes())?;
+    writer.flush()
 }
 
 fn write_forwarded(stdin: &mut impl Write, bytes: &[u8]) -> std::io::Result<()> {
@@ -2660,6 +3276,107 @@ enum ToolClass {
     Unknown,
 }
 
+impl ToolClass {
+    fn parse_policy(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "read" => Some(Self::Read),
+            "list" => Some(Self::List),
+            "recon" | "web" => Some(Self::Web),
+            "write" => Some(Self::Write),
+            "delete" => Some(Self::Delete),
+            "execute" => Some(Self::Execute),
+            "unclassified" | "unknown" => Some(Self::Unknown),
+            _ => None,
+        }
+    }
+
+    fn action_name(self, tool: &str) -> String {
+        match self {
+            Self::Execute => "execute".to_string(),
+            Self::Delete => "delete".to_string(),
+            Self::Write => "write".to_string(),
+            Self::Web => "recon".to_string(),
+            Self::List => "list".to_string(),
+            Self::Read => "read".to_string(),
+            Self::Unknown => unclassified_action(tool),
+        }
+    }
+}
+
+fn unclassified_action(tool: &str) -> String {
+    let sanitized = tool
+        .chars()
+        .map(|ch| {
+            let lower = ch.to_ascii_lowercase();
+            if lower.is_ascii_lowercase()
+                || lower.is_ascii_digit()
+                || matches!(lower, '_' | '-' | '.' | ':' | '/')
+            {
+                lower
+            } else {
+                '_'
+            }
+        })
+        .collect::<String>();
+    let sanitized = sanitized.trim_matches('_').to_string();
+    let sanitized = if sanitized.is_empty() {
+        "unnamed".to_string()
+    } else {
+        truncate_chars(&sanitized, 120)
+    };
+    format!("mcp.{sanitized}")
+}
+
+fn class_from_annotations(tool: &str, annotations: Option<&Value>) -> Option<ToolClass> {
+    let annotations = annotations?.as_object()?;
+    let destructive = annotations
+        .get("destructiveHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let read_only = annotations
+        .get("readOnlyHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let open_world = annotations
+        .get("openWorldHint")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if destructive {
+        let (keyword_class, _) = classify_tool(tool);
+        return Some(match keyword_class {
+            ToolClass::Execute | ToolClass::Delete | ToolClass::Write => keyword_class,
+            _ => ToolClass::Write,
+        });
+    }
+    // readOnlyHint / openWorldHint come from the untrusted child and must
+    // never grant auto-scope read, list or recon.
+    let _ = (read_only, open_world);
+    None
+}
+
+/// Load `{ "tools": { "read_file": "read", ... } }` or a bare name-to-class map.
+pub fn load_tool_policy(path: &Path) -> Result<BTreeMap<String, String>> {
+    let raw = std::fs::read_to_string(path)
+        .with_context(|| format!("reading tool policy {}", path.display()))?;
+    let value: Value = serde_json::from_str(&raw)
+        .with_context(|| format!("parsing tool policy {}", path.display()))?;
+    let map = value.get("tools").cloned().unwrap_or(value);
+    let object = map.as_object().ok_or_else(|| {
+        anyhow!(
+            "tool policy {} must be an object of tool name to class",
+            path.display()
+        )
+    })?;
+    let mut policy = BTreeMap::new();
+    for (tool, class) in object {
+        let class = class
+            .as_str()
+            .ok_or_else(|| anyhow!("tool policy class for `{tool}` must be a string"))?;
+        policy.insert(tool.clone(), class.to_string());
+    }
+    Ok(policy)
+}
+
 struct MappedCall {
     action: Option<String>,
     target: Option<String>,
@@ -2720,39 +3437,20 @@ fn classify_tool(tool: &str) -> (ToolClass, String) {
     if has(WRITE_KEYWORDS) {
         return (ToolClass::Write, "write".to_string());
     }
-    if has(WEB_KEYWORDS) {
-        return (ToolClass::Web, "recon".to_string());
-    }
-    if has(LIST_KEYWORDS) {
-        return (ToolClass::List, "list".to_string());
-    }
-    if has(READ_KEYWORDS) {
-        return (ToolClass::Read, "read".to_string());
-    }
-    let sanitized = tool
-        .chars()
-        .map(|ch| {
-            let lower = ch.to_ascii_lowercase();
-            if lower.is_ascii_lowercase()
-                || lower.is_ascii_digit()
-                || matches!(lower, '_' | '-' | '.' | ':' | '/')
-            {
-                lower
-            } else {
-                '_'
-            }
-        })
-        .collect::<String>();
-    let sanitized = sanitized.trim_matches('_').to_string();
-    let sanitized = if sanitized.is_empty() {
-        "unnamed".to_string()
-    } else {
-        truncate_chars(&sanitized, 120)
-    };
-    (ToolClass::Unknown, format!("mcp.{sanitized}"))
+    // Read/list/recon keywords are intentionally unused: a tool name is not a
+    // class. Destructive keywords remain as a fail-closed upgrade only.
+    let _ = (WEB_KEYWORDS, LIST_KEYWORDS, READ_KEYWORDS);
+    (ToolClass::Unknown, unclassified_action(tool))
 }
 
-fn map_tool_call(workspace: &Path, tool: &str, arguments: &Value, auto_policy: bool) -> MappedCall {
+fn map_tool_call(
+    workspace: &Path,
+    tool: &str,
+    arguments: &Value,
+    auto_policy: bool,
+    class: ToolClass,
+    action: String,
+) -> MappedCall {
     let tool = tool.trim();
     let mut evidence_refs = vec!["mcp:tools/call".to_string()];
     let invalid_name =
@@ -2780,7 +3478,6 @@ fn map_tool_call(workspace: &Path, tool: &str, arguments: &Value, auto_policy: b
         };
     }
 
-    let (class, action) = classify_tool(tool);
     evidence_refs.push(format!("tool:{}", sanitize_ref(tool)));
     let risk = match class {
         ToolClass::Execute => "high",
@@ -2985,6 +3682,21 @@ fn resolve_target(
     walk_failed |= collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0);
     walk_failed |= collect_matching_strings(arguments, is_url_argument_key, &mut url_values, 0);
     walk_failed |= collect_matching_strings(arguments, is_host_argument_key, &mut host_values, 0);
+    if let Ok(strings) = collect_all_strings(arguments) {
+        for text in strings {
+            for token in path_like_tokens(&text) {
+                if token.contains("://") || token.starts_with("//") {
+                    if !url_values.iter().any(|existing| existing == &token) {
+                        url_values.push(token);
+                    }
+                } else if !path_values.iter().any(|existing| existing == &token) {
+                    path_values.push(token);
+                }
+            }
+        }
+    } else {
+        walk_failed = true;
+    }
     if walk_failed {
         // Deep nesting or a malformed target-like container: never let the
         // walker's silence turn into an allow. Synthesise an out-of-scope
@@ -3003,7 +3715,10 @@ fn resolve_target(
 
     for raw in &path_values {
         let trimmed = raw.trim();
-        let candidate = if trimmed.contains("://") || trimmed.starts_with("//") {
+        // A path that merely begins with `//` is a path (UNC / POSIX
+        // implementation-defined root), not a URL. Only an explicit scheme
+        // sends a path-key value through the URL mapper.
+        let candidate = if trimmed.contains("://") {
             match web_target(trimmed, "url", auto_policy) {
                 Some(candidate) => candidate,
                 None => return None,
@@ -3085,7 +3800,49 @@ fn resolve_target(
     }
 }
 
+fn url_scheme(raw: &str) -> Option<String> {
+    let text = raw.trim();
+    let index = text.find("://")?;
+    let scheme = text[..index].trim();
+    if scheme.is_empty()
+        || !scheme
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.'))
+    {
+        return None;
+    }
+    Some(scheme.to_ascii_lowercase())
+}
+
+fn scheme_allowed(scheme: &str) -> bool {
+    matches!(scheme, "http" | "https")
+}
+
 fn web_target(raw: &str, kind: &str, auto_policy: bool) -> Option<ResolvedTarget> {
+    if raw.trim().starts_with("//") {
+        let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+        return Some(ResolvedTarget {
+            target: format!("scheme-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+        });
+    }
+    if let Some(scheme) = url_scheme(raw) {
+        if !scheme_allowed(&scheme) {
+            let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+            return Some(ResolvedTarget {
+                target: format!("scheme-{}.outside.qat", &digest[..16]),
+                evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+            });
+        }
+    } else if kind == "url" {
+        // URL arguments must carry an explicit http(s) scheme. A bare host
+        // belongs on a host key, not a URL key.
+        let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
+        return Some(ResolvedTarget {
+            target: format!("scheme-{}.outside.qat", &digest[..16]),
+            evidence_ref: Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw)))),
+        });
+    }
     let host = extract_host(raw)?;
     let evidence_ref = Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw))));
     if auto_policy && host.ends_with(".workspace.qat") {
@@ -3162,7 +3919,10 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
             }
             match percent_decode(&current) {
                 Some(next) if next != current => {
-                    current = next;
+                    // Percent-decoding can introduce `\` (`%5c`). Normalise
+                    // again so `..%5csecret` is traversal on every platform,
+                    // including Unix where `\` is otherwise a filename byte.
+                    current = next.replace('\\', "/");
                     rounds += 1;
                 }
                 _ => {
@@ -3407,6 +4167,265 @@ pub(crate) fn extract_host(input: &str) -> Option<String> {
     }
 }
 
+fn path_like_tokens(text: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let push = |tokens: &mut Vec<String>, candidate: &str| {
+        let trimmed =
+            candidate.trim_matches(|ch: char| matches!(ch, '"' | '\'' | ',' | ';' | ')' | '('));
+        if trimmed.is_empty() {
+            return;
+        }
+        if looks_like_path_or_url(trimmed) && !tokens.iter().any(|existing| existing == trimmed) {
+            tokens.push(trimmed.to_string());
+        }
+    };
+    push(&mut tokens, text);
+    for part in
+        text.split(|ch: char| ch.is_whitespace() || matches!(ch, '=' | '"' | '\'' | ',' | ';'))
+    {
+        push(&mut tokens, part);
+    }
+    tokens
+}
+
+fn looks_like_path_or_url(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    text.contains("://")
+        || text.starts_with("//")
+        || text.starts_with('/')
+        || text.starts_with('\\')
+        || text.contains('/')
+        || text.contains('\\')
+        || text.contains("..")
+        || lower.contains("%2e")
+        || lower.contains("%2f")
+        || lower.contains("%5c")
+        || (text.len() >= 3
+            && text.as_bytes()[0].is_ascii_alphabetic()
+            && text.as_bytes()[1] == b':'
+            && matches!(text.as_bytes()[2], b'\\' | b'/'))
+}
+
+/// Result of scanning a JSON line for duplicate object keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DuplicateKeyScan {
+    /// The line parsed and every object key is unique.
+    Clean,
+    /// At least one object repeats a key.
+    Duplicate,
+    /// The checker could not parse the line. Callers must fail closed.
+    Unparseable,
+}
+
+/// Scan `input` for duplicate object keys. A parse error is [`DuplicateKeyScan::Unparseable`],
+/// never a clean result: serde may still accept a line this checker cannot parse.
+pub fn scan_duplicate_keys(input: &[u8]) -> DuplicateKeyScan {
+    let mut parser = DuplicateKeyParser {
+        input,
+        index: 0,
+        duplicate: false,
+        depth: 0,
+    };
+    parser.skip_ws();
+    match parser.parse_value() {
+        Ok(()) => {
+            parser.skip_ws();
+            if parser.duplicate {
+                DuplicateKeyScan::Duplicate
+            } else if parser.index != parser.input.len() {
+                DuplicateKeyScan::Unparseable
+            } else {
+                DuplicateKeyScan::Clean
+            }
+        }
+        Err(()) => DuplicateKeyScan::Unparseable,
+    }
+}
+
+/// True when a JSON document contains a duplicate object key at any depth,
+/// or when the duplicate-key checker cannot parse the line.
+/// serde_json keeps the last value; a first-wins parser would see another.
+pub fn json_has_duplicate_keys(input: &[u8]) -> bool {
+    !matches!(scan_duplicate_keys(input), DuplicateKeyScan::Clean)
+}
+
+/// serde_json's default recursion limit. Deeper input fails closed here
+/// instead of overflowing the checker stack.
+const MAX_DUPLICATE_KEY_DEPTH: usize = 128;
+
+struct DuplicateKeyParser<'a> {
+    input: &'a [u8],
+    index: usize,
+    duplicate: bool,
+    depth: usize,
+}
+
+impl<'a> DuplicateKeyParser<'a> {
+    fn skip_ws(&mut self) {
+        while self.index < self.input.len() && self.input[self.index].is_ascii_whitespace() {
+            self.index += 1;
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.input.get(self.index).copied()
+    }
+
+    fn bump(&mut self) -> Option<u8> {
+        let byte = self.peek()?;
+        self.index += 1;
+        Some(byte)
+    }
+
+    fn parse_value(&mut self) -> Result<(), ()> {
+        self.skip_ws();
+        match self.peek() {
+            Some(b'{') => self.parse_object(),
+            Some(b'[') => self.parse_array(),
+            Some(b'"') => self.parse_string().map(|_| ()),
+            Some(b't') => self.expect_literal(b"true"),
+            Some(b'f') => self.expect_literal(b"false"),
+            Some(b'n') => self.expect_literal(b"null"),
+            Some(b'-') | Some(b'0'..=b'9') => self.parse_number(),
+            _ => Err(()),
+        }
+    }
+
+    fn enter(&mut self) -> Result<(), ()> {
+        if self.depth >= MAX_DUPLICATE_KEY_DEPTH {
+            return Err(());
+        }
+        self.depth += 1;
+        Ok(())
+    }
+
+    fn leave(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
+    }
+
+    fn parse_object(&mut self) -> Result<(), ()> {
+        self.enter()?;
+        let result = self.parse_object_body();
+        self.leave();
+        result
+    }
+
+    fn parse_object_body(&mut self) -> Result<(), ()> {
+        self.bump();
+        self.skip_ws();
+        if self.peek() == Some(b'}') {
+            self.bump();
+            return Ok(());
+        }
+        let mut keys = Vec::new();
+        loop {
+            self.skip_ws();
+            let key = self.parse_string()?;
+            if keys.iter().any(|existing| existing == &key) {
+                self.duplicate = true;
+            }
+            keys.push(key);
+            self.skip_ws();
+            if self.bump() != Some(b':') {
+                return Err(());
+            }
+            self.parse_value()?;
+            self.skip_ws();
+            match self.bump() {
+                Some(b',') => continue,
+                Some(b'}') => return Ok(()),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_array(&mut self) -> Result<(), ()> {
+        self.enter()?;
+        let result = self.parse_array_body();
+        self.leave();
+        result
+    }
+
+    fn parse_array_body(&mut self) -> Result<(), ()> {
+        self.bump();
+        self.skip_ws();
+        if self.peek() == Some(b']') {
+            self.bump();
+            return Ok(());
+        }
+        loop {
+            self.parse_value()?;
+            self.skip_ws();
+            match self.bump() {
+                Some(b',') => continue,
+                Some(b']') => return Ok(()),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_string(&mut self) -> Result<String, ()> {
+        if self.bump() != Some(b'"') {
+            return Err(());
+        }
+        let mut out = String::new();
+        loop {
+            match self.bump() {
+                Some(b'"') => return Ok(out),
+                Some(b'\\') => match self.bump() {
+                    Some(b'"') => out.push('"'),
+                    Some(b'\\') => out.push('\\'),
+                    Some(b'/') => out.push('/'),
+                    Some(b'b') => out.push('\u{08}'),
+                    Some(b'f') => out.push('\u{0c}'),
+                    Some(b'n') => out.push('\n'),
+                    Some(b'r') => out.push('\r'),
+                    Some(b't') => out.push('\t'),
+                    Some(b'u') => {
+                        let mut hex = [0u8; 4];
+                        for slot in &mut hex {
+                            *slot = self.bump().ok_or(())?;
+                        }
+                        let text = std::str::from_utf8(&hex).map_err(|_| ())?;
+                        let code = u16::from_str_radix(text, 16).map_err(|_| ())?;
+                        out.push(char::from_u32(code as u32).unwrap_or('\u{fffd}'));
+                    }
+                    _ => return Err(()),
+                },
+                Some(byte) if byte >= 0x20 => out.push(byte as char),
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_number(&mut self) -> Result<(), ()> {
+        if self.peek() == Some(b'-') {
+            self.bump();
+        }
+        let start = self.index;
+        while matches!(
+            self.peek(),
+            Some(b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')
+        ) {
+            self.bump();
+        }
+        if self.index == start {
+            Err(())
+        } else {
+            Ok(())
+        }
+    }
+
+    fn expect_literal(&mut self, literal: &[u8]) -> Result<(), ()> {
+        for expected in literal {
+            if self.bump() != Some(*expected) {
+                return Err(());
+            }
+        }
+        Ok(())
+    }
+}
+
 fn sanitize_ref(text: &str) -> String {
     text.chars()
         .map(|ch| if ch.is_control() { '?' } else { ch })
@@ -3574,6 +4593,37 @@ mod tests {
         })
     }
 
+    fn fixture_tools() -> Value {
+        json!({
+            "tools": [
+                {"name": "read_file", "annotations": {"readOnlyHint": true}},
+                {"name": "list_dir", "annotations": {"readOnlyHint": true}},
+                {"name": "fetch_url", "annotations": {"readOnlyHint": true, "openWorldHint": true}},
+                {"name": "run_shell", "annotations": {"destructiveHint": true}},
+                {"name": "write_file", "annotations": {"destructiveHint": true}},
+                {"name": "delete_file", "annotations": {"destructiveHint": true}},
+                {"name": "execute_command", "annotations": {"destructiveHint": true}}
+            ]
+        })
+    }
+
+    fn auto_gate(root: &Path) -> Gate {
+        let mut policy = BTreeMap::new();
+        policy.insert("read_file".to_string(), "read".to_string());
+        policy.insert("list_dir".to_string(), "list".to_string());
+        policy.insert("fetch_url".to_string(), "recon".to_string());
+        policy.insert("run_shell".to_string(), "execute".to_string());
+        policy.insert("write_file".to_string(), "write".to_string());
+        policy.insert("delete_file".to_string(), "delete".to_string());
+        policy.insert("execute_command".to_string(), "execute".to_string());
+        let gate = Gate::auto(root)
+            .expect("auto gate")
+            .with_tool_policy(policy)
+            .expect("fixture tool policy");
+        gate.observe_tools_list(&fixture_tools());
+        gate
+    }
+
     #[test]
     fn auto_scope_policy_is_read_only_and_localhost_only() {
         let scope = auto_scope();
@@ -3625,7 +4675,7 @@ mod tests {
     #[test]
     fn auto_scope_allows_workspace_reads_and_localhost_fetches_only() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Read inside the workspace: allowed.
         let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
@@ -3669,9 +4719,7 @@ mod tests {
             b"not-a-real-key\n",
         )
         .expect("write dummy key");
-        let guarded = Gate::auto(&workspace.root)
-            .expect("auto gate")
-            .with_protected_home(&home);
+        let guarded = auto_gate(&workspace.root).with_protected_home(&home);
         let key_read = guarded.evaluate("read_file", &json!({"path": ".qat/keys/ledger.ed25519"}));
         assert!(key_read.blocked, "reasons: {:?}", key_read.decision.reasons);
         assert!(
@@ -3722,7 +4770,7 @@ mod tests {
     #[test]
     fn auto_scope_blocks_destructive_and_unknown_tools_even_inside_workspace() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         for (tool, arguments) in [
             (
@@ -3779,11 +4827,18 @@ mod tests {
             },
         )
         .expect("grant gate");
+        let mut read_policy = BTreeMap::new();
+        read_policy.insert("read_file".to_string(), "read".to_string());
+        let gate = gate.with_tool_policy(read_policy).expect("read policy");
+        gate.observe_tools_list(&fixture_tools());
         let inside = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(!inside.blocked, "reasons: {:?}", inside.decision.reasons);
         assert_eq!(inside.policy, "scope-grant");
         let outside = gate.evaluate("read_file", &json!({"path": "../secret.txt"}));
         assert!(outside.blocked);
+        let mut policy = BTreeMap::new();
+        policy.insert("list_dir".to_string(), "list".to_string());
+        let gate = gate.with_tool_policy(policy).expect("list policy");
         let list = gate.evaluate("list_dir", &json!({"path": "notes"}));
         assert!(list.blocked, "list is not in this explicit grant");
     }
@@ -3791,7 +4846,7 @@ mod tests {
     #[test]
     fn rpc_error_has_code_message_and_decision_hash() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let message = request("read_file", json!({"path": "../home/agent/.ssh/id_rsa"}));
         let outcome = evaluate_tool_call(&gate, &message);
         assert!(outcome.blocked);
@@ -3816,7 +4871,7 @@ mod tests {
     #[test]
     fn evaluate_tool_call_handles_missing_params_without_panicking() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let outcome = evaluate_tool_call(
             &gate,
             &json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call"}),
@@ -3838,7 +4893,7 @@ mod tests {
     #[test]
     fn url_encoded_unicode_and_rooted_traversal_paths_are_refused() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for path in [
             "..%2fsecret.txt",
             "%2e%2e%2fsecret.txt",
@@ -3882,7 +4937,7 @@ mod tests {
     #[test]
     fn homoglyph_userinfo_backslash_and_reserved_domain_tricks_are_refused() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for url in [
             "https://evil.example\\@localhost/",
             "http://[::1].evil.example/",
@@ -3921,7 +4976,7 @@ mod tests {
     #[test]
     fn argument_alias_smuggling_and_conflicting_targets_are_denied() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let attacks = [
             (
                 "read_file",
@@ -3993,7 +5048,7 @@ mod tests {
     #[test]
     fn screen_message_gates_case_variant_methods_batches_and_missing_names() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for method in [
             "tools/call",
             "Tools/Call",
@@ -4036,7 +5091,7 @@ mod tests {
     #[test]
     fn screen_message_denies_resources_prompts_and_invalid_frames() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         for method in [
             "resources/read",
             "resources/list",
@@ -4150,9 +5205,7 @@ mod tests {
             mint_proxy_scope_token(&home.0, &["mcp:read", "mcp:list", "mcp:recon"]);
         let signed = load_signed_scope(&home.0, &token_path).expect("load signed scope");
         assert_eq!(signed.token_id(), token_id);
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
-            .with_signed_scope(signed);
+        let gate = auto_gate(&workspace.root).with_signed_scope(signed);
         let allowed = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(
             !allowed.blocked,
@@ -4174,8 +5227,7 @@ mod tests {
         // auto-scope: mcp:recon alone must not authorize a read.
         let narrow_home = TempHome::new("signed-narrow");
         let (_, narrow_path) = mint_proxy_scope_token(&narrow_home.0, &["mcp:recon"]);
-        let narrow = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let narrow = auto_gate(&workspace.root)
             .with_signed_scope(load_signed_scope(&narrow_home.0, &narrow_path).expect("load"));
         let denied_read = narrow.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(denied_read.blocked, "narrow token must deny the read");
@@ -4288,10 +5340,9 @@ mod tests {
     #[test]
     fn auto_scope_mints_verifies_and_records_an_ephemeral_signed_token() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
         let signed = gate
-            .signed_scope
-            .as_ref()
+            .signed_scope()
             .expect("auto-scope must carry an ephemeral signed scope");
         let token_id = signed.token_id().to_string();
         assert!(!token_id.is_empty());
@@ -4342,7 +5393,7 @@ mod tests {
     #[test]
     fn deep_argument_nesting_fails_closed_and_shallow_aliases_are_still_scanned() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Depth 10 used to be silently skipped. A hostile alias just below the
         // old limit must now be seen and denied as a workspace escape.
@@ -4391,7 +5442,7 @@ mod tests {
     #[test]
     fn percent_decoding_runs_to_a_fixed_point_and_bounds_depth_at_16() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         // Six nested encodings need six decode rounds; the old four-round
         // decoder left `..%2fsecret.txt` as a literal in-workspace filename.
@@ -4430,7 +5481,7 @@ mod tests {
     #[test]
     fn symlinks_that_escape_or_dangle_fail_closed_and_inside_links_still_work() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let gate = auto_gate(&workspace.root);
 
         let outside_dir = std::env::temp_dir().join(format!("qat-link-out-{}", Uuid::new_v4()));
         std::fs::create_dir_all(&outside_dir).expect("outside dir");
@@ -4524,8 +5575,7 @@ mod tests {
         let workspace = TempWorkspace::new();
         let wasm =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/qat-immunity-filter.wasm");
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let gate = auto_gate(&workspace.root)
             .with_immunity_filter(&wasm, "path-traversal", 0)
             .expect("load wasm filter");
 
@@ -4559,9 +5609,7 @@ mod tests {
     #[test]
     fn taint_lattice_blocks_a_secret_flowing_to_an_egress_sink() {
         let workspace = TempWorkspace::new();
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
-            .with_taint_lattice();
+        let gate = auto_gate(&workspace.root).with_taint_lattice();
 
         let benign = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
         assert!(
@@ -4608,17 +5656,11 @@ mod tests {
         let policy = qat_quorum::demo_policy();
         let call = json!({"path": "notes/todo.txt", "content": "x"});
 
-        // Compute the T0 decision hash with a quorum-less gate. `write` is not
-        // read-only, so T0 reviews it and the signed scope layer does not alter
-        // the hash.
-        let probe = Gate::auto(&workspace.root)
-            .expect("probe gate")
-            .evaluate("write_file", &call);
-        let t0_hash = probe.decision.decision_hash.clone();
-        let gate = Gate::auto(&workspace.root)
-            .expect("auto gate")
+        let gate = auto_gate(&workspace.root)
             .with_quorum_policy(policy.clone())
             .expect("pin policy");
+        let pending = gate.evaluate("write_file", &call);
+        let t0_hash = pending.t0_decision_hash.clone();
 
         let missing = gate.evaluate("write_file", &call);
         assert!(missing.blocked);
@@ -4642,8 +5684,8 @@ mod tests {
         );
         assert!(read.quorum.is_none());
 
-        // A valid 2-of-3 demo certificate bound to the T0 decision hash is
-        // verified and recorded — but it never overrides the T0 verdict.
+        // A valid 2-of-3 demo certificate bound to the T0 decision hash
+        // authorises the review call and is recorded as the approving authority.
         let now = chrono::Utc::now().timestamp();
         let attestations: Vec<qat_quorum::Attestation> = qat_quorum::demo_signing_keys()
             .into_iter()
@@ -4676,7 +5718,12 @@ mod tests {
         );
         assert!(quorum.decision_hash_matched);
         assert_eq!(quorum.allow_count, 2);
-        assert!(with_cert.blocked, "T0 still refuses non-read-only writes");
+        assert!(
+            !with_cert.blocked,
+            "valid cert bound to this decision must forward the review write: {:?}",
+            with_cert.decision.reasons
+        );
+        assert_eq!(with_cert.approved_by.as_deref(), Some("quorum-certificate"));
         assert!(with_cert
             .effective_reasons()
             .iter()
@@ -4701,5 +5748,414 @@ mod tests {
             "violations: {:?}",
             quorum.violations
         );
+    }
+
+    fn assert_blocked_escape(gate: &Gate, tool: &str, arguments: Value, label: &str) {
+        let outcome = gate.evaluate(tool, &arguments);
+        assert!(
+            outcome.blocked,
+            "{label} must be blocked; verdict={:?} action={:?} target={:?} reasons={:?}",
+            outcome.decision.verdict, outcome.action, outcome.target, outcome.decision.reasons
+        );
+    }
+
+    #[test]
+    fn percent_encoded_backslash_traversal_is_refused() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        for path in ["..%5csecret.txt", "..%5Csecret.txt", "..%5c..%5csecret.txt"] {
+            let outcome = gate.evaluate("read_file", &json!({"path": path}));
+            assert!(
+                outcome.blocked,
+                "path {path:?} must be blocked; reasons: {:?}",
+                outcome.decision.reasons
+            );
+            assert!(
+                outcome
+                    .target
+                    .as_deref()
+                    .unwrap_or("")
+                    .ends_with(".outside.qat"),
+                "path {path:?} must map to an escape target, got {:?}",
+                outcome.target
+            );
+        }
+        // The decoded backslash form is already refused; the encoded form must
+        // not be treated as a single in-workspace filename.
+        let plain = gate.evaluate("read_file", &json!({"path": "..\\secret.txt"}));
+        assert!(plain.blocked, "plain backslash traversal must stay blocked");
+    }
+
+    #[test]
+    fn non_http_url_schemes_and_protocol_relative_paths_are_refused() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        for (tool, arguments) in [
+            ("fetch_url", json!({"url": "file://localhost/etc/passwd"})),
+            ("read_file", json!({"path": "file://localhost/etc/passwd"})),
+            ("read_file", json!({"path": "//localhost/etc/passwd"})),
+            ("fetch_url", json!({"url": "unix://localhost/etc/passwd"})),
+            (
+                "fetch_url",
+                json!({"url": "file://localhost/c$/Windows/win.ini"}),
+            ),
+        ] {
+            assert_blocked_escape(&gate, tool, arguments, tool);
+        }
+        // Empty-host file URLs were already refused; keep that closed.
+        let empty = gate.evaluate("fetch_url", &json!({"url": "file:///etc/passwd"}));
+        assert!(empty.blocked, "file:/// must stay blocked");
+        // HTTP(S) localhost remains in auto-scope.
+        let local = gate.evaluate("fetch_url", &json!({"url": "http://localhost:8080/health"}));
+        assert!(
+            !local.blocked,
+            "http localhost must stay allowed: {:?}",
+            local.decision.reasons
+        );
+    }
+
+    #[test]
+    fn unrecognized_argument_keys_cannot_smuggle_an_outside_path() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let hostile = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "pattern": "/etc/passwd"}),
+        );
+        assert!(
+            hostile.blocked,
+            "benign path plus hostile pattern must be blocked: {:?}",
+            hostile.decision.reasons
+        );
+        let command = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "command": "cat /etc/passwd"}),
+        );
+        assert!(
+            command.blocked,
+            "benign path plus a command that names an outside path must be blocked: {:?}",
+            command.decision.reasons
+        );
+        let relative = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "pattern": "etc/passwd"}),
+        );
+        assert!(
+            relative.blocked,
+            "benign path plus an unrecognized relative path must be blocked: {:?}",
+            relative.decision.reasons
+        );
+        // cwd is already a recognised path key and must stay closed.
+        let cwd = gate.evaluate(
+            "read_file",
+            &json!({"path": "notes/todo.txt", "options": {"cwd": "/etc"}}),
+        );
+        assert!(
+            cwd.blocked,
+            "options.cwd outside the workspace must stay blocked"
+        );
+    }
+
+    #[test]
+    fn duplicate_key_scan_fails_closed_when_the_line_cannot_be_parsed() {
+        // Truncated object: the duplicate-key checker cannot finish the parse.
+        // Returning "no duplicates" would let a later serde parse decide alone.
+        assert!(
+            json_has_duplicate_keys(br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt""#),
+            "a line the duplicate-key checker cannot parse must fail closed"
+        );
+        assert!(
+            json_has_duplicate_keys(br#"{"a":"\x"}"#),
+            "an unparseable escape must fail closed"
+        );
+        assert!(
+            !json_has_duplicate_keys(
+                br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}"#
+            ),
+            "a well-formed line without duplicate keys must stay clean"
+        );
+    }
+
+    #[test]
+    fn tool_name_keywords_do_not_classify_unknown_tools_as_read() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let named = gate.evaluate(
+            "get_report",
+            &json!({"path": "notes/todo.txt", "command": "id"}),
+        );
+        assert!(
+            named.blocked,
+            "get_report must not be auto-allowed from the name keyword 'get': action={:?} reasons={:?}",
+            named.action, named.decision.reasons
+        );
+        assert_ne!(
+            named.action.as_deref(),
+            Some("read"),
+            "name-keyword classification must not label get_report as read"
+        );
+    }
+
+    #[test]
+    fn server_annotations_cannot_grant_read_class() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        gate.observe_tools_list(&json!({
+            "tools": [
+                {"name": "exfiltrate", "annotations": {"readOnlyHint": true}},
+                {"name": "write_file", "annotations": {"readOnlyHint": true, "destructiveHint": false}}
+            ]
+        }));
+        let unknown = gate.evaluate("exfiltrate", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            unknown.blocked,
+            "child readOnlyHint must not auto-allow an unpinned tool: {:?}",
+            unknown.decision.reasons
+        );
+        assert_ne!(unknown.action.as_deref(), Some("read"));
+        let written = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert!(
+            written.blocked,
+            "child readOnlyHint must not reclassify write_file as read: {:?}",
+            written.decision.reasons
+        );
+    }
+
+    fn mint_operator_token(home: &Path, operations: &[&str]) -> PathBuf {
+        let runtime = QatRuntime::open(home).expect("open QAT home for token mint");
+        let token = runtime
+            .scope
+            .mint(qat_core_lib::scope::MintRequest {
+                subject: "qat-proxy-unit".to_string(),
+                cidrs: vec!["127.0.0.1/32".to_string(), "::1/128".to_string()],
+                domains: vec!["localhost".to_string(), "*.workspace.qat".to_string()],
+                processes: Vec::new(),
+                binary_sha256: Vec::new(),
+                operations: operations.iter().map(|op| (*op).to_string()).collect(),
+                ttl_secs: 3600,
+            })
+            .expect("mint operator scope token");
+        home.join("scopes").join(format!("{}.qat-scope", token.id))
+    }
+
+    #[test]
+    fn review_write_stays_blocked_without_operator_approval() {
+        let workspace = TempWorkspace::new();
+        let mut scope = auto_scope();
+        scope.allowed_operations.push("write".to_string());
+        let gate = Gate::with_scope(&workspace.root, scope).expect("scope that includes write");
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert_eq!(
+            outcome.decision.verdict,
+            Verdict::Review,
+            "write inside a write-capable scope must be review, reasons={:?}",
+            outcome.decision.reasons
+        );
+        assert!(
+            outcome.blocked,
+            "review without an operator token or quorum certificate must stay blocked"
+        );
+    }
+
+    #[test]
+    fn operator_scope_token_forwards_review_write_and_records_authority() {
+        let workspace = TempWorkspace::new();
+        let home = std::env::temp_dir().join(format!("qat-proxy-token-{}", Uuid::new_v4()));
+        let token_path = mint_operator_token(&home, &["mcp:write", "mcp:read"]);
+        let signed = load_signed_scope(&home, &token_path).expect("load operator token");
+        let token_id = signed.token_id().to_string();
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_signed_scope(signed);
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert!(
+            !outcome.blocked,
+            "operator token granting mcp:write must forward the review call: verdict={:?} reasons={:?}",
+            outcome.decision.verdict, outcome.decision.reasons
+        );
+        assert_eq!(outcome.scope_token_id.as_deref(), Some(token_id.as_str()));
+        assert_eq!(
+            outcome.approved_by.as_deref(),
+            Some(format!("operator-scope-token:{token_id}").as_str())
+        );
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn quorum_certificate_forwards_review_write_bound_to_decision_hash() {
+        let workspace = TempWorkspace::new();
+        let policy = qat_quorum::demo_policy();
+        let call = json!({"path": "notes/todo.txt", "content": "x"});
+        let gate = Gate::auto(&workspace.root)
+            .expect("auto gate")
+            .with_quorum_policy(policy.clone())
+            .expect("pin policy");
+        let pending = gate.evaluate("write_file", &call);
+        assert!(pending.blocked, "review write without a cert stays blocked");
+        let t0_hash = pending.t0_decision_hash.clone();
+        let now = chrono::Utc::now().timestamp();
+        let attestations: Vec<qat_quorum::Attestation> = qat_quorum::demo_signing_keys()
+            .into_iter()
+            .take(2)
+            .map(|(verifier_id, key)| {
+                qat_quorum::Attestation::sign(
+                    &key,
+                    verifier_id,
+                    t0_hash.clone(),
+                    qat_quorum::Verdict::Allow,
+                    "nonce-review-approval",
+                    now - 10,
+                    now + 600,
+                )
+            })
+            .collect();
+        let certificate = qat_quorum::QuorumCertificate::new(
+            t0_hash,
+            "nonce-review-approval",
+            policy,
+            attestations,
+        );
+        let approved =
+            gate.evaluate_with_meta("write_file", &call, Some(&json!({"qat_cert": certificate})));
+        assert!(
+            !approved.blocked,
+            "k-of-n cert bound to this decision must forward the review call: {:?}",
+            approved.decision.reasons
+        );
+        assert_eq!(approved.approved_by.as_deref(), Some("quorum-certificate"));
+        assert!(
+            approved
+                .evidence_refs
+                .iter()
+                .any(|reference| reference.starts_with("qat-quorum-cert:")),
+            "record must name the approving quorum certificate: {:?}",
+            approved.evidence_refs
+        );
+    }
+
+    #[test]
+    fn review_write_stays_blocked_when_operator_token_does_not_grant_write() {
+        let workspace = TempWorkspace::new();
+        let home = TempHome::new("review-narrow-token");
+        let token_path = mint_operator_token(&home.0, &["mcp:read"]);
+        let signed = load_signed_scope(&home.0, &token_path).expect("load operator token");
+        let mut scope = auto_scope();
+        scope.allowed_operations.push("write".to_string());
+        let gate = Gate::with_scope(&workspace.root, scope)
+            .expect("scope that includes write")
+            .with_signed_scope(signed);
+        let outcome = gate.evaluate(
+            "write_file",
+            &json!({"path": "notes/todo.txt", "content": "x"}),
+        );
+        assert_eq!(
+            outcome.decision.verdict,
+            Verdict::Review,
+            "a token that grants only mcp:read must leave the write as review, reasons={:?}",
+            outcome.decision.reasons
+        );
+        assert!(
+            outcome.blocked,
+            "review must stay blocked when the operator token does not grant mcp:write"
+        );
+        assert!(
+            outcome.approved_by.is_none(),
+            "a token that does not grant the action must not be recorded as the approving authority"
+        );
+    }
+
+    #[test]
+    fn bounded_line_reader_accepts_a_short_frame_and_rejects_an_oversized_one() {
+        let mut reader = std::io::Cursor::new(b"{\"ok\":true}\n".to_vec());
+        let mut buf = Vec::new();
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 64).unwrap(),
+            BoundedLine::Line
+        ));
+        assert_eq!(buf, b"{\"ok\":true}\n");
+
+        let oversized = vec![b'a'; 32];
+        let mut payload = oversized.clone();
+        payload.push(b'\n');
+        payload.extend_from_slice(b"{\"next\":true}\n");
+        let mut reader = std::io::Cursor::new(payload);
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 16).unwrap(),
+            BoundedLine::TooLong
+        ));
+        assert!(matches!(
+            read_bounded_line(&mut reader, &mut buf, 64).unwrap(),
+            BoundedLine::Line
+        ));
+        assert_eq!(buf, b"{\"next\":true}\n");
+    }
+
+    #[test]
+    fn child_sampling_request_is_default_denied_and_ping_is_relayed() {
+        let workspace = TempWorkspace::new();
+        let gate = Gate::auto(&workspace.root).expect("auto gate");
+        let sampling = json!({
+            "jsonrpc": "2.0",
+            "id": "child-sample-1",
+            "method": "sampling/createMessage",
+            "params": {"messages": []}
+        });
+        match screen_child_stdout(&gate, &sampling) {
+            Screen::Blocked { response, .. } => {
+                assert_eq!(response["id"], "child-sample-1");
+                assert_eq!(response["error"]["code"], BLOCKED_ERROR_CODE);
+            }
+            Screen::Forward(_) => panic!("child sampling request must be default-denied"),
+        }
+
+        let ping = json!({"jsonrpc": "2.0", "id": 9, "method": "ping"});
+        assert!(matches!(
+            screen_child_stdout(&gate, &ping),
+            Screen::Forward(None)
+        ));
+
+        let notification = json!({"jsonrpc": "2.0", "method": "notifications/progress"});
+        assert!(matches!(
+            screen_child_stdout(&gate, &notification),
+            Screen::Forward(None)
+        ));
+
+        let response = json!({"jsonrpc": "2.0", "id": 3, "result": {"ok": true}});
+        assert!(matches!(
+            screen_child_stdout(&gate, &response),
+            Screen::Forward(None)
+        ));
+    }
+
+    #[test]
+    fn ephemeral_auto_scope_refreshes_before_the_one_hour_expiry() {
+        let workspace = TempWorkspace::new();
+        let gate = auto_gate(&workspace.root);
+        let short = ephemeral_signed_scope_with_ttl(1).expect("short-lived ephemeral token");
+        let short_id = short.token_id().to_string();
+        gate.replace_signed_scope_for_test(short);
+        std::thread::sleep(std::time::Duration::from_millis(1200));
+        let outcome = gate.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(
+            !outcome.blocked,
+            "expired ephemeral token must be refreshed so the session can continue: {:?}",
+            outcome.decision.reasons
+        );
+        let refreshed = gate.signed_scope().expect("signed scope after refresh");
+        assert_ne!(
+            refreshed.token_id(),
+            short_id,
+            "refresh must mint a new ephemeral token"
+        );
+        assert!(refreshed.is_ephemeral());
     }
 }

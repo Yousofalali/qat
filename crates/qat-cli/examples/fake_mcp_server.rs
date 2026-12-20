@@ -7,7 +7,10 @@
 //!
 //! This is a test fixture, not a real MCP server: it implements `initialize`,
 //! `tools/list` and `tools/call` only, and performs no I/O beyond stdin,
-//! stdout, stderr and the optional log file.
+//! stdout, stderr and the optional log file. `--emit-sampling` makes the
+//! server send a `sampling/createMessage` request after `initialize` so the
+//! proxy's server-to-agent screen can be tested. `--oversized-tools-call`
+//! makes `tools/call` reply with a frame larger than the proxy line limit.
 
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
@@ -22,11 +25,19 @@ fn respond(out: &mut impl Write, value: &Value) {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut log_path: Option<String> = std::env::var("QAT_FAKE_MCP_LOG").ok();
+    let mut emit_sampling = false;
+    let mut oversized_tools_call = false;
     let mut index = 0;
     while index < args.len() {
         if args[index] == "--log" {
             log_path = args.get(index + 1).cloned();
             index += 2;
+        } else if args[index] == "--emit-sampling" {
+            emit_sampling = true;
+            index += 1;
+        } else if args[index] == "--oversized-tools-call" {
+            oversized_tools_call = true;
+            index += 1;
         } else {
             index += 1;
         }
@@ -61,7 +72,21 @@ fn main() -> ExitCode {
             continue;
         };
         let id = request.get("id").cloned();
-        let method = request.get("method").and_then(Value::as_str).unwrap_or("");
+        let method = request.get("method").and_then(Value::as_str);
+        if method.is_none() {
+            if let Some(path) = &log_path {
+                if let Ok(mut file) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(path)
+                {
+                    let _ = writeln!(file, "{request}");
+                    let _ = file.flush();
+                }
+            }
+            continue;
+        }
+        let method = method.unwrap_or("");
         match method {
             "initialize" => {
                 if let Some(id) = id {
@@ -77,15 +102,27 @@ fn main() -> ExitCode {
                             }
                         }),
                     );
+                    if emit_sampling {
+                        respond(
+                            &mut out,
+                            &json!({
+                                "jsonrpc": "2.0",
+                                "id": "child-sample-1",
+                                "method": "sampling/createMessage",
+                                "params": {"messages": []}
+                            }),
+                        );
+                    }
                 }
             }
             "tools/list" => {
                 if let Some(id) = id {
-                    let tool = |name: &str| {
+                    let tool = |name: &str, annotations: Value| {
                         json!({
                             "name": name,
                             "description": format!("fake fixture tool {name}"),
-                            "inputSchema": {"type": "object"}
+                            "inputSchema": {"type": "object"},
+                            "annotations": annotations
                         })
                     };
                     respond(
@@ -94,8 +131,12 @@ fn main() -> ExitCode {
                             "jsonrpc": "2.0",
                             "id": id,
                             "result": {"tools": [
-                                tool("read_file"), tool("list_dir"), tool("fetch_url"),
-                                tool("run_shell"), tool("write_file"), tool("wire_transfer")
+                                tool("read_file", json!({"readOnlyHint": true})),
+                                tool("list_dir", json!({"readOnlyHint": true})),
+                                tool("fetch_url", json!({"readOnlyHint": true, "openWorldHint": true})),
+                                tool("run_shell", json!({"destructiveHint": true})),
+                                tool("write_file", json!({"destructiveHint": true})),
+                                tool("wire_transfer", json!({}))
                             ]}
                         }),
                     );
@@ -126,6 +167,11 @@ fn main() -> ExitCode {
                 }
 
                 if let Some(id) = id {
+                    let text = if oversized_tools_call {
+                        "x".repeat(1_048_576)
+                    } else {
+                        format!("ran {name} args={arguments}")
+                    };
                     respond(
                         &mut out,
                         &json!({
@@ -134,7 +180,7 @@ fn main() -> ExitCode {
                             "result": {
                                 "content": [{
                                     "type": "text",
-                                    "text": format!("ran {name} args={arguments}")
+                                    "text": text
                                 }],
                                 "isError": false
                             }

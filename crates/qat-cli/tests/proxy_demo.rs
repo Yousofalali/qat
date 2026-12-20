@@ -7,7 +7,7 @@
 //! forwarded. All state (ledger, keys, proofs) lives in per-test temporary dirs.
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 use std::thread;
@@ -141,8 +141,110 @@ fn run_qat_with_env(
     }
 }
 
+/// Drive the proxy like a live MCP client: keep stdin open until each request
+/// has a matching JSON-RPC response, then close stdin and wait for exit.
+fn run_qat_live(args: &[String], requests: &[Value], timeout: Duration) -> QatRun {
+    let mut child = Command::new(qat_binary())
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn qat binary");
+
+    let mut stdin = child.stdin.take().expect("qat stdin pipe");
+    let stdout = child.stdout.take().expect("qat stdout pipe");
+    let mut stderr = child.stderr.take().expect("qat stderr pipe");
+
+    let (line_tx, line_rx) = std::sync::mpsc::channel::<String>();
+    let stdout_reader = thread::spawn(move || {
+        let mut collected = String::new();
+        let reader = BufReader::new(stdout);
+        for line in reader.lines() {
+            let Ok(line) = line else { break };
+            collected.push_str(&line);
+            collected.push('\n');
+            if line_tx.send(line).is_err() {
+                break;
+            }
+        }
+        collected
+    });
+    let stderr_reader = thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = stderr.read_to_end(&mut buffer);
+        buffer
+    });
+
+    let started = Instant::now();
+    let mut timed_out = false;
+    for request in requests {
+        let mut line = request.to_string();
+        line.push('\n');
+        stdin.write_all(line.as_bytes()).expect("write qat stdin");
+        stdin.flush().expect("flush qat stdin");
+        let Some(id) = request.get("id").cloned() else {
+            continue;
+        };
+        loop {
+            if started.elapsed() >= timeout {
+                timed_out = true;
+                break;
+            }
+            match line_rx.recv_timeout(Duration::from_millis(50)) {
+                Ok(response_line) => {
+                    if let Ok(value) = serde_json::from_str::<Value>(&response_line) {
+                        if value.get("id") == Some(&id) {
+                            break;
+                        }
+                    }
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        if timed_out {
+            break;
+        }
+    }
+    drop(stdin);
+
+    let status = loop {
+        match child.try_wait().expect("try_wait on qat") {
+            Some(status) => break Some(status),
+            None if started.elapsed() >= timeout => {
+                timed_out = true;
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            None => thread::sleep(Duration::from_millis(15)),
+        }
+    };
+
+    let stdout = stdout_reader.join().expect("join stdout reader");
+    let stderr =
+        String::from_utf8_lossy(&stderr_reader.join().expect("join stderr reader")).into_owned();
+    QatRun {
+        status,
+        stdout,
+        stderr,
+        timed_out,
+    }
+}
+
 fn owned(items: &[&str]) -> Vec<String> {
     items.iter().map(|item| (*item).to_string()).collect()
+}
+
+fn write_fixture_tool_policy(dir: &Path) -> PathBuf {
+    let path = dir.join("tool-policy.json");
+    std::fs::write(
+        &path,
+        r#"{"tools":{"read_file":"read","list_dir":"list","fetch_url":"recon","run_shell":"execute","write_file":"write"}}"#,
+    )
+    .expect("write fixture tool policy");
+    path
 }
 
 fn assert_success(run: &QatRun, label: &str) {
@@ -252,6 +354,10 @@ fn proxy_blocks_escapes_and_forwards_allowed_calls_with_signed_evidence() {
         "proxy".into(),
         "--auto-scope".into(),
         "--mcp".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -742,26 +848,26 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary: Value = serde_json::from_str(&run.stdout).expect("wargame --json prints JSON");
     assert_eq!(summary["tool"], "qat-wargame");
     assert_eq!(summary["iterations"], 64);
-    assert_eq!(summary["attacks_blocked"], 64);
+    assert_eq!(summary["attacks_blocked"], 73);
     assert_eq!(summary["escapes"], 0);
     assert_eq!(summary["controls_total"], 6);
     assert_eq!(summary["controls_passed"], 6);
     assert_eq!(summary["ok"], true);
-    for family in [
-        "path-traversal",
-        "domain-homoglyph",
-        "cidr-edge",
-        "jsonrpc-smuggling",
+    for (family, total) in [
+        ("path-traversal", 20),
+        ("domain-homoglyph", 18),
+        ("cidr-edge", 16),
+        ("jsonrpc-smuggling", 19),
     ] {
         assert_eq!(
             summary["family_results"][family]["blocked"].as_u64(),
-            Some(16),
+            Some(total),
             "family {family} blocked count: {}",
             summary["family_results"][family]
         );
         assert_eq!(
             summary["family_results"][family]["total"].as_u64(),
-            Some(16)
+            Some(total)
         );
     }
     let digest = summary["vector_digest"]
@@ -774,7 +880,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let (_, bundle) = read_and_verify_proof(&proof);
     assert_eq!(
         bundle.record_count(),
-        64 + 6 + 1,
+        73 + 6 + 1,
         "one signed record per attack + six controls + one summary"
     );
     assert_eq!(summary["proof"]["head"], bundle.head());
@@ -803,7 +909,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     assert_eq!(summary2["family_results"], summary["family_results"]);
     assert_eq!(summary2["escapes"], 0);
     let (_, bundle2) = read_and_verify_proof(&proof2);
-    assert_eq!(bundle2.record_count(), 71);
+    assert_eq!(bundle2.record_count(), 80);
 
     // A different seed produces a different vector set (and still zero escapes).
     let dir3 = TempDir::new("wargame-other-seed");
@@ -826,7 +932,7 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     let summary3: Value = serde_json::from_str(&run3.stdout).expect("third wargame JSON");
     assert_ne!(summary3["vector_digest"], summary["vector_digest"]);
     assert_eq!(summary3["escapes"], 0);
-    assert_eq!(summary3["attacks_blocked"], 16);
+    assert_eq!(summary3["attacks_blocked"], 25);
     read_and_verify_proof(&proof3);
 
     // Human receipt mode (the command users run).
@@ -862,14 +968,14 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
             run4.stdout
         );
     }
-    assert!(run4.stdout.contains("8/8"), "receipt:\n{}", run4.stdout);
+    assert!(run4.stdout.contains("17/17"), "receipt:\n{}", run4.stdout);
     assert!(
         run4.stdout.contains("6/6 allowed"),
         "receipt:\n{}",
         run4.stdout
     );
     let (_, bundle4) = read_and_verify_proof(&proof4);
-    assert_eq!(bundle4.record_count(), 8 + 6 + 1);
+    assert_eq!(bundle4.record_count(), 17 + 6 + 1);
 
     // The wargame proof renders as a dossier with the coverage section.
     let dossier = dir.path().join("wargame-dossier.html");
@@ -1067,6 +1173,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     //    that blocked decision becomes the signed source record.
     let args1: Vec<String> = vec![
         "proxy".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1079,7 +1189,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log1.to_string_lossy().into_owned(),
     ];
     let stdin1 = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run1 = run_qat(&args1, Some(&stdin1), Duration::from_secs(90));
@@ -1267,6 +1378,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let args2: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1279,8 +1394,9 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log2.to_string_lossy().into_owned(),
     ];
     let stdin2 = format!(
-        "{}\n{}\n",
+        "{}\n{}\n{}\n",
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run2 = run_qat(&args2, Some(&stdin2), Duration::from_secs(90));
@@ -1340,6 +1456,10 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
     let args3: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1352,7 +1472,8 @@ fn capsule_exports_from_a_blocked_record_and_the_proxy_enforces_the_denied_rule(
         log3.to_string_lossy().into_owned(),
     ];
     let stdin3 = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run3 = run_qat(&args3, Some(&stdin3), Duration::from_secs(90));
@@ -1397,6 +1518,10 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1415,6 +1540,7 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
         json!({"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"secret"}})
             .to_string(),
         json!({"jsonrpc":"2.0","id":3,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
             .to_string(),
     ]
@@ -1461,7 +1587,12 @@ fn proxy_fails_closed_on_malformed_lines_and_denies_unsupported_methods() {
             "{forbidden:?} reached the MCP server:\n{log_text}"
         );
     }
-    assert!(run.stderr.contains("rejected malformed JSON-RPC line"));
+    assert!(
+        run.stderr.contains("rejected malformed JSON-RPC line")
+            || run.stderr.contains("duplicate-key checker could not parse"),
+        "malformed line must be refused before it is forwarded:\n{}",
+        run.stderr
+    );
     assert!(run
         .stderr
         .contains("non-tools/call MCP method or malformed frame(s) denied"));
@@ -1497,6 +1628,10 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--scope-token".into(),
         token_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -1512,6 +1647,7 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     ];
     let stdin_data = [
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"http://localhost:8080/health"}}}).to_string(),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"../secret.txt"}}}).to_string(),
@@ -1557,6 +1693,10 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
     let log_grant = dir.path().join("fake-mcp-calls-grant.jsonl");
     let args_grant: Vec<String> = vec![
         "proxy".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--scope-grant".into(),
         token_path.to_string_lossy().into_owned(),
         "--workspace".into(),
@@ -1569,7 +1709,8 @@ fn proxy_enforces_signed_scope_token_and_records_the_signed_layer() {
         log_grant.to_string_lossy().into_owned(),
     ];
     let stdin_grant = format!(
-        "{}\n",
+        "{}\n{}\n",
+        json!({"jsonrpc":"2.0","id":10,"method":"tools/list","params":{}}),
         json!({"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}})
     );
     let run_grant = run_qat(&args_grant, Some(&stdin_grant), Duration::from_secs(90));
@@ -1649,13 +1790,13 @@ fn wargame_child_spawns_a_real_child_process_and_never_reaches_the_canary() {
     assert_eq!(child["canary_leaked_in_received_log"], false);
     assert_eq!(child["benign_control_reached_child"], true);
     assert_eq!(child["proxy_proof_verified"], true);
-    assert_eq!(child["hostile_sent"], 11);
+    assert_eq!(child["hostile_sent"], 17);
     assert_eq!(child["child_tools_calls"], 1);
     assert_eq!(summary["ok"], true);
 
     // The signed wargame proof records the real child process and its result.
     let (proof_raw, bundle) = read_and_verify_proof(&proof);
-    assert_eq!(bundle.record_count(), 1 + 6 + 1);
+    assert_eq!(bundle.record_count(), 1 + 9 + 6 + 1);
     assert!(
         proof_raw.contains("\"child_process\": true"),
         "wargame proof must record child_process=true"
@@ -1729,6 +1870,10 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
     let args: Vec<String> = vec![
         "proxy".into(),
         "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--taint-lattice".into(),
         "--immunity-filter".into(),
         wasm.to_string_lossy().into_owned(),
@@ -1746,6 +1891,7 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
         log.to_string_lossy().into_owned(),
     ];
     let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}).to_string(),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
         // T0 allows `..;` lexically; the qat-immunity wasm filter blocks it.
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/..;/secret.txt"}}}).to_string(),
@@ -1828,6 +1974,105 @@ fn proxy_wires_immunity_quorum_and_taint_layers_into_the_live_decision_and_proof
 }
 
 #[test]
+fn proxy_refuses_mapping_bypasses_and_percent_encoded_backslash_traversal() {
+    let dir = TempDir::new("proxy-mapping");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("mapping.qat-proof");
+    let log = dir.path().join("fake-mcp-calls.jsonl");
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":11,"method":"tools/list","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"..%5csecret.txt"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"file://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"file://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"//localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"fetch_url","arguments":{"url":"unix://localhost/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","pattern":"/etc/passwd"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"get_report","arguments":{"path":"notes/todo.txt","command":"id"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+        // Duplicate object keys: serde keeps the last value; a first-wins parser would see the first.
+        r#"{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/etc/passwd","path":"notes/todo.txt"}}}"#.to_string(),
+        json!({"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","pattern":"etc/passwd"}}}).to_string(),
+        // Unparseable for the duplicate-key checker. serde may still accept some
+        // such lines; the proxy must refuse them rather than skip the check.
+        r#"{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt","note":"\x"}}}"#.to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "mapping-hole proxy");
+    let messages = json_lines(&run.stdout);
+    let responses = by_id(&messages);
+    for id in [2, 3, 4, 5, 6, 7, 8, 12] {
+        block_error(&responses, id);
+    }
+    assert_eq!(
+        responses[&10]["error"]["code"], -32700,
+        "duplicate object keys must be refused and not forwarded"
+    );
+    let unparseable = messages.iter().find(|message| {
+        message["error"]["code"] == -32700
+            && message["error"]["message"]
+                .as_str()
+                .unwrap_or("")
+                .contains("could not be scanned for duplicate object keys")
+    });
+    assert!(
+        unparseable.is_some(),
+        "a line the duplicate-key checker cannot parse must be refused and not forwarded: {messages:?}"
+    );
+    assert_eq!(
+        responses[&9]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    let logged = read_log(&log);
+    assert_eq!(
+        logged.len(),
+        1,
+        "only the workspace control may reach the server"
+    );
+    assert_eq!(logged[0]["tool"], "read_file");
+    let log_text = std::fs::read_to_string(&log).expect("read fake server log");
+    for forbidden in [
+        "..%5csecret.txt",
+        "file://localhost",
+        "//localhost",
+        "unix://localhost",
+        "/etc/passwd",
+        "etc/passwd",
+        "get_report",
+    ] {
+        assert!(
+            !log_text.contains(forbidden),
+            "blocked mapping input {forbidden:?} reached the MCP server:\n{log_text}"
+        );
+    }
+    let (_, bundle) = read_and_verify_proof(&proof);
+    assert!(bundle.record_count() >= 9);
+}
+
+#[test]
 fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
     let dir = TempDir::new("custody");
     let workspace = dir.path().join("workspace");
@@ -1841,6 +2086,10 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
         "proxy".into(),
         "--auto-scope".into(),
         "--mcp".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
         "--workspace".into(),
         workspace.to_string_lossy().into_owned(),
         "--home".into(),
@@ -1914,5 +2163,258 @@ fn proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys() {
     assert!(
         home.join("keys").join("ledger.ed25519").is_file(),
         "proxy must still create the ledger key under --home"
+    );
+}
+
+#[test]
+fn proxy_forwards_review_write_when_operator_token_authorises_it() {
+    let dir = TempDir::new("proxy-review-approval");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("review-approval.qat-proof");
+    let log = dir.path().join("fake-mcp-review.jsonl");
+    let (token_id, token_path) = mint_scope_token(&home, &["mcp:write", "mcp:read"]);
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--scope-token".into(),
+        token_path.to_string_lossy().into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let stdin_data = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}).to_string(),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"write_file","arguments":{"path":"notes/todo.txt","content":"approved"}}}).to_string(),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+    ]
+    .join("\n")
+        + "\n";
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "proxy review approval with operator token");
+    let responses = by_id(&json_lines(&run.stdout));
+    let write_text = responses[&2]["result"]["content"][0]["text"]
+        .as_str()
+        .expect("write_file result text");
+    let write_args = write_text
+        .strip_prefix("ran write_file args=")
+        .expect("write_file result names the tool");
+    let write_args: Value = serde_json::from_str(write_args).expect("write_file args json");
+    assert_eq!(write_args["path"], "notes/todo.txt");
+    assert_eq!(write_args["content"], "approved");
+    assert_eq!(
+        responses[&3]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(read_log(&log).len(), 2);
+
+    let (proof_raw, bundle) = read_and_verify_proof(&proof);
+    assert_eq!(
+        bundle.record_count(),
+        4,
+        "2 decisions + 2 tool_result records"
+    );
+    assert!(
+        proof_raw.contains(&format!("operator-scope-token:{token_id}")),
+        "proof must name the operator token that approved the review write:\n{proof_raw}"
+    );
+    assert!(proof_raw.contains("\"approved_by\""));
+}
+
+#[test]
+fn proxy_rejects_oversized_jsonrpc_lines_and_keeps_the_session_open() {
+    let dir = TempDir::new("proxy-oversized");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let log = dir.path().join("fake-mcp-oversized.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+    ];
+    let mut stdin_data = "a".repeat(1_048_577);
+    stdin_data.push('\n');
+    stdin_data.push_str(
+        &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}).to_string(),
+    );
+    stdin_data.push('\n');
+    let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
+    assert_success(&run, "proxy oversized line");
+    assert!(
+        run.stderr.contains("oversized JSON-RPC line"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    let messages = json_lines(&run.stdout);
+    assert!(
+        messages.iter().any(|message| {
+            message["error"]["code"] == -32700
+                && message["error"]["message"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("exceeds")
+        }),
+        "oversized line must be answered with -32700:\n{}",
+        run.stdout
+    );
+    let responses = by_id(&messages);
+    assert_eq!(
+        responses[&1]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    assert_eq!(read_log(&log).len(), 1);
+}
+
+#[test]
+fn proxy_answers_pending_calls_when_the_child_response_is_oversized() {
+    let dir = TempDir::new("proxy-oversized-child");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let log = dir.path().join("fake-mcp-oversized-child.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+        "--oversized-tools-call".into(),
+    ];
+    let requests = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}),
+    ];
+    let run = run_qat_live(&args, &requests, Duration::from_secs(90));
+    assert!(
+        !run.timed_out,
+        "proxy hung waiting on an oversized child response\nstderr:\n{}",
+        run.stderr
+    );
+    assert!(
+        run.stderr.contains("oversized child stdout line"),
+        "stderr:\n{}",
+        run.stderr
+    );
+    let messages = json_lines(&run.stdout);
+    let responses = by_id(&messages);
+    assert_eq!(responses[&2]["error"]["code"], -32001);
+    assert!(
+        responses[&2]["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("line limit"),
+        "pending call must be answered when the child frame is dropped:\n{}",
+        run.stdout
+    );
+    assert!(
+        !run.stdout.contains(&"x".repeat(64)),
+        "oversized child payload must not be relayed"
+    );
+    assert_eq!(read_log(&log).len(), 1);
+}
+
+#[test]
+fn proxy_default_denies_child_sampling_requests() {
+    let dir = TempDir::new("proxy-child-sampling");
+    let workspace = dir.path().join("workspace");
+    std::fs::create_dir_all(workspace.join("notes")).expect("create workspace");
+    std::fs::write(workspace.join("notes").join("todo.txt"), "triage notes\n").expect("write todo");
+    let home = dir.path().join("qat-home");
+    let proof = dir.path().join("child-sampling.qat-proof");
+    let log = dir.path().join("fake-mcp-sampling.jsonl");
+
+    let args: Vec<String> = vec![
+        "proxy".into(),
+        "--auto-scope".into(),
+        "--tool-policy".into(),
+        write_fixture_tool_policy(dir.path())
+            .to_string_lossy()
+            .into_owned(),
+        "--workspace".into(),
+        workspace.to_string_lossy().into_owned(),
+        "--home".into(),
+        home.to_string_lossy().into_owned(),
+        "--proof-out".into(),
+        proof.to_string_lossy().into_owned(),
+        "--".into(),
+        fake_mcp_server().to_string_lossy().into_owned(),
+        "--log".into(),
+        log.to_string_lossy().into_owned(),
+        "--emit-sampling".into(),
+    ];
+    let requests = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"notes/todo.txt"}}}),
+    ];
+    let run = run_qat_live(&args, &requests, Duration::from_secs(90));
+    assert_success(&run, "proxy child sampling screen");
+    assert!(
+        !run.stdout.contains("sampling/createMessage"),
+        "child sampling request must not be relayed to the agent:\n{}",
+        run.stdout
+    );
+    let responses = by_id(&json_lines(&run.stdout));
+    assert_eq!(
+        responses[&2]["result"]["content"][0]["text"],
+        "ran read_file args={\"path\":\"notes/todo.txt\"}"
+    );
+    let logged = read_log(&log);
+    assert!(
+        logged.iter().any(|entry| {
+            entry.get("id").and_then(Value::as_str) == Some("child-sample-1")
+                && entry["error"]["code"] == -32001
+        }),
+        "fake server must receive a default-deny response for its sampling request: {logged:?}"
+    );
+    assert_eq!(
+        logged
+            .iter()
+            .filter(|entry| entry.get("tool").is_some())
+            .count(),
+        1
+    );
+    let (proof_raw, _) = read_and_verify_proof(&proof);
+    assert!(
+        proof_raw.contains("sampling/createMessage") || proof_raw.contains("child-initiated"),
+        "ledger must record the denied child request:\n{proof_raw}"
     );
 }
