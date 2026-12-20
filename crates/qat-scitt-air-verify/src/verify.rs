@@ -175,12 +175,12 @@ fn read_record(bytes: &[u8], issuer: &[u8]) -> Result<Record, (String, String)> 
             ))
         }
     };
-    if map_get(claims, &Value::Uint(1)).and_then(text).is_none() {
+    let Some(iss) = map_get(claims, &Value::Uint(1)).and_then(text) else {
         return Err((
             "malformed".to_string(),
             "cose-malformed: CWT iss is missing".to_string(),
         ));
-    }
+    };
     let Some(sub) = map_get(claims, &Value::Uint(2)).and_then(text) else {
         return Err((
             "malformed".to_string(),
@@ -237,6 +237,21 @@ fn read_record(bytes: &[u8], issuer: &[u8]) -> Result<Record, (String, String)> 
                 "invalid".to_string(),
                 "header-payload-disagree: agent_id differs between header and payload".to_string(),
             ));
+        }
+    }
+    match payload_json.get("operator_id").and_then(Json::as_str) {
+        Some(operator_id) if operator_id == iss => {}
+        Some(_) => {
+            return Err((
+                "invalid".to_string(),
+                "header-payload-disagree: CWT iss differs from payload operator_id".to_string(),
+            ))
+        }
+        None => {
+            return Err((
+                "malformed".to_string(),
+                "payload operator_id is missing".to_string(),
+            ))
         }
     }
 

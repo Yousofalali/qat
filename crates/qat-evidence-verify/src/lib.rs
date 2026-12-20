@@ -542,8 +542,30 @@ fn verify_scitt_air(evidence: &[u8], options: &Options<'_>) -> Report {
             established: unestablished_scitt("no issuer key was supplied"),
         };
     };
-    let predecessors = hex_records(case.get("predecessors"));
-    let candidates = hex_records(case.get("candidates"));
+    let predecessors = match hex_records(case.get("predecessors")) {
+        Ok(records) => records,
+        Err(detail) => {
+            return Report {
+                schema: REPORT_SCHEMA,
+                format: Some("draft-emirdag-scitt-ai-agent-execution-01"),
+                verdict: "unverifiable",
+                detail,
+                established: unestablished_scitt("a predecessor record could not be decoded"),
+            };
+        }
+    };
+    let candidates = match hex_records(case.get("candidates")) {
+        Ok(records) => records,
+        Err(detail) => {
+            return Report {
+                schema: REPORT_SCHEMA,
+                format: Some("draft-emirdag-scitt-ai-agent-execution-01"),
+                verdict: "unverifiable",
+                detail,
+                established: unestablished_scitt("a candidate record could not be decoded"),
+            };
+        }
+    };
     let checked = qat_scitt_air_verify::verify_case(&predecessors, &candidates, &issuer);
     let ok = checked.verdict == "valid";
     let established = Established {
@@ -593,17 +615,19 @@ fn verify_scitt_air(evidence: &[u8], options: &Options<'_>) -> Report {
     }
 }
 
-fn hex_records(value: Option<&Value>) -> Vec<Vec<u8>> {
-    value
-        .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(Value::as_str)
-                .filter_map(|text| hex::decode(text).ok())
-                .collect()
-        })
-        .unwrap_or_default()
+fn hex_records(value: Option<&Value>) -> Result<Vec<Vec<u8>>, String> {
+    let Some(items) = value.and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
+    let mut records = Vec::with_capacity(items.len());
+    for (index, item) in items.iter().enumerate() {
+        let Some(text) = item.as_str() else {
+            return Err(format!("record {index} is not a hex string"));
+        };
+        let bytes = hex::decode(text).map_err(|_| format!("record {index} is not valid hex"))?;
+        records.push(bytes);
+    }
+    Ok(records)
 }
 
 fn issuer_sec1(keys: &[u8]) -> Option<Vec<u8>> {

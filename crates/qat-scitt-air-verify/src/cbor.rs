@@ -52,6 +52,11 @@ impl Cursor<'_> {
             }
             4 => {
                 let len = self.length(additional)?;
+                // Each item needs at least one byte, so a count past the
+                // remaining input cannot be satisfied and must not reserve.
+                if len > self.bytes.len().saturating_sub(self.pos) {
+                    return Err("CBOR array length exceeds the remaining input".to_string());
+                }
                 let mut items = Vec::with_capacity(len);
                 for _ in 0..len {
                     items.push(self.value()?);
@@ -60,6 +65,9 @@ impl Cursor<'_> {
             }
             5 => {
                 let len = self.length(additional)?;
+                if len > self.bytes.len().saturating_sub(self.pos) / 2 {
+                    return Err("CBOR map length exceeds the remaining input".to_string());
+                }
                 let mut items = Vec::with_capacity(len);
                 for _ in 0..len {
                     let key = self.value()?;

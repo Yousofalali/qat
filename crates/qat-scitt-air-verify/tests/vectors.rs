@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use qat_scitt_air_verify::cbor::decode;
 use qat_scitt_air_verify::verify_case;
 use serde_json::Value;
 
@@ -87,4 +88,10 @@ fn each_reject_case_fails_for_its_stated_reason() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn oversized_cbor_array_length_is_rejected_without_reserving() {
+    let error = decode(&[0x9a, 0xff, 0xff, 0xff, 0xff]).unwrap_err();
+    assert!(error.contains("exceeds the remaining input"), "{error}");
 }

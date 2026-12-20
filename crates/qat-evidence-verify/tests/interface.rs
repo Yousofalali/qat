@@ -260,6 +260,31 @@ fn scitt_air_content_hash_mismatch_fails() {
 }
 
 #[test]
+fn scitt_air_invalid_hex_candidate_is_not_verified() {
+    let keys = read("crates/qat-scitt-air-verify/testdata/issuer.json");
+    let mut case: serde_json::Value = serde_json::from_slice(&read(
+        "crates/qat-scitt-air-verify/testdata/cases/v619036653b6d7369.json",
+    ))
+    .unwrap();
+    case["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::Value::String("not hex".to_string()));
+    let evidence = serde_json::to_vec(&case).unwrap();
+    let report = verify(
+        &evidence,
+        &Options {
+            trust: None,
+            pinned_key: None,
+            keys: Some(&keys),
+        },
+    );
+    assert_eq!(report.verdict, "unverifiable");
+    assert!(report.detail.contains("not valid hex"), "{}", report.detail);
+    assert!(!report.established.signer.established);
+}
+
+#[test]
 fn unknown_bytes_are_not_verified() {
     let report = verify(b"not evidence", &Options::default());
     assert_eq!(report.verdict, "unknown");

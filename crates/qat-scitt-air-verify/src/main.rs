@@ -25,8 +25,14 @@ fn main() {
         eprintln!("case JSON: {error}");
         process::exit(2);
     });
-    let predecessors = hex_list(case.get("predecessors"));
-    let candidates = hex_list(case.get("candidates"));
+    let predecessors = hex_list(case.get("predecessors")).unwrap_or_else(|error| {
+        eprintln!("{error}");
+        process::exit(2);
+    });
+    let candidates = hex_list(case.get("candidates")).unwrap_or_else(|error| {
+        eprintln!("{error}");
+        process::exit(2);
+    });
     let issuer = hex::decode(issuer_hex).unwrap_or_else(|error| {
         eprintln!("issuer key: {error}");
         process::exit(2);
@@ -49,15 +55,17 @@ fn main() {
     process::exit(code);
 }
 
-fn hex_list(value: Option<&Value>) -> Vec<Vec<u8>> {
-    value
-        .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(Value::as_str)
-                .filter_map(|text| hex::decode(text).ok())
-                .collect()
-        })
-        .unwrap_or_default()
+fn hex_list(value: Option<&Value>) -> Result<Vec<Vec<u8>>, String> {
+    let Some(items) = value.and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
+    let mut records = Vec::with_capacity(items.len());
+    for (index, item) in items.iter().enumerate() {
+        let Some(text) = item.as_str() else {
+            return Err(format!("record {index} is not a hex string"));
+        };
+        let bytes = hex::decode(text).map_err(|_| format!("record {index} is not valid hex"))?;
+        records.push(bytes);
+    }
+    Ok(records)
 }
