@@ -143,6 +143,10 @@ def find_qat_binary(root: Path) -> Optional[str]:
     return None
 
 
+def _verified_marker(cache_dir: Path, tag: str) -> Path:
+    return cache_dir / f"{tag}.sha256-verified"
+
+
 def find_cached_binary(cache_dir: Path) -> Optional[str]:
     """Return the cached qat binary recorded by the `current` pointer, if any."""
     try:
@@ -150,6 +154,10 @@ def find_cached_binary(cache_dir: Path) -> Optional[str]:
     except OSError:
         return None
     if not SAFE_TAG.match(tag):
+        return None
+    if tag != f"v{__version__}":
+        return None
+    if not _verified_marker(cache_dir, tag).is_file():
         return None
     return find_qat_binary(cache_dir / tag)
 
@@ -349,7 +357,7 @@ def download_release(cache_dir: Path) -> str:
     cache_dir.mkdir(parents=True, exist_ok=True)
     dest_dir = cache_dir / tag
     existing = find_qat_binary(dest_dir)
-    if existing:
+    if existing and _verified_marker(cache_dir, tag).is_file():
         _write_current(cache_dir, tag)
         _ensure_executable(existing)
         return existing
@@ -396,6 +404,7 @@ def download_release(cache_dir: Path) -> str:
             raise ResolutionError("extracted release did not contain a qat binary")
         _ensure_executable(binary)
         _write_current(cache_dir, tag)
+        _verified_marker(cache_dir, tag).write_text(tag + "\n", encoding="utf-8")
         print(f"[qat-proxy] Cached qat {tag} at {dest_dir}", file=sys.stderr)
         return binary
     finally:

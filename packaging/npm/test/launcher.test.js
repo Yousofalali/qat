@@ -144,6 +144,22 @@ test('fake release download verifies the checksum and forwards --proof-out', asy
     assert.ok(forwarded.includes('--proof-out'));
     assert.ok(forwarded.includes('session.qat-proof'));
     assert.match(result.stderr, /SHA-256 matched/);
+    const cache = path.join(tmp, 'cache');
+    fs.writeFileSync(path.join(cache, 'current'), 'v0.0.1\n');
+    fs.rmSync(path.join(cache, `v${version}.sha256-verified`));
+    const stale = await runLauncherAsync(
+      {
+        ...process.env,
+        PATH: `${emptyBin}:/usr/bin:/bin`,
+        QAT_BIN: '',
+        QAT_CACHE_DIR: cache,
+        QAT_RELEASE_BASE: `http://127.0.0.1:${server.address().port}`,
+        QAT_FAKE_LOG: log,
+      },
+      ['--auto-scope', '--', 'python', 'server.py'],
+    );
+    assert.equal(stale.status, 0, stale.stderr);
+    assert.match(stale.stderr, /SHA-256 matched/);
   } finally {
     closeServer(server);
     fs.rmSync(tmp, { recursive: true, force: true });

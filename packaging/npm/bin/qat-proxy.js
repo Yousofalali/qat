@@ -184,6 +184,10 @@ function findQatBinary(root) {
   return null;
 }
 
+function verifiedMarker(cacheDir, tag) {
+  return path.join(cacheDir, `${tag}.sha256-verified`);
+}
+
 function findCachedBinary(cacheDir) {
   const pointer = path.join(cacheDir, 'current');
   let tag;
@@ -193,6 +197,8 @@ function findCachedBinary(cacheDir) {
     return null;
   }
   if (!SAFE_TAG.test(tag)) return null;
+  if (tag !== `v${VERSION}`) return null;
+  if (!fs.existsSync(verifiedMarker(cacheDir, tag))) return null;
   return findQatBinary(path.join(cacheDir, tag));
 }
 
@@ -426,7 +432,7 @@ async function downloadRelease(cacheDir) {
   const currentFile = path.join(cacheDir, 'current');
 
   const already = findQatBinary(destDir);
-  if (already) {
+  if (already && fs.existsSync(verifiedMarker(cacheDir, tag))) {
     fs.writeFileSync(currentFile, `${tag}\n`);
     ensureExecutable(already);
     return already;
@@ -472,6 +478,7 @@ async function downloadRelease(cacheDir) {
     }
     ensureExecutable(binary);
     fs.writeFileSync(currentFile, `${tag}\n`);
+    fs.writeFileSync(verifiedMarker(cacheDir, tag), `${tag}\n`);
     process.stderr.write(`[qat-proxy] Cached qat ${tag} at ${destDir}\n`);
     return binary;
   } finally {

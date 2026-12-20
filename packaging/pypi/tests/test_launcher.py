@@ -171,6 +171,11 @@ class LauncherTests(unittest.TestCase):
                 cached = cli.find_cached_binary(cache)
                 self.assertIsNotNone(cached)
                 self.assertTrue(Path(cached).stat().st_mode & stat.S_IXUSR)
+                (cache / "current").write_text("v0.0.1\n", encoding="utf-8")
+                self.assertIsNone(cli.find_cached_binary(cache))
+                (cache / "current").write_text(f"v{cli.__version__}\n", encoding="utf-8")
+                (cache / f"v{cli.__version__}.sha256-verified").unlink()
+                self.assertIsNone(cli.find_cached_binary(cache))
         finally:
             release.close()
 
