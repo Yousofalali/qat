@@ -1029,12 +1029,14 @@ mod tests {
         }
 
         // A unique prefix resolves to the same snapshot as the full id.
-        let unique = nodes
-            .iter()
-            .find(|node| by_first[&node.id.chars().next().expect("id")].len() == 1)
-            .expect("unique first nibble")
-            .clone();
-        let short = unique.id[..8].to_string();
+        // 40 random ids over 16 nibbles can (rarely) fill every bucket, so take
+        // the first node and lengthen its prefix until only one node matches.
+        let unique = nodes.first().expect("nodes").clone();
+        let mut short = unique.id[..8].to_string();
+        while nodes.iter().filter(|node| node.id.starts_with(&short)).count() > 1 {
+            let next_len = short.len() + 1;
+            short = unique.id[..next_len].to_string();
+        }
         let by_prefix = ledger.checkout(&short).expect("unique prefix");
         let by_full = ledger.checkout(&unique.id).expect("full id");
         assert_eq!(by_prefix, by_full);
