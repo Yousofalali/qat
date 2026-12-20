@@ -2207,10 +2207,15 @@ fn proxy_forwards_review_write_when_operator_token_authorises_it() {
     let run = run_qat(&args, Some(&stdin_data), Duration::from_secs(90));
     assert_success(&run, "proxy review approval with operator token");
     let responses = by_id(&json_lines(&run.stdout));
-    assert_eq!(
-        responses[&2]["result"]["content"][0]["text"],
-        "ran write_file args={\"content\":\"approved\",\"path\":\"notes/todo.txt\"}"
-    );
+    let write_text = responses[&2]["result"]["content"][0]["text"]
+        .as_str()
+        .expect("write_file result text");
+    let write_args = write_text
+        .strip_prefix("ran write_file args=")
+        .expect("write_file result names the tool");
+    let write_args: Value = serde_json::from_str(write_args).expect("write_file args json");
+    assert_eq!(write_args["path"], "notes/todo.txt");
+    assert_eq!(write_args["content"], "approved");
     assert_eq!(
         responses[&3]["result"]["content"][0]["text"],
         "ran read_file args={\"path\":\"notes/todo.txt\"}"
