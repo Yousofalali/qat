@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use std::io::Read;
 use std::net::TcpListener;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use qat_sandbox::{probe, spawn, Backend, GrantScope, Requirement, SandboxPolicy, SpawnSpec};
 
@@ -181,7 +181,10 @@ fn required_confinement_refuses_when_appcontainer_is_missing() {
     )
     .unwrap();
     let spec = SpawnSpec::new(&exe, &[], policy);
-    let error = spawn(&spec).expect_err("required confinement must not start unconfined");
+    let error = match spawn(&spec) {
+        Ok(_) => panic!("required confinement must not start unconfined"),
+        Err(error) => error,
+    };
     let text = error.to_string();
     assert!(
         text.contains("unavailable") || text.contains("AppContainer") || text.contains("sandbox"),

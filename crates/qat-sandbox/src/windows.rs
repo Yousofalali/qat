@@ -4,17 +4,18 @@
 //! one process. The workspace gets an inheritable ACE for the AppContainer
 //! SID, removed when the session ends.
 
-use std::ffi::{c_void, OsStr, OsString};
+use std::ffi::{c_void, OsStr};
 use std::io;
 use std::os::windows::ffi::OsStrExt;
-use std::os::windows::io::{FromRawHandle, RawHandle};
+use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
 use std::path::{Path, PathBuf};
 use std::process::{ChildStderr, ChildStdin, ChildStdout, ExitStatus};
 use std::ptr;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use windows_sys::Win32::Foundation::{
-    CloseHandle, LocalFree, SetHandleInformation, HANDLE, HANDLE_FLAG_INHERIT, WAIT_OBJECT_0,
-    WAIT_TIMEOUT,
+    CloseHandle, LocalFree, SetHandleInformation, GENERIC_READ, GENERIC_WRITE, HANDLE,
+    HANDLE_FLAG_INHERIT, INVALID_HANDLE_VALUE, WAIT_OBJECT_0,
 };
 use windows_sys::Win32::Security::Authorization::{
     GetNamedSecurityInfoW, SetEntriesInAclW, SetNamedSecurityInfoW, EXPLICIT_ACCESS_W,
@@ -28,7 +29,9 @@ use windows_sys::Win32::Security::{
     SECURITY_CAPABILITIES, SID_AND_ATTRIBUTES, SUB_CONTAINERS_AND_OBJECTS_INHERIT,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    DELETE, FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE,
+    CreateFileW, DELETE, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_GENERIC_EXECUTE,
+    FILE_GENERIC_READ, FILE_GENERIC_WRITE, OPEN_EXISTING, PIPE_ACCESS_INBOUND,
+    PIPE_ACCESS_OUTBOUND,
 };
 use windows_sys::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
@@ -36,7 +39,9 @@ use windows_sys::Win32::System::JobObjects::{
     JOB_OBJECT_LIMIT_ACTIVE_PROCESS, JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION,
     JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
 };
-use windows_sys::Win32::System::Pipes::CreatePipe;
+use windows_sys::Win32::System::Pipes::{
+    CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
+};
 use windows_sys::Win32::System::Threading::{
     CreateProcessW, DeleteProcThreadAttributeList, GetExitCodeProcess,
     InitializeProcThreadAttributeList, ResumeThread, TerminateProcess, UpdateProcThreadAttribute,
@@ -307,23 +312,88 @@ fn set_workspace_ace(workspace: &Path, sid: PSID, access: u32, mode: i32) -> Res
     result
 }
 
-fn inheritable_pipe(
+/// Parent ends of the child's stdio pipes must be overlapped: `ChildStdin`,
+/// `ChildStdout` and `ChildStderr` read and write through asynchronous APIs.
+/// The child end stays synchronous and inheritable.
+fn overlapped_pipe(
     read: &mut HANDLE,
     write: &mut HANDLE,
     inherit_read: bool,
 ) -> Result<(), SandboxError> {
-    // SAFETY: default security; handles written on success.
-    if unsafe { CreatePipe(read, write, ptr::null(), 0) } == 0 {
-        return Err(last_error("CreatePipe"));
+    static NEXT_PIPE: AtomicU64 = AtomicU64::new(1);
+    let unique = NEXT_PIPE.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let name = wide(OsStr::new(&format!(
+        r"\\.\pipe\qat-sandbox-{}-{}-{}",
+        std::process::id(),
+        nanos,
+        unique
+    )));
+    // The parent keeps the overlapped server end. The child gets the
+    // synchronous client end.
+    let (open_mode, child_access) = if inherit_read {
+        (PIPE_ACCESS_OUTBOUND | FILE_FLAG_OVERLAPPED, GENERIC_READ)
+    } else {
+        (PIPE_ACCESS_INBOUND | FILE_FLAG_OVERLAPPED, GENERIC_WRITE)
+    };
+    // SAFETY: unique local pipe name; default security.
+    let server = unsafe {
+        CreateNamedPipeW(
+            name.as_ptr(),
+            open_mode | FILE_FLAG_FIRST_PIPE_INSTANCE,
+            PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+            1,
+            65536,
+            65536,
+            0,
+            ptr::null(),
+        )
+    };
+    if server == INVALID_HANDLE_VALUE {
+        return Err(last_error("CreateNamedPipeW"));
     }
-    let child_end = if inherit_read { *read } else { *write };
-    let parent_end = if inherit_read { *write } else { *read };
-    // SAFETY: valid handles.
+    // SAFETY: server handle is open; child end is synchronous.
+    let client = unsafe {
+        CreateFileW(
+            name.as_ptr(),
+            child_access,
+            0,
+            ptr::null(),
+            OPEN_EXISTING,
+            0,
+            ptr::null_mut(),
+        )
+    };
+    if client == INVALID_HANDLE_VALUE {
+        // SAFETY: close the server end we created.
+        unsafe { CloseHandle(server) };
+        return Err(last_error("CreateFileW(pipe)"));
+    }
+    // inherit_read: parent writes stdin, child reads it.
+    // Otherwise the child writes stdout/stderr and the parent reads it.
+    let (read_end, write_end) = if inherit_read {
+        (client, server)
+    } else {
+        (server, client)
+    };
+    *read = read_end;
+    *write = write_end;
+    let child_end = client;
+    let parent_end = server;
+    // SAFETY: valid handles. The child inherits only its end.
     unsafe {
         SetHandleInformation(child_end, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
         SetHandleInformation(parent_end, HANDLE_FLAG_INHERIT, 0);
     }
     Ok(())
+}
+
+fn child_stdio(handle: HANDLE) -> OwnedHandle {
+    // SAFETY: `handle` is an owned pipe end created for this parent process.
+    unsafe { OwnedHandle::from_raw_handle(handle as RawHandle) }
 }
 
 pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), SandboxError> {
@@ -409,7 +479,7 @@ pub(crate) fn spawn(spec: &SpawnSpec) -> Result<(Child, ConfinementReport), Sand
         }
     }
 
-    match spawn_in_container(spec, sid, &profile_name, &workspace, extra_grants) {
+    match spawn_in_container(spec, sid, &profile_name, &workspace, &extra_grants) {
         Ok((child, mut report)) => {
             report.policy_id = policy_id;
             Ok((child, report))
@@ -434,7 +504,7 @@ fn spawn_in_container(
     sid: PSID,
     profile_name: &[u16],
     workspace: &Path,
-    extra_grants: Vec<PathBuf>,
+    extra_grants: &[PathBuf],
 ) -> Result<(Child, ConfinementReport), SandboxError> {
     // Job object.
     // SAFETY: unnamed job with default security.
@@ -468,9 +538,9 @@ fn spawn_in_container(
     let (mut in_read, mut in_write) = (ptr::null_mut(), ptr::null_mut());
     let (mut out_read, mut out_write) = (ptr::null_mut(), ptr::null_mut());
     let (mut err_read, mut err_write) = (ptr::null_mut(), ptr::null_mut());
-    inheritable_pipe(&mut in_read, &mut in_write, true)?;
-    inheritable_pipe(&mut out_read, &mut out_write, false)?;
-    inheritable_pipe(&mut err_read, &mut err_write, false)?;
+    overlapped_pipe(&mut in_read, &mut in_write, true)?;
+    overlapped_pipe(&mut out_read, &mut out_write, false)?;
+    overlapped_pipe(&mut err_read, &mut err_write, false)?;
 
     // Attribute list: security capabilities + handle list.
     let mut size = 0usize;
@@ -602,14 +672,11 @@ fn spawn_in_container(
     // SAFETY: thread handle no longer needed.
     unsafe { CloseHandle(info.hThread) };
 
-    // SAFETY: parent pipe ends become owned File-like std handles.
-    let (stdin, stdout, stderr) = unsafe {
-        (
-            ChildStdin::from_raw_handle(in_write as RawHandle),
-            ChildStdout::from_raw_handle(out_read as RawHandle),
-            ChildStderr::from_raw_handle(err_read as RawHandle),
-        )
-    };
+    // Parent pipe ends become owned std handles. `ChildStdin` and friends do
+    // not implement `FromRawHandle`; they convert from `OwnedHandle`.
+    let stdin = ChildStdin::from(child_stdio(in_write));
+    let stdout = ChildStdout::from(child_stdio(out_read));
+    let stderr = ChildStderr::from(child_stdio(err_read));
 
     let sid_string = sid_to_string(sid);
     let mut notes = vec![
@@ -647,7 +714,7 @@ fn spawn_in_container(
             sid,
             workspace: workspace.to_path_buf(),
             workspace_granted: true,
-            extra_grants,
+            extra_grants: extra_grants.to_vec(),
         },
         report,
     ))
@@ -675,14 +742,10 @@ fn sid_to_string(sid: PSID) -> String {
 }
 
 fn plain_spawn(
-    spec: &SpawnSpec,
+    _spec: &SpawnSpec,
     policy_id: &str,
 ) -> Result<(Child, ConfinementReport), SandboxError> {
-    let _ = OsString::new();
     Err(SandboxError::Unavailable(format!(
         "unconfined Windows spawn is not offered by qat-sandbox (policy {policy_id}); use std::process when confinement is not requested"
     )))
 }
-
-#[allow(dead_code)]
-fn _unused(_: WAIT_TIMEOUT) {}
