@@ -17,11 +17,12 @@ members = [
     "crates/qat-cybernetics",
     "crates/qat-ffi",
     "crates/qat-cli",
+    "crates/qat-verify-wasm",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
 [workspace.package]
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 rust-version = "1.92"
 license = "Apache-2.0"

@@ -19,6 +19,21 @@ use qat_core_lib::scope::{parse_scope_target, parse_ttl, ActionRequest, MintRequ
 use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 
+pub mod capsule;
+pub mod demo;
+pub mod digest;
+pub mod dossier;
+pub mod flight;
+pub mod proxy;
+pub mod receipt;
+pub mod wargame;
+
+pub use capsule::CapsuleCommands;
+pub use demo::DemoArgs;
+pub use dossier::DossierArgs;
+pub use proxy::ProxyArgs;
+pub use wargame::WargameArgs;
+
 /// Top-level CLI definition.
 #[derive(Debug, Parser)]
 #[command(
@@ -80,6 +95,68 @@ pub enum Commands {
     Brain {
         #[command(subcommand)]
         command: BrainCommands,
+    },
+    /// Run a stdio JSON-RPC 2.0 MCP firewall in front of a local MCP server command.
+    ///
+    /// The proxy spawns `<CMD...>` with piped stdio, relays newline-delimited
+    /// JSON-RPC 2.0 in both directions, and intercepts `tools/call`: each call
+    /// is mapped to a T0 (action, target) request and decided with
+    /// `qat_brain::decide`. Only `allow` is forwarded; `deny` and `review` are
+    /// answered with JSON-RPC error -32001 and never reach the server. Every
+    /// decision is appended to the signed ledger as an observed record. This is
+    /// a stdio policy gate, not syscall-level interception.
+    ///
+    /// Use `--auto-scope` for the built-in fail-closed workspace policy: read,
+    /// list and recon only, file paths bound to `ws-<blake3>.workspace.qat`
+    /// (workspace escapes become `escape-<blake3>.outside.qat` and are denied),
+    /// and only localhost / loopback network targets. Without `--auto-scope`
+    /// (or `--scope-grant FILE`) no scope is supplied, so every `tools/call`
+    /// is default-denied while `initialize` and `tools/list` still pass.
+    ///
+    /// Exit status is the wrapped MCP server's exit status; diagnostics and the
+    /// proof summary go to stderr so stdout carries only JSON-RPC lines.
+    #[command(visible_alias = "mcp", after_help = proxy::PROXY_AFTER_HELP)]
+    Proxy(ProxyArgs),
+    /// Run a deterministic offline Flight Recorder scenario and print a Receipt.
+    ///
+    /// `qat demo --catch-escape` feeds a fixed set of MCP `tools/call` requests
+    /// through the same policy path as `qat proxy --auto-scope`, records every
+    /// decision in a signed ledger under a temporary QAT home, exports and
+    /// offline-verifies a `.qat-proof`, and prints a high-contrast Unicode
+    /// Flight Recorder Receipt with counts, median decision latency, BLAKE3
+    /// root and head, and a sealed line. No network is used.
+    Demo(DemoArgs),
+    /// Deterministic red-vs-blue fuzzer for the proxy policy; fails on any escape, seals a proof.
+    ///
+    /// Runs `--iterations` seeded attack vectors (path traversal, URL-encoded
+    /// and Unicode homoglyph domains, CIDR edges, JSON-RPC argument smuggling)
+    /// through the same screen as `qat proxy` plus a signed qat-scope token,
+    /// with benign controls that must still pass. Every vector is appended to
+    /// the signed ledger, and a signed proof is written to
+    /// `dist/wargame-v1.2.0.qat-proof` by default and verified offline. Exits
+    /// non-zero if any attack escapes or any control is wrongly blocked.
+    Wargame(WargameArgs),
+    /// Render a signed `.qat-proof` as a self-contained HTML incident dossier.
+    ///
+    /// The dossier is rendered only from a proof that passes offline Ed25519 +
+    /// BLAKE3 verification. It contains inline CSS, no scripts and no external
+    /// assets (strict CSP), and is byte-deterministic for the same proof:
+    /// executive summary, chain of custody, blocked/allowed actions, wargame
+    /// coverage, the full signed ledger replay, per-decision evidence and
+    /// verification instructions with an explicit "what this does not prove"
+    /// panel.
+    Dossier(DossierArgs),
+    /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
+    ///
+    /// `qat capsule export --record <id> --out x.capsule` derives an
+    /// Ed25519-signed deny rule from a blocked ledger decision.
+    /// `qat capsule apply x.capsule` verifies the signature (with optional
+    /// `--issuer` pinning), persists the rule under
+    /// `<home>/capsules/deny-rules.json`, appends a signed ledger record, and
+    /// the proxy enforces applied rules over the T0 gate on future calls.
+    Capsule {
+        #[command(subcommand)]
+        command: CapsuleCommands,
     },
     /// Launch the Flutter tactical HUD.
     Ui,
@@ -233,7 +310,12 @@ pub enum LedgerCommands {
 #[derive(Debug, Subcommand)]
 pub enum ProofCommands {
     /// Verify a `.qat-proof` JSON bundle without touching the ledger.
-    Verify { path: PathBuf },
+    Verify {
+        path: PathBuf,
+        /// Print a box-drawing receipt instead of the JSON summary.
+        #[arg(long)]
+        receipt: bool,
+    },
 }
 
 /// T0 decision-core subcommands (no model, no network, no API key).
@@ -1421,32 +1503,66 @@ pub fn run(cli: Cli) -> Result<()> {
             Ok(())
         }
         Some(Commands::Proof { command }) => match command {
-            ProofCommands::Verify { path } => {
+            ProofCommands::Verify {
+                path,
+                receipt: receipt_mode,
+            } => {
                 let raw = std::fs::read_to_string(&path)
                     .with_context(|| format!("reading {}", path.display()))?;
                 match qat_core_lib::ledger::SijillBundle::verify_json(&raw) {
                     Ok(bundle) => {
-                        println!(
-                            "{}",
-                            serde_json::to_string_pretty(&json!({
-                                "ok": true,
-                                "path": path.display().to_string(),
-                                "head": bundle.head(),
-                                "records": bundle.record_count(),
-                                "ledger_public_key": bundle.ledger_public_key,
-                            }))?
-                        );
+                        if receipt_mode {
+                            let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
+                            out.subtitle(
+                                "offline Sijill verification · no ledger database touched",
+                            );
+                            out.divider();
+                            out.row("path", path.display().to_string());
+                            out.row(
+                                "verdict",
+                                format!("VERIFIED · {} record(s)", bundle.record_count()),
+                            );
+                            out.row("head", bundle.head().to_string());
+                            out.row("bundle hash", bundle.bundle_hash.clone());
+                            out.row("ledger key", bundle.ledger_public_key.clone());
+                            out.divider();
+                            out.note("trust  self-contained proof; pin the ledger key out of band for identity");
+                            println!("{}", out.render());
+                        } else {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&json!({
+                                    "ok": true,
+                                    "path": path.display().to_string(),
+                                    "head": bundle.head(),
+                                    "records": bundle.record_count(),
+                                    "ledger_public_key": bundle.ledger_public_key,
+                                }))?
+                            );
+                        }
                         Ok(())
                     }
                     Err(error) => {
-                        println!(
-                            "{}",
-                            serde_json::to_string_pretty(&json!({
-                                "ok": false,
-                                "path": path.display().to_string(),
-                                "error": error.to_string(),
-                            }))?
-                        );
+                        if receipt_mode {
+                            let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
+                            out.subtitle("offline Sijill verification · FAILED");
+                            out.divider();
+                            out.row("path", path.display().to_string());
+                            out.row("verdict", "REJECTED · the proof did not verify");
+                            out.row("error", error.to_string());
+                            out.divider();
+                            out.note("exit code 1 · the file is not a valid signed Sijill bundle");
+                            println!("{}", out.render());
+                        } else {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&json!({
+                                    "ok": false,
+                                    "path": path.display().to_string(),
+                                    "error": error.to_string(),
+                                }))?
+                            );
+                        }
                         Err(anyhow!("sijill verification failed"))
                     }
                 }
@@ -1464,6 +1580,21 @@ pub fn run(cli: Cli) -> Result<()> {
                 }
                 Ok(())
             }
+        },
+        Some(Commands::Proxy(args)) => {
+            let report = proxy::run_proxy(&args)?;
+            if report.exit_code != 0 {
+                // Transparent proxy: propagate the wrapped server's exit code.
+                std::process::exit(report.exit_code);
+            }
+            Ok(())
+        }
+        Some(Commands::Demo(args)) => demo::run_demo(&args),
+        Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
+        Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
+        Some(Commands::Capsule { command }) => match command {
+            CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
+            CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
         },
     }
 }
@@ -1590,5 +1721,211 @@ mod tests {
             .expect_err("malformed JSON must be an error");
         let _ = std::fs::remove_file(&temp);
         assert!(error.to_string().contains("invalid decision request JSON"));
+    }
+
+    #[test]
+    fn proxy_parses_auto_scope_mcp_alias_and_server_command() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "proxy",
+            "--auto-scope",
+            "--mcp",
+            "--workspace",
+            "work",
+            "--proof-out",
+            "session.qat-proof",
+            "--",
+            "python",
+            "server.py",
+            "--stdio",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Proxy(args)) => {
+                assert!(args.auto_scope);
+                assert!(args.mcp);
+                assert_eq!(args.workspace.as_deref(), Some(Path::new("work")));
+                assert_eq!(
+                    args.proof_out.as_deref(),
+                    Some(Path::new("session.qat-proof"))
+                );
+                assert_eq!(args.command, vec!["python", "server.py", "--stdio"]);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn proxy_defaults_to_default_deny_and_accepts_scope_grant() {
+        let cli = Cli::try_parse_from(["qat", "proxy", "--", "my-server"]).expect("parse");
+        match cli.command {
+            Some(Commands::Proxy(args)) => {
+                assert!(!args.auto_scope);
+                assert_eq!(args.command, vec!["my-server"]);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from([
+            "qat",
+            "proxy",
+            "--scope-grant",
+            "grant.json",
+            "--",
+            "my-server",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Proxy(args)) => {
+                assert_eq!(args.scope_grant.as_deref(), Some(Path::new("grant.json")));
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn demo_parses_catch_escape_and_defaults() {
+        let cli = Cli::try_parse_from(["qat", "demo", "--catch-escape", "--home", "tmp-home"])
+            .expect("parse");
+        match cli.command {
+            Some(Commands::Demo(args)) => {
+                assert!(args.catch_escape);
+                assert_eq!(args.home.as_deref(), Some(Path::new("tmp-home")));
+                assert!(args.proof_out.is_none());
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from(["qat", "demo"]).expect("parse");
+        match cli.command {
+            Some(Commands::Demo(args)) => assert!(!args.catch_escape),
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn wargame_parses_iterations_seed_and_defaults() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "wargame",
+            "--iterations",
+            "64",
+            "--seed",
+            "0x51A71200",
+            "--proof-out",
+            "x.qat-proof",
+            "--json",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Wargame(args)) => {
+                assert_eq!(args.iterations, 64);
+                assert_eq!(args.seed, "0x51A71200");
+                assert_eq!(args.proof_out.as_deref(), Some(Path::new("x.qat-proof")));
+                assert!(args.json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from(["qat", "wargame"]).expect("parse");
+        match cli.command {
+            Some(Commands::Wargame(args)) => {
+                assert_eq!(args.iterations, 128);
+                assert_eq!(args.seed, "0x51A71200");
+                assert!(args.proof_out.is_none());
+                assert!(!args.json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn dossier_parses_proof_and_out_flags() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "dossier",
+            "--proof",
+            "session.qat-proof",
+            "--out",
+            "dossier.html",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Dossier(args)) => {
+                assert_eq!(args.proof.as_os_str(), "session.qat-proof");
+                assert_eq!(args.out.as_os_str(), "dossier.html");
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from(["qat", "dossier", "--proof", "p.qat-proof"]).expect("parse");
+        match cli.command {
+            Some(Commands::Dossier(args)) => {
+                assert_eq!(args.out.as_os_str(), "dist/incident-dossier.html");
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn capsule_export_and_apply_parse() {
+        let cli = Cli::try_parse_from([
+            "qat",
+            "capsule",
+            "export",
+            "--record",
+            "abc123",
+            "--out",
+            "x.capsule",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Capsule {
+                command: CapsuleCommands::Export(args),
+            }) => {
+                assert_eq!(args.record, "abc123");
+                assert_eq!(args.out.as_os_str(), "x.capsule");
+                assert!(args.home.is_none());
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from([
+            "qat",
+            "capsule",
+            "apply",
+            "x.capsule",
+            "--issuer",
+            "aa",
+            "--json",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Capsule {
+                command: CapsuleCommands::Apply(args),
+            }) => {
+                assert_eq!(args.capsule.as_os_str(), "x.capsule");
+                assert_eq!(args.issuer.as_deref(), Some("aa"));
+                assert!(args.json);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn proof_verify_accepts_receipt_flag_and_defaults_to_json() {
+        let cli = Cli::try_parse_from(["qat", "proof", "verify", "x.qat-proof", "--receipt"])
+            .expect("parse");
+        match cli.command {
+            Some(Commands::Proof {
+                command: ProofCommands::Verify { path, receipt },
+            }) => {
+                assert_eq!(path, PathBuf::from("x.qat-proof"));
+                assert!(receipt);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+        let cli = Cli::try_parse_from(["qat", "proof", "verify", "x.qat-proof"]).expect("parse");
+        match cli.command {
+            Some(Commands::Proof {
+                command: ProofCommands::Verify { receipt, .. },
+            }) => assert!(!receipt),
+            other => panic!("unexpected command: {other:?}"),
+        }
     }
 }

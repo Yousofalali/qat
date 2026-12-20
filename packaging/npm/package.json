@@ -1,0 +1,36 @@
+{
+  "name": "@yousofalali/qat-proxy",
+  "version": "1.2.0",
+  "description": "Thin zero-dependency npx launcher for the official QAT release binary: resolves qat (or downloads the latest GitHub release), then runs `qat proxy`. Not a reimplementation.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yousofalali/qat.git",
+    "directory": "packaging/npm"
+  },
+  "homepage": "https://github.com/Yousofalali/qat",
+  "bugs": {
+    "url": "https://github.com/Yousofalali/qat/issues"
+  },
+  "bin": {
+    "qat-proxy": "bin/qat-proxy.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "qat",
+    "qat-proxy",
+    "mcp",
+    "proxy",
+    "launcher"
+  ],
+  "scripts": {
+    "test": "node bin/qat-proxy.js --version && node bin/qat-proxy.js --help"
+  }
+}

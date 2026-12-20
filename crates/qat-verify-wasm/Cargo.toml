@@ -1,0 +1,29 @@
+[package]
+name = "qat-verify-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Client-side Sijill .qat-proof verifier: canonical JSON, BLAKE3/SHA-256 chain, Ed25519 signatures and parent DAG (wasm32-wasip1)"
+repository.workspace = true
+
+[lib]
+name = "qat_verify_wasm"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat_verify"
+path = "src/main.rs"
+
+[dependencies]
+blake3 = { workspace = true }
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+# Test-only: differential oracle against the real qat-ledger verifier. This is
+# a dev-dependency and is never compiled into the library, the CLI binary or
+# the wasm32-wasip1 artefact (the verifier itself links no ledger database).
+[dev-dependencies]
+qat-ledger = { workspace = true }

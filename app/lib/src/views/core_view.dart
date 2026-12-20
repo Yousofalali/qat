@@ -8,6 +8,8 @@ import 'package:flutter/gestures.dart';
 import 'package:qat/src/model/qat_diff.dart';
 import 'package:qat/src/model/qat_models.dart';
 import 'package:qat/src/model/qat_relief.dart';
+import 'package:qat/src/services/qat_window.dart';
+import 'package:qat/src/services/qat_live_events.dart';
 import 'package:qat/src/state/qat_controller.dart';
 import 'package:qat/src/theme/qat_tokens.dart';
 import 'package:qat/src/widgets/hud_code.dart';
@@ -255,6 +257,7 @@ class CoreViewState extends State<CoreView> with SingleTickerProviderStateMixin 
           replay: c.isTimeTravel,
           syncError: c.syncError,
           lastProof: c.lastProof,
+          liveEvents: c.liveEvents,
         );
         final QatReliefScene scene = QatReliefScene.compute(data, size);
         _scene = scene;
@@ -328,13 +331,16 @@ class CoreViewState extends State<CoreView> with SingleTickerProviderStateMixin 
                 ),
                 Positioned(
                   top: 28 * s,
-                  right: 28 * s,
+                  right: 28 * s +
+                      (qatFramelessChromeEnabled ? qatWindowControlsReserve : 0),
                   child: _CoreTopStatus(
                     snapshot: snapshot,
                     data: data,
                     scale: s,
                     replayTime: replayTime,
                     motionPaused: widget.motionPaused,
+                    liveFeedError: c.liveFeedState.error,
+                    liveFeedParseErrors: c.liveFeedState.parseErrors,
                   ),
                 ),
                 Positioned(
@@ -364,6 +370,7 @@ class CoreViewState extends State<CoreView> with SingleTickerProviderStateMixin 
                       onRetry: () => unawaited(c.refreshSnapshot()),
                       onMint: () => unawaited(c.runCommand('scope mint --cidr 127.0.0.1/32 --domain localhost --ttl 1h')),
                       onReplay: widget.onReplaySelected,
+                      onOpenCommandDeck: widget.onFocusCommandLine,
                     ),
                   ),
                 ),
@@ -580,6 +587,8 @@ class _CoreTopStatus extends StatelessWidget {
     required this.scale,
     required this.replayTime,
     required this.motionPaused,
+    this.liveFeedError = '',
+    this.liveFeedParseErrors = 0,
   });
 
   final QatSnapshot snapshot;
@@ -587,6 +596,11 @@ class _CoreTopStatus extends StatelessWidget {
   final double scale;
   final String replayTime;
   final bool motionPaused;
+
+  /// Set when the optional local live feed cannot be read or has bad lines;
+  /// surfaced in the status row so an error is never silently hidden.
+  final String liveFeedError;
+  final int liveFeedParseErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -633,6 +647,30 @@ class _CoreTopStatus extends StatelessWidget {
         SizedBox(width: 10 * s),
         Text('SCOPE ', style: style(QatColors.platinum, alpha: 0.38)),
         Text('${data.activeScope}', style: style(data.activeScope > 0 ? QatColors.redSeaCyan : QatColors.amber, alpha: 0.85)),
+        if (data.liveEvents.isNotEmpty) ...<Widget>[
+          SizedBox(width: 10 * s),
+          Container(width: 1, height: 11 * s, color: QatColors.platinum.withValues(alpha: 0.22)),
+          SizedBox(width: 10 * s),
+          Text('FEED ', style: style(QatColors.platinum, alpha: 0.38)),
+          Text(
+            '${data.liveEvents.length}',
+            key: const ValueKey<String>('core-feed-count'),
+            style: style(data.liveBlocked ? QatColors.nabataeanHot : QatColors.redSeaCyan, alpha: 0.9),
+          ),
+        ],
+        if (liveFeedError.isNotEmpty || liveFeedParseErrors > 0) ...<Widget>[
+          SizedBox(width: 8 * s),
+          Tooltip(
+            message: liveFeedError.isNotEmpty
+                ? liveFeedError
+                : '$liveFeedParseErrors live-feed line(s) could not be parsed',
+            child: Text(
+              liveFeedError.isNotEmpty ? 'FEED ERR' : 'FEED !$liveFeedParseErrors',
+              key: const ValueKey<String>('core-feed-error'),
+              style: style(QatColors.amber, alpha: 0.92),
+            ),
+          ),
+        ],
         if (motionPaused) ...<Widget>[
           SizedBox(width: 10 * s),
           Container(width: 1, height: 11 * s, color: QatColors.platinum.withValues(alpha: 0.22)),
@@ -718,6 +756,7 @@ class _CoreCaption extends StatelessWidget {
     required this.onRetry,
     required this.onMint,
     required this.onReplay,
+    required this.onOpenCommandDeck,
   });
 
   final QatReliefData data;
@@ -729,6 +768,7 @@ class _CoreCaption extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onMint;
   final VoidCallback onReplay;
+  final VoidCallback onOpenCommandDeck;
 
   @override
   Widget build(BuildContext context) {
@@ -751,6 +791,22 @@ class _CoreCaption extends StatelessWidget {
             textAlign: TextAlign.center,
             style: qatMono(size: 9.4 * s, color: QatColors.platinumBright.withValues(alpha: 0.92), tracking: 0.85, weight: FontWeight.w500, height: 1.3),
           ),
+        ),
+      );
+    }
+    if (data.liveBlocked) {
+      final QatLiveEvent latest = data.liveLatest!;
+      return _lineWithAction(
+        s,
+        key: const ValueKey<String>('core-live-blocked-caption'),
+        text: data.alertLine,
+        color: QatColors.nabataeanHot,
+        secondary: 'LIVE FEED · ${data.liveEvents.length} events · last ${latest.statusLabel}${latest.subject.isEmpty ? '' : ' · ${latest.subject}'}',
+        action: _CorePillButton(
+          key: const ValueKey<String>('core-live-blocked-open'),
+          label: 'COMMAND DECK',
+          tone: QatColors.nabataeanHot,
+          onTap: onOpenCommandDeck,
         ),
       );
     }
@@ -857,7 +913,8 @@ class _CoreCaption extends StatelessWidget {
           ),
           SizedBox(height: 6 * s),
           Text(
-            '${data.eventsPerMinute} events/min · ${data.tools.length} tools · ${data.peers.length} mesh orbits · ${data.activeScope} scope active',
+            '${data.eventsPerMinute} events/min · ${data.tools.length} tools · ${data.peers.length} mesh orbits · ${data.activeScope} scope active${data.liveEvents.isEmpty ? '' : ' · LIVE FEED ${data.liveEvents.length} · ${data.liveLatest!.statusLabel}'}',
+            key: const ValueKey<String>('core-live-caption-sub'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: qatMono(size: 7.6 * s, color: QatColors.platinum.withValues(alpha: 0.38), tracking: 1.2 * s, height: 1.25),
@@ -2188,7 +2245,8 @@ class CoreOfflineView extends StatelessWidget {
             Positioned(left: 28 * s, top: 22 * s, child: _CoreBrandLockup(scale: s)),
             Positioned(
               top: 28 * s,
-              right: 28 * s,
+              right: 28 * s +
+                  (qatFramelessChromeEnabled ? qatWindowControlsReserve : 0),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[

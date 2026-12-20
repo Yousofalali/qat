@@ -1,0 +1,1822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT — Verify a .qat-proof, offline in your browser</title>
+<meta name="description" content="Drop a signed QAT .qat-proof. The real qat-verify-wasm Rust verifier recomputes canonical JSON, BLAKE3/SHA-256 ids, Ed25519 signatures, the hash chain, parent DAG and bundle seal in your browser. Then explore the Merkle-DAG entity and causality graph." />
+<meta name="color-scheme" content="dark" />
+<style>
+  :root {
+    --void: #040507;
+    --panel: #080c12;
+    --platinum: #d9dce1;
+    --dim: #7e8794;
+    --crimson: #C8281E;
+    --hot: #ff5a4c;
+    --cyan: #00E5FF;
+    --amber: #ffb020;
+    --line: rgba(217, 220, 225, .14);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--void); color: var(--platinum); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 8% -8%, rgba(0, 229, 255, .08), transparent 64%),
+      radial-gradient(820px 440px at 100% 0%, rgba(200, 40, 30, .10), transparent 62%);
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: rgba(0, 229, 255, .28); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+  code { font-family: var(--mono); font-size: .92em; color: #e8f0f6; background: rgba(217, 220, 225, .07); border: 1px solid rgba(217, 220, 225, .09); padding: 1px 5px; border-radius: 5px; }
+  [hidden] { display: none !important; }
+  .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* masthead */
+  .top { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line); background: rgba(4, 5, 7, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; padding-top: 9px; padding-bottom: 9px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .brand:hover { text-decoration: none; }
+  .brand-mark { font-family: var(--mono); font-weight: 800; letter-spacing: .12em; font-size: 15px; line-height: 1; padding: 7px 8px; border: 1px solid rgba(0, 229, 255, .55); border-radius: 6px; color: var(--cyan); box-shadow: 0 0 26px -10px var(--cyan); }
+  .brand-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+  .topnav { display: flex; gap: 8px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; }
+  .topnav a { color: #c4ccd6; padding: 4px 0; }
+  .topnav a:hover { color: var(--cyan); text-decoration: none; }
+  .topnav a[aria-current="page"] { color: var(--cyan); }
+  @media (max-width: 700px) { .brand-sub { display: none; } .topnav { gap: 6px 14px; } }
+
+  /* hero */
+  .hero { padding: 48px 0 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  h1 { margin: 0 0 16px; font-size: clamp(34px, 5vw, 58px); line-height: 1.04; letter-spacing: -.03em; font-weight: 700; color: #fff; }
+  .grad { background: linear-gradient(92deg, var(--cyan), #8ef2ff 58%, var(--platinum)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 900px; margin: 0 0 10px; color: #b6bfcb; font-size: 15.5px; line-height: 1.72; }
+  .lead strong { color: #fff; font-weight: 600; }
+  .hero .micro { margin-top: 12px; }
+  .micro { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: var(--dim); margin: 0; }
+  .kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  .kicker::before { content: ""; width: 18px; height: 1px; background: var(--cyan); }
+  .kicker.small { margin-bottom: 4px; }
+
+  /* dropzone */
+  .drop-section { padding-top: 28px; }
+  .dropzone {
+    border: 1.5px dashed rgba(0, 229, 255, .36); border-radius: 16px; padding: 24px 22px; text-align: center;
+    background: linear-gradient(180deg, rgba(0, 30, 40, .28), rgba(6, 9, 14, .5));
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease; cursor: pointer;
+  }
+  .dropzone:hover, .dropzone:focus-visible { border-color: rgba(0, 229, 255, .75); background: linear-gradient(180deg, rgba(0, 42, 54, .38), rgba(6, 9, 14, .55)); }
+  .dropzone.dragging { border-color: var(--cyan); background: rgba(0, 62, 78, .4); box-shadow: 0 0 0 1px rgba(0, 229, 255, .5), 0 0 60px -20px var(--cyan); }
+  .drop-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 8px;
+    border: 1px solid rgba(0, 229, 255, .4); border-radius: 12px; color: var(--cyan); background: rgba(0, 229, 255, .06);
+  }
+  .drop-icon svg { width: 22px; height: 22px; }
+  .dropzone h2 { margin: 0 0 4px; font-size: 19px; color: #fff; letter-spacing: -.01em; }
+  .dropzone p { margin: 0 0 14px; font-size: 12.5px; color: var(--dim); }
+  .drop-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .sample-links { display: flex; align-items: center; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; font-family: var(--mono); font-size: 11px; }
+  .sample-links .sep { color: var(--dim); }
+  .drop-status { margin-top: 10px; text-align: center; font-family: var(--mono); font-size: 10.5px; line-height: 1.6; color: var(--dim); }
+  .drop-status.ok::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); vertical-align: 1px; }
+
+  /* in-memory tamper demo */
+  .tamper-lab { margin-top: 14px; border: 1px solid rgba(255, 176, 32, .32); border-radius: 14px; padding: 14px 16px; background: linear-gradient(180deg, rgba(46, 29, 4, .26), rgba(7, 8, 11, .62)); }
+  .tamper-lab-head { display: flex; gap: 11px; align-items: flex-start; }
+  .tamper-lab-mark { flex: 0 0 auto; display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid rgba(255, 176, 32, .45); border-radius: 9px; color: var(--amber); font-family: var(--mono); font-size: 14px; }
+  .tamper-lab h2 { margin: 0 0 3px; font-size: 14px; color: #fff; letter-spacing: 0; }
+  .tamper-lab .hint { margin: 0; font-size: 11.5px; }
+  .tamper-lab-controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 11px; }
+  .tamper-lab label { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .tamper-lab select { background: #070b11; color: var(--platinum); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; font-family: var(--mono); font-size: 11px; max-width: 100%; }
+  .tamper-lab select:focus-visible { outline: 1px solid var(--cyan); outline-offset: 1px; }
+  .tamper-lab .btn:disabled { opacity: .55; cursor: wait; }
+  .tamper-lab-status { font-family: var(--mono); font-size: 10.5px; color: #ffd68a; line-height: 1.55; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+  .tamper-lab-status:empty { display: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--mono); font-size: 12px;
+    color: var(--platinum); border: 1px solid var(--line); border-radius: 10px; padding: 10px 15px;
+    background: rgba(11, 15, 22, .72); cursor: pointer; text-decoration: none; line-height: 1.2;
+    transition: border-color .16s ease, color .16s ease, transform .16s ease, filter .16s ease;
+  }
+  .btn:hover { border-color: rgba(0, 229, 255, .55); color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { border-color: transparent; background: linear-gradient(180deg, #00e5ff, #00a9c4); color: #021016; font-weight: 700; box-shadow: 0 14px 34px -16px rgba(0, 229, 255, .7); }
+  .btn-primary:hover { color: #021016; filter: brightness(1.07); border-color: transparent; }
+  .btn-small { padding: 7px 11px; font-size: 10.5px; }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--dim); border-radius: 7px; padding: 4px 8px; font-family: var(--mono); font-size: 10px; cursor: pointer; }
+  .ghost:hover { color: var(--cyan); border-color: rgba(0, 229, 255, .5); }
+
+  .inline-error { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(200, 40, 30, .55); border-radius: 10px; background: rgba(200, 40, 30, .1); color: #ffb3aa; font-family: var(--mono); font-size: 11px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+  /* sections */
+  .section { padding: 34px 0 0; }
+  .section-head { max-width: 900px; margin-bottom: 18px; }
+  .section-head h2 { margin: 0 0 9px; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.015em; color: #fff; }
+  .section-head .sub { margin: 0; color: #a8b2be; font-size: 14px; line-height: 1.68; }
+  .panel { border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, rgba(11, 21, 34, .58), rgba(5, 7, 10, .7)); padding: 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 18px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel-head h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; color: #fff; }
+  .panel-head .label { margin: 0; }
+  .label { display: block; margin: 0 0 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .meta { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+
+  /* result banner */
+  .result-banner {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 24px; flex-wrap: wrap;
+    padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, rgba(11, 21, 34, .66), rgba(5, 7, 10, .75));
+  }
+  .result-banner[data-verdict="valid"] { border-color: rgba(0, 229, 255, .45); box-shadow: 0 30px 80px -52px rgba(0, 229, 255, .65); }
+  .result-banner[data-verdict="invalid"] { border-color: rgba(200, 40, 30, .55); box-shadow: 0 30px 80px -48px rgba(200, 40, 30, .85); }
+  .verdict-line { display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; margin: 2px 0 4px; }
+  .verdict { font-family: var(--mono); font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: .02em; line-height: 1; color: #fff; }
+  .result-banner[data-verdict="valid"] .verdict { color: var(--cyan); text-shadow: 0 0 40px rgba(0, 229, 255, .45); }
+  .result-banner[data-verdict="invalid"] .verdict { color: var(--hot); text-shadow: 0 0 40px rgba(200, 40, 30, .5); }
+  .verdict-detail { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .source-line { margin: 7px 0 0; font-family: var(--mono); font-size: 10.5px; line-height: 1.6; color: #aab5c1; word-break: break-word; }
+  .latency { min-width: 128px; padding: 8px 11px; text-align: right; border: 1px solid var(--line); border-radius: 10px; background: rgba(4, 5, 7, .55); }
+  .latency-value { display: block; font-family: var(--mono); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--cyan); }
+  .latency-label { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+
+  /* tamper box */
+  .tamper-box { margin-top: 12px; border: 1px solid rgba(200, 40, 30, .55); border-radius: 14px; background: linear-gradient(180deg, rgba(58, 12, 10, .35), rgba(12, 6, 6, .55)); padding: 14px 16px; }
+  .tamper-head { display: flex; gap: 12px; align-items: flex-start; }
+  .tamper-mark { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 90, 76, .7); color: var(--hot); font-family: var(--mono); font-weight: 800; font-size: 14px; }
+  .tamper-box strong { display: block; color: #ffd9d5; font-size: 13.5px; margin-bottom: 2px; }
+  .tamper-box p { margin: 0; font-family: var(--mono); font-size: 11px; line-height: 1.62; color: #ffaba1; word-break: break-word; }
+  .tamper-box details { margin-top: 10px; }
+  .tamper-box summary { cursor: pointer; font-family: var(--mono); font-size: 10.5px; color: #e7b0a9; }
+  .tamper-box ul { margin: 8px 0 0; padding-left: 16px; font-family: var(--mono); font-size: 10.5px; line-height: 1.65; color: #e3b6b0; }
+  .tamper-box li { margin-bottom: 3px; word-break: break-word; }
+
+  /* stats + hash table */
+  .stat-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (max-width: 1000px) { .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat { padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(8, 12, 18, .6); min-width: 0; }
+  .stat-k { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .stat-v { display: block; margin-top: 3px; font-family: var(--mono); font-size: 15px; font-weight: 700; color: #eef3f7; line-height: 1.35; overflow-wrap: anywhere; }
+  .stat-v.small { font-size: 10.5px; font-weight: 500; color: #b9c4cf; line-height: 1.55; }
+  .hash-panel { margin-top: 12px; padding: 14px 16px; }
+  .ht-row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 16px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed rgba(217, 220, 225, .09); }
+  .ht-row:last-of-type { border-bottom: 0; }
+  @media (max-width: 720px) { .ht-row { grid-template-columns: 1fr; } }
+  .ht-k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+  .hash { font-family: var(--mono); font-size: 11px; line-height: 1.6; color: #dffaff; word-break: break-all; }
+  .hash-note { margin: 8px 0 0; font-family: var(--mono); font-size: 9.5px; line-height: 1.65; color: var(--dim); }
+  .dim { color: var(--dim); }
+
+  /* graph layout */
+  .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 12px; margin-top: 12px; align-items: start; }
+  @media (max-width: 1080px) { .graph-layout { grid-template-columns: 1fr; } }
+  .graph-panel { padding: 18px 18px 12px; min-width: 0; }
+  .graph-legend { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; font-family: var(--mono); font-size: 9px; color: var(--dim); }
+  .lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .lg-observed { background: var(--cyan); }
+  .lg-inferred { background: var(--amber); }
+  .lg-up { background: var(--cyan); border-radius: 1px; height: 3px !important; width: 14px !important; }
+  .lg-down { background: var(--hot); border-radius: 1px; height: 3px !important; width: 14px !important; }
+  .lg-fail { background: var(--crimson); }
+  .time-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .time-buttons { display: flex; gap: 5px; align-items: center; }
+  .tbtn { border: 1px solid var(--line); background: rgba(8, 12, 18, .75); color: var(--platinum); border-radius: 8px; padding: 6px 9px; font-family: var(--mono); font-size: 10px; cursor: pointer; line-height: 1.2; }
+  .tbtn:hover:not(:disabled) { border-color: rgba(0, 229, 255, .55); color: var(--cyan); }
+  .tbtn:disabled { opacity: .35; cursor: not-allowed; }
+  .tbtn-play { padding: 6px 11px; }
+  .tbtn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+  .step-range { flex: 1; min-width: 120px; accent-color: var(--cyan); height: 4px; cursor: pointer; }
+  .step-label { font-family: var(--mono); font-size: 10px; color: #c6d0da; white-space: nowrap; }
+  .graph-note { margin: 0 0 8px; font-family: var(--mono); font-size: 9.5px; line-height: 1.6; color: var(--dim); }
+  .graph-scroll { overflow-x: auto; overflow-y: hidden; border: 1px solid rgba(217, 220, 225, .08); border-radius: 12px; background: radial-gradient(700px 260px at 15% 0%, rgba(0, 229, 255, .045), transparent 70%), #05080c; padding: 6px; scrollbar-width: thin; }
+  .graph-empty { padding: 36px 18px; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  #graphSvg { display: block; max-width: none; }
+  .graph-foot { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin-top: 9px; font-family: var(--mono); font-size: 9px; color: var(--dim); }
+
+  /* svg graph */
+  #graphSvg text { font-family: var(--mono); }
+  #graphSvg .gnode { cursor: pointer; transition: opacity .18s ease; }
+  #graphSvg .gnode:focus { outline: none; }
+  #graphSvg .gnode:focus-visible .g-card { stroke: #fff; stroke-width: 2; }
+  #graphSvg .g-card { fill: rgba(10, 15, 23, .96); stroke: rgba(217, 220, 225, .2); stroke-width: 1; transition: stroke .16s ease; }
+  #graphSvg .gnode:hover .g-card { stroke: rgba(0, 229, 255, .65); }
+  #graphSvg .g-ring { stroke: #ffffff; stroke-width: 1; stroke-dasharray: 4 4; opacity: 0; transition: opacity .16s ease; }
+  #graphSvg .gnode.current .g-ring { opacity: .55; }
+  #graphSvg .g-accent { fill: var(--cyan); }
+  #graphSvg .gnode[data-status="fail"] .g-accent { fill: var(--hot); }
+  #graphSvg .gnode[data-status="unknown"] .g-accent { fill: var(--dim); }
+  #graphSvg .gnode[data-evidence="inferred"] .g-accent { fill: var(--amber); }
+  #graphSvg .gnode[data-evidence="seal"] .g-accent { fill: var(--platinum); }
+  #graphSvg .g-kind { fill: var(--dim); font-size: 8px; letter-spacing: .09em; text-transform: uppercase; }
+  #graphSvg .g-ev { font-size: 8px; letter-spacing: .06em; fill: #8adfe9; }
+  #graphSvg .gnode[data-evidence="inferred"] .g-ev { fill: var(--amber); }
+  #graphSvg .gnode[data-evidence="seal"] .g-ev { fill: var(--platinum); }
+  #graphSvg .g-label { fill: #f2f5f8; font-size: 12px; font-weight: 600; }
+  #graphSvg .g-sub { fill: var(--dim); font-size: 8.5px; }
+  #graphSvg .g-time { fill: var(--dim); font-size: 8px; }
+  #graphSvg .g-status { font-size: 8.5px; fill: var(--cyan); }
+  #graphSvg .gnode[data-status="fail"] .g-status { fill: var(--hot); }
+  #graphSvg .gnode[data-status="unknown"] .g-status { fill: var(--dim); }
+  #graphSvg .gnode.sel .g-card { stroke: var(--cyan); stroke-width: 2; }
+  #graphSvg .gnode.sel .g-ring { opacity: .85; stroke: var(--cyan); }
+  #graphSvg .gnode.up .g-card { stroke: rgba(0, 229, 255, .72); stroke-width: 1.5; }
+  #graphSvg .gnode.down .g-card { stroke: rgba(255, 90, 76, .85); stroke-width: 1.5; }
+  #graphSvg .gnode.dim { opacity: .3; }
+  #graphSvg .gnode.future { opacity: .13; }
+  #graphSvg .gnode.future:hover { opacity: .65; }
+  #graphSvg .gnode.sel, #graphSvg .gnode.up, #graphSvg .gnode.down { opacity: 1; }
+  #graphSvg .link { transition: opacity .18s ease; }
+  #graphSvg .link-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: none; }
+  #graphSvg .link.link-edge { cursor: pointer; }
+  #graphSvg .link.link-edge .link-hit { pointer-events: stroke; }
+  #graphSvg .link-line { fill: none; stroke: rgba(217, 220, 225, .24); stroke-width: 1.4; transition: stroke .16s ease; }
+  #graphSvg .link:hover .link-line { stroke: rgba(217, 220, 225, .6); }
+  #graphSvg .link-label { font-size: 8.5px; fill: #8d99a6; letter-spacing: .02em; paint-order: stroke; stroke: #040507; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+  #graphSvg .link.up .link-line { stroke: rgba(0, 229, 255, .9); stroke-width: 1.8; }
+  #graphSvg .link.up .link-label { fill: #7feaf5; }
+  #graphSvg .link.down .link-line { stroke: rgba(255, 90, 76, .9); stroke-width: 1.8; }
+  #graphSvg .link.down .link-label { fill: #ff9a90; }
+  #graphSvg .link.sel .link-line { stroke: #fff; stroke-width: 2.2; }
+  #graphSvg .link.sel .link-label { fill: #fff; }
+  #graphSvg .link.current .link-line { stroke: #ffd166; stroke-width: 2.2; }
+  #graphSvg .link.current .link-label { fill: #ffd166; }
+  #graphSvg .link.dim { opacity: .16; }
+  #graphSvg .link.future { opacity: .07; }
+  #graphSvg .link.sel, #graphSvg .link.up, #graphSvg .link.down { opacity: 1; }
+
+  /* inspector */
+  .details-panel { padding: 15px 16px 16px; min-width: 0; align-self: stretch; }
+  .details-panel .panel-head { margin-bottom: 10px; align-items: center; }
+  .detail-title { margin: 2px 0 8px; font-size: 15.5px; line-height: 1.35; color: #fff; word-break: break-word; }
+  .detail-sub { margin: 0 0 10px; font-family: var(--mono); font-size: 9.5px; color: var(--dim); line-height: 1.6; word-break: break-word; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-family: var(--mono); font-size: 9px; line-height: 1.6; color: #b9c4cf; background: rgba(8, 12, 18, .6); }
+  .chip.ev-observed { color: #89edf7; border-color: rgba(0, 229, 255, .35); }
+  .chip.ev-inferred { color: var(--amber); border-color: rgba(255, 176, 32, .4); }
+  .chip.st-ok { color: var(--cyan); border-color: rgba(0, 229, 255, .4); }
+  .chip.st-fail { color: var(--hot); border-color: rgba(255, 90, 76, .5); }
+  .chip.st-unknown { color: var(--dim); }
+  .dl { margin: 8px 0 0; }
+  .dl dt { margin: 8px 0 2px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .dl dd { margin: 0; font-size: 11px; line-height: 1.55; color: #c7d1db; word-break: break-word; }
+  .dl dd code, .dl dd .hash { font-size: 9.8px; line-height: 1.55; background: rgba(4, 5, 7, .55); border-color: rgba(217, 220, 225, .07); padding: 2px 4px; }
+  .attr { margin: 0; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(4, 5, 7, .55); font-family: var(--mono); font-size: 9.5px; line-height: 1.55; color: #c7d1db; white-space: pre-wrap; word-break: break-word; }
+  .link-btn { border: 0; background: transparent; padding: 0; color: var(--cyan); font-family: var(--mono); font-size: 9.8px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .link-btn:hover { color: #8ef2ff; }
+  .detail-errors { margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(200, 40, 30, .5); border-radius: 8px; background: rgba(200, 40, 30, .09); }
+  .detail-errors strong { display: block; margin-bottom: 3px; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #ffb3aa; }
+  .detail-errors ul { margin: 0; padding-left: 15px; font-family: var(--mono); font-size: 9.5px; line-height: 1.6; color: #e3b6b0; word-break: break-word; }
+  .panel-hint { margin: 12px 0 0; font-size: 11px; line-height: 1.62; color: var(--dim); }
+
+  /* timeline */
+  .timeline-panel { margin-top: 12px; padding-bottom: 14px; }
+  .timeline { display: flex; flex-direction: column; gap: 5px; max-height: 470px; overflow: auto; padding-right: 4px; scrollbar-width: thin; }
+  .tl-item {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 12px;
+    width: 100%; text-align: left; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px;
+    background: rgba(8, 12, 18, .55); color: var(--platinum); font-family: inherit; cursor: pointer;
+    transition: background .13s ease, border-color .13s ease;
+  }
+  .tl-item:hover { background: rgba(11, 21, 34, .82); border-color: rgba(0, 229, 255, .25); }
+  .tl-item.current { border-color: var(--cyan); background: rgba(0, 39, 50, .5); }
+  .tl-item.picked { border-color: rgba(255, 209, 102, .65); }
+  .tl-no { font-family: var(--mono); font-size: 9px; letter-spacing: .05em; color: var(--dim); }
+  .tl-main { min-width: 0; }
+  .tl-kicker { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .tl-title { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.4; color: #e9eef3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-evidence { font-family: var(--mono); font-size: 8.5px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+  .tl-evidence.ev-observed { color: #89edf7; border-color: rgba(0, 229, 255, .3); }
+  .tl-evidence.ev-inferred { color: var(--amber); border-color: rgba(255, 176, 32, .38); }
+  .tl-id { font-family: var(--mono); font-size: 9px; color: var(--dim); white-space: nowrap; }
+  .tl-status { font-family: var(--mono); font-size: 8.5px; white-space: nowrap; }
+  .tl-status.st-ok { color: var(--cyan); }
+  .tl-status.st-fail { color: var(--hot); }
+  .tl-status.st-unknown { color: var(--dim); }
+  @media (max-width: 760px) { .tl-item { grid-template-columns: 24px minmax(0, 1fr) auto; } .tl-id, .tl-evidence { display: none; } }
+
+  /* badge */
+  .badge-panel { margin-top: 12px; padding: 16px 18px; }
+  .badge-panel h2 { margin: 0; font-size: 17px; }
+  .hint { margin: 0 0 9px; font-size: 11.5px; line-height: 1.62; color: var(--dim); }
+  .badge-snippet { margin: 0 0 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #060a10; color: #d6e0ea; font-family: var(--mono); font-size: 10.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+  .badge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  /* checks / notes */
+  .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 800px) { .checks { grid-template-columns: 1fr; } }
+  .check-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; background: linear-gradient(180deg, rgba(11, 21, 34, .45), rgba(5, 7, 10, .45)); }
+  .check-card h3 { margin: 0 0 7px; font-size: 13px; color: #fff; }
+  .check-card ul { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.72; color: #9da8b5; }
+  .check-card li { margin-bottom: 3px; }
+  .check-card.good { border-color: rgba(0, 229, 255, .22); }
+  .check-card.limit h3 { color: #ffb3aa; }
+  .note { margin: 14px 0 0; font-size: 11px; line-height: 1.7; color: var(--dim); }
+  .note code { font-size: .9em; }
+
+  /* footer */
+  footer { margin-top: 54px; border-top: 1px solid var(--line); padding: 24px 0 46px; font-size: 12px; color: var(--dim); }
+  .footer-grid { display: flex; justify-content: space-between; gap: 20px 30px; flex-wrap: wrap; margin-bottom: 16px; }
+  .footer-brand { font-family: var(--mono); font-size: 13px; color: #fff; letter-spacing: .06em; }
+  .footer-brand span { color: var(--cyan); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 11px; align-content: flex-start; }
+  .foot-links a { color: #b9c3ce; }
+  .foot-links a:hover { color: var(--cyan); }
+  .footer-note { max-width: 1020px; font-family: var(--mono); font-size: 10px; line-height: 1.75; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .badge { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="QAT home">
+      <span class="brand-mark">QAT</span>
+      <span class="brand-sub">Agent Flight Recorder</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Playground</a>
+      <a href="verify.html" aria-current="page">Verify a proof</a>
+      <a href="arena.html">Arena</a>
+      <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0 ↗</a>
+      <a href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">offline · zero install · real Rust WASM</p>
+    <h1>Verify a <span class="grad">.qat-proof</span><br />in your browser.</h1>
+    <p class="lead">
+      Drop a signed Sijill bundle. The <strong>real Rust <code>qat-verify-wasm</code></strong> verifier — compiled to
+      <code>wasm32-wasip1</code> — recomputes every canonical JSON preimage, BLAKE3 + SHA-256 content id, Ed25519
+      signature, <code>prev_hash</code> link, parent DAG, snapshot mirror, head match and the signed bundle hash.
+      No server, no ledger database, no private key, no network after this page loads. Then explore the records as an
+      interactive <strong>Merkle-DAG entity &amp; causality graph</strong>.
+    </p>
+    <p class="micro">qat_verify.wasm · 408,714 bytes · SHA-256 7d1b0f63… — the same checks as <code>qat proof verify</code>, implemented from <a href="QAT_PROOF_SPEC.md">QAT_PROOF_SPEC.md</a> and run entirely on your machine.</p>
+  </section>
+
+  <section class="drop-section" aria-label="Load a proof">
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop a .qat-proof file here, or activate to choose one">
+      <div class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" /><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+      </div>
+      <h2>Drop a <code>.qat-proof</code> here</h2>
+      <p>…or choose a file. It never leaves this tab: the WASM verifier reads it from memory.</p>
+      <div class="drop-actions">
+        <button type="button" class="btn btn-primary" id="chooseBtn">Choose a file</button>
+        <input type="file" id="fileInput" accept=".qat-proof,.json,application/json" hidden />
+      </div>
+      <div class="sample-links">
+        <a href="wasm/sample.qat-proof" id="sampleLink" download>Load sample proof (real, 7 records)</a>
+        <span class="sep">·</span>
+        <a href="wasm/sample-tampered.qat-proof" id="sampleTamperedLink" download>Load tampered sample (should fail)</a>
+      </div>
+      <p class="drop-status" id="wasmStatus" role="status">Loading qat_verify.wasm…</p>
+    </div>
+    <div class="tamper-lab" aria-labelledby="tamperLabTitle">
+      <div class="tamper-lab-head">
+        <span class="tamper-lab-mark" aria-hidden="true">✎</span>
+        <div>
+          <h2 id="tamperLabTitle">Tamper demo — edit in memory, then re-verify</h2>
+          <p class="hint">Loads the bundled clean sample into this tab, changes one field in memory and re-runs the real <code>qat_verify.wasm</code>. No file is written and nothing is uploaded.</p>
+        </div>
+      </div>
+      <div class="tamper-lab-controls">
+        <label for="tamperKind">Edit</label>
+        <select id="tamperKind">
+          <option value="label">Edit a node label (record + mirror)</option>
+          <option value="sha256">Flip a sha256 content digest</option>
+          <option value="signature">Flip an Ed25519 record signature</option>
+          <option value="prev_hash">Edit a prev_hash chain link</option>
+          <option value="parent">Edit a parent DAG reference</option>
+          <option value="mirror">Edit snapshot.nodes mirror only (QB-01-style)</option>
+          <option value="bundle_signature">Flip the bundle signature</option>
+          <option value="ledger_key">Swap the embedded ledger key</option>
+        </select>
+        <button type="button" class="btn btn-small" id="tamperBtn">Tamper in memory &amp; re-verify</button>
+        <span class="tamper-lab-status" id="tamperLabStatus" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint" style="margin-top:8px">Expected: the affected record turns <strong>✕ failed</strong> and its inspector lists the failed per-record checks; the bundle hash/signature (and possibly the snapshot mirrors) fail too. Load the clean sample again to return to a valid proof.</p>
+    </div>
+    <p class="inline-error" id="globalError" role="alert" hidden></p>
+  </section>
+
+  <section class="section" id="resultSection" hidden aria-label="Verification result">
+    <div class="result-banner" id="resultBanner" data-verdict="valid" aria-live="polite">
+      <div>
+        <p class="kicker small">qat_verify.wasm · offline verification</p>
+        <div class="verdict-line">
+          <span class="verdict" id="verdict">VERIFIED</span>
+          <span class="verdict-detail" id="verdictDetail"></span>
+        </div>
+        <p class="source-line" id="sourceLine"></p>
+      </div>
+      <div class="latency" title="Measured with performance.now() in this browser: WASM instantiate + run">
+        <span class="latency-value" id="latency">—</span>
+        <span class="latency-label">ms · browser wasm</span>
+      </div>
+    </div>
+
+    <div class="tamper-box" id="tamperBox" hidden>
+      <div class="tamper-head">
+        <span class="tamper-mark" aria-hidden="true">!</span>
+        <div style="min-width:0">
+          <strong id="tamperTitle">Verification failed</strong>
+          <p id="tamperReason"></p>
+        </div>
+      </div>
+      <details id="allErrors">
+        <summary>All verification diagnostics (<span id="errorCount">0</span>)</summary>
+        <ul id="errorList"></ul>
+      </details>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-k">Records</span><span class="stat-v" id="statRecords">—</span></div>
+      <div class="stat"><span class="stat-k">Node / edge</span><span class="stat-v" id="statShape">—</span></div>
+      <div class="stat"><span class="stat-k">WASM latency</span><span class="stat-v" id="statLatency">—</span></div>
+      <div class="stat"><span class="stat-k">Format</span><span class="stat-v" id="statFormat">—</span></div>
+      <div class="stat"><span class="stat-k">Issued · UTC</span><span class="stat-v small" id="statIssued">—</span></div>
+      <div class="stat"><span class="stat-k">As of · UTC</span><span class="stat-v small" id="statAsOf">—</span></div>
+    </div>
+
+    <div class="panel hash-panel">
+      <div class="ht-row"><span class="ht-k">head · newest record id</span><code class="hash" id="headHash">—</code></div>
+      <div class="ht-row"><span class="ht-k">bundle_hash · BLAKE3 of canonical payload</span><code class="hash" id="bundleHash">—</code></div>
+      <div class="ht-row"><span class="ht-k">ledger_public_key · Ed25519</span><code class="hash" id="ledgerKey">—</code></div>
+      <p class="hash-note">Self-contained verification: the record and bundle signatures are checked against the <code>ledger_public_key</code> embedded in the bundle. Like <code>qat proof verify</code>, an unattested bundle is self-consistent rather than pinned to a known ledger identity; compare this key out of band if identity matters.</p>
+    </div>
+
+    <div class="graph-layout">
+      <section class="panel graph-panel" id="graphPanel" aria-labelledby="graphTitle">
+        <div class="panel-head">
+          <div>
+            <p class="kicker small">Merkle-DAG entity &amp; causality graph</p>
+            <h2 id="graphTitle">Follow the evidence, record by record.</h2>
+          </div>
+          <div class="graph-legend" aria-label="Graph legend">
+            <span class="lg"><i class="lg-observed"></i>observed</span>
+            <span class="lg"><i class="lg-inferred"></i>inferred</span>
+            <span class="lg"><i class="lg-up"></i>upstream</span>
+            <span class="lg"><i class="lg-down"></i>downstream</span>
+            <span class="lg"><i class="lg-fail"></i>failed</span>
+          </div>
+        </div>
+
+        <div class="time-bar">
+          <div class="time-buttons" role="group" aria-label="Time travel controls">
+            <button type="button" class="tbtn" id="stepFirst" aria-label="First record" title="First record">⏮</button>
+            <button type="button" class="tbtn" id="stepPrev" aria-label="Previous record" title="Previous record">◀</button>
+            <button type="button" class="tbtn tbtn-play" id="stepPlay" aria-pressed="false" title="Play the replay log">▶ Play</button>
+            <button type="button" class="tbtn" id="stepNext" aria-label="Next record" title="Next record">▶</button>
+            <button type="button" class="tbtn" id="stepLast" aria-label="Last record" title="Last record">⏭</button>
+          </div>
+          <input type="range" class="step-range" id="stepRange" min="1" max="1" step="1" value="1" aria-label="Step through the record log by time" />
+          <span class="step-label" id="stepLabel">step — / —</span>
+        </div>
+
+        <p class="graph-note" id="graphNote"></p>
+        <div class="graph-scroll" id="graphScroll">
+          <div class="graph-empty" id="graphEmpty" hidden>This proof has no node records to draw.</div>
+          <svg id="graphSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkle-DAG of ledger records and their links"></svg>
+        </div>
+        <div class="graph-foot">
+          <span>Click a node to highlight its upstream (cyan) and downstream (crimson) dependencies.</span>
+          <span>·</span>
+          <span>Arrows follow <code>parent</code> links and explicit <code>edge</code> records.</span>
+          <span>·</span>
+          <span>Dashed ring = current record in time.</span>
+        </div>
+      </section>
+
+      <aside class="panel details-panel" id="detailsPanel" aria-live="polite">
+        <div class="panel-head">
+          <span class="label" style="margin:0">Inspector</span>
+          <button type="button" class="ghost" id="bundleBtn">Bundle summary</button>
+        </div>
+        <div id="detailsBody"></div>
+      </aside>
+    </div>
+
+    <section class="panel timeline-panel" aria-labelledby="timelineTitle">
+      <div class="panel-head">
+        <div>
+          <p class="kicker small">Replay log · straight from snapshot.records</p>
+          <h2 id="timelineTitle">Record timeline</h2>
+        </div>
+        <span class="meta" id="timelineMeta"></span>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <section class="panel badge-panel" id="badgePanel" aria-labelledby="badgeTitle">
+      <div class="panel-head">
+        <div>
+          <p class="kicker small">Only when verified</p>
+          <h2 id="badgeTitle">Share the result — “Verified by QAT”</h2>
+        </div>
+      </div>
+      <div id="badgeValid">
+        <p class="hint">Copy this markdown snippet into a README only after the proof verifies. It records the verified record count and head hash.</p>
+        <pre class="badge-snippet" id="badgeSnippet"></pre>
+        <div class="badge-row">
+          <button type="button" class="btn btn-small" id="copyBadge">Copy markdown badge</button>
+          <span class="hint" id="copyStatus" role="status" style="margin:0"></span>
+        </div>
+      </div>
+      <p class="hint" id="badgeInvalid" hidden>Badge withheld — a proof that does not verify gets no “Verified by QAT” badge. Fix the bundle and verify again.</p>
+    </section>
+  </section>
+
+  <section class="section" aria-labelledby="checksTitle">
+    <div class="section-head">
+      <p class="kicker">What the WASM verifier actually checks</p>
+      <h2 id="checksTitle">Recomputed here. Not trusted from the file.</h2>
+    </div>
+    <div class="checks">
+      <div class="check-card good">
+        <h3>Checked, in order</h3>
+        <ul>
+          <li><code>format == "qat-sijill/1"</code> and a 64-character lowercase hex <code>ledger_public_key</code>.</li>
+          <li>For every record: contiguous sequence from 1, <code>id == blake3</code>, unique ids, <code>prev_hash</code> links to the previous id (genesis = 32 zero bytes), <code>public_key</code> equals the bundle key, non-decreasing timestamps.</li>
+          <li>The canonical JSON preimage (<code>version: 1</code>, sorted keys, compact) is rebuilt and must match both the BLAKE3 <code>id</code> and <code>sha256</code>; the Ed25519 signature must verify over the 32 raw BLAKE3 digest bytes with <code>verify_strict</code>.</li>
+          <li>Every node parent and edge <code>from</code>/<code>to</code> refers to an earlier node; no duplicate parents.</li>
+          <li><code>snapshot.nodes</code> and <code>snapshot.edges</code> mirror the records exactly; <code>snapshot.head</code> equals the newest id; <code>as_of_us</code> is not earlier than the newest record.</li>
+          <li>The canonical bundle payload (<code>format</code>, <code>issued_at_us</code>, <code>ledger_public_key</code>, <code>snapshot</code>) is re-hashed with BLAKE3 and its Ed25519 signature verified against <code>ledger_public_key</code> and <code>bundle_hash</code>.</li>
+        </ul>
+      </div>
+      <div class="check-card limit">
+        <h3>Not claimed</h3>
+        <ul>
+          <li>No SQLite ledger, <code>QAT_HOME</code> or private key is read. This is the portable proof format, verified offline — not a live database check.</li>
+          <li>The embedded public key is trusted. Self-consistency is not identity: pin a known ledger key out of band if that matters.</li>
+          <li>No revocation, freshness, transparency-log inclusion or external timestamp authority. <code>issued_at_us</code> is the exporter's clock.</li>
+          <li>No network requests. No model calls. Nothing is uploaded — the proof stays in this tab.</li>
+          <li>JSON whitespace and key order are deliberately not covered (the canonical bytes are); changing them does not invalidate a proof.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">
+      The browser verifier is an independent re-implementation of the checks in <a href="QAT_PROOF_SPEC.md">QAT_PROOF_SPEC.md</a> §5 — it does not link
+      <code>qat-ledger</code> and does not open a ledger database. On the native side, <code>qat proof verify &lt;path&gt;</code> performs the same
+      algorithm. For the threat model and what tampering can and cannot break, read §6 of the spec.
+    </p>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">QAT <span>·</span> Agents act. QAT proves.</div>
+          <p class="micro" style="margin-top:6px">Apache-2.0 · built in Aqaba.</p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="CLAIMS.md">Claims register</a>
+          <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
+          <a href="index.html">Playground</a>
+          <a href="arena.html">Arena</a>
+          <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
+          <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0</a>
+          <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+        </nav>
+      </div>
+      <div class="badges">
+        <span class="badge">wasm32-wasip1</span>
+        <span class="badge">qat-verify-wasm</span>
+        <span class="badge">BLAKE3 · SHA-256 · Ed25519</span>
+        <span class="badge">no server · no network after load</span>
+      </div>
+      <p class="footer-note">
+        Runs the real Rust qat-verify-wasm binary through the same minimal WASI preview1 shim as the decision playground
+        (fd_read, fd_write, environ_get, environ_sizes_get, clock_time_get, proc_exit). One .qat-proof JSON is read from
+        stdin; one <code>qat-verify-report/1</code> JSON document is printed: ok / verdict / error, the snapshot
+        summary (head, counts), bundle checks, per-record reports with tamper flags, flagged_records and issues.
+        Latency is measured with performance.now() and includes WASM instantiation + run — not a benchmark claim.
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script src="wasm/verify_shim.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var GRAPH_LIMIT = 64;
+  var CARD_W = 204, CARD_H = 92, GAP_X = 58, GAP_Y = 20, PAD = 28;
+  var ROW_LIMIT = 6;
+  var WASM_BYTES = 408714;
+  var WASM_SHA = '7d1b0f63b2fd2ea58f7be7a2a67e220ccdcfc4e218dc5595fdac2c369ad8fada';
+  var SAMPLE_URL = 'wasm/sample.qat-proof';
+  var TAMPERED_URL = 'wasm/sample-tampered.qat-proof';
+
+  var state = {
+    bytes: null,
+    proof: null,
+    report: null,
+    source: '',
+    proofSha: null,
+    errorMap: {},
+    recordFlags: {},
+    recordReports: null,
+    richReport: null,
+    records: [],
+    nodeInfo: {},
+    nodes: [],
+    links: [],
+    incoming: {},
+    outgoing: {},
+    nodeEls: {},
+    linkEls: [],
+    layout: null,
+    total: 0,
+    step: 0,
+    selected: null,
+    playing: false,
+    timer: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function shortHex(hex, n) {
+    var s = String(hex || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+  function trunc(text, n) {
+    var s = String(text == null ? '' : text);
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer), out = '';
+    for (var i = 0; i < bytes.length; i++) { out += bytes[i].toString(16).padStart(2, '0'); }
+    return out;
+  }
+  function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
+    }
+    return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+  function fmtTime(us) {
+    try {
+      var d = new Date(Number(us) / 1000);
+      if (isNaN(d.getTime())) { return String(us); }
+      return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+    } catch (e) { return String(us); }
+  }
+  function fmtTimeShort(us) {
+    try {
+      var d = new Date(Number(us) / 1000);
+      if (isNaN(d.getTime())) { return ''; }
+      return d.toISOString().slice(11, 19) + 'Z';
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- wasm ---------- */
+  var bytesPromise = null;
+  function fetchWasmBytes() {
+    if (!bytesPromise) {
+      bytesPromise = fetch('wasm/qat_verify.wasm', { cache: 'force-cache' }).then(function (res) {
+        if (!res.ok) { throw new Error('could not fetch wasm/qat_verify.wasm: HTTP ' + res.status); }
+        return res.arrayBuffer();
+      });
+    }
+    return bytesPromise;
+  }
+  function setWasmStatus(text, ok) {
+    var el = $('wasmStatus');
+    el.textContent = text;
+    el.className = 'drop-status' + (ok ? ' ok' : '');
+  }
+  function showGlobalError(message) {
+    var el = $('globalError');
+    el.textContent = message;
+    el.hidden = false;
+  }
+  function clearGlobalError() {
+    var el = $('globalError');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  /* ---------- report parsing ---------- */
+  function buildErrorMap(report) {
+    var map = {};
+    var errors = Array.isArray(report.errors) ? report.errors : [];
+    errors.forEach(function (message) {
+      var match = /^record at position (\d+) \(sequence \d+\): /.exec(String(message));
+      if (match) {
+        var pos = Number(match[1]);
+        (map[pos] || (map[pos] = [])).push(String(message));
+      }
+    });
+    if (report.first_invalid && report.first_invalid.position) {
+      var p = report.first_invalid.position;
+      if (!map[p]) { map[p] = [report.first_invalid.reason || 'first invalid record']; }
+    }
+    return map;
+  }
+  function recordStatus(pos) {
+    if (state.report && state.report.ok) { return { key: 'ok', label: '✓ verified', long: 'verified' }; }
+    var errs = state.errorMap[pos];
+    if (errs && errs.length) { return { key: 'fail', label: '✕ failed', long: 'failed' }; }
+    return { key: 'unknown', label: '◌ not proven', long: 'not proven' };
+  }
+
+  /* Accept both the six-key stdin/stdout contract and the full
+     qat-verify-report/1 document (where the per-record rows are `record_reports`
+     and `records` is a count). Returns the six-key view plus rich extras. */
+  function deriveFirstInvalid(raw) {
+    if (raw.ok) { return null; }
+    var recs = Array.isArray(raw.record_reports) ? raw.record_reports : (Array.isArray(raw.records) ? raw.records : []);
+    var flagged = Array.isArray(raw.flagged_records) ? raw.flagged_records : [];
+    for (var i = 0; i < flagged.length; i++) {
+      for (var j = 0; j < recs.length; j++) {
+        if (Number(recs[j].position) === Number(flagged[i])) {
+          return {
+            position: recs[j].position,
+            sequence: recs[j].seq == null ? null : recs[j].seq,
+            id: recs[j].id || null,
+            record_type: recs[j].record_type || null,
+            reason: (recs[j].issues && recs[j].issues[0]) || raw.error || (raw.issues && raw.issues[0]) || 'record failed verification'
+          };
+        }
+      }
+    }
+    return { position: null, sequence: null, id: null, record_type: null, reason: raw.error || (raw.issues && raw.issues[0]) || 'verification failed' };
+  }
+  function normalizeReport(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.ok !== 'boolean') { return null; }
+    if (raw.schema === 'qat-verify-report/1' || Array.isArray(raw.record_reports)) {
+      var recs = Array.isArray(raw.record_reports) ? raw.record_reports : (Array.isArray(raw.records) ? raw.records : []);
+      var issues = Array.isArray(raw.issues) ? raw.issues : [];
+      var errors = Array.isArray(raw.errors) ? raw.errors : issues;
+      var first = raw.first_invalid != null ? raw.first_invalid : deriveFirstInvalid(raw);
+      return {
+        ok: raw.ok,
+        records: typeof raw.records === 'number' ? raw.records : ((raw.snapshot && typeof raw.snapshot.record_count === 'number') ? raw.snapshot.record_count : recs.length),
+        head: raw.head != null ? raw.head : ((raw.snapshot && raw.snapshot.head) || ''),
+        verified: raw.verified != null ? !!raw.verified : raw.ok,
+        errors: errors,
+        first_invalid: first,
+        recordReports: recs
+      };
+    }
+    if (!Array.isArray(raw.errors)) { return null; }
+    return {
+      ok: raw.ok,
+      records: Number(raw.records) || 0,
+      head: raw.head || '',
+      verified: raw.verified != null ? !!raw.verified : raw.ok,
+      errors: raw.errors,
+      first_invalid: raw.first_invalid || null,
+      recordReports: null
+    };
+  }
+  function evidenceChip(evidence) {
+    var ev = String(evidence || '');
+    var cls = ev === 'inferred' ? ' ev-inferred' : (ev === 'observed' ? ' ev-observed' : '');
+    return '<span class="chip' + cls + '">' + esc(ev || 'no evidence class') + '</span>';
+  }
+  function statusChip(status) {
+    return '<span class="chip st-' + status.key + '">' + status.label + '</span>';
+  }
+
+  /* ---------- result header ---------- */
+  function renderResult(report, run, source, proof, fileSha) {
+    var ok = report.ok === true;
+    $('resultSection').hidden = false;
+    $('resultBanner').setAttribute('data-verdict', ok ? 'valid' : 'invalid');
+    $('verdict').textContent = ok ? 'VERIFIED' : 'INVALID';
+    $('verdictDetail').textContent = 'qat_verify.wasm · verdict ' + ((state.richReport && state.richReport.verdict) || (ok ? 'valid' : 'invalid')) + ' · exit ' + run.exitCode;
+    $('sourceLine').textContent = (source || 'proof') + ' · ' + (state.rawText ? state.rawText.length.toLocaleString('en-US') : '0') + ' chars' + (fileSha ? ' · SHA-256 ' + shortHex(fileSha, 16) : '');
+
+    var lat = Number(run.ms);
+    $('latency').textContent = isFinite(lat) ? lat.toFixed(2) : '—';
+    $('statLatency').textContent = isFinite(lat) ? lat.toFixed(2) + ' ms' : '—';
+
+    var records = Number.isFinite(report.records) ? report.records : (proof && proof.snapshot && Array.isArray(proof.snapshot.records) ? proof.snapshot.records.length : 0);
+    $('statRecords').textContent = String(records);
+    var shape = '—';
+    if (proof && proof.snapshot) {
+      var nodesCount = proof.snapshot.nodes && typeof proof.snapshot.nodes === 'object' ? Object.keys(proof.snapshot.nodes).length : 0;
+      var edgesCount = proof.snapshot.edges && typeof proof.snapshot.edges === 'object' ? Object.keys(proof.snapshot.edges).length : 0;
+      shape = nodesCount + ' nodes · ' + edgesCount + ' edges';
+    }
+    $('statShape').textContent = shape;
+    $('statFormat').textContent = proof && proof.format ? String(proof.format) : '—';
+    $('statIssued').textContent = proof && proof.issued_at_us != null ? fmtTime(proof.issued_at_us) : '—';
+    $('statAsOf').textContent = proof && proof.snapshot && proof.snapshot.as_of_us != null ? fmtTime(proof.snapshot.as_of_us) : '—';
+
+    var head = report.head || (proof && proof.snapshot && proof.snapshot.head) || '';
+    $('headHash').textContent = head || '—';
+    $('bundleHash').textContent = (proof && proof.bundle_hash) || '—';
+    $('ledgerKey').textContent = (proof && proof.ledger_public_key) || '—';
+
+    var errors = Array.isArray(report.errors) ? report.errors : [];
+    var tamperBox = $('tamperBox');
+    if (ok) {
+      tamperBox.hidden = true;
+    } else {
+      tamperBox.hidden = false;
+      var fi = report.first_invalid;
+      var title = 'Verification failed';
+      if (fi && fi.position) {
+        title = 'First invalid · record #' + fi.position + (fi.record_type ? ' (' + fi.record_type + ')' : '') + (fi.sequence != null ? ' · sequence ' + fi.sequence : '');
+      } else if (fi) {
+        title = 'Bundle-level check failed';
+      }
+      $('tamperTitle').textContent = title;
+      $('tamperReason').textContent = (fi && fi.reason) || errors[0] || 'The verifier rejected this proof.';
+      $('errorCount').textContent = String(errors.length);
+      var ul = $('errorList');
+      ul.innerHTML = '';
+      errors.forEach(function (message) {
+        var li = document.createElement('li');
+        li.textContent = message;
+        ul.appendChild(li);
+      });
+    }
+
+    $('badgeValid').hidden = !ok;
+    $('badgeInvalid').hidden = ok;
+    if (ok) {
+      var bh = (proof && proof.bundle_hash) || '';
+      var snippet = [
+        '[![Verified by QAT](https://img.shields.io/badge/Verified%20by%20QAT-qat--sijill%2F1-00E5FF)](https://github.com/Yousofalali/qat)',
+        '',
+        '**Verified by QAT** · `qat-sijill/1` · ' + records + ' records · head `' + head + '` · bundle `' + bh + '`'
+      ].join('\n');
+      $('badgeSnippet').textContent = snippet;
+    } else {
+      $('badgeSnippet').textContent = '';
+    }
+    $('copyStatus').textContent = '';
+  }
+
+  /* ---------- model / graph ---------- */
+  function prepareModel() {
+    state.records = [];
+    state.nodeInfo = {};
+    state.nodes = [];
+    state.links = [];
+    state.incoming = {};
+    state.outgoing = {};
+    state.nodeEls = {};
+    state.linkEls = [];
+    state.layout = null;
+    state.total = 0;
+
+    var snapshot = state.proof && state.proof.snapshot;
+    if (!snapshot || !Array.isArray(snapshot.records)) { return; }
+
+    var records = [];
+    snapshot.records.forEach(function (raw, index) {
+      var pos = index + 1;
+      if (raw && raw.record_type === 'node' && raw.node && typeof raw.node === 'object') {
+        var n = raw.node;
+        records.push({ pos: pos, type: 'node', id: String(n.id || ''), sequence: Number(n.sequence) || pos, evidence: String(n.evidence || ''), kind: String(n.kind || 'node'), title: String(n.label == null ? '' : n.label), node: n, raw: raw });
+      } else if (raw && raw.record_type === 'edge' && raw.edge && typeof raw.edge === 'object') {
+        var e = raw.edge;
+        records.push({ pos: pos, type: 'edge', id: String(e.id || ''), sequence: Number(e.sequence) || pos, evidence: String(e.evidence || ''), kind: 'edge', title: String(e.relation == null ? '' : e.relation), edge: e, raw: raw });
+      } else {
+        records.push({ pos: pos, type: 'other', id: '', sequence: pos, evidence: '', kind: 'record', title: '(unrecognised record)', raw: raw });
+      }
+    });
+    state.records = records;
+    state.total = records.length;
+    records.forEach(function (rec) {
+      if (rec.type === 'node' && !state.nodeInfo[rec.id]) { state.nodeInfo[rec.id] = rec; }
+    });
+
+    var graphNodes = records.filter(function (rec) { return rec.type === 'node'; }).slice(0, GRAPH_LIMIT);
+    state.nodes = graphNodes;
+    var included = {};
+    graphNodes.forEach(function (node) { included[node.id] = true; });
+
+    var linkMap = {};
+    function addLink(from, to, parent, edgeRec) {
+      from = String(from || ''); to = String(to || '');
+      if (!included[from] || !included[to]) { return; }
+      var key = from + '→' + to;
+      var link = linkMap[key];
+      if (!link) { link = { from: from, to: to, relation: null, parent: false, edgeId: null, pos: 0 }; linkMap[key] = link; }
+      if (parent) { link.parent = true; link.pos = Math.max(link.pos, parent.toString() === 'true' ? 0 : Number(parent.pos || 0)); }
+      if (edgeRec) {
+        link.relation = edgeRec.title || 'edge';
+        link.edgeId = edgeRec.id;
+        link.pos = Math.max(link.pos, edgeRec.pos);
+      }
+    }
+    graphNodes.forEach(function (node) {
+      var parents = node.node && Array.isArray(node.node.parents) ? node.node.parents : [];
+      parents.forEach(function (parentId) { addLink(parentId, node.id, { pos: node.pos }, null); });
+    });
+    records.forEach(function (rec) {
+      if (rec.type === 'edge') {
+        addLink(rec.edge.from, rec.edge.to, null, rec);
+      }
+    });
+
+    state.links = Object.keys(linkMap).map(function (key) { return linkMap[key]; });
+    var incoming = {}, outgoing = {};
+    state.links.forEach(function (link) {
+      (incoming[link.to] || (incoming[link.to] = [])).push(link);
+      (outgoing[link.from] || (outgoing[link.from] = [])).push(link);
+    });
+
+    var order = graphNodes.slice().sort(function (a, b) { return a.pos - b.pos; });
+    var depth = {};
+    order.forEach(function (node) {
+      var d = 0;
+      (incoming[node.id] || []).forEach(function (link) {
+        if (depth[link.from] !== undefined) { d = Math.max(d, depth[link.from] + 1); }
+      });
+      depth[node.id] = d;
+    });
+
+    var sealLink = null;
+    if (order.length > 0) {
+      var lastNode = order[order.length - 1];
+      sealLink = { from: lastNode.id, to: '__seal__', relation: 'sealed by', parent: false, edgeId: null, pos: state.total, seal: true };
+      state.links.push(sealLink);
+      (outgoing[lastNode.id] || (outgoing[lastNode.id] = [])).push(sealLink);
+      (incoming['__seal__'] || (incoming['__seal__'] = [])).push(sealLink);
+    }
+    state.incoming = incoming;
+    state.outgoing = outgoing;
+
+    if (order.length === 0) { state.layout = null; return; }
+
+    var maxDepth = 0;
+    order.forEach(function (node) { maxDepth = Math.max(maxDepth, depth[node.id]); });
+    var cols = {};
+    order.forEach(function (node) { (cols[depth[node.id]] || (cols[depth[node.id]] = [])).push(node); });
+
+    // Layer layout: depth increases left → right. A column holds at most ROW_LIMIT
+    // cards; overflow chunks become additional columns so the graph stays readable.
+    var placement = {};
+    var slot = 0;
+    var maxRows = 1;
+    for (var d = 0; d <= maxDepth; d++) {
+      var list = cols[d] || [];
+      for (var c = 0; c < list.length; c += ROW_LIMIT) {
+        var chunk = list.slice(c, c + ROW_LIMIT);
+        maxRows = Math.max(maxRows, chunk.length);
+        for (var k = 0; k < chunk.length; k++) {
+          placement[chunk[k].id] = { x: PAD + slot * (CARD_W + GAP_X), y: PAD + k * (CARD_H + GAP_Y) };
+        }
+        slot++;
+      }
+    }
+    var sealX = PAD + slot * (CARD_W + GAP_X);
+    var sealY = PAD + Math.floor((Math.min(maxRows, ROW_LIMIT) - 1) / 2) * (CARD_H + GAP_Y);
+    var width = sealX + CARD_W + PAD;
+    var height = PAD * 2 + Math.min(maxRows, ROW_LIMIT) * (CARD_H + GAP_Y) - GAP_Y;
+    state.layout = { pos: placement, seal: { x: sealX, y: sealY }, width: width, height: Math.max(height, 180) };
+    state.graphNodes = order;
+    state.graphTruncated = records.filter(function (rec) { return rec.type === 'node'; }).length > graphNodes.length;
+    state.sealLink = sealLink;
+  }
+
+  function sEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) { Object.keys(attrs).forEach(function (key) { el.setAttribute(key, attrs[key]); }); }
+    return el;
+  }
+  function sText(x, y, cls, text, extra) {
+    var el = sEl('text', Object.assign({ x: x, y: y, 'class': cls }, extra || {}));
+    el.textContent = text;
+    return el;
+  }
+
+  function makeMarker(id, color) {
+    var marker = sEl('marker', { id: id, viewBox: '0 0 10 10', refX: '8.5', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+    var arrow = sEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: color });
+    marker.appendChild(arrow);
+    return marker;
+  }
+
+  function statusInfoForNode(rec) { return recordStatus(rec.pos); }
+
+  function renderGraphSvg() {
+    var svg = $('graphSvg');
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    state.nodeEls = {};
+    state.linkEls = [];
+
+    var nodeRecords = state.records.filter(function (rec) { return rec.type === 'node'; });
+    var layout = state.layout;
+    if (!layout || state.nodes.length === 0) {
+      svg.style.display = 'none';
+      $('graphEmpty').hidden = false;
+      $('graphEmpty').textContent = state.total === 0 ? 'This proof contains no records.' : 'No node records to draw for this proof.';
+      $('graphNote').textContent = '';
+      return;
+    }
+    svg.style.display = 'block';
+    $('graphEmpty').hidden = true;
+
+    svg.setAttribute('viewBox', '0 0 ' + layout.width + ' ' + layout.height);
+    svg.setAttribute('width', String(layout.width));
+    svg.setAttribute('height', String(layout.height));
+    svg.setAttribute('aria-label', 'Merkle-DAG of ' + state.nodes.length + ' ledger nodes, ' + (state.links.length - (state.sealLink ? 1 : 0)) + ' links, and a bundle signature seal');
+
+    var defs = sEl('defs');
+    defs.appendChild(makeMarker('arrow', '#7e8794'));
+    defs.appendChild(makeMarker('arrow-cyan', '#00E5FF'));
+    defs.appendChild(makeMarker('arrow-hot', '#ff5a4c'));
+    defs.appendChild(makeMarker('arrow-sel', '#ffffff'));
+    svg.appendChild(defs);
+
+    var linkLayer = sEl('g', { 'class': 'link-layer' });
+    state.links.forEach(function (link) {
+      var fromPos = layout.pos[link.from];
+      var toPos = link.to === '__seal__' ? layout.seal : layout.pos[link.to];
+      if (!fromPos || !toPos) { return; }
+      var x1 = fromPos.x + CARD_W, y1 = fromPos.y + CARD_H / 2;
+      var x2 = toPos.x, y2 = toPos.y + CARD_H / 2;
+      var dx = Math.max(26, (x2 - x1) * 0.5);
+      var d = 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+      var g = sEl('g', { 'class': 'link' + (link.edgeId ? ' link-edge' : '') + (link.seal ? ' link-seal' : '') });
+      var title = sEl('title');
+      title.textContent = link.relation ? ('edge: ' + link.relation) : 'parent link';
+      g.appendChild(title);
+      var hit = sEl('path', { 'class': 'link-hit', d: d });
+      var line = sEl('path', { 'class': 'link-line', d: d, 'marker-end': 'url(#arrow)' });
+      g.appendChild(hit);
+      g.appendChild(line);
+      var label = sText((x1 + x2) / 2, (y1 + y2) / 2 - 7, 'link-label', link.relation || 'parent', { 'text-anchor': 'middle' });
+      g.appendChild(label);
+      linkLayer.appendChild(g);
+      var rec = { el: g, line: line, hit: hit, label: label, link: link };
+      if (link.edgeId) {
+        hit.addEventListener('click', function (ev) { ev.stopPropagation(); selectEdge(link.edgeId); });
+      }
+      state.linkEls.push(rec);
+    });
+    svg.appendChild(linkLayer);
+
+    var nodeLayer = sEl('g', { 'class': 'node-layer' });
+    state.nodes.forEach(function (node) {
+      var p = layout.pos[node.id];
+      if (!p) { return; }
+      var status = statusInfoForNode(node);
+      var ev = node.evidence === 'inferred' ? 'inferred' : (node.evidence === 'observed' ? 'observed' : node.evidence || 'unknown');
+      var g = sEl('g', { 'class': 'gnode', transform: 'translate(' + p.x + ',' + p.y + ')', tabindex: '0', role: 'button' });
+      g.setAttribute('data-node', node.id);
+      g.setAttribute('data-status', status.key);
+      g.setAttribute('data-evidence', ev === 'inferred' ? 'inferred' : 'observed');
+      g.setAttribute('aria-label', 'Node ' + node.sequence + ': ' + node.title + ' (' + ev + ', ' + status.long + ')');
+      var tip = sEl('title');
+      tip.textContent = node.title + '\n' + node.kind + ' · ' + ev + ' · ' + status.long;
+      g.appendChild(tip);
+      g.appendChild(sEl('rect', { 'class': 'g-ring', x: -5, y: -5, width: CARD_W + 10, height: CARD_H + 10, rx: 16, fill: 'none' }));
+      g.appendChild(sEl('rect', { 'class': 'g-card', x: 0, y: 0, width: CARD_W, height: CARD_H, rx: 12 }));
+      g.appendChild(sEl('rect', { 'class': 'g-accent', x: 0, y: 14, width: 3, height: CARD_H - 28, rx: 1.5 }));
+      g.appendChild(sText(14, 21, 'g-kind', String(node.kind).replace(/_/g, ' ')));
+      g.appendChild(sText(CARD_W - 12, 21, 'g-ev', ev.toUpperCase(), { 'text-anchor': 'end' }));
+      g.appendChild(sText(14, 43, 'g-label', trunc(node.title, 27)));
+      g.appendChild(sText(14, 60, 'g-sub', '#' + node.sequence + ' · ' + shortHex(node.id, 12)));
+      g.appendChild(sText(14, 79, 'g-status', status.label));
+      g.appendChild(sText(CARD_W - 12, 79, 'g-time', fmtTimeShort(node.node.created_at_us), { 'text-anchor': 'end' }));
+      g.addEventListener('click', function (ev) { ev.stopPropagation(); selectNode(node.id); });
+      g.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(node.id); }
+      });
+      nodeLayer.appendChild(g);
+      state.nodeEls[node.id] = g;
+    });
+
+    // Derived bundle seal (not a ledger record): the proof's hash + Ed25519 signature.
+    if (state.sealLink) {
+      var sp = layout.seal;
+      var sg = sEl('g', { 'class': 'gnode gseal', transform: 'translate(' + sp.x + ',' + sp.y + ')', tabindex: '0', role: 'button' });
+      sg.setAttribute('data-node', '__seal__');
+      sg.setAttribute('data-status', state.report.ok ? 'ok' : 'fail');
+      sg.setAttribute('data-evidence', 'seal');
+      sg.setAttribute('aria-label', 'Bundle signature seal: ' + (state.report.ok ? 'verified' : 'invalid'));
+      var stip = sEl('title');
+      stip.textContent = 'Signature Seal — bundle_hash and Ed25519 signature over the canonical bundle payload (derived, not a ledger record)';
+      sg.appendChild(stip);
+      sg.appendChild(sEl('rect', { 'class': 'g-ring', x: -5, y: -5, width: CARD_W + 10, height: CARD_H + 10, rx: 16, fill: 'none' }));
+      sg.appendChild(sEl('rect', { 'class': 'g-card', x: 0, y: 0, width: CARD_W, height: CARD_H, rx: 12 }));
+      sg.appendChild(sEl('rect', { 'class': 'g-accent', x: 0, y: 14, width: 3, height: CARD_H - 28, rx: 1.5 }));
+      sg.appendChild(sText(14, 21, 'g-kind', 'BUNDLE SEAL · derived'));
+      sg.appendChild(sText(CARD_W - 12, 21, 'g-ev', 'ED25519', { 'text-anchor': 'end' }));
+      sg.appendChild(sText(14, 43, 'g-label', 'Signature Seal'));
+      sg.appendChild(sText(14, 60, 'g-sub', 'bundle ' + shortHex((state.proof && state.proof.bundle_hash) || '', 14)));
+      sg.appendChild(sText(14, 79, 'g-status', state.report.ok ? '✓ verified' : '✕ invalid'));
+      sg.appendChild(sText(CARD_W - 12, 79, 'g-time', 'issued ' + fmtTimeShort(state.proof && state.proof.issued_at_us), { 'text-anchor': 'end' }));
+      sg.addEventListener('click', function (ev) { ev.stopPropagation(); selectSeal(); });
+      sg.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectSeal(); }
+      });
+      nodeLayer.appendChild(sg);
+      state.nodeEls['__seal__'] = sg;
+    }
+    svg.appendChild(nodeLayer);
+
+    var notes = [];
+    notes.push('Depth = longest chain of parent/edge links from a root. ' + state.nodes.length + ' of ' + nodeRecords.length + ' node record(s) drawn.');
+    if (state.graphTruncated) { notes.push('Large proof: the graph is limited to the first ' + GRAPH_LIMIT + ' node records — the timeline below lists all ' + state.total + ' records.'); }
+    notes.push('The gold-edged Signature Seal is derived from bundle_hash and signature — it is not a ledger record.');
+    $('graphNote').textContent = notes.join(' ');
+  }
+
+  /* ---------- selection / highlighting ---------- */
+  function ancestors(nodeId) {
+    var out = new Set();
+    var stack = [nodeId];
+    while (stack.length) {
+      var id = stack.pop();
+      var list = state.incoming[id] || [];
+      for (var i = 0; i < list.length; i++) {
+        var next = list[i].from;
+        if (next && next !== nodeId && !out.has(next)) { out.add(next); stack.push(next); }
+      }
+    }
+    return out;
+  }
+  function descendants(nodeId) {
+    var out = new Set();
+    var stack = [nodeId];
+    while (stack.length) {
+      var id = stack.pop();
+      var list = state.outgoing[id] || [];
+      for (var i = 0; i < list.length; i++) {
+        var next = list[i].to;
+        if (next && next !== nodeId && !out.has(next)) { out.add(next); stack.push(next); }
+      }
+    }
+    return out;
+  }
+
+  function updateGraphState() {
+    var sel = state.selected;
+    var selNodeId = null, selEdgeId = null, selSeal = false;
+    var ups = new Set(), downs = new Set();
+    if (sel && sel.type === 'node') {
+      selNodeId = sel.id;
+      ups = ancestors(sel.id);
+      downs = descendants(sel.id);
+    } else if (sel && sel.type === 'edge') {
+      selEdgeId = sel.id;
+      var found = null;
+      for (var i = 0; i < state.links.length; i++) {
+        if (state.links[i].edgeId === selEdgeId) { found = state.links[i]; break; }
+      }
+      if (found) {
+        ups = ancestors(found.from); ups.add(found.from);
+        downs = descendants(found.to); downs.add(found.to);
+      }
+    } else if (sel && sel.type === 'seal') {
+      selSeal = true;
+      state.nodes.forEach(function (node) { ups.add(node.id); });
+    }
+    var upSet = new Set(ups), downSet = new Set(downs);
+    if (selNodeId) { upSet.add(selNodeId); downSet.add(selNodeId); }
+
+    var current = state.records[state.step - 1] || null;
+    var curNodeId = current && current.type === 'node' ? current.id : null;
+    var curEdgeId = current && current.type === 'edge' ? current.id : null;
+
+    Object.keys(state.nodeEls).forEach(function (id) {
+      var el = state.nodeEls[id];
+      var isSeal = id === '__seal__';
+      el.classList.remove('sel', 'up', 'down', 'dim', 'future', 'current');
+      if (sel) {
+        if (isSeal) {
+          if (selSeal) { el.classList.add('sel'); }
+          else if (downSet.has('__seal__') || upSet.has('__seal__')) { el.classList.add('down'); }
+          else { el.classList.add('dim'); }
+        } else if (id === selNodeId) { el.classList.add('sel'); }
+        else if (upSet.has(id)) { el.classList.add('up'); }
+        else if (downSet.has(id)) { el.classList.add('down'); }
+        else { el.classList.add('dim'); }
+      }
+      if (isSeal) {
+        if (state.total > 0 && state.step < state.total) { el.classList.add('future'); }
+      } else {
+        var nodeRec = state.nodeInfo[id];
+        if (nodeRec && nodeRec.pos > state.step) { el.classList.add('future'); }
+        if (id === curNodeId) { el.classList.add('current'); }
+      }
+    });
+
+    state.linkEls.forEach(function (item) {
+      var link = item.link;
+      var el = item.el;
+      el.classList.remove('sel', 'up', 'down', 'dim', 'future', 'current');
+      var cls = null;
+      if (sel) {
+        if (selSeal) { cls = 'up'; }
+        else if (selEdgeId && link.edgeId === selEdgeId) { cls = 'sel'; }
+        else {
+          var bothUp = upSet.has(link.from) && upSet.has(link.to);
+          var bothDown = downSet.has(link.from) && downSet.has(link.to);
+          if (bothUp) { cls = 'up'; } else if (bothDown) { cls = 'down'; } else { cls = 'dim'; }
+        }
+      }
+      if (cls) { el.classList.add(cls); }
+      if (link.pos > state.step) { el.classList.add('future'); }
+      if (curEdgeId && link.edgeId === curEdgeId) { el.classList.add('current'); }
+      var marker = '#arrow';
+      if (cls === 'up') { marker = '#arrow-cyan'; } else if (cls === 'down') { marker = '#arrow-hot'; } else if (cls === 'sel') { marker = '#arrow-sel'; }
+      item.line.setAttribute('marker-end', 'url(' + marker + ')');
+    });
+  }
+
+  /* ---------- inspector ---------- */
+  function allBundleErrors() {
+    var errors = state.report && Array.isArray(state.report.errors) ? state.report.errors : [];
+    return errors.filter(function (message) { return !/^record at position \d+ \(sequence \d+\): /.test(String(message)); });
+  }
+
+  function bundleSummaryHtml() {
+    var report = state.report || {};
+    var proof = state.proof || {};
+    var st = report.ok ? { key: 'ok', label: '✓ verified', long: 'verified' } : { key: 'fail', label: '✕ invalid', long: 'invalid' };
+    var snap = proof.snapshot || {};
+    return '' +
+      '<p class="kicker small">Inspector · bundle</p>' +
+      '<h3 class="detail-title">Signed Sijill snapshot</h3>' +
+      '<div class="chips">' + statusChip(st) + '<span class="chip">' + esc(proof.format || 'qat-sijill/1') + '</span><span class="chip">' + esc(report.records == null ? state.total : report.records) + ' records</span></div>' +
+      '<p class="detail-sub">head ' + esc(shortHex(report.head || snap.head || '', 18)) + ' · ' + esc(fmtTime(proof.issued_at_us)) + '</p>' +
+      '<dl class="dl">' +
+        '<dt>format</dt><dd><code>' + esc(proof.format || '—') + '</code></dd>' +
+        '<dt>ledger_public_key</dt><dd><code class="hash">' + esc(proof.ledger_public_key || '—') + '</code></dd>' +
+        '<dt>bundle_hash · BLAKE3</dt><dd><code class="hash">' + esc(proof.bundle_hash || '—') + '</code></dd>' +
+        '<dt>snapshot</dt><dd>' + esc(snap.nodes ? Object.keys(snap.nodes).length : 0) + ' node(s) · ' + esc(snap.edges ? Object.keys(snap.edges).length : 0) + ' edge(s) · ' + esc(state.total) + ' record(s)</dd>' +
+        '<dt>as_of_us</dt><dd>' + esc(fmtTime(snap.as_of_us)) + '</dd>' +
+      '</dl>' +
+      '<p class="panel-hint">Click a node in the graph or a record in the timeline to inspect it. Its upstream dependencies highlight <span style="color:var(--cyan)">cyan</span>, downstream consequences <span style="color:var(--hot)">crimson</span>. Use the time controls to replay the log record by record.</p>';
+  }
+
+  function nodeHtml(rec) {
+    var n = rec.node;
+    var st = recordStatus(rec.pos);
+    var errs = state.errorMap[rec.pos] || [];
+    var attrs = '{}';
+    try { attrs = JSON.stringify(n.attributes == null ? {} : n.attributes, null, 2); } catch (e) { attrs = String(n.attributes); }
+    var parents = Array.isArray(n.parents) && n.parents.length
+      ? n.parents.map(function (pid) { return '<button type="button" class="link-btn" data-goto-node="' + esc(pid) + '">' + esc(shortHex(pid, 14)) + '</button>'; }).join(' ')
+      : '<span class="dim">none · root</span>';
+    var flags = state.recordFlags && state.recordFlags[rec.pos];
+    var errorHtml = errs.length
+      ? '<div class="detail-errors"><strong>Why this record fails</strong><ul>' + errs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' + (flags && flags.length ? '<p class="detail-sub" style="margin:6px 0 0">failed checks: ' + esc(flags.join(', ')) + '</p>' : '') + '</div>'
+      : '';
+    return '' +
+      '<p class="kicker small">Node record · ' + esc(rec.pos) + ' of ' + esc(state.total) + '</p>' +
+      '<h3 class="detail-title">' + esc(n.label) + '</h3>' +
+      '<div class="chips">' + evidenceChip(n.evidence) + '<span class="chip">' + esc(String(n.kind).replace(/_/g, ' ')) + '</span>' + statusChip(st) + '</div>' +
+      '<p class="detail-sub">sequence ' + esc(n.sequence) + ' · ' + esc(fmtTime(n.created_at_us)) + '</p>' +
+      errorHtml +
+      '<dl class="dl">' +
+        '<dt>id</dt><dd><code class="hash">' + esc(n.id) + '</code></dd>' +
+        '<dt>blake3</dt><dd><code class="hash">' + esc(n.blake3) + '</code></dd>' +
+        '<dt>sha256</dt><dd><code class="hash">' + esc(n.sha256) + '</code></dd>' +
+        '<dt>prev_hash</dt><dd><code class="hash">' + esc(rec.raw.prev_hash) + '</code></dd>' +
+        '<dt>signature · Ed25519</dt><dd><code class="hash">' + esc(n.signature) + '</code></dd>' +
+        '<dt>public_key</dt><dd><code class="hash">' + esc(n.public_key) + '</code></dd>' +
+        '<dt>parents</dt><dd>' + parents + '</dd>' +
+        '<dt>attributes</dt><dd><pre class="attr">' + esc(attrs) + '</pre></dd>' +
+      '</dl>';
+  }
+
+  function edgeHtml(rec) {
+    var e = rec.edge;
+    var st = recordStatus(rec.pos);
+    var errs = state.errorMap[rec.pos] || [];
+    function nodeButton(id) {
+      var label = state.nodeInfo[id] ? state.nodeInfo[id].title : shortHex(id, 16);
+      return '<button type="button" class="link-btn" data-goto-node="' + esc(id) + '">' + esc(label) + '</button>';
+    }
+    var flags = state.recordFlags && state.recordFlags[rec.pos];
+    var errorHtml = errs.length
+      ? '<div class="detail-errors"><strong>Why this record fails</strong><ul>' + errs.map(function (msg) { return '<li>' + esc(msg) + '</li>'; }).join('') + '</ul>' + (flags && flags.length ? '<p class="detail-sub" style="margin:6px 0 0">failed checks: ' + esc(flags.join(', ')) + '</p>' : '') + '</div>'
+      : '';
+    return '' +
+      '<p class="kicker small">Edge record · ' + esc(rec.pos) + ' of ' + esc(state.total) + '</p>' +
+      '<h3 class="detail-title">' + esc(e.relation) + '</h3>' +
+      '<div class="chips">' + evidenceChip(e.evidence) + '<span class="chip">edge</span>' + statusChip(st) + '</div>' +
+      '<p class="detail-sub">sequence ' + esc(e.sequence) + ' · ' + esc(fmtTime(e.created_at_us)) + '</p>' +
+      errorHtml +
+      '<dl class="dl">' +
+        '<dt>from → to</dt><dd>' + nodeButton(e.from) + '<br />→ ' + nodeButton(e.to) + '</dd>' +
+        '<dt>relation</dt><dd><code>' + esc(e.relation) + '</code></dd>' +
+        '<dt>id</dt><dd><code class="hash">' + esc(e.id) + '</code></dd>' +
+        '<dt>blake3</dt><dd><code class="hash">' + esc(e.blake3) + '</code></dd>' +
+        '<dt>sha256</dt><dd><code class="hash">' + esc(e.sha256) + '</code></dd>' +
+        '<dt>prev_hash</dt><dd><code class="hash">' + esc(rec.raw.prev_hash) + '</code></dd>' +
+        '<dt>signature · Ed25519</dt><dd><code class="hash">' + esc(e.signature) + '</code></dd>' +
+        '<dt>public_key</dt><dd><code class="hash">' + esc(e.public_key) + '</code></dd>' +
+      '</dl>';
+  }
+
+  function sealHtml() {
+    var proof = state.proof || {};
+    var report = state.report || {};
+    var errs = allBundleErrors();
+    var ok = report.ok === true;
+    var errorHtml = (!ok && errs.length)
+      ? '<div class="detail-errors"><strong>Bundle-level diagnostics</strong><ul>' + errs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+      : '';
+    return '' +
+      '<p class="kicker small">Derived bundle check · not a ledger record</p>' +
+      '<h3 class="detail-title">Signature Seal</h3>' +
+      '<div class="chips">' + (ok ? '<span class="chip st-ok">✓ verified</span>' : '<span class="chip st-fail">✕ invalid</span>') + '<span class="chip">Ed25519</span><span class="chip">BLAKE3</span></div>' +
+      '<p class="detail-sub">The seal covers the canonical bundle payload: format, issued_at_us, ledger_public_key and the entire snapshot. It is recomputed from scratch — not a record in the chain.</p>' +
+      errorHtml +
+      '<dl class="dl">' +
+        '<dt>format</dt><dd><code>' + esc(proof.format || '—') + '</code></dd>' +
+        '<dt>bundle_hash</dt><dd><code class="hash">' + esc(proof.bundle_hash || '—') + '</code></dd>' +
+        '<dt>signature</dt><dd><code class="hash">' + esc(proof.signature || '—') + '</code></dd>' +
+        '<dt>ledger_public_key</dt><dd><code class="hash">' + esc(proof.ledger_public_key || '—') + '</code></dd>' +
+        '<dt>issued_at_us</dt><dd>' + esc(fmtTime(proof.issued_at_us)) + '</dd>' +
+      '</dl>';
+  }
+
+  function renderDetails() {
+    var body = $('detailsBody');
+    var sel = state.selected;
+    if (!state.report) { body.innerHTML = ''; return; }
+    if (!sel) { body.innerHTML = bundleSummaryHtml(); return; }
+    if (sel.type === 'seal') { body.innerHTML = sealHtml(); return; }
+    var rec = null;
+    for (var i = 0; i < state.records.length; i++) {
+      if (state.records[i].type === sel.type && state.records[i].id === sel.id) { rec = state.records[i]; break; }
+    }
+    if (!rec) { body.innerHTML = bundleSummaryHtml(); return; }
+    body.innerHTML = rec.type === 'node' ? nodeHtml(rec) : edgeHtml(rec);
+  }
+
+  /* ---------- timeline ---------- */
+  function recordSummary(rec) {
+    if (rec.type === 'node') { return rec.title; }
+    if (rec.type === 'edge') {
+      var from = state.nodeInfo[rec.edge.from] ? state.nodeInfo[rec.edge.from].title : shortHex(rec.edge.from, 10);
+      var to = state.nodeInfo[rec.edge.to] ? state.nodeInfo[rec.edge.to].title : shortHex(rec.edge.to, 10);
+      return rec.title + ' · ' + trunc(from, 26) + ' → ' + trunc(to, 26);
+    }
+    return rec.title;
+  }
+
+  function renderTimeline() {
+    var tl = $('timeline');
+    $('timelineMeta').textContent = state.total ? state.total + ' record(s) · click to step through time' : '';
+    if (!state.records.length) {
+      tl.innerHTML = '<p class="hint" style="margin:6px 2px">No record list available — the input did not parse as a Sijill proof.</p>';
+      return;
+    }
+    tl.innerHTML = state.records.map(function (rec) {
+      var st = recordStatus(rec.pos);
+      var kicker = rec.type === 'node' ? ('node · ' + rec.kind) : (rec.type === 'edge' ? ('edge · ' + rec.edge.relation) : 'record');
+      var evClass = rec.evidence === 'inferred' ? ' ev-inferred' : (rec.evidence === 'observed' ? ' ev-observed' : '');
+      return '<button type="button" class="tl-item" data-pos="' + rec.pos + '">' +
+        '<span class="tl-no">' + pad2(rec.pos) + '</span>' +
+        '<span class="tl-main"><span class="tl-kicker">' + esc(kicker) + '</span><span class="tl-title">' + esc(recordSummary(rec)) + '</span></span>' +
+        '<span class="tl-evidence' + evClass + '">' + esc(rec.evidence || '—') + '</span>' +
+        '<span class="tl-id">' + esc(shortHex(rec.id, 10)) + '</span>' +
+        '<span class="tl-status st-' + st.key + '">' + st.label + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function selectedRecordPos() {
+    var sel = state.selected;
+    if (!sel || sel.type === 'seal') { return null; }
+    for (var i = 0; i < state.records.length; i++) {
+      if (state.records[i].type === sel.type && state.records[i].id === sel.id) { return state.records[i].pos; }
+    }
+    return null;
+  }
+
+  function updateTimelineSelection() {
+    var picked = selectedRecordPos();
+    var items = document.querySelectorAll('.tl-item');
+    for (var i = 0; i < items.length; i++) {
+      var pos = Number(items[i].getAttribute('data-pos'));
+      items[i].classList.toggle('current', pos === state.step);
+      items[i].classList.toggle('picked', picked != null && pos === picked);
+    }
+  }
+
+  function entityForRecord(rec) {
+    if (!rec) { return null; }
+    if (rec.type === 'node') { return { type: 'node', id: rec.id }; }
+    if (rec.type === 'edge') { return { type: 'edge', id: rec.id }; }
+    return null;
+  }
+
+  function updateTimeUi() {
+    var total = state.total;
+    $('stepRange').max = String(Math.max(1, total));
+    $('stepRange').value = String(Math.max(1, state.step));
+    $('stepRange').disabled = total <= 1;
+    $('stepPrev').disabled = state.step <= 1;
+    $('stepFirst').disabled = state.step <= 1;
+    $('stepNext').disabled = state.step >= total;
+    $('stepLast').disabled = state.step >= total;
+    var cur = state.records[state.step - 1] || null;
+    if (total > 0 && cur) {
+      var label = cur.type === 'node' ? cur.kind + ' · ' + trunc(cur.title, 24) : (cur.type === 'edge' ? 'edge · ' + cur.edge.relation : 'record');
+      $('stepLabel').textContent = 'step ' + state.step + ' / ' + total + ' · ' + label + (cur.raw && (cur.node || cur.edge) ? ' · ' + fmtTimeShort((cur.node || cur.edge).created_at_us) : '');
+    } else {
+      $('stepLabel').textContent = 'step — / —';
+    }
+  }
+
+  function updateAll() {
+    updateTimeUi();
+    updateGraphState();
+    renderDetails();
+    updateTimelineSelection();
+  }
+
+  function setStep(step, opts) {
+    var total = state.total;
+    if (total <= 0) { state.step = 0; updateAll(); return; }
+    state.step = Math.min(total, Math.max(1, Number(step) || 1));
+    if (!opts || opts.select !== false) {
+      var rec = state.records[state.step - 1] || null;
+      state.selected = entityForRecord(rec);
+    }
+    updateAll();
+  }
+
+  function selectNode(id) {
+    var rec = state.nodeInfo[id];
+    if (!rec) { return; }
+    stopPlay();
+    if (rec.pos > state.step) { state.step = rec.pos; }
+    state.selected = { type: 'node', id: id };
+    updateAll();
+  }
+  function selectEdge(edgeId) {
+    for (var i = 0; i < state.links.length; i++) {
+      if (state.links[i].edgeId === edgeId) {
+        stopPlay();
+        if (state.links[i].pos > state.step) { state.step = state.links[i].pos; }
+        state.selected = { type: 'edge', id: edgeId };
+        updateAll();
+        return;
+      }
+    }
+  }
+  function selectSeal() {
+    stopPlay();
+    state.step = state.total;
+    state.selected = { type: 'seal' };
+    updateAll();
+  }
+
+  /* ---------- play / step controls ---------- */
+  function stopPlay() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.playing = false;
+    var btn = $('stepPlay');
+    if (btn) { btn.textContent = '▶ Play'; btn.setAttribute('aria-pressed', 'false'); }
+  }
+  function togglePlay() {
+    if (state.playing) { stopPlay(); return; }
+    if (state.total <= 1) { return; }
+    state.playing = true;
+    var btn = $('stepPlay');
+    btn.textContent = '⏸ Pause';
+    btn.setAttribute('aria-pressed', 'true');
+    if (state.step >= state.total) { setStep(1); }
+    state.timer = setInterval(function () {
+      if (state.step >= state.total) { stopPlay(); return; }
+      setStep(state.step + 1);
+    }, 950);
+  }
+
+  /* ---------- verify flow ---------- */
+  async function verifyText(text, source, opts) {
+    stopPlay();
+    clearGlobalError();
+    setWasmStatus('Running qat_verify.wasm on ' + (source || 'proof') + '…', false);
+    try {
+      var bytes = state.bytes;
+      if (!bytes) { bytes = await fetchWasmBytes(); state.bytes = bytes; }
+      var run = window.QatVerifyWasm
+        ? await window.QatVerifyWasm.run(bytes, text)
+        : await window.QatBrainWasm.run(bytes, text);
+      var rawReport = run.report || null;
+      if (!rawReport) {
+        try { rawReport = JSON.parse(String(run.stdout || '').trim()); } catch (e) { rawReport = null; }
+      }
+      var report = normalizeReport(rawReport);
+      if (!report) {
+        showGlobalError('qat_verify.wasm did not return a verification report.' + (run.stderr ? ' stderr: ' + String(run.stderr).trim() : ''));
+        setWasmStatus('qat_verify.wasm ran, but returned no report', false);
+        return;
+      }
+      var proof = null;
+      try { proof = JSON.parse(text); } catch (e) { proof = null; }
+      var fileSha = null;
+      try { fileSha = await sha256Hex(text); } catch (e) { fileSha = null; }
+      state.rawText = text;
+      state.report = report;
+      state.richReport = rawReport;
+      state.recordReports = report.recordReports;
+      state.proof = proof;
+      state.proofSha = fileSha;
+      state.source = source || '';
+      state.errorMap = buildErrorMap(report);
+      state.recordFlags = {};
+      if (state.recordReports) {
+        state.recordReports.forEach(function (rr) {
+          var pos = Number(rr.position);
+          if (rr.flags && rr.flags.length) { state.recordFlags[pos] = rr.flags; }
+          if (rr.status === 'flagged' && !state.errorMap[pos]) {
+            state.errorMap[pos] = (rr.issues && rr.issues.length) ? rr.issues : ['record failed verification'];
+          }
+        });
+      }
+      prepareModel();
+      renderResult(report, run, source, proof, fileSha);
+      renderGraphSvg();
+      renderTimeline();
+      if (state.total > 0) {
+        state.step = state.total;
+        state.selected = entityForRecord(state.records[state.total - 1]);
+      } else {
+        state.step = 0;
+        state.selected = null;
+      }
+      updateAll();
+      setWasmStatus('qat_verify.wasm · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · ' + (report.ok ? 'verified' : 'verification failed') + ' in your browser', report.ok);
+      if (opts && opts.scroll) {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $('resultSection').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+    } catch (err) {
+      showGlobalError('Could not verify this file — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setWasmStatus('qat_verify.wasm failed', false);
+    }
+  }
+
+  async function loadSample(kind, opts) {
+    stopPlay();
+    var url = kind === 'tampered' ? TAMPERED_URL : SAMPLE_URL;
+    var name = kind === 'tampered' ? 'sample-tampered.qat-proof' : 'sample.qat-proof';
+    try {
+      var res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) { throw new Error('HTTP ' + res.status); }
+      var text = await res.text();
+      await verifyText(text, name, opts);
+    } catch (err) {
+      showGlobalError('Could not load ' + name + ' — ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  async function verifyFile(file) {
+    if (!file) { return; }
+    if (file.size > 32 * 1024 * 1024) {
+      showGlobalError('That file is larger than 32 MB. The verifier is meant for portable .qat-proof bundles.');
+      return;
+    }
+    stopPlay();
+    try {
+      var text = await file.text();
+      await verifyText(text, file.name || 'dropped file', { scroll: true });
+    } catch (err) {
+      showGlobalError('Could not read ' + (file.name || 'the file') + ' — ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  /* ---------- in-memory tamper demo ---------- */
+  function flipHexLead(hex) {
+    var s = String(hex == null ? '' : hex);
+    if (!s) { return s; }
+    return (s.charAt(0) === '0' ? '1' : '0') + s.slice(1);
+  }
+  function nodeRecordPositions(proof) {
+    var positions = [];
+    var records = proof && proof.snapshot && Array.isArray(proof.snapshot.records) ? proof.snapshot.records : [];
+    for (var i = 0; i < records.length; i++) {
+      if (records[i] && records[i].record_type === 'node' && records[i].node) { positions.push(i); }
+    }
+    return positions;
+  }
+  function tamperInMemory(proof, kind) {
+    var snap = proof && proof.snapshot;
+    var records = snap && Array.isArray(snap.records) ? snap.records : [];
+    var positions = nodeRecordPositions(proof);
+    function nodeAt(rank) { return records[positions[Math.min(rank, positions.length - 1)]].node; }
+    function posAt(rank) { return positions[Math.min(rank, positions.length - 1)]; }
+    if (kind !== 'bundle_signature' && kind !== 'ledger_key' && positions.length === 0) {
+      throw new Error('the bundled sample has no node records to edit');
+    }
+    var pos, node, before;
+    if (kind === 'label') {
+      pos = posAt(0); node = nodeAt(0); before = String(node.label);
+      node.label = before + ' ⟨tampered in memory⟩';
+      if (snap.nodes && snap.nodes[node.id]) { snap.nodes[node.id].label = node.label; }
+      return 'record #' + (pos + 1) + ' node.label edited in the record and its mirror (' + JSON.stringify(before) + ' → ' + JSON.stringify(node.label) + ')';
+    }
+    if (kind === 'sha256') {
+      pos = posAt(2); node = nodeAt(2); before = node.sha256;
+      node.sha256 = flipHexLead(node.sha256);
+      return 'record #' + (pos + 1) + ' node.sha256 flipped (' + shortHex(before, 12) + ' → ' + shortHex(node.sha256, 12) + ')';
+    }
+    if (kind === 'signature') {
+      pos = posAt(3); node = nodeAt(3); before = node.signature;
+      node.signature = flipHexLead(node.signature);
+      return 'record #' + (pos + 1) + ' node.signature flipped (' + shortHex(before, 12) + ' → ' + shortHex(node.signature, 12) + ')';
+    }
+    if (kind === 'prev_hash') {
+      pos = posAt(2); before = records[pos].prev_hash;
+      records[pos].prev_hash = flipHexLead(records[pos].prev_hash);
+      return 'record #' + (pos + 1) + ' prev_hash link edited (' + shortHex(before, 12) + ' → ' + shortHex(records[pos].prev_hash, 12) + ')';
+    }
+    if (kind === 'parent') {
+      pos = -1;
+      for (var i = 0; i < positions.length; i++) {
+        var candidate = records[positions[i]];
+        if (candidate.node.parents && candidate.node.parents.length) { pos = positions[i]; break; }
+      }
+      if (pos < 0) { throw new Error('the bundled sample has no node with parents'); }
+      before = records[pos].node.parents[0];
+      records[pos].node.parents[0] = flipHexLead(before);
+      return 'record #' + (pos + 1) + ' node.parents[0] edited (' + shortHex(before, 12) + ' → ' + shortHex(records[pos].node.parents[0], 12) + ')';
+    }
+    if (kind === 'mirror') {
+      pos = posAt(0); node = nodeAt(0); before = String(node.label);
+      snap.nodes[node.id].label = before + ' ⟨mirror-only tamper⟩';
+      return 'snapshot.nodes[' + shortHex(node.id, 12) + '].label edited only (mirror-only; the replay-log record is untouched)';
+    }
+    if (kind === 'bundle_signature') {
+      before = proof.signature;
+      proof.signature = flipHexLead(proof.signature);
+      return 'bundle signature flipped (' + shortHex(before, 12) + ' → ' + shortHex(proof.signature, 12) + ')';
+    }
+    if (kind === 'ledger_key') {
+      before = proof.ledger_public_key;
+      proof.ledger_public_key = '11'.repeat(32);
+      return 'embedded ledger_public_key swapped (' + shortHex(before, 12) + ' → ' + shortHex(proof.ledger_public_key, 12) + ')';
+    }
+    throw new Error('unknown tamper kind ' + kind);
+  }
+
+  var tamperBusy = false;
+  async function runTamperDemo() {
+    if (tamperBusy) { return; }
+    tamperBusy = true;
+    var btn = $('tamperBtn');
+    var status = $('tamperLabStatus');
+    var kind = $('tamperKind').value;
+    btn.disabled = true;
+    stopPlay();
+    clearGlobalError();
+    status.textContent = 'Loading the bundled clean sample…';
+    try {
+      var res = await fetch(SAMPLE_URL, { cache: 'no-store' });
+      if (!res.ok) { throw new Error('HTTP ' + res.status); }
+      var proof = JSON.parse(await res.text());
+      var description = tamperInMemory(proof, kind);
+      status.textContent = 'Tampered in memory: ' + description + '. Re-running qat_verify.wasm…';
+      await verifyText(JSON.stringify(proof, null, 2), 'in-memory tamper demo · ' + description, { scroll: true });
+      status.textContent = 'Tampered in memory: ' + description + ' — re-verified by qat_verify.wasm. Nothing was written to disk.';
+    } catch (err) {
+      status.textContent = 'Tamper demo failed: ' + (err && err.message ? err.message : String(err));
+      showGlobalError('Tamper demo failed — ' + (err && err.message ? err.message : String(err)));
+    } finally {
+      btn.disabled = false;
+      tamperBusy = false;
+    }
+  }
+
+  /* ---------- events ---------- */
+  function bindEvents() {
+    var dz = $('dropzone');
+    var input = $('fileInput');
+
+    $('chooseBtn').addEventListener('click', function (ev) { ev.stopPropagation(); input.click(); });
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (file) { verifyFile(file); }
+      input.value = '';
+    });
+    dz.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('a,button,input,label')) { return; }
+      input.click();
+    });
+    dz.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === dz) { ev.preventDefault(); input.click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (type) {
+      dz.addEventListener(type, function (ev) { ev.preventDefault(); ev.stopPropagation(); dz.classList.add('dragging'); });
+    });
+    ['dragleave', 'dragend'].forEach(function (type) {
+      dz.addEventListener(type, function (ev) { ev.preventDefault(); dz.classList.remove('dragging'); });
+    });
+    dz.addEventListener('drop', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      dz.classList.remove('dragging');
+      var files = ev.dataTransfer && ev.dataTransfer.files ? ev.dataTransfer.files : [];
+      if (files.length > 0) { verifyFile(files[0]); }
+    });
+    // Prevent a drop anywhere else from navigating the tab away.
+    window.addEventListener('dragover', function (ev) { ev.preventDefault(); });
+    window.addEventListener('drop', function (ev) { ev.preventDefault(); });
+
+    $('sampleLink').addEventListener('click', function (ev) { ev.preventDefault(); loadSample('clean', { scroll: true }); });
+    $('sampleTamperedLink').addEventListener('click', function (ev) { ev.preventDefault(); loadSample('tampered', { scroll: true }); });
+    $('tamperBtn').addEventListener('click', function () { runTamperDemo(); });
+
+    $('bundleBtn').addEventListener('click', function () { state.selected = null; updateAll(); });
+
+    $('detailsBody').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-goto-node]') : null;
+      if (btn) { selectNode(btn.getAttribute('data-goto-node')); }
+    });
+
+    $('timeline').addEventListener('click', function (ev) {
+      var item = ev.target.closest ? ev.target.closest('.tl-item') : null;
+      if (!item) { return; }
+      stopPlay();
+      setStep(Number(item.getAttribute('data-pos')));
+    });
+
+    $('stepFirst').addEventListener('click', function () { stopPlay(); setStep(1); });
+    $('stepPrev').addEventListener('click', function () { stopPlay(); setStep(state.step - 1); });
+    $('stepNext').addEventListener('click', function () { stopPlay(); setStep(state.step + 1); });
+    $('stepLast').addEventListener('click', function () { stopPlay(); setStep(state.total); });
+    $('stepPlay').addEventListener('click', togglePlay);
+    $('stepRange').addEventListener('input', function () { stopPlay(); setStep(Number($('stepRange').value)); });
+
+    $('copyBadge').addEventListener('click', function () {
+      var text = $('badgeSnippet').textContent || '';
+      copyText(text).then(function (ok) {
+        $('copyStatus').textContent = ok ? 'Copied to clipboard.' : 'Copy failed — select the snippet and copy manually.';
+        setTimeout(function () { $('copyStatus').textContent = ''; }, 2400);
+      });
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && state.selected) { state.selected = null; updateAll(); }
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    bindEvents();
+    setWasmStatus('Loading qat_verify.wasm…', false);
+    var sampleKind = 'clean';
+    try {
+      if (new URLSearchParams(window.location.search).get('sample') === 'tampered') { sampleKind = 'tampered'; }
+    } catch (e) { sampleKind = 'clean'; }
+    fetchWasmBytes().then(function (bytes) {
+      state.bytes = bytes;
+      setWasmStatus('qat_verify.wasm ready · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · loading the bundled sample proof…', false);
+      return loadSample(sampleKind);
+    }).catch(function (err) {
+      showGlobalError('Could not load qat_verify.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setWasmStatus('qat_verify.wasm failed to load', false);
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

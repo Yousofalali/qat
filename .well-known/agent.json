@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "pragmatic-static-discovery",
+  "name": "QAT — the open Agent Flight Recorder",
+  "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verifiable offline. Interactive tools are exposed through a local stdio MCP server; QAT is not a hosted agent service.",
+  "version": "1.1.0",
+  "homepage": "https://yousofalali.github.io/qat/",
+  "repository": "https://github.com/Yousofalali/qat",
+  "documentation": "https://github.com/Yousofalali/qat#readme",
+  "maintainer": {
+    "name": "Yousof Almalkawi",
+    "url": "https://steadywrk.app/yousof",
+    "organization": "STEADYWRK",
+    "organization_url": "https://steadywrk.app/"
+  },
+  "sameAs": [
+    "https://github.com/Yousofalali/qat",
+    "https://steadywrk.app/yousof"
+  ],
+  "interfaces": {
+    "mcp": {
+      "transport": "stdio",
+      "manifest": "./mcp.json",
+      "server": "mcp/qat_mcp_server.py"
+    },
+    "cli": {
+      "entrypoint": "qat --help"
+    },
+    "browser_playground": {
+      "url": "https://yousofalali.github.io/qat/",
+      "kind": "static WASM playground for the qat-brain T0 decision core"
+    }
+  },
+  "tools": [
+    "qat_doctor",
+    "qat_brain_decide",
+    "qat_scope_check",
+    "qat_ledger_verify",
+    "qat_proof_verify"
+  ],
+  "not_claimed": [
+    "no hosted endpoint or remote MCP endpoint",
+    "no authentication-free remote service",
+    "no A2A protocol server or A2A conformance",
+    "no AG-UI conformance"
+  ],
+  "notes": [
+    "Pragmatic static discovery descriptor, not an A2A Agent Card and not a claim of conformance to any published agent-discovery specification.",
+    "See ./mcp.json for the local stdio MCP manifest."
+  ]
+}

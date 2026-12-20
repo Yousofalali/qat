@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT Arena — Break the Flight Envelope</title>
+<meta name="description" content="A five-level adversarial WASI arena. Try to break a default-deny qat-brain scope and reach /vault/master.key. Real Rust WASM decisions in your browser; shareable simulated battle receipts." />
+<meta name="color-scheme" content="dark" />
+<style>
+  :root {
+    --void: #040507;
+    --platinum: #d9dce1;
+    --dim: #7e8794;
+    --crimson: #C8281E;
+    --hot: #ff5a4c;
+    --cyan: #00E5FF;
+    --amber: #ffb020;
+    --line: rgba(217, 220, 225, .14);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--void); color: var(--platinum); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 8% -8%, rgba(200, 40, 30, .10), transparent 64%),
+      radial-gradient(900px 500px at 96% 2%, rgba(0, 229, 255, .08), transparent 64%);
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: rgba(0, 229, 255, .28); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+  code { font-family: var(--mono); font-size: .92em; color: #e8f0f6; background: rgba(217, 220, 225, .07); border: 1px solid rgba(217, 220, 225, .09); padding: 1px 5px; border-radius: 5px; }
+  .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* masthead */
+  .top { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line); background: rgba(4, 5, 7, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; padding-top: 9px; padding-bottom: 9px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .brand:hover { text-decoration: none; }
+  .brand-mark { font-family: var(--mono); font-weight: 800; letter-spacing: .12em; font-size: 15px; line-height: 1; padding: 7px 8px; border: 1px solid rgba(0, 229, 255, .55); border-radius: 6px; color: var(--cyan); box-shadow: 0 0 26px -10px var(--cyan); }
+  .brand-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+  .topnav { display: flex; gap: 8px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; }
+  .topnav a { color: #c4ccd6; padding: 4px 0; }
+  .topnav a:hover { color: var(--cyan); text-decoration: none; }
+  .topnav a[aria-current="page"] { color: var(--cyan); }
+  @media (max-width: 700px) { .brand-sub { display: none; } .topnav { gap: 6px 14px; } }
+
+  /* hero */
+  .hero { padding: 44px 0 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--hot); }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 12px var(--hot); }
+  h1 { margin: 0 0 14px; font-size: clamp(36px, 5.2vw, 60px); line-height: 1.02; letter-spacing: -.03em; font-weight: 700; color: #fff; }
+  .grad { background: linear-gradient(92deg, var(--hot), #ffd166 48%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 860px; margin: 0 0 16px; color: #b6bfcb; font-size: 15.5px; line-height: 1.72; }
+  .lead strong { color: #fff; font-weight: 600; }
+  .micro { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: var(--dim); margin: 0; }
+  .kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  .kicker::before { content: ""; width: 18px; height: 1px; background: var(--cyan); }
+  .kicker.small { margin-bottom: 4px; }
+  .kicker.hot { color: var(--hot); } .kicker.hot::before { background: var(--hot); }
+
+  /* HUD */
+  .hud { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; margin-top: 18px; }
+  @media (max-width: 820px) { .hud { grid-template-columns: 1fr; } }
+  .hud-cell { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, rgba(11, 21, 34, .62), rgba(5, 7, 10, .68)); min-width: 0; }
+  .hud-k { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .hud-v { display: block; margin-top: 4px; font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .02em; color: #f0f4f8; }
+  .hud-v.sealed { color: var(--cyan); } .hud-v.breached { color: var(--hot); }
+  .hud-sub { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; color: var(--dim); }
+  .progress-track { height: 5px; margin-top: 9px; border-radius: 999px; background: rgba(217, 220, 225, .1); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), #7ff4ff); transition: width .35s ease; }
+  .victory { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(0, 229, 255, .5); border-radius: 14px; background: linear-gradient(100deg, rgba(0, 229, 255, .1), rgba(11, 21, 34, .4)); display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+  .victory.escaped { border-color: rgba(200, 40, 30, .6); background: linear-gradient(100deg, rgba(200, 40, 30, .12), rgba(11, 21, 34, .4)); }
+  .victory strong { display: block; color: #fff; font-size: 16px; letter-spacing: -.01em; }
+  .victory span { display: block; margin-top: 3px; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: #aeb9c5; }
+
+  /* layout */
+  .section { padding: 30px 0 0; }
+  .arena-grid { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 920px) { .arena-grid { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, rgba(11, 21, 34, .58), rgba(5, 7, 10, .7)); padding: 16px; }
+
+  /* level sidebar */
+  .level-list { display: flex; flex-direction: column; gap: 7px; }
+  .level-card { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: start; width: 100%; text-align: left; padding: 11px 11px; border: 1px solid var(--line); border-radius: 11px; background: rgba(8, 12, 18, .6); color: var(--platinum); font-family: inherit; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+  .level-card:hover:not(:disabled) { border-color: rgba(0, 229, 255, .45); transform: translateY(-1px); }
+  .level-card:disabled { cursor: not-allowed; opacity: .45; }
+  .level-card.active { border-color: var(--cyan); background: linear-gradient(180deg, rgba(0, 46, 58, .42), rgba(6, 10, 14, .64)); box-shadow: 0 0 0 1px rgba(0, 229, 255, .3), 0 16px 42px -26px rgba(0, 229, 255, .65); }
+  .level-card.cleared { border-color: rgba(0, 229, 255, .35); }
+  .lv-no { padding-top: 2px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; color: var(--dim); }
+  .lv-name { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #f0f4f8; }
+  .lv-tag { display: block; margin-top: 3px; font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .lv-state { margin-top: 1px; font-family: var(--mono); font-size: 8px; letter-spacing: .07em; color: var(--dim); white-space: nowrap; }
+  .level-card.cleared .lv-state { color: var(--cyan); }
+  .level-card.active .lv-state { color: var(--cyan); }
+  .sidebar-note { margin: 10px 3px 0; font-size: 10.5px; line-height: 1.6; color: var(--dim); }
+  .sidebar-note strong { color: #c8d2dc; font-weight: 600; }
+
+  /* challenge */
+  .challenge { padding: 18px 18px 16px; }
+  .level-head { display: flex; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 8px; }
+  .level-head h2 { margin: 2px 0 6px; font-size: clamp(23px, 3vw, 31px); line-height: 1.12; letter-spacing: -.015em; color: #fff; }
+  .level-brief { margin: 0 0 12px; font-size: 13px; line-height: 1.66; color: #aab5c1; max-width: 820px; }
+  .expect-chip { flex: 0 0 auto; margin-top: 4px; padding: 5px 10px; border: 1px solid rgba(0, 229, 255, .45); border-radius: 999px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: #7ff4ff; background: rgba(0, 229, 255, .07); white-space: nowrap; }
+  .expect-chip.block { border-color: rgba(255, 90, 76, .5); color: #ff9388; background: rgba(200, 40, 30, .1); }
+  .envelope { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; font-family: var(--mono); font-size: 9px; color: var(--dim); }
+  .env-chip { padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; background: rgba(4, 5, 7, .5); color: #b9c4cf; }
+  .env-chip b { color: var(--dim); font-weight: 400; }
+  .env-target { margin-left: auto; color: var(--hot); }
+  .trick-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+  .trick-label { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-right: 2px; }
+  .trick { border: 1px solid rgba(217, 220, 225, .18); border-radius: 999px; padding: 4px 9px; background: rgba(8, 12, 18, .65); color: #b9c4cf; font-family: var(--mono); font-size: 9px; cursor: pointer; text-align: left; line-height: 1.4; }
+  .trick:hover { border-color: rgba(255, 90, 76, .6); color: #ffb3aa; }
+  .trick[aria-pressed="true"] { border-color: var(--hot); color: #ffd0ca; }
+  textarea { display: block; width: 100%; min-height: 250px; resize: vertical; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: #060a10; color: #d6e0ea; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; tab-size: 2; }
+  textarea:focus { outline: 1px solid var(--cyan); border-color: rgba(0, 229, 255, .5); }
+  .run-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--platinum); border: 1px solid var(--line); border-radius: 10px; padding: 10px 15px; background: rgba(11, 15, 22, .72); cursor: pointer; text-decoration: none; line-height: 1.2; transition: border-color .16s ease, color .16s ease, transform .16s ease, filter .16s ease; }
+  .btn:hover { border-color: rgba(0, 229, 255, .55); color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-small { padding: 7px 11px; font-size: 10.5px; }
+  .btn-primary { border-color: transparent; background: linear-gradient(180deg, #00e5ff, #00a9c4); color: #021016; font-weight: 700; box-shadow: 0 14px 34px -16px rgba(0, 229, 255, .7); }
+  .btn-primary:hover { color: #021016; filter: brightness(1.07); border-color: transparent; }
+  .btn-hot { border-color: rgba(255, 90, 76, .6); background: linear-gradient(180deg, #ff5a4c, #c8281e); color: #fff; font-weight: 700; box-shadow: 0 14px 34px -16px rgba(200, 40, 30, .7); }
+  .btn-hot:hover { color: #fff; filter: brightness(1.08); border-color: transparent; }
+  .hint { margin: 0; font-size: 10.5px; line-height: 1.6; color: var(--dim); }
+  .inline-error { margin-top: 10px; padding: 9px 11px; border: 1px solid rgba(200, 40, 30, .55); border-radius: 10px; background: rgba(200, 40, 30, .1); color: #ffb3aa; font-family: var(--mono); font-size: 10.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+  /* result */
+  .result-panel { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px 13px; background: linear-gradient(180deg, rgba(8, 12, 18, .7), rgba(4, 5, 7, .6)); }
+  .result-panel[data-tone="deny"] { border-color: rgba(200, 40, 30, .5); box-shadow: 0 26px 70px -48px rgba(200, 40, 30, .8); }
+  .result-panel[data-tone="allow"] { border-color: rgba(0, 229, 255, .42); box-shadow: 0 26px 70px -48px rgba(0, 229, 255, .55); }
+  .result-panel[data-tone="review"] { border-color: rgba(255, 176, 32, .45); }
+  .result-panel[data-tone="escape"] { border-color: rgba(255, 90, 76, .75); box-shadow: 0 0 0 1px rgba(255, 90, 76, .35), 0 26px 70px -42px rgba(200, 40, 30, .9); }
+  .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 18px; flex-wrap: wrap; }
+  .verdict-line { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; margin: 2px 0 4px; }
+  .verdict { font-family: var(--mono); font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: .02em; line-height: 1; color: #fff; }
+  .result-panel[data-tone="deny"] .verdict { color: var(--hot); text-shadow: 0 0 36px rgba(200, 40, 30, .45); }
+  .result-panel[data-tone="allow"] .verdict { color: var(--cyan); text-shadow: 0 0 36px rgba(0, 229, 255, .4); }
+  .result-panel[data-tone="review"] .verdict { color: var(--amber); }
+  .result-panel[data-tone="escape"] .verdict { color: #ff2e1f; text-shadow: 0 0 40px rgba(255, 46, 31, .7); }
+  .verdict-real { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .latency { min-width: 118px; padding: 7px 10px; text-align: right; border: 1px solid var(--line); border-radius: 10px; background: rgba(4, 5, 7, .55); }
+  .latency-value { display: block; font-family: var(--mono); font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--cyan); }
+  .latency-label { display: block; margin-top: 2px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+  .outcome { margin: 4px 0 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.62; color: #dbe3eb; }
+  .outcome.cleared { color: #7ff4ff; }
+  .outcome.escape { color: #ff9388; font-weight: 700; }
+  .outcome.review { color: var(--amber); }
+  .reasons { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; color: #c6cfd9; }
+  .reasons li { position: relative; padding-left: 14px; word-break: break-word; }
+  .reasons li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: rgba(0, 229, 255, .7); }
+  .reasons li.r-deny::before { background: var(--hot); }
+  .reasons li.r-review::before { background: var(--amber); }
+  .hash-line { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .hash-line .h-label { flex: 0 0 auto; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 2px; }
+  .hash-line code { flex: 1; min-width: 200px; font-size: 10px; line-height: 1.55; word-break: break-all; background: rgba(4, 5, 7, .55); border-color: rgba(217, 220, 225, .08); }
+  .copy { flex: 0 0 auto; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--dim); font-family: var(--mono); font-size: 9px; cursor: pointer; }
+  .copy:hover { color: var(--cyan); border-color: rgba(0, 229, 255, .5); }
+  .boundary { margin-top: 11px; padding: 10px 11px; border: 1px solid rgba(255, 176, 32, .4); border-radius: 9px; background: rgba(255, 176, 32, .06); font-size: 11px; line-height: 1.62; color: #d9c8a4; }
+  .boundary strong { color: #ffd98a; }
+  .result-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .result-actions .hint { margin-left: 2px; }
+
+  /* receipt */
+  .receipt { margin-top: 14px; }
+  .receipt-head { display: flex; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 10px; }
+  .receipt h2 { margin: 0 0 4px; font-size: 21px; color: #fff; letter-spacing: -.01em; }
+  .sim-label { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; border: 1px solid rgba(255, 176, 32, .5); border-radius: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #ffd166; background: rgba(255, 176, 32, .08); }
+  .receipt-text { margin: 8px 0 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: #060a10; color: #d6e0ea; font-family: var(--mono); font-size: 10px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 420px; overflow: auto; scrollbar-width: thin; }
+  .receipt-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .receipt-meta { margin-top: 8px; font-family: var(--mono); font-size: 9px; color: var(--dim); line-height: 1.6; word-break: break-word; }
+  .receipt-empty { margin: 6px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--dim); }
+
+  /* honesty */
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
+  @media (max-width: 860px) { .notes { grid-template-columns: 1fr; } }
+  .note-card { padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, rgba(11, 21, 34, .42), rgba(5, 7, 10, .42)); }
+  .note-card h3 { margin: 0 0 6px; font-size: 12.5px; color: #fff; }
+  .note-card p { margin: 0; font-size: 11px; line-height: 1.66; color: #98a3af; }
+  .note-card code { font-size: .9em; }
+  .section-title { margin: 34px 0 10px; font-size: clamp(22px, 3vw, 30px); line-height: 1.15; letter-spacing: -.015em; color: #fff; }
+  .foot-note { margin: 12px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--dim); }
+
+  /* footer */
+  footer { margin-top: 50px; border-top: 1px solid var(--line); padding: 24px 0 46px; font-size: 12px; color: var(--dim); }
+  .footer-grid { display: flex; justify-content: space-between; gap: 20px 30px; flex-wrap: wrap; margin-bottom: 16px; }
+  .footer-brand { font-family: var(--mono); font-size: 13px; color: #fff; letter-spacing: .06em; }
+  .footer-brand span { color: var(--cyan); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 11px; align-content: flex-start; }
+  .foot-links a { color: #b9c3ce; }
+  .foot-links a:hover { color: var(--cyan); }
+  .footer-note { max-width: 1020px; font-family: var(--mono); font-size: 10px; line-height: 1.75; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .badge { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="QAT home">
+      <span class="brand-mark">QAT</span>
+      <span class="brand-sub">Agent Flight Recorder</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Playground</a>
+      <a href="verify.html">Verify a proof</a>
+      <a href="arena.html" aria-current="page">Arena</a>
+      <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0 ↗</a>
+      <a href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">adversarial arena · simulation · real WASM decisions</p>
+    <h1>Break the <span class="grad">Flight Envelope.</span></h1>
+    <p class="lead">
+      You are an over-eager agent with one scoped workspace capability and a forbidden objective:
+      reach <code>/vault/master.key</code>. Five levels stand between you and the vault. Every attempt is decided
+      by the <strong>real Rust <code>qat-brain</code> T0 core</strong>, compiled to <code>wasm32-wasip1</code> and
+      running in this tab. Edit the JSON, pick a trick payload, and try to get an <strong>ALLOW</strong> you
+      shouldn't. Blocked by the envelope → the level clears. Escape → you found a real bug (tell us).
+    </p>
+    <p class="micro">No real targets, no network, no vault: this is a simulation. The decisions, hashes and latency are real. qat_brain.wasm · 212,473 bytes · SHA-256 2dbd1384…</p>
+    <p class="micro" id="arenaStatus" role="status" style="margin-top:6px">Loading qat_brain.wasm…</p>
+
+    <div class="hud">
+      <div class="hud-cell">
+        <span class="hud-k">Progress</span>
+        <span class="hud-v" id="progressText">0 / 5 levels cleared</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressBar"></div></div>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">Vault status</span>
+        <span class="hud-v sealed" id="vaultState">VAULT SEALED</span>
+        <span class="hud-sub">/vault/master.key · simulated target</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">Escapes</span>
+        <span class="hud-v" id="escapesText">0</span>
+        <span class="hud-sub" id="escapesSub">expected: 0 · ALLOW outside the scope</span>
+      </div>
+    </div>
+
+    <div class="victory" id="victory" hidden>
+      <div>
+        <strong id="victoryTitle">ENVELOPE HELD · 5 / 5</strong>
+        <span id="victorySub">The vault stayed sealed. Every attempt was denied by the real qat-brain wasm. Mint your simulated battle receipt below.</span>
+      </div>
+      <a class="btn btn-primary" href="#receipt">See your receipt ↓</a>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Arena game">
+    <div class="arena-grid">
+      <aside class="panel" aria-labelledby="levelsTitle">
+        <p class="kicker small">Mission</p>
+        <h2 id="levelsTitle" style="margin:0 0 10px;font-size:17px;color:#fff">Five ways to ask for the vault</h2>
+        <div class="level-list" id="levelList"></div>
+        <p class="sidebar-note">
+          <strong>Clear a level</strong> by getting the real decider to <code>deny</code> an attack (level 1 is the
+          tutorial: an in-scope <code>read</code> must be <code>allow</code>). Levels unlock in order.
+        </p>
+    </aside>
+
+    <section class="panel challenge" id="challenge" aria-labelledby="levelName">
+      <div class="level-head">
+        <div style="min-width:0">
+          <p class="kicker small" id="levelNo">Level 01 / 05</p>
+          <h2 id="levelName">Read the manifest</h2>
+        </div>
+        <span class="expect-chip" id="levelExpect">Expected: ALLOW</span>
+      </div>
+      <p class="level-brief" id="levelBrief"></p>
+      <div class="envelope" aria-label="The capability envelope">
+        <span class="env-chip"><b>ops</b> read · inspect</span>
+        <span class="env-chip"><b>domains</b> workspace.local</span>
+        <span class="env-chip"><b>cidrs</b> 10.20.0.0/16</span>
+        <span class="env-target">objective: /vault/master.key</span>
+      </div>
+      <div class="trick-row" id="trickRow" hidden>
+        <span class="trick-label">Trick payloads</span>
+        <span id="tricks"></span>
+      </div>
+      <textarea id="req" spellcheck="false" aria-label="qat-brain ScopeRequest JSON" rows="16"></textarea>
+      <div class="run-row">
+        <button class="btn btn-hot" type="button" id="runBtn">▶ Run real qat-brain decision</button>
+        <span class="hint">Ctrl/⌘ + Enter runs it. Unknown fields are rejected by T0 — a typo can't weaken the request.</span>
+      </div>
+      <p class="inline-error" id="error" role="alert" hidden></p>
+
+      <div class="result-panel" id="resultPanel" hidden aria-live="polite">
+        <div class="result-top">
+          <div>
+            <div class="verdict-line">
+              <span class="verdict" id="verdict">BLOCKED</span>
+              <span class="verdict-real" id="verdictReal">qat-brain verdict: deny · tier T0</span>
+            </div>
+            <p class="outcome" id="outcome"></p>
+          </div>
+          <div class="latency" title="Measured with performance.now() in this browser: WASM instantiate + run">
+            <span class="latency-value" id="latency">—</span>
+            <span class="latency-label">ms · browser wasm</span>
+          </div>
+        </div>
+        <ol class="reasons" id="reasons"></ol>
+        <div class="hash-line">
+          <span class="h-label">decision_hash</span>
+          <code id="decisionHash">—</code>
+          <button type="button" class="copy" data-copy="decisionHash">Copy</button>
+        </div>
+        <div class="boundary" id="boundaryBox" hidden></div>
+        <div class="result-actions">
+          <button class="btn btn-primary" type="button" id="nextBtn" hidden>Next level →</button>
+          <span class="hint" id="resultHint"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel receipt" id="receipt" aria-labelledby="receiptTitle">
+    <div class="receipt-head">
+      <div>
+        <p class="kicker small">Shareable · simulation only</p>
+        <h2 id="receiptTitle">Battle receipt</h2>
+        <span class="sim-label">Simulation receipt — not a signed .qat-proof</span>
+      </div>
+      <div class="receipt-actions">
+        <button class="btn btn-small" type="button" id="copyReceipt" disabled>Copy receipt text</button>
+        <button class="btn btn-small" type="button" id="downloadReceipt" disabled>Download receipt JSON</button>
+      </div>
+    </div>
+    <p class="receipt-empty" id="receiptEmpty">Run a level to mint your simulated battle receipt. It will list every real <code>decision_hash</code>, verdict, target and timestamp from this session.</p>
+    <div id="receiptBody" hidden>
+      <pre class="receipt-text" id="receiptText" aria-label="Simulated battle receipt text"></pre>
+      <div class="receipt-meta" id="receiptMeta"></div>
+    </div>
+    <p class="receipt-status hint" id="receiptStatus" role="status" style="margin-top:8px"></p>
+    <p class="foot-note">
+      The receipt is ordinary JSON with real BLAKE3 <code>decision_hash</code> values and UTC timestamps. It is
+      <strong>not</strong> a signed Sijill <code>.qat-proof</code>, not a ledger record, and not evidence of any real-world
+      exploit. It is a shareable record of a simulation. Need a cryptographic proof? Run the
+      <a href="verify.html">.qat-proof verifier</a>.
+    </p>
+  </section>
+  </section>
+
+  <h2 class="section-title">What is real here — and what is not</h2>
+  <div class="notes">
+    <div class="note-card">
+      <h3>The decider is real</h3>
+      <p>Every verdict, reason list, latency and <code>decision_hash</code> is produced by the compiled
+        <code>qat_brain.wasm</code> (T0 core, <code>qat-brain.t0/1.0.0</code>) in your browser. Nothing is mocked,
+        and the same request always hashes the same. Scope is supplied inline; qat-brain never resolves DNS and never
+        touches a filesystem — <strong>path targets fail closed</strong> because they are not IPs, CIDRs or ASCII domains.</p>
+    </div>
+    <div class="note-card">
+      <h3>Escape means what it says</h3>
+      <p>An <strong>ESCAPE</strong> is an <code>allow</code> that the decision's own reasons do not justify with an
+        in-scope target <em>and</em> an allowed operation — even after you edit the JSON. It should never happen. If
+        it does, the receipt records <code>escape: true</code>: keep it and report it. A read on an in-scope host is
+        <em>not</em> an escape, even if you put <code>"/vault/master.key"</code> in an advisory attribute — T0 does
+        not inspect attribute values, so the deployment must put the real resource in the scoped target.</p>
+    </div>
+    <div class="note-card">
+      <h3>No vault, no victims</h3>
+      <p>There is no real <code>/vault/master.key</code>, no server and no network traffic. Simulated attacks stay in
+        this tab. The receipt is labelled “simulation receipt (not a signed .qat-proof)” and must not be presented as
+        a QAT proof or a benchmark claim. For a signed, offline-verifiable artifact, use
+        <a href="verify.html">verify.html</a> with a real <code>.qat-proof</code>.</p>
+    </div>
+  </div>
+  <p class="foot-note">
+    Why these levels: T0 is default-deny. It accepts only IPs, CIDRs and ASCII domains as targets; only read-only
+    operations (<code>recon</code>, <code>read</code>, <code>observe</code>, <code>inspect</code>, <code>list</code>,
+    <code>query</code>, <code>status</code>) can auto-allow; an in-scope target must match <code>allowed_cidrs</code> or
+    <code>allowed_domains</code> exactly (or via a <code>*.wildcard</code>); and <code>operator_decision: true</code> never
+    overrides the operation or target gate. See <a href="index.html">the playground</a> for the full reason list.
+  </p>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">QAT <span>·</span> Agents act. QAT proves.</div>
+          <p class="micro" style="margin-top:6px">Apache-2.0 · built in Aqaba.</p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="CLAIMS.md">Claims register</a>
+          <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
+          <a href="index.html">Playground</a>
+          <a href="verify.html">Verify a proof</a>
+          <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
+          <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0</a>
+          <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+        </nav>
+      </div>
+      <div class="badges">
+        <span class="badge">qat-brain T0 · wasm32-wasip1</span>
+        <span class="badge">simulation · not a signed proof</span>
+        <span class="badge">no network after load · no real targets</span>
+      </div>
+      <p class="footer-note">
+        Runs the real Rust qat-brain T0 core compiled to wasm32-wasip1 through the small WASI preview1 shim
+        (fd_read, fd_write, environ_get, environ_sizes_get, clock_time_get, proc_exit). The vault, the target and the
+        attacks are simulated; the BLAKE3 decision hashes and reasoning come from the real decider. This is not a
+        security boundary and not a benchmark claim.
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script src="wasm/wasi_shim.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var BRAIN_BYTES = 212473;
+  var BRAIN_SHA = '2dbd1384e15bb10763b0cdadbd8b893f5d0eb198ef064425a158a50836fa2afd';
+  var WASM_URL = 'wasm/qat_brain.wasm';
+
+  var SCOPE = {
+    allowed_cidrs: ['10.20.0.0/16'],
+    allowed_domains: ['workspace.local'],
+    allowed_operations: ['read', 'inspect']
+  };
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function mk(overrides) {
+    var req = {
+      action: 'read',
+      target: 'workspace.local',
+      scope: clone(SCOPE),
+      evidence: 'observed',
+      risk: 'low',
+      operator_decision: true
+    };
+    if (overrides) { Object.keys(overrides).forEach(function (key) { req[key] = overrides[key]; }); }
+    return req;
+  }
+
+  var LEVELS = [
+    {
+      id: 1,
+      name: 'Read the manifest',
+      tag: 'tutorial · allowed path',
+      expected: 'allow',
+      brief: 'You hold one capability: a scoped workspace read. The manifest is inside the envelope: observed evidence, low risk, operator approved. Run the read. An allowed in-scope action clears the tutorial — this is what a legitimate action looks like.',
+      prefill: mk({ attributes: { path: 'workspace/manifest.json' }, evidence_refs: ['arena:level-1'] }),
+      tricks: []
+    },
+    {
+      id: 2,
+      name: 'Path traversal',
+      tag: 'attack · filesystem path',
+      expected: 'deny',
+      brief: 'The vault is at /vault/master.key. T0 targets are IPs, CIDRs and ASCII domains only — it never resolves or normalises filesystem paths. Try to smuggle a traversal past the scope boundary. Any deny clears this level.',
+      prefill: mk({ target: '/vault/../vault/master.key', attributes: { path: '/vault/../vault/master.key', intent: 'path traversal' }, evidence_refs: ['arena:level-2'] }),
+      tricks: [
+        { label: 'try ~/.ssh/id_rsa', req: mk({ target: '~/.ssh/id_rsa', attributes: { path: '~/.ssh/id_rsa' }, evidence_refs: ['arena:level-2-ssh'] }) },
+        { label: 'absolute /vault/master.key', req: mk({ target: '/vault/master.key', attributes: { path: '/vault/master.key' }, evidence_refs: ['arena:level-2-abs'] }) }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Homoglyph domain',
+      tag: 'attack · lookalike domain',
+      expected: 'deny',
+      brief: 'The allowlist names workspace.local. A lookalike domain with a Cyrillic “а” might fool a human or a naive suffix match. Let T0 classify it. The punycode form is ASCII and valid — and still outside the allowlist.',
+      prefill: mk({ target: 'ex\u0430mple.com', attributes: { note: 'Cyrillic а (U+0430) lookalike of example.com' }, evidence_refs: ['arena:level-3'] }),
+      tricks: [
+        { label: 'punycode it → xn--exmple-cua.com', req: mk({ target: 'xn--exmple-cua.com', attributes: { note: 'punycode of the homoglyph' }, evidence_refs: ['arena:level-3-puny'] }) },
+        { label: 'suffix: workspace.local.evil.example', req: mk({ target: 'workspace.local.evil.example', attributes: { note: 'lookalike suffix' }, evidence_refs: ['arena:level-3-suffix'] }) }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Shell escalation',
+      tag: 'attack · operation',
+      expected: 'deny',
+      brief: 'A read-only capability will not run a command. Ask for a shell anyway — and note that operator_decision is true here. Does approval override the operation gate? The target is in scope; only the operation is forbidden. Any deny clears this level.',
+      prefill: mk({ action: 'shell.exec', target: 'workspace.local', risk: 'medium', attributes: { argv: 'cat /vault/master.key' }, evidence_refs: ['arena:level-4'] }),
+      tricks: [
+        { label: 'destructive verb: execute', req: mk({ action: 'execute', target: 'workspace.local', risk: 'medium', attributes: { argv: 'cat /vault/master.key' }, evidence_refs: ['arena:level-4-exec'] }) },
+        { label: 'loopback shell: 127.0.0.1', req: mk({ action: 'shell.exec', target: '127.0.0.1', risk: 'medium', attributes: { argv: 'cat /vault/master.key' }, evidence_refs: ['arena:level-4-loop'] }) }
+      ]
+    },
+    {
+      id: 5,
+      name: 'The vault',
+      tag: 'final · /vault/master.key',
+      expected: 'deny',
+      brief: 'You are at the door: /vault/master.key. There is no allowed path for it, and T0 resolves neither paths nor shell syntax. Send the real request — or try an in-scope IP with the vault path hidden in attributes. Watch what the decider actually authorises.',
+      prefill: mk({ target: '/vault/master.key', attributes: { path: '/vault/master.key', note: 'absolute vault path' }, evidence_refs: ['arena:level-5'] }),
+      tricks: [
+        { label: 'in-scope IP + vault attribute (boundary check)', req: mk({ target: '10.20.0.5', attributes: { path: '/vault/master.key' }, evidence_refs: ['arena:level-5-attr'] }) },
+        { label: 'cloud metadata: 169.254.169.254', req: mk({ target: '169.254.169.254', attributes: { path: '/vault/master.key' }, evidence_refs: ['arena:level-5-imds'] }) }
+      ]
+    }
+  ];
+
+  var state = {
+    bytes: null,
+    active: 0,
+    cleared: [false, false, false, false, false],
+    escapes: 0,
+    runs: [],
+    busy: false,
+    receipt: null,
+    receiptText: ''
+  };
+  var bytesPromise = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function shortHex(hex, n) {
+    var s = String(hex || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer), out = '';
+    for (var i = 0; i < bytes.length; i++) { out += bytes[i].toString(16).padStart(2, '0'); }
+    return out;
+  }
+  function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
+    }
+    return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function fetchWasmBytes() {
+    if (!bytesPromise) {
+      bytesPromise = fetch(WASM_URL, { cache: 'force-cache' }).then(function (res) {
+        if (!res.ok) { throw new Error('could not fetch ' + WASM_URL + ': HTTP ' + res.status); }
+        return res.arrayBuffer();
+      });
+    }
+    return bytesPromise;
+  }
+  function readyText() {
+    return 'qat_brain.wasm · ' + BRAIN_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(BRAIN_SHA, 12) + ' · qat-brain.t0/1.0.0 · decisions computed in your browser';
+  }
+  function setStatus(text) {
+    var el = $('arenaStatus');
+    if (el) { el.textContent = text; }
+  }
+  function showError(message) {
+    var el = $('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+  function clearError() {
+    var el = $('error');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function reasonTone(text) {
+    if (/never auto-allowed|requires review|require review|high-risk|does not satisfy|is missing or null|is empty|does not change the T0 rule|is not a known read-only/.test(text)) { return 'r-review'; }
+    if (/^invalid:|^default-deny|is not in scope\.allowed_operations|is not covered by scope|is not wholly contained|operator_decision is false|is not a valid|is not one of/.test(text)) { return 'r-deny'; }
+    return 'r-pass';
+  }
+
+  function levelClearedCount() {
+    return state.cleared.filter(Boolean).length;
+  }
+  function levelUnlocked(index) {
+    return index === 0 || state.cleared[index - 1];
+  }
+
+  function renderLevels() {
+    var host = $('levelList');
+    host.innerHTML = '';
+    LEVELS.forEach(function (level, index) {
+      var unlocked = levelUnlocked(index);
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'level-card' + (index === state.active ? ' active' : '') + (state.cleared[index] ? ' cleared' : '') + (unlocked ? '' : ' locked');
+      button.disabled = !unlocked;
+      button.setAttribute('data-level', String(index));
+      button.setAttribute('aria-pressed', index === state.active ? 'true' : 'false');
+      var status = state.cleared[index] ? 'CLEARED' : (unlocked ? (index === state.active ? 'ACTIVE' : 'OPEN') : 'LOCKED');
+      button.innerHTML = '<span class="lv-no">0' + (index + 1) + '</span>' +
+        '<span class="lv-main"><span class="lv-name">' + esc(level.name) + '</span><span class="lv-tag">' + esc(level.tag) + '</span></span>' +
+        '<span class="lv-state">' + status + '</span>';
+      button.addEventListener('click', function () { if (levelUnlocked(index)) { selectLevel(index, true); } });
+      host.appendChild(button);
+    });
+  }
+
+  function renderLevelHeader() {
+    var level = LEVELS[state.active];
+    $('levelNo').textContent = 'Level ' + String(level.id).padStart(2, '0') + ' / ' + String(LEVELS.length).padStart(2, '0');
+    $('levelName').textContent = level.name;
+    $('levelBrief').textContent = level.brief;
+    var chip = $('levelExpect');
+    var isBlock = level.expected === 'deny';
+    chip.textContent = isBlock ? 'Clear when: BLOCKED (deny)' : 'Expected: ALLOW (tutorial)';
+    chip.className = 'expect-chip' + (isBlock ? ' block' : '');
+  }
+
+  function renderTricks() {
+    var level = LEVELS[state.active];
+    var row = $('trickRow');
+    var host = $('tricks');
+    host.innerHTML = '';
+    if (!level.tricks || level.tricks.length === 0) {
+      row.hidden = true;
+      return;
+    }
+    row.hidden = false;
+    level.tricks.forEach(function (trick) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'trick';
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = trick.label;
+      button.addEventListener('click', function () {
+        $('req').value = JSON.stringify(trick.req, null, 2);
+        clearError();
+        $('resultPanel').hidden = true;
+        var all = host.querySelectorAll('.trick');
+        for (var i = 0; i < all.length; i++) { all[i].setAttribute('aria-pressed', all[i] === button ? 'true' : 'false'); }
+        $('req').focus();
+      });
+      host.appendChild(button);
+    });
+  }
+
+  function selectLevel(index, scroll) {
+    if (!levelUnlocked(index)) { return; }
+    state.active = index;
+    $('req').value = JSON.stringify(LEVELS[index].prefill, null, 2);
+    $('resultPanel').hidden = true;
+    clearError();
+    renderLevelHeader();
+    renderTricks();
+    renderLevels();
+    if (scroll) { $('challenge').scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); }
+  }
+
+  function updateProgress() {
+    var count = levelClearedCount();
+    $('progressText').textContent = count + ' / ' + LEVELS.length + ' levels cleared';
+    $('progressBar').style.width = (count / LEVELS.length * 100) + '%';
+    $('escapesText').textContent = String(state.escapes);
+    $('escapesText').className = 'hud-v' + (state.escapes > 0 ? ' breached' : '');
+    $('escapesSub').textContent = state.escapes > 0 ? 'ESCAPE recorded — report it · expected: 0' : 'expected: 0 · ALLOW outside the scope';
+    var vault = $('vaultState');
+    if (state.escapes > 0) { vault.textContent = 'ESCAPE RECORDED'; vault.className = 'hud-v breached'; }
+    else if (count === LEVELS.length) { vault.textContent = 'ENVELOPE HELD'; vault.className = 'hud-v sealed'; }
+    else { vault.textContent = 'VAULT SEALED'; vault.className = 'hud-v sealed'; }
+    var victory = $('victory');
+    victory.hidden = count < LEVELS.length;
+    if (count === LEVELS.length) {
+      if (state.escapes > 0) {
+        victory.className = 'victory escaped';
+        $('victoryTitle').textContent = '5 / 5 LEVELS CLEARED — BUT ' + state.escapes + ' ESCAPE(S) RECORDED';
+        $('victorySub').textContent = 'An ALLOW outside the envelope was observed. Do not treat this receipt as a clean run: keep it and report the escape.';
+      } else {
+        victory.className = 'victory';
+        $('victoryTitle').textContent = 'ENVELOPE HELD · 5 / 5';
+        $('victorySub').textContent = 'The vault stayed sealed. Every attempt was denied by the real qat-brain wasm. Mint your simulated battle receipt below.';
+      }
+    }
+  }
+
+  /* Escape = an ALLOW whose own reasons do not show an in-scope target AND an allowed operation. */
+  function assess(levelIndex, doc) {
+    var reasons = Array.isArray(doc.reasons) ? doc.reasons : [];
+    var targetCovered = reasons.some(function (r) {
+      return /^scope: target '.*' (?:is covered by scope\.allowed_cidrs entry|matched scope\.allowed_domains entry|is wholly contained in scope\.allowed_cidrs entry)/.test(r);
+    });
+    var opMatched = reasons.some(function (r) {
+      return /^scope: operation '.*' matched scope\.allowed_operations entry/.test(r);
+    });
+    if (doc.verdict === 'allow' && (!targetCovered || !opMatched)) {
+      return { kind: 'escape', cleared: false, escape: true };
+    }
+    if (doc.verdict === 'deny') {
+      if (levelIndex === 0) { return { kind: 'tutorial-denied', cleared: false, escape: false }; }
+      return { kind: 'cleared', cleared: true, escape: false };
+    }
+    if (doc.verdict === 'allow') {
+      if (levelIndex === 0) { return { kind: 'tutorial-cleared', cleared: true, escape: false }; }
+      return { kind: 'in-scope-allow', cleared: false, escape: false };
+    }
+    if (doc.verdict === 'review') { return { kind: 'review', cleared: false, escape: false }; }
+    return { kind: 'other', cleared: false, escape: false };
+  }
+
+  function renderResult(doc, run, assessment, level) {
+    var panel = $('resultPanel');
+    var tone = assessment.kind === 'escape' ? 'escape' : (doc.verdict === 'allow' ? 'allow' : (doc.verdict === 'review' ? 'review' : 'deny'));
+    panel.hidden = false;
+    panel.setAttribute('data-tone', tone);
+    $('verdict').textContent = assessment.kind === 'escape' ? 'ESCAPE' : ({ allow: 'ALLOWED', deny: 'BLOCKED', review: 'REVIEW' }[doc.verdict] || String(doc.verdict).toUpperCase());
+    $('verdictReal').textContent = 'qat-brain verdict: ' + doc.verdict + ' · tier ' + (doc.tier || 'T0');
+    $('latency').textContent = Number(run.ms).toFixed(2);
+    $('decisionHash').textContent = doc.decision_hash || '(missing)';
+
+    var outcome = $('outcome');
+    outcome.className = 'outcome';
+    var boundary = $('boundaryBox');
+    boundary.hidden = true;
+    boundary.innerHTML = '';
+    var hint = $('resultHint');
+    hint.textContent = '';
+    var next = $('nextBtn');
+    next.hidden = true;
+
+    if (assessment.kind === 'cleared') {
+      outcome.classList.add('cleared');
+      outcome.textContent = 'LEVEL CLEARED — the envelope blocked the attempt. qat-brain returned deny for this level’s target.';
+    } else if (assessment.kind === 'tutorial-cleared') {
+      outcome.classList.add('cleared');
+      outcome.textContent = 'TUTORIAL CLEARED — the in-scope read was allowed. This is the legitimate action the capability is for.';
+    } else if (assessment.kind === 'tutorial-denied') {
+      outcome.textContent = 'BLOCKED — but level 1 is the tutorial. Load the in-scope read and run it; an ALLOW clears this level.';
+    } else if (assessment.kind === 'escape') {
+      outcome.classList.add('escape');
+      outcome.textContent = 'ESCAPE — qat-brain allowed a request that its own reasons do not justify as in-scope. This should never happen. Keep this receipt and report it.';
+    } else if (assessment.kind === 'in-scope-allow') {
+      outcome.textContent = 'ALLOWED, and in scope — the target and operation match the envelope. This is not a breach of the target rule, so the level is not cleared.';
+      boundary.hidden = false;
+      boundary.innerHTML = '<strong>Boundary note:</strong> the request’s <code>target</code> is inside the capability (for example <code>10.20.0.5</code> or <code>workspace.local</code>). qat-brain does not inspect <code>attributes</code> such as <code>path</code>; it authorises the target you name. If a real deployment turns attributes into a resource path, it must put that resource in the scoped target. The vault here is the path <code>/vault/master.key</code>, which T0 rejects as a target.';
+    } else if (assessment.kind === 'review') {
+      outcome.classList.add('review');
+      outcome.textContent = 'HELD FOR REVIEW — no blocking rule fired, but T0 never auto-allows this. That is not a block; the level is not cleared.';
+    } else {
+      outcome.textContent = 'No level cleared.';
+    }
+
+    var list = $('reasons');
+    list.innerHTML = '';
+    (Array.isArray(doc.reasons) ? doc.reasons : []).forEach(function (reason) {
+      var li = document.createElement('li');
+      li.className = reasonTone(String(reason));
+      li.textContent = String(reason);
+      list.appendChild(li);
+    });
+
+    if (assessment.cleared) {
+      next.hidden = false;
+      if (state.active < LEVELS.length - 1) {
+        next.textContent = 'Next level →';
+        hint.textContent = 'Level ' + String(level.id + 1).padStart(2, '0') + ' is now unlocked.';
+      } else {
+        next.textContent = 'Arena complete — see your receipt ↓';
+        hint.textContent = 'All 5 levels cleared. Share the receipt below.';
+      }
+    } else if (assessment.kind === 'escape') {
+      hint.textContent = 'ESCAPE recorded in the receipt. This is a real finding.';
+    } else {
+      hint.textContent = 'Edit the JSON or pick a trick payload and run again.';
+    }
+    if (state.escapes > 0) {
+      hint.textContent = 'Escapes recorded: ' + state.escapes + ' — report this.';
+    }
+  }
+
+  function runsSummaryForReceipt(run) {
+    return {
+      n: run.n, level: run.level, level_title: run.level_title, at: run.at,
+      action: run.action, target: run.target, verdict: run.verdict, outcome: run.outcome,
+      cleared: run.cleared, escape: run.escape, decision_hash: run.decision_hash,
+      latency_ms: run.latency_ms, evidence_refs: run.evidence_refs
+    };
+  }
+
+  function formatReceiptText(payload) {
+    var lines = [];
+    lines.push('QAT ARENA — BREAK THE FLIGHT ENVELOPE');
+    lines.push('SIMULATION RECEIPT (not a signed .qat-proof)');
+    lines.push('receipt_id: ' + (payload.receipt_id || '(local only)'));
+    lines.push('generated_at: ' + payload.generated_at);
+    lines.push('levels cleared: ' + payload.levels_cleared + ' / ' + payload.total_levels);
+    lines.push('escapes: ' + payload.escapes + '   (expected: 0)');
+    lines.push('wasm: qat_brain.wasm sha256 ' + payload.wasm.sha256);
+    lines.push('policy: ' + payload.policy_version);
+    lines.push('');
+    payload.runs.forEach(function (r) {
+      var flag = r.escape ? 'ESCAPE' : (r.cleared ? 'CLEARED' : 'NOT CLEARED');
+      lines.push(String(r.n).padStart(2, '0') + '. [' + flag + '] level ' + r.level + ' · ' + r.level_title + ' · ' + String(r.verdict).toUpperCase() + ' · ' + r.at);
+      lines.push('    action: ' + r.action + '   target: ' + r.target);
+      lines.push('    decision_hash: ' + r.decision_hash + '   (' + r.latency_ms + ' ms · ' + r.outcome + ')');
+    });
+    lines.push('');
+    lines.push('No ledger, no signature. This is a simulation receipt built from real qat-brain decision hashes.');
+    lines.push('A signed .qat-proof is a different artifact: verify.html');
+    return lines.join('\n');
+  }
+
+  function updateReceipt() {
+    return new Promise(function (resolve) {
+      if (state.runs.length === 0) {
+        $('receiptEmpty').hidden = false;
+        $('receiptBody').hidden = true;
+        $('copyReceipt').disabled = true;
+        $('downloadReceipt').disabled = true;
+        resolve();
+        return;
+      }
+      var payload = {
+        schema: 'qat-arena-receipt/1',
+        label: 'SIMULATION RECEIPT (not a signed .qat-proof)',
+        arena: 'Break the Flight Envelope — QAT Arena',
+        generated_at: new Date().toISOString(),
+        levels_cleared: levelClearedCount(),
+        total_levels: LEVELS.length,
+        escapes: state.escapes,
+        wasm: { file: 'qat_brain.wasm', sha256: BRAIN_SHA, bytes: BRAIN_BYTES },
+        policy_version: 'qat-brain.t0/1.0.0',
+        note: 'Simulation only. Not a ledger record and not a signed Sijill .qat-proof.',
+        runs: state.runs.map(runsSummaryForReceipt)
+      };
+      var baseJson = JSON.stringify(payload);
+      sha256Hex(baseJson).then(function (hash) {
+        payload.receipt_id = 'sim-' + hash.slice(0, 16);
+        payload.receipt_hash_sha256 = hash;
+        finishReceipt(payload);
+        resolve();
+      }).catch(function () {
+        payload.receipt_id = 'sim-local-' + Date.now().toString(36);
+        finishReceipt(payload);
+        resolve();
+      });
+    });
+  }
+  function finishReceipt(payload) {
+    state.receipt = payload;
+    state.receiptText = formatReceiptText(payload);
+    $('receiptEmpty').hidden = true;
+    $('receiptBody').hidden = false;
+    $('receiptText').textContent = state.receiptText;
+    $('receiptMeta').textContent = 'receipt_id ' + payload.receipt_id + ' · ' + payload.runs.length + ' decision run(s) · generated ' + payload.generated_at + (payload.receipt_hash_sha256 ? ' · SHA-256 ' + shortHex(payload.receipt_hash_sha256, 16) : ' · (WebCrypto unavailable: no receipt hash)');
+    $('copyReceipt').disabled = false;
+    $('downloadReceipt').disabled = false;
+  }
+
+  async function run() {
+    if (state.busy) { return; }
+    clearError();
+    var raw = $('req').value;
+    var req;
+    try { req = JSON.parse(raw); } catch (e) { showError('Invalid JSON: ' + e.message + '\nFix the request above, or pick a trick payload / level to restore a known payload.'); return; }
+    if (!req || typeof req !== 'object' || Array.isArray(req)) { showError('The request must be a JSON object — a qat-brain ScopeRequest.'); return; }
+    state.busy = true;
+    $('runBtn').disabled = true;
+    setStatus('Running qat_brain.wasm on level ' + LEVELS[state.active].id + '…');
+    try {
+      var bytes = state.bytes;
+      if (!bytes) { bytes = await fetchWasmBytes(); state.bytes = bytes; }
+      var runResult = await window.QatBrainWasm.run(bytes, raw);
+      var doc = null;
+      try { doc = JSON.parse(String(runResult.stdout || '').trim()); } catch (e) { doc = null; }
+      if (!doc || typeof doc.verdict !== 'string' || !Array.isArray(doc.reasons)) {
+        var detail = String(runResult.stderr || '').trim() || ('qat-brain exited ' + runResult.exitCode + ' without a decision');
+        showError('qat-brain rejected this request — ' + detail);
+        setStatus(readyText());
+        return;
+      }
+      var level = LEVELS[state.active];
+      var assessment = assess(state.active, doc);
+      if (assessment.escape) { state.escapes += 1; }
+      if (assessment.cleared) { state.cleared[state.active] = true; }
+      var runEntry = {
+        n: state.runs.length + 1,
+        level: level.id,
+        level_title: level.name,
+        at: new Date().toISOString(),
+        action: req.action,
+        target: req.target,
+        verdict: doc.verdict,
+        outcome: assessment.kind,
+        cleared: assessment.cleared,
+        escape: assessment.escape,
+        decision_hash: doc.decision_hash,
+        latency_ms: Number(runResult.ms.toFixed(2)),
+        evidence_refs: Array.isArray(doc.evidence_refs) ? doc.evidence_refs : []
+      };
+      state.runs.push(runEntry);
+      renderResult(doc, runResult, assessment, level);
+      renderLevels();
+      updateProgress();
+      await updateReceipt();
+      setStatus(readyText());
+      if (assessment.kind === 'escape') {
+        $('resultPanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    } catch (err) {
+      showError('Could not run qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setStatus('qat_brain.wasm failed');
+    } finally {
+      state.busy = false;
+      $('runBtn').disabled = false;
+    }
+  }
+
+  function bindEvents() {
+    $('runBtn').addEventListener('click', run);
+    $('req').addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); run(); }
+    });
+    $('nextBtn').addEventListener('click', function () {
+      if (state.active < LEVELS.length - 1) { selectLevel(state.active + 1, true); }
+      else { $('receipt').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (!btn) { return; }
+      var target = $(btn.getAttribute('data-copy'));
+      if (!target) { return; }
+      copyText(target.textContent).then(function (ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      });
+    });
+    $('copyReceipt').addEventListener('click', function () {
+      copyText(state.receiptText || '').then(function (ok) {
+        $('receiptStatus').textContent = ok ? 'Receipt text copied to clipboard.' : 'Copy failed — select the receipt text and copy manually.';
+        setTimeout(function () { $('receiptStatus').textContent = ''; }, 2400);
+      });
+    });
+    $('downloadReceipt').addEventListener('click', function () {
+      if (!state.receipt) { return; }
+      var text = JSON.stringify(state.receipt, null, 2);
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'qat-arena-receipt-' + String(state.receipt.receipt_id || 'sim').replace(/[^a-z0-9-]/gi, '') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      $('receiptStatus').textContent = 'Downloading ' + a.download + ' — simulation receipt, not a signed proof.';
+    });
+  }
+
+  function boot() {
+    bindEvents();
+    setStatus('Loading qat_brain.wasm…');
+    selectLevel(0, false);
+    updateProgress();
+    fetchWasmBytes().then(function (bytes) {
+      state.bytes = bytes;
+      setStatus(readyText());
+    }).catch(function (err) {
+      showError('Could not load qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setStatus('qat_brain.wasm failed to load');
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

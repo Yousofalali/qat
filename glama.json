@@ -1,0 +1,15 @@
+{
+  "name": "qat",
+  "title": "QAT — the open Agent Flight Recorder",
+  "description": "Local MCP server for QAT: deterministic T0 decisions, default-deny scope checks, evidence-ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0, no network, no credentials.",
+  "version": "1.2.0",
+  "repository": "https://github.com/Yousofalali/qat",
+  "homepage": "https://yousofalali.github.io/qat/",
+  "license": "Apache-2.0",
+  "maintainers": ["Yousofalali"],
+  "transport": "stdio",
+  "command": "python",
+  "args": ["mcp/qat_mcp_server.py"],
+  "tools": ["qat_doctor", "qat_brain_decide", "qat_scope_check", "qat_ledger_verify", "qat_proof_verify"],
+  "documentation": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md"
+}

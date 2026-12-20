@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qat-proxy"
+version = "1.2.0"
+description = "Thin zero-dependency launcher for the official QAT release binary: resolves qat (or downloads the latest GitHub release), then runs `qat proxy`. Not a reimplementation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "QAT Project Contributors" }]
+keywords = ["qat", "qat-proxy", "mcp", "proxy", "launcher"]
+dependencies = []
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/Yousofalali/qat"
+Repository = "https://github.com/Yousofalali/qat"
+Issues = "https://github.com/Yousofalali/qat/issues"
+
+[project.scripts]
+qat-proxy = "qat_proxy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["qat_proxy"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/qat_proxy",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]

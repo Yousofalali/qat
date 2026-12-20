@@ -37,7 +37,7 @@ KEYS = [
     ("DeepSeek", "DEEPSEEK_API_KEY", "https://platform.deepseek.com/api_keys",
      "optional cloud escalation for the QAT Labs router; the v1.0 trust spine needs no key."),
     ("Stripe", "STRIPE_SECRET_KEY", "https://dashboard.stripe.com/apikeys",
-     "only if you later run a QAT/STEADYWORK paid service; nothing in QAT needs it today."),
+     "only if you later run a QAT/STEADYWRK paid service; nothing in QAT needs it today."),
     ("Railway", "RAILWAY_TOKEN", "https://railway.com/account/tokens",
      "only for deploying the steadywrk web service; not needed for QAT."),
 ]

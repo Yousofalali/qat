@@ -9,6 +9,21 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [1.2.0] - 2026-12-20
+
+**The Agent Firewall release.** Everything from v1.1.0 plus:
+
+- **`qat proxy --auto-scope [--mcp] -- <CMD…>`** — 1-line stdio JSON-RPC/MCP firewall: gates every `tools/call` through the deterministic T0 core + scope, returns JSON-RPC `-32001` on deny (blocked calls never reach the child server), logs signed `observed` records (raw arguments stored only as BLAKE3+SHA-256 digests), exports a verified `.qat-proof` on exit. Ephemeral Ed25519 workspace scope when no token is provided; default-deny otherwise.
+- **`qat demo --catch-escape`** — deterministic 6-call scenario through the same gate (2 allow / 4 blocked) + 94-column Unicode **Flight Recorder Receipt** (counts, latency, BLAKE3 root, seal).
+- **`qat wargame --iterations N`** — deterministic seeded red-vs-blue fuzzer (path traversal, homoglyph domains, CIDR edges, JSON-RPC smuggling); fails on any escape; signed receipt `dist/wargame-v1.2.0.qat-proof`.
+- **`qat dossier --proof FILE --out FILE`** — offline-verified, self-contained, print-ready incident & compliance dossier (CSP `default-src 'none'`).
+- **`qat capsule export|apply`** — Ed25519-signed immunity capsules (deny rules) that peer proxies enforce (`capsule_blocked`).
+- **`qat-verify-wasm` + `docs/verify.html`** — real `.qat-proof` verification (BLAKE3/SHA-256 chain, Ed25519, parent DAG) in 408 KB of `wasm32-wasip1`, with a Merkle-DAG causality graph, time-travel scrubber, tamper localisation and shareable "Verified by QAT" badge.
+- **`docs/index.html`** — auto-booting browser war room (4 real qat-brain attack presets, live latency, hash-chain strip); **`docs/arena.html`** — 5-level "Break the Flight Envelope" WASI arena.
+- **THE RELIEF** — frameless `#040507` window chrome, live event feed (allowed→cyan, blocked→crimson, proof→seal).
+- **Distribution** — `npx @yousofalali/qat-proxy` / `uvx qat-proxy` thin launchers (source packages), discovery pack (`docs/.well-known/*`, `smithery.yaml`, `glama.json`, JSON-LD), `docs/llms-full.txt`.
+- **Dogfood** — read-only scoped audit across 5 STEADYWRK domains (180 URLs, 417-record proof, 6/6 negative boundary denies).
+
 ## [1.1.0] - 2026-12-20
 
 Source release on top of v1.0.0: `qat-brain` T0, browser WASM playground, MCP server, silicon shootout, gauntlet, stream kit. The v1.0.0 Windows installer/zip remain the latest signed binaries; v1.1.0 builds are validated by CI.
@@ -43,7 +58,7 @@ Source release on top of v1.0.0: `qat-brain` T0, browser WASM playground, MCP se
   so a random edge-prefix collision no longer breaks `checkout_accepts_...`.
 - **LICENSE detection** — `LICENSE` is now the verbatim Apache-2.0 text; the scope preamble
   moved to `NOTICE` (GPL-2.0-only eBPF exception and brand exclusion unchanged). GitHub
-  reports `Apache License 2.0`; CITATION affiliation typo `STEADYWORK` → `STEADYWRK`.
+  reports `Apache License 2.0`; CITATION affiliation typo `STEADYWRK` → `STEADYWRK`.
 
 ## [1.0.0] - 2026-12-20
 

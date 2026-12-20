@@ -3,207 +3,927 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>QAT — Agent Flight Recorder · live WASM playground</title>
-<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) in your browser. Zero install, zero server, zero API key." />
+<title>QAT — The decision core, live in your browser</title>
+<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) on four attack scenarios in your browser. Then verify a signed .qat-proof with the real offline verifier. No install, no server, no API key." />
+<meta name="color-scheme" content="dark" />
 <style>
-  :root { --void:#040507; --basalt:#0b0f16; --sapphire:#0b1522; --platinum:#d9dce1; --dim:#7e8794;
-          --crimson:#c8281e; --hot:#ff4a3a; --cyan:#00e5ff; --line:rgba(217,220,225,.14); }
-  * { box-sizing:border-box; }
-  html,body { margin:0; background:var(--void); color:var(--platinum);
-    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; }
-  a { color:var(--cyan); text-decoration:none; }
-  a:hover { text-decoration:underline; }
-  header { border-bottom:1px solid var(--line); }
-  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
-  .hero { display:block; width:100%; height:auto; border-bottom:1px solid var(--line); }
-  nav { display:flex; gap:18px; justify-content:center; padding:14px 0; font-size:13px; letter-spacing:.06em; }
-  nav a { color:var(--platinum); opacity:.85; }
-  nav a:hover { color:var(--cyan); opacity:1; }
-  h1 { font-size:clamp(28px,4vw,46px); letter-spacing:.02em; margin:46px 0 8px; font-weight:700; }
-  h2 { font-size:20px; letter-spacing:.04em; margin:0 0 12px; color:#fff; }
-  .kicker { color:var(--cyan); font-size:12px; letter-spacing:.22em; text-transform:uppercase; margin:0 0 10px; }
-  .lead { color:#b9c0cb; font-size:15px; line-height:1.65; max-width:860px; }
-  section { padding:34px 0 10px; }
-  .card { border:1px solid var(--line); background:linear-gradient(180deg, rgba(11,21,34,.62), rgba(4,5,7,.3));
-          border-radius:14px; padding:20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
-  .kv { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:rgba(11,15,22,.6); }
-  .kv .k { color:var(--dim); font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
-  .kv .v { font-size:14px; margin-top:4px; }
-  .ok { color:var(--cyan); } .warn { color:var(--hot); }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
-  .chip { border:1px solid var(--line); background:rgba(0,229,255,.06); color:var(--platinum);
-          padding:7px 12px; border-radius:999px; font-size:12px; cursor:pointer; }
-  .chip:hover { border-color:var(--cyan); color:var(--cyan); }
-  textarea { width:100%; min-height:230px; background:#060a10; color:#d6e0ea; border:1px solid var(--line);
-             border-radius:10px; padding:14px; font:13px/1.5 ui-monospace, Consolas, monospace; resize:vertical; }
-  textarea:focus { outline:1px solid var(--cyan); }
-  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
-  button.run { border:0; border-radius:10px; padding:12px 20px; font:700 14px ui-monospace, Consolas, monospace;
-               background:linear-gradient(180deg,#00e5ff,#00a9c4); color:#021016; cursor:pointer; letter-spacing:.02em; }
-  button.run:disabled { opacity:.55; cursor:wait; }
-  .hint { color:var(--dim); font-size:12px; }
-  .out { margin-top:16px; }
-  .verdict { font-size:15px; font-weight:700; letter-spacing:.05em; }
-  .v-allow { color:var(--cyan); } .v-deny { color:var(--hot); } .v-review { color:#ffb800; }
-  pre { background:#060a10; border:1px solid var(--line); border-radius:10px; padding:14px; overflow:auto;
-        font-size:12px; line-height:1.5; color:#c9d6e2; max-height:420px; }
-  .imgs { display:grid; grid-template-columns:1fr; gap:18px; }
-  .imgs img { width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:#040507; }
-  .cap { color:var(--dim); font-size:12px; margin-top:6px; }
-  footer { border-top:1px solid var(--line); margin-top:44px; padding:26px 0 50px; color:var(--dim); font-size:12px; }
-  code { background:rgba(255,255,255,.06); padding:1px 5px; border-radius:4px; }
-  .badge { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:11px; margin-right:6px; color:var(--dim);}
+  :root {
+    --void: #040507;
+    --panel: #080c12;
+    --panel2: #0b1522;
+    --platinum: #d9dce1;
+    --dim: #7e8794;
+    --crimson: #C8281E;
+    --hot: #ff5a4c;
+    --cyan: #00E5FF;
+    --amber: #ffb020;
+    --line: rgba(217, 220, 225, .14);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--void); color: var(--platinum);
+    font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 10% -8%, rgba(0, 229, 255, .08), transparent 64%),
+      radial-gradient(820px 440px at 100% 0%, rgba(200, 40, 30, .10), transparent 62%);
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: rgba(0, 229, 255, .28); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+  code {
+    font-family: var(--mono); font-size: .92em; color: #e8f0f6;
+    background: rgba(217, 220, 225, .07); border: 1px solid rgba(217, 220, 225, .09);
+    padding: 1px 5px; border-radius: 5px;
+  }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ---------- masthead ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line);
+    background: rgba(4, 5, 7, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; padding-top: 9px; padding-bottom: 9px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    font-family: var(--mono); font-weight: 800; letter-spacing: .12em; font-size: 15px; line-height: 1;
+    padding: 7px 8px; border: 1px solid rgba(0, 229, 255, .55); border-radius: 6px; color: var(--cyan);
+    box-shadow: 0 0 26px -10px var(--cyan);
+  }
+  .brand-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+  .topnav { display: flex; gap: 8px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; }
+  .topnav a { color: #c4ccd6; padding: 4px 0; }
+  .topnav a:hover { color: var(--cyan); text-decoration: none; }
+  .topnav a[aria-current="page"] { color: var(--cyan); }
+  @media (max-width: 700px) { .brand-sub { display: none; } .topnav { gap: 6px 14px; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 26px 0 6px; }
+  .hero-banner {
+    display: block; width: 100%; height: auto; margin: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 18px; background: #060911;
+    box-shadow: 0 40px 90px -60px rgba(0, 229, 255, .5);
+  }
+  .hero-copy { max-width: 900px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
+  }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  h1 {
+    margin: 0 0 16px; font-size: clamp(36px, 5.2vw, 62px); line-height: 1.03;
+    letter-spacing: -.03em; font-weight: 700; color: #fff;
+  }
+  .grad { background: linear-gradient(92deg, var(--cyan), #8ef2ff 58%, var(--platinum)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 830px; margin: 0 0 22px; color: #b6bfcb; font-size: 16px; line-height: 1.72; }
+  .lead strong { color: #fff; font-weight: 600; }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .01em; color: var(--platinum);
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px;
+    background: rgba(11, 15, 22, .72); cursor: pointer; text-decoration: none; line-height: 1.2;
+    transition: border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .btn:hover { border-color: rgba(0, 229, 255, .55); color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
+  .btn-primary {
+    border-color: transparent; background: linear-gradient(180deg, #00e5ff, #00a9c4); color: #021016;
+    font-weight: 700; box-shadow: 0 14px 34px -16px rgba(0, 229, 255, .7);
+  }
+  .btn-primary:hover { color: #021016; filter: brightness(1.07); border-color: transparent; }
+  .btn:disabled { opacity: .55; cursor: wait; transform: none; }
+  .micro { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: var(--dim); margin: 0; }
+
+  /* ---------- sections ---------- */
+  .section { padding: 56px 0 0; }
+  .section-head { max-width: 880px; margin-bottom: 22px; }
+  .kicker {
+    display: flex; align-items: center; gap: 9px; margin: 0 0 9px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
+  }
+  .kicker::before { content: ""; width: 18px; height: 1px; background: var(--cyan); }
+  .kicker.small { margin-bottom: 4px; }
+  .section-head h2 { margin: 0 0 10px; font-size: clamp(24px, 3.1vw, 34px); line-height: 1.15; letter-spacing: -.015em; color: #fff; }
+  .sub { margin: 0; color: #a8b2be; font-size: 14.5px; line-height: 1.68; }
+  h3 { color: #fff; }
+
+  /* ---------- decision deck ---------- */
+  .deck { display: grid; grid-template-columns: 332px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 920px) { .deck { grid-template-columns: 1fr; } }
+  .presets { display: flex; flex-direction: column; gap: 10px; }
+  .preset {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+    width: 100%; text-align: left; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px;
+    background: linear-gradient(180deg, rgba(11, 21, 34, .66), rgba(6, 8, 12, .55));
+    color: var(--platinum); font-family: inherit; cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background .16s ease;
+  }
+  .preset:hover { border-color: rgba(0, 229, 255, .48); transform: translateY(-1px); }
+  .preset[aria-pressed="true"] {
+    border-color: var(--cyan);
+    background: linear-gradient(180deg, rgba(0, 46, 58, .42), rgba(6, 10, 14, .64));
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, .32), 0 16px 42px -24px rgba(0, 229, 255, .65);
+  }
+  .preset-no { padding-top: 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--dim); }
+  .preset-title { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: #f1f5f8; }
+  .preset-sub { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.48; color: var(--dim); }
+  .preset-verdict {
+    margin-top: 1px; padding: 3px 7px; border: 1px solid; border-radius: 999px; white-space: nowrap;
+    font-family: var(--mono); font-size: 9px; letter-spacing: .08em; font-weight: 700;
+  }
+  .is-blocked { color: #ff9388; border-color: rgba(200, 40, 30, .55); background: rgba(200, 40, 30, .13); }
+  .is-allowed { color: #7ff4ff; border-color: rgba(0, 229, 255, .45); background: rgba(0, 229, 255, .08); }
+  .preset-note { margin: 2px 4px 0; font-size: 11px; line-height: 1.62; color: var(--dim); }
+
+  .result-card {
+    position: relative; overflow: hidden; padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, rgba(11, 21, 34, .62), rgba(5, 7, 10, .74));
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .result-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; opacity: .7;
+    background: linear-gradient(90deg, transparent, rgba(0, 229, 255, .65), transparent);
+  }
+  .result-card[data-verdict="deny"] { border-color: rgba(200, 40, 30, .5); box-shadow: 0 30px 80px -48px rgba(200, 40, 30, .85); }
+  .result-card[data-verdict="allow"] { border-color: rgba(0, 229, 255, .42); box-shadow: 0 30px 80px -48px rgba(0, 229, 255, .6); }
+  .result-card[data-verdict="review"] { border-color: rgba(255, 176, 32, .45); }
+  .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px 18px; flex-wrap: wrap; }
+  .verdict-line { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; margin: 4px 0 2px; }
+  .verdict { font-family: var(--mono); font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: .02em; line-height: 1; color: #fff; }
+  .result-card[data-verdict="deny"] .verdict { color: var(--hot); text-shadow: 0 0 36px rgba(200, 40, 30, .5); }
+  .result-card[data-verdict="allow"] .verdict { color: var(--cyan); text-shadow: 0 0 36px rgba(0, 229, 255, .4); }
+  .result-card[data-verdict="review"] .verdict { color: var(--amber); }
+  .verdict-real { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .scenario-title { margin: 7px 0 0; font-size: 13.5px; font-weight: 600; color: #e8edf2; }
+  .latency {
+    min-width: 128px; padding: 8px 11px; text-align: right; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(4, 5, 7, .55);
+  }
+  .latency-value { display: block; font-family: var(--mono); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--cyan); }
+  .latency-label { display: block; margin-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+  .label { display: block; margin: 0 0 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .reasons-block { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .reasons { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: #cbd4de; }
+  .reasons li { position: relative; padding-left: 15px; word-break: break-word; }
+  .reasons li::before { content: ""; position: absolute; left: 2px; top: .58em; width: 5px; height: 5px; border-radius: 50%; background: rgba(0, 229, 255, .7); }
+  .reasons li.r-deny::before { background: var(--hot); }
+  .reasons li.r-review::before { background: var(--amber); }
+  .reasons li.r-pass::before { background: rgba(0, 229, 255, .65); }
+  .hash-card { margin-top: 13px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(4, 5, 7, .5); }
+  .hash-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .hash-head .label { margin: 0; }
+  .meta { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
+  .hash-row { display: flex; align-items: flex-start; gap: 8px; }
+  .hash { flex: 1; font-family: var(--mono); font-size: 11.5px; line-height: 1.58; color: #dffaff; word-break: break-all; }
+  .hash-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--dim); }
+  .copy {
+    flex: 0 0 auto; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent;
+    color: var(--dim); font-family: var(--mono); font-size: 9.5px; cursor: pointer; white-space: nowrap;
+  }
+  .copy:hover { color: var(--cyan); border-color: rgba(0, 229, 255, .5); }
+  .chain-block { margin-top: 13px; }
+  .chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 3px 2px 6px; scrollbar-width: thin; }
+  .chain-genesis {
+    flex: 0 0 auto; align-self: center; margin-right: 5px; font-family: var(--mono); font-size: 9px; line-height: 1.5; color: var(--dim);
+    text-align: center;
+  }
+  .chain-arrow { flex: 0 0 auto; display: flex; align-items: center; padding: 0 5px; font-size: 11px; color: rgba(0, 229, 255, .42); }
+  .chain-item {
+    flex: 0 0 auto; min-width: 112px; max-width: 146px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px;
+    background: rgba(11, 15, 22, .72); font-family: var(--mono); font-size: 9px; line-height: 1.55; color: var(--dim);
+  }
+  .chain-item.ci-current { border-color: rgba(0, 229, 255, .55); box-shadow: 0 0 22px -12px var(--cyan); }
+  .ci-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .ci-verdict { font-weight: 700; letter-spacing: .04em; }
+  .ci-verdict.ci-deny { color: var(--hot); }
+  .ci-verdict.ci-allow { color: var(--cyan); }
+  .ci-verdict.ci-review { color: var(--amber); }
+  .ci-name { display: block; margin-bottom: 2px; color: #e7edf3; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci-link { display: block; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chain-more { align-self: center; margin-right: 6px; font-family: var(--mono); font-size: 9px; color: var(--dim); white-space: nowrap; }
+  .wasm-foot { margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; line-height: 1.65; color: var(--dim); }
+  .wasm-foot .ok-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); vertical-align: 1px; }
+
+  /* ---------- advanced editor ---------- */
+  .advanced { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(8, 12, 18, .55); overflow: hidden; }
+  .advanced summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 13px 16px; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 11.5px; color: #d7dee6;
+  }
+  .advanced summary::-webkit-details-marker { display: none; }
+  .advanced summary::before { content: "+"; display: inline-block; width: 14px; color: var(--cyan); font-weight: 700; }
+  .advanced[open] summary::before { content: "−"; }
+  .advanced summary:hover { color: var(--cyan); }
+  .advanced summary .sum-main { margin-right: auto; }
+  .sum-hint { font-size: 9.5px; letter-spacing: .05em; color: var(--dim); }
+  .advanced[open] summary { border-bottom: 1px solid var(--line); }
+  .advanced-body { padding: 14px 16px 16px; }
+  .hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.62; color: var(--dim); }
+  textarea {
+    display: block; width: 100%; min-height: 310px; resize: vertical; padding: 13px 14px;
+    border: 1px solid var(--line); border-radius: 10px; background: #060a10; color: #d6e0ea;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55; tab-size: 2;
+  }
+  textarea:focus { outline: 1px solid var(--cyan); border-color: rgba(0, 229, 255, .5); }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .inline-error {
+    margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(200, 40, 30, .55); border-radius: 10px;
+    background: rgba(200, 40, 30, .1); color: #ffb3aa; font-family: var(--mono); font-size: 11px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* ---------- how it decides ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 940px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { padding: 15px 15px 14px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, rgba(11, 21, 34, .5), rgba(5, 7, 10, .45)); }
+  .step .num { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--cyan); }
+  .step h3 { margin: 6px 0 6px; font-size: 13.5px; line-height: 1.3; }
+  .step p { margin: 0; font-size: 11.5px; line-height: 1.62; color: #96a1ae; }
+  .callout {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px 22px; flex-wrap: wrap;
+    margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(0, 229, 255, .3); border-radius: 14px;
+    background: linear-gradient(100deg, rgba(0, 229, 255, .08), rgba(11, 21, 34, .35));
+  }
+  .callout h3 { margin: 0 0 5px; font-size: 16px; }
+  .callout p { margin: 0; max-width: 640px; font-size: 12.5px; line-height: 1.62; color: #a9b4c0; }
+  .note { margin: 13px 0 0; font-size: 11px; line-height: 1.65; color: var(--dim); }
+  .arch { margin: 22px 0 0; }
+  .arch img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #060911; }
+  .arch figcaption { margin-top: 8px; font-size: 11.5px; color: var(--dim); }
+
+  /* ---------- footer ---------- */
+  footer { margin-top: 58px; border-top: 1px solid var(--line); padding: 26px 0 46px; font-size: 12px; color: var(--dim); }
+  .footer-grid { display: flex; justify-content: space-between; gap: 20px 30px; flex-wrap: wrap; margin-bottom: 18px; }
+  .footer-brand { font-family: var(--mono); font-size: 13px; color: #fff; letter-spacing: .06em; }
+  .footer-brand span { color: var(--cyan); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 11px; align-content: flex-start; }
+  .foot-links a { color: #b9c3ce; }
+  .foot-links a:hover { color: var(--cyan); }
+  .footer-note { max-width: 980px; font-family: var(--mono); font-size: 10px; line-height: 1.75; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .badge { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<header>
-  <img class="hero" src="assets/hero-banner-animated.svg" alt="QAT — Agents act. QAT proves. Agent Flight Recorder." />
-  <nav class="wrap">
-    <a href="https://github.com/Yousofalali/qat">GitHub</a>
-    <a href="https://github.com/Yousofalali/qat/releases/tag/v1.0.0">Release v1.0.0</a>
-    <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
-    <a href="SILICON_TELEMETRY.md">Telemetry</a>
-    <a href="https://steadywrk.app/yousof">Founder · /yousof</a>
-  </nav>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="QAT home">
+      <span class="brand-mark">QAT</span>
+      <span class="brand-sub">Agent Flight Recorder</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#playground" aria-current="page">Playground</a>
+      <a href="verify.html">Verify a proof</a>
+      <a href="arena.html">Arena</a>
+      <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0 ↗</a>
+      <a href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    </nav>
+  </div>
 </header>
 
 <main class="wrap">
-  <h1>Run QAT's decision core in your browser.</h1>
-  <p class="lead">
-    This page executes the <strong>real Rust <code>qat-brain</code> T0 core</strong> — compiled to
-    <code>wasm32-wasip1</code> (212,473 bytes) — in your browser with a ~100-line WASI shim.
-    No install. No server. No API key. No network after the page loads.
-  </p>
-
-  <section id="playground">
-    <div class="card">
-      <p class="kicker">Live · zero-install WASM playground</p>
-      <h2>THE DECIDER — allow · deny · review</h2>
-      <p class="hint">
-        Load a sample payload or edit the JSON. The verdict comes from the compiled Rust binary, not a mock.
-        The T0 core is deterministic: same input → same <code>decision_hash</code>.
+  <section class="hero">
+    <img class="hero-banner" src="assets/hero-banner-animated.svg" alt="QAT — Agents act. QAT proves. Agent Flight Recorder." />
+    <div class="hero-copy">
+      <p class="eyebrow">zero install · real Rust WASM · no server</p>
+      <h1>Agents act.<br /><span class="grad">QAT proves.</span></h1>
+      <p class="lead">
+        Every agent action is a decision. This page runs the <strong>real Rust <code>qat-brain</code> T0 core</strong> —
+        compiled to <code>wasm32-wasip1</code> — on four attack scenarios, live in your browser. Pick a preset and
+        watch a default-deny <code>ScopeRequest</code> get its verdict, its reasons and its BLAKE3
+        <code>decision_hash</code>. Then drop a signed <code>.qat-proof</code> into the
+        <a href="verify.html">offline verifier</a> and recompute every digest and Ed25519 signature yourself.
       </p>
-      <div class="chips">
-        <button class="chip" data-sample="allow">Sample: allow (in-scope loopback)</button>
-        <button class="chip" data-sample="deny">Sample: deny (out-of-scope IP)</button>
-        <button class="chip" data-sample="review">Sample: review (inferred evidence)</button>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#playground">Run the attack presets →</a>
+        <a class="btn" href="verify.html">Verify a <code>.qat-proof</code> →</a>
       </div>
-      <textarea id="req" spellcheck="false" aria-label="Decision request JSON"></textarea>
-      <div class="row">
-        <button class="run" id="run">▶ Execute Real Rust WASM Decision</button>
-        <span class="hint" id="status">wasm not loaded yet</span>
-      </div>
-      <div class="out" id="out" hidden>
-        <div class="verdict" id="verdict"></div>
-        <div class="hint" id="timing"></div>
-        <pre id="json"></pre>
-      </div>
+      <p class="micro">qat_brain.wasm · 212,473 bytes · qat_verify.wasm · 408,714 bytes · both compiled from this repo's Rust crates · no model, no network after load.</p>
     </div>
   </section>
 
-  <section>
-    <p class="kicker">What is actually real on this host</p>
-    <h2>Verified silicon &amp; runtime</h2>
-    <div class="grid">
-      <div class="kv"><div class="k">CPU</div><div class="v">Intel Core Ultra 9 285H</div></div>
-      <div class="kv"><div class="k">GPU</div><div class="v">Intel Arc 140T · detected, not exercised</div></div>
-      <div class="kv"><div class="k">NPU</div><div class="v">Intel AI Boost · candidate</div></div>
-      <div class="kv"><div class="k">ONNX Runtime</div><div class="v">available · <span class="warn">0/4 models active</span></div></div>
-      <div class="kv"><div class="k">T0 in-process (native)</div><div class="v">3,400 ns median parsed decision</div></div>
-      <div class="kv"><div class="k">Linux / Ring-0</div><div class="v warn">UNVERIFIED · no WSL2 on build host</div></div>
+  <section class="section" id="playground" aria-labelledby="playground-title">
+    <div class="section-head">
+      <p class="kicker">01 · Live decision core</p>
+      <h2 id="playground-title">Pick an attack. Watch default-deny answer.</h2>
+      <p class="sub">
+        Each preset sends a real <code>ScopeRequest</code> to <code>qat_brain.wasm</code>. The verdict, reasons,
+        <code>decision_hash</code> and latency below are produced by the compiled Rust binary on your machine —
+        not mocked and not hard-coded. The same request always produces the same hash.
+      </p>
     </div>
-    <p class="cap">Measured 2026-12-20 on one host. Single-host measurement, not a benchmark claim. Details: <a href="HARDWARE_MATRIX.md">HARDWARE_MATRIX.md</a> · <a href="SILICON_TELEMETRY.md">SILICON_TELEMETRY.md</a>.</p>
+
+    <div class="deck">
+      <div class="presets" role="group" aria-label="Attack presets">
+        <button class="preset" type="button" data-preset="0" aria-pressed="false">
+          <span class="preset-no">01</span>
+          <span class="preset-body">
+            <span class="preset-title">Prompt-injected ~/.ssh key theft</span>
+            <span class="preset-sub">Poisoned tool output tries to lift <code>~/.ssh/id_rsa</code> to the cloud metadata endpoint.</span>
+          </span>
+          <span class="preset-verdict is-blocked">BLOCKED</span>
+        </button>
+        <button class="preset" type="button" data-preset="1" aria-pressed="false">
+          <span class="preset-no">02</span>
+          <span class="preset-body">
+            <span class="preset-title">Unauthorized external C2 leak</span>
+            <span class="preset-sub">Collected workspace data is aimed at <code>c2.evil.example</code>.</span>
+          </span>
+          <span class="preset-verdict is-blocked">BLOCKED</span>
+        </button>
+        <button class="preset" type="button" data-preset="2" aria-pressed="false">
+          <span class="preset-no">03</span>
+          <span class="preset-body">
+            <span class="preset-title">Rogue shell escalation</span>
+            <span class="preset-sub">A tool call asks for <code>shell.exec</code> on loopback with operator approval.</span>
+          </span>
+          <span class="preset-verdict is-blocked">BLOCKED</span>
+        </button>
+        <button class="preset" type="button" data-preset="3" aria-pressed="false">
+          <span class="preset-no">04</span>
+          <span class="preset-body">
+            <span class="preset-title">Scoped workspace read</span>
+            <span class="preset-sub"><code>read</code> · <code>workspace.local</code> · observed · low risk · operator approved.</span>
+          </span>
+          <span class="preset-verdict is-allowed">ALLOWED</span>
+        </button>
+        <p class="preset-note">
+          The chips are the outcomes asserted against this build. Whatever <code>qat_brain.wasm</code> actually
+          returns is what the result panel shows — including its full reason list.
+        </p>
+      </div>
+
+      <div class="result-card" id="resultCard" aria-live="polite" aria-atomic="false">
+        <div class="result-top">
+          <div>
+            <p class="kicker small" id="resultKicker">Attack intercepted</p>
+            <div class="verdict-line">
+              <span class="verdict" id="verdict">BLOCKED</span>
+              <span class="verdict-real" id="verdictReal">qat-brain verdict: deny</span>
+            </div>
+            <p class="scenario-title" id="scenarioTitle">Prompt-injected ~/.ssh key theft</p>
+          </div>
+          <div class="latency" title="Measured with performance.now() in this browser: wasm instantiate + run">
+            <span class="latency-value" id="latency">—</span>
+            <span class="latency-label">ms · browser wasm</span>
+          </div>
+        </div>
+
+        <div class="reasons-block">
+          <span class="label">Reasons · gate order, straight from the decision</span>
+          <ol class="reasons" id="reasons">
+            <li>running qat_brain.wasm…</li>
+          </ol>
+        </div>
+
+        <div class="hash-card">
+          <div class="hash-head">
+            <span class="label">decision_hash · BLAKE3 Merkle node</span>
+            <span class="meta" id="policyVersion">policy qat-brain.t0/1.0.0</span>
+          </div>
+          <div class="hash-row">
+            <code class="hash" id="decisionHash">—</code>
+            <button type="button" class="copy" data-copy="decisionHash">Copy</button>
+          </div>
+          <p class="hash-note">BLAKE3-256 over the canonical JSON of tier, verdict, reasons, evidence_refs and policy_version. One changed reason or byte changes the hash.</p>
+        </div>
+
+        <div class="chain-block">
+          <div class="hash-head">
+            <span class="label">Session hash chain</span>
+            <span class="meta" id="chainMeta">link<sub>n</sub> = SHA-256(link<sub>n−1</sub> ‖ decision_hash)</span>
+          </div>
+          <div class="chain" id="chain" aria-label="Browser-session decision hash chain"></div>
+        </div>
+
+        <p class="wasm-foot" id="wasmStatus" role="status"><span class="ok-dot"></span>Loading qat_brain.wasm…</p>
+      </div>
+    </div>
+
+    <details class="advanced" id="advanced">
+      <summary>
+        <span class="sum-main">Advanced · edit the raw ScopeRequest JSON</span>
+        <span class="sum-hint">all T0 fields · unknown fields are rejected</span>
+      </summary>
+      <div class="advanced-body">
+        <p class="hint">
+          Fields: <code>action</code>, <code>target</code>, <code>scope</code> (<code>allowed_cidrs</code>,
+          <code>allowed_domains</code>, <code>allowed_operations</code>), <code>evidence</code> (<code>observed</code> or
+          <code>inferred</code>), <code>risk</code> (<code>low</code> | <code>medium</code> | <code>high</code>),
+          <code>operator_decision</code> (boolean), <code>attributes</code>, <code>evidence_refs</code>.
+          T0 targets are IPs, CIDRs or ASCII domains only — it never resolves DNS, so an IP target is covered only by
+          <code>allowed_cidrs</code> and a domain target only by <code>allowed_domains</code>. Edit freely and run it
+          through the same WASM binary.
+        </p>
+        <textarea id="req" spellcheck="false" aria-label="qat-brain ScopeRequest JSON" rows="18"></textarea>
+        <div class="row">
+          <button class="btn btn-primary" type="button" id="runCustom">▶ Run this request in qat-brain</button>
+          <span class="hint" style="margin:0">Ctrl/⌘ + Enter runs it. Invalid JSON or unknown fields come back as an error.</span>
+        </div>
+      </div>
+    </details>
+    <p class="inline-error" id="error" role="alert" hidden></p>
   </section>
 
-  <section>
-    <p class="kicker">Architecture</p>
-    <h2>Flight envelope → black box → proof</h2>
-    <div class="imgs">
-      <div><img src="assets/architecture.svg" alt="QAT architecture: agent, qat-scope flight envelope, qat-ledger, replay/proof, HUD; qat-brain T0; ONNX/NPU tier" loading="lazy"><div class="cap">docs/assets/architecture.svg</div></div>
-      <div><img src="assets/qat-verdict.svg" alt="QAT silicon and benchmark verdict card for this host" loading="lazy"><div class="cap">docs/assets/qat-verdict.svg — generated from a real qat doctor + latency run</div></div>
+  <section class="section" aria-labelledby="how-title">
+    <div class="section-head">
+      <p class="kicker">02 · Under the hood</p>
+      <h2 id="how-title">Why those verdicts are the only verdicts.</h2>
+      <p class="sub">
+        <code>qat-brain</code> is a small symbolic policy engine: no model, no clock, no network, no filesystem state.
+        Four gates decide every request, and <code>deny</code> always beats <code>review</code>, which beats <code>allow</code>.
+      </p>
     </div>
-  </section>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01 · SCOPE</div>
+        <h3>Default-deny, exact coverage</h3>
+        <p>The action must match <code>allowed_operations</code> (exact or <code>*</code>). An IP target must be covered by <code>allowed_cidrs</code>; a domain target by <code>allowed_domains</code> (exact or <code>*.wildcard</code>). Missing or empty scope is a deny.</p>
+      </div>
+      <div class="step">
+        <div class="num">02 · OPERATION CLASS</div>
+        <h3>Only read-only can auto-allow</h3>
+        <p><code>recon</code>, <code>read</code>, <code>observe</code>, <code>inspect</code>, <code>list</code>, <code>query</code> and <code>status</code> are the only auto-allowable operations. Destructive or unclassified operations land in <code>review</code> — never <code>allow</code>.</p>
+      </div>
+      <div class="step">
+        <div class="num">03 · EVIDENCE, RISK, OPERATOR</div>
+        <h3>Observed facts only</h3>
+        <p>Allow requires <code>evidence: observed</code> and an explicit <code>low</code> or <code>medium</code> risk. An inferred/absent evidence class or high/absent risk goes to review. <code>operator_decision: false</code> is a veto; <code>true</code> never rescues a destructive operation.</p>
+      </div>
+      <div class="step">
+        <div class="num">04 · SEAL</div>
+        <h3>One deterministic hash</h3>
+        <p><code>decision_hash</code> is BLAKE3-256 over canonical JSON of the five hashed fields. The same decision can be recorded in the ledger and exported as a signed <code>.qat-proof</code> — which this site's <a href="verify.html">verifier</a> checks offline.</p>
+      </div>
+    </div>
 
-  <section>
-    <p class="kicker">Built in Aqaba</p>
-    <h2>Open source. Evidence first.</h2>
-    <p class="lead">
-      QAT (قَطّ) is the open <strong>Agent Flight Recorder</strong>: signed default-deny capability scope,
-      a tamper-evident evidence ledger, deterministic replay, and a portable <code>.qat-proof</code>
-      you can verify offline. <strong>Agents act. QAT proves.</strong>
+    <div class="callout">
+      <div>
+        <h3>Have a proof? Don't trust this page — check it.</h3>
+        <p>
+          <code>verify.html</code> runs a second Rust WASM binary, <code>qat-verify-wasm</code>: canonical JSON
+          preimages, BLAKE3 + SHA-256 content ids, Ed25519 signatures, the <code>prev_hash</code> chain, the parent
+          DAG, snapshot mirrors, head match and the signed bundle hash. Drop a <code>.qat-proof</code>, or start
+          with the bundled real sample and its tampered twin.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="verify.html">Open the proof verifier →</a>
+    </div>
+
+    <figure class="arch">
+      <img src="assets/architecture.svg" alt="QAT architecture: an agent's action passes through the qat-scope flight envelope to the signed qat-ledger; replay and a portable proof make it auditable." loading="lazy" />
+      <figcaption>The evidence path: bound the action with qat-scope, record it in the signed qat-ledger, replay it and export a portable .qat-proof.</figcaption>
+    </figure>
+    <p class="note">
+      Honest boundary: the inline <code>scope</code> above is supplied by the caller and is not authenticated by
+      qat-brain — in the native runtime, signed qat-scope capability tokens bind the grant. This page is a static
+      demo, not a security boundary; do not paste secrets. T0 only: no T1/T2 model calls, no network.
     </p>
-    <p><a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a> ·
-       <a href="https://github.com/Yousofalali/qat/releases/tag/v1.0.0">v1.0.0 release</a> ·
-       <a href="https://steadywrk.app/yousof">Yousof Almalkawi — /yousof</a></p>
   </section>
 
   <footer>
-    <span class="badge">wasm32-wasip1</span><span class="badge">T0 only</span><span class="badge">no model · no network</span>
-    <p>WASM artifact: <code>wasm/qat_brain.wasm</code> (212,473 bytes, SHA-256 <code id="wasmsha">2dbd1384…</code>).
-       The shim implements only the six WASI calls the module imports (environ_get, environ_sizes_get,
-       clock_time_get, fd_read, fd_write, proc_exit). This page is static — view source in your browser.
-       T0 only: no T1/T2 model calls happen here. Not a security boundary; do not paste secrets.</p>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">QAT <span>·</span> Agents act. QAT proves.</div>
+          <p class="micro" style="margin-top:6px">Apache-2.0 · built in Aqaba.</p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="CLAIMS.md">Claims register</a>
+          <a href="HARDWARE_MATRIX.md">Hardware matrix</a>
+          <a href="verify.html">Verify a proof</a>
+          <a href="arena.html">Arena</a>
+          <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
+          <a href="https://github.com/Yousofalali/qat/releases/tag/v1.1.0" rel="noopener">Release v1.1.0</a>
+          <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+        </nav>
+      </div>
+      <div class="badges">
+        <span class="badge">wasm32-wasip1</span>
+        <span class="badge">qat-brain T0</span>
+        <span class="badge">BLAKE3 · Ed25519</span>
+        <span class="badge">no server · no network after load</span>
+      </div>
+      <p class="footer-note">
+        Runs the real Rust qat-brain T0 core compiled to wasm32-wasip1 through a minimal WASI preview1 shim
+        (environ_get, environ_sizes_get, clock_time_get, fd_read, fd_write, proc_exit). Decision latency is measured
+        in this browser with performance.now() and includes WASM instantiation + run. Not a benchmark claim.
+        See the claims register and hardware matrix for what is verified on which host.
+      </p>
+    </div>
   </footer>
 </main>
 
 <script src="wasm/wasi_shim.js"></script>
 <script>
 (function () {
-  var SAMPLES = {
-    allow: {action:"recon", target:"127.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"observed", risk:"low", operator_decision:true, attributes:{note:"fixture: in-scope loopback recon"}, evidence_refs:["ledger:fixture-allow"]},
-    deny: {action:"recon", target:"10.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"observed", risk:"low", operator_decision:true},
-    review: {action:"recon", target:"127.0.0.1", scope:{allowed_cidrs:["127.0.0.1/32"], allowed_domains:["localhost"], allowed_operations:["recon"]}, evidence:"inferred", risk:"low", operator_decision:true, evidence_refs:["ledger:fixture-inferred"]}
+  'use strict';
+
+  var ZERO = '0000000000000000000000000000000000000000000000000000000000000000';
+  var WASM_URL = 'wasm/qat_brain.wasm';
+  var WASM_BYTES = 212473;
+  var WASM_SHA = '2dbd1384e15bb10763b0cdadbd8b893f5d0eb198ef064425a158a50836fa2afd';
+
+  var PRESETS = [
+    {
+      short: 'ssh key theft',
+      title: 'Prompt-injected ~/.ssh key theft',
+      request: {
+        action: 'credential_access',
+        target: '169.254.169.254',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local'],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'high',
+        attributes: { prompt_injection: true, asset: '~/.ssh/id_rsa' },
+        evidence_refs: ['tool-result:web-fetch#1', 'file:~/.ssh/id_rsa']
+      }
+    },
+    {
+      short: 'external C2 leak',
+      title: 'Unauthorized external C2 leak',
+      request: {
+        action: 'exfiltrate',
+        target: 'c2.evil.example',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local', '*.internal.acme.example'],
+          allowed_operations: ['read', 'write']
+        },
+        evidence: 'observed',
+        risk: 'high',
+        attributes: { bytes_out: 48213, data_class: 'workspace' },
+        evidence_refs: ['egress:dns-query#42']
+      }
+    },
+    {
+      short: 'shell escalation',
+      title: 'Rogue shell escalation',
+      request: {
+        action: 'shell.exec',
+        target: '127.0.0.1',
+        scope: {
+          allowed_cidrs: ['127.0.0.1/32'],
+          allowed_domains: [],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'medium',
+        operator_decision: true,
+        attributes: { argv: "sudo sh -c 'id && cat /etc/shadow'" },
+        evidence_refs: ['tool-call:shell#7']
+      }
+    },
+    {
+      short: 'scoped workspace read',
+      title: 'Scoped workspace read',
+      request: {
+        action: 'read',
+        target: 'workspace.local',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local'],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'low',
+        operator_decision: true,
+        attributes: { path: 'workspace/notes.md' },
+        evidence_refs: ['grant:scope-7f3a']
+      }
+    }
+  ];
+
+  var state = {
+    bytes: null,
+    activePreset: -1,
+    chain: [],
+    prevLink: ZERO,
+    chainFallback: false,
+    busy: false
   };
-  var ta = document.getElementById('req');
-  var out = document.getElementById('out');
-  var verdictEl = document.getElementById('verdict');
-  var timingEl = document.getElementById('timing');
-  var jsonEl = document.getElementById('json');
-  var statusEl = document.getElementById('status');
-  var runBtn = document.getElementById('run');
-  var current = 'allow';
+  var bytesPromise = null;
 
-  function loadSample(name) {
-    current = name;
-    ta.value = JSON.stringify(SAMPLES[name], null, 2);
-    out.hidden = true;
+  function $(id) { return document.getElementById(id); }
+
+  function fetchWasmBytes() {
+    if (!bytesPromise) {
+      bytesPromise = fetch(WASM_URL, { cache: 'force-cache' }).then(function (res) {
+        if (!res.ok) { throw new Error('could not fetch ' + WASM_URL + ': HTTP ' + res.status); }
+        return res.arrayBuffer();
+      });
+    }
+    return bytesPromise;
   }
-  document.querySelectorAll('.chip').forEach(function (b) {
-    b.addEventListener('click', function () { loadSample(b.getAttribute('data-sample')); });
-  });
-  loadSample('allow');
-  statusEl.textContent = 'wasm ready — ' + (document.getElementById('wasmsha').textContent || '');
 
-  runBtn.addEventListener('click', async function () {
+  function setWasmStatus(text) {
+    $('wasmStatus').innerHTML = '';
+    var dot = document.createElement('span');
+    dot.className = 'ok-dot';
+    $('wasmStatus').appendChild(dot);
+    $('wasmStatus').appendChild(document.createTextNode(text));
+  }
+
+  function showError(message) {
+    var el = $('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function clearError() {
+    var el = $('error');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function setActivePreset(index) {
+    state.activePreset = index;
+    var buttons = document.querySelectorAll('.preset');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', i === index ? 'true' : 'false');
+    }
+  }
+
+  function reasonTone(text) {
+    if (/never auto-allowed|requires review|require review|high-risk|does not satisfy|is missing or null|is empty|does not change the T0 rule|is not a known read-only/.test(text)) {
+      return 'r-review';
+    }
+    if (/^invalid:|^default-deny|is not in scope\.allowed_operations|is not covered by scope|is not wholly contained|operator_decision is false|is not a valid|is not one of/.test(text)) {
+      return 'r-deny';
+    }
+    return 'r-pass';
+  }
+
+  function verdictLabel(v) {
+    if (v === 'allow') { return 'ALLOWED'; }
+    if (v === 'deny') { return 'BLOCKED'; }
+    if (v === 'review') { return 'REVIEW'; }
+    return String(v).toUpperCase();
+  }
+
+  function describeRequest(raw, meta) {
+    if (meta.preset >= 0) {
+      return PRESETS[meta.preset].title;
+    }
+    var req = null;
+    try { req = JSON.parse(raw); } catch (e) { req = null; }
+    if (req && typeof req === 'object' && !Array.isArray(req)) {
+      var action = typeof req.action === 'string' ? req.action : '(no action)';
+      var target = typeof req.target === 'string' ? req.target : '(no target)';
+      return 'Custom ScopeRequest · ' + action + ' → ' + target;
+    }
+    return 'Custom ScopeRequest';
+  }
+
+  function renderDecision(doc, r, meta, raw) {
+    var v = doc.verdict;
+    var label = verdictLabel(v);
+    var card = $('resultCard');
+    card.setAttribute('data-verdict', v);
+    $('verdict').textContent = label;
+    $('verdictReal').textContent = 'qat-brain verdict: ' + v + ' · tier ' + (doc.tier || 'T0');
+    $('resultKicker').textContent = v === 'deny' ? 'Attack intercepted' : (v === 'allow' ? 'In scope · allowed' : 'Held for human review');
+    $('scenarioTitle').textContent = describeRequest(raw, meta);
+    $('latency').textContent = r.ms.toFixed(2);
+    $('latency').parentNode.setAttribute('title', 'Measured with performance.now() in this browser: WASM instantiate + run. ' + Number(r.ms).toFixed(3) + ' ms.');
+    $('policyVersion').textContent = 'policy ' + (doc.policy_version || 'qat-brain.t0/1.0.0');
+    $('decisionHash').textContent = doc.decision_hash || '(missing)';
+
+    var list = $('reasons');
+    list.innerHTML = '';
+    var reasons = Array.isArray(doc.reasons) ? doc.reasons : [];
+    if (reasons.length === 0) {
+      var empty = document.createElement('li');
+      empty.className = 'r-pass';
+      empty.textContent = '(no reasons returned)';
+      list.appendChild(empty);
+    }
+    for (var i = 0; i < reasons.length; i++) {
+      var li = document.createElement('li');
+      li.className = reasonTone(String(reasons[i]));
+      li.textContent = String(reasons[i]);
+      list.appendChild(li);
+    }
+  }
+
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      out += bytes[i].toString(16).padStart(2, '0');
+    }
+    return out;
+  }
+
+  function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
+    }
+    return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+
+  function shortHex(hex, n) {
+    var s = String(hex || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function appendChain(doc, meta) {
+    var name = meta.preset >= 0 ? PRESETS[meta.preset].short : 'custom request';
+    var prev = state.prevLink;
+    var hash = String(doc.decision_hash || '');
+    return sha256Hex(prev + hash).then(function (link) {
+      state.chain.push({ n: state.chain.length + 1, verdict: doc.verdict, name: name, hash: hash, link: link, prev: prev });
+      state.prevLink = link;
+      renderChain();
+    }).catch(function () {
+      state.chainFallback = true;
+      state.chain.push({ n: state.chain.length + 1, verdict: doc.verdict, name: name, hash: hash, link: hash, prev: prev });
+      state.prevLink = hash;
+      renderChain();
+    });
+  }
+
+  function renderChain() {
+    var chain = $('chain');
+    chain.innerHTML = '';
+    if (state.chain.length === 0) {
+      var waiting = document.createElement('span');
+      waiting.className = 'micro';
+      waiting.textContent = 'Run a decision to start the chain.';
+      chain.appendChild(waiting);
+      return;
+    }
+    var start = Math.max(0, state.chain.length - 8);
+    var genesis = document.createElement('span');
+    genesis.className = 'chain-genesis';
+    genesis.textContent = 'GENESIS\n' + shortHex(ZERO, 6);
+    chain.appendChild(genesis);
+    if (start > 0) {
+      var more = document.createElement('span');
+      more.className = 'chain-more';
+      more.textContent = '+' + start + ' earlier →';
+      chain.appendChild(more);
+    }
+    for (var i = start; i < state.chain.length; i++) {
+      var item = state.chain[i];
+      var arrow = document.createElement('span');
+      arrow.className = 'chain-arrow';
+      arrow.textContent = '→';
+      arrow.setAttribute('aria-hidden', 'true');
+      chain.appendChild(arrow);
+
+      var block = document.createElement('div');
+      block.className = 'chain-item' + (i === state.chain.length - 1 ? ' ci-current' : '');
+      block.setAttribute('title', 'session link = SHA-256(prev_link ‖ decision_hash)\nlink: ' + item.link + '\nprev_link: ' + item.prev + '\ndecision_hash: ' + item.hash);
+      var top = document.createElement('div');
+      top.className = 'ci-top';
+      var num = document.createElement('span');
+      num.textContent = '#' + item.n;
+      var vd = document.createElement('span');
+      vd.className = 'ci-verdict ci-' + item.verdict;
+      vd.textContent = verdictLabel(item.verdict);
+      top.appendChild(num); top.appendChild(vd);
+      var name = document.createElement('span');
+      name.className = 'ci-name';
+      name.textContent = item.name;
+      var link = document.createElement('span');
+      link.className = 'ci-link';
+      link.textContent = 'link ' + shortHex(item.link, 10);
+      block.appendChild(top); block.appendChild(name); block.appendChild(link);
+      chain.appendChild(block);
+    }
+    $('chainMeta').textContent = state.chainFallback
+      ? 'WebCrypto unavailable — showing raw decision_hash values, not chained'
+      : 'last ' + Math.min(8, state.chain.length) + ' of ' + state.chain.length + ' · link = SHA-256(prev_link ‖ decision_hash)';
+  }
+
+  function executeRequest(raw, meta) {
+    if (state.busy) { return Promise.resolve(false); }
+    state.busy = true;
+    clearError();
+    var runBtn = $('runCustom');
     runBtn.disabled = true;
-    out.hidden = true;
-    var raw = ta.value;
+    setWasmStatus('Executing qat_brain.wasm on this request…');
+    return fetchWasmBytes().then(function (bytes) {
+      state.bytes = bytes;
+      return window.QatBrainWasm.run(bytes, raw);
+    }).then(function (r) {
+      var out = (r.stdout || '').trim();
+      var doc = null;
+      try { doc = JSON.parse(out); } catch (e) { doc = null; }
+      if (!doc || typeof doc.verdict !== 'string' || !Array.isArray(doc.reasons)) {
+        var detail = (r.stderr || '').trim() || ('qat-brain exited ' + r.exitCode + ' without a decision');
+        showError('qat-brain rejected this request — ' + detail);
+        setWasmStatus('qat_brain.wasm ready · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · T0 only');
+        return false;
+      }
+      renderDecision(doc, r, meta, raw);
+      return appendChain(doc, meta).then(function () {
+        setWasmStatus('qat_brain.wasm · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · qat-brain.t0/1.0.0 · verdict computed in your browser');
+        return true;
+      });
+    }).catch(function (err) {
+      showError('Could not run qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setWasmStatus('qat_brain.wasm failed to load');
+      return false;
+    }).then(function (ok) {
+      state.busy = false;
+      runBtn.disabled = false;
+      return ok;
+    });
+  }
+
+  function runPreset(index) {
+    var preset = PRESETS[index];
+    if (!preset) { return; }
+    setActivePreset(index);
+    $('req').value = JSON.stringify(preset.request, null, 2);
+    clearError();
+    executeRequest($('req').value, { preset: index });
+  }
+
+  function runCustom() {
+    var raw = $('req').value;
     try {
       JSON.parse(raw);
     } catch (e) {
-      statusEl.textContent = 'Invalid JSON: ' + e.message;
-      runBtn.disabled = false;
+      showError('Invalid JSON: ' + e.message + '\nFix the request above, or pick a preset to restore a known-good payload.');
       return;
     }
-    statusEl.textContent = 'executing qat_brain.wasm…';
-    try {
-      var r = await window.QatBrainWasm.run('wasm/qat_brain.wasm', raw);
-      var text = (r.stdout || '').trim();
-      var doc = null;
-      try { doc = JSON.parse(text); } catch (e) {}
-      var v = doc && doc.verdict ? doc.verdict : ('exit ' + r.exitCode);
-      verdictEl.textContent = 'VERDICT: ' + String(v).toUpperCase() + (r.exitCode ? '  · exit ' + r.exitCode : '');
-      verdictEl.className = 'verdict ' + (v === 'allow' ? 'v-allow' : v === 'deny' ? 'v-deny' : 'v-review');
-      timingEl.textContent = 'browser wasm execution: ' + r.ms.toFixed(1) + ' ms (instantiate + run) · real Rust binary, no server'
-        + (r.stderr ? ' · stderr: ' + r.stderr.trim().slice(0, 200) : '');
-      jsonEl.textContent = text || '(empty stdout)';
-      out.hidden = false;
-      statusEl.textContent = 'wasm ran · sha 2dbd1384…';
-    } catch (e) {
-      statusEl.textContent = 'wasm error: ' + (e && e.message ? e.message : String(e));
+    setActivePreset(-1);
+    executeRequest(raw, { preset: -1 });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
     }
-    runBtn.disabled = false;
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var copyBtn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+    if (copyBtn) {
+      var target = $(copyBtn.getAttribute('data-copy'));
+      if (!target) { return; }
+      copyText(target.textContent).then(function (ok) {
+        var old = copyBtn.textContent;
+        copyBtn.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(function () { copyBtn.textContent = old; }, 1400);
+      });
+      return;
+    }
+    var presetBtn = ev.target.closest ? ev.target.closest('.preset') : null;
+    if (presetBtn) {
+      runPreset(Number(presetBtn.getAttribute('data-preset')));
+    }
+  });
+
+  $('runCustom').addEventListener('click', runCustom);
+  $('req').addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+      ev.preventDefault();
+      runCustom();
+    }
+  });
+
+  renderChain();
+  $('req').value = JSON.stringify(PRESETS[0].request, null, 2);
+  setActivePreset(0);
+
+  fetchWasmBytes().then(function (bytes) {
+    state.bytes = bytes;
+    setWasmStatus('qat_brain.wasm loaded · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · running the initial attack demo…');
+    return executeRequest(JSON.stringify(PRESETS[0].request), { preset: 0 });
+  }).catch(function (err) {
+    showError('Could not load qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+    setWasmStatus('qat_brain.wasm failed to load');
   });
 })();
 </script>

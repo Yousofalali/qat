@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qat/src/model/qat_models.dart';
+import 'package:qat/src/services/qat_window.dart';
 import 'package:qat/src/state/qat_controller.dart';
 import 'package:qat/src/theme/qat_tokens.dart';
 import 'package:qat/src/views/command_deck_view.dart';
@@ -17,6 +18,7 @@ import 'package:qat/src/views/workbench_view.dart';
 import 'package:qat/src/widgets/atmosphere.dart';
 import 'package:qat/src/widgets/command_rail.dart';
 import 'package:qat/src/widgets/hud_primitives.dart';
+import 'package:qat/src/widgets/window_chrome.dart';
 
 class QatApp extends StatelessWidget {
   const QatApp({
@@ -88,10 +90,14 @@ class _QatShellState extends State<QatShell> with WidgetsBindingObserver {
   String? _coreSelectionId;
   final FocusNode _commandFocusNode = FocusNode(debugLabel: 'qat-command-line');
   final GlobalKey<CoreViewState> _coreKey = GlobalKey<CoreViewState>();
+  late final QatWindowController _windowController;
 
   @override
   void initState() {
     super.initState();
+    _windowController = QatWindowController();
+    _windowController.addListener(_onWindowChromeChanged);
+    unawaited(_windowController.initialize());
     WidgetsBinding.instance.addObserver(this);
     HardwareKeyboard.instance.addHandler(_onKeyEvent);
   }
@@ -101,13 +107,24 @@ class _QatShellState extends State<QatShell> with WidgetsBindingObserver {
     HardwareKeyboard.instance.removeHandler(_onKeyEvent);
     WidgetsBinding.instance.removeObserver(this);
     _commandFocusNode.dispose();
+    _windowController.removeListener(_onWindowChromeChanged);
+    _windowController.dispose();
     widget.controller.dispose();
     super.dispose();
+  }
+
+  void _onWindowChromeChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final bool active = state == AppLifecycleState.resumed;
+    widget.controller.setPollingSuspended(
+      state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden ||
+          state == AppLifecycleState.detached,
+    );
     if (active != _appActive && mounted) {
       setState(() => _appActive = active);
     }
@@ -511,6 +528,8 @@ class _QatShellState extends State<QatShell> with WidgetsBindingObserver {
             ),
           ),
           sheet,
+          if (qatFramelessChromeEnabled)
+            QatWindowChrome(controller: _windowController),
           if (_paletteOpen)
             Positioned.fill(
               child: CorePalette(actions: _paletteActions(), onClose: () => setState(() => _paletteOpen = false)),
@@ -632,7 +651,13 @@ class _TopStatusBar extends StatelessWidget {
       child: CustomPaint(
         painter: _TopBarPainter(compact: compact),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 20 : 24),
+          padding: EdgeInsets.fromLTRB(
+            compact ? 20 : 24,
+            0,
+            (compact ? 20 : 24) +
+                (qatFramelessChromeEnabled ? qatWindowControlsReserve : 0),
+            0,
+          ),
           child: Row(
             children: <Widget>[
               Expanded(

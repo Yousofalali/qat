@@ -40,4 +40,4 @@ QAT is an open-source **Agent Flight Recorder** built in Aqaba, Jordan: signed s
 - The code is Apache-2.0 (with the documented GPL-2.0-only eBPF exception): [LICENSE](LICENSE), [NOTICE](NOTICE).
 - Sponsor list lives in this file. If you are listed by mistake, write to [hello@steadywrk.app](mailto:hello@steadywrk.app).
 
-**Founder & maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) · STEADYWORK · Aqaba, Jordan.
+**Founder & maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) · STEADYWRK · Aqaba, Jordan.
