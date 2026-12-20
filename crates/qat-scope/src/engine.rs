@@ -36,7 +36,9 @@ pub const TOKEN_FILE_EXTENSION: &str = "qat-scope";
 ///   characters. Created on first [`ScopeEngine::open`] and loaded thereafter;
 ///   an unreadable or malformed key is an error and is never overwritten.
 ///   On Unix the file is created `0600` and a group- or other-accessible key
-///   is refused on load.
+///   is refused on load. On Windows the file ACL is restricted to the current
+///   account, and a key granted to Everyone, Users, Authenticated Users, or
+///   Guests is refused on load.
 /// * `<scopes_dir>/<token-id>.qat-scope` — one pretty-printed JSON
 ///   [`CapabilityToken`] per minted capability.
 /// * `<key_dir>/scope-revocations.json` — tombstoned token identifiers written
@@ -564,6 +566,13 @@ fn try_create_issuer_key(path: &Path) -> Result<Option<SigningKey>, ScopeError> 
         Ok(mut file) => {
             file.write_all(contents.as_bytes())?;
             file.sync_all()?;
+            drop(file);
+            qat_ledger::restrict_new_key_path(path).map_err(|reason| {
+                ScopeError::InvalidIssuerKey {
+                    path: path.to_path_buf(),
+                    reason,
+                }
+            })?;
             Ok(Some(signing_key))
         }
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(None),
@@ -572,25 +581,10 @@ fn try_create_issuer_key(path: &Path) -> Result<Option<SigningKey>, ScopeError> 
 }
 
 fn refuse_insecure_key_permissions(path: &Path) -> Result<(), ScopeError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let metadata = fs::metadata(path)?;
-        let mode = metadata.permissions().mode() & 0o777;
-        if mode & 0o077 != 0 {
-            return Err(ScopeError::InvalidIssuerKey {
-                path: path.to_path_buf(),
-                reason: format!(
-                    "issuer key is accessible by group or other (mode {mode:04o}); restrict it to 0600"
-                ),
-            });
-        }
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = path;
-    }
-    Ok(())
+    qat_ledger::refuse_insecure_key_file(path).map_err(|reason| ScopeError::InvalidIssuerKey {
+        path: path.to_path_buf(),
+        reason,
+    })
 }
 
 fn parse_issuer_key(text: &str, path: &Path) -> Result<SigningKey, ScopeError> {
