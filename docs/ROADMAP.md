@@ -1,5 +1,7 @@
 # QAT roadmap — after v1.0.0 (historical; current release v2.4.0)
 
+**Public plan (v2.5 → v3.0):** [ROADMAP.md](../ROADMAP.md)
+
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
 
 > **Current state (v2.4.0):** This page is kept as the post-v1.0.0 planning record. Since
@@ -52,7 +54,7 @@ Rekor claim and no DOI exist at v1.0.0.
 | 7 | `qat dispatch --merkle <hash>` | **NOT BUILT · NOT CLAIMED** | No `dispatch` command and no HTML/SVG Mission Replay Card exists. |
 | 8 | `qat arena --scenario aqaba-subsea --headless-smoke` | **NOT BUILT · NOT CLAIMED** | No `arena` command exists. **The scenario is not available in v1.0.0.** When built it must be labelled a *simulation*: local synthetic events, no real targets. |
 | 9 | `qat bunker --export <dir>` | **NOT BUILT · NOT CLAIMED** | No `bunker` command or portable offline bundle exists. |
-| 10 | Docs, governance, templates | **Shipped** | [GOVERNANCE.md](../GOVERNANCE.md), [ACADEMY.md](../ACADEMY.md), [SPONSORS.md](../SPONSORS.md), [.github/FUNDING.yml](../.github/FUNDING.yml), [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/), [.github/pull_request_template.md](../.github/pull_request_template.md), [CHANGELOG.md](../CHANGELOG.md), this roadmap. The README docs-map links are maintained separately in [README.md](../README.md). |
+| 10 | Docs, governance, templates | **Shipped** | [GOVERNANCE.md](../GOVERNANCE.md), [ACADEMY.md](../ACADEMY.md), [SPONSORS.md](../SPONSORS.md), [.github/FUNDING.yml](../.github/FUNDING.yml), [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/), [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md), [CHANGELOG.md](../CHANGELOG.md), this roadmap. The README docs-map links are maintained separately in [README.md](../README.md). |
 | 11 | Windows native active defence in `qat-ring0` | **NOT BUILT · NOT CLAIMED** | Windows policy decisions remain `enforced=false` / `backend="advisory"`. What exists is a real user-space UDP DNS sinkhole and a loopback HTTP decoy mesh (QAT Labs Preview). No netsh/WFP firewall block, process containment or real honeypot listener is implemented or claimed. |
 
 **Summary:** P1 items 5 and 10 shipped as asset/docs work; P1 items 6, 7, 8, 9 and 11 are **NOT BUILT** and **NOT CLAIMED**. There is no `qat bench`, `qat dispatch`, `qat arena`, `qat bunker` or Windows enforcement command in v1.0.0.

@@ -1,0 +1,71 @@
+name: Framework / MCP adapter
+description: Propose a drop-in hook for a new agent runtime, MCP client, or framework.
+title: "[adapter]: "
+labels: ["enhancement", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a new runtime hook, a `qat wrap` client, or an MCP server tool. Adapters forward to the `qat` CLI. They do not reimplement policy or signing.
+
+        Track 2 in [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md). Existing adapters live in `packaging/integrations/`. Wrap clients live in `crates/qat-cli/src/wrap.rs`.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues, wrap clients, and packaging/integrations.
+          required: true
+        - label: This adapter will not add offensive defaults or phone home.
+          required: true
+        - label: This is not a live security vulnerability report.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Adapter kind
+      options:
+        - Framework callback or tool guard (LangGraph, CrewAI, OpenAI Agents SDK, other)
+        - qat wrap client (Cline, Windsurf, other MCP config)
+        - MCP server tool
+        - Other drop-in hook
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime or client
+      placeholder: "Cline"
+    validations:
+      required: true
+  - type: textarea
+    id: hook
+    attributes:
+      label: Hook point
+      description: Config path, callback name, or MCP method. Link the vendor doc if you can.
+      placeholder: "Cline MCP settings file; stdio command/args/env"
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What the hook must do
+      description: Record, gate, wrap, or undo. Say what stays unchanged (HTTP/SSE entries, built-in tools).
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Acceptance test
+      render: shell
+      placeholder: |
+        python3 packaging/integrations/test_integrations.py
+        cargo test -p qat-cli wrap --locked
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I want to open the pull request for this adapter.
