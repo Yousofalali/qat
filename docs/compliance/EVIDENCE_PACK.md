@@ -134,3 +134,8 @@ Expected first line: `PASS`.
 The sample is one recorded demo run. Decision hashes include an ephemeral
 scope-token id, so a fresh `qat demo --attack-sim` writes a new bundle that
 still verifies with the same commands.
+
+Unpinned verification is consistency-only. Pin `--expected-head` from an
+independent channel when the reader needs authenticity, not just an intact
+hash chain. The chain is tamper-evident against unrecomputed edits; it is not
+a signature.

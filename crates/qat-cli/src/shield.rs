@@ -67,6 +67,9 @@ pub struct ShieldVerifyArgs {
     /// Emit machine-readable JSON.
     #[arg(long)]
     pub json: bool,
+    /// Pin the expected bundle head. Without this, verification is consistency-only.
+    #[arg(long, value_name = "HEX")]
+    pub expected_head: Option<String>,
 }
 
 /// One Shield decision receipt.
@@ -390,12 +393,25 @@ pub fn write_bundle(path: &Path, session_id: &str, receipts: &[ShieldReceipt]) -
 
 /// Verify a receipt bundle from JSON text.
 pub fn verify_bundle_json(raw: &str) -> Result<VerifyReport> {
+    verify_bundle_json_pinned(raw, None)
+}
+
+/// Verify a receipt bundle and optionally pin the expected head.
+pub fn verify_bundle_json_pinned(raw: &str, expected_head: Option<&str>) -> Result<VerifyReport> {
     let bundle: Value = serde_json::from_str(raw).context("parsing receipt bundle JSON")?;
-    verify_bundle_value(&bundle)
+    verify_bundle_value_pinned(&bundle, expected_head)
 }
 
 /// Verify a parsed receipt bundle.
 pub fn verify_bundle_value(bundle: &Value) -> Result<VerifyReport> {
+    verify_bundle_value_pinned(bundle, None)
+}
+
+/// Verify a parsed receipt bundle and optionally pin the expected head.
+pub fn verify_bundle_value_pinned(
+    bundle: &Value,
+    expected_head: Option<&str>,
+) -> Result<VerifyReport> {
     let schema = bundle
         .get("schema")
         .and_then(Value::as_str)
@@ -407,6 +423,16 @@ pub fn verify_bundle_value(bundle: &Value) -> Result<VerifyReport> {
         .get("receipts")
         .and_then(Value::as_array)
         .ok_or_else(|| anyhow!("receipt bundle is missing receipts[]"))?;
+    match bundle.get("count").and_then(Value::as_u64) {
+        Some(declared) if declared as usize == receipts.len() => {}
+        Some(_) | None => {
+            return Ok(fail_report(
+                receipts.len(),
+                0,
+                "FAIL — receipt count mismatch".to_string(),
+            ));
+        }
+    }
     let mut prev = GENESIS_PREV_HASH.to_string();
     for (position, receipt) in receipts.iter().enumerate() {
         let index = receipt
@@ -454,6 +480,15 @@ pub fn verify_bundle_value(bundle: &Value) -> Result<VerifyReport> {
             index,
             format!("FAIL — hash mismatch at receipt #{index}"),
         ));
+    }
+    if let Some(expected) = expected_head {
+        if expected != head {
+            return Ok(fail_report(
+                receipts.len(),
+                receipts.len() as u64,
+                "FAIL — pinned head mismatch".to_string(),
+            ));
+        }
     }
     Ok(VerifyReport {
         ok: true,
@@ -510,13 +545,14 @@ pub fn run_shield(args: &ShieldArgs) -> Result<()> {
 fn run_shield_verify(args: &ShieldVerifyArgs) -> Result<()> {
     let raw = fs::read_to_string(&args.receipts)
         .with_context(|| format!("reading receipt bundle {}", args.receipts.display()))?;
-    let report = verify_bundle_json(&raw)?;
+    let report = verify_bundle_json_pinned(&raw, args.expected_head.as_deref())?;
     if args.json {
         println!(
             "{}",
             serde_json::to_string_pretty(&json!({
                 "ok": report.ok,
                 "status": report.status,
+                "head_pinned": args.expected_head.is_some(),
                 "failed_index": report.failed_index,
                 "count": report.count,
                 "head": report.head,
@@ -526,6 +562,9 @@ fn run_shield_verify(args: &ShieldVerifyArgs) -> Result<()> {
         println!("{}", report.status);
         if report.ok {
             println!("receipts {}  head {}", report.count, report.head);
+            if args.expected_head.is_none() {
+                println!("consistency-only: pass --expected-head <64-hex> to pin the bundle head");
+            }
         }
     }
     if report.ok {
@@ -595,12 +634,25 @@ mod tests {
         );
         let mut bundle = json!({
             "schema": BUNDLE_SCHEMA,
+            "count": 2,
             "receipts": [first.to_value(), second.to_value()],
-            "head": second.receipt_hash,
+            "head": second.receipt_hash.clone(),
         });
         let report = verify_bundle_value(&bundle).expect("verify");
         assert!(report.ok, "{}", report.status);
         assert_eq!(report.status, "PASS");
+
+        let pinned = verify_bundle_value_pinned(&bundle, Some(&second.receipt_hash)).expect("pin");
+        assert!(pinned.ok, "{}", pinned.status);
+        let bad_pin = verify_bundle_value_pinned(&bundle, Some("00")).expect("bad pin");
+        assert!(!bad_pin.ok);
+        assert_eq!(bad_pin.status, "FAIL — pinned head mismatch");
+
+        let mut bad_count = bundle.clone();
+        bad_count["count"] = json!(99);
+        let count_fail = verify_bundle_value(&bad_count).expect("count");
+        assert!(!count_fail.ok);
+        assert_eq!(count_fail.status, "FAIL — receipt count mismatch");
 
         tamper_receipt_byte(&mut bundle, 2).expect("tamper");
         let failed = verify_bundle_value(&bundle).expect("verify tampered");

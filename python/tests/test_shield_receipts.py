@@ -12,9 +12,9 @@ VERIFIER = ROOT / "docs" / "compliance" / "verify_receipts.py"
 SAMPLE = ROOT / "docs" / "compliance" / "sample-receipt-bundle.json"
 
 
-def run_verifier(path: Path) -> subprocess.CompletedProcess[str]:
+def run_verifier(path: Path, *extra: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(VERIFIER), str(path)],
+        [sys.executable, str(VERIFIER), str(path), *extra],
         check=False,
         capture_output=True,
         text=True,
@@ -36,3 +36,19 @@ def test_one_byte_tamper_fails_at_receipt_2(tmp_path: Path) -> None:
     result = run_verifier(tampered)
     assert result.returncode == 1
     assert result.stdout.splitlines()[0] == "FAIL — hash mismatch at receipt #2"
+
+
+def test_count_mismatch_fails(tmp_path: Path) -> None:
+    bundle = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    bundle["count"] = 99
+    forged = tmp_path / "count.json"
+    forged.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+    result = run_verifier(forged)
+    assert result.returncode == 1
+    assert result.stdout.splitlines()[0] == "FAIL — receipt count mismatch"
+
+
+def test_pinned_head_mismatch_fails() -> None:
+    result = run_verifier(SAMPLE, "--expected-head", "00" * 32)
+    assert result.returncode == 1
+    assert result.stdout.splitlines()[0] == "FAIL — pinned head mismatch"

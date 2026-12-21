@@ -44,7 +44,15 @@ qat shield verify --receipts docs/compliance/sample-receipt-bundle.json
 ```
 
 Both commands recompute SHA-256 over the canonical receipt preimage and walk
-`prev_hash`. They do not need a network or a QAT home.
+`prev_hash`. They do not need a network or a QAT home. Without
+`--expected-head`, a `PASS` is consistency-only: an editor who recomputes every
+downstream hash can rewrite the bundle. Pin the head from an independent
+channel when authenticity matters:
+
+```bash
+python docs/compliance/verify_receipts.py docs/compliance/sample-receipt-bundle.json --expected-head <64-hex>
+qat shield verify --receipts docs/compliance/sample-receipt-bundle.json --expected-head <64-hex>
+```
 
 To prove tamper detection on a copy:
 
