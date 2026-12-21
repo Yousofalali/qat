@@ -1,156 +1,121 @@
 # Security policy
 
-**QAT v1.0.0 · 2026-12-20**
+**QAT v2.4.0** · Maintainer: Yousof Al-Ali Al-Malkawi · STEADYWRK · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
 
-QAT is an evidence and constraint layer for autonomous agents. We take reports about
-QAT itself seriously, and we ask the same of anyone who runs agents under it.
+QAT is an evidence and constraint layer for autonomous agents. Report problems in QAT itself privately. Test only systems you own or are authorised to test.
 
-- Threat model and known limits: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-- Architecture and trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- How to verify a proof: [docs/QAT_PROOF_SPEC.md](docs/QAT_PROOF_SPEC.md)
+- Threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Proof verification: [docs/QAT_PROOF_SPEC.md](docs/QAT_PROOF_SPEC.md)
+- Public adversarial tests (already fixed, or tests that a bypass is blocked): [docs/HALL_OF_PROOF.md](docs/HALL_OF_PROOF.md)
 
-## Report a vulnerability in QAT — privately
+## Report a vulnerability privately
 
-**Use GitHub's private vulnerability reporting:**
+**Use GitHub private vulnerability reporting:**
 
-1. Go to the repository's **Security** tab → **Report a vulnerability** (or open a
-   draft security advisory directly at
-   <https://github.com/Yousofalali/qat/security/advisories/new>).
-2. Describe the issue there. GitHub keeps the report private and notifies the
-   maintainers.
+1. Open <https://github.com/Yousofalali/qat/security/advisories/new>
+2. Describe the issue there. GitHub keeps the report private.
 
-**There is no security email address.** Do not send reports to an address you found
-or guessed; do not open a public issue, discussion or pull request for a live
-exploit. If GitHub's private reporting is unavailable to you, open a minimal public
-issue asking for a private channel and **no details**.
+**There is no security email address.** Do not open a public issue, discussion, or pull request for a live exploit. If private reporting is unavailable, open a minimal public issue asking for a private channel and include **no details**.
 
 ### What to include
 
-- the affected component and version/commit (`qat --version`, commit from
-  `git rev-parse HEAD`);
-- a description of the impact and the threat model assumption it breaks;
-- reproduction steps or a proof-of-concept, with secrets and personal data redacted;
-- logs, proof files or commands that show the issue (keep them small);
-- the environment (OS, Rust, build profile) and anything you tried;
-- your disclosure preference and whether you want credit.
+- Component and version/commit (`qat --version`, `git rev-parse HEAD`)
+- Impact and the threat-model assumption it breaks
+- Reproduction or proof-of-concept, with secrets and personal data redacted
+- Small logs, proof files, or commands
+- Environment (OS, Rust, build profile)
+- Whether you want credit
 
 ### What to expect
 
-This is a small open-source project run by volunteers; there is **no SLA and no bug
-bounty**.
+No SLA and no bug bounty.
 
-- We aim to acknowledge a private report within **3 working days**.
-- We aim to agree a disclosure date and a fix plan with the reporter. The default is
-  **coordinated disclosure 90 days** after acknowledgement, or sooner by agreement
-  once a fix is available.
-- We will credit reporters in the advisory unless you prefer otherwise.
-- If we cannot reproduce or cannot fix it in time, we will say so; we will not
-  silently close a valid report.
-- We may publish a dated advisory, CVE request where appropriate, and a regression
-  test with the fix.
+- Aim to acknowledge a private report within 3 working days
+- Default coordinated disclosure: 90 days after acknowledgement, or sooner by agreement once a fix exists
+- Credit in the advisory unless you prefer otherwise
+- If we cannot reproduce or cannot fix in time, we will say so
+- Fixes ship with a dated advisory and a regression test when we can write one
 
-Public disclosure before a fix is available is discouraged. We will not pressure a
-reporter who follows this policy; if a report is being actively exploited, say so in
-the private report and we will move faster.
+If a report is being actively exploited, say so in the private report.
 
 ## Safe harbour
 
-We will not pursue legal action or ask a platform to act against a researcher for
-good-faith security research that:
+We will not pursue legal action against a researcher for good-faith work that:
 
-- targets **only** QAT code and files you own or have permission to test;
-- stays within the scope below;
-- does not access, modify or exfiltrate other people's data, accounts, systems or
-  networks;
-- does not degrade or attack third-party services, infrastructure or the supply
-  chain;
-- gives us a reasonable opportunity to fix the issue before public disclosure;
-- follows applicable law.
+- targets **only** QAT code and systems you own or have permission to test
+- stays in the scope below
+- does not access, modify, or exfiltrate other people's data or systems
+- does not attack third-party services or the supply chain
+- gives us a chance to fix the issue before public disclosure
+- follows applicable law
 
-This is a statement of intent, not a legal contract or a waiver of third-party
-rights. If unsure, ask privately first.
+This is a statement of intent, not a contract or a waiver of third-party rights.
 
 ## Scope
 
 **In scope**
 
-- `crates/qat-ledger`, `crates/qat-scope`, `crates/qat-core`, `crates/qat-cli`,
-  `crates/qat-ffi`, `crates/qat-hud`, and the Flutter HUD (`app/`);
-- the Sijill proof format, canonicalisation, verification, key handling and
-  `qat proof verify` / `qat replay`;
-- scope token minting, matching, revocation and enforcement in QAT code paths;
-- the benchmark harness, graders and claim checker (`python/qat_bench`, `bench/`);
-- the preview engines (`qat-re`, `qat-forge`, `qat-strike`, `qat-ring0`,
-  `qat-rsi`, `qat-cybernetics`, `qat-mesh`, `qat-router`) — report them too, but
-  note they are outside the v1.0.0 benchmark claim;
-- release and install scripts (`install.ps1`, `install.sh`, `scripts/`), packaging.
+- Trust spine: `qat-ledger`, `qat-scope`, `qat-core`, `qat-cli`, `qat-brain`, `qat-ffi`, HUD
+- Sijill proof format, canonicalisation, verification, key handling, `qat proof verify`, `qat replay`
+- Scope minting, matching, revocation, TTL
+- `qat proxy`, `qat wrap`, the stdio MCP server, framework adapters
+- Capability kernel: escrow, exec, flow, quorum, immunity, `qat-zk`
+- Benchmark harness, graders, claim checker
+- Preview engines (`qat-re`, `qat-forge`, `qat-strike`, `qat-ring0`, `qat-rsi`, `qat-cybernetics`, `qat-mesh`, `qat-router`) — report them, and note they sit outside the original benchmark claim
+- Release, install, and packaging scripts
 
 **Out of scope**
 
-- third-party crates, Flutter packages, zword, ONNX Runtime/DirectML, Windows
-  itself and other dependencies — report those upstream (and tell us if QAT's
-  pinning or configuration makes it worse);
-- issues that require a compromised host, a stolen key, or the ability to read or
-  write `$QAT_HOME` — these are documented trust assumptions (see
-  [THREAT_MODEL.md](docs/THREAT_MODEL.md) §3), not vulnerabilities unless QAT claims
-  to prevent them;
-- "the proof does not prove unrecorded actions", "the ledger is not a sandbox",
-  "Linux eBPF is unverified", "no local LLM", "no formal audit" — these are stated
-  limits, not findings;
-- social engineering, physical attacks, spam, denial of service against third
-  parties, or testing systems you do not own or have permission to test;
-- hypothetical issues without a concrete reproduction or a clearly wrong invariant.
+- Third-party crates, Flutter packages, zword, ONNX Runtime, the OS — report those upstream
+- Findings that require a compromised host, a stolen key, or the ability to read or write `$QAT_HOME`, unless QAT claimed to prevent that
+- Documented limits: not a sandbox, Linux eBPF unverified, no local LLM, no formal audit, embedded-key verify is self-consistency unless pinned
+- Social engineering, physical attacks, spam, denial of service against third parties
+- Hypothetical issues without a reproduction or a clearly broken invariant
 
 **Especially interesting**
 
-- a proof edit that still verifies (or a clean proof that fails);
-- an out-of-scope target or operation that `qat-scope` allows through a documented
-  matching rule;
-- a way to make an `inferred` record pass as `observed` in a way QAT claims to
-  prevent;
-- a scope-token parser/matching bypass, revocation or TTL escape;
-- a signature/encoding/canonicalisation ambiguity in `qat-sijill/1`;
-- a Wasm sandbox escape or host-resource exhaustion in `qat-rsi`;
-- a way for the double-Esc kill switch or the HUD command bridge to be bypassed
-  where QAT claims it applies;
-- a claim in the docs or benchmark that its cited log does not support.
+- A proof edit that still verifies, or a clean proof that fails
+- An out-of-scope target or operation that scope matching allows
+- An `inferred` record treated as `observed` where QAT claims to prevent that
+- Scope-token parser, revocation, or TTL escape
+- Canonicalisation ambiguity in `qat-sijill/1`
+- Proxy bypass: a denied `tools/call` that still reaches the child
+- Wrap rewrite that drops env, breaks undo, or wraps a remote URL as if it were stdio
+- Wasm sandbox escape or host-resource exhaustion in preview engines
+- A public claim the cited log does not support
+
+## Public tests versus live findings
+
+| Kind | Where it goes |
+|---|---|
+| New test that a **known class** of bypass is blocked | Public PR · Hall of Proof after merge |
+| Conformance tamper vector | Public PR · conformance suite |
+| **Live** vulnerability in current QAT | Private advisory only |
+| Claim the docs overreach | Public claim-correction issue, no exploit payload |
+
+Do not paste exploit details, keys, or third-party data into Hall of Proof entries.
 
 ## Findings produced by agents run under QAT
 
-QAT is the recorder, not your disclosure authority or your lawyer. If an agent you
-run under QAT produces a security finding against someone else's system:
+QAT is the recorder, not your disclosure authority.
 
-- **Follow the law and your authorisation.** A scope token is not permission.
-  "We were allowed to test" must come from the system owner in writing.
-- **Default to coordinated disclosure:** report privately to the affected vendor
-  first; allow a reasonable remediation window (90 days is a common default); use a
-  national CERT or the vendor's security contact if the vendor is unresponsive.
-- **Do not publish a live exploit** or a proof containing another party's secrets,
-  personal data or unprotected internal details. Redact first.
-- **Publish proof only with consent** (or after the fix is available and redacted).
-  A `.qat-proof` is a verifiable receipt — it is not automatically safe to publish.
-- **Keep the raw evidence private** until disclosure; share the minimal proof with
-  the affected party.
-- **QAT will not publish your proofs or act as a disclosure coordinator.** We will
-  help with the format and avoid breaking valid research, but you own the decision
-  and the legal obligations.
+- A scope token is not permission. Authorisation comes from the system owner.
+- Report privately to the affected vendor first. 90 days is a common window.
+- Do not publish a live exploit or a proof that contains another party's secrets.
+- A `.qat-proof` is a receipt. It is not automatically safe to publish.
+- QAT will not act as a disclosure coordinator.
 
-QAT cannot give legal advice. If a finding is serious or contested, talk to counsel
-or a CERT.
+This is not legal advice.
 
-## Our own disclosure practice
+## Our own practice
 
-- We publish fixes and advisories with a dated note; we do not silently edit a
-  published claim or proof. Corrections to claims follow the claim policy in
-  [docs/CLAIMS.md](docs/CLAIMS.md).
-- We do not operate a hosted service, do not receive your ledger and do not have a
-  security operations team. Do not send us private data.
-- Security is a self-assessment here. Read [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
-  §6 for the list of what is not covered before relying on QAT.
+- Fixes and advisories are dated. Published claims and proofs are not silently edited.
+- QAT is not a hosted service. Do not send private ledgers or customer data.
+- Security here is a self-assessment. Read the threat model before relying on QAT.
 
 ## Other issues
 
-- Non-security bugs, docs fixes, link rot: open a normal issue or pull request.
-- Evidence or benchmark errors: include the log path and the command; see
-  [CONTRIBUTING.md](CONTRIBUTING.md).
-- Code of conduct concerns: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Ordinary bugs and docs: public issue or pull request
+- Evidence errors: include the command and log path; see [CONTRIBUTING.md](CONTRIBUTING.md)
+- Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
