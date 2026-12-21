@@ -12,9 +12,11 @@
 //! * It is not the HUD double-Esc switch. That switch still only gates new
 //!   HUD-initiated analysis/synthesis.
 //! * A missing marker means the switch is disarmed. A present but unreadable
-//!   or malformed marker is treated as armed (fail closed).
+//!   or malformed marker is treated as armed (fail closed). A lookup error
+//!   other than a missing path also fails closed.
 
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
@@ -96,6 +98,7 @@ pub fn env_forces_armed() -> bool {
 }
 
 /// Inspect the kill switch for `home`. Unreadable or malformed markers fail closed.
+/// Only a definitive missing path is treated as disarmed.
 pub fn inspect(home: &Path) -> KillSwitchState {
     let path = marker_path(home);
     if env_forces_armed() {
@@ -106,13 +109,24 @@ pub fn inspect(home: &Path) -> KillSwitchState {
             path,
         };
     }
-    if !path.exists() {
-        return KillSwitchState {
-            armed: false,
-            generation: 0,
-            detail: "kill switch is disarmed".to_string(),
-            path,
-        };
+    match marker_presence(home, &path) {
+        MarkerPresence::Missing => {
+            return KillSwitchState {
+                armed: false,
+                generation: 0,
+                detail: "kill switch is disarmed".to_string(),
+                path,
+            };
+        }
+        MarkerPresence::Unreadable(error) => {
+            return KillSwitchState {
+                armed: true,
+                generation: 0,
+                detail: format!("kill-switch marker is unreadable; failing closed: {error}"),
+                path,
+            };
+        }
+        MarkerPresence::Present => {}
     }
     match read_marker(&path) {
         Ok(marker) if marker.format == MARKER_FORMAT && !marker.armed => KillSwitchState {
@@ -148,6 +162,31 @@ pub fn inspect(home: &Path) -> KillSwitchState {
 /// True when mediated `tools/call` must be denied for `home`.
 pub fn is_armed(home: &Path) -> bool {
     inspect(home).armed
+}
+
+enum MarkerPresence {
+    Missing,
+    Present,
+    Unreadable(std::io::Error),
+}
+
+fn marker_presence(home: &Path, path: &Path) -> MarkerPresence {
+    match fs::metadata(home) {
+        Err(error) if error.kind() == ErrorKind::NotFound => return MarkerPresence::Missing,
+        Err(error) => return MarkerPresence::Unreadable(error),
+        Ok(meta) if !meta.is_dir() => {
+            return MarkerPresence::Unreadable(std::io::Error::new(
+                ErrorKind::NotADirectory,
+                format!("QAT home is not a directory: {}", home.display()),
+            ));
+        }
+        Ok(_) => {}
+    }
+    match fs::symlink_metadata(path) {
+        Ok(_) => MarkerPresence::Present,
+        Err(error) if error.kind() == ErrorKind::NotFound => MarkerPresence::Missing,
+        Err(error) => MarkerPresence::Unreadable(error),
+    }
 }
 
 fn read_generation(path: &Path) -> Option<u64> {
@@ -194,14 +233,12 @@ pub fn run_kill(args: &KillArgs) -> Result<()> {
         return Err(anyhow!("pass either --reset or --status, not both"));
     }
     let home = args.home.clone().unwrap_or_else(qat_core_lib::data_dir);
-    fs::create_dir_all(&home).with_context(|| format!("creating QAT home {}", home.display()))?;
-    let runtime = QatRuntime::open(&home)
-        .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
 
     if args.status {
         return print_state(&inspect(&home), args.json);
     }
 
+    fs::create_dir_all(&home).with_context(|| format!("creating QAT home {}", home.display()))?;
     let path = marker_path(&home);
     let previous = inspect(&home);
     if args.reset {
@@ -213,8 +250,8 @@ pub fn run_kill(args: &KillArgs) -> Result<()> {
             reason: args.reason.clone(),
         };
         write_marker(&path, &marker)?;
-        record_event(
-            &runtime,
+        record_event_best_effort(
+            &home,
             "kill switch reset",
             false,
             marker.generation,
@@ -236,8 +273,15 @@ pub fn run_kill(args: &KillArgs) -> Result<()> {
         reason: Some(reason.clone()),
     };
     write_marker(&path, &marker)?;
-    record_event(&runtime, "kill switch armed", true, generation, &reason);
+    record_event_best_effort(&home, "kill switch armed", true, generation, &reason);
     print_state(&inspect(&home), args.json)
+}
+
+fn record_event_best_effort(home: &Path, label: &str, armed: bool, generation: u64, reason: &str) {
+    match QatRuntime::open(home) {
+        Ok(runtime) => record_event(&runtime, label, armed, generation, reason),
+        Err(error) => eprintln!("qat kill: ledger record failed: {error}"),
+    }
 }
 
 fn print_state(state: &KillSwitchState, json_out: bool) -> Result<()> {
@@ -314,5 +358,15 @@ mod tests {
         assert!(state.armed);
         assert_eq!(state.generation, 3);
         assert_eq!(state.detail, "test");
+    }
+
+    #[test]
+    fn lookup_error_fails_closed() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let home = dir.path().join("not-a-directory");
+        fs::write(&home, "x").expect("write");
+        let state = inspect(&home);
+        assert!(state.armed);
+        assert!(state.detail.contains("failing closed"));
     }
 }

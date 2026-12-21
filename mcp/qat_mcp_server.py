@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -81,12 +82,29 @@ def env_forces_kill() -> bool:
 
 
 def kill_switch_armed() -> tuple[bool, str]:
-    """Return (armed, detail). Unreadable markers fail closed."""
+    """Return (armed, detail). Unreadable markers fail closed.
+
+    Only a definitive missing path is treated as disarmed. Any other lookup
+    error, including a QAT home that is not a directory, fails closed.
+    """
     if env_forces_kill():
         return True, "QAT_KILL_SWITCH is set"
-    path = qat_home() / KILL_MARKER
-    if not path.exists():
+    home = qat_home()
+    path = home / KILL_MARKER
+    try:
+        home_stat = home.stat()
+    except FileNotFoundError:
         return False, "kill switch is disarmed"
+    except OSError as exc:
+        return True, f"kill-switch marker is unreadable; failing closed: {exc}"
+    if not stat.S_ISDIR(home_stat.st_mode):
+        return True, "kill-switch marker is unreadable; failing closed: QAT home is not a directory"
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False, "kill switch is disarmed"
+    except OSError as exc:
+        return True, f"kill-switch marker is unreadable; failing closed: {exc}"
     try:
         raw = path.read_text(encoding="utf-8")
         marker = json.loads(raw)

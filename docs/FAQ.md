@@ -109,9 +109,11 @@ serve|join`, `qat ui`, and no-arg `qat` to launch the HUD. Full list with one-li
 servers launch through `qat proxy`. There is no top-level `qat verify`; the
 verification command is **`qat proof verify <path>`** (`--public-key <64-hex>`
 pins the ledger key). `qat kill` arms an operator kill switch for mediated MCP
-`tools/call`. While armed, `qat proxy` and the stdio MCP server refuse
-`tools/call`. Handshake methods still pass. The switch does not stop in-flight
-work, revoke scopes, or seal the ledger. The HUD's double-Esc kill switch
+`tools/call`. `--status` only reads the marker. The marker is written even if
+the ledger cannot be opened. While armed, `qat proxy` and the stdio MCP server
+refuse `tools/call`. Handshake methods still pass. A missing marker is
+disarmed; an unreadable marker or a lookup error fails closed. The switch does
+not stop in-flight work, revoke scopes, or seal the ledger. The HUD's double-Esc kill switch
 blocks new `analyze`/`rsi synthesize` calls and is a separate control.
 `qat proxy --auto-scope` is a stdio MCP `tools/call` gate, not a general
 agent wrapper.

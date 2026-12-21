@@ -248,6 +248,30 @@ class McpServerTests(unittest.TestCase):
             )[0]["result"]
             self.assertFalse(restored["isError"], restored)
 
+    def test_kill_switch_lookup_error_fails_closed(self) -> None:
+        qat = qat_bin()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "not-a-directory"
+            home.write_text("x", encoding="utf-8")
+            env = os.environ.copy()
+            env["QAT_HOME"] = str(home)
+            env["QAT_BIN"] = str(qat)
+            replies = rpc(
+                [
+                    {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "tools/call",
+                        "params": {"name": "qat_doctor", "arguments": {"json": True}},
+                    },
+                ],
+                env,
+            )
+            self.assertEqual(replies[0]["result"], {})
+            self.assertTrue(replies[1]["result"]["isError"], replies[1])
+            self.assertIn("failing closed", replies[1]["result"]["content"][0]["text"])
+
 
 if __name__ == "__main__":
     unittest.main()

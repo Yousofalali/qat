@@ -203,6 +203,52 @@ fn malformed_kill_marker_fails_closed_on_status() {
 }
 
 #[test]
+fn kill_status_does_not_create_ledger_or_keys() {
+    let dir = TempDir::new("status-ro");
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).expect("home");
+    let home_s = home.to_string_lossy().into_owned();
+    let (code, stdout, stderr) = run_qat(
+        &["kill", "--status", "--home", &home_s, "--json"],
+        None,
+        Duration::from_secs(30),
+    );
+    assert_eq!(code, 0, "stderr: {stderr}");
+    let status: Value = serde_json::from_str(&stdout).expect("status json");
+    assert_eq!(status["armed"], false);
+    assert!(
+        !home.join("ledger.db").exists(),
+        "status must not create a ledger"
+    );
+    assert!(!home.join("keys").exists(), "status must not create keys");
+}
+
+#[test]
+fn kill_arms_when_ledger_cannot_open() {
+    let dir = TempDir::new("corrupt-ledger");
+    let home = dir.path().join("home");
+    std::fs::create_dir_all(&home).expect("home");
+    std::fs::write(home.join("ledger.db"), b"not-a-sqlite-database").expect("corrupt ledger");
+    let home_s = home.to_string_lossy().into_owned();
+    let (code, stdout, stderr) = run_qat(
+        &[
+            "kill",
+            "--home",
+            &home_s,
+            "--json",
+            "--reason",
+            "ledger unavailable",
+        ],
+        None,
+        Duration::from_secs(30),
+    );
+    assert_eq!(code, 0, "stderr: {stderr}");
+    let armed: Value = serde_json::from_str(&stdout).expect("kill json");
+    assert_eq!(armed["armed"], true);
+    assert!(home.join("kill-switch.json").is_file());
+}
+
+#[test]
 fn auto_scope_blocks_destructive_secret_and_egress_calls() {
     let dir = TempDir::new("policy");
     let workspace = dir.path().join("workspace");
