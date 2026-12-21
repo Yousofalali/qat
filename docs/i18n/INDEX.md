@@ -9,18 +9,20 @@ This directory holds native-language engineering READMEs. English remains the re
 | Language | Locale | Document |
 | --- | --- | --- |
 | English | `en` | [Repository README](../../README.md) · [canonical site](https://qat.steadywrk.app) |
-| العربية | `ar` | [README.ar.md](README.ar.md) |
-| 简体中文 | `zh-CN` | [README.zh-CN.md](README.zh-CN.md) |
-| 日本語 | `ja` | [README.ja.md](README.ja.md) |
-| 한국어 | `ko` | [README.ko.md](README.ko.md) |
-| Deutsch | `de` | [README.de.md](README.de.md) |
-| Français | `fr` | [README.fr.md](README.fr.md) |
-| Español | `es` | [README.es.md](README.es.md) |
-| Português (Brasil) | `pt-BR` | [README.pt-BR.md](README.pt-BR.md) |
+| العربية | `ar` | [README.ar.md](README.ar.md) · [ar.html](ar.html) |
+| 简体中文 | `zh-CN` | [README.zh-CN.md](README.zh-CN.md) · [zh-CN.html](zh-CN.html) |
+| 日本語 | `ja` | [README.ja.md](README.ja.md) · [ja.html](ja.html) |
+| 한국어 | `ko` | [README.ko.md](README.ko.md) · [ko.html](ko.html) |
+| Deutsch | `de` | [README.de.md](README.de.md) · [de.html](de.html) |
+| Français | `fr` | [README.fr.md](README.fr.md) · [fr.html](fr.html) |
+| Español | `es` | [README.es.md](README.es.md) · [es.html](es.html) |
+| Português (Brasil) | `pt-BR` | [README.pt-BR.md](README.pt-BR.md) · [pt-BR.html](pt-BR.html) |
 
 ## Crawler files
 
-- [hreflang-snippet.html](hreflang-snippet.html) — `rel="alternate"` / `hreflang` tags for the nine language surfaces.
+- [hreflang-snippet.html](hreflang-snippet.html) — reciprocal `rel="alternate"` / `hreflang` tags for the nine language surfaces.
+- [index.html](index.html) — HTML language hub for crawlers that need a page with return annotations.
+- [sitemap-i18n.xml](sitemap-i18n.xml) — sitemap of the canonical site and the locale HTML pages.
 - [llms-i18n.txt](llms-i18n.txt) — machine-readable summary for search and AI crawlers.
 
 ## What every locale states
