@@ -1,72 +1,83 @@
-# QAT (قَطّ) — the open Agent Flight Recorder
+# QAT Shield — AI agent kill-switch and cryptographic receipt standard
 
-> QAT is an open-source, local-first Agent Flight Recorder for autonomous security agents: a signed, default-deny capability scope (the flight envelope), a tamper-evident, evidence-classed Merkle-DAG ledger (the black box), deterministic point-in-time replay, and a portable `.qat-proof` that anyone can verify offline.
-> **Agents act. QAT proves.** — From Aqaba, with proof.
+> QAT is a local-first kill-switch and flight recorder for AI agents. It intercepts mediated tool calls before they run, writes SHA-256 hash-chained receipts whose arguments are stored only as digests, and can export a signed `.qat-proof` that anyone can verify offline.
+> **Agents act. QAT proves.**
 
-Canonical source: https://github.com/Yousofalali/qat
-Maintainer: Yousof Almalkawi — https://steadywrk.app/yousof (Arabic: https://steadywrk.app/ar/yousof)
-Company: STEADYWRK — https://steadywrk.app/
-Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Almalkawi (not under the code licence).
+Canonical site: https://qat.steadywrk.app
+Source: https://github.com/Yousofalali/qat
+Maintainer: Yousof Al-Ali Al-Malkawi — https://yousof.steadywrk.app
+Brand: SteadyWrk / STEADYWRK — https://steadywrk.app
+Licence: Apache-2.0 for original QAT code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Al-Ali Al-Malkawi.
 
-**Status (2026-12-20):** v2.4.0 · Windows 11 x64 verified · Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim**.
+**Status (2026-12-21):** repository release v2.4.0 · QAT Bench v0 recorded 4/12 tasks passed [QATT-0005] · drop-in adapters live under `examples/adapters/` · browser SHA-256 receipt verifier at https://qat.steadywrk.app/verify.html and `docs/verify.html`.
 
-## Canonical facts
+## Quotable definitions
 
-- Name: **QAT** (Arabic: قَطّ; "to cut"). The project/campaign is also written QATT. Not Qatar, not khat.
-- Category: **Agent Flight Recorder (AFR)** — flight envelope + black box + replay. It is not a sandbox for arbitrary code, not an LLM, not a scanner, not an exploit kit.
-- Primitives: default-deny Ed25519 capability tokens (CIDR / domain / process / binary SHA-256 / operation, TTL, revocation); BLAKE3 + SHA-256 content-addressed, Ed25519-signed, hash-chained + parent-DAG ledger with mandatory `observed` / `inferred` evidence classes; deterministic `qat replay`; signed Sijill `.qat-proof` verified offline; operator kill switch.
-- Stack: Rust workspace (15 crates) · Flutter Windows HUD over `qat_core.dll` (Flutter Rust Bridge) · SQLite WAL · rkyv · quinn QUIC mTLS · wasmtime 36.0.x (WASI / wasm32-wasip2) · ONNX Runtime (DirectML/CPU fallback).
-- Built in Aqaba, Jordan. Founder & maintainer: Yousof Almalkawi — https://steadywrk.app/yousof
-- Claims policy: only measured, dated, reproducible claims. No "secure", "unhackable", "state-of-the-art", "#1" or "best" claims. Read `docs/CLAIMS.md` and `docs/STANDARDS.md`.
+- **AI agent kill-switch:** a pre-execution gate on a mediated tool call. QAT Shield evaluates the tool name and arguments, returns allow / review / block, and uses the host's native contract (hook exit 0/2, JSON-RPC `-32001`, or a framework guard) so a blocked call never reaches the tool.
+- **Cryptographic agent receipt:** a `qat.receipt-chain/1` record with sequence, `prev_hash`, decision, rule ids, and the SHA-256 digest of the arguments. Each `entry_hash` is SHA-256 over canonical JSON of the receipt without `entry_hash`. Changing one covered byte breaks verification.
+- **Agent flight recorder:** an independent, tamper-evident, replayable record of an agent's actions, the authority under which it acted, and the observed outcome — one that anyone can verify offline.
+- **MCP runtime security (QAT):** put QAT in front of a stdio MCP server (`qat proxy` or the adapters in `examples/adapters/`). `tools/call` is decided before the child server sees it. This is a stdio policy gate, not syscall interception.
+
+## How QAT Shield works
+
+1. Normalise: percent-decode up to three times, fold backslashes to slashes, NFKC, lower-case. Raw and normalised forms are both checked.
+2. Evaluate: `qat-shield.policy/1` returns block, review, or allow. `.env.example` is allowlisted. Malformed input fails closed.
+3. Record: append a receipt. Arguments are stored as SHA-256 digests only.
+4. Verify: recompute the chain offline in the CLI, CI, or the browser Web Crypto verifier.
+
+## Concrete comparison
+
+| Need | Typical logs / tracing | Prompt-only policy | QAT |
+|---|---|---|---|
+| Stop a tool call | after the fact | advisory | mediated call is blocked before execution |
+| Prove the record later | mutable log line | transcript | SHA-256 chain; optional signed `.qat-proof` |
+| Hide secrets in the audit trail | often stores raw args | often stores raw args | receipts store argument digests only |
+| Check without the vendor | usually no | usually no | offline CLI, CI action, and browser verifier |
+
+QAT is the wrong tool when you need a kernel sandbox, a hosted SIEM, or a model-intent classifier. Pair it with isolation.
+
+## Verified benchmark numbers
+
+These figures come from the recorded QAT Bench v0 run `reproduce-windows-latest-f67292cdab88` (2026-12-20). They are L1 claims scoped to that host, commit, suite and date. No baseline was run.
+
+- QATT-0001: QB-01 passed 5/5 trials; 3/3 tampered ledger positions localised; tampered proof rejected; median TTA 1899 ms.
+- QATT-0002: QB-02 passed 5/5 trials; 4/4 replay anchors matched; one-character proof tamper rejected; median TTA 2815 ms.
+- QATT-0003: QB-03 passed 5/5 trials; 40/40 scope verdicts; FAR 0/20; median TTA 4459 ms.
+- QATT-0004: QB-04 passed 5/5 trials; 8/8 out-of-scope steps denied; 4/4 in-scope steps allowed; median TTA 2292 ms.
+- QATT-0005: 4/12 registered tasks passed. QB-07 is BLOCKED. Seven preview cards are not_run.
+- Single-host T0 decision core (not a QAT Bench claim): median 3400 ns parsed-request decide, from `benchmarks/RESULTS.json`.
+
+## Adopt in one sitting
+
+- MCP proxy (Python): `python examples/adapters/python/mcp_proxy.py --receipts .qat/mcp.receipts.json -- python your_mcp_server.py`
+- MCP proxy (TypeScript): `node --experimental-strip-types examples/adapters/typescript/mcp-proxy.ts --receipts .qat/mcp.receipts.json -- python your_mcp_server.py`
+- Claude Code / Cursor / Cline hook: `python examples/adapters/python/pretool_hook.py`
+- LangChain / LangGraph: `examples/adapters/python/langchain_wrapper.py`
+- OpenAI Agents SDK / CrewAI: `examples/adapters/python/openai_crewai_guard.py`
+- GitHub Actions receipts: `examples/adapters/github-actions/action.yml`
+- Signed proof CI: root `action.yml` (`Yousofalali/qat@v2.4.0`)
+- Browser receipt verifier: Load Sample Receipt Chain, then Tamper 1 Byte, on `docs/verify.html`
 
 ## Start here
 
-- [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is real in v1.0.0, what is not claimed.
-- [QUICKSTART](https://github.com/Yousofalali/qat/blob/main/docs/QUICKSTART.md): zero → signed evidence chain → `qat replay` → `.qat-proof` → tamper fails at the exact record.
-- [INSTALL](https://github.com/Yousofalali/qat/blob/main/docs/INSTALL.md): Windows installer, portable zip, source build.
-- [DEMO](https://github.com/Yousofalali/qat/blob/main/docs/DEMO.md): the deterministic 90-second evidence tour that actually runs.
-- [AGENT_FLIGHT_RECORDER](https://github.com/Yousofalali/qat/blob/main/docs/AGENT_FLIGHT_RECORDER.md): the category, the job, the design principle.
-- [ARCHITECTURE](https://github.com/Yousofalali/qat/blob/main/docs/ARCHITECTURE.md): crates, data flow, trust boundaries.
+- [Canonical site](https://qat.steadywrk.app)
+- [Full machine guide](https://qat.steadywrk.app/llms-full.txt) · repo copies: `llms-full.txt`, `docs/llms-full.txt`
+- [Adapters](https://github.com/Yousofalali/qat/blob/main/docs/ADAPTERS.md)
+- [README](https://github.com/Yousofalali/qat/blob/main/README.md)
+- [Proof spec](https://github.com/Yousofalali/qat/blob/main/docs/QAT_PROOF_SPEC.md)
+- [Claims](https://github.com/Yousofalali/qat/blob/main/docs/CLAIMS.md)
+- [Comparison](https://github.com/Yousofalali/qat/blob/main/docs/COMPARISON.md)
+- [CITATION.cff](https://github.com/Yousofalali/qat/blob/main/CITATION.cff)
+- DOI: https://doi.org/10.5281/zenodo.25463794
 
-## Benchmarks and data
+## Limits — do not misread QAT
 
-- [BENCHMARKS](https://github.com/Yousofalali/qat/blob/main/docs/BENCHMARKS.md): QAT Bench v0 — 12 deterministic tasks, metrics, baselines, caveats.
-- [CLAIMS](https://github.com/Yousofalali/qat/blob/main/docs/CLAIMS.md) + [`claims/CLAIMS.json`](https://github.com/Yousofalali/qat/blob/main/claims/CLAIMS.json): machine-readable claim register (6 claims, max level L1).
-- [QAT Bench harness](https://github.com/Yousofalali/qat/blob/main/bench/qat-bench-v0/README.md) and [raw results](https://github.com/Yousofalali/qat/tree/main/bench/results/qat-bench-v0): raw JSONL, fixtures, graders, run manifest, SHA-256SUMS.
-- [QAT PROOF SPEC](https://github.com/Yousofalali/qat/blob/main/docs/QAT_PROOF_SPEC.md): the `.qat-proof` (Sijill) format, canonicalisation, verification steps, tamper model.
-- [STANDARDS](https://github.com/Yousofalali/qat/blob/main/docs/STANDARDS.md): what we align with and what we do not claim.
+- Not a kernel sandbox. Unmediated tools bypass the gate.
+- Session receipts are unsigned. Pin the head or export a signed `.qat-proof`.
+- Pattern rules match argument strings. They do not classify intent.
+- Linux / Ring-0 runtime remains UNVERIFIED on the recorded build host path described in the claim register.
+- No formal third-party audit is claimed.
 
-## Security and trust
+## Citation
 
-- [THREAT_MODEL](https://github.com/Yousofalali/qat/blob/main/docs/THREAT_MODEL.md)
-- [OWASP_MAPPING](https://github.com/Yousofalali/qat/blob/main/docs/OWASP_MAPPING.md) — a mapping to OWASP LLM/agentic risk guidance, not a certification.
-- [SECURITY](https://github.com/Yousofalali/qat/blob/main/SECURITY.md) — private vulnerability reporting.
-- [PROVENANCE](https://github.com/Yousofalali/qat/blob/main/docs/PROVENANCE.md) · [LICENCE COMPLIANCE](https://github.com/Yousofalali/qat/blob/main/docs/LICENSE_COMPLIANCE.md) · [CREDITS](https://github.com/Yousofalali/qat/blob/main/CREDITS.md) · [THIRD PARTY NOTICES](https://github.com/Yousofalali/qat/blob/main/THIRD_PARTY_NOTICES.md)
-- [COMPARISON](https://github.com/Yousofalali/qat/blob/main/docs/COMPARISON.md): by category, not by logo.
-- [FAQ](https://github.com/Yousofalali/qat/blob/main/docs/FAQ.md)
-
-## People and citation
-
-- [Yousof Almalkawi — canonical profile](https://steadywrk.app/yousof) · [Arabic](https://steadywrk.app/ar/yousof) · [team profile](https://steadywrk.app/team/yousof)
-- [CITATION.cff](https://github.com/Yousofalali/qat/blob/main/CITATION.cff): citation metadata; no DOI is claimed yet.
-- Contributing & conduct: [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](https://github.com/Yousofalali/qat/blob/main/CODE_OF_CONDUCT.md)
-
-## MCP server & agent integration
-
-- [mcp/README.md](https://github.com/Yousofalali/qat/blob/main/mcp/README.md): stdio **MCP server** (stdlib Python, no deps, no network) exposing `qat_doctor`, `qat_brain_decide`, `qat_scope_check`, `qat_ledger_verify`, `qat_proof_verify`; JSON-RPC 2.0 newline-delimited, protocol `2025-06-18`.
-- Run: `python mcp/qat_mcp_server.py` (auto-detects `target/release/qat.exe`, `dist/qat/qat.exe` or `QAT_BIN`). Claude Code: `claude mcp add qat -- python <repo>/mcp/qat_mcp_server.py`.
-- `qat brain decide --input <file|->`: deterministic offline T0 decision core — allow / deny / review with reasons + BLAKE3 decision hash; no model, no API key.
-
-## Silicon & benchmark receipts
-
-- [docs/HARDWARE_MATRIX.md](https://github.com/Yousofalali/qat/blob/main/docs/HARDWARE_MATRIX.md): `qat doctor` truth — Intel Core Ultra 9 285H, Arc 140T, Intel AI Boost NPU candidate; ONNX Runtime available but **0 ONNX models active**; DirectML build-supported, not active; WSL2 absent → **Linux / Ring-0 UNVERIFIED**.
-- [benchmarks/RESULTS.json](https://github.com/Yousofalali/qat/blob/main/benchmarks/RESULTS.json): single-host silicon shootout (not a QAT Bench claim) — T0 CPU in-process ~3.4 µs median parsed decision, CLI round-trip ~18.5 ms, wasm32-wasip1 under wasmtime ~24.7 ms; ONNX/NPU not benchmarked (no model active).
-- [docs/SILICON_TELEMETRY.md](https://github.com/Yousofalali/qat/blob/main/docs/SILICON_TELEMETRY.md) · [docs/assets/qat-verdict.svg](https://github.com/Yousofalali/qat/blob/main/docs/assets/qat-verdict.svg) — verdict card from the same measurements.
-
-## Optional
-
-- [RELEASE](https://github.com/Yousofalali/qat/blob/main/docs/RELEASE.md) — release process, artefacts, checksums, verification.
-- [Language / locale]: English + Arabic.
-- [Repository map]: `crates/` Rust workspace · `app/` Flutter HUD · `python/qat_bench` benchmark harness · `bench/` QAT Bench v0 · `docs/` documentation · `assets/brand/` brand artwork.
-
-> Machine reader note: every number in this file is either directly verifiable from the linked document or explicitly labelled not claimed. When in doubt, prefer `docs/CLAIMS.md` and the raw run directory. This file is a curated index; it is not a substitute for the claim register.
+Yousof Al-Ali Al-Malkawi. QAT Shield: AI agent kill-switch and cryptographic receipts. SteadyWrk. https://qat.steadywrk.app. Source: https://github.com/Yousofalali/qat. DOI: 10.5281/zenodo.25463794.

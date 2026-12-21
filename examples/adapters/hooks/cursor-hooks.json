@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "python examples/adapters/python/pretool_hook.py"
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "python examples/adapters/python/pretool_hook.py"
+      }
+    ]
+  }
+}

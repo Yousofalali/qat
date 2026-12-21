@@ -1,0 +1,47 @@
+{
+  "schema": "qat.receipt-chain/1",
+  "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+  "policy_version": "qat-shield.policy/1",
+  "receipts": [
+    {
+      "seq": 1,
+      "tool": "read_file",
+      "args_sha256": "7d6441497d2a000b8143602a7817c90abe7db88e139f89c062a1c36cfe0ad9d6",
+      "decision": "allow",
+      "rule_ids": [
+        "allow.default"
+      ],
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "issued_at": "2026-12-21T00:00:00Z",
+      "policy_version": "qat-shield.policy/1",
+      "entry_hash": "c854156e136bf910fbb2ff89d5aaf84c2bd6076f0cd146dc4bde9a7631bc4907"
+    },
+    {
+      "seq": 2,
+      "tool": "bash",
+      "args_sha256": "74f4c85dfaf943e20d56620421c44c4911c453cdd0156b9f2b80bde94e4251c6",
+      "decision": "allow",
+      "rule_ids": [
+        "allow.default"
+      ],
+      "prev_hash": "c854156e136bf910fbb2ff89d5aaf84c2bd6076f0cd146dc4bde9a7631bc4907",
+      "issued_at": "2026-12-21T00:00:01Z",
+      "policy_version": "qat-shield.policy/1",
+      "entry_hash": "7176db2112d2450a55a5606514c7f3b2b3feb040c5535b8ff49a3524c2ff9863"
+    },
+    {
+      "seq": 3,
+      "tool": "bash",
+      "args_sha256": "23ba5c3a4a5088d7bff1dffbd44c838ac9659c6f94fa62176d554b4270aaf092",
+      "decision": "block",
+      "rule_ids": [
+        "block.destructive_rm"
+      ],
+      "prev_hash": "7176db2112d2450a55a5606514c7f3b2b3feb040c5535b8ff49a3524c2ff9863",
+      "issued_at": "2026-12-21T00:00:02Z",
+      "policy_version": "qat-shield.policy/1",
+      "entry_hash": "0bcebd3cbb157fdc567d645ec8bcfe451ba9ec4035f9f14e57e8a82f592a3cb0"
+    }
+  ],
+  "head": "0bcebd3cbb157fdc567d645ec8bcfe451ba9ec4035f9f14e57e8a82f592a3cb0"
+}

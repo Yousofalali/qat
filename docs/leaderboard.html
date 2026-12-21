@@ -360,6 +360,169 @@ tbody tr:last-child td { border-bottom: 0; }
   * { transition-duration: .01ms !important; }
 }
 </style>
+<link rel="canonical" href="https://qat.steadywrk.app/leaderboard.html" />
+<meta property="og:url" content="https://qat.steadywrk.app/leaderboard.html" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://steadywrk.app/#organization",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
+      "url": "https://steadywrk.app/",
+      "founder": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
+      "worksFor": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "knowsAbout": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic agent receipts",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": [
+        "QAT",
+        "قَطّ"
+      ],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
+      "codeRepository": "https://github.com/Yousofalali/qat",
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "2.4.0",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "publisher": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "keywords": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic receipts",
+        "SHA-256",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
+      "inLanguage": [
+        "en",
+        "ar"
+      ],
+      "url": "https://qat.steadywrk.app"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qat.steadywrk.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is QAT a sandbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/leaderboard.html#techarticle",
+      "headline": "leaderboard.html",
+      "url": "https://qat.steadywrk.app/leaderboard.html",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "isPartOf": {
+        "@id": "https://qat.steadywrk.app/#article"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to leaderboard</a>

@@ -11,6 +11,9 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **GEO / citation layer** — canonical `llms.txt` and `llms-full.txt` at the repo root and in `docs/`, `docs/robots.txt`, `docs/sitemap.xml`, JSON-LD on `docs/*.html`, refreshed `.well-known/agent.json` and `.well-known/mcp.json`, and `CITATION.cff` pointing at https://qat.steadywrk.app.
+- **Drop-in adapters** — `examples/adapters/` ships tested MCP proxies (Python and TypeScript), a Claude Code / Cursor / Cline pre-tool hook, LangChain / LangGraph and OpenAI Agents / CrewAI guards, and a GitHub Action that verifies a SHA-256 receipt chain.
+- **Browser receipt verifier** — `docs/verify.html` can load a sample `qat.receipt-chain/1` and flip from PASS to TAMPER DETECTED after a one-byte edit, using `crypto.subtle.digest('SHA-256', …)` with no server.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 - **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.

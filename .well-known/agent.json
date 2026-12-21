@@ -1,30 +1,37 @@
 {
   "schema_version": 1,
   "manifest_kind": "pragmatic-static-discovery",
-  "name": "QAT — the open Agent Flight Recorder",
-  "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verifiable offline. Interactive tools are exposed through a local stdio MCP server; QAT is not a hosted agent service.",
-  "version": "1.1.0",
-  "homepage": "https://yousofalali.github.io/qat/",
+  "name": "QAT Shield",
+  "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline. QAT is not a hosted agent service.",
+  "version": "2.4.0",
+  "homepage": "https://qat.steadywrk.app",
   "repository": "https://github.com/Yousofalali/qat",
-  "documentation": "https://github.com/Yousofalali/qat#readme",
+  "documentation": "https://qat.steadywrk.app/llms-full.txt",
   "maintainer": {
-    "name": "Yousof Almalkawi",
-    "url": "https://steadywrk.app/yousof",
-    "organization": "STEADYWRK",
+    "name": "Yousof Al-Ali Al-Malkawi",
+    "url": "https://yousof.steadywrk.app",
+    "organization": "SteadyWrk",
     "organization_url": "https://steadywrk.app/"
   },
   "sameAs": [
+    "https://qat.steadywrk.app",
     "https://github.com/Yousofalali/qat",
-    "https://steadywrk.app/yousof"
+    "https://yousofalali.github.io/qat/"
   ],
   "interfaces": {
     "mcp": {
       "transport": "stdio",
       "manifest": "./mcp.json",
-      "server": "mcp/qat_mcp_server.py"
+      "server": "mcp/qat_mcp_server.py",
+      "proxy_python": "examples/adapters/python/mcp_proxy.py",
+      "proxy_typescript": "examples/adapters/typescript/mcp-proxy.ts"
     },
     "cli": {
       "entrypoint": "qat --help"
+    },
+    "browser_receipt_verifier": {
+      "url": "https://qat.steadywrk.app/verify.html",
+      "kind": "zero-dependency Web Crypto SHA-256 receipt-chain verifier"
     },
     "browser_playground": {
       "url": "https://yousofalali.github.io/qat/",
@@ -38,11 +45,20 @@
     "qat_ledger_verify",
     "qat_proof_verify"
   ],
+  "adapters": [
+    "mcp-proxy-python",
+    "mcp-proxy-typescript",
+    "claude-code-cursor-cline-hook",
+    "langchain-langgraph-wrapper",
+    "openai-agents-crewai-guard",
+    "github-actions-receipt-verify"
+  ],
   "not_claimed": [
     "no hosted endpoint or remote MCP endpoint",
     "no authentication-free remote service",
     "no A2A protocol server or A2A conformance",
-    "no AG-UI conformance"
+    "no AG-UI conformance",
+    "not a kernel sandbox"
   ],
   "notes": [
     "Pragmatic static discovery descriptor, not an A2A Agent Card and not a claim of conformance to any published agent-discovery specification.",

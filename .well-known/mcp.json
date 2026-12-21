@@ -2,8 +2,8 @@
   "schema_version": 1,
   "manifest_kind": "pragmatic-static-discovery",
   "name": "qat",
-  "title": "QAT — the open Agent Flight Recorder",
-  "description": "Local stdio MCP server for QAT: deterministic offline T0 decisions, default-deny capability checks, evidence-ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0 only — no hosted endpoint, no network, no credentials.",
+  "title": "QAT Shield — MCP runtime gate and receipt verifier",
+  "description": "Local stdio MCP surfaces for QAT: a read-only MCP server for T0 decisions and proof verification, plus drop-in MCP proxies that gate tools/call and write SHA-256 receipts. No hosted endpoint, no network credentials.",
   "version": "2.4.0",
   "transport": "stdio",
   "command": "python",
@@ -13,36 +13,42 @@
     "QAT_BIN": "optional path to qat or qat.exe; otherwise PATH and the local build tree"
   },
   "mcp_protocol_version": "2025-06-18",
+  "proxies": {
+    "python": "examples/adapters/python/mcp_proxy.py",
+    "typescript": "examples/adapters/typescript/mcp-proxy.ts",
+    "signed_cli": "qat proxy --auto-scope -- <server command>"
+  },
   "tools": [
     {
       "name": "qat_doctor",
-      "description": "Run qat doctor and return the host capability report (ledger, wasm32-wasip2, HUD, WSL2/Ring-0 status). Read-only."
+      "description": "Run qat doctor and return the host capability report. Read-only."
     },
     {
       "name": "qat_brain_decide",
-      "description": "Run the deterministic offline T0 decision core on a request object: allow | deny | review with reasons, policy_version and decision_hash. No model, no network."
+      "description": "Deterministic offline T0 decision: allow | deny | review with reasons and decision_hash."
     },
     {
       "name": "qat_scope_check",
-      "description": "Ask the default-deny capability engine whether {operation, target} is allowed by the local scope tokens. Read-only."
+      "description": "Default-deny capability check for {operation, target}. Read-only."
     },
     {
       "name": "qat_ledger_verify",
-      "description": "Verify the local evidence ledger (hash chain, signatures, parent DAG). Read-only."
+      "description": "Verify the local evidence ledger. Read-only."
     },
     {
       "name": "qat_proof_verify",
-      "description": "Verify a .qat-proof (Sijill) bundle offline. Read-only."
+      "description": "Verify a .qat-proof bundle offline. Read-only."
     }
   ],
-  "homepage": "https://yousofalali.github.io/qat/",
+  "homepage": "https://qat.steadywrk.app",
   "repository": "https://github.com/Yousofalali/qat",
   "documentation": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md",
   "license": "Apache-2.0",
   "hosted_endpoint": null,
+  "maintainer": "Yousof Al-Ali Al-Malkawi",
   "notes": [
     "Pragmatic static discovery manifest for humans and crawlers. It is not a claim of conformance to any published .well-known/MCP specification.",
-    "QAT exposes no hosted or remote MCP endpoint and no authless remote service. Start the server as a local stdio process from the repository root; it invokes local read-only qat commands and makes no network requests.",
-    "Protocol version 2025-06-18 is the revision the server advertises in initialize; no 2026-07-28 conformance is claimed."
+    "QAT exposes no hosted or remote MCP endpoint. Start the server or proxy as a local stdio process.",
+    "Protocol version 2025-06-18 is the revision the read-only server advertises; no 2026-07-28 conformance is claimed."
   ]
 }

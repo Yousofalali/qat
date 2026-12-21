@@ -1,0 +1,39 @@
+# Composite GitHub Action: verify a QAT SHA-256 receipt chain offline.
+name: QAT Receipt Chain Verify
+description: Recompute a qat.receipt-chain/1 SHA-256 chain and fail the job on TAMPER DETECTED.
+author: Yousof Al-Ali Al-Malkawi
+branding:
+  icon: shield
+  color: green
+inputs:
+  chain:
+    description: Path to the qat.receipt-chain/1 JSON file.
+    required: true
+outputs:
+  status:
+    description: PASS or TAMPER DETECTED
+    value: ${{ steps.verify.outputs.status }}
+  head:
+    description: Last entry_hash when verification passes.
+    value: ${{ steps.verify.outputs.head }}
+runs:
+  using: composite
+  steps:
+    - name: Verify receipt chain
+      id: verify
+      shell: bash
+      env:
+        QAT_CHAIN: ${{ inputs.chain }}
+      run: |
+        set -euo pipefail
+        python3 examples/adapters/python/verify_chain.py "${QAT_CHAIN}" | tee "${RUNNER_TEMP}/qat-receipt-verify.json"
+        python3 - <<'PY'
+        import json, os, pathlib
+        report = json.loads(pathlib.Path(os.environ["RUNNER_TEMP"], "qat-receipt-verify.json").read_text())
+        out = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+        with out.open("a", encoding="utf-8") as fh:
+            fh.write(f"status={report['status']}\n")
+            fh.write(f"head={report.get('head') or ''}\n")
+        if not report.get("ok"):
+            raise SystemExit("TAMPER DETECTED")
+        PY
