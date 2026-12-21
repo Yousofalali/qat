@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>QAT — Read the decision terrain</title>
-<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) on four attack presets in the browser. Default-deny verdicts, gate traces and a session hash chain. No install, no server, no API key." />
+<title>QAT Shield — decide the tool call, keep the SHA-256 receipt</title>
+<meta name="description" content="QAT Shield is the runtime kill-switch for AI agents and MCP servers. This page runs the real qat-brain T0 core in WebAssembly: default-deny verdicts, gate traces, and a SHA-256 session hash chain. No install, no server, no API key." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
+<link rel="canonical" href="https://qat.steadywrk.app/" />
+<meta property="og:title" content="QAT Shield — runtime kill-switch and SHA-256 receipt chain" />
+<meta property="og:url" content="https://qat.steadywrk.app/" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
 /* QAT v2.1.0 — Decision Field design system. Inline by design: three pages, no build step. */
@@ -242,11 +245,12 @@ details[open] > summary::before { content: "−"; }
 
 
 /* Index — full-viewport decision field */
-body.home { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+body.home { min-height: 100dvh; height: auto; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; }
 body.home .topbar { flex: 0 0 auto; }
 body.home .microbar { flex: 0 0 auto; }
+body.home .flagship { flex: 0 0 auto; }
 .home-shell {
-  flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto;
+  flex: 0 0 auto; min-height: calc(100dvh - 108px); width: 100%; max-width: 1800px; margin: 0 auto;
   padding: 22px 28px 15px; display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
   gap: 24px 36px; outline: none;
 }
@@ -418,6 +422,15 @@ body.home .microbar { flex: 0 0 auto; }
   .stage-coords .live { display: none; }
 }
 
+.flagship { position: relative; z-index: 2; padding: 28px 28px 40px; border-top: 1px solid var(--line); background: rgba(3,4,6,.78); }
+.flagship h2 { margin: 0 0 10px; font-size: 22px; font-weight: 560; }
+.flagship p, .flagship li { color: var(--ink-2); max-width: 78ch; }
+.flagship pre { overflow: auto; padding: 14px; border: 1px solid var(--line); background: rgba(2,4,6,.7); color: #d7ece8; font: 12px/1.5 var(--mono); }
+.flagship table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0 18px; }
+.flagship th, .flagship td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.flagship .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.flagship .card { padding: 14px; border: 1px solid var(--line); background: rgba(5,8,11,.7); }
+@media (max-width: 860px) { .flagship .grid3 { grid-template-columns: 1fr; } .flagship { padding: 20px 14px 28px; } }
 </style>
 </head>
 <body class="home">
@@ -427,27 +440,29 @@ body.home .microbar { flex: 0 0 auto; }
   <a class="brand" href="index.html" aria-label="QAT home">
     <span class="brand-sigil" aria-hidden="true"></span>
     <span class="brand-word">QAT</span>
-    <span class="brand-sub">AGENT FLIGHT RECORDER</span>
+    <span class="brand-sub">QAT SHIELD · MCP KILL-SWITCH</span>
   </a>
   <nav class="topnav" aria-label="Primary">
     <a href="index.html" aria-current="page"><span class="n">01</span>Decide</a>
     <a href="verify.html"><span class="n">02</span>Verify</a>
     <a href="arena.html"><span class="n">03</span>Arena</a>
+    <a href="enterprise.html"><span class="n">04</span>Enterprise</a>
   </nav>
   <div class="top-actions">
     <span class="local-pill"><i></i>LOCAL WASM</span>
     <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
     <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v2.4.0" rel="noopener">Release v2.4.0 ↗</a>
-    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    <a class="top-link" href="https://qat.steadywrk.app" rel="noopener">qat.steadywrk.app ↗</a>
+    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">Yousof ↗</a>
     <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
   </div>
 </header>
 
 <main id="main" class="home-shell" tabindex="-1">
   <section class="home-copy" aria-labelledby="home-title">
-    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
-    <h1 id="home-title" class="reveal">Read the<br /><span class="outline">terrain.</span></h1>
-    <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose an intrusion — the envelope answers with a verdict, reasons, and a hash you can trace.</p>
+    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">LOCAL WASM</span></div>
+    <h1 id="home-title" class="reveal">Deny the call.<br /><span class="outline">Keep the hash.</span></h1>
+    <p class="home-lede reveal">QAT Shield is the runtime kill-switch for MCP tool calls. This tab runs the real <code>qat-brain</code> T0 core. Choose a call — the gate answers with allow or deny, reasons, and a decision hash you can trace.</p>
     <div class="preset-head">
       <span class="label">Attack presets</span>
       <span class="preset-count">04 vectors <span class="sep">/</span> live</span>
@@ -483,9 +498,9 @@ body.home .microbar { flex: 0 0 auto; }
   <section class="home-console reveal" id="playground" aria-labelledby="playground-title">
     <div class="stage-top">
       <h2 id="playground-title">01 / Live decision field</h2>
-      <span class="stage-coords">AQABA <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
+      <span class="stage-coords">GATE <i>·</i> RECEIPT <span class="live"><i></i>LOCAL</span></span>
     </div>
-    <div class="stage-north" aria-hidden="true"><span>29°31′46″N</span><i></i><span>35°00′18″E</span></div>
+    <div class="stage-north" aria-hidden="true"><span>T0 CORE</span><i></i><span>SHA-256 CHAIN</span></div>
 
     <div class="result-card" id="resultCard" data-verdict="deny" aria-live="polite" aria-atomic="false">
       <div class="result-top">
@@ -521,17 +536,54 @@ body.home .microbar { flex: 0 0 auto; }
   </section>
 </main>
 
+<section class="flagship" id="shield" aria-labelledby="shield-title">
+  <p class="kicker">QAT Shield · Apache-2.0 · v2.4.0</p>
+  <h2 id="shield-title">Agent tool call → policy kill-switch → SHA-256 receipt chain → offline verifier</h2>
+  <p>QAT Shield evaluates each mediated MCP <code>tools/call</code> before the child server sees it. A deny returns JSON-RPC <code>-32001</code>. Every decision is a signed ledger node with a SHA-256 digest of the canonical preimage. <code>qat proof verify</code> and <a href="verify.html">verify.html</a> recompute the chain with no account.</p>
+  <div class="grid3">
+    <article class="card"><h3>Kill-switch</h3><p><code>qat proxy --auto-scope</code> allows workspace read / list / recon. Write, execute, and path escape deny. The child never receives a blocked call.</p></article>
+    <article class="card"><h3>Receipt chain</h3><p>BLAKE3 id, SHA-256 content digest, Ed25519 signature, <code>prev_hash</code>. Raw arguments are stored as digests, not plaintext.</p></article>
+    <article class="card"><h3>Independent verifier</h3><p>Drop a <code>.qat-proof</code> on <a href="verify.html">verify.html</a>. One covered byte fails SHA-256, BLAKE3, and the bundle seal.</p></article>
+  </div>
+  <!-- claims:ignore:start -->
+  <p>Recorded on Linux x64, 2026-12-21 UTC, <code>qat 2.4.0</code>:</p>
+  <pre>qat demo --catch-escape
+requests 6 · allowed 2 · blocked 4
+BLOCKED write_file · BLOCKED run_shell
+qat proof verify → ok: true · 6 records
+one-byte tamper → ok: false · SHA-256 digest does not match
+
+qat proxy --auto-scope
+allowed read_file
+blocked write_file and run_shell
+child log contained only the allowed read</pre>
+  <!-- claims:ignore:end -->
+  <table>
+    <thead><tr><th>Question</th><th>Typical vendor log</th><th>QAT Shield receipt chain</th></tr></thead>
+    <tbody>
+      <tr><td>Did the destructive call run?</td><td>Often reconstructed after the fact</td><td>Deny is issued before the child sees the call</td></tr>
+      <tr><td>Can a third party check without the vendor?</td><td>Usually needs the vendor console</td><td><code>qat proof verify</code> runs offline on the file</td></tr>
+      <tr><td>What if one field is edited?</td><td>Depends on pipeline controls the reader cannot see</td><td>SHA-256, BLAKE3, Ed25519, and the bundle seal fail</td></tr>
+    </tbody>
+  </table>
+  <pre>cargo build --release -p qat-cli --locked
+./target/release/qat demo --catch-escape --home ./.qat-demo --proof-out ./session.qat-proof
+./target/release/qat proof verify ./session.qat-proof
+qat proxy --auto-scope --workspace . --proof-out session.qat-proof -- &lt;mcp-server&gt;</pre>
+  <p>Limits: not a kernel sandbox; tamper-evident, not tamper-proof; pin <code>--public-key</code>. Maintainer: Yousof Al-Ali Al-Malkawi, SteadyWrk, Jordan. <a href="https://qat.steadywrk.app">https://qat.steadywrk.app</a> · <a href="enterprise.html">enterprise</a> · <a href="../README.md">README</a>.</p>
+</section>
+
 <nav class="microbar" aria-label="Field notes and project links">
-  <span class="coords"><span class="dot">◆</span> 29.532°N 35.006°E — Aqaba bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
+  <span class="coords"><span class="dot">◆</span> QAT Shield · SHA-256 receipt chain · offline verify</span>
   <span class="micro-links">
+    <a href="verify.html">Verify</a>
+    <a href="enterprise.html">Enterprise</a>
     <a href="CLAIMS.md">Claims</a>
-    <a href="HARDWARE_MATRIX.md">Hardware</a>
     <a href="QAT_PROOF_SPEC.md">Spec</a>
-    <a href="leaderboard.html">ProofBench</a>
-    <a href="alliance.html">Alliance</a>
+    <a href="https://qat.steadywrk.app">qat.steadywrk.app</a>
     <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
     <a href="https://github.com/Yousofalali/qat/releases/tag/v2.4.0" rel="noopener">v2.4.0</a>
-    <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+    <a href="https://steadywrk.app/yousof" rel="noopener">Yousof Al-Ali Al-Malkawi</a>
   </span>
 </nav>
 
@@ -633,7 +685,7 @@ body.home .microbar { flex: 0 0 auto; }
 
 <script src="wasm/wasi_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT Shield — decision-field canvas, command palette, inspector drawers. */
 (function () {
   'use strict';
 
@@ -642,9 +694,9 @@ body.home .microbar { flex: 0 0 auto; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
-     canyon massif (gold). Static contours are cached once; only two
-     sonar contours and markers animate. rAF pauses when the tab hides.
+     Procedural 2.5D field: cool contours meet warm contours. Static
+     contours are cached once; only two sonar contours and markers
+     animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
   (function terrain() {
     var canvas = doc.getElementById('terrain');
@@ -666,14 +718,14 @@ body.home .microbar { flex: 0 0 auto; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = cool basin, positive = warm plateau.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
       var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
       var basin = 1 - smooth(.22, 1.04, bd);
       var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
-      var aqaba = -.88 * basin + shelf;
+      var basinTerm = -.88 * basin + shelf;
 
       var px = (u - .80) / .25, py = (v - .29) / .25;
       var pd = Math.sqrt(px * px + py * py);
@@ -682,9 +734,9 @@ body.home .microbar { flex: 0 0 auto; }
       var cdist = Math.abs(v - canyonV);
       var canyon = (1 - smooth(.010, .042, cdist)) * smooth(.52, .65, u) * plateau;
       var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
-      var petra = plateau * (.63 + ripple) - canyon * .54;
+      var plateauTerm = plateau * (.63 + ripple) - canyon * .54;
 
-      return aqaba + petra;
+      return basinTerm + plateauTerm;
     }
 
     function buildHeights() {
@@ -762,13 +814,13 @@ body.home .microbar { flex: 0 0 auto; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Cool basin contours, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
         traceLevel(sctx, bathy[i], 1);
       }
-      // Petra — sandstone contours, gold.
+      // Warm plateau contours, gold.
       var sand = [.08, .18, .28, .38, .48, .58];
       for (var k = 0; k < sand.length; k++) {
         sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
@@ -818,8 +870,8 @@ body.home .microbar { flex: 0 0 auto; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
-      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      drawMarker(t, .43, .31, 'POLICY GATE', 'rgba(0, 240, 255, .78)', .68, 'DENY BEFORE DISPATCH');
+      drawMarker(t, .80, .29, 'RECEIPT CHAIN', 'rgba(229, 193, 88, .82)', .68, 'SHA-256 · ED25519');
       frames++;
     }
 

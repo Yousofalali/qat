@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>QAT — Trace the evidence · offline proof verifier</title>
-<meta name="description" content="Drop a signed QAT .qat-proof. The real qat-verify-wasm Rust verifier recomputes canonical JSON, BLAKE3/SHA-256 ids, Ed25519 signatures, the hash chain, parent DAG and bundle seal in the browser, then lets you explore the Merkle-DAG and scrub through time." />
+<title>QAT Shield — offline SHA-256 proof verifier</title>
+<meta name="description" content="Drop a signed QAT Shield .qat-proof. The real qat-verify-wasm verifier recomputes canonical JSON, BLAKE3 and SHA-256 ids, Ed25519 signatures, the hash chain, parent DAG and bundle seal in the browser." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
+<link rel="canonical" href="https://qat.steadywrk.app/verify.html" />
+<meta property="og:title" content="QAT Shield — independent offline verifier" />
+<meta property="og:url" content="https://qat.steadywrk.app/verify.html" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
 /* QAT v2.1.0 — Decision Field design system. Inline by design: three pages, no build step. */
@@ -565,6 +568,11 @@ body.verify { overflow-x: hidden; }
   .et-facts dd { margin-bottom: 5px; }
 }
 
+.flagship { position: relative; z-index: 2; padding: 28px; border-top: 1px solid var(--line); background: rgba(3,4,6,.78); }
+.flagship h2 { margin: 0 0 10px; font-size: 22px; font-weight: 560; }
+.flagship p { color: var(--ink-2); max-width: 78ch; }
+.flagship pre { overflow: auto; padding: 14px; border: 1px solid var(--line); background: rgba(2,4,6,.7); color: #d7ece8; font: 12px/1.5 var(--mono); }
+@media (max-width: 720px) { .flagship { padding: 20px 14px; } }
 </style>
 </head>
 <body class="verify">
@@ -574,18 +582,20 @@ body.verify { overflow-x: hidden; }
   <a class="brand" href="index.html" aria-label="QAT home">
     <span class="brand-sigil" aria-hidden="true"></span>
     <span class="brand-word">QAT</span>
-    <span class="brand-sub">AGENT FLIGHT RECORDER</span>
+    <span class="brand-sub">QAT SHIELD · OFFLINE VERIFIER</span>
   </a>
   <nav class="topnav" aria-label="Primary">
     <a href="index.html"><span class="n">01</span>Decide</a>
     <a href="verify.html" aria-current="page"><span class="n">02</span>Verify</a>
     <a href="arena.html"><span class="n">03</span>Arena</a>
+    <a href="enterprise.html"><span class="n">04</span>Enterprise</a>
   </nav>
   <div class="top-actions">
     <span class="local-pill"><i></i>LOCAL WASM</span>
     <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
     <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v2.4.0" rel="noopener">Release v2.4.0 ↗</a>
-    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    <a class="top-link" href="https://qat.steadywrk.app" rel="noopener">qat.steadywrk.app ↗</a>
+    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">Yousof ↗</a>
     <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
   </div>
 </header>
@@ -594,9 +604,9 @@ body.verify { overflow-x: hidden; }
   <header class="page-head reveal">
     <div class="page-head-copy">
       <p class="eyebrow"><span class="bar"></span><span><span class="idx">02</span> / Proof laboratory</span><span class="head-tag">Offline verifier</span></p>
-      <h1>Trace the <span class="outline">evidence.</span></h1>
+      <h1>Verify the <span class="outline">receipt.</span></h1>
     </div>
-    <p class="page-lede">A signed <code>.qat-proof</code> lands here. The real <code>qat_verify.wasm</code> recomputes every record, digest, signature and parent link in this tab — then lets you step through the causality.</p>
+    <p class="page-lede">A signed QAT Shield <code>.qat-proof</code> lands here. The real <code>qat_verify.wasm</code> recomputes every SHA-256 digest, BLAKE3 id, Ed25519 signature and parent link in this tab. One covered byte fails.</p>
   </header>
 
   <div class="verify-layout">
@@ -759,6 +769,22 @@ body.verify { overflow-x: hidden; }
   </div>
 </main>
 
+<section class="flagship" id="independent-verifier" aria-labelledby="verifier-title">
+  <p class="kicker">Independent offline verifier</p>
+  <h2 id="verifier-title">The reader does not need the operator’s ledger, keys, or cloud.</h2>
+  <p>QAT Shield writes a <code>qat-sijill/1</code> bundle. This page loads <code>qat_verify.wasm</code>, recomputes canonical preimages, checks SHA-256 and BLAKE3, verifies Ed25519, walks <code>prev_hash</code> and the parent DAG, and checks the bundle seal. The same checks run as <code>qat proof verify</code>.</p>
+  <!-- claims:ignore:start -->
+  <pre>qat proof verify session.qat-proof
+→ ok: true
+
+flip one covered byte in record 1
+qat proof verify session.tampered.qat-proof
+→ ok: false
+→ SHA-256 digest does not match the canonical preimage</pre>
+  <!-- claims:ignore:end -->
+  <p>Without a pinned key, a pass means the proof is self-consistent under the embedded ledger public key. Pin the key out of band when identity matters: <code>qat proof verify proof.qat-proof --public-key &lt;64-hex&gt;</code>. Spec: <a href="QAT_PROOF_SPEC.md">QAT_PROOF_SPEC.md</a>. Product: <a href="https://qat.steadywrk.app">https://qat.steadywrk.app</a>. Maintainer: Yousof Al-Ali Al-Malkawi, SteadyWrk, Jordan.</p>
+</section>
+
 <nav class="microbar" aria-label="Project links">
   <span class="coords"><span class="dot">◆</span> qat_verify.wasm · wasm32-wasip1 · no network after load</span>
   <span class="micro-links">
@@ -769,7 +795,9 @@ body.verify { overflow-x: hidden; }
     <a href="arena.html">Arena</a>
     <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
     <a href="https://github.com/Yousofalali/qat/releases/tag/v2.4.0" rel="noopener">v2.4.0</a>
-    <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+    <a href="enterprise.html">Enterprise</a>
+    <a href="https://qat.steadywrk.app">qat.steadywrk.app</a>
+    <a href="https://steadywrk.app/yousof" rel="noopener">Yousof Al-Ali Al-Malkawi</a>
   </span>
 </nav>
 
@@ -928,7 +956,7 @@ body.verify { overflow-x: hidden; }
 
 <script src="wasm/verify_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT Shield — verifier canvas, command palette, inspector drawers. */
 (function () {
   'use strict';
 
@@ -937,9 +965,9 @@ body.verify { overflow-x: hidden; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
-     canyon massif (gold). Static contours are cached once; only two
-     sonar contours and markers animate. rAF pauses when the tab hides.
+     Procedural 2.5D field: cool contours meet warm contours. Static
+     contours are cached once; only two sonar contours and markers
+     animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
   (function terrain() {
     var canvas = doc.getElementById('terrain');
@@ -961,14 +989,14 @@ body.verify { overflow-x: hidden; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = cool basin, positive = warm plateau.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
       var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
       var basin = 1 - smooth(.22, 1.04, bd);
       var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
-      var aqaba = -.88 * basin + shelf;
+      var basinTerm = -.88 * basin + shelf;
 
       var px = (u - .80) / .25, py = (v - .29) / .25;
       var pd = Math.sqrt(px * px + py * py);
@@ -977,9 +1005,9 @@ body.verify { overflow-x: hidden; }
       var cdist = Math.abs(v - canyonV);
       var canyon = (1 - smooth(.010, .042, cdist)) * smooth(.52, .65, u) * plateau;
       var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
-      var petra = plateau * (.63 + ripple) - canyon * .54;
+      var plateauTerm = plateau * (.63 + ripple) - canyon * .54;
 
-      return aqaba + petra;
+      return basinTerm + plateauTerm;
     }
 
     function buildHeights() {
@@ -1057,13 +1085,13 @@ body.verify { overflow-x: hidden; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Cool basin contours, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
         traceLevel(sctx, bathy[i], 1);
       }
-      // Petra — sandstone contours, gold.
+      // Warm plateau contours, gold.
       var sand = [.08, .18, .28, .38, .48, .58];
       for (var k = 0; k < sand.length; k++) {
         sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
@@ -1113,8 +1141,8 @@ body.verify { overflow-x: hidden; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
-      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      drawMarker(t, .43, .31, 'SHA-256 CHAIN', 'rgba(0, 240, 255, .78)', .68, 'OFFLINE VERIFY');
+      drawMarker(t, .80, .29, 'BUNDLE SEAL', 'rgba(229, 193, 88, .82)', .68, 'ED25519 · BLAKE3');
       frames++;
     }
 
