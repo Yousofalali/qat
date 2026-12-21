@@ -136,7 +136,7 @@
       "name": "Is there a qat wrap or qat kill?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not shipped as of v2.4.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger."
+        "text": "qat wrap is shipped. qat kill arms a mediated MCP tools/call kill switch. The HUD double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger."
       }
     },
     {
@@ -313,7 +313,7 @@ trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Trust limits in one screen
 
-- **A scope check is a decision, not a jail.** It binds only QAT-mediated paths; an unmediated tool bypasses it and there is no `qat wrap`. Use a VM or container for hard isolation. [THREAT_MODEL](docs/THREAT_MODEL.md) · [ARCHITECTURE](docs/ARCHITECTURE.md)
+- **A scope check is a decision, not a jail.** It binds only QAT-mediated paths; an unmediated tool bypasses it. `qat wrap` only rewrites MCP client configs. Use a VM or container for hard isolation. [THREAT_MODEL](docs/THREAT_MODEL.md) · [ARCHITECTURE](docs/ARCHITECTURE.md)
 - **Tamper-evident, not tamper-proof.** `qat proof verify` trusts the embedded ledger public key unless you pin it with `--public-key <64-hex>`; whoever holds `$QAT_HOME/keys` can re-sign history; there is no timestamp authority, transparency log or coverage field. [QAT_PROOF_SPEC](docs/QAT_PROOF_SPEC.md)
 - **MCP and Wasm stay narrow previews.** The stdio MCP server wraps read-only local queries; the `qat-strike` MCP client/router and the `qat-rsi` Wasm sandbox are previews (protocol 2025-06-18 — no 2026-07-28, A2A or AG-UI conformance). [MCP](mcp/README.md) · [ARCHITECTURE](docs/ARCHITECTURE.md)
 
@@ -359,7 +359,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **Does it enforce kernel policy?** Not on Windows (`enforced=false`, advisory). Linux eBPF is **UNVERIFIED**: WSL2 is not installed; no BPF object was built, loaded or attached; QB-07 is BLOCKED.
 - **Does it need a model or API key?** Not for record / replay / verify. Cloud routing is optional and needs a key; there is no local LLM, and "local survival" is a deterministic structured brief, not a model.
 - **Is it audited?** No formal audit yet: self-assessment, one host, one runner, no baseline, five trials per measured task. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/FAQ.md](docs/FAQ.md).
-- **Is there a `qat wrap` or `qat kill`?** Not shipped as of v2.4.0. The HUD's double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger.
+- **Is there a `qat wrap` or `qat kill`?** `qat wrap` is shipped. `qat kill` arms a mediated MCP `tools/call` kill switch. The HUD double-Esc switch only gates new HUD-initiated analysis/synthesis; it does not revoke scopes or seal the ledger.
 - **Can I verify a proof offline?** Yes: `qat proof verify demo.qat-proof`. Add `--public-key <64-hex>` to pin the ledger key; without it, verification trusts the embedded key and is self-consistent-only.
 
 ### Contribution map

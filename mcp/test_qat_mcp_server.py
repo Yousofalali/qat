@@ -25,8 +25,7 @@ def qat_bin() -> Path:
     raise unittest.SkipTest("qat binary not built")
 
 
-def rpc(messages: list[dict], env: dict[str, str]) -> list[dict]:
-    payload = "".join(json.dumps(message) + "\n" for message in messages)
+def rpc_raw(payload: str, env: dict[str, str]) -> tuple[int, list[dict], str]:
     completed = subprocess.run(
         [sys.executable, str(SERVER)],
         input=payload,
@@ -37,9 +36,16 @@ def rpc(messages: list[dict], env: dict[str, str]) -> list[dict]:
         check=False,
         timeout=30,
     )
-    if completed.returncode != 0:
-        raise AssertionError(completed.stderr)
-    return [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
+    replies = [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
+    return completed.returncode, replies, completed.stderr
+
+
+def rpc(messages: list[dict], env: dict[str, str]) -> list[dict]:
+    payload = "".join(json.dumps(message) + "\n" for message in messages)
+    returncode, replies, stderr = rpc_raw(payload, env)
+    if returncode != 0:
+        raise AssertionError(stderr)
+    return replies
 
 
 class McpServerTests(unittest.TestCase):
@@ -136,6 +142,111 @@ class McpServerTests(unittest.TestCase):
                 env,
             )[0]["result"]
             self.assertTrue(bad["isError"], bad)
+
+    def test_malformed_payloads_fail_closed_without_crashing(self) -> None:
+        env = os.environ.copy()
+        env["QAT_BIN"] = str(qat_bin())
+        cases = [
+            ("this is not json\n", -32700),
+            (json.dumps([{"jsonrpc": "2.0", "id": 1, "method": "ping"}]) + "\n", -32600),
+            ("null\n", -32600),
+            ("1\n", -32600),
+            (
+                json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": ["x"]}) + "\n",
+                -32602,
+            ),
+            (
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "tools/call",
+                        "params": {"name": "qat_doctor", "arguments": "nope"},
+                    }
+                )
+                + "\n",
+                -32602,
+            ),
+        ]
+        for payload, code in cases:
+            returncode, replies, stderr = rpc_raw(payload, env)
+            self.assertEqual(returncode, 0, stderr)
+            self.assertEqual(len(replies), 1, payload)
+            self.assertEqual(replies[0]["error"]["code"], code, replies[0])
+
+        mixed = (
+            "this is not json\n"
+            + json.dumps({"jsonrpc": "2.0", "id": 9, "method": "ping"})
+            + "\n"
+        )
+        returncode, replies, stderr = rpc_raw(mixed, env)
+        self.assertEqual(returncode, 0, stderr)
+        self.assertEqual(replies[0]["error"]["code"], -32700)
+        self.assertEqual(replies[1]["result"], {})
+
+    def test_kill_switch_refuses_tools_call_and_reset_restores(self) -> None:
+        qat = qat_bin()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            home.mkdir()
+            env = os.environ.copy()
+            env["QAT_HOME"] = str(home)
+            env["QAT_BIN"] = str(qat)
+            subprocess.run(
+                [str(qat), "kill", "--json", "--reason", "mcp-test"],
+                check=True,
+                capture_output=True,
+                env=env,
+            )
+            blocked = rpc(
+                [
+                    {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "tools/call",
+                        "params": {"name": "qat_doctor", "arguments": {"json": True}},
+                    },
+                ],
+                env,
+            )
+            self.assertEqual(blocked[0]["result"], {})
+            self.assertTrue(blocked[1]["result"]["isError"], blocked[1])
+            self.assertIn("kill switch armed", blocked[1]["result"]["content"][0]["text"])
+
+            (home / "kill-switch.json").write_text("{bad", encoding="utf-8")
+            malformed = rpc(
+                [
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 3,
+                        "method": "tools/call",
+                        "params": {"name": "qat_ledger_verify", "arguments": {}},
+                    }
+                ],
+                env,
+            )[0]["result"]
+            self.assertTrue(malformed["isError"], malformed)
+            self.assertIn("failing closed", malformed["content"][0]["text"])
+
+            subprocess.run(
+                [str(qat), "kill", "--reset", "--json"],
+                check=True,
+                capture_output=True,
+                env=env,
+            )
+            restored = rpc(
+                [
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 4,
+                        "method": "tools/call",
+                        "params": {"name": "qat_ledger_verify", "arguments": {"json": True}},
+                    }
+                ],
+                env,
+            )[0]["result"]
+            self.assertFalse(restored["isError"], restored)
 
 
 if __name__ == "__main__":

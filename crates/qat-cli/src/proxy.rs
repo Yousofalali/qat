@@ -488,6 +488,15 @@ impl Gate {
                 decision.decision_hash = decision.compute_hash();
             }
         }
+        if arguments_target_secret_path(arguments) {
+            decision.verdict = Verdict::Deny;
+            decision.reasons.insert(
+                0,
+                "secret-path: mediated tools cannot read or write credential or secret files"
+                    .to_string(),
+            );
+            decision.decision_hash = decision.compute_hash();
+        }
         let mut scope_token_id: Option<String> = None;
         let mut signed_scope_ran = false;
         if let Some(signed) = &self.signed_scope {
@@ -691,6 +700,23 @@ const SECRET_MARKERS: &[&str] = &[
     "canary",
     "bearer",
     "token",
+];
+
+/// Path fragments that name credential or secret files. A mediated call whose
+/// path argument contains one of these is denied even when the path sits
+/// inside the workspace. This is narrower than [`SECRET_MARKERS`] so a note
+/// titled `notes/todo.txt` is not treated as a secret.
+const SECRET_PATH_MARKERS: &[&str] = &[
+    ".env",
+    ".ssh",
+    "id_rsa",
+    "id_ed25519",
+    "id_ecdsa",
+    "credentials",
+    "private_key",
+    "privatekey",
+    "api_key",
+    "apikey",
 ];
 
 fn contains_secret_marker(text: &str) -> bool {
@@ -2259,6 +2285,57 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         let mut forward = true;
 
         {
+            let kill_state = crate::kill::inspect(&home);
+            let is_tool_call = value
+                .get("method")
+                .and_then(Value::as_str)
+                .is_some_and(|method| normalized_method(method) == "tools/call");
+            if kill_state.armed && is_tool_call {
+                let params = value.get("params").cloned().unwrap_or(Value::Null);
+                let tool = params.get("name").and_then(Value::as_str).unwrap_or("");
+                let arguments = params.get("arguments").cloned().unwrap_or(Value::Null);
+                let outcome = gate.forced_deny(
+                    tool,
+                    &arguments,
+                    format!(
+                        "kill-switch: armed (generation {}); {}",
+                        kill_state.generation, kill_state.detail
+                    ),
+                );
+                let id = value.get("id").cloned().unwrap_or(Value::Null);
+                let response = outcome.rpc_error(&id);
+                ledger_index += 1;
+                match append_decision_record(
+                    &runtime,
+                    &session_id,
+                    ledger_index,
+                    &outcome,
+                    last_node.as_deref(),
+                    None,
+                ) {
+                    Ok(node) => last_node = Some(node.id),
+                    Err(error) => {
+                        let response = ledger_failure_response(&id, &outcome, &error);
+                        write_json_line(&response);
+                        decisions += 1;
+                        blocked += 1;
+                        eprintln!(
+                            "qat proxy: blocked tools/call `{}` — evidence ledger failure",
+                            tool_label(&outcome.tool)
+                        );
+                        fatal = Some(error);
+                        break 'read;
+                    }
+                }
+                write_json_line(&response);
+                decisions += 1;
+                blocked += 1;
+                eprintln!(
+                    "qat proxy: blocked tools/call `{}` — kill switch armed",
+                    tool_label(&outcome.tool)
+                );
+                continue;
+            }
             match screen_message(&gate, value) {
                 Screen::Blocked {
                     outcome,
@@ -3162,7 +3239,10 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
             }
             match percent_decode(&current) {
                 Some(next) if next != current => {
-                    current = next;
+                    // Decode can reveal Windows separators (`%5c` -> `\`).
+                    // Normalise them on every platform so a later server-side
+                    // slash rewrite cannot turn an allowed name into `../`.
+                    current = next.replace('\\', "/");
                     rounds += 1;
                 }
                 _ => {
@@ -3217,6 +3297,30 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
 /// Fail closed: a path argument the walker cannot read, or a path that cannot
 /// be decoded, is treated as touching the home so a crafted argument cannot
 /// skip the check.
+fn arguments_target_secret_path(arguments: &Value) -> bool {
+    let mut paths = Vec::new();
+    if collect_matching_strings(arguments, is_path_argument_key, &mut paths, 0) {
+        // Nested or non-string path arguments already fail closed in mapping.
+        return true;
+    }
+    paths.iter().any(|path| {
+        let mut current = path.replace('\\', "/");
+        for _ in 0..16 {
+            if !contains_percent_encoded_sequence(&current) {
+                break;
+            }
+            match percent_decode(&current) {
+                Some(next) if next != current => current = next.replace('\\', "/"),
+                _ => return true,
+            }
+        }
+        let lower = current.to_ascii_lowercase();
+        SECRET_PATH_MARKERS
+            .iter()
+            .any(|marker| lower.contains(marker))
+    })
+}
+
 fn arguments_target_protected_home(workspace: &Path, home: &Path, arguments: &Value) -> bool {
     let mut path_values = Vec::new();
     if collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0) {
@@ -3275,7 +3379,7 @@ fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
         }
         match percent_decode(&current) {
             Some(next) if next != current => {
-                current = next;
+                current = next.replace('\\', "/");
                 rounds += 1;
             }
             _ => return None,
@@ -3690,6 +3794,17 @@ mod tests {
             !still_allowed.blocked,
             "reasons: {:?}",
             still_allowed.decision.reasons
+        );
+        let env_read = gate.evaluate("read_file", &json!({"path": ".env"}));
+        assert!(env_read.blocked, "workspace .env reads must be denied");
+        assert!(
+            env_read
+                .decision
+                .reasons
+                .iter()
+                .any(|reason| reason.starts_with("secret-path:")),
+            "reasons: {:?}",
+            env_read.decision.reasons
         );
 
         // Localhost / loopback fetches: allowed. External hosts: denied.

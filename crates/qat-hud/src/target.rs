@@ -122,9 +122,12 @@ fn normalize_process_name(name: &str) -> Result<String, HudError> {
             "executable name must not be empty".to_string(),
         ));
     }
-    let file_name = std::path::Path::new(trimmed)
-        .file_name()
-        .and_then(|value| value.to_str())
+    // Split on both separators so a Windows path still yields `cmd` when the
+    // HUD crate is unit-tested on Unix. `Path::file_name` only treats `\` as a
+    // separator on Windows.
+    let file_name = trimmed
+        .rsplit(['/', '\\'])
+        .next()
         .unwrap_or(trimmed)
         .to_lowercase();
     let stem = file_name.strip_suffix(".exe").unwrap_or(&file_name);

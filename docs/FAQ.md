@@ -105,13 +105,16 @@ serve|join`, `qat ui`, and no-arg `qat` to launch the HUD. Full list with one-li
 
 ### Is there a `qat wrap`? A `qat kill`? A `qat verify`?
 
-No `qat wrap`, no `qat kill`, no top-level `qat verify` as of v2.2.0. The verification
-command is **`qat proof verify <path>`** (`--public-key <64-hex>` pins the ledger
-key). `qat proxy --auto-scope` is a stdio MCP `tools/call` gate, not a general
-agent wrapper. The HUD's double-Esc kill switch blocks new
-`analyze`/`rsi synthesize` calls; it does not revoke scopes, stop in-flight work, or
-seal the ledger. A general agent wrapper and a CLI kill are roadmap items, not shipped
-features.
+`qat wrap` is implemented: it rewrites supported MCP client configs so stdio
+servers launch through `qat proxy`. There is no top-level `qat verify`; the
+verification command is **`qat proof verify <path>`** (`--public-key <64-hex>`
+pins the ledger key). `qat kill` arms an operator kill switch for mediated MCP
+`tools/call`. While armed, `qat proxy` and the stdio MCP server refuse
+`tools/call`. Handshake methods still pass. The switch does not stop in-flight
+work, revoke scopes, or seal the ledger. The HUD's double-Esc kill switch
+blocks new `analyze`/`rsi synthesize` calls and is a separate control.
+`qat proxy --auto-scope` is a stdio MCP `tools/call` gate, not a general
+agent wrapper.
 
 ### Is there a runnable "Catch the Escape" demo?
 
@@ -214,7 +217,8 @@ input.
 ### What if the agent doesn't use QAT's tools?
 
 Then QAT has no boundary and no record. That is the T-01 limit. Use a VM/container
-and network egress control for hard isolation. There is no `qat wrap`.
+and network egress control for hard isolation. `qat wrap` only rewrites MCP
+client configs; it is not a general agent wrapper.
 
 ### Is QAT air-gapped / zero-trust / unhackable?
 

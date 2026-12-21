@@ -12,7 +12,7 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::error::RsiError;
@@ -38,6 +38,11 @@ pub const HOST_WIT: &str = include_str!("../wit/tool.wit");
 
 /// Largest accepted generated source in bytes.
 pub const MAX_GENERATED_SOURCE_BYTES: usize = 512 * 1024;
+
+/// Guest builds share one isolated `CARGO_HOME` per process. Concurrent cargo
+/// invocations against that home can corrupt the registry, so builds run one
+/// at a time.
+static GUEST_BUILD_LOCK: Mutex<()> = Mutex::new(());
 
 /// Default time to wait for one `cargo build` subprocess.
 pub const DEFAULT_BUILD_TIMEOUT: Duration = Duration::from_secs(600);
@@ -205,6 +210,10 @@ impl ToolBuilder {
             .stdout(Stdio::from(stdout_file))
             .stderr(Stdio::from(stderr_file));
         apply_confined_build_env(&mut command);
+
+        let _build_guard = GUEST_BUILD_LOCK
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
 
         let started = Instant::now();
         let mut child = command.spawn().map_err(|error| {

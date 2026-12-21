@@ -11,6 +11,10 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **`qat kill`** — operator kill switch for mediated MCP `tools/call`. Arming writes `<QAT_HOME>/kill-switch.json`. While armed, `qat proxy` denies every `tools/call` and the stdio MCP server refuses `tools/call`. Handshake methods still pass. A malformed marker fails closed. The switch does not stop in-flight work, revoke scopes, or seal the ledger, and it is separate from the HUD double-Esc switch.
+- **Secret-path deny** — mediated path arguments that name credential files (`.env`, `.ssh`, `id_rsa` and the other listed markers) are denied even inside the workspace.
+- **MCP fail-closed** — the stdio MCP server refuses JSON-RPC batches, non-object messages, and non-object `params`/`arguments` without crashing.
+- **Verification** — SHA-256 receipt-chain adversarial tests, kill-switch and policy CLI tests, Action pin/tamper checks, and a Linux/macOS/Windows CI matrix for the workspace tests.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 - **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.

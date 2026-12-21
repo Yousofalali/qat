@@ -227,8 +227,9 @@ qat mesh join <peer> [--server-name localhost] [--message TEXT]
 `hud_release` and `wsl2` are non-required checks/warnings. Its exit code is non-zero
 when a required check fails.
 
-**Not in the binary:** `qat wrap`, `qat kill`, `qat bench`, `qat arena`, `qat verify`
-(the command is `qat proof verify`). Added after v1.0.0 and present in v2.2.0:
+**Not in the binary:** `qat bench`, `qat arena`, `qat verify`
+(the command is `qat proof verify`). `qat wrap` and `qat kill` are present.
+Added after v1.0.0 and present in v2.2.0:
 `qat demo`, `qat proxy` (alias `mcp`), `qat wargame`, `qat dossier`, `qat capsule`,
 `qat escrow`, `qat proof redact` / `verify-redacted`, and `qat proof verify
 --public-key`. See [COMMANDS.md](COMMANDS.md) for the complete list.
@@ -256,8 +257,9 @@ are `not_run`.
 **Kill switch (preview):** `qat-hud` installs a `WH_KEYBOARD_LL` hook; two Escape
 presses inside 900 ms set a sticky trigger. Through `qat-ffi` the trigger blocks new
 `analyze` and `rsi synthesize` commands and is surfaced in the snapshot. It does
-**not** revoke scope tokens, stop in-flight work or seal the ledger. A CLI `qat kill`
-is not implemented. The hook is Windows-only and is not part of the benchmark claim.
+**not** revoke scope tokens, stop in-flight work or seal the ledger. `qat kill`
+is a separate CLI switch for mediated MCP `tools/call`. The hook is Windows-only
+and is not part of the benchmark claim.
 
 ### 3.4 QAT Labs Preview engines
 

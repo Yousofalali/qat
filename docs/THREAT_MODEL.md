@@ -143,8 +143,10 @@ Repeated here because these are the sentences a reviewer should be able to find:
   host can rewrite history.
 - **No external anchor:** no timestamp authority, transparency log, witness,
   revocation, freshness, or revocation of a proof.
-- **No `qat wrap`, no `qat kill` CLI.** The HUD double-Esc switch only gates new
-  analyze/synthesis calls; it does not revoke scopes or seal the ledger.
+- **`qat wrap` rewrites MCP client configs; it is not a general agent wrapper.**
+  **`qat kill` denies new mediated `tools/call` while armed.** It does not stop
+  in-flight work, revoke scopes or seal the ledger. The HUD double-Esc switch
+  only gates new analyze/synthesis calls.
 - **MCP is preview**, protocol 2025-06-18, client-side only; not MCP 2026-07-28, not a
   server, no conformance.
 - **No budget caps** (calls, bytes, spend) in the capability engine.
