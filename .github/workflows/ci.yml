@@ -213,6 +213,9 @@ jobs:
           set -euo pipefail
           ./target/release/qat demo --catch-escape --home "$RUNNER_TEMP/qat-demo-home" --proof-out "$RUNNER_TEMP/demo.qat-proof"
           ./target/release/qat proof verify "$RUNNER_TEMP/demo.qat-proof"
+          ./target/release/qat demo --attack-sim --non-interactive --home "$RUNNER_TEMP/qat-shield-home" --proof-out "$RUNNER_TEMP/attack-sim.qat-proof" --receipts-out "$RUNNER_TEMP/shield-receipts.json"
+          ./target/release/qat shield verify --receipts "$RUNNER_TEMP/shield-receipts.json"
+          python3 docs/compliance/verify_receipts.py "$RUNNER_TEMP/shield-receipts.json"
           ./target/release/qat wargame --iterations 32 --home "$RUNNER_TEMP/qat-wg-home" --proof-out "$RUNNER_TEMP/wargame.qat-proof"
           ./target/release/qat proof verify "$RUNNER_TEMP/wargame.qat-proof"
 

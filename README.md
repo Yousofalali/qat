@@ -28,7 +28,7 @@
 > actually did (*the black box*). A portable `.qat-proof` lets anyone verify and replay that record offline.
 > **Every claim in this repo has a command and a log behind it — or it is marked not claimed.**
 
-**Try it now:** [WASM playground](https://yousofalali.github.io/qat/) · [forensic verifier](https://yousofalali.github.io/qat/verify.html) · [5-level arena](https://yousofalali.github.io/qat/arena.html) · [MCP server (stdio)](mcp/README.md) · [90-second proof](#the-90-second-proof-what-actually-runs) · [Yousof Almalkawi · /yousof](https://steadywrk.app/yousof)
+**Try it now:** [QAT Shield demo](#qat-shield--30-second-attack-simulation) · [WASM playground](https://yousofalali.github.io/qat/) · [forensic verifier](https://yousofalali.github.io/qat/verify.html) · [5-level arena](https://yousofalali.github.io/qat/arena.html) · [MCP server (stdio)](mcp/README.md) · [90-second proof](#the-90-second-proof-what-actually-runs) · [compliance pack](docs/compliance/README.md) · [https://qat.steadywrk.app](https://qat.steadywrk.app)
 
 **One-line install:** Linux/macOS `curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash` · Windows `irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex` · source `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked`. Prefer the browser? The playground runs the real `qat-brain` T0 core with no install. Canonical site: [https://qat.steadywrk.app](https://qat.steadywrk.app).
 
@@ -182,6 +182,16 @@
 <!-- claims:ignore:end -->
 
 **Built in Aqaba · STEADYWORK** — MCP hardening sprints, red-team audits, sovereign deployments → [steadywrk.app/yousof](https://steadywrk.app/yousof)
+
+### QAT Shield — 30-second attack simulation
+
+One command, offline, no model, no credentials. Payloads are evaluated and never executed.
+
+```bash
+python scripts/demo_attack_sim.py
+```
+
+The demo allows one workspace read, then blocks `rm -rf /`, `.env` / AWS-key exfiltration, an SSRF metadata hit, and prompt-injection tool escalation. It writes a SHA-256 receipt chain (`PASS`), flips one byte in receipt #2, and shows `FAIL — hash mismatch at receipt #2`. Auditor pack: [docs/compliance/README.md](docs/compliance/README.md). Canonical site: [https://qat.steadywrk.app](https://qat.steadywrk.app). Maintainer: Yousof Al-Ali Al-Malkawi · STEADYWRK.
 
 ### The 30-second version
 
@@ -389,7 +399,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 ### Docs map
 
-**[COMMANDS](docs/COMMANDS.md)** · [QUICKSTART](docs/QUICKSTART.md) · [INSTALL](docs/INSTALL.md) · [DEMO](docs/DEMO.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [AGENT FLIGHT RECORDER](docs/AGENT_FLIGHT_RECORDER.md) · [THREAT MODEL](docs/THREAT_MODEL.md) · [BENCHMARKS](docs/BENCHMARKS.md) · [CLAIMS](docs/CLAIMS.md) · [QAT PROOF SPEC](docs/QAT_PROOF_SPEC.md) · [STANDARDS](docs/STANDARDS.md) · [OWASP MAPPING](docs/OWASP_MAPPING.md) · [COMPARISON](docs/COMPARISON.md) · [FAQ](docs/FAQ.md) · [PRIVACY](docs/PRIVACY.md) · [ESCROW](docs/ESCROW.md) · [EXEC](docs/EXEC.md) · [QUORUM](docs/QUORUM.md) · [TAINT LATTICE](docs/TAINT_LATTICE.md) · [IMMUNITY](docs/IMMUNITY.md) · [ZK STATUS](docs/ZK_STATUS.md) · [ENTERPRISE](docs/ENTERPRISE.md) · [SIJILL SPEC](docs/specs/README.md) · [CONSISTENCY REPORT](docs/CONSISTENCY_REPORT.md) · [RELEASE](docs/RELEASE.md) · [RELEASE GATE](scripts/release_gate.py) · [LICENCE COMPLIANCE](docs/LICENSE_COMPLIANCE.md) · [PROVENANCE](docs/PROVENANCE.md) · [LLMS FULL](docs/llms-full.txt) · **[WASM PLAYGROUND](https://yousofalali.github.io/qat/)** · **[ACADEMY](ACADEMY.md)** · **[SPONSORS](SPONSORS.md)** · **[GOVERNANCE](GOVERNANCE.md)** · **[MCP](mcp/README.md)** · **[BENCHMARK RECEIPTS](benchmarks/README.md)** · **[HARDWARE MATRIX](docs/HARDWARE_MATRIX.md)** · **[SILICON TELEMETRY](docs/SILICON_TELEMETRY.md)** · **[DISCOVERY MANIFEST](.well-known/mcp.json)** · **[AGENT DESCRIPTOR](.well-known/agent.json)** · **[STRUCTURED DATA](docs/assets/qat-schema.jsonld)** · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [vector logo](docs/logo.svg) · [vector banner](docs/hero_banner.svg)
+**[COMMANDS](docs/COMMANDS.md)** · [QUICKSTART](docs/QUICKSTART.md) · [INSTALL](docs/INSTALL.md) · [DEMO](docs/DEMO.md) · [COMPLIANCE PACK](docs/compliance/README.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [AGENT FLIGHT RECORDER](docs/AGENT_FLIGHT_RECORDER.md) · [THREAT MODEL](docs/THREAT_MODEL.md) · [BENCHMARKS](docs/BENCHMARKS.md) · [CLAIMS](docs/CLAIMS.md) · [QAT PROOF SPEC](docs/QAT_PROOF_SPEC.md) · [STANDARDS](docs/STANDARDS.md) · [OWASP MAPPING](docs/OWASP_MAPPING.md) · [COMPARISON](docs/COMPARISON.md) · [FAQ](docs/FAQ.md) · [PRIVACY](docs/PRIVACY.md) · [ESCROW](docs/ESCROW.md) · [EXEC](docs/EXEC.md) · [QUORUM](docs/QUORUM.md) · [TAINT LATTICE](docs/TAINT_LATTICE.md) · [IMMUNITY](docs/IMMUNITY.md) · [ZK STATUS](docs/ZK_STATUS.md) · [ENTERPRISE](docs/ENTERPRISE.md) · [SIJILL SPEC](docs/specs/README.md) · [CONSISTENCY REPORT](docs/CONSISTENCY_REPORT.md) · [RELEASE](docs/RELEASE.md) · [RELEASE GATE](scripts/release_gate.py) · [LICENCE COMPLIANCE](docs/LICENSE_COMPLIANCE.md) · [PROVENANCE](docs/PROVENANCE.md) · [LLMS FULL](docs/llms-full.txt) · **[WASM PLAYGROUND](https://yousofalali.github.io/qat/)** · **[ACADEMY](ACADEMY.md)** · **[SPONSORS](SPONSORS.md)** · **[GOVERNANCE](GOVERNANCE.md)** · **[MCP](mcp/README.md)** · **[BENCHMARK RECEIPTS](benchmarks/README.md)** · **[HARDWARE MATRIX](docs/HARDWARE_MATRIX.md)** · **[SILICON TELEMETRY](docs/SILICON_TELEMETRY.md)** · **[DISCOVERY MANIFEST](.well-known/mcp.json)** · **[AGENT DESCRIPTOR](.well-known/agent.json)** · **[STRUCTURED DATA](docs/assets/qat-schema.jsonld)** · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [vector logo](docs/logo.svg) · [vector banner](docs/hero_banner.svg)
 
 ### Licence, credits, provenance
 

@@ -670,7 +670,7 @@ fn demo_without_scenario_is_a_clear_error() {
         run.stdout
     );
     assert!(
-        run.stderr.contains("--catch-escape"),
+        run.stderr.contains("--catch-escape") || run.stderr.contains("--attack-sim"),
         "error should point at the scenario flag:\n{}",
         run.stderr
     );
@@ -702,6 +702,11 @@ fn help_documents_proxy_policy_and_demo_flags() {
     assert_success(&demo_help, "qat demo --help");
     assert!(
         demo_help.stdout.contains("--catch-escape"),
+        "demo help:\n{}",
+        demo_help.stdout
+    );
+    assert!(
+        demo_help.stdout.contains("--attack-sim"),
         "demo help:\n{}",
         demo_help.stdout
     );
