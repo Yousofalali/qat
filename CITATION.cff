@@ -1,40 +1,35 @@
 cff-version: 1.2.0
-message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
-title: "QAT (قَطّ): The Open Agent Flight Recorder"
+message: "If you use QAT Shield in research, benchmarks, or security work, please cite this software release."
+title: "QAT Shield: runtime kill-switch and SHA-256 receipt chain for AI agents and MCP servers"
 type: software
 version: 2.4.0
 date-released: 2026-12-20
 license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
-url: "https://github.com/Yousofalali/qat"
+url: "https://qat.steadywrk.app"
 abstract: >-
-  QAT (قَطّ) is an open, local-first Agent Flight Recorder for autonomous agents:
-  signed default-deny capability scope (flight envelope), a tamper-evident
-  evidence-classed ledger with BLAKE3/SHA-256 content addressing and Ed25519
-  signatures (black box), deterministic point-in-time replay, and a signed Sijill
-  (.qat-proof) bundle that anyone can verify offline. The v1.0.0 claim surface is
-  the recorder; wider engines are labelled QAT Labs Preview. Released under
-  Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
-  crates/qat-ring0-ebpf/bpf/ and the documented third-party components (including
-  the bundled Apache-2.0 zword v0.2.3 executable). Built in Aqaba, Jordan.
+  QAT Shield sits on the stdio MCP tools/call path, denies destructive and
+  out-of-scope calls before they reach the child server, and writes a signed
+  receipt chain with SHA-256 content digests that anyone can verify offline
+  from a portable .qat-proof bundle.
 authors:
-  - family-names: Almalkawi
-    given-names: Yousof
-    alias: "Yousof Alali"
-    affiliation: "STEADYWRK, Aqaba, Jordan"
+  - family-names: Al-Malkawi
+    given-names: Yousof Al-Ali
+    affiliation: "SteadyWrk, Jordan"
   - name: "QAT Project Contributors"
 keywords:
-  - agent flight recorder
-  - agent security
-  - AI agent audit
+  - QAT Shield
+  - MCP kill-switch
+  - AI agent security
+  - SHA-256 receipt chain
   - tamper-evident ledger
-  - capability scope
   - offline verification
-  - replay
-  - digital evidence
   - MCP
   - Rust
 identifiers:
+  - type: url
+    value: "https://qat.steadywrk.app"
+    description: "QAT Shield product site"
   - type: url
     value: "https://github.com/Yousofalali/qat"
     description: "QAT repository"
