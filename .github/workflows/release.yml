@@ -2,10 +2,11 @@ name: Release
 
 # Release pipeline for PROJECT QAT.
 #
-#   * push of a v* tag  -> builds Windows x64 (CLI + Flutter HUD + Inno Setup)
-#                          and Linux x64 CLI (tar.gz + .deb + AppImage), runs
-#                          audit + SBOM, attests the artifacts, publishes a
-#                          GitHub Release with SHA256SUMS.txt.
+#   * push of a v* tag  -> builds Windows x64 (CLI + Flutter HUD + Inno Setup),
+#                          Linux x64 CLI (tar.gz + .deb + AppImage), Linux arm64
+#                          CLI, and macOS x64/arm64 CLI tarballs; runs audit +
+#                          SBOM; attests the artifacts; publishes a GitHub
+#                          Release with SHA256SUMS.txt and CHECKSUMS.txt.
 #   * workflow_dispatch -> build-only run for the version you type; artifacts
 #                          are uploaded to the workflow run, no Release is made.
 #
@@ -23,7 +24,7 @@ on:
       version:
         description: 'Version to build; must equal [workspace.package] version in Cargo.toml. Build-only (no GitHub Release).'
         required: true
-        default: '1.0.0'
+        default: '2.4.0'
         type: string
 
 permissions: {}
@@ -437,6 +438,7 @@ jobs:
           fi
           bash scripts/package-linux.sh --version "$VERSION" --binary target/release/qat --dist-dir dist "${extra[@]}"
           cp dist/SHA256SUMS.txt dist/SHA256SUMS-linux-x64.txt
+          cp dist/SHA256SUMS.txt dist/CHECKSUMS.txt
           ls -l dist
           cat dist/SHA256SUMS-linux-x64.txt
 
@@ -497,24 +499,230 @@ jobs:
             dist/qat_*_amd64.deb
             dist/qat-v${{ needs.meta.outputs.version }}-linux-x64.AppImage
             dist/SHA256SUMS-linux-x64.txt
+            dist/CHECKSUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build and smoke-test the CLI container image
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker build \
+            --build-arg "QAT_VERSION=${VERSION}" \
+            --build-arg "QAT_LOCAL_ARCHIVE=dist/qat-v${VERSION}-linux-x64.tar.gz" \
+            -t "qat:${VERSION}" .
+          docker run --rm "qat:${VERSION}" --version | tee container-version.txt
+          grep -q "qat ${VERSION}" container-version.txt
+          docker inspect --format '{{.Config.User}}' "qat:${VERSION}" | grep -qx qat
+
+  linux-arm64:
+    name: Linux arm64 CLI tarball
+    needs: [meta, audit]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Smoke-test Linux arm64 CLI
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./target/release/qat --version | tee cli-version.txt
+          grep -q "qat ${VERSION}" cli-version.txt
+
+      - name: Package Linux arm64 tarball
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash scripts/package-unix-cli.sh --version "$VERSION" --platform linux-arm64 --binary target/release/qat --dist-dir dist
+          ls -l dist
+          cat dist/SHA256SUMS-linux-arm64.txt
+
+      - name: Attest Linux arm64 provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/qat-v${{ needs.meta.outputs.version }}-linux-arm64.tar.gz
+
+      - name: Upload Linux arm64 artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: linux-arm64
+          path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-linux-arm64.tar.gz
+            dist/SHA256SUMS-linux-arm64.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-arm64:
+    name: macOS arm64 CLI tarball
+    needs: [meta, audit]
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Smoke-test macOS arm64 CLI
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./target/release/qat --version | tee cli-version.txt
+          grep -q "qat ${VERSION}" cli-version.txt
+
+      - name: Package macOS arm64 tarball
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash scripts/package-unix-cli.sh --version "$VERSION" --platform darwin-arm64 --binary target/release/qat --dist-dir dist
+          ls -l dist
+          cat dist/SHA256SUMS-darwin-arm64.txt
+
+      - name: Attest macOS arm64 provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/qat-v${{ needs.meta.outputs.version }}-darwin-arm64.tar.gz
+
+      - name: Upload macOS arm64 artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: macos-arm64
+          path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-darwin-arm64.tar.gz
+            dist/SHA256SUMS-darwin-arm64.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-x64:
+    name: macOS x64 CLI tarball
+    needs: [meta, audit]
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Smoke-test macOS x64 CLI
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./target/release/qat --version | tee cli-version.txt
+          grep -q "qat ${VERSION}" cli-version.txt
+
+      - name: Package macOS x64 tarball
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash scripts/package-unix-cli.sh --version "$VERSION" --platform darwin-x64 --binary target/release/qat --dist-dir dist
+          ls -l dist
+          cat dist/SHA256SUMS-darwin-x64.txt
+
+      - name: Attest macOS x64 provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/qat-v${{ needs.meta.outputs.version }}-darwin-x64.tar.gz
+
+      - name: Upload macOS x64 artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: macos-x64
+          path: |
+            dist/qat-v${{ needs.meta.outputs.version }}-darwin-x64.tar.gz
+            dist/SHA256SUMS-darwin-x64.txt
           if-no-files-found: error
           retention-days: 14
 
   release:
     name: Publish GitHub Release
-    needs: [meta, audit, windows-x64, linux-x64]
+    needs: [meta, audit, windows-x64, linux-x64, linux-arm64, macos-arm64, macos-x64]
     if: ${{ needs.meta.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Download all workflow artifacts
         uses: actions/download-artifact@v8.0.2
         with:
           path: release-assets
 
-      - name: Assemble release files and final SHA256SUMS.txt
+      - name: Assemble release files and final CHECKSUMS.txt
         shell: bash
         env:
           VERSION: ${{ needs.meta.outputs.version }}
@@ -528,13 +736,26 @@ jobs:
           if [ -f "release-assets/linux-x64/qat-v${VERSION}-linux-x64.AppImage" ]; then
             cp "release-assets/linux-x64/qat-v${VERSION}-linux-x64.AppImage" release/
           fi
+          cp "release-assets/linux-arm64/qat-v${VERSION}-linux-arm64.tar.gz" release/
+          cp "release-assets/macos-arm64/qat-v${VERSION}-darwin-arm64.tar.gz" release/
+          cp "release-assets/macos-x64/qat-v${VERSION}-darwin-x64.tar.gz" release/
           cp "release-assets/sbom/qat-${VERSION}.cdx.json" release/
           ( cd release && sha256sum -- qat-* qat_*.deb > SHA256SUMS.txt )
+          cp release/SHA256SUMS.txt release/CHECKSUMS.txt
           ( cd release && sha256sum -c SHA256SUMS.txt )
+          ( cd release && sha256sum -c CHECKSUMS.txt )
           echo '--- release assets ---'
           ls -l release
-          echo '--- SHA256SUMS.txt ---'
-          cat release/SHA256SUMS.txt
+          echo '--- CHECKSUMS.txt ---'
+          cat release/CHECKSUMS.txt
+
+      - name: Attest release checksum files
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: |
+            release/CHECKSUMS.txt
+            release/SHA256SUMS.txt
 
       - name: Write release notes
         shell: bash
@@ -546,21 +767,39 @@ jobs:
           cat > release-notes.md <<EOF
           ## QAT ${TAG}
 
-          QAT is a sovereign, local-first cybernetics operating layer. This release publishes the Windows x64 desktop bundle and the Linux x64 command-line interface.
+          QAT is a local-first Agent Flight Recorder. This release publishes the Windows x64 desktop bundle and CLI tarballs for Linux and macOS.
+
+          ### One-line install
+
+          \`\`\`bash
+          # Linux / macOS
+          curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
+          \`\`\`
+
+          \`\`\`powershell
+          # Windows
+          irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
+          \`\`\`
+
+          \`\`\`bash
+          docker build -t qat:${VERSION} https://github.com/Yousofalali/qat.git
+          \`\`\`
 
           ### Assets
 
           - \`qat-v${VERSION}-windows-x64.zip\` — portable tree: CLI \`qat.exe\`, Flutter HUD \`qat-hud.exe\`, \`qat_core.dll\`, \`flutter_windows.dll\`, \`data/\`, bundled \`tools/zword.exe\`, licences, \`manifest.json\`, \`SHA256SUMS.txt\`.
           - \`qat-v${VERSION}-windows-x64-setup.exe\` — per-user Inno Setup installer (Start Menu shortcuts, user PATH, uninstaller).
-          - \`qat-v${VERSION}-linux-x64.tar.gz\` — Linux CLI tarball (consumed by \`install.sh\`; \`.deb\` and \`.AppImage\` when built).
+          - \`qat-v${VERSION}-linux-x64.tar.gz\` — Linux x64 CLI tarball (consumed by \`install.sh\`; \`.deb\` and \`.AppImage\` when built).
+          - \`qat-v${VERSION}-linux-arm64.tar.gz\` — Linux arm64 CLI tarball.
+          - \`qat-v${VERSION}-darwin-arm64.tar.gz\` and \`qat-v${VERSION}-darwin-x64.tar.gz\` — macOS CLI tarballs.
           - \`qat_${VERSION}_amd64.deb\` and \`qat-v${VERSION}-linux-x64.AppImage\` — Linux packages when produced by the CI job.
           - \`qat-${VERSION}.cdx.json\` — CycloneDX 1.5 workspace SBOM (Rust dependencies).
-          - \`SHA256SUMS.txt\` — SHA-256 for every asset above.
+          - \`CHECKSUMS.txt\` and \`SHA256SUMS.txt\` — SHA-256 for every asset above.
 
           ### Verify before installing
 
           \`\`\`bash
-          sha256sum -c SHA256SUMS.txt
+          sha256sum -c CHECKSUMS.txt
           gh attestation verify qat-v${VERSION}-windows-x64.zip --repo Yousofalali/qat
           \`\`\`
 

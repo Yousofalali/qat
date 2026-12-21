@@ -1,7 +1,7 @@
 {
   "version": "2.4.0",
   "description": "Open Agent Flight Recorder CLI",
-  "homepage": "https://github.com/Yousofalali/qat",
+  "homepage": "https://qat.steadywrk.app",
   "license": "Apache-2.0",
   "depends": "extras/vcredist2022",
   "architecture": {

@@ -6,12 +6,15 @@
 .DESCRIPTION
     Installs QAT into %LOCALAPPDATA%\QAT from a published GitHub release asset
     (default) or from a local release zip. The archive SHA-256 is checked against
-    the release's SHA256SUMS.txt and every payload file is checked against the
-    qat.release-manifest.v1 manifest inside the archive BEFORE the existing
-    installation is touched.
+    the release's CHECKSUMS.txt (or SHA256SUMS.txt) and every payload file is
+    checked against the qat.release-manifest.v1 manifest inside the archive
+    BEFORE the existing installation is touched.
+
+    One-line install (Windows, inspect the script first for the high-assurance path):
+      irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
 
     The installer:
-      * downloads qat-v<version>-windows-x64.zip and SHA256SUMS.txt (or uses -LocalArchive),
+      * downloads qat-v<version>-windows-x64.zip and CHECKSUMS.txt or SHA256SUMS.txt (or uses -LocalArchive),
       * verifies SHA-256 and the in-archive manifest,
       * atomically replaces %LOCALAPPDATA%\QAT (old tree is kept as a backup until success),
       * adds the install directory to the HKCU user PATH unless -NoPath is given,
@@ -29,8 +32,9 @@
     Path to a local qat-v<version>-windows-x64.zip (for example dist\qat-v1.0.0-windows-x64.zip).
 
 .PARAMETER ChecksumFile
-    Path to the SHA256SUMS.txt that covers the archive. Default for -LocalArchive:
-    SHA256SUMS.txt or SHA256SUMS-windows-x64.txt next to the archive.
+    Path to the CHECKSUMS.txt or SHA256SUMS.txt that covers the archive. Default
+    for -LocalArchive: CHECKSUMS.txt, SHA256SUMS.txt, or SHA256SUMS-windows-x64.txt
+    next to the archive.
 
 .PARAMETER Sha256
     Expected SHA-256 of the archive (64 hex characters). Overrides -ChecksumFile and
@@ -376,13 +380,13 @@ try {
                 try { $candidates = @((Resolve-Path -LiteralPath $ChecksumFile).Path) } catch { throw "Checksum file not found: $ChecksumFile" }
             } else {
                 $archiveDir = Split-Path -Parent $archivePath
-                foreach ($name in @('SHA256SUMS.txt', 'SHA256SUMS-windows-x64.txt')) {
+                foreach ($name in @('CHECKSUMS.txt', 'SHA256SUMS.txt', 'SHA256SUMS-windows-x64.txt')) {
                     $candidate = Join-Path $archiveDir $name
                     if (Test-Path -LiteralPath $candidate -PathType Leaf) { $candidates += $candidate }
                 }
             }
             if ($candidates.Count -eq 0) {
-                throw ("No checksum source found for $assetName. Place the published SHA256SUMS.txt next to the archive, " +
+                throw ("No checksum source found for $assetName. Place the published CHECKSUMS.txt or SHA256SUMS.txt next to the archive, " +
                     'or pass -ChecksumFile <path> / -Sha256 <64 hex>. Refusing to install an unverified archive.')
             }
             foreach ($candidate in $candidates) {
@@ -416,13 +420,19 @@ try {
             $expectedHash = $Sha256
             $sumsLabel = '-Sha256 argument'
         } else {
-            $sumsPath = Join-Path $script:TempRoot 'SHA256SUMS.txt'
-            Invoke-QatDownload -Uri "$baseUrl/SHA256SUMS.txt" -OutFile $sumsPath
+            $sumsPath = Join-Path $script:TempRoot 'CHECKSUMS.txt'
+            $sumsLabel = 'release CHECKSUMS.txt'
+            try {
+                Invoke-QatDownload -Uri "$baseUrl/CHECKSUMS.txt" -OutFile $sumsPath
+            } catch {
+                $sumsPath = Join-Path $script:TempRoot 'SHA256SUMS.txt'
+                $sumsLabel = 'release SHA256SUMS.txt'
+                Invoke-QatDownload -Uri "$baseUrl/SHA256SUMS.txt" -OutFile $sumsPath
+            }
             $expectedHash = Get-ExpectedHashFromSumsFile -SumsPath $sumsPath -AssetName $assetName
             if ($null -eq $expectedHash) {
-                throw "SHA256SUMS.txt from the release does not list '$assetName'; refusing to install an unverified archive. Pass -Sha256 explicitly if you pinned the digest out of band."
+                throw "$sumsLabel from the release does not list '$assetName'; refusing to install an unverified archive. Pass -Sha256 explicitly if you pinned the digest out of band."
             }
-            $sumsLabel = 'release SHA256SUMS.txt'
         }
     }
 

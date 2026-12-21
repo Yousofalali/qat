@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "QAT v2.0.0 P1: deterministic self-healing immunity loop — derive filter, verify 600 mutations, sign bundle, verify via wasm32-wasip2 + Wasmtime."
 repository.workspace = true
+authors.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_immunity"

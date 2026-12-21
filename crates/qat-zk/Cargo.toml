@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Commitment-based selective-disclosure compliance receipts for QAT Sijill proofs. NOT a zero-knowledge proof system."
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_zk"

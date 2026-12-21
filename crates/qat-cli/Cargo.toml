@@ -2,8 +2,15 @@
 name = "qat-cli"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "QAT unified CLI: doctor, scope, replay, mesh, bench and HUD bootstrap"
+readme = "../../README.md"
 
 [lib]
 name = "qat_cli"

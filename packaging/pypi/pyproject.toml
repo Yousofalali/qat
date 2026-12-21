@@ -9,24 +9,28 @@ description = "Thin zero-dependency launcher for the official QAT release binary
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
-authors = [{ name = "QAT Project Contributors" }]
-keywords = ["qat", "qat-proxy", "mcp", "proxy", "launcher"]
+authors = [{ name = "Yousof Al-Ali Al-Malkawi" }]
+keywords = ["qat", "qat-proxy", "mcp", "proxy", "launcher", "agent-flight-recorder", "agent-security"]
 dependencies = []
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
   "License :: OSI Approved :: Apache Software License",
+  "Operating System :: MacOS",
   "Operating System :: Microsoft :: Windows",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Topic :: Security",
+  "Topic :: System :: Logging",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Yousofalali/qat"
+Homepage = "https://qat.steadywrk.app"
 Repository = "https://github.com/Yousofalali/qat"
 Issues = "https://github.com/Yousofalali/qat/issues"
+Documentation = "https://qat.steadywrk.app"
 
 [project.scripts]
 qat-proxy = "qat_proxy.cli:main"

@@ -3,12 +3,13 @@
   "version": "2.4.0",
   "description": "Thin zero-dependency npx launcher for the official QAT release binary: resolves qat (or downloads the matching GitHub release), then runs `qat proxy`. Not a reimplementation.",
   "license": "Apache-2.0",
+  "author": "Yousof Al-Ali Al-Malkawi",
   "repository": {
     "type": "git",
     "url": "https://github.com/Yousofalali/qat.git",
     "directory": "packaging/npm"
   },
-  "homepage": "https://github.com/Yousofalali/qat",
+  "homepage": "https://qat.steadywrk.app",
   "bugs": {
     "url": "https://github.com/Yousofalali/qat/issues"
   },
@@ -28,7 +29,10 @@
     "qat-proxy",
     "mcp",
     "proxy",
-    "launcher"
+    "launcher",
+    "agent-flight-recorder",
+    "agent-security",
+    "offline-proof"
   ],
   "scripts": {
     "test": "node --test test/launcher.test.js"

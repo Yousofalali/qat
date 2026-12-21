@@ -452,6 +452,8 @@ done < <(printf '%s\n' "${!SUMS[@]}" | LC_ALL=C sort)
 unset SUMS
 ok "$PLATFORM_SUMS"
 ok "$MERGED_SUMS (merged; Windows entries preserved)"
+cp -- "$MERGED_SUMS" "$DIST_DIR/CHECKSUMS.txt"
+ok "$DIST_DIR/CHECKSUMS.txt (copy of SHA256SUMS.txt)"
 
 # ---- summary ----------------------------------------------------------------
 step "Linux package summary"

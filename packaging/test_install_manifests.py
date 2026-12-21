@@ -35,10 +35,13 @@ def main() -> None:
     dockerfile = (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert LINUX_SHA in dockerfile
     assert "sha256sum -c" in dockerfile
-    assert "FROM --platform=linux/amd64" in dockerfile
+    assert "USER qat" in dockerfile
+    assert "TARGETARCH" in dockerfile
+    assert "FROM ubuntu:24.04" in dockerfile
 
     formula = (ROOT / "homebrew" / "qat.rb").read_text(encoding="utf-8")
     assert LINUX_SHA in formula
+    assert "https://qat.steadywrk.app" in formula
     assert "macOS and arm64 release assets are not published" in formula
 
     scoop = json.loads((ROOT / "scoop" / "qat.json").read_text(encoding="utf-8"))

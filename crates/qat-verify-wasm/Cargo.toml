@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "Client-side Sijill .qat-proof verifier: canonical JSON, BLAKE3/SHA-256 chain, Ed25519 signatures and parent DAG (wasm32-wasip1)"
 repository.workspace = true
+authors.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_verify_wasm"

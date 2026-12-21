@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "Deterministic, no_std immunity filter + adversarial mutation generator shared by the qat-immunity host and its wasm32-wasip2 guest."
 repository.workspace = true
+authors.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_immunity_core"

@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "QAT T0 deterministic decision core: offline, evidence-classed policy decisions with canonical BLAKE3 hashes"
 repository.workspace = true
+authors.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_brain"

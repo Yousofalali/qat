@@ -7,6 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 description = "Capability-safe WebAssembly execution kernel: a WASI preview1 sandbox with Ed25519 decision-certificate-gated host capabilities."
+homepage.workspace = true
 
 [lib]
 name = "qat_exec"
