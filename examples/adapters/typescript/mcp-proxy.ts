@@ -59,6 +59,8 @@ function evaluate(tool: string, args: Json): { decision: string; rule_ids: strin
     ["block.destructive_rm", ["rm -rf", "rm -fr", "rm -r -f", "del /s", "remove-item -recurse"]],
     ["block.pipe_to_shell", ["| sh", "| bash", "| zsh", "curl |", "wget |"]],
   ];
+  const rmRecursive = /\brm\b(?:\s+--?[^\s]+)*\s+(?:-[a-z]*r[a-z]*|--recursive)\b/i;
+  const pipeShell = /\|\s*(?:\/(?:usr\/)?(?:local\/)?)?(?:bin\/)?(?:ba|z|da)?sh\b/i;
   const matched: string[] = [];
   for (const [id, needles] of rules) {
     if (needles.some((needle) => hay.includes(needle))) {
@@ -69,6 +71,8 @@ function evaluate(tool: string, args: Json): { decision: string; rule_ids: strin
       matched.push(id);
     }
   }
+  if (!matched.includes("block.destructive_rm") && rmRecursive.test(hay)) matched.push("block.destructive_rm");
+  if (!matched.includes("block.pipe_to_shell") && pipeShell.test(hay)) matched.push("block.pipe_to_shell");
   if (matched.length) return { decision: "block", rule_ids: matched, exit_code: 2 };
   const reviewNeedles = ["git push --force", "git push -f", "push --force"];
   if (reviewNeedles.some((needle) => hay.includes(needle))) {
@@ -175,9 +179,14 @@ async function main(): Promise<void> {
     }
     child.stdin.write(JSON.stringify(request) + "\n");
     if (request.id !== undefined) {
-      const next = await childIter.next();
-      if (next.done) break;
-      process.stdout.write(String(next.value) + "\n");
+      let matched = false;
+      while (!matched) {
+        const next = await childIter.next();
+        if (next.done) return;
+        const message = JSON.parse(String(next.value)) as { id?: Json };
+        process.stdout.write(String(next.value) + "\n");
+        if (message.id === request.id) matched = true;
+      }
     }
   }
   child.stdin.end();

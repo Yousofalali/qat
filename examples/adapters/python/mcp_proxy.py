@@ -38,6 +38,17 @@ def write_message(stream, message: dict[str, Any]) -> None:
     stream.flush()
 
 
+def read_until_response(stream, request_id: Any) -> dict[str, Any] | None:
+    """Relay child notifications until the response for request_id arrives."""
+    while True:
+        message = read_message(stream)
+        if message is None:
+            return None
+        if message.get("id") == request_id:
+            return message
+        write_message(sys.stdout, message)
+
+
 def deny_response(request_id: Any, receipt: dict[str, Any]) -> dict[str, Any]:
     return {
         "jsonrpc": "2.0",
@@ -84,7 +95,7 @@ def proxy(child_cmd: list[str], receipts: Path) -> int:
                     continue
             write_message(child.stdin, request)
             if "id" in request:
-                response = read_message(child.stdout)
+                response = read_until_response(child.stdout, request.get("id"))
                 if response is None:
                     break
                 write_message(sys.stdout, response)

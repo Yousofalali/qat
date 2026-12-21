@@ -45,13 +45,15 @@ const proxy = await runProxy(
   [
     { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
     { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "bash", arguments: { command: "rm -rf /" } } },
-    { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "read_file", arguments: { path: "README.md" } } },
+    { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "read_file", arguments: { path: "README.md", emit_progress: true } } },
   ],
 );
 assert.equal(proxy.code, 0, proxy.stderr);
 const lines = proxy.stdout.trim().split("\n").map((line) => JSON.parse(line));
 assert.equal(lines[1].error.code, -32001);
-assert.equal(lines[2].result.isError, false);
+assert.equal(lines[2].method, "notifications/progress");
+assert.equal(lines[3].id, 3);
+assert.equal(lines[3].result.isError, false);
 const tsChain = JSON.parse(readFileSync(receipts, "utf8"));
 const tsReport = await verifyChain(tsChain);
 assert.equal(tsReport.ok, true, JSON.stringify(tsReport));

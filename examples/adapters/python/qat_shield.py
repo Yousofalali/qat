@@ -10,13 +10,15 @@ It is a mediated-tool gate, not a kernel sandbox.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import re
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import unquote
 
 SCHEMA = "qat.receipt-chain/1"
@@ -30,6 +32,14 @@ BLOCK_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("block.secret_file", (".env", "id_rsa", "id_ed25519", ".ssh/", "credentials.json", ".pem")),
     ("block.destructive_rm", ("rm -rf", "rm -fr", "rm -r -f", "del /s", "remove-item -recurse")),
     ("block.pipe_to_shell", ("| sh", "| bash", "| zsh", "curl |", "wget |")),
+)
+RM_RECURSIVE_RE = re.compile(
+    r"\brm\b(?:\s+--?[^\s]+)*\s+(?:-[a-z]*r[a-z]*|--recursive)\b",
+    re.IGNORECASE,
+)
+PIPE_SHELL_RE = re.compile(
+    r"\|\s*(?:/(?:usr/)?(?:local/)?)?(?:bin/)?(?:ba|z|da)?sh\b",
+    re.IGNORECASE,
 )
 REVIEW_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("review.force_push", ("git push --force", "git push -f", "push --force")),
@@ -105,6 +115,11 @@ def evaluate(tool: str, arguments: Any) -> dict[str, Any]:
                 if not any(n in stripped for n in needles):
                     continue
             matched.append(rule_id)
+    hay = f"{raw}\n{normalized}"
+    if "block.destructive_rm" not in matched and RM_RECURSIVE_RE.search(hay):
+        matched.append("block.destructive_rm")
+    if "block.pipe_to_shell" not in matched and PIPE_SHELL_RE.search(hay):
+        matched.append("block.pipe_to_shell")
     if matched:
         return {
             "decision": "block",
@@ -165,12 +180,47 @@ def new_receipt(
     return receipt
 
 
+@contextlib.contextmanager
+def exclusive_lock(path: Path) -> Iterator[None]:
+    lock_path = path.with_name(path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(lock_path, "a+b")
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+
 class ReceiptChain:
     def __init__(self, path: Path | None = None) -> None:
         self.path = path
         self.receipts: list[dict[str, Any]] = []
-        if path and path.is_file():
-            loaded = json.loads(path.read_text(encoding="utf-8"))
+        self.reload()
+
+    def reload(self) -> None:
+        self.receipts = []
+        if self.path and self.path.is_file():
+            loaded = json.loads(self.path.read_text(encoding="utf-8"))
             self.receipts = list(loaded.get("receipts") or [])
 
     @property
@@ -180,6 +230,13 @@ class ReceiptChain:
         return str(self.receipts[-1]["entry_hash"])
 
     def append(self, tool: str, arguments: Any, decision: dict[str, Any] | None = None) -> dict[str, Any]:
+        if self.path:
+            with exclusive_lock(self.path):
+                self.reload()
+                return self._append_unlocked(tool, arguments, decision)
+        return self._append_unlocked(tool, arguments, decision)
+
+    def _append_unlocked(self, tool: str, arguments: Any, decision: dict[str, Any] | None = None) -> dict[str, Any]:
         verdict = decision or evaluate(tool, arguments)
         receipt = new_receipt(
             seq=len(self.receipts) + 1,
@@ -191,7 +248,9 @@ class ReceiptChain:
         self.receipts.append(receipt)
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(self.export_json(), encoding="utf-8")
+            tmp = self.path.with_name(self.path.name + ".tmp")
+            tmp.write_text(self.export_json(), encoding="utf-8")
+            tmp.replace(self.path)
         return receipt
 
     def export(self) -> dict[str, Any]:

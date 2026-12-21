@@ -30,8 +30,21 @@ def main() -> int:
             }
         elif method == "tools/call":
             params = request.get("params") or {}
+            arguments = params.get("arguments") or {}
+            if isinstance(arguments, dict) and arguments.get("emit_progress"):
+                sys.stdout.write(
+                    json.dumps(
+                        {
+                            "jsonrpc": "2.0",
+                            "method": "notifications/progress",
+                            "params": {"progressToken": "demo", "progress": 1, "total": 1},
+                        }
+                    )
+                    + "\n"
+                )
+                sys.stdout.flush()
             result = {
-                "content": [{"type": "text", "text": json.dumps(params.get("arguments") or {})}],
+                "content": [{"type": "text", "text": json.dumps(arguments)}],
                 "isError": False,
             }
         elif request_id is None:
