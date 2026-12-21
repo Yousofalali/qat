@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
-# QAT Linux installer (x86-64 release tarball).
+# QAT Unix installer (Linux x64/arm64 and macOS x64/arm64 release tarballs).
 #
-# Downloads qat-v<version>-linux-x64.tar.gz and SHA256SUMS.txt from the GitHub
-# release, verifies the archive digest and the in-archive SHA256SUMS.txt, then
-# installs to ~/.local/qat (or /opt/qat when run as root) and links `qat`.
+# Downloads qat-v<version>-<platform>.tar.gz and CHECKSUMS.txt (or SHA256SUMS.txt)
+# from the GitHub release, verifies the archive digest and the in-archive
+# SHA256SUMS.txt, then installs to ~/.local/qat (or /opt/qat when run as root)
+# and links `qat`.
 #
-# This script never pipes a download into a shell. Every verification failure
-# aborts before the existing installation is touched.
+# One-line install (Linux / macOS):
+#   curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
+#
+# High-assurance path: download the script, inspect it, then run `bash install.sh`.
+# Every verification failure aborts before the existing installation is touched.
 #
 # Usage:
 #   bash install.sh [options]
+#   curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
 #
 # Options:
 #   --version <x.y.z>       Release to install (default: latest published release)
 #   --local-archive <tar.gz> Install from a locally built release tarball
-#   --checksum-file <path>  SHA256SUMS.txt covering the archive
+#   --checksum-file <path>  CHECKSUMS.txt or SHA256SUMS.txt covering the archive
 #   --sha256 <hex>          Expected SHA-256 of the archive (overrides checksum file)
 #   --prefix <dir>          Install directory (default: ~/.local/qat; /opt/qat needs root)
 #   --bin-dir <dir>         Where to create the `qat` symlink (default: ~/.local/bin,
@@ -39,7 +44,7 @@ REPO="Yousofalali/qat"
 RELEASE_BASE="https://github.com/${REPO}/releases/download"
 LATEST_API="https://api.github.com/repos/${REPO}/releases/latest"
 MANIFEST_SCHEMA="qat.release-manifest.v1"
-PLATFORM="linux-x64"
+PLATFORM=""
 ASSET_PREFIX="qat-v"
 
 VERSION="latest"
@@ -64,7 +69,27 @@ step() { printf '\n==> %s\n' "$*" >&2; }
 die()  { printf '\ninstall failed: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-    sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
+    cat <<'EOF'
+QAT Unix installer (Linux x64/arm64 and macOS x64/arm64).
+
+Usage:
+  bash install.sh [options]
+  curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
+
+Options:
+  --version <x.y.z>       Release to install (default: latest published release)
+  --local-archive <tar.gz> Install from a locally built release tarball
+  --checksum-file <path>  CHECKSUMS.txt or SHA256SUMS.txt covering the archive
+  --sha256 <hex>          Expected SHA-256 of the archive (overrides checksum file)
+  --prefix <dir>          Install directory (default: ~/.local/qat; /opt/qat needs root)
+  --bin-dir <dir>         Where to create the `qat` symlink (default: ~/.local/bin,
+                          or /usr/local/bin when --prefix is /opt/qat)
+  --no-path               Do not create the symlink or print PATH guidance
+  --add-path              If ~/.local/bin is not on PATH, add a managed block to ~/.profile
+  --no-doctor             Do not run `qat doctor` after installing
+  --require-doctor        Treat a non-zero `qat doctor` exit as a failure
+  -h, --help              Show this help
+EOF
 }
 
 cleanup() {
@@ -128,6 +153,39 @@ download() {
     [ -s "$out" ] || die "Download produced an empty file: $url"
 }
 
+download_optional() {
+    local url="$1" out="$2"
+    curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --proto '=https' \
+        -H 'User-Agent: qat-installer/1.0' -o "$out" "$url" >/dev/null 2>&1 || return 1
+    [ -s "$out" ]
+}
+
+detect_platform() {
+    local os arch
+    os="$(uname -s)"
+    arch="$(uname -m)"
+    case "${os}-${arch}" in
+        Linux-x86_64|Linux-amd64) PLATFORM="linux-x64" ;;
+        Linux-aarch64|Linux-arm64) PLATFORM="linux-arm64" ;;
+        Darwin-x86_64) PLATFORM="darwin-x64" ;;
+        Darwin-arm64|Darwin-aarch64) PLATFORM="darwin-arm64" ;;
+        *) die "Unsupported platform ${os}/${arch}. QAT install.sh supports Linux x64/arm64 and macOS x64/arm64. On Windows use install.ps1." ;;
+    esac
+}
+
+download_release_sums() {
+    local base_url="$1" dest_dir="$2"
+    if download_optional "$base_url/CHECKSUMS.txt" "$dest_dir/CHECKSUMS.txt"; then
+        printf '%s\n' "$dest_dir/CHECKSUMS.txt"
+        return 0
+    fi
+    if download_optional "$base_url/SHA256SUMS.txt" "$dest_dir/SHA256SUMS.txt"; then
+        printf '%s\n' "$dest_dir/SHA256SUMS.txt"
+        return 0
+    fi
+    return 1
+}
+
 # Verify the SHA256SUMS.txt embedded in the archive (covers the manifest too).
 verify_inner_sums() {
     local root="$1"
@@ -185,10 +243,11 @@ if [ -n "$SHA256" ]; then
 fi
 [ -z "$SHA256" ] || [ -z "$CHECKSUM_FILE" ] || die "Pass either --sha256 or --checksum-file, not both."
 
-for cmd in curl tar grep sed awk head tr; do need_cmd "$cmd"; done
+for cmd in curl tar grep sed awk head tr uname; do need_cmd "$cmd"; done
 if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1; then
     die "Neither sha256sum nor shasum is available; cannot verify downloads."
 fi
+detect_platform
 
 if [ "$VERSION" != "latest" ]; then
     [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] \
@@ -246,11 +305,11 @@ if [ "$IS_LOCAL" -eq 1 ]; then
             CANDIDATES+=("$CHECKSUM_FILE")
         else
             archive_dir="$(dirname -- "$ARCHIVE")"
-            for candidate in "$archive_dir/SHA256SUMS.txt" "$archive_dir/SHA256SUMS-linux-x64.txt"; do
+            for candidate in "$archive_dir/CHECKSUMS.txt" "$archive_dir/SHA256SUMS.txt" "$archive_dir/SHA256SUMS-${PLATFORM}.txt" "$archive_dir/SHA256SUMS-linux-x64.txt"; do
                 [ -f "$candidate" ] && CANDIDATES+=("$candidate")
             done
         fi
-        [ "${#CANDIDATES[@]}" -gt 0 ] || die "No checksum source found for $ASSET. Put the published SHA256SUMS.txt next to the archive, or pass --checksum-file <path> / --sha256 <64 hex>. Refusing to install an unverified archive."
+        [ "${#CANDIDATES[@]}" -gt 0 ] || die "No checksum source found for $ASSET. Put the published CHECKSUMS.txt or SHA256SUMS.txt next to the archive, or pass --checksum-file <path> / --sha256 <64 hex>. Refusing to install an unverified archive."
         for candidate in "${CANDIDATES[@]}"; do
             if EXPECTED_HASH="$(lookup_hash "$candidate" "$ASSET")"; then
                 SUMS_LABEL="$candidate"
@@ -268,7 +327,7 @@ else
     else
         RESOLVED_VERSION="$VERSION"
     fi
-    ASSET="${ASSET_PREFIX}${RESOLVED_VERSION}-linux-x64.tar.gz"
+    ASSET="${ASSET_PREFIX}${RESOLVED_VERSION}-${PLATFORM}.tar.gz"
     BASE_URL="${RELEASE_BASE}/v${RESOLVED_VERSION}"
     ARCHIVE="$TMP_ROOT/$ASSET"
     info "Release: v${RESOLVED_VERSION}"
@@ -282,10 +341,11 @@ else
         EXPECTED_HASH="$SHA256"
         SUMS_LABEL="--sha256 argument"
     else
-        download "$BASE_URL/SHA256SUMS.txt" "$TMP_ROOT/SHA256SUMS.txt"
-        EXPECTED_HASH="$(lookup_hash "$TMP_ROOT/SHA256SUMS.txt" "$ASSET")" \
-            || die "SHA256SUMS.txt from the release does not list '$ASSET'; refusing to install an unverified archive. Pass --sha256 explicitly if you pinned the digest out of band."
-        SUMS_LABEL="release SHA256SUMS.txt"
+        SUMS_PATH="$(download_release_sums "$BASE_URL" "$TMP_ROOT")" \
+            || die "Could not download CHECKSUMS.txt or SHA256SUMS.txt from $BASE_URL; refusing to install an unverified archive."
+        EXPECTED_HASH="$(lookup_hash "$SUMS_PATH" "$ASSET")" \
+            || die "$(basename -- "$SUMS_PATH") from the release does not list '$ASSET'; refusing to install an unverified archive. Pass --sha256 explicitly if you pinned the digest out of band."
+        SUMS_LABEL="release $(basename -- "$SUMS_PATH")"
     fi
 fi
 
@@ -312,8 +372,13 @@ fi
 [ -f "$ROOT/manifest.json" ] || die "Archive does not contain manifest.json; refusing to install an unverifiable tree."
 grep -q "\"schema\"[[:space:]]*:[[:space:]]*\"$MANIFEST_SCHEMA\"" "$ROOT/manifest.json" \
     || die "Unsupported manifest schema (expected $MANIFEST_SCHEMA)."
-grep -q "\"platform\"[[:space:]]*:[[:space:]]*\"$PLATFORM\"" "$ROOT/manifest.json" \
-    || die "Archive is not a $PLATFORM package."
+MANIFEST_PLATFORM="$(manifest_field "$ROOT/manifest.json" platform)"
+[ -n "$MANIFEST_PLATFORM" ] || die "Archive manifest has no platform."
+if [ "$IS_LOCAL" -eq 1 ]; then
+    PLATFORM="$MANIFEST_PLATFORM"
+else
+    [ "$MANIFEST_PLATFORM" = "$PLATFORM" ] || die "Archive is not a $PLATFORM package (manifest says $MANIFEST_PLATFORM)."
+fi
 
 MANIFEST_VERSION="$(manifest_field "$ROOT/manifest.json" version)"
 [ -n "$MANIFEST_VERSION" ] || die "Archive manifest has no version."

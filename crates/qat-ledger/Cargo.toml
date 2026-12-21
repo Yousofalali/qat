@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "QAT tamper-evident evidence ledger: SQLite WAL, Ed25519-signed BLAKE3/SHA-256 hash chain, rkyv record bodies, and signed Sijill proof export."
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_ledger"
