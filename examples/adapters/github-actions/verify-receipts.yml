@@ -1,0 +1,18 @@
+# Example workflow: verify a checked-in QAT receipt chain on every pull request.
+name: Verify QAT receipt chain
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify sample receipt chain
+        uses: ./examples/adapters/github-actions
+        with:
+          chain: examples/adapters/sample-chain.json
+      - name: Verify a signed .qat-proof with the repository action
+        uses: ./
+        with:
+          proof: docs/wasm/sample.qat-proof

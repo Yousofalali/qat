@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "workspace-tools": {
+      "command": "python",
+      "args": [
+        "examples/adapters/python/mcp_proxy.py",
+        "--receipts",
+        ".qat/cline.receipts.json",
+        "--",
+        "python",
+        "examples/adapters/python/fake_mcp_server.py"
+      ]
+    }
+  }
+}

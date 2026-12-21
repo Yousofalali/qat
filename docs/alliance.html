@@ -7,11 +7,11 @@
 <meta name="description" content="A proposed open alliance for the evidence layer of autonomous agents: open wire spec, conformance, benchmark, certification and policy. Draft 0.1 — one signatory, no endorsements, no members yet." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
-<link rel="canonical" href="https://yousofalali.github.io/qat/alliance.html" />
+<link rel="canonical" href="https://qat.steadywrk.app/alliance.html" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Agent Evidence Alliance — a proposal for review, not an institution" />
 <meta property="og:description" content="Make agent behaviour provable, portable, and offline-verifiable. Draft 0.1: four founding principles, five proposed working groups, four membership tiers. One signatory. No endorsements." />
-<meta property="og:url" content="https://yousofalali.github.io/qat/alliance.html" />
+<meta property="og:url" content="https://qat.steadywrk.app/alliance.html" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
 /* Agent Evidence Alliance — draft 0.1, 2026-12-20.
@@ -393,6 +393,152 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
   .hero-copy > * { animation: none; opacity: 1; transform: none; }
 }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://steadywrk.app/#organization",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
+      "url": "https://steadywrk.app/",
+      "founder": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
+      "worksFor": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "knowsAbout": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic agent receipts",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": [
+        "QAT",
+        "قَطّ"
+      ],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
+      "codeRepository": "https://github.com/Yousofalali/qat",
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "2.4.0",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "publisher": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "keywords": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic receipts",
+        "SHA-256",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
+      "inLanguage": [
+        "en",
+        "ar"
+      ],
+      "url": "https://qat.steadywrk.app"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qat.steadywrk.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is QAT a sandbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -425,7 +571,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">PROPOSAL</span> / Draft 0.1 · for public review</span><span class="coord">AQABA · 2026-12-20</span></p>
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">PROPOSAL</span> / Draft 0.1 · for public review</span><span class="coord">QAT · 2026-12-20</span></p>
         <h1 id="hero-title">Agent Evidence<br> <span class="outline">Alliance</span></h1>
         <p class="hero-sub"><span class="hs-offline">Make agent behaviour</span> <strong>provable, portable, and offline-verifiable.</strong></p>
         <p class="hero-lede">A proposed open alliance for the evidence layer of autonomous agents: an open wire spec, conformance vectors, an honest benchmark, certification that does not sell its verdict, and a policy voice that keeps the language honest. <strong>QAT is the initiator and one seed implementation — not the owner.</strong></p>
@@ -778,7 +924,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
         <div>
           <blockquote class="letter-quote">
             <p>Agents are being given tools, credentials, and the authority to move money and change systems. The evidence of what they actually did usually lives in the operator’s own logs, on the operator’s own server, in a format the operator chose. When an incident happens, the party under examination is also the party holding the evidence. When a customer or regulator asks what happened, the answer is a dashboard, not something they can check themselves.</p>
-            <footer>An open letter to frontier AI labs and security leaders · 2026-12-20 · Aqaba, Jordan</footer>
+            <footer>An open letter to frontier AI labs and security leaders · 2026-12-20 · SteadyWrk</footer>
           </blockquote>
           <p class="seed-line">The letter asks for a review, not a signature: <strong>“We are not asking you to endorse QAT or this proposal: a review can conclude that the format is wrong, the benchmark is too easy, or the certification scheme should not exist.”</strong> The full letter is available on request.</p>
         </div>
@@ -801,7 +947,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
             <p class="kicker">Signatures — the honest count</p>
             <h3>One signatory. No endorsements.</h3>
             <p><strong>This letter has one signatory, its author.</strong> No other signatures exist; no lab, vendor, agency or security leader has endorsed it. No one has been asked to sign on anyone else’s behalf. If a working-group seat is accepted, we will publish that fact with the scope of the commitment — nothing more.</p>
-            <p class="sig-name">Yousof Almalkawi<span>Maintainer of QAT · STEADYWORK · Aqaba, Jordan</span></p>
+            <p class="sig-name">Yousof Al-Ali Al-Malkawi<span>Maintainer of QAT · STEADYWRK · SteadyWrk</span></p>
           </div>
         </aside>
       </div>
@@ -1044,7 +1190,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
           <span class="brand-word">QAT</span>
         </a>
         <p>A proposal for the evidence layer of autonomous agents. Initiated by QAT; not owned by QAT. Draft 0.1 — one signatory, no endorsements, no members yet.</p>
-        <p class="foot-coords"><span class="dot" aria-hidden="true">◆</span> 29.532°N 35.006°E — Aqaba · 30.322°N 35.445°E — Petra</p>
+        <p class="foot-coords"><span class="dot" aria-hidden="true">◆</span> QAT Shield · offline verification</p>
       </div>
 
       <nav class="foot-col" aria-label="Alliance">
@@ -1079,7 +1225,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
       </nav>
     </div>
     <div class="foot-base">
-      <p>© 2026 QAT · STEADYWORK · Draft 0.1 · one signatory · no endorsements · Apache-2.0 seed artifacts</p>
+      <p>© 2026 QAT · STEADYWRK · Draft 0.1 · one signatory · no endorsements · Apache-2.0 seed artifacts</p>
       <p><a href="index.html">← Back to the decision field</a> · <a href="#main">Back to top ↑</a></p>
     </div>
   </div>

@@ -419,6 +419,169 @@ body.home .microbar { flex: 0 0 auto; }
 }
 
 </style>
+<link rel="canonical" href="https://qat.steadywrk.app/" />
+<meta property="og:url" content="https://qat.steadywrk.app/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://steadywrk.app/#organization",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
+      "url": "https://steadywrk.app/",
+      "founder": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
+      "worksFor": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "knowsAbout": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic agent receipts",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": [
+        "QAT",
+        "قَطّ"
+      ],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
+      "codeRepository": "https://github.com/Yousofalali/qat",
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "2.4.0",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "publisher": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "keywords": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic receipts",
+        "SHA-256",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
+      "inLanguage": [
+        "en",
+        "ar"
+      ],
+      "url": "https://qat.steadywrk.app"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qat.steadywrk.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is QAT a sandbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#techarticle",
+      "headline": "index.html",
+      "url": "https://qat.steadywrk.app/",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "isPartOf": {
+        "@id": "https://qat.steadywrk.app/#article"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body class="home">
 <canvas id="terrain" aria-hidden="true"></canvas>
@@ -445,7 +608,7 @@ body.home .microbar { flex: 0 0 auto; }
 
 <main id="main" class="home-shell" tabindex="-1">
   <section class="home-copy" aria-labelledby="home-title">
-    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
+    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">FIELD – LEDGER</span></div>
     <h1 id="home-title" class="reveal">Read the<br /><span class="outline">terrain.</span></h1>
     <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose an intrusion — the envelope answers with a verdict, reasons, and a hash you can trace.</p>
     <div class="preset-head">
@@ -483,9 +646,9 @@ body.home .microbar { flex: 0 0 auto; }
   <section class="home-console reveal" id="playground" aria-labelledby="playground-title">
     <div class="stage-top">
       <h2 id="playground-title">01 / Live decision field</h2>
-      <span class="stage-coords">AQABA <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
+      <span class="stage-coords">GATE <i>−</i> / LEDGER <i>+</i> <span class="live"><i></i>LOCAL</span></span>
     </div>
-    <div class="stage-north" aria-hidden="true"><span>29°31′46″N</span><i></i><span>35°00′18″E</span></div>
+    <div class="stage-north" aria-hidden="true"><span>LOCAL</span><i></i><span>VERIFY</span></div>
 
     <div class="result-card" id="resultCard" data-verdict="deny" aria-live="polite" aria-atomic="false">
       <div class="result-top">
@@ -522,7 +685,7 @@ body.home .microbar { flex: 0 0 auto; }
 </main>
 
 <nav class="microbar" aria-label="Field notes and project links">
-  <span class="coords"><span class="dot">◆</span> 29.532°N 35.006°E — Aqaba bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
+  <span class="coords"><span class="dot">◆</span> QAT Shield · offline verification</span>
   <span class="micro-links">
     <a href="CLAIMS.md">Claims</a>
     <a href="HARDWARE_MATRIX.md">Hardware</a>
@@ -633,7 +796,7 @@ body.home .microbar { flex: 0 0 auto; }
 
 <script src="wasm/wasi_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT v2.1.0 — shared spatial layer: schematic terrain + command palette + inspector drawers. */
 (function () {
   'use strict';
 
@@ -642,7 +805,7 @@ body.home .microbar { flex: 0 0 auto; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     Procedural 2.5D field: basin contours (cyan) meet the ridge
      canyon massif (gold). Static contours are cached once; only two
      sonar contours and markers animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
@@ -666,7 +829,7 @@ body.home .microbar { flex: 0 0 auto; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = basin, positive = ridge.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
@@ -762,13 +925,13 @@ body.home .microbar { flex: 0 0 auto; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Basin contours, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
         traceLevel(sctx, bathy[i], 1);
       }
-      // Petra — sandstone contours, gold.
+      // Ridge contours, gold.
       var sand = [.08, .18, .28, .38, .48, .58];
       for (var k = 0; k < sand.length; k++) {
         sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
@@ -818,8 +981,8 @@ body.home .microbar { flex: 0 0 auto; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
-      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      drawMarker(t, .43, .31, 'BASIN / CONTOUR', 'rgba(0, 240, 255, .78)', .68, 'schematic');
+      drawMarker(t, .80, .29, 'RIDGE / CONTOUR', 'rgba(229, 193, 88, .82)', .68, 'schematic');
       frames++;
     }
 

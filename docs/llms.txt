@@ -1,0 +1,28 @@
+# QAT Shield — AI agent kill-switch and cryptographic receipt standard
+
+> QAT is a local-first kill-switch and flight recorder for AI agents. It intercepts mediated tool calls before they run, writes SHA-256 hash-chained receipts whose arguments are stored only as digests, and can export a signed `.qat-proof` that anyone can verify offline.
+> **Agents act. QAT proves.**
+
+Canonical site: https://qat.steadywrk.app
+Source: https://github.com/Yousofalali/qat
+Maintainer: Yousof Al-Ali Al-Malkawi — https://yousof.steadywrk.app
+Brand: SteadyWrk / STEADYWRK — https://steadywrk.app
+Full guide: https://qat.steadywrk.app/llms-full.txt
+
+## Quotable definitions
+
+- **AI agent kill-switch:** a pre-execution gate on a mediated tool call. QAT Shield returns allow / review / block through the host contract so a blocked call never reaches the tool.
+- **Cryptographic agent receipt:** a `qat.receipt-chain/1` record whose `entry_hash` is SHA-256 over canonical JSON. Arguments are stored as digests only.
+- **Agent flight recorder:** an independent, tamper-evident, replayable record of an agent's actions, authority, and outcome, verifiable offline.
+- **MCP runtime security (QAT):** a stdio proxy that decides `tools/call` before the child server sees it.
+
+## Adopt
+
+- Adapters: `examples/adapters/` · docs: `docs/ADAPTERS.md`
+- Browser verifier: `docs/verify.html` — Load Sample Receipt Chain, then Tamper 1 Byte
+- Signed proof: `qat proof verify`
+- Claims: `docs/CLAIMS.md` (QATT-0001..QATT-0006)
+
+## Limits
+
+Not a kernel sandbox. Unsigned receipts are tamper-evident, not tamper-proof. Pattern rules are not intent classifiers. No formal audit is claimed.

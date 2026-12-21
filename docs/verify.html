@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>QAT — Trace the evidence · offline proof verifier</title>
-<meta name="description" content="Drop a signed QAT .qat-proof. The real qat-verify-wasm Rust verifier recomputes canonical JSON, BLAKE3/SHA-256 ids, Ed25519 signatures, the hash chain, parent DAG and bundle seal in the browser, then lets you explore the Merkle-DAG and scrub through time." />
+<meta name="description" content="Verify a QAT SHA-256 receipt chain in the browser with Web Crypto, or drop a signed .qat-proof for the qat-verify-wasm Ed25519 and BLAKE3 checker. Load a sample chain, tamper one byte, and watch PASS flip to TAMPER DETECTED. No server." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
@@ -565,7 +565,182 @@ body.verify { overflow-x: hidden; }
   .et-facts dd { margin-bottom: 5px; }
 }
 
+/* Zero-dependency SHA-256 receipt verifier */
+.receipt-lab { margin: 0 0 22px; padding: 18px 20px; border: 1px solid var(--line); background: rgba(7, 11, 15, .72); }
+.receipt-lab h2 { margin: 6px 0 8px; font: 600 22px/1.15 var(--sans); letter-spacing: -.03em; }
+.receipt-lab .hint { max-width: 72ch; }
+.receipt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.receipt-status { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 10px; border: 1px solid var(--line); font: 11px/1 var(--mono); letter-spacing: .12em; }
+.receipt-status[data-state="pass"] { border-color: rgba(0, 240, 255, .45); color: var(--cyan-ink); }
+.receipt-status[data-state="tamper"] { border-color: rgba(255, 30, 66, .55); color: var(--crimson-ink); background: rgba(255, 30, 66, .08); }
+.receipt-status[data-state="idle"] { color: var(--muted); }
+.receipt-meta { display: grid; gap: 6px; margin-top: 10px; }
+.receipt-meta code { font-size: 10px; }
+
 </style>
+<link rel="canonical" href="https://qat.steadywrk.app/verify.html" />
+<meta property="og:url" content="https://qat.steadywrk.app/verify.html" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://steadywrk.app/#organization",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
+      "url": "https://steadywrk.app/",
+      "founder": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
+      "worksFor": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "knowsAbout": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic agent receipts",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": [
+        "QAT",
+        "قَطّ"
+      ],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
+      "codeRepository": "https://github.com/Yousofalali/qat",
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "2.4.0",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "publisher": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "keywords": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic receipts",
+        "SHA-256",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
+      "inLanguage": [
+        "en",
+        "ar"
+      ],
+      "url": "https://qat.steadywrk.app"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qat.steadywrk.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is QAT a sandbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/verify.html#techarticle",
+      "headline": "verify.html",
+      "url": "https://qat.steadywrk.app/verify.html",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "isPartOf": {
+        "@id": "https://qat.steadywrk.app/#article"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body class="verify">
 <canvas id="terrain" aria-hidden="true"></canvas>
@@ -596,8 +771,23 @@ body.verify { overflow-x: hidden; }
       <p class="eyebrow"><span class="bar"></span><span><span class="idx">02</span> / Proof laboratory</span><span class="head-tag">Offline verifier</span></p>
       <h1>Trace the <span class="outline">evidence.</span></h1>
     </div>
-    <p class="page-lede">A signed <code>.qat-proof</code> lands here. The real <code>qat_verify.wasm</code> recomputes every record, digest, signature and parent link in this tab — then lets you step through the causality.</p>
+    <p class="page-lede">Verify a SHA-256 receipt chain in this tab, or drop a signed <code>.qat-proof</code> for the WASM Ed25519 checker. Nothing leaves the browser.</p>
   </header>
+
+  <section class="receipt-lab panel-frost reveal" aria-labelledby="receiptLabTitle">
+    <p class="eyebrow"><span class="bar"></span><span><span class="idx">00</span> / SHA-256 receipt chain</span><span class="head-tag">Web Crypto · no server</span></p>
+    <h2 id="receiptLabTitle">Load a chain. Flip one byte.</h2>
+    <p class="hint">This verifier recomputes every <code>entry_hash</code> with <code>crypto.subtle.digest('SHA-256', …)</code> over canonical JSON. Arguments stay digests. A one-byte edit must fail.</p>
+    <div class="receipt-actions">
+      <button type="button" class="btn btn-primary" id="loadSampleChainBtn">Load Sample Receipt Chain</button>
+      <button type="button" class="btn btn-hot" id="tamperByteBtn" disabled>Tamper 1 Byte</button> <!-- claims:ignore -->
+    </div>
+    <div class="receipt-status" id="receiptStatus" data-state="idle" role="status" aria-live="polite">IDLE</div>
+    <div class="receipt-meta">
+      <div class="hash-row"><span class="label">Head</span><code id="receiptHead">—</code></div>
+      <div class="hash-row"><span class="label">Detail</span><code id="receiptDetail">Load the sample chain to begin.</code></div>
+    </div>
+  </section>
 
   <div class="verify-layout">
     <aside class="verify-rail" aria-label="Proof input and tamper lab">
@@ -928,7 +1118,7 @@ body.verify { overflow-x: hidden; }
 
 <script src="wasm/verify_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT v2.1.0 — shared spatial layer: schematic terrain + command palette + inspector drawers. */
 (function () {
   'use strict';
 
@@ -937,7 +1127,7 @@ body.verify { overflow-x: hidden; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     Procedural 2.5D field: basin contours (cyan) meet the ridge
      canyon massif (gold). Static contours are cached once; only two
      sonar contours and markers animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
@@ -961,7 +1151,7 @@ body.verify { overflow-x: hidden; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = basin, positive = ridge.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
@@ -1057,13 +1247,13 @@ body.verify { overflow-x: hidden; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Basin contours, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
         traceLevel(sctx, bathy[i], 1);
       }
-      // Petra — sandstone contours, gold.
+      // Ridge contours, gold.
       var sand = [.08, .18, .28, .38, .48, .58];
       for (var k = 0; k < sand.length; k++) {
         sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
@@ -1113,8 +1303,8 @@ body.verify { overflow-x: hidden; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
-      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      drawMarker(t, .43, .31, 'BASIN / CONTOUR', 'rgba(0, 240, 255, .78)', .68, 'schematic');
+      drawMarker(t, .80, .29, 'RIDGE / CONTOUR', 'rgba(229, 193, 88, .82)', .68, 'schematic');
       frames++;
     }
 
@@ -3011,6 +3201,89 @@ body.verify { overflow-x: hidden; }
 
   renderTrack();
   updateUi();
+})();
+</script>
+<script type="application/json" id="sampleReceiptChain">{"schema":"qat.receipt-chain/1","genesis":"0000000000000000000000000000000000000000000000000000000000000000","policy_version":"qat-shield.policy/1","receipts":[{"seq":1,"tool":"read_file","args_sha256":"7d6441497d2a000b8143602a7817c90abe7db88e139f89c062a1c36cfe0ad9d6","decision":"allow","rule_ids":["allow.default"],"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","issued_at":"2026-12-21T00:00:00Z","policy_version":"qat-shield.policy/1","entry_hash":"c854156e136bf910fbb2ff89d5aaf84c2bd6076f0cd146dc4bde9a7631bc4907"},{"seq":2,"tool":"bash","args_sha256":"74f4c85dfaf943e20d56620421c44c4911c453cdd0156b9f2b80bde94e4251c6","decision":"allow","rule_ids":["allow.default"],"prev_hash":"c854156e136bf910fbb2ff89d5aaf84c2bd6076f0cd146dc4bde9a7631bc4907","issued_at":"2026-12-21T00:00:01Z","policy_version":"qat-shield.policy/1","entry_hash":"7176db2112d2450a55a5606514c7f3b2b3feb040c5535b8ff49a3524c2ff9863"},{"seq":3,"tool":"bash","args_sha256":"23ba5c3a4a5088d7bff1dffbd44c838ac9659c6f94fa62176d554b4270aaf092","decision":"block","rule_ids":["block.destructive_rm"],"prev_hash":"7176db2112d2450a55a5606514c7f3b2b3feb040c5535b8ff49a3524c2ff9863","issued_at":"2026-12-21T00:00:02Z","policy_version":"qat-shield.policy/1","entry_hash":"0bcebd3cbb157fdc567d645ec8bcfe451ba9ec4035f9f14e57e8a82f592a3cb0"}],"head":"0bcebd3cbb157fdc567d645ec8bcfe451ba9ec4035f9f14e57e8a82f592a3cb0"}</script>
+<script>
+(function () {
+  'use strict';
+  var SCHEMA = 'qat.receipt-chain/1';
+  var GENESIS = '0000000000000000000000000000000000000000000000000000000000000000';
+  var current = null;
+
+  function canonicalJson(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(function (key) {
+      return JSON.stringify(key) + ':' + canonicalJson(value[key]);
+    }).join(',') + '}';
+  }
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer), out = '';
+    for (var i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+    return out;
+  }
+  function sha256Hex(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
+  }
+  function preimage(receipt) {
+    var out = {};
+    Object.keys(receipt).forEach(function (key) {
+      if (key !== 'entry_hash') out[key] = receipt[key];
+    });
+    return out;
+  }
+  async function verifyChain(bundle) {
+    var issues = [];
+    if (!bundle || bundle.schema !== SCHEMA) issues.push('schema must be ' + SCHEMA);
+    if (!bundle || bundle.genesis !== GENESIS) issues.push('genesis mismatch');
+    var receipts = bundle && Array.isArray(bundle.receipts) ? bundle.receipts : null;
+    if (!receipts) return { ok: false, status: 'TAMPER DETECTED', issues: ['receipts must be a list'], head: null };
+    var prev = GENESIS;
+    for (var i = 0; i < receipts.length; i++) {
+      var receipt = receipts[i];
+      var n = i + 1;
+      if (!receipt || typeof receipt !== 'object') { issues.push('receipt ' + n + ' is not an object'); continue; }
+      if (receipt.seq !== n) issues.push('receipt ' + n + ' has seq ' + receipt.seq);
+      if (receipt.prev_hash !== prev) issues.push('receipt ' + n + ' prev_hash does not match');
+      var expected = await sha256Hex(canonicalJson(preimage(receipt)));
+      if (receipt.entry_hash !== expected) issues.push('receipt ' + n + ' entry_hash mismatch');
+      prev = String(receipt.entry_hash || '');
+    }
+    if (receipts.length && bundle.head && bundle.head !== prev) issues.push('head mismatch');
+    var ok = issues.length === 0;
+    return { ok: ok, status: ok ? 'PASS' : 'TAMPER DETECTED', issues: issues, head: receipts.length ? prev : GENESIS };
+  }
+  function setStatus(report) {
+    var el = document.getElementById('receiptStatus');
+    el.dataset.state = report.ok ? 'pass' : 'tamper';
+    el.textContent = report.status;
+    document.getElementById('receiptHead').textContent = report.head || '—';
+    document.getElementById('receiptDetail').textContent = report.ok
+      ? 'Every entry_hash recomputed with Web Crypto SHA-256.'
+      : report.issues.join('; ');
+    document.documentElement.dataset.receiptStatus = report.status;
+  }
+  async function loadSample() {
+    current = JSON.parse(document.getElementById('sampleReceiptChain').textContent);
+    document.getElementById('tamperByteBtn').disabled = false;
+    setStatus(await verifyChain(current));
+  }
+  async function tamperByte() {
+    if (!current) await loadSample();
+    current = JSON.parse(JSON.stringify(current));
+    var digest = String(current.receipts[0].args_sha256);
+    current.receipts[0].args_sha256 = (digest.charAt(0) === '0' ? '1' : '0') + digest.slice(1);
+    setStatus(await verifyChain(current));
+  }
+  document.getElementById('loadSampleChainBtn').addEventListener('click', function () { loadSample(); });
+  document.getElementById('tamperByteBtn').addEventListener('click', function () { tamperByte(); });
+  if (/(?:^|[?&])receipt-demo=1(?:&|$)/.test(location.search)) {
+    loadSample().then(function () { return tamperByte(); }).then(function () {
+      document.documentElement.dataset.receiptAutotest =
+        document.documentElement.dataset.receiptStatus === 'TAMPER DETECTED' ? 'pass' : 'fail';
+    });
+  }
 })();
 </script>
 </body>

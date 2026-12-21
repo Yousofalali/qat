@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
-title: "QAT (قَطّ): The Open Agent Flight Recorder"
+message: "If you use QAT Shield, the AI agent kill-switch and cryptographic receipt standard, please cite this software."
+title: "QAT Shield: AI agent kill-switch and cryptographic receipts"
 type: software
 version: 2.4.0
 date-released: 2026-12-20
@@ -8,39 +8,49 @@ license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
 url: "https://qat.steadywrk.app"
 abstract: >-
-  QAT (قَطّ) is an open, local-first Agent Flight Recorder for autonomous agents:
-  signed default-deny capability scope (flight envelope), a tamper-evident
-  evidence-classed ledger with BLAKE3/SHA-256 content addressing and Ed25519
-  signatures (black box), deterministic point-in-time replay, and a signed Sijill
-  (.qat-proof) bundle that anyone can verify offline. The v1.0.0 claim surface is
-  the recorder; wider engines are labelled QAT Labs Preview. Released under
+  QAT Shield is a local-first kill-switch and Agent Flight Recorder for AI
+  agents. Mediated tool calls are evaluated before they run. Each decision is
+  written as a SHA-256 hash-chained receipt whose arguments are stored only as
+  digests. The recorder also keeps a signed default-deny capability scope, a
+  tamper-evident evidence-classed ledger with BLAKE3/SHA-256 content addressing
+  and Ed25519 signatures, deterministic point-in-time replay, and a signed
+  Sijill (.qat-proof) bundle that anyone can verify offline. Original code is
   Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
-  crates/qat-ring0-ebpf/bpf/ and the documented third-party components (including
-  the bundled Apache-2.0 zword v0.2.3 executable).
+  crates/qat-ring0-ebpf/bpf/ and the documented third-party components
+  (including the bundled Apache-2.0 zword v0.2.3 executable).
 authors:
   - family-names: Al-Malkawi
     given-names: Yousof Al-Ali
     alias: "Yousof Al-Ali Al-Malkawi"
-    affiliation: "STEADYWRK"
+    affiliation: "SteadyWrk"
+    website: "https://yousof.steadywrk.app"
   - name: "QAT Project Contributors"
 keywords:
+  - AI agent kill-switch
+  - cryptographic receipts
+  - MCP runtime security
   - agent flight recorder
-  - agent security
-  - AI agent audit
+  - SHA-256 hash chain
   - tamper-evident ledger
   - capability scope
   - offline verification
-  - replay
-  - digital evidence
   - MCP
-  - Rust
 identifiers:
   - type: url
     value: "https://qat.steadywrk.app"
-    description: "QAT canonical site"
+    description: "Canonical QAT Shield site"
   - type: url
     value: "https://github.com/Yousofalali/qat"
     description: "QAT repository"
   - type: doi
     value: "10.5281/zenodo.25463794"
     description: "Zenodo archive of QAT v2.4.0 (version DOI; concept DOI 10.5281/zenodo.25463793)"
+preferred-citation:
+  type: software
+  title: "QAT Shield: AI agent kill-switch and cryptographic receipts"
+  authors:
+    - family-names: Al-Malkawi
+      given-names: Yousof Al-Ali
+  year: 2026
+  url: "https://qat.steadywrk.app"
+  doi: "10.5281/zenodo.25463794"

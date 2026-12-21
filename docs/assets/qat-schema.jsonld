@@ -4,89 +4,86 @@
     {
       "@type": "Organization",
       "@id": "https://steadywrk.app/#organization",
-      "name": "STEADYWRK",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
       "url": "https://steadywrk.app/",
-      "founder": { "@id": "https://steadywrk.app/yousof#person" }
+      "founder": { "@id": "https://yousof.steadywrk.app/#person" }
     },
     {
       "@type": "Person",
-      "@id": "https://steadywrk.app/yousof#person",
-      "name": "Yousof Almalkawi",
-      "alternateName": ["Yousof Alali", "يوسف الملكاوي"],
-      "url": "https://steadywrk.app/yousof",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
       "worksFor": { "@id": "https://steadywrk.app/#organization" },
-      "knowsAbout": ["AI agent security", "agent flight recorder", "digital forensics", "cyber defense"]
+      "knowsAbout": ["AI agent kill-switch", "MCP runtime security", "cryptographic agent receipts", "agent flight recorder"]
     },
     {
       "@type": "SoftwareSourceCode",
-      "@id": "https://github.com/Yousofalali/qat#software",
-      "name": "QAT (قَطّ) — the open Agent Flight Recorder",
-      "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verifiable offline.",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": ["QAT", "قَطّ"],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
       "codeRepository": "https://github.com/Yousofalali/qat",
-      "programmingLanguage": ["Rust", "Dart"],
-      "runtimePlatform": ["Windows 11 x64"],
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": ["Rust", "Python", "TypeScript"],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
-      "version": "1.2.0",
-      "author": { "@id": "https://steadywrk.app/yousof#person" },
+      "version": "2.4.0",
+      "author": { "@id": "https://yousof.steadywrk.app/#person" },
       "publisher": { "@id": "https://steadywrk.app/#organization" },
-      "keywords": ["agent flight recorder", "agent security", "MCP firewall", "tamper-evident ledger", "Ed25519", "BLAKE3", "offline proof"]
+      "keywords": ["AI agent kill-switch", "MCP runtime security", "cryptographic receipts", "SHA-256", "agent flight recorder"]
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://yousofalali.github.io/qat/#app",
-      "name": "QAT — Agent Flight Recorder",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
       "applicationCategory": "SecurityApplication",
-      "operatingSystem": "Windows 11 x64",
-      "url": "https://yousofalali.github.io/qat/",
-      "softwareVersion": "1.2.0",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "author": { "@id": "https://steadywrk.app/yousof#person" }
+      "author": { "@id": "https://yousof.steadywrk.app/#person" }
     },
     {
       "@type": "TechArticle",
-      "@id": "https://github.com/Yousofalali/qat#readme",
-      "headline": "QAT — the open Agent Flight Recorder",
-      "about": { "@id": "https://github.com/Yousofalali/qat#software" },
-      "author": { "@id": "https://steadywrk.app/yousof#person" },
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": { "@id": "https://qat.steadywrk.app/#software" },
+      "author": { "@id": "https://yousof.steadywrk.app/#person" },
       "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
       "inLanguage": ["en", "ar"],
-      "url": "https://github.com/Yousofalali/qat"
+      "url": "https://qat.steadywrk.app"
     },
     {
       "@type": "FAQPage",
-      "@id": "https://github.com/Yousofalali/qat#faq",
+      "@id": "https://qat.steadywrk.app/#faq",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is QAT?",
-          "acceptedAnswer": { "@type": "Answer", "text": "QAT is an open-source Agent Flight Recorder: a signed default-deny capability scope, a tamper-evident evidence ledger, deterministic replay, and a portable .qat-proof verified offline. Apache-2.0 core." }
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": { "@type": "Answer", "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline." }
         },
         {
           "@type": "Question",
-          "name": "Does QAT need an API key or a model?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No — the trust spine and the T0 deterministic decision core run locally with no API key and no model. T1/T2 model tiers are not part of the shipped claim surface." }
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline." }
         },
         {
           "@type": "Question",
           "name": "Is QAT a sandbox?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. QAT is a flight recorder and scope gate; a scope check is a decision and enforcement depends on the mediated code path." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation." }
         },
         {
           "@type": "Question",
-          "name": "Does QAT run on Linux?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The Linux CLI is built in CI, but Linux/Ring-0 runtime verification is UNVERIFIED on the build host (no WSL2). Windows 11 x64 is the verified host." }
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child." }
         }
-      ]
-    },
-    {
-      "@type": "HowTo",
-      "@id": "https://github.com/Yousofalali/qat#quickstart",
-      "name": "Try QAT in your browser",
-      "step": [
-        { "@type": "HowToStep", "text": "Open the zero-install WASM playground at https://yousofalali.github.io/qat/" },
-        { "@type": "HowToStep", "text": "Pick an attack scenario or edit the JSON request." },
-        { "@type": "HowToStep", "text": "Click Execute — the real qat-brain T0 core returns allow/deny/review with a BLAKE3 decision hash." }
       ]
     }
   ]

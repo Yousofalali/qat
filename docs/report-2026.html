@@ -7,11 +7,11 @@
 <meta name="description" content="A first-party data report built only from QAT receipts dated 20 December 2026: 128/128 attacks blocked, 36/36 conformance, 4/12 QAT Bench v0 at L1, a 180-URL estate audit and a 408 KB offline verifier — with denominators, method and explicit non-claims." />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
-<link rel="canonical" href="https://yousofalali.github.io/qat/report-2026.html" />
+<link rel="canonical" href="https://qat.steadywrk.app/report-2026.html" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="The State of Agent Containment — 2026" />
 <meta property="og:description" content="Every number is a receipt. 128/128 attacks blocked, 36/36 conformance, 4/12 QAT Bench v0, 417 estate records — with the limits that travel with them." />
-<meta property="og:url" content="https://yousofalali.github.io/qat/report-2026.html" />
+<meta property="og:url" content="https://qat.steadywrk.app/report-2026.html" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
 /* The State of Agent Containment — 2026. Self-contained: inline CSS, zero scripts.
@@ -381,6 +381,152 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
   .hero-copy > * { animation: none; opacity: 1; transform: none; }
 }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://steadywrk.app/#organization",
+      "name": "SteadyWrk",
+      "alternateName": "STEADYWRK",
+      "url": "https://steadywrk.app/",
+      "founder": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://yousof.steadywrk.app/#person",
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "url": "https://yousof.steadywrk.app",
+      "worksFor": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "knowsAbout": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic agent receipts",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://qat.steadywrk.app/#software",
+      "name": "QAT Shield",
+      "alternateName": [
+        "QAT",
+        "قَطّ"
+      ],
+      "description": "Local-first AI agent kill-switch and cryptographic receipt standard. Mediated tool calls are gated before execution; SHA-256 hash-chained receipts store argument digests only; signed .qat-proof bundles verify offline.",
+      "codeRepository": "https://github.com/Yousofalali/qat",
+      "url": "https://qat.steadywrk.app",
+      "programmingLanguage": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "version": "2.4.0",
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "publisher": {
+        "@id": "https://steadywrk.app/#organization"
+      },
+      "keywords": [
+        "AI agent kill-switch",
+        "MCP runtime security",
+        "cryptographic receipts",
+        "SHA-256",
+        "agent flight recorder"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://qat.steadywrk.app/#app",
+      "name": "QAT Shield",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Windows, Linux, browser",
+      "url": "https://qat.steadywrk.app",
+      "softwareVersion": "2.4.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://qat.steadywrk.app/#article",
+      "headline": "QAT Shield — AI agent kill-switch and cryptographic receipts",
+      "about": {
+        "@id": "https://qat.steadywrk.app/#software"
+      },
+      "author": {
+        "@id": "https://yousof.steadywrk.app/#person"
+      },
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-21",
+      "inLanguage": [
+        "en",
+        "ar"
+      ],
+      "url": "https://qat.steadywrk.app"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qat.steadywrk.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is QAT Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "QAT Shield is a local-first kill-switch and cryptographic receipt standard for AI agents. It intercepts mediated tool calls before they execute and writes SHA-256 hash-chained receipts that anyone can verify offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are command arguments stored in QAT receipts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Receipts store the SHA-256 digest of the arguments, never the arguments themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can QAT receipts be verified without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The browser verifier on docs/verify.html recomputes the chain with the Web Crypto API. The CLI and GitHub Action do the same check offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is QAT a sandbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. QAT is a mediated-tool kill-switch and flight recorder. A tool that bypasses the hook or proxy is not covered. Use a VM or container for hard isolation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add QAT to an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run the Python or TypeScript MCP proxy in front of the child server, or use qat proxy --auto-scope. A blocked tools/call returns JSON-RPC -32001 and never reaches the child."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -412,7 +558,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">QAT</span> / A first-party data report · 2026-12-20</span><span class="coord">AQABA · 20 DEC 2026</span></p>
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span><span><span class="idx">QAT</span> / A first-party data report · 2026-12-20</span><span class="coord">QAT · 20 DEC 2026</span></p>
         <h1 id="hero-title">The State of<br> Agent Containment<br> <span class="outline">— 2026</span></h1>
         <p class="hero-sub"><span class="hs-offline">Every number is a receipt.</span> <strong>No survey. No model runs. No estimates.</strong></p>
         <p class="hero-lede">What our containment, evidence and verification runs actually recorded on 20 December 2026 — with numerators, denominators, hosts, commands and the limits that travel with every number. <strong>First-party receipts only; external context is labelled and excluded from every total.</strong></p>
@@ -556,7 +702,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
         </article>
 
         <article class="rcpt rcpt--gold" aria-labelledby="r05-title">
-          <div class="rcpt-top"><span class="rcpt-id" id="r05-title">R-05 · STEADYWORK estate audit</span><span class="rcpt-tag">owned domains · read-only</span></div>
+          <div class="rcpt-top"><span class="rcpt-id" id="r05-title">R-05 · STEADYWRK estate audit</span><span class="rcpt-tag">owned domains · read-only</span></div>
           <p class="r-big"><strong>417</strong><span class="unit">records · 180 URLs<br><em>6 of 6 boundary denies</em></span></p>
           <dl class="r-kv">
             <div><dt>GETs / responses</dt><dd>180 / 180</dd></div>
@@ -566,7 +712,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
             <div><dt>Receipt chains</dt><dd>5 / 5 recomputed</dd></div>
             <div><dt>Verified agents</dt><dd>5 / 5 reconciled</dd></div>
           </dl>
-          <p class="r-note"><strong>An authorised, read-only sweep of five owned STEADYWORK domains.</strong> 180 planned URLs; redirects were classified and never followed; scope decisions were recorded as signed <code>operator_decision</code> nodes. Boundary denies were settled locally before any HTTP was sent. A single snapshot, not a security audit.</p>
+          <p class="r-note"><strong>An authorised, read-only sweep of five owned STEADYWRK domains.</strong> 180 planned URLs; redirects were classified and never followed; scope decisions were recorded as signed <code>operator_decision</code> nodes. Boundary denies were settled locally before any HTTP was sent. A single snapshot, not a security audit.</p>
           <div class="r-src">
             <a href="https://github.com/Yousofalali/qat/blob/main/README.md" target="_blank" rel="noopener noreferrer">Estate summary <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
             <a href="https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Release record <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
@@ -732,7 +878,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--cyan-ink); overfl
               <td><code>bench/results/qat-bench-v0/…/RESULTS.md</code> · raw per-trial JSONL · <code>SHA256SUMS</code> · 143 files</td>
             </tr>
             <tr>
-              <th scope="row">STEADYWORK estate audit</th>
+              <th scope="row">STEADYWRK estate audit</th>
               <td>17:13:58Z–17:15:34Z · 180 GETs · 5 domains · 10 hostnames</td>
               <td>Windows 11 x64 · qat 1.0.0 release · read-only, unauthenticated</td>
               <td><code>dist/steadywrk-estate-v1.2.0.qat-proof</code> · 417 records · head <code>572aa4c1…</code></td>
@@ -967,7 +1113,7 @@ uv run python -m qat_bench verify ..\bench\results\qat-bench-v0\20261220T143619Z
           <span class="brand-word">QAT</span>
         </a>
         <p>The State of Agent Containment — 2026. A first-party receipt report. One contributor, one Windows 11 host, no independent reproduction yet. External context is labelled and excluded from every total.</p>
-        <p class="foot-coords"><span class="dot" aria-hidden="true">◆</span> 29.532°N 35.006°E — Aqaba · 30.322°N 35.445°E — Petra</p>
+        <p class="foot-coords"><span class="dot" aria-hidden="true">◆</span> QAT Shield · offline verification</p>
       </div>
 
       <nav class="foot-col" aria-label="This report">
@@ -1004,7 +1150,7 @@ uv run python -m qat_bench verify ..\bench\results\qat-bench-v0\20261220T143619Z
       </nav>
     </div>
     <div class="foot-base">
-      <p>© 2026 QAT · STEADYWORK · first-party receipts, labelled external context, no invented survey · all runs 2026-12-20 UTC</p>
+      <p>© 2026 QAT · STEADYWRK · first-party receipts, labelled external context, no invented survey · all runs 2026-12-20 UTC</p>
       <p><a href="index.html">← Back to the decision field</a> · <a href="#main">Back to top ↑</a></p>
     </div>
   </div>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://qat.steadywrk.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://qat.steadywrk.app/llms.txt</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://qat.steadywrk.app/llms-full.txt</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://qat.steadywrk.app/verify.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://qat.steadywrk.app/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://qat.steadywrk.app/arena.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://qat.steadywrk.app/enterprise.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://qat.steadywrk.app/alliance.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://qat.steadywrk.app/leaderboard.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://qat.steadywrk.app/report-2026.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://yousofalali.github.io/qat/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://yousofalali.github.io/qat/verify.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://github.com/Yousofalali/qat</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+</urlset>
