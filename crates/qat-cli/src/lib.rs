@@ -28,6 +28,7 @@ pub mod dossier;
 pub mod escrow;
 pub mod exec;
 pub mod flight;
+pub mod kill;
 pub mod proxy;
 pub mod receipt;
 pub mod redact;
@@ -39,6 +40,7 @@ pub use controls::ControlsArgs;
 pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
+pub use kill::KillArgs;
 pub use proxy::ProxyArgs;
 pub use wargame::WargameArgs;
 pub use wrap::WrapArgs;
@@ -221,6 +223,14 @@ pub enum Commands {
     Exec(exec::ExecArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
+    /// Arm, reset or report the operator kill switch for mediated MCP tool calls.
+    ///
+    /// `qat kill` writes `<QAT_HOME>/kill-switch.json`. While armed, `qat proxy`
+    /// denies every `tools/call` and the stdio MCP server refuses `tools/call`.
+    /// Handshake methods still pass. The switch does not stop in-flight work,
+    /// revoke scopes, or seal the ledger. A malformed marker fails closed.
+    /// This is separate from the HUD double-Esc switch.
+    Kill(KillArgs),
 }
 
 /// Capability-token subcommands.
@@ -1860,6 +1870,7 @@ pub fn run(cli: Cli) -> Result<()> {
             EscrowCommands::Revoke(args) => escrow::run_escrow_revoke(&args),
         },
         Some(Commands::Exec(args)) => exec::run_exec(&args),
+        Some(Commands::Kill(args)) => kill::run_kill(&args),
     }
 }
 

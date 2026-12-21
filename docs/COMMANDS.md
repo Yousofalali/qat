@@ -20,6 +20,7 @@ of coverage — see [THREAT_MODEL.md](THREAT_MODEL.md).
 | Command | One-liner | Docs |
 |---|---|---|
 | `qat` (no arguments) / `qat ui` | Launch the Flutter HUD (finds a built/installed HUD or `QAT_HUD_BIN`). | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| `qat kill [--reset] [--status] [--reason TEXT] [--home DIR] [--json]` | Arm, reset or report the operator kill switch. `--status` is read-only. The marker is written before the ledger audit record, so a broken ledger cannot block arming. While armed, `qat proxy` and the stdio MCP server refuse `tools/call`. A missing marker is disarmed; any other lookup error fails closed. Does not stop in-flight work, revoke scopes, or seal the ledger. | [FAQ.md](FAQ.md) |
 | `qat doctor [--fix] [--json]` | Inspect host capabilities, models, toolchain and runtime health. v2.3.0 adds TPM/attestation reporting: `tpm: ready\|present\|absent\|unknown`, `signing_key: software-ed25519 (not hardware-bound)`, `hardware_attestation: {performed:false, status:"not_performed"}`. | [PRIVACY.md](PRIVACY.md) §6 |
 | `qat scope mint --cidr C --domain D --process P --sha256 S --operation OP --ttl 1h [--subject NAME] [--json]` | Mint an Ed25519 default-deny capability token. | [QUICKSTART.md](QUICKSTART.md) |
 | `qat scope list [--json]` | List tokens visible to this issuer. | [QUICKSTART.md](QUICKSTART.md) |
@@ -85,7 +86,7 @@ $env:QAT_HOME = "$env:TEMP\qat-commands-smoke"
 ```
 
 Every command above is implemented in the v2.4.0 tree except the gaps named next.
-The command list was last checked against the v2.3.0 binary; the v2.4.0 changelog
-adds no CLI command. What is **not** in the binary: `qat kill`, `qat bench`,
+The command list was last checked against the v2.4.0 binary. Unreleased tree
+adds `qat kill`. What is **not** in the binary: `qat bench`,
 `qat arena`, `qat verify` (use `qat proof verify`). `qat wrap` is implemented;
 see [WRAP.md](WRAP.md). See [ROADMAP.md](ROADMAP.md) and [FAQ.md](FAQ.md).

@@ -24,14 +24,26 @@ env:
 
 jobs:
   rust-and-python:
-    name: Rust workspace + Python contract tests
-    runs-on: windows-latest
+    name: Rust + Python (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      - name: Install Linux build headers
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libssl-dev pkg-config
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -44,6 +56,16 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: ". -> target"
+          key: ${{ matrix.os }}
+
+      - name: Fetch Linux zword for qat-re integration tests
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-zword-linux.sh --out-dir "$RUNNER_TEMP/zword-linux"
+          cp "$RUNNER_TEMP/zword-linux/zword" tools/zword
+          chmod 755 tools/zword
 
       - name: Formatting
         shell: bash
@@ -51,26 +73,54 @@ jobs:
 
       - name: Check workspace
         shell: bash
-        run: cargo check --workspace
+        run: cargo check --workspace --locked
 
       - name: Test workspace
         shell: bash
-        run: cargo test --workspace
+        env:
+          QAT_SKIP_ZWORD_TESTS: ${{ runner.os == 'macOS' && '1' || '0' }}
+        run: cargo test --workspace --locked
 
       - name: Build debug CLI for Python contract tests
         shell: bash
-        run: cargo build -p qat-cli
+        run: cargo build -p qat-cli --locked --example fake_mcp_server
 
       - name: Python tests (QAT Bench + CLI contract)
         shell: bash
-        env:
-          QAT_BIN: ${{ github.workspace }}/target/debug/qat.exe
         run: |
           set -euo pipefail
-          python -m venv .venv-ci
-          .venv-ci/Scripts/python -m pip install --disable-pip-version-check pytest
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python -m venv .venv-ci
+            py=.venv-ci/Scripts/python
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat.exe"
+          else
+            python3 -m venv .venv-ci
+            py=.venv-ci/bin/python
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+          fi
+          "$py" -m pip install --disable-pip-version-check pytest
           cd python
-          ../.venv-ci/Scripts/python -m pytest -q
+          "../$py" -m pytest -q
+
+      - name: MCP server adversarial tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat.exe"
+            python mcp/test_qat_mcp_server.py
+          else
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+            python3 mcp/test_qat_mcp_server.py
+          fi
+
+      - name: Action verify script
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+          bash scripts/test_action_verify.sh
 
   audit-and-sbom:
     name: cargo audit + CycloneDX SBOM
@@ -232,3 +282,207 @@ jobs:
           "$prefix/qat" --version
           python3 packaging/check_metadata.py
           python3 packaging/test_install_manifests.py
+
+  action-receipt-kill:
+    name: Action, receipt chain, kill switch, MCP (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build headers
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libssl-dev pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: ". -> target"
+          key: action-${{ matrix.os }}
+
+      - name: Build CLI and fake MCP child
+        shell: bash
+        run: cargo build -p qat-cli --locked --example fake_mcp_server
+
+      - name: Receipt-chain, kill-switch, policy, fuzz and cross-platform tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test -p qat-ledger --locked --test sha256_chain
+          cargo test -p qat-ledger --locked --test receipt_fuzz
+          cargo test -p qat-cli --locked --test kill_and_policy
+          cargo test -p qat-cli --locked --test adversarial_cross_platform
+
+      - name: MCP server tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat.exe"
+            python mcp/test_qat_mcp_server.py
+          else
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+            python3 mcp/test_qat_mcp_server.py
+          fi
+
+      - name: action.yml pin, tamper and SHA256SUMS checks
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+          bash scripts/test_action_verify.sh
+          grep -q 'qat proof verify' action.yml
+          grep -q 'ledger_public_key' action.yml
+
+      - name: Generate a proof and check LF/CRLF receipt determinism
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat.exe"
+            py=python
+          else
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+            py=python3
+          fi
+          export QAT_HOME="$RUNNER_TEMP/qat-receipt-home"
+          mkdir -p "$QAT_HOME"
+          "$QAT_BIN" ledger append --kind host --label "receipt-host" --json >/dev/null
+          "$QAT_BIN" replay --proof "$RUNNER_TEMP/session.qat-proof" >/dev/null
+          "$py" scripts/receipt_determinism.py --qat "$QAT_BIN" --proof "$RUNNER_TEMP/session.qat-proof"
+          "$py" scripts/receipt_determinism.py --qat "$QAT_BIN" --proof crates/qat-cli/tests/fixtures/wargame-v1.2.0.qat-proof
+
+      - name: Upload this host's proof for cross-OS verification
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qat-proof-${{ matrix.os }}
+          path: ${{ runner.temp }}/session.qat-proof
+          if-no-files-found: error
+
+      - name: Latency and throughput bench
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat.exe"
+            py=python
+          else
+            export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+            py=python3
+          fi
+          "$py" scripts/bench_latency.py --qat "$QAT_BIN" --out "$RUNNER_TEMP/latency.json" --iterations 12 --warmup 2
+          "$py" - <<'PY'
+          import json, os
+          report = json.load(open(os.environ["RUNNER_TEMP"] + "/latency.json", encoding="utf-8"))
+          for name, measurement in report["measurements"].items():
+              assert measurement["median_ns"] > 0, name
+              assert measurement["median_ns"] < 5_000_000_000, name
+          print(json.dumps(report["measurements"], indent=2))
+          PY
+
+      - name: Upload latency report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qat-latency-${{ matrix.os }}
+          path: ${{ runner.temp }}/latency.json
+          if-no-files-found: error
+
+      - name: Action end-to-end self-test
+        uses: ./
+        env:
+          QAT_BIN: ${{ github.workspace }}/target/debug/qat${{ runner.os == 'Windows' && '.exe' || '' }}
+        with:
+          command: verify
+          proof: ${{ runner.temp }}/session.qat-proof
+
+  cross-os-receipt-verify:
+    name: Cross-OS receipt verification on Linux
+    needs: action-receipt-kill
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libssl-dev pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Build Linux CLI
+        run: cargo build -p qat-cli --locked
+
+      - name: Download proofs from every OS
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: qat-proof-*
+          path: ${{ runner.temp }}/proofs
+          merge-multiple: false
+
+      - name: Verify every host proof on Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QAT_BIN="$GITHUB_WORKSPACE/target/debug/qat"
+          found=0
+          while IFS= read -r proof; do
+            echo "verifying $proof"
+            python3 scripts/receipt_determinism.py --qat "$QAT_BIN" --proof "$proof"
+            found=$((found + 1))
+          done < <(find "$RUNNER_TEMP/proofs" -name 'session.qat-proof' | sort)
+          test "$found" -eq 3
+
+  docker-verify:
+    name: Docker container verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libssl-dev pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Build release CLI
+        run: cargo build --release -p qat-cli --locked
+
+      - name: Build image and verify CLI inside the container
+        shell: bash
+        run: bash scripts/docker_verify.sh

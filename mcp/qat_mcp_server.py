@@ -5,18 +5,25 @@ Exposes the local `qat` CLI to any MCP client (Claude Code, Cursor, DSH, ...).
 It runs only local, read-only `qat` commands (plus `qat brain decide`, which
 is a pure deterministic function). No network, no credentials.
 
+When the operator kill switch is armed (`qat kill`, `$QAT_HOME/kill-switch.json`,
+or `QAT_KILL_SWITCH=1`), every `tools/call` is refused. Handshake methods still
+answer. A malformed or unreadable marker fails closed.
+
 Usage (add to your MCP client):
     python mcp/qat_mcp_server.py
     QAT_BIN=/path/to/qat python mcp/qat_mcp_server.py
 
 Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout (MCP stdio transport).
 Methods: initialize, notifications/initialized, ping, tools/list, tools/call.
+JSON-RPC batches and non-object messages are refused. The server stays up
+after a bad line.
 """
 from __future__ import annotations
 
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +38,8 @@ SERVER_NAME = "qat"
 SERVER_VERSION = "2.4.0"
 PROTOCOL_VERSION = "2025-06-18"
 TIMEOUT = 60
+KILL_MARKER = "kill-switch.json"
+KILL_FORMAT = "qat-kill-switch/1"
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -54,6 +63,61 @@ def find_qat() -> str | None:
 
 
 QAT = find_qat()
+
+
+def qat_home() -> Path:
+    explicit = os.environ.get("QAT_HOME")
+    if explicit:
+        return Path(explicit)
+    if os.name == "nt":
+        base = os.environ.get("USERPROFILE") or "."
+    else:
+        base = os.environ.get("HOME") or "."
+    return Path(base) / ".qat"
+
+
+def env_forces_kill() -> bool:
+    value = os.environ.get("QAT_KILL_SWITCH", "")
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def kill_switch_armed() -> tuple[bool, str]:
+    """Return (armed, detail). Unreadable markers fail closed.
+
+    Only a definitive missing path is treated as disarmed. Any other lookup
+    error, including a QAT home that is not a directory, fails closed.
+    """
+    if env_forces_kill():
+        return True, "QAT_KILL_SWITCH is set"
+    home = qat_home()
+    path = home / KILL_MARKER
+    try:
+        home_stat = home.stat()
+    except FileNotFoundError:
+        return False, "kill switch is disarmed"
+    except OSError as exc:
+        return True, f"kill-switch marker is unreadable; failing closed: {exc}"
+    if not stat.S_ISDIR(home_stat.st_mode):
+        return True, "kill-switch marker is unreadable; failing closed: QAT home is not a directory"
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False, "kill switch is disarmed"
+    except OSError as exc:
+        return True, f"kill-switch marker is unreadable; failing closed: {exc}"
+    try:
+        raw = path.read_text(encoding="utf-8")
+        marker = json.loads(raw)
+    except Exception as exc:
+        return True, f"kill-switch marker is unreadable; failing closed: {exc}"
+    if not isinstance(marker, dict) or marker.get("format") != KILL_FORMAT:
+        return True, "kill-switch marker has an unknown format; failing closed"
+    if marker.get("armed") is False:
+        return False, "kill switch is disarmed"
+    reason = marker.get("reason")
+    if isinstance(reason, str) and reason.strip():
+        return True, reason
+    return True, "kill switch is armed"
 
 
 def run_qat(args: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
@@ -141,13 +205,20 @@ def handle(msg: dict) -> dict | None:
     """Return a JSON-RPC response dict, or None for notifications."""
     mid = msg.get("id")
     method = msg.get("method", "")
-    params = msg.get("params") or {}
+    params = msg.get("params")
+    if params is None:
+        params = {}
 
     def ok(result):
         return {"jsonrpc": "2.0", "id": mid, "result": result}
 
     def err(code, message):
         return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
+
+    if not isinstance(method, str):
+        return err(-32600, "Invalid Request: method must be a string")
+    if not isinstance(params, dict):
+        return err(-32602, "Invalid params: params must be a JSON object")
 
     if method == "initialize":
         pv = params.get("protocolVersion") or PROTOCOL_VERSION
@@ -160,10 +231,27 @@ def handle(msg: dict) -> dict | None:
     if method == "tools/list":
         return ok({"tools": TOOLS})
     if method == "tools/call":
+        armed, detail = kill_switch_armed()
+        if armed:
+            return ok({
+                "content": [{"type": "text", "text": f"error: kill switch armed — {detail}"}],
+                "isError": True,
+            })
         name = params.get("name", "")
-        args = params.get("arguments") or {}
+        if not isinstance(name, str):
+            return err(-32602, "Invalid params: tools/call name must be a string")
+        args = params.get("arguments")
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            return err(-32602, "Invalid params: tools/call arguments must be a JSON object")
         return ok(call_tool(name, args))
     return err(-32601, f"Method not found: {method}")
+
+
+def write_response(payload: dict) -> None:
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
 
 
 def main() -> int:
@@ -174,15 +262,33 @@ def main() -> int:
         try:
             msg = json.loads(line)
         except Exception:
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}) + "\n")
-            sys.stdout.flush()
+            write_response({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+            continue
+        if isinstance(msg, list):
+            write_response({
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request: JSON-RPC batches are not supported"},
+            })
             continue
         if not isinstance(msg, dict):
+            write_response({
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request: message must be a JSON object"},
+            })
             continue
-        resp = handle(msg)
+        try:
+            resp = handle(msg)
+        except Exception as exc:
+            write_response({
+                "jsonrpc": "2.0",
+                "id": msg.get("id"),
+                "error": {"code": -32603, "message": f"Internal error: {exc}"},
+            })
+            continue
         if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            write_response(resp)
     return 0
 
 

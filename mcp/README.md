@@ -5,6 +5,8 @@ agent harness (Claude Code, Cursor, DeepSeek Harness, …). Stdlib Python 3.9+; 
 no network, no API keys.
 
 It runs **local read-only commands** plus the pure deterministic `qat brain decide` function.
+When `qat kill` is armed, every `tools/call` is refused. JSON-RPC batches and non-object
+messages are rejected; the server stays up after a bad line.
 
 ## Tools
 

@@ -11,6 +11,13 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **`qat kill`** — operator kill switch for mediated MCP `tools/call`. Arming writes `<QAT_HOME>/kill-switch.json`. While armed, `qat proxy` denies every `tools/call` and the stdio MCP server refuses `tools/call`. Handshake methods still pass. A malformed marker fails closed. The switch does not stop in-flight work, revoke scopes, or seal the ledger, and it is separate from the HUD double-Esc switch.
+- **Secret-path deny** — mediated path arguments that name credential files (`.env`, `.ssh`, `id_rsa` and the other listed markers) are denied even inside the workspace.
+- **MCP fail-closed** — the stdio MCP server refuses JSON-RPC batches, non-object messages, and non-object `params`/`arguments` without crashing.
+- **Verification** — SHA-256 receipt-chain adversarial tests, kill-switch and policy CLI tests, Action pin/tamper checks, and a Linux/macOS/Windows CI matrix for the workspace tests.
+- **Cross-platform hardening** — CI matrix uses `ubuntu-latest`, `macos-latest` and `windows-latest`; proofs generated on each OS are re-verified on Linux; LF and CRLF copies of a proof must keep the same head.
+- **Adversarial receipt and proxy tests** — concurrent ledger appends, single-field proof mutations, unicode/null/traversal/symlink/nested/huge MCP payloads, shell-quoting labels, and a Docker container smoke of the CLI.
+- **Latency bench** — `scripts/bench_latency.py` records single-host CLI medians and throughput for `brain decide`, ledger append and proof verify. The numbers are host-scoped and are not a QAT Bench claim.
 - **Install and release packaging** — one-line installers for Linux, macOS and Windows; Docker image runs as a non-root user; GitHub Action writes a JSON verification receipt; tagged releases publish `CHECKSUMS.txt` beside `SHA256SUMS.txt` and add Linux arm64 plus macOS CLI tarballs.
 - **Package metadata** — workspace authors, homepage `https://qat.steadywrk.app`, Apache-2.0 licence, and matching npm/PyPI/CITATION fields.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
