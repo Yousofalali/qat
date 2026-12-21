@@ -1,0 +1,17 @@
+# CI image: copy a locally built Linux qat binary and run verification inside
+# the container. The verify script builds from a small context that contains
+# only the `qat` binary, so the image does not need the rest of the tree.
+FROM ubuntu:24.04
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY qat /usr/local/bin/qat
+RUN chmod 755 /usr/local/bin/qat
+
+ENV QAT_HOME=/var/lib/qat
+RUN mkdir -p /var/lib/qat /work
+WORKDIR /work
+ENTRYPOINT ["qat"]
+CMD ["--help"]
