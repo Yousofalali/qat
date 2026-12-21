@@ -8,11 +8,16 @@ license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
 url: "https://qat.steadywrk.app"
 abstract: >-
-  QAT Shield is a local-first kill-switch and flight recorder for AI agents.
-  Mediated tool calls are evaluated before they run. Each decision is written
-  as a SHA-256 hash-chained receipt whose arguments are stored only as digests.
-  A signed Sijill (.qat-proof) bundle can be verified offline. Original code is
-  Apache-2.0, except the separately licensed GPL-2.0-only eBPF program.
+  QAT Shield is a local-first kill-switch and Agent Flight Recorder for AI
+  agents. Mediated tool calls are evaluated before they run. Each decision is
+  written as a SHA-256 hash-chained receipt whose arguments are stored only as
+  digests. The recorder also keeps a signed default-deny capability scope, a
+  tamper-evident evidence-classed ledger with BLAKE3/SHA-256 content addressing
+  and Ed25519 signatures, deterministic point-in-time replay, and a signed
+  Sijill (.qat-proof) bundle that anyone can verify offline. Original code is
+  Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
+  crates/qat-ring0-ebpf/bpf/ and the documented third-party components
+  (including the bundled Apache-2.0 zword v0.2.3 executable).
 authors:
   - family-names: Al-Malkawi
     given-names: Yousof Al-Ali
@@ -27,7 +32,9 @@ keywords:
   - agent flight recorder
   - SHA-256 hash chain
   - tamper-evident ledger
+  - capability scope
   - offline verification
+  - MCP
 identifiers:
   - type: url
     value: "https://qat.steadywrk.app"
