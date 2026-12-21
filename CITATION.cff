@@ -11,10 +11,13 @@ abstract: >-
   QAT Shield sits on the stdio MCP tools/call path, denies destructive and
   out-of-scope calls before they reach the child server, and writes a signed
   receipt chain with SHA-256 content digests that anyone can verify offline
-  from a portable .qat-proof bundle.
+  from a portable .qat-proof bundle. Released under Apache-2.0, except the
+  separately licensed GPL-2.0-only eBPF program and the documented third-party
+  components.
 authors:
   - family-names: Al-Malkawi
     given-names: Yousof Al-Ali
+    alias: "Yousof Al-Ali Al-Malkawi"
     affiliation: "SteadyWrk, Jordan"
   - name: "QAT Project Contributors"
 keywords:

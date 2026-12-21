@@ -20,10 +20,12 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-blue?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="Licence: Apache-2.0 (core)" src="https://img.shields.io/badge/licence-Apache--2.0%20(core)-blue?style=flat-square" /></a>
   <a href="https://github.com/Yousofalali/qat/releases/tag/v2.4.0"><img alt="Release v2.4.0" src="https://img.shields.io/badge/release-v2.4.0-0B7285?style=flat-square" /></a>
   <a href="https://doi.org/10.5281/zenodo.25463794"><img alt="DOI 10.5281/zenodo.25463794" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25463794.svg" /></a>
 </p>
+
+**Install:** Linux/macOS `curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash` · Windows `irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex` · source `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked`. Details: [docs/INSTALL.md](docs/INSTALL.md).
 
 <!-- Structured data for crawlers. GitHub strips script tags in the rendered README; the JSON remains in the raw file. -->
 <script type="application/ld+json">
@@ -109,6 +111,8 @@ Path("session.tampered.qat-proof").write_text(
 PY
 ./target/release/qat proof verify ./session.tampered.qat-proof   # exit 1
 ```
+
+Installer, Docker, and checksum steps: [docs/INSTALL.md](docs/INSTALL.md). Source builds need Rust 1.92+.
 
 ### Verified output — blocked destructive calls
 
@@ -220,6 +224,8 @@ This table describes the shipped CLI behaviour. It is not a benchmark against na
 
 ## Drop-in integration
 
+After a source build, the binary is `./target/release/qat`. After `install.sh` or `install.ps1`, `qat` is on `PATH`. The snippets below use `qat` for the installed case.
+
 ### MCP stdio proxy
 
 ```bash
@@ -324,7 +330,7 @@ Machine-readable metadata: [CITATION.cff](CITATION.cff). Archived DOI: [10.5281/
 
 Maintainer: [Yousof Al-Ali Al-Malkawi](https://steadywrk.app/yousof), SteadyWrk, Jordan.
 
-Original code: [Apache-2.0](LICENSE). The BPF-LSM program is GPL-2.0-only; see [NOTICE](NOTICE).
+Original code: [Apache-2.0](LICENSE). The BPF-LSM program is GPL-2.0-only; see [NOTICE](NOTICE). Brand assets in `assets/brand/` are not covered by the Apache-2.0 code licence.
 
 ---
 

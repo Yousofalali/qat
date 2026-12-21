@@ -180,10 +180,11 @@ child log contained only the allowed read</pre>
 
   <section>
     <h2>Start with one server</h2>
-    <pre>qat proxy --auto-scope --workspace . --home ./.qat --proof-out session.qat-proof -- &lt;mcp-server&gt;
-qat proof verify session.qat-proof --public-key &lt;64-hex&gt;
-qat controls --proof session.qat-proof --public-key &lt;64-hex&gt; --json
-qat dossier --proof session.qat-proof --out dossier.html</pre>
+    <pre>./target/release/qat proxy --auto-scope --workspace . --home ./.qat --proof-out session.qat-proof -- &lt;mcp-server&gt;
+./target/release/qat proof verify session.qat-proof --public-key &lt;64-hex&gt;
+./target/release/qat controls --proof session.qat-proof --public-key &lt;64-hex&gt; --json
+./target/release/qat dossier --proof session.qat-proof --out dossier.html</pre>
+    <p class="note">After a source build the binary is <code>./target/release/qat</code>. After <code>install.sh</code> or <code>install.ps1</code>, <code>qat</code> is on <code>PATH</code>.</p>
     <p>Engagements: fleet evidence path, evidence-readiness mapping, MCP hardening sprint. Quoted after scoping. Open core stays Apache-2.0.</p>
     <p>Contact: <a href="https://steadywrk.app/yousof">steadywrk.app/yousof</a> · SteadyWrk · <a href="https://steadywrk.app">steadywrk.app</a> · <a href="https://spend.steadywrk.app">spend.steadywrk.app</a> · <a href="https://agents.steadywrk.app">agents.steadywrk.app</a></p>
   </section>

@@ -12,8 +12,8 @@ Engagements are delivered by **Yousof Al-Ali Al-Malkawi / SteadyWrk**, Jordan. P
 cargo build --release -p qat-cli --locked
 ./target/release/qat demo --catch-escape --home ./.qat-demo --proof-out ./session.qat-proof
 ./target/release/qat proof verify ./session.qat-proof
-qat controls --proof ./session.qat-proof --json --html controls.html
-qat dossier --proof ./session.qat-proof --out dossier.html
+./target/release/qat controls --proof ./session.qat-proof --json --html controls.html
+./target/release/qat dossier --proof ./session.qat-proof --out dossier.html
 ```
 
 On 2026-12-21 UTC this tree’s release binary ran `qat demo --catch-escape` to completion: 6 `tools/call` decisions, 2 allowed, 4 blocked, proof verify `ok: true`. A one-character edit of record 1 made `qat proof verify` exit 1 and report that the SHA-256 digest no longer matched the canonical preimage. A live `qat proxy --auto-scope` session allowed `read_file` and blocked `write_file` and `run_shell`; the child MCP log contained only the allowed read.
