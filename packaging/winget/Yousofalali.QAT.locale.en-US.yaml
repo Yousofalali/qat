@@ -2,9 +2,20 @@
 PackageIdentifier: Yousofalali.QAT
 PackageVersion: 2.4.0
 PackageLocale: en-US
-Publisher: Yousofalali
+Publisher: Yousof Al-Ali Al-Malkawi
 PackageName: QAT
 License: Apache-2.0
+LicenseUrl: https://github.com/Yousofalali/qat/blob/main/LICENSE
 ShortDescription: Open Agent Flight Recorder CLI
+Description: Local-first Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verification.
+PackageUrl: https://qat.steadywrk.app
+PublisherUrl: https://qat.steadywrk.app
+PublisherSupportUrl: https://github.com/Yousofalali/qat/issues
+Tags:
+  - qat
+  - agent-flight-recorder
+  - agent-security
+  - mcp
+  - offline-proof
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

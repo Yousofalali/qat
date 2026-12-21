@@ -155,14 +155,15 @@ jobs:
           cargo cyclonedx --format json --spec-version 1.5 --target all
           mkdir -p sbom/crates
           find crates -name '*.cdx.json' -exec cp {} sbom/crates/ \;
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
           python3 scripts/merge-cyclonedx.py --input-dir sbom/crates \
-            --output sbom/qat-1.0.0.cdx.json --version 1.0.0
+            --output "sbom/qat-${version}.cdx.json" --version "$version"
 
       - name: Upload SBOM
         uses: actions/upload-artifact@v7.0.2
         with:
           name: qat-sbom
-          path: sbom/qat-1.0.0.cdx.json
+          path: sbom/qat-*.cdx.json
           if-no-files-found: error
 
   flutter-windows:
@@ -270,6 +271,17 @@ jobs:
           set -euo pipefail
           cargo check -p qat-ring0-ebpf
           echo "Linux host crate compiled; no eBPF object was loaded or attached — Ring-0 runtime remains UNVERIFIED." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package, local-install, and metadata smoke
+        run: |
+          set -euo pipefail
+          bash scripts/package-linux.sh --version "$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)" --binary target/release/qat --dist-dir dist --no-appimage
+          test -f dist/CHECKSUMS.txt
+          prefix="$RUNNER_TEMP/qat-install"
+          bash install.sh --local-archive dist/qat-v*-linux-x64.tar.gz --checksum-file dist/CHECKSUMS.txt --prefix "$prefix" --bin-dir "$RUNNER_TEMP/qat-bin" --no-doctor
+          "$prefix/qat" --version
+          python3 packaging/check_metadata.py
+          python3 packaging/test_install_manifests.py
 
   action-receipt-kill:
     name: Action, receipt chain, kill switch, MCP (${{ matrix.os }})

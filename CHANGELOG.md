@@ -18,6 +18,8 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 - **Cross-platform hardening** — CI matrix uses `ubuntu-latest`, `macos-latest` and `windows-latest`; proofs generated on each OS are re-verified on Linux; LF and CRLF copies of a proof must keep the same head.
 - **Adversarial receipt and proxy tests** — concurrent ledger appends, single-field proof mutations, unicode/null/traversal/symlink/nested/huge MCP payloads, shell-quoting labels, and a Docker container smoke of the CLI.
 - **Latency bench** — `scripts/bench_latency.py` records single-host CLI medians and throughput for `brain decide`, ledger append and proof verify. The numbers are host-scoped and are not a QAT Bench claim.
+- **Install and release packaging** — one-line installers for Linux, macOS and Windows; Docker image runs as a non-root user; GitHub Action writes a JSON verification receipt; tagged releases publish `CHECKSUMS.txt` beside `SHA256SUMS.txt` and add Linux arm64 plus macOS CLI tarballs.
+- **Package metadata** — workspace authors, homepage `https://qat.steadywrk.app`, Apache-2.0 licence, and matching npm/PyPI/CITATION fields.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 - **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.
