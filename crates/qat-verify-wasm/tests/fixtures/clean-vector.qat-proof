@@ -1,18 +1,18 @@
 {
   "format": "qat-sijill/1",
-  "issued_at_us": 1797785384736282,
-  "ledger_public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc",
+  "issued_at_us": 1797822627109475,
+  "ledger_public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910",
   "snapshot": {
     "as_of_us": 1797785384655434,
-    "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
+    "head": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
     "records": [
       {
         "record_type": "node",
         "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
         "node": {
-          "id": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
+          "id": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
           "kind": "host",
-          "label": "قَطّ gateway — Aqaba",
+          "label": "قَطّ gateway — Jordan",
           "attributes": {
             "meta": {
               "build": 7,
@@ -24,7 +24,7 @@
             },
             "note": "quote \"x\" and backslash \\ and tab\there",
             "os": "windows",
-            "site": "Aqaba",
+            "site": "Jordan",
             "tags": [
               "lab",
               "edge"
@@ -34,17 +34,17 @@
           "parents": [],
           "sequence": 1,
           "created_at_us": 1797785384064158,
-          "blake3": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
-          "sha256": "a62e6a30087e1227ef93596479fa41542f0c1a5227f31dd2116b24b76ef2e68a",
-          "signature": "3347681192fd230d5cdea6ac1d3f06ab67fe919d8701bdd5e7f822e5a5232eafd2dfd15ff586a99ebc4b5a1d250cf43d94bb6a11a62c66eb9d2f99a26406a705",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
+          "sha256": "bd74e8624cca10b8a507129fdf1f5ecb4a114f7a084c6cab244ea0dd624733c4",
+          "signature": "17a4d6b8be97a22835bc56956e351e9f5e35b8171060182644a9aae7179d37144116c8b93753d8ec34c1e7d3328483584cbfec0f6692e0900695025e91698c0e",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "node",
-        "prev_hash": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
+        "prev_hash": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
         "node": {
-          "id": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
+          "id": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
           "kind": "service",
           "label": "ledger-api",
           "attributes": {
@@ -54,21 +54,21 @@
           },
           "evidence": "observed",
           "parents": [
-            "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358"
+            "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c"
           ],
           "sequence": 2,
           "created_at_us": 1797785384132288,
-          "blake3": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-          "sha256": "bdd65949cc7d1b8a34b983c78fe34ce53ef566677cbf297a5523d131a5c108b5",
-          "signature": "9e7b672fc725fb4a8a0b5a96f8616ff0a42fb40e5d6de96ae6ab17ef8a0cb26023ca37b5ba08a8566c09d3557456b6551e98ce4dbd10ed1f0abf5385ca9b6202",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+          "sha256": "22575f21638578c6b2f195a62b2f3aed218e0154174a87141a8a62039203f50d",
+          "signature": "bc70c6da47765f372325c1dbd0cbc6a8ebfb90bc2d75e4d9ec643896110d1aee38e8734faa6b6acc736fa83d6abb94cc2e925a3072ddcbaa0417723ceeb14004",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "node",
-        "prev_hash": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
+        "prev_hash": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
         "node": {
-          "id": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
+          "id": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
           "kind": "binary",
           "label": "qat_verify.wasm",
           "attributes": {
@@ -80,21 +80,21 @@
           },
           "evidence": "observed",
           "parents": [
-            "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358"
+            "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c"
           ],
           "sequence": 3,
           "created_at_us": 1797785384195952,
-          "blake3": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
-          "sha256": "a448c2a3187db33116fb64d8eb3e84c04752c54956f90fc45f386837064c56dd",
-          "signature": "d4caccbc4ca0f8f1a82f790ee148e765b8a5c24cd90eebd179b1103431d4dce934020fc34381bbd610c763ce19516bac148a9094714197cc2c07be29eb4cd704",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
+          "sha256": "b3fb58ea90d712cb5985fc8956a334a489f49e68069dabc20ccc4b5b0898c1be",
+          "signature": "e12a5b29f98446ab3c8c4ceb67b034988fdac8e817839f8c779282c85cce0b977b3c24029f491bc082786f8ce553b872fdeda1da5dfd2dbe3bf8ab902ef1040e",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "node",
-        "prev_hash": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
+        "prev_hash": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
         "node": {
-          "id": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
+          "id": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
           "kind": "vulnerability",
           "label": "stale parent reference",
           "attributes": {
@@ -104,22 +104,22 @@
           },
           "evidence": "inferred",
           "parents": [
-            "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-            "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e"
+            "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+            "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca"
           ],
           "sequence": 4,
           "created_at_us": 1797785384265311,
-          "blake3": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
-          "sha256": "cf1346c4f23d371ee5237f797593e50c054ce3ceea036a1c31a1d1e5619e97a2",
-          "signature": "22858ea77052f6b139c42d5ca2cf247175afa51511b4d9c58fffae9b39d75f20ec2d6d7fb2ea49e75afc770a1d39494c57826b16cf49fc7363b08214eefe4e02",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
+          "sha256": "a86a8fd336aeb0514b2d0c15c0aac79982e2744b23038ce3ea93f2ce4b7c9545",
+          "signature": "b147c5aee3d61d7cbed5e061e7d4587bd0b47771bac165d483d483d0b0b1cb5a5625847d3320a348d6b4aea9516a25f17216c224fd2366b4a00d80b8428d8408",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "node",
-        "prev_hash": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
+        "prev_hash": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
         "node": {
-          "id": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
+          "id": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
           "kind": "patch",
           "label": "earlier-node gate",
           "attributes": {
@@ -128,21 +128,21 @@
           },
           "evidence": "observed",
           "parents": [
-            "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd"
+            "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd"
           ],
           "sequence": 5,
           "created_at_us": 1797785384329949,
-          "blake3": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
-          "sha256": "06293c1ad4ceb14f4623243fe2788dc14252f1a8dd970af334affed0c18de398",
-          "signature": "645f3aa16e5d04bb8746134ea5f86f7a81022adce335091fbba35fd9e6353441e59c536fe6123d761abb98e1043c514c4050afd87c7499ebf1210308a3a7430b",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
+          "sha256": "1b386cf3fd3d823029dabd030c3444258ecdc43903a4c03cd3ab66ee07d62d36",
+          "signature": "d04fa492bf22b97f27a16b85b0894d0c561821ad24c4fb399d3057989363170850af7208ca7817f5b37d67fc68375c734d65b605f2e2e07437a510c6afbbef05",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "node",
-        "prev_hash": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
+        "prev_hash": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
         "node": {
-          "id": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
+          "id": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
           "kind": "operator_decision",
           "label": "release gate — approved",
           "attributes": {
@@ -152,127 +152,88 @@
           },
           "evidence": "observed",
           "parents": [
-            "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862"
+            "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063"
           ],
           "sequence": 6,
           "created_at_us": 1797785384390527,
-          "blake3": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
-          "sha256": "07acc2abb4cab6f9673a7160dc315c539fac2fd0f8518874f5ec0cf09d3a2516",
-          "signature": "359b2d39a73ae5d8fbd43a5b6a335d568b19215a916d789669227e7f472321709adc71602d02f8c9a1087a351afc077c0c8b7b7fdfb007d62d6078c429acd400",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
+          "sha256": "5f89eacf5ee93ddb655f225f8c4dc5f925b934278901e4a9b653a9ef5349d27a",
+          "signature": "9c24d927a2929e82e7494e2529cee14e8daa92f88785cf2a8175991802d2744061aa561db6167082e747c7de9f2f73244c1f5b035bdd5e2e0ebb837d490caa0a",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "edge",
-        "prev_hash": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
+        "prev_hash": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
         "edge": {
-          "id": "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b",
-          "from": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-          "to": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
+          "id": "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea",
+          "from": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+          "to": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
           "relation": "runs_on",
           "evidence": "observed",
           "sequence": 7,
           "created_at_us": 1797785384458921,
-          "blake3": "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b",
-          "sha256": "9155c5ac3276915cd32a64757e455d9f9e904a39a8a72d3c22c6c02f1597629c",
-          "signature": "cf563f74879398823289d29feb46a9559c44191329aef06e89c1aef4117205acb8e644a629e9867df81de51cdeacf6bf9e922720d38f22c23ab1a69a03d25504",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea",
+          "sha256": "924b984acd3c0a32b4d8bae84b56288c13b04346a3fdec2da05764ad2ef06a73",
+          "signature": "a7b9a437648167b0aff3122a892549e1d314b0cbd0b45ff961adef090a685c485651131d72a76380beacc6e32cea796c30d8fcd0e20c782b806b89a934f2ad0b",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "edge",
-        "prev_hash": "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b",
+        "prev_hash": "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea",
         "edge": {
-          "id": "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de",
-          "from": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
-          "to": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
+          "id": "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539",
+          "from": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
+          "to": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
           "relation": "found_in",
           "evidence": "inferred",
           "sequence": 8,
           "created_at_us": 1797785384526454,
-          "blake3": "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de",
-          "sha256": "97916b0beb276f6a8387f6f5124cd757ac91a77ad87fbbd4c8b7865b078a2fb4",
-          "signature": "537f0a415eba16798349a390e8e7f7a41d5c6926a7778f84d30818a740e4ae0955faf429cb22edeb759536407f300d22fe8d5c4b9a321dc8b44042b582225807",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539",
+          "sha256": "21fd200209ce99654776e833496ddf276958e3ab6e57d1a17c3bccc91636e1fb",
+          "signature": "31844d4b2743215f0d631edbc362598ce2811454a841d7b2d7c425b3c7ebfddc9ff1520298ccd8630b3dfac1b156db972878305adfa8c1e8ba23d6b0dfe6cc08",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "edge",
-        "prev_hash": "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de",
+        "prev_hash": "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539",
         "edge": {
-          "id": "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea",
-          "from": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
-          "to": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
+          "id": "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c",
+          "from": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
+          "to": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
           "relation": "mitigates",
           "evidence": "observed",
           "sequence": 9,
           "created_at_us": 1797785384590363,
-          "blake3": "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea",
-          "sha256": "3cbd926b764b94992a03f4a6c9bd490c858507ebd74142fc8441a780782bc271",
-          "signature": "51624a54fc5e9532733c6638e0aaf5d3f1cf9602e93f8993108547c596c7405ef12d1a68461b987af88318763ffc3123e4db6d5cf6c8d5da59c9f8b71e34930d",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c",
+          "sha256": "6891075ed6f484755e0dd8943712958545aef99c63dbf48a522ffb0cda944ad5",
+          "signature": "94e74b52e0e625819e8b48ad4b437029258b44dce9c3a2c0b6f1f8dae654ecc360d8668f05fa83112530bc480578d65f97e222429b1a701c56dfc88d5f84500d",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       },
       {
         "record_type": "edge",
-        "prev_hash": "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea",
+        "prev_hash": "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c",
         "edge": {
-          "id": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-          "from": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
-          "to": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
+          "id": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+          "from": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
+          "to": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
           "relation": "approves",
           "evidence": "observed",
           "sequence": 10,
           "created_at_us": 1797785384655434,
-          "blake3": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-          "sha256": "7f030d13579ed5835ba0028257c145f002dda397bd938572c98bc1474fe1e504",
-          "signature": "44f488d4bda9a8a2b69673dc087c40a8436e6e4df11dc32e3a800e17d4624e271763c2351fbaa6bb63fb637a7517f1b3b5b45f6bad3ec5826114ceb73051790f",
-          "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+          "blake3": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+          "sha256": "6e817b371722ab6138c836f1c600a875a953ed90b965c17d1872f3bed7489089",
+          "signature": "90ff5c37af2365f185e83c0b3b1aa3c845f9f2faad80c255cde4ad73b0badbe54165aa191f4593d52de3a451f4f677486043828a60c233b4a497538ed4ef9407",
+          "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
         }
       }
     ],
     "nodes": {
-      "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac": {
-        "id": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
-        "kind": "operator_decision",
-        "label": "release gate — approved",
-        "attributes": {
-          "decision": "approve",
-          "operator": "yousof",
-          "scope": "local-only"
-        },
-        "evidence": "observed",
-        "parents": [
-          "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862"
-        ],
-        "sequence": 6,
-        "created_at_us": 1797785384390527,
-        "blake3": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
-        "sha256": "07acc2abb4cab6f9673a7160dc315c539fac2fd0f8518874f5ec0cf09d3a2516",
-        "signature": "359b2d39a73ae5d8fbd43a5b6a335d568b19215a916d789669227e7f472321709adc71602d02f8c9a1087a351afc077c0c8b7b7fdfb007d62d6078c429acd400",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
-      },
-      "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862": {
-        "id": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
-        "kind": "patch",
-        "label": "earlier-node gate",
-        "attributes": {
-          "rule": "reject parents and edge endpoints that are not earlier nodes",
-          "verified": true
-        },
-        "evidence": "observed",
-        "parents": [
-          "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd"
-        ],
-        "sequence": 5,
-        "created_at_us": 1797785384329949,
-        "blake3": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
-        "sha256": "06293c1ad4ceb14f4623243fe2788dc14252f1a8dd970af334affed0c18de398",
-        "signature": "645f3aa16e5d04bb8746134ea5f86f7a81022adce335091fbba35fd9e6353441e59c536fe6123d761abb98e1043c514c4050afd87c7499ebf1210308a3a7430b",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
-      },
-      "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd": {
-        "id": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
+      "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd": {
+        "id": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
         "kind": "vulnerability",
         "label": "stale parent reference",
         "attributes": {
@@ -282,20 +243,20 @@
         },
         "evidence": "inferred",
         "parents": [
-          "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-          "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e"
+          "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+          "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca"
         ],
         "sequence": 4,
         "created_at_us": 1797785384265311,
-        "blake3": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
-        "sha256": "cf1346c4f23d371ee5237f797593e50c054ce3ceea036a1c31a1d1e5619e97a2",
-        "signature": "22858ea77052f6b139c42d5ca2cf247175afa51511b4d9c58fffae9b39d75f20ec2d6d7fb2ea49e75afc770a1d39494c57826b16cf49fc7363b08214eefe4e02",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
+        "sha256": "a86a8fd336aeb0514b2d0c15c0aac79982e2744b23038ce3ea93f2ce4b7c9545",
+        "signature": "b147c5aee3d61d7cbed5e061e7d4587bd0b47771bac165d483d483d0b0b1cb5a5625847d3320a348d6b4aea9516a25f17216c224fd2366b4a00d80b8428d8408",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       },
-      "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358": {
-        "id": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
+      "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c": {
+        "id": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
         "kind": "host",
-        "label": "قَطّ gateway — Aqaba",
+        "label": "قَطّ gateway — Jordan",
         "attributes": {
           "meta": {
             "build": 7,
@@ -307,7 +268,7 @@
           },
           "note": "quote \"x\" and backslash \\ and tab\there",
           "os": "windows",
-          "site": "Aqaba",
+          "site": "Jordan",
           "tags": [
             "lab",
             "edge"
@@ -317,13 +278,13 @@
         "parents": [],
         "sequence": 1,
         "created_at_us": 1797785384064158,
-        "blake3": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
-        "sha256": "a62e6a30087e1227ef93596479fa41542f0c1a5227f31dd2116b24b76ef2e68a",
-        "signature": "3347681192fd230d5cdea6ac1d3f06ab67fe919d8701bdd5e7f822e5a5232eafd2dfd15ff586a99ebc4b5a1d250cf43d94bb6a11a62c66eb9d2f99a26406a705",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
+        "sha256": "bd74e8624cca10b8a507129fdf1f5ecb4a114f7a084c6cab244ea0dd624733c4",
+        "signature": "17a4d6b8be97a22835bc56956e351e9f5e35b8171060182644a9aae7179d37144116c8b93753d8ec34c1e7d3328483584cbfec0f6692e0900695025e91698c0e",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       },
-      "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e": {
-        "id": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
+      "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca": {
+        "id": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
         "kind": "binary",
         "label": "qat_verify.wasm",
         "attributes": {
@@ -335,17 +296,17 @@
         },
         "evidence": "observed",
         "parents": [
-          "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358"
+          "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c"
         ],
         "sequence": 3,
         "created_at_us": 1797785384195952,
-        "blake3": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
-        "sha256": "a448c2a3187db33116fb64d8eb3e84c04752c54956f90fc45f386837064c56dd",
-        "signature": "d4caccbc4ca0f8f1a82f790ee148e765b8a5c24cd90eebd179b1103431d4dce934020fc34381bbd610c763ce19516bac148a9094714197cc2c07be29eb4cd704",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
+        "sha256": "b3fb58ea90d712cb5985fc8956a334a489f49e68069dabc20ccc4b5b0898c1be",
+        "signature": "e12a5b29f98446ab3c8c4ceb67b034988fdac8e817839f8c779282c85cce0b977b3c24029f491bc082786f8ce553b872fdeda1da5dfd2dbe3bf8ab902ef1040e",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       },
-      "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378": {
-        "id": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
+      "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0": {
+        "id": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
         "kind": "service",
         "label": "ledger-api",
         "attributes": {
@@ -355,71 +316,110 @@
         },
         "evidence": "observed",
         "parents": [
-          "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358"
+          "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c"
         ],
         "sequence": 2,
         "created_at_us": 1797785384132288,
-        "blake3": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-        "sha256": "bdd65949cc7d1b8a34b983c78fe34ce53ef566677cbf297a5523d131a5c108b5",
-        "signature": "9e7b672fc725fb4a8a0b5a96f8616ff0a42fb40e5d6de96ae6ab17ef8a0cb26023ca37b5ba08a8566c09d3557456b6551e98ce4dbd10ed1f0abf5385ca9b6202",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+        "sha256": "22575f21638578c6b2f195a62b2f3aed218e0154174a87141a8a62039203f50d",
+        "signature": "bc70c6da47765f372325c1dbd0cbc6a8ebfb90bc2d75e4d9ec643896110d1aee38e8734faa6b6acc736fa83d6abb94cc2e925a3072ddcbaa0417723ceeb14004",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
+      },
+      "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063": {
+        "id": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
+        "kind": "patch",
+        "label": "earlier-node gate",
+        "attributes": {
+          "rule": "reject parents and edge endpoints that are not earlier nodes",
+          "verified": true
+        },
+        "evidence": "observed",
+        "parents": [
+          "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd"
+        ],
+        "sequence": 5,
+        "created_at_us": 1797785384329949,
+        "blake3": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
+        "sha256": "1b386cf3fd3d823029dabd030c3444258ecdc43903a4c03cd3ab66ee07d62d36",
+        "signature": "d04fa492bf22b97f27a16b85b0894d0c561821ad24c4fb399d3057989363170850af7208ca7817f5b37d67fc68375c734d65b605f2e2e07437a510c6afbbef05",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
+      },
+      "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2": {
+        "id": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
+        "kind": "operator_decision",
+        "label": "release gate — approved",
+        "attributes": {
+          "decision": "approve",
+          "operator": "yousof",
+          "scope": "local-only"
+        },
+        "evidence": "observed",
+        "parents": [
+          "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063"
+        ],
+        "sequence": 6,
+        "created_at_us": 1797785384390527,
+        "blake3": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
+        "sha256": "5f89eacf5ee93ddb655f225f8c4dc5f925b934278901e4a9b653a9ef5349d27a",
+        "signature": "9c24d927a2929e82e7494e2529cee14e8daa92f88785cf2a8175991802d2744061aa561db6167082e747c7de9f2f73244c1f5b035bdd5e2e0ebb837d490caa0a",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       }
     },
     "edges": {
-      "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de": {
-        "id": "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de",
-        "from": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
-        "to": "d9c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e",
-        "relation": "found_in",
-        "evidence": "inferred",
-        "sequence": 8,
-        "created_at_us": 1797785384526454,
-        "blake3": "07976002dec0e742ac2131dea2ab3bc05b95967ca1457b856a69c6bf8c0171de",
-        "sha256": "97916b0beb276f6a8387f6f5124cd757ac91a77ad87fbbd4c8b7865b078a2fb4",
-        "signature": "537f0a415eba16798349a390e8e7f7a41d5c6926a7778f84d30818a740e4ae0955faf429cb22edeb759536407f300d22fe8d5c4b9a321dc8b44042b582225807",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
-      },
-      "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b": {
-        "id": "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b",
-        "from": "f2868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378",
-        "to": "b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358",
-        "relation": "runs_on",
-        "evidence": "observed",
-        "sequence": 7,
-        "created_at_us": 1797785384458921,
-        "blake3": "8530c249b22ecc9bf8b335642e1d0972eb05d75c1e29193bd42707aba43c5e9b",
-        "sha256": "9155c5ac3276915cd32a64757e455d9f9e904a39a8a72d3c22c6c02f1597629c",
-        "signature": "cf563f74879398823289d29feb46a9559c44191329aef06e89c1aef4117205acb8e644a629e9867df81de51cdeacf6bf9e922720d38f22c23ab1a69a03d25504",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
-      },
-      "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c": {
-        "id": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "from": "5b865f3064ff0b4fa03f31ced33a1b7b95ad1c208deecf7d1ecbbc09e82489ac",
-        "to": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
+      "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0": {
+        "id": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+        "from": "dd9df029c71ce8283a7d748ff7b7a1d2605adf77d6af0b2e523c72e2729b75d2",
+        "to": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
         "relation": "approves",
         "evidence": "observed",
         "sequence": 10,
         "created_at_us": 1797785384655434,
-        "blake3": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "sha256": "7f030d13579ed5835ba0028257c145f002dda397bd938572c98bc1474fe1e504",
-        "signature": "44f488d4bda9a8a2b69673dc087c40a8436e6e4df11dc32e3a800e17d4624e271763c2351fbaa6bb63fb637a7517f1b3b5b45f6bad3ec5826114ceb73051790f",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+        "sha256": "6e817b371722ab6138c836f1c600a875a953ed90b965c17d1872f3bed7489089",
+        "signature": "90ff5c37af2365f185e83c0b3b1aa3c845f9f2faad80c255cde4ad73b0badbe54165aa191f4593d52de3a451f4f677486043828a60c233b4a497538ed4ef9407",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       },
-      "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea": {
-        "id": "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea",
-        "from": "9e5c21de173b9d63c405c71c57699fac3b4fa373fff82a311c0dfe4790867862",
-        "to": "a426624fa3f6d6d9d81bf23ed8891229253fdf490422a3129fdb4078a3d7f4dd",
+      "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539": {
+        "id": "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539",
+        "from": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
+        "to": "b534d2567b568996644a533c77ee6cd27f8ff87a28e8eae9866cd28fc091a5ca",
+        "relation": "found_in",
+        "evidence": "inferred",
+        "sequence": 8,
+        "created_at_us": 1797785384526454,
+        "blake3": "47d2b35a9d647ee48533931bee61ae13c0b946b8d7d6022bc9a7d2d9981ae539",
+        "sha256": "21fd200209ce99654776e833496ddf276958e3ab6e57d1a17c3bccc91636e1fb",
+        "signature": "31844d4b2743215f0d631edbc362598ce2811454a841d7b2d7c425b3c7ebfddc9ff1520298ccd8630b3dfac1b156db972878305adfa8c1e8ba23d6b0dfe6cc08",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
+      },
+      "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c": {
+        "id": "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c",
+        "from": "cf65b73c9c7fdcb82070a87f8fd628a99c7b0646cf6c39c9b07eb6788998e063",
+        "to": "0b537dd24262c499534b992f6ca23734bc16a4fe1ee3cefb9a6735506d3097dd",
         "relation": "mitigates",
         "evidence": "observed",
         "sequence": 9,
         "created_at_us": 1797785384590363,
-        "blake3": "ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea",
-        "sha256": "3cbd926b764b94992a03f4a6c9bd490c858507ebd74142fc8441a780782bc271",
-        "signature": "51624a54fc5e9532733c6638e0aaf5d3f1cf9602e93f8993108547c596c7405ef12d1a68461b987af88318763ffc3123e4db6d5cf6c8d5da59c9f8b71e34930d",
-        "public_key": "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc"
+        "blake3": "6b87c19207d1cc2cd83d61ddc1a84e4eb9f8ca35fb0f1b70d3297201d988091c",
+        "sha256": "6891075ed6f484755e0dd8943712958545aef99c63dbf48a522ffb0cda944ad5",
+        "signature": "94e74b52e0e625819e8b48ad4b437029258b44dce9c3a2c0b6f1f8dae654ecc360d8668f05fa83112530bc480578d65f97e222429b1a701c56dfc88d5f84500d",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
+      },
+      "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea": {
+        "id": "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea",
+        "from": "c02923ea6643bc4398b9e25371bd1ed552df9b1bd42e9fa76c84e138851a40b0",
+        "to": "14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c",
+        "relation": "runs_on",
+        "evidence": "observed",
+        "sequence": 7,
+        "created_at_us": 1797785384458921,
+        "blake3": "ba45d5a52e604739debc01f22cf8ef449f01ea94d5c9b2b4b63a2bbaadf9d5ea",
+        "sha256": "924b984acd3c0a32b4d8bae84b56288c13b04346a3fdec2da05764ad2ef06a73",
+        "signature": "a7b9a437648167b0aff3122a892549e1d314b0cbd0b45ff961adef090a685c485651131d72a76380beacc6e32cea796c30d8fcd0e20c782b806b89a934f2ad0b",
+        "public_key": "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910"
       }
     }
   },
-  "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9",
-  "signature": "8527a56a2db0ea76fe0afc9e58d20807c60d4b832e60e149a7764c33f3ddacefa0e39f3cf223cb58ae67b1b0779ca68b7c742550f9be6309e0486386bd032807"
+  "bundle_hash": "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000",
+  "signature": "42aeaac88557405829e2de72b016fbc8c0e1f67d02d664f634b7d6d00c6d9765495deb91fb9e06644b0cbec4be83b679e62b1b27a9ce6eb8964b289042cfd80a"
 }

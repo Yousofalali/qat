@@ -22,7 +22,7 @@ It mirrors the GitHub Pages war room: the `index.html` in this folder is a small
 - [**Forensic verifier**](https://yousofalali.github.io/qat/verify.html) — inspect a signed `.qat-proof` offline.
 - [**5-level Arena**](https://yousofalali.github.io/qat/arena.html) — explore the decision levels.
 - [**Source & releases**](https://github.com/Yousofalali/qat) — CLI, HUD, MCP server, proofs, and Apache-2.0 licence.
-- [**Yousof Almalkawi / STEADYWORK**](https://steadywrk.app/yousof) — author and commercial/sovereign engagements.
+- [**Yousof Al-Ali Al-Malkawi / STEADYWRK**](https://steadywrk.app/yousof) — author and commercial/sovereign engagements.
 
 ## What QAT is
 

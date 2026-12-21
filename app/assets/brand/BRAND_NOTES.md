@@ -1,7 +1,7 @@
 # QAT brand — user-supplied marks, derivatives and usage notes
 
 **Received:** 2026-12-20 ~17:34 +03 from Yousof in the Desktop chat (two PNGs). Saved here and copied into the repo at `assets/brand/`.
-**Provenance:** user-supplied brand artwork; no third-party stock mark identified. Treat as QAT's own brand asset; do not claim a licence for the artwork in the Apache-2.0 code licence (state "brand assets © QAT / Yousof Almalkawi, not covered by the code licence" in NOTICE if shipped).
+**Provenance:** user-supplied brand artwork; no third-party stock mark identified. Treat as QAT's own brand asset; do not claim a licence for the artwork in the Apache-2.0 code licence (state "brand assets © QAT / Yousof Al-Ali Al-Malkawi, not covered by the code licence" in NOTICE if shipped).
 
 ## Files
 
@@ -35,7 +35,7 @@ Derivatives generated with Pillow from the originals (no repainting): centre-cro
 - Do not add the "SOVEREIGN CYBERNETICS OS" line to the README hero; the phrase stays internal (campaign name) until/unless the user decides otherwise.
 - Do not put the logo on any page that claims endorsements, customers, or certification.
 - Do not render the mark on a background that breaks the emblem's contrast.
-- Brand art is separate from the code licence; if shipped, note it in `NOTICE` (e.g. "QAT brand assets © 2026 Yousof Almalkawi; not licensed under Apache-2.0").
+- Brand art is separate from the code licence; if shipped, note it in `NOTICE` (e.g. "QAT brand assets © 2026 Yousof Al-Ali Al-Malkawi; not licensed under Apache-2.0").
 
 ## To produce (design backlog)
 - [ ] SVG wordmark + SVG star (vector master)

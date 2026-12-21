@@ -7,14 +7,14 @@ adversarial vectors are welcome through the repository issue tracker.
 
 | | |
 |---|---|
-| Format under test | `.qat-proof` bundle, `qat-sijill/1` (see [`docs/specs/draft-almalkawi-qat-sijill-00.md`](../../docs/specs/draft-almalkawi-qat-sijill-00.md)) |
+| Format under test | `.qat-proof` bundle, `qat-sijill/1` (see [`docs/specs/draft-al-malkawi-qat-sijill-00.md`](../../docs/specs/draft-al-malkawi-qat-sijill-00.md)) |
 | Machine-readable vectors | [`vectors/manifest.json`](vectors/manifest.json) (`qat-conformance-vectors/1`, 1.0.0) |
 | Reference verifier | [`docs/wasm/qat_verify.wasm`](../../docs/wasm/qat_verify.wasm), driven through [`docs/wasm/verify_shim.js`](../../docs/wasm/verify_shim.js) |
 | Reference wasm SHA-256 | `1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2` (407,999 bytes, `qat-verify-wasm 2.4.0`) |
 | Reference report schema | `qat-verify-report/1` |
 | Conformance report schema | `qat-conformance-report/1` |
 | Runner | [`conformance.py`](conformance.py) — Python 3.9+ stdlib and Node 18+ only |
-| Recorded run | 2026-12-20 · 36/36 cases passed · Node v22.24.0, Linux x64 · [report](results/conformance-report.json) |
+| Recorded run | 2026-12-21 · 36/36 cases passed · Node v22.24.0, Linux x64 · [report](results/conformance-report.json) |
 | Rebuild the reference wasm | `scripts/build_verify_wasm.sh --check` (Rust 1.100.1, `wasm32-wasip1`, `--locked`, remapped paths) |
 
 > **Honest scope.** This suite checks that a verifier produces the right verdict,

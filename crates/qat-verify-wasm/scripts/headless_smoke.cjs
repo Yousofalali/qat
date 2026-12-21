@@ -263,7 +263,7 @@ async function main() {
   await runCase(
     'tamper: record 1 node label edited (record only)',
     tamper(clean, (value) => {
-      value.snapshot.records[0].node.label = 'TAMPERED gateway — Aqaba';
+      value.snapshot.records[0].node.label = 'TAMPERED gateway — Jordan';
     }),
     (report, result) => {
       expectInvalid(report, result, {

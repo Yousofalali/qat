@@ -33,12 +33,12 @@ The CLI is `qat`, the crates are `qat-*`, and the tagline is **Agents act. QAT p
 (design notes sometimes write QATT). It is not affiliated with Qatar, any Quantum
 Assembly Toolkit, khat, or any other project called QAT.
 
-### Where is it built? What is "From Aqaba, with proof"?
+### Where is it built? What is "From Jordan, with proof"?
 
-The project is built in **Aqaba, Jordan**, as an open-source effort: the code, the
+The project is built in **Jordan**, as an open-source effort: the code, the
 proof format, the verifier and the benchmark are public, and the evidence is meant to
 be checkable locally by anyone — a student, an eval lab, an auditor, a small security
-team. "From Aqaba, with proof" is our framing: a local project that ships receipts,
+team. "From Jordan, with proof" is our framing: a local project that ships receipts,
 not a headquarters claim. Maintainer/contributor credit is "QAT Project Contributors";
 see [CITATION.cff](../CITATION.cff).
 

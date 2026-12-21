@@ -43,7 +43,7 @@ and the item is flagged rather than assumed acceptable.
    organisation has reviewed or approved QAT; do not state or imply
    otherwise.
 6. **Brand artwork is not Apache-2.0.** The user-supplied brand artwork
-   under `assets/brand/` is Copyright 2026 Yousof Almalkawi / QAT, is not
+   under `assets/brand/` is Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT, is not
    licensed under Apache-2.0 and is excluded from the code licence. No
    third-party stock mark was identified in the supplied artwork; see
    `NOTICE`, `assets/brand/BRAND_NOTES.md` and §4.4.
@@ -250,7 +250,7 @@ Rust host stays Apache-2.0; nothing links the two.
   or an organisation endorses, sponsors or partners with QAT without a
   written agreement.
 - **Brand artwork:** the files under `assets/brand/` are user-supplied QAT
-  artwork, Copyright 2026 Yousof Almalkawi / QAT. They are excluded from
+  artwork, Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT. They are excluded from
   Apache-2.0 and no licence is granted for them by the code licence; state
   that exclusion wherever the banner/logo/OG image are redistributed (see
   `NOTICE`). Usage rules are in `assets/brand/BRAND_NOTES.md`. The "no
@@ -296,7 +296,7 @@ should be re-run after engine integration is complete.
 - [ ] DirectML terms and notices included if `DirectML.dll` ships; release
       build verified to contain the DLL (or build without `directml`).
 - [x] Brand artwork under `assets/brand/` is declared Copyright 2026
-      Yousof Almalkawi / QAT and excluded from Apache-2.0 in `NOTICE` and
+      Yousof Al-Ali Al-Malkawi / QAT and excluded from Apache-2.0 in `NOTICE` and
       `LICENSE`; no third-party stock mark was identified at intake.
 - [ ] Confirm brand-artwork ownership/clearance before a commercial launch
       (no independent stock-image or trademark search was performed).

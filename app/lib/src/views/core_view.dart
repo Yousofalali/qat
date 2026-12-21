@@ -465,7 +465,7 @@ class CoreViewState extends State<CoreView>
                   right: 28 * s,
                   bottom: railBottom + 4 * s,
                   child: Text(
-                    'FROM AQABA, WITH PROOF',
+                    'FROM JORDAN, WITH PROOF',
                     style: qatMono(
                       size: 7.2 * s,
                       color: QatColors.platinum.withValues(alpha: 0.38),
@@ -4061,7 +4061,7 @@ class _OfflineFracturePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = QatColors.nabataeanHot.withValues(alpha: 0.8),
     );
-    // Broken amber halo near the Aqaba shelf.
+    // Broken amber halo near the Jordan shelf.
     final Offset halo = Offset(size.width * 0.34, size.height * 0.66);
     for (int index = 0; index < 6; index++) {
       canvas.drawArc(

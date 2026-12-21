@@ -374,7 +374,7 @@ class _QatShellState extends State<QatShell> with WidgetsBindingObserver {
     final bool timeTravel = c.isTimeTravel;
     final QatKillSwitch kill = c.snapshot?.killSwitch ?? const QatKillSwitch();
     return <CorePaletteAction>[
-      CorePaletteAction(id: 'core', label: 'Return to THE RELIEF', hint: 'Default home · Aqaba/Petra subsea-to-kernel relief', tags: const <String>['navigation', 'home'], onSelected: () => _setView(0)),
+      CorePaletteAction(id: 'core', label: 'Return to THE RELIEF', hint: 'Default home · Jordan/Petra subsea-to-kernel relief', tags: const <String>['navigation', 'home'], onSelected: () => _setView(0)),
       CorePaletteAction(id: 'command', label: 'Command Deck', hint: 'Bilingual command line, live terminal, kill switch', tags: const <String>['navigation', '1'], onSelected: () => _setView(1)),
       CorePaletteAction(id: 'topology', label: 'Topology', hint: 'Attack surface, deception traps, time-travel scrubber', tags: const <String>['navigation', '2'], onSelected: () => _setView(2)),
       CorePaletteAction(id: 'workbench', label: 'Binary & Forge Workbench', hint: 'Hex, typed-C, CFG, fuzz, patch diff', tags: const <String>['navigation', '3'], onSelected: () => _setView(3)),

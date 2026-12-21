@@ -1,12 +1,12 @@
 # QAT (قَطّ) — the open Agent Flight Recorder
 
 > QAT is an open-source, local-first Agent Flight Recorder for autonomous security agents: a signed, default-deny capability scope (the flight envelope), a tamper-evident, evidence-classed Merkle-DAG ledger (the black box), deterministic point-in-time replay, and a portable `.qat-proof` that anyone can verify offline.
-> **Agents act. QAT proves.** — From Aqaba, with proof.
+> **Agents act. QAT proves.** — From Jordan, with proof.
 
 Canonical source: https://github.com/Yousofalali/qat
-Maintainer: Yousof Almalkawi — https://steadywrk.app/yousof (Arabic: https://steadywrk.app/ar/yousof)
+Maintainer: Yousof Al-Ali Al-Malkawi — https://steadywrk.app/yousof (Arabic: https://steadywrk.app/ar/yousof)
 Company: STEADYWRK — https://steadywrk.app/
-Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Almalkawi (not under the code licence).
+Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Al-Ali Al-Malkawi (not under the code licence).
 
 **Status (2026-12-20):** v2.4.0 · Windows 11 x64 verified · Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim**.
 
@@ -16,7 +16,7 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 - Category: **Agent Flight Recorder (AFR)** — flight envelope + black box + replay. It is not a sandbox for arbitrary code, not an LLM, not a scanner, not an exploit kit.
 - Primitives: default-deny Ed25519 capability tokens (CIDR / domain / process / binary SHA-256 / operation, TTL, revocation); BLAKE3 + SHA-256 content-addressed, Ed25519-signed, hash-chained + parent-DAG ledger with mandatory `observed` / `inferred` evidence classes; deterministic `qat replay`; signed Sijill `.qat-proof` verified offline; operator kill switch.
 - Stack: Rust workspace (15 crates) · Flutter Windows HUD over `qat_core.dll` (Flutter Rust Bridge) · SQLite WAL · rkyv · quinn QUIC mTLS · wasmtime 36.0.x (WASI / wasm32-wasip2) · ONNX Runtime (DirectML/CPU fallback).
-- Built in Aqaba, Jordan. Founder & maintainer: Yousof Almalkawi — https://steadywrk.app/yousof
+- Built in Jordan. Founder & maintainer: Yousof Al-Ali Al-Malkawi — https://steadywrk.app/yousof
 - Claims policy: only measured, dated, reproducible claims. No "secure", "unhackable", "state-of-the-art", "#1" or "best" claims. Read `docs/CLAIMS.md` and `docs/STANDARDS.md`.
 
 ## Start here
@@ -47,7 +47,7 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 
 ## People and citation
 
-- [Yousof Almalkawi — canonical profile](https://steadywrk.app/yousof) · [Arabic](https://steadywrk.app/ar/yousof) · [team profile](https://steadywrk.app/team/yousof)
+- [Yousof Al-Ali Al-Malkawi — canonical profile](https://steadywrk.app/yousof) · [Arabic](https://steadywrk.app/ar/yousof) · [team profile](https://steadywrk.app/team/yousof)
 - [CITATION.cff](https://github.com/Yousofalali/qat/blob/main/CITATION.cff): citation metadata; no DOI is claimed yet.
 - Contributing & conduct: [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](https://github.com/Yousofalali/qat/blob/main/CODE_OF_CONDUCT.md)
 

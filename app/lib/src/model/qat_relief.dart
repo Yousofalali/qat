@@ -256,7 +256,7 @@ class QatReliefData {
     };
 
     // Stations: each ledger node becomes an elevated junction along the route
-    // from the Aqaba landing station toward the highland kernel ridge.
+    // from the Jordan landing station toward the highland kernel ridge.
     final List<QatReliefNodeSeed> nodes = <QatReliefNodeSeed>[];
     final int totalNodes = topology.nodes.length;
     for (int index = 0; index < totalNodes; index++) {
@@ -523,7 +523,7 @@ class QatReliefData {
   }
 }
 
-/// Projection of the stylised Aqaba / Wadi Rum / Petra terrain into the void.
+/// Projection of the stylised Jordan / Wadi Rum / Petra terrain into the void.
 /// The geography is schematic; it is not survey or live-cable data.
 class QatReliefProjection {
   QatReliefProjection(this.size)
@@ -568,7 +568,7 @@ class QatReliefProjection {
     return value;
   }
 
-  /// Schematic coastline: water occupies the south-west wedge (Gulf of Aqaba).
+  /// Schematic coastline: water occupies the south-west wedge (Jordanian coast).
   double coastU(double v) {
     final double t = ((v - 0.02) / 0.56).clamp(0.0, 1.0);
     final double taper = 0.43 * math.pow(1 - t, 0.9);
@@ -605,7 +605,7 @@ class QatReliefProjection {
     // Wadi Rum / eastern sandstone highlands.
     final double east = math.exp(-(math.pow((u - 0.87) / 0.14, 2) + math.pow((v - 0.55) / 0.16, 2)));
     h += 0.28 * east * (0.55 + 0.45 * _fbm(u * 8 + 3, v * 8 + 9));
-    // Aqaba coastal plain stays low and warm.
+    // Jordan coastal plain stays low and warm.
     final double coastalPlain = math.exp(-(math.pow((u - 0.37) / 0.13, 2) + math.pow((v - 0.31) / 0.12, 2)));
     h *= 1 - 0.42 * coastalPlain;
     return h.clamp(0.015, 1.2).toDouble();

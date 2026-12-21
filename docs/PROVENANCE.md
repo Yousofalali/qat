@@ -78,7 +78,7 @@ review.
     WinDbg/cdb, x64dbg, compilers) are not redistributed.
 11. **Brand artwork is not Apache-2.0.** The user-supplied brand artwork
     under `assets/brand/` (the QAT logo, banner, OG image, mark and concept
-    image) is Copyright 2026 Yousof Almalkawi / QAT and is **not licensed
+    image) is Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT and is **not licensed
     under Apache-2.0**; it is excluded from the code licence. No third-party
     stock mark was identified at intake. Usage rules are in
     `assets/brand/BRAND_NOTES.md` and the exclusion is stated in `NOTICE`.

@@ -705,7 +705,7 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
 
 <script src="wasm/wasi_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT v2.1.0 — shared spatial layer: Jordan/Petra terrain + command palette + inspector drawers. */
 (function () {
   'use strict';
 
@@ -714,7 +714,7 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     Procedural 2.5D field: Jordan bathymetry (cyan) meets the Petra
      canyon massif (gold). Static contours are cached once; only two
      sonar contours and markers animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
@@ -738,14 +738,14 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = Jordan basin, positive = Petra plateau.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
       var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
       var basin = 1 - smooth(.22, 1.04, bd);
       var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
-      var aqaba = -.88 * basin + shelf;
+      var jordan = -.88 * basin + shelf;
 
       var px = (u - .80) / .25, py = (v - .29) / .25;
       var pd = Math.sqrt(px * px + py * py);
@@ -756,7 +756,7 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
       var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
       var petra = plateau * (.63 + ripple) - canyon * .54;
 
-      return aqaba + petra;
+      return jordan + petra;
     }
 
     function buildHeights() {
@@ -834,7 +834,7 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Jordan — bathymetry, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
@@ -890,7 +890,7 @@ body.arena .topbar, body.arena .microbar { flex: 0 0 auto; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
+      drawMarker(t, .43, .31, 'JORDAN / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, 'Jordan');
       drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
       frames++;
     }

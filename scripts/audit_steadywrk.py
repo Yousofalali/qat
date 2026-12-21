@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only QAT dogfood audit of the STEADYWORK domain estate.
+"""Read-only QAT dogfood audit of the STEADYWRK domain estate.
 
 Scope of this script (authorized owned-domain read-only run):
 
@@ -14,7 +14,7 @@ Scope of this script (authorized owned-domain read-only run):
   ``qat-dogfood-audit/1.2``, 15 s timeout, redirects never followed) and
   records metadata + hashes only - never response bodies - as observed
   ``service`` nodes;
-* reconciles the public STEADYWORK receipt chain and verified-agents registry
+* reconciles the public STEADYWRK receipt chain and verified-agents registry
   in memory, recording only hashes / counts / metadata as ``skill_artifact``
   nodes;
 * runs negative capability-boundary checks and a simulated cross-host
@@ -22,11 +22,11 @@ Scope of this script (authorized owned-domain read-only run):
 * exports the signed Sijill proof with ``qat replay --proof <path>`` and
   verifies it with ``qat proof verify``;
 * writes a Markdown report, a metadata-only run receipt JSON and (unless
-  ``--offline``) a deterministic bridge JSON draft for a future STEADYWORK
+  ``--offline``) a deterministic bridge JSON draft for a future STEADYWRK
   attestation.
 
 The script uses the Python 3 standard library only and performs no writes to
-STEADYWORK. It never uses credentials, cookies or authenticated endpoints and
+STEADYWRK. It never uses credentials, cookies or authenticated endpoints and
 never executes a non-GET/HEAD HTTP method.
 
 Typical usage::
@@ -899,7 +899,7 @@ def build_bridge(
     attestation_obs: dict | None,
     binary: dict,
 ) -> dict:
-    """Deterministic draft mapping QAT proof data to observed STEADYWORK fields."""
+    """Deterministic draft mapping QAT proof data to observed STEADYWRK fields."""
     rc_all = reconciliations.get("receipt_chain") or []
     va_all = reconciliations.get("verified_agents") or []
     rc_primary = next((item for item in rc_all if item.get("host") == "steadywrk.app"), rc_all[0] if rc_all else {})
@@ -922,11 +922,11 @@ def build_bridge(
         "schema": "qat.steadywrk-attestation-bridge/v1-draft",
         "status": "pending",
         "status_detail": (
-            "DRAFT ONLY. No STEADYWORK endpoint or JSON schema that accepts, stores or attests a QAT "
+            "DRAFT ONLY. No STEADYWRK endpoint or JSON schema that accepts, stores or attests a QAT "
             "proof was observed on the probed routes; the attestation page only documents a seal-number "
-            "verifier. Nothing was posted, published or written to STEADYWORK (read-only GET sweep). "
+            "verifier. Nothing was posted, published or written to STEADYWRK (read-only GET sweep). "
             "Field names in this draft are the real names observed on the live endpoints; mappings are "
-            "proposals and remain pending until STEADYWORK defines an ingest contract."
+            "proposals and remain pending until STEADYWRK defines an ingest contract."
         ),
         "generated_from": {
             "proof": proof_path_name,
@@ -1049,7 +1049,7 @@ def build_bridge(
             ),
         },
         "pending": [
-            "No STEADYWORK write/ingest endpoint for a QAT proof was observed; the audit was read-only GET and nothing was published.",
+            "No STEADYWRK write/ingest endpoint for a QAT proof was observed; the audit was read-only GET and nothing was published.",
             "The /proof/attestation page documents GET /api/attest/verify/{seal} + chain_status for numeric seals; no field for proof root, scope id, allow/deny counts was observed.",
             "steadywrk.verified-agents/v1 entries only expose id, name, kind, href, auth, status; no hash/root/scope/count fields were observed.",
             "qat proof redact and qat dossier are not built in the selected qat binary; no redacted proof or dossier exists.",
@@ -1097,7 +1097,7 @@ def build_report(ctx: dict) -> str:
     lines: list[str] = []
     a = lines.append
 
-    a("# STEADYWORK estate - QAT read-only dogfood audit")
+    a("# STEADYWRK estate - QAT read-only dogfood audit")
     a("")
     a(f"**Authorized owned-domain read-only run, {c['date']}** (UTC). GET only, no credentials, no writes to the sites.")
     a("")
@@ -1267,7 +1267,7 @@ def build_report(ctx: dict) -> str:
     if att:
         a(f"- Observed verifier route: `{att.get('route_observed')}`; documented response field: `chain_status` ({att.get('chain_status_field_observed')}).")
         a(f"- Documented chain_status values observed in page text: {', '.join('`' + str(v) + '`' for v in (att.get('documented_chain_status_values_observed') or [])) or 'none'}")
-        a(f"- Mentions of QAT in the page: {att.get('qat_mentions')}; mentions of STEADYWORK's own 'Sijill' brand (site navigation, unrelated): {att.get('sijill_brand_mentions')}.")
+        a(f"- Mentions of QAT in the page: {att.get('qat_mentions')}; mentions of STEADYWRK's own 'Sijill' brand (site navigation, unrelated): {att.get('sijill_brand_mentions')}.")
         a("- Reading: the page describes a numeric seal verifier; it exposes no field for a QAT proof head, scope id or allow/deny counts. Bridge mapping is therefore **pending**.")
     else:
         a("- Not analyzed (offline dry-run or page unavailable).")
@@ -1420,7 +1420,7 @@ def build_report(ctx: dict) -> str:
     a("## Attestation bridge draft (status: pending)")
     a("")
     a(f"- File: `{paths['bridge']}`")
-    a("- Status: **pending**. No STEADYWORK endpoint or JSON schema that accepts/attests a QAT proof was observed on the probed routes; the read-only run posted nothing.")
+    a("- Status: **pending**. No STEADYWRK endpoint or JSON schema that accepts/attests a QAT proof was observed on the probed routes; the read-only run posted nothing.")
     a("- The draft maps the proof head, scope id and allow/deny counts onto the **real field names observed live** and marks absent target fields as pending.")
     a("")
     if c.get("bridge"):
@@ -1458,7 +1458,7 @@ def build_report(ctx: dict) -> str:
     a("## Caveats - only what was tested")
     a("")
     a("- **Authorized owned-domain read-only run.** All HTTP traffic was plain unauthenticated GET against the URLs listed above; no POST/PUT/PATCH/DELETE, no credentials, cookies or API keys, no writes to the sites, no redirects followed, no out-of-scope HTTP requests. Negative targets were only evaluated locally by `qat scope check`.")
-    a("- `qat scope check` is QAT's local default-deny capability evaluation; it is not server-side enforcement by STEADYWORK and says nothing about what the site would authorize.")
+    a("- `qat scope check` is QAT's local default-deny capability evaluation; it is not server-side enforcement by STEADYWRK and says nothing about what the site would authorize.")
     a("- Only the listed URLs were tested. `.well-known` coverage is limited to the enumerated names; 404s are point-in-time observations. Additional routes may exist.")
     a("- Response bodies were hashed in memory and discarded; no bodies, cookies or auth data were written to the ledger, proof, report or run receipt. The proof holds only metadata, hashes, counts and scope-decision evidence. The header digest covers the sorted lowercased response header name/value pairs (including Set-Cookie if present), but raw header values other than HSTS/content-type/server are not stored.")
     a(
@@ -1475,7 +1475,7 @@ def build_report(ctx: dict) -> str:
     )
     a("- Evidence is a snapshot: heads, counts and payload hashes may change later (the receipt-chain endpoint says its published selection can change). Re-run the script to re-observe; use the recorded head and count for comparison.")
     a("- No Merkle-tree root is exposed by QAT; the bridge maps `snapshot.head` (BLAKE3 hash-chain head) to that requested slot and says so explicitly.")
-    a("- The attestation bridge is a DRAFT and is not submitted, published or accepted by STEADYWORK; its candidate entry values (`kind: manifest`, `status: pending`) are proposals, and `pending` is not an observed status value.")
+    a("- The attestation bridge is a DRAFT and is not submitted, published or accepted by STEADYWRK; its candidate entry values (`kind: manifest`, `status: pending`) are proposals, and `pending` is not an observed status value.")
     a("- `qat proof redact` and `qat dossier` were checked via `qat --help` / `qat proof --help`; this binary reports: " + ", ".join("`" + cmd + "`" for cmd in c["features"].get("top_level_commands", [])) + ". They do not exist in this build, so no redacted proof/dossier exists and no docs/ copy was made.")
     if (c["token_summary"].get("grants") or {}).get("operations") == OPERATIONS:
         a("- The token grants `http.get`, `http.head` and `mcp.tools.list` only; `http.head` and `mcp.tools.list` were granted but not exercised in this run.")
@@ -1512,7 +1512,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="audit_steadywrk.py",
         description=(
-            "Read-only QAT dogfood audit of STEADYWORK (authorized owned domains only). "
+            "Read-only QAT dogfood audit of STEADYWRK (authorized owned domains only). "
             "GET only, no credentials, no writes to the sites."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -2298,7 +2298,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- Final console summary ---
     print("")
-    print("=== STEADYWORK QAT dogfood audit summary ===")
+    print("=== STEADYWRK QAT dogfood audit summary ===")
     print(f"URLs planned: {total}; HTTP GETs: {http_requests}; HTTP responses: {http_responses}; network errors: {network_errors}")
     print(f"HTTP status counts: {json.dumps(counts['http_status_counts'], sort_keys=True)}")
     print(

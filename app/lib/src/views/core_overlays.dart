@@ -197,7 +197,7 @@ class _CorePaletteState extends State<CorePalette> {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      'AQABA // SPATIAL DECK',
+                                      'JORDAN // SPATIAL DECK',
                                       style: qatMono(
                                         size: 7.0,
                                         color: QatColors.sealedGold.withValues(

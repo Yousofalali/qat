@@ -11,8 +11,8 @@
     {
       "@type": "Person",
       "@id": "https://steadywrk.app/yousof#person",
-      "name": "Yousof Almalkawi",
-      "alternateName": ["Yousof Alali", "يوسف الملكاوي"],
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "alternateName": ["Yousof Al-Ali Al-Malkawi", "يوسف العلي الملكاوي"],
       "url": "https://steadywrk.app/yousof",
       "worksFor": { "@id": "https://steadywrk.app/#organization" },
       "knowsAbout": ["AI agent security", "agent flight recorder", "digital forensics", "cyber defense"]

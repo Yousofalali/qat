@@ -141,7 +141,7 @@ fn typed_ledger_bundle() -> (SijillBundle, String) {
     let host = ledger
         .append_node(
             NodeDraft::new(NodeKind::Host, "host — قَطّ", EvidenceClass::Observed)
-                .attribute("site", "Aqaba")
+                .attribute("site", "Jordan")
                 .attribute("ratio", 1.5)
                 .attribute("tags", json!(["lab", "edge"]))
                 .attribute(

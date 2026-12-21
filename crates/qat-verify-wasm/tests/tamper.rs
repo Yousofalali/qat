@@ -8,16 +8,16 @@ use common::*;
 use qat_verify_wasm::{inspect_json, SijillBundle};
 use serde_json::json;
 
-const CLEAN_KEY: &str = "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc";
-const CLEAN_BUNDLE_HASH: &str = "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9";
-const CLEAN_HEAD: &str = "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c";
+const CLEAN_KEY: &str = "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910";
+const CLEAN_BUNDLE_HASH: &str = "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000";
+const CLEAN_HEAD: &str = "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0";
 const GENESIS: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 const ZERO_HASH: &str = "1111111111111111111111111111111111111111111111111111111111111111";
 
 #[test]
 fn label_tamper_in_the_record_is_localised_to_record_one() {
     let mut value = clean_value();
-    value["snapshot"]["records"][0]["node"]["label"] = json!("TAMPERED gateway — Aqaba");
+    value["snapshot"]["records"][0]["node"]["label"] = json!("TAMPERED gateway — Jordan");
     let report = inspect_value(&value);
 
     assert!(!report.ok);
@@ -85,8 +85,8 @@ fn label_tamper_in_the_record_is_localised_to_record_one() {
 fn label_tamper_in_record_and_mirror_still_fails_record_crypto_and_bundle() {
     let mut value = clean_value();
     let id = clean_record_ids(&value)[0].clone();
-    value["snapshot"]["records"][0]["node"]["label"] = json!("TAMPERED gateway — Aqaba");
-    value["snapshot"]["nodes"][&id]["label"] = json!("TAMPERED gateway — Aqaba");
+    value["snapshot"]["records"][0]["node"]["label"] = json!("TAMPERED gateway — Jordan");
+    value["snapshot"]["nodes"][&id]["label"] = json!("TAMPERED gateway — Jordan");
     let report = inspect_value(&value);
 
     assert_eq!(report.flagged_records, vec![1]);

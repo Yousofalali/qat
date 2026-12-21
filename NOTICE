@@ -115,7 +115,7 @@ The user-supplied brand artwork under assets/brand/ — the QAT logo images
 (qat-logo-1024.png, qat-logo-512.png, qat-logo-256.png), the banner
 (qat-banner-1344x756.png), the Open Graph image (qat-og-1280x640.png), the
 mark (qat-mark-512.png) and the concept image (hud-concept-1344x756.png) —
-is © 2026 Yousof Almalkawi / QAT. It is NOT licensed under the
+is © 2026 Yousof Al-Ali Al-Malkawi / QAT. It is NOT licensed under the
 Apache License 2.0 and is excluded from the code licence. No licence is
 granted for these images by the Apache-2.0 licence or by this NOTICE.
 No third-party stock mark was identified in the supplied artwork. Usage
@@ -150,6 +150,6 @@ Files and generated outputs that carry a different SPDX license identifier are
 licensed under that identifier; in particular, the BPF-LSM C program under
 crates/qat-ring0-ebpf/bpf/ and the eBPF source it generates are GPL-2.0-only
 (see crates/qat-ring0-ebpf/bpf/LICENSE.GPL-2.0). The user-supplied brand
-artwork under assets/brand/ is Copyright 2026 Yousof Almalkawi / QAT and is
+artwork under assets/brand/ is Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT and is
 not licensed under Apache-2.0. See this NOTICE for the scope statement and
 third-party attributions, and THIRD_PARTY_NOTICES.md for bundled components.

@@ -21,7 +21,7 @@
 
 name: QAT Proof Verify
 description: Verify a signed .qat-proof offline with the official QAT release, and optionally render an HTML dossier.
-author: Yousof Almalkawi
+author: Yousof Al-Ali Al-Malkawi
 
 branding:
   icon: shield

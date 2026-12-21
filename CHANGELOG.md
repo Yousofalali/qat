@@ -11,6 +11,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 ## [Unreleased]
 
+- **OPSEC and brand hygiene** — public name is Yousof Al-Ali Al-Malkawi; city-level location is Jordan; exact coordinates and the previous short name are removed from docs, Pages, fixtures and brand rasters; `scripts/check_opsec_brand.py` fails CI if those strings return.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 - **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.
@@ -55,7 +56,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 - **Parser hardening**: iterative stack arg walker (fails closed past depth 64), fixed-point percent-decode (<=16 rounds, fail closed on residual `%XX`), strict canonicalize with dangling/escaping symlink fail-closed.
 - **Live layers in the proxy**: `--immunity-filter <wasm>`, `--quorum-policy <file>`, `--taint-lattice` enforced on real tool calls and recorded in the ledger.
 - **Real child-process wargame**: `qat wargame --child` spawns a real `qat proxy` + stdio MCP child with an on-disk canary; hostile payloads never reach the child (`hostile_reached_child=0`, `canary_read=false`).
-- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Aqaba bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets.
+- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Jordan bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets.
 - **CI**: ubuntu-24.04 `linux-verify` job green (build + demo + wargame + proof verify + ring0 crate check); escrow tests now use an in-repo wargame proof fixture.
 
 ## [2.0.0] - 2026-12-20
@@ -68,7 +69,7 @@ Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 - **`crates/qat-flow`** — dynamic taint lattice (PUBLIC/INTERNAL/SECRET × TRUSTED/UNTRUSTED_EXTERNAL) over the Merkle-DAG `parent_ids`, confused-deputy egress block, deterministic causal-blame scores (`qat-flow blame`).
 - **`crates/qat-zk`** — commitment-based selective-disclosure compliance receipts (salted BLAKE3 commitments, selective openings, Ed25519 attestation); **not** zero-knowledge (`zero_knowledge:false` enforced) — `docs/ZK_STATUS.md`.
 - **`crates/qat-immunity` + `qat-immunity-core`** — self-healing WASI immunity loop: 600-mutation generator, deterministic rule synthesis, Ed25519 bundle, `wasm32-wasip2` filter run under Wasmtime (5,400/5,400 blocked, 99/99 benign allowed).
-- **Docs/specs** — `docs/specs/draft-almalkawi-qat-sijill-00.md` (wire spec, canonicalization, conformance vectors), `docs/{ESCROW,EXEC,QUORUM,TAINT_LATTICE,IMMUNITY,ZK_STATUS,ENTERPRISE}.md`.
+- **Docs/specs** — `docs/specs/draft-al-malkawi-qat-sijill-00.md` (wire spec, canonicalization, conformance vectors), `docs/{ESCROW,EXEC,QUORUM,TAINT_LATTICE,IMMUNITY,ZK_STATUS,ENTERPRISE}.md`.
 - **Distribution** — root `action.yml` (SHA256SUMS-verified release resolver + proof verify/dossier), `SKILL.md`, `packaging/integrations/` (LangGraph, OpenAI Agents, CrewAI adapters), `packaging/huggingface/` static Space, `docs/ENTERPRISE.md`.
 - **Hardening** — proxy fail-closed on malformed JSON-RPC, signed-scope path wired, `qat proof verify --public-key`, escrow↔proof binding (see `docs/HOSTILE_REVIEW.md` + fixes).
 
@@ -162,7 +163,7 @@ to inference.
 #### HUD V2 — THE RELIEF
 
 - `app/` Flutter 3.50.3 / Dart 3.14.3 Windows desktop HUD. The opening view is
-  **THE RELIEF**: a stylised Aqaba coastline and Petra elevation with
+  **THE RELIEF**: a stylised Jordan coastline and Petra elevation with
   subsea-to-kernel execution filaments in cyan (nominal), crimson (blocked /
   intrusion) and platinum (observed); smoked-sapphire side planes for the zword
   typed-C diff and the Sijill Merkle-DAG time-travel scrubber; a tactile bottom
@@ -272,15 +273,15 @@ to inference.
   dark surfaces). [docs/logo-light.svg](docs/logo-light.svg) is the light-surface
   variant; [docs/logo-mark.svg](docs/logo-mark.svg) is the icon-only mark on an
   obsidian tile; [docs/hero_banner.svg](docs/hero_banner.svg) is the 1280×640
-  obsidian hero with Aqaba relief contours, `AGENT FLIGHT RECORDER`,
-  **Agents act. QAT proves.** and **From Aqaba, with proof.**
+  obsidian hero with Jordan relief contours, `AGENT FLIGHT RECORDER`,
+  **Agents act. QAT proves.** and **From Jordan, with proof.**
 - Raster fallbacks and supporting PNGs: [docs/banner.png](docs/banner.png) (1280×640),
   `docs/assets/brand/hero-1200x630.png`, transparent and composited lockups, the
   mark at 512/1024 and favicon PNGs at 32/64/180/256.
 - **Provenance note.** The supplied raster emblem is eight-pointed; the vector
   seven-pointed star is a deliberate original alternative inspired by the
   seven-pointed star of the Jordanian flag. It is not an official state insignia
-  and implies no government endorsement. Brand assets are © 2026 Yousof Almalkawi
+  and implies no government endorsement. Brand assets are © 2026 Yousof Al-Ali Al-Malkawi
   and are not licensed under Apache-2.0. No app icon or `.ico` rollout shipped in
   this release.
 
@@ -397,7 +398,7 @@ never edit a published run.
 | Docs, governance, templates | **Shipped** — root GOVERNANCE / ACADEMY / SPONSORS, `docs/ROADMAP.md`, this changelog, FUNDING config, issue and PR templates. |
 | `qat bench --svg` | **NOT BUILT — NOT CLAIMED.** There is no `qat bench` subcommand; no signed SVG scorecard exists. |
 | `qat dispatch --merkle <hash>` | **NOT BUILT — NOT CLAIMED.** No HTML/SVG Mission Replay Card exists. |
-| `qat arena --scenario aqaba-subsea --headless-smoke` | **NOT BUILT — NOT CLAIMED.** No arena command, no simulation output; when built it must be labelled a simulation. |
+| `qat arena --scenario jordan-subsea --headless-smoke` | **NOT BUILT — NOT CLAIMED.** No arena command, no simulation output; when built it must be labelled a simulation. |
 | `qat bunker --export <dir>` | **NOT BUILT — NOT CLAIMED.** No portable offline bundle command exists. |
 | Windows native active defence in `qat-ring0` | **NOT BUILT — NOT CLAIMED.** Windows decisions remain `enforced=false` / `advisory`; no firewall block, process containment or real honeypot enforcement is claimed. |
 
@@ -422,7 +423,7 @@ pieces and exit criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 - `qat wrap` — the "Catch the Escape" prompt-injection harness. The launch story
   is **not runnable in v1.0.0**; no `qat wrap`, `qat kill` or `qat demo` exists.
   The runnable tour is the deterministic evidence path in [docs/DEMO.md](docs/DEMO.md).
-- `qat arena --scenario aqaba-subsea --headless-smoke`; `qat bench --svg`;
+- `qat arena --scenario jordan-subsea --headless-smoke`; `qat bench --svg`;
   `qat dispatch --merkle <hash>`; `qat bunker --export <dir>` (carried from P1).
 - Windows native active defence (DNS sinkhole / firewall block / process
   containment / honeypot enforcement); Linux eBPF verification.

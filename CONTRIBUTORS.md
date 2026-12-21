@@ -1,6 +1,6 @@
 # Contributors
 
-QAT is maintained by [Yousof Almalkawi](https://steadywrk.app/yousof) and built in
+QAT is maintained by [Yousof Al-Ali Al-Malkawi](https://steadywrk.app/yousof) and built in
 the open. This file is the canonical list of people whose contributions have
 been **accepted** into the repository — vectors, tests, docs, translations, and
 code.

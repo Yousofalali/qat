@@ -47,7 +47,7 @@ Other first-party and build-time facts:
   repository.
 - User-supplied QAT brand artwork is tracked under `assets/brand/` (logo,
   banner, OG image, mark, concept image) and is not a third-party
-  dependency: Copyright 2026 Yousof Almalkawi / QAT, not licensed under
+  dependency: Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT, not licensed under
   Apache-2.0. See `NOTICE` and `assets/brand/BRAND_NOTES.md`.
 
 ## 2. Bundled executable — zword v0.2.3 (Apache-2.0)

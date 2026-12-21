@@ -4,8 +4,8 @@
 
 ## 1. HUD V2 — THE RELIEF (default home, supersedes crystal and Command Deck)
 
-The default home screen is the **Gulf of Aqaba Subsea-to-Kernel Relief** (`CoreView`):
-procedural 3D-projected relief of the Aqaba coast/Petra canyons on a `#040507` void, cyan
+The default home screen is the **Jordanian coast Subsea-to-Kernel Relief** (`CoreView`):
+procedural 3D-projected relief of the Jordan coast/Petra canyons on a `#040507` void, cyan
 (nominal), crimson (inferred/alert/blocked) and platinum (observed) execution filaments,
 smoked-sapphire typed-C diff plane (left, `D`) and Sijill Merkle-DAG scrubber (right, `S`),
 data-bound evidence sheet, bottom tactile rail with event-driven waveform and ESC×2 kill pill,
