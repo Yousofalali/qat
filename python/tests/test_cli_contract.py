@@ -115,15 +115,25 @@ def test_ledger_append_verify_replay_prefix_and_proof(qat: QatRunner) -> None:
     portable.write_bytes(proof_path.read_bytes())
     other_home = qat.home.parent / "unrelated-home"
     other = QatRunner(binary=qat.binary, home=other_home)
-    verified = other.json(["proof", "verify", str(portable)])
+    key_doc = json.loads((qat.home / "keys" / "ledger.ed25519").read_text(encoding="utf-8"))
+    pinned_key = key_doc["public_key"]
+    unpinned = other.run(["proof", "verify", str(portable)], expect=2)
+    unpinned_report = json.loads(unpinned.stdout)
+    assert unpinned_report["ok"] is False
+    assert unpinned_report["self_consistent"] is True
+    assert unpinned_report["identity_verified"] is False
+    assert unpinned_report["trust"] == "unpinned"
+    verified = other.json(["proof", "verify", str(portable), "--public-key", pinned_key])
     assert verified["ok"] is True
+    assert verified["identity_verified"] is True
+    assert verified["trust"] == "pinned"
     assert verified["records"] == 2
 
     raw = json.loads(portable.read_text(encoding="utf-8"))
     raw["snapshot"]["nodes"][first["id"]]["label"] = "tampered label"
     tampered = qat.home.parent / "tampered.qat-proof"
     tampered.write_text(json.dumps(raw), encoding="utf-8")
-    failed = qat.json(["proof", "verify", str(tampered)], expect=1)
+    failed = qat.json(["proof", "verify", str(tampered), "--public-key", pinned_key], expect=1)
     assert failed["ok"] is False
     assert "verification failed" in failed["error"] or "digest" in failed["error"]
 

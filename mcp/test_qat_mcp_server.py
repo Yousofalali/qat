@@ -101,14 +101,7 @@ class McpServerTests(unittest.TestCase):
                 env=env,
             )
             subprocess.run([str(qat), "replay", "--proof", str(proof)], check=True, capture_output=True, env=env)
-            verified = subprocess.run(
-                [str(qat), "proof", "verify", str(proof)],
-                check=True,
-                capture_output=True,
-                text=True,
-                env=env,
-            )
-            key = json.loads(verified.stdout)["ledger_public_key"]
+            key = json.loads(proof.read_text(encoding="utf-8"))["ledger_public_key"]
             good = rpc(
                 [
                     {

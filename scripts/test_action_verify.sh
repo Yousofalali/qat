@@ -13,14 +13,18 @@ export QAT_HOME="$tmp/home"
 mkdir -p "$QAT_HOME"
 "$qat" ledger append --kind skill-artifact --label action-test --json >/dev/null
 "$qat" replay --proof "$tmp/session.qat-proof" >/dev/null
-key="$("$qat" proof verify "$tmp/session.qat-proof" | python3 -c 'import json,sys; print(json.load(sys.stdin)["ledger_public_key"])')"
+key="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["ledger_public_key"])' "$tmp/session.qat-proof")"
 "$qat" proof verify "$tmp/session.qat-proof" --public-key "$key" >/dev/null
 if "$qat" proof verify "$tmp/session.qat-proof" --public-key "$(printf '0%.0s' {1..64})" >/dev/null 2>&1; then
   echo "wrong public key was accepted" >&2
   exit 1
 fi
+if "$qat" proof verify "$tmp/session.qat-proof" >/dev/null 2>&1; then
+  echo "unpinned proof verify was accepted as a full pass" >&2
+  exit 1
+fi
 grep -q 'public-key' "$root/action.yml"
-grep -q 'public-key is blank' "$root/action.yml"
+grep -q 'An unpinned check is not a verification pass' "$root/action.yml"
 grep -q 'v2.4.0' "$root/action.yml"
 grep -q 'receipt-path' "$root/action.yml"
 grep -q 'Yousof Al-Ali Al-Malkawi' "$root/action.yml"

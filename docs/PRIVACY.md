@@ -174,7 +174,7 @@ The document also carries `format`, `kind: redacted-projection`,
 
 **Verdicts**
 
-| `verdict` | `ok` | `anchored` | Meaning |
+| `verdict` | library checks | CLI `ok` / exit | Meaning |
 |---|---|---|---|
 | `verified-against-original` | true | true | Steps 1–10 passed, `--original` was supplied, and `--public-key` pinned the ledger key. |
 | `rejected` | false | false | At least one check failed, or `--original` was omitted, or `--public-key` was omitted. Internal consistency alone is not a pass. `errors` lists each failure. |

@@ -5,6 +5,7 @@
 #     with:
 #       command: audit                         # verify (default) | audit
 #       proof: dist/session.qat-proof
+#       public-key: <64-hex ledger public key>  # required; unpinned is not a pass
 #       dossier-out: dist/incident-dossier.html # optional, audit only
 #       receipt-out: dist/qat-verify-receipt.json
 # After `audit`, upload the dossier with actions/upload-artifact or read
@@ -37,8 +38,11 @@ inputs:
   proof:
     description: "Path to the signed .qat-proof file to verify."
     required: true
+  public-key:
+    description: "Ledger Ed25519 public key (64 hex) to pin. Required. An unpinned check is not a verification pass."
+    required: true
   qat-version:
-    description: "QAT release tag to download when QAT_BIN is not set (for example v2.4.0)."
+    description: "QAT release tag to download when QAT_BIN is not set. Default v2.4.0. Must be v2.0.0 or newer so proof verify accepts --public-key. v1.2.0 is refused."
     required: false
     default: v2.4.0
   dossier-out:
@@ -49,14 +53,10 @@ inputs:
     description: "Output path for the JSON verification receipt. Defaults to $RUNNER_TEMP/qat-proof-verify.json."
     required: false
     default: ""
-  public-key:
-    description: "Optional 64-hex ledger Ed25519 public key. When set, qat proof verify --public-key pins that key."
-    required: false
-    default: ""
 
 outputs:
   verified:
-    description: "true when qat proof verify returned ok."
+    description: "true only when qat proof verify returned a pinned full pass (ok=true, identity_verified=true)."
     value: ${{ steps.verify.outputs.verified }}
   records:
     description: "Number of signed ledger records covered by the proof."
@@ -65,7 +65,7 @@ outputs:
     description: "Signed ledger head hash from the verified proof."
     value: ${{ steps.verify.outputs.head }}
   ledger-public-key:
-    description: "Ledger Ed25519 public key embedded in the proof. Compare it with a trusted value out of band."
+    description: "Ledger Ed25519 public key from the proof after it matched the pinned public-key input."
     value: ${{ steps.verify.outputs.ledger_public_key }}
   dossier-path:
     description: "Absolute path to the generated HTML dossier when command=audit; otherwise empty."
@@ -121,6 +121,13 @@ runs:
           exit 1
         fi
         tag="v${version}"
+        # Pinned verification needs `qat proof verify --public-key`, which shipped in v2.0.0.
+        core="${version%%-*}"
+        IFS=. read -r major minor _patch <<< "${core}"
+        if [ "${major}" -lt 2 ]; then
+          annotate_error "qat-version '${tag}' cannot pin a ledger key. This Action requires QAT v2.0.0 or newer (proof verify --public-key)."
+          exit 1
+        fi
 
         os="$(uname -s)"
         arch="$(uname -m)"
@@ -275,9 +282,21 @@ runs:
           echo "::error::Proof file not found: ${QAT_PROOF}"
           exit 1
         fi
+        public_key="$(printf '%s' "${QAT_PUBLIC_KEY}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+        if ! [[ "${public_key}" =~ ^[0-9a-f]{64}$ ]]; then
+          echo "::error::public-key must be the 64-hex ledger Ed25519 public key. An unpinned check is not a verification pass."
+          exit 1
+        fi
 
         echo "QAT binary: $("${QAT_BIN}" --version 2>/dev/null || echo "${QAT_BIN}")"
         echo "Proof: ${QAT_PROOF}"
+        echo "Pinned ledger key: ${public_key}"
+
+        verify_help="$("${QAT_BIN}" proof verify --help 2>&1 || true)"
+        if ! printf '%s' "${verify_help}" | grep -q -- '--public-key'; then
+          echo "::error::This Action pins the ledger key. The resolved qat binary does not accept proof verify --public-key. Use QAT v2.0.0 or newer, or set QAT_BIN to a build that does."
+          exit 1
+        fi
 
         receipt_out="${QAT_RECEIPT_OUT:-${RUNNER_TEMP}/qat-proof-verify.json}"
         case "${receipt_out}" in
@@ -287,16 +306,7 @@ runs:
         mkdir -p -- "$(dirname -- "${receipt_out}")"
 
         set +e
-        verify_args=(proof verify "${QAT_PROOF}")
-        public_key="$(printf '%s' "${QAT_PUBLIC_KEY}" | tr -d '[:space:]')"
-        if [ -n "${QAT_PUBLIC_KEY}" ] && [ -z "${public_key}" ]; then
-          echo "::error::public-key is blank. Omit the input to verify without a pin."
-          exit 2
-        fi
-        if [ -n "${public_key}" ]; then
-          verify_args+=(--public-key "${public_key}")
-        fi
-        "${QAT_BIN}" "${verify_args[@]}" | tee "${receipt_out}"
+        "${QAT_BIN}" proof verify "${QAT_PROOF}" --public-key "${public_key}" | tee "${receipt_out}"
         verify_status=${PIPESTATUS[0]}
         set -e
         if [ "${verify_status}" -ne 0 ]; then
@@ -306,15 +316,24 @@ runs:
           exit "${verify_status}"
         fi
 
-        python3 - "${receipt_out}" "${GITHUB_OUTPUT}" "${GITHUB_STEP_SUMMARY}" <<'PY'
+        python3 - "${receipt_out}" "${GITHUB_OUTPUT}" "${GITHUB_STEP_SUMMARY}" "${public_key}" <<'PY'
         import json
         import pathlib
         import sys
 
-        result_path, output_path, summary_path = map(pathlib.Path, sys.argv[1:4])
+        result_path, output_path, summary_path, pinned = sys.argv[1:5]
+        result_path, output_path, summary_path = map(pathlib.Path, (result_path, output_path, summary_path))
         data = json.loads(result_path.read_text(encoding="utf-8"))
-        if data.get("ok") is not True:
-            raise SystemExit("qat proof verify did not return ok=true")
+        pinned_out = str(data.get("pinned_public_key", "")).lower()
+        if pinned_out != pinned.lower():
+            raise SystemExit("qat proof verify pinned a different key than the action input")
+        # This tree reports identity_verified/trust. Released CLIs from v2.0.0
+        # through v2.4.0 report a pinned pass as ok=true and key_pinned=true.
+        if "identity_verified" in data or "trust" in data:
+            if data.get("ok") is not True or data.get("identity_verified") is not True or data.get("trust") != "pinned":
+                raise SystemExit("qat proof verify did not return a pinned full pass")
+        elif data.get("ok") is not True or data.get("key_pinned") is not True:
+            raise SystemExit("qat proof verify did not return a pinned full pass")
 
         records = int(data.get("records", 0))
         head = str(data.get("head", ""))
@@ -329,18 +348,18 @@ runs:
             out.write(f"ledger_public_key={key}\n")
             out.write(f"receipt_path={result_path}\n")
 
-        print(f"VERIFIED: {records} record(s); head {short_head}; ledger key {key}")
+        print(f"VERIFIED: pinned key; {records} record(s); head {short_head}; ledger key {key}")
         print(f"Receipt: {result_path}")
 
         with summary_path.open("a", encoding="utf-8") as out:
-            out.write("## QAT proof verified\n\n")
+            out.write("## QAT proof verified against pinned key\n\n")
             out.write("| Field | Value |\n| --- | --- |\n")
             out.write(f"| Proof | `{proof}` |\n")
             out.write(f"| Records | {records} |\n")
             out.write(f"| Head | `{head}` |\n")
-            out.write(f"| Ledger key | `{key}` |\n")
+            out.write(f"| Pinned ledger key | `{key}` |\n")
             out.write(f"| Receipt | `{result_path}` |\n")
-            out.write("\nOffline Ed25519 + BLAKE3 verification via `qat proof verify`.\n")
+            out.write("\nOffline Ed25519 + BLAKE3 verification via `qat proof verify --public-key`.\n")
         PY
 
         if [ "${QAT_COMMAND}" = "audit" ]; then
@@ -350,8 +369,16 @@ runs:
             *) dossier_out="${GITHUB_WORKSPACE}/${dossier_out}" ;;
           esac
           mkdir -p -- "$(dirname -- "${dossier_out}")"
-          if ! "${QAT_BIN}" dossier --proof "${QAT_PROOF}" --out "${dossier_out}"; then
-            echo "::error::qat dossier failed; command=audit requires QAT v1.2.0 or newer."
+          # This tree requires dossier --public-key. Released CLIs through v2.4.0
+          # render a dossier without that flag; the pin was already enforced above.
+          dossier_help="$("${QAT_BIN}" dossier --help 2>&1 || true)"
+          if printf '%s' "${dossier_help}" | grep -q -- '--public-key'; then
+            dossier_cmd=("${QAT_BIN}" dossier --proof "${QAT_PROOF}" --public-key "${public_key}" --out "${dossier_out}")
+          else
+            dossier_cmd=("${QAT_BIN}" dossier --proof "${QAT_PROOF}" --out "${dossier_out}")
+          fi
+          if ! "${dossier_cmd[@]}"; then
+            echo "::error::qat dossier failed for ${QAT_PROOF}."
             exit 1
           fi
           if [ ! -s "${dossier_out}" ]; then

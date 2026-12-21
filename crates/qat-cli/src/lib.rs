@@ -163,8 +163,9 @@ pub enum Commands {
     /// Render a signed `.qat-proof` as a self-contained HTML incident dossier.
     ///
     /// The dossier is rendered only from a proof that passes offline Ed25519 +
-    /// BLAKE3 verification. It contains inline CSS, no scripts and no external
-    /// assets (strict CSP), and is byte-deterministic for the same proof:
+    /// BLAKE3 verification against `--public-key`. It contains inline CSS, no
+    /// scripts and no external assets (strict CSP), and is byte-deterministic
+    /// for the same proof and pin:
     /// executive summary, chain of custody, blocked/allowed actions, wargame
     /// coverage, the full signed ledger replay, per-decision evidence and
     /// verification instructions with an explicit "what this does not prove"
@@ -201,7 +202,7 @@ pub enum Commands {
     /// policy over the signed `operator_decision` records, and only then
     /// records `released` and prints a release receipt bound to the proof
     /// head, payload SHA-256 and policy digest. A ledger key must be pinned
-    /// (`--public-key`/`--pin-key`; `--allow-embedded-key` opts out) and the
+    /// (`--public-key`/`--pin-key`; `--allow-embedded-key` is refused) and the
     /// escrow should be bound to one proof head at lock time
     /// (`--expected-proof-head`; `--allow-unbound-proof` opts out). Failures
     /// keep the escrow locked and list exact reasons.
@@ -371,15 +372,20 @@ pub enum LedgerCommands {
 #[derive(Debug, Subcommand)]
 pub enum ProofCommands {
     /// Verify a `.qat-proof` JSON bundle without touching the ledger.
+    ///
+    /// A full pass requires `--public-key` (alias `--pin-key`). Without a pin
+    /// the command still checks internal consistency and prints a report, but
+    /// `ok` is false, `trust` is `unpinned`, and the process exits 2. Exit 0
+    /// means the proof is self-consistent and signed by the pinned key. Exit 1
+    /// means the proof is invalid or signed by a different key.
     Verify {
         path: PathBuf,
         /// Print a box-drawing receipt instead of the JSON summary.
         #[arg(long)]
         receipt: bool,
-        /// Pin the ledger Ed25519 public key (64 lowercase hex): verification
-        /// fails unless the bundle was signed by exactly this key. Without it
-        /// the result is SELF-CONSISTENT ONLY under the key embedded in the
-        /// bundle, which is not an identity check.
+        /// Pin the ledger Ed25519 public key (64 lowercase hex). Required for
+        /// a full pass: verification fails unless the bundle was signed by
+        /// exactly this key. Without it the result is self-consistent only.
         #[arg(long, value_name = "HEX", alias = "pin-key")]
         public_key: Option<String>,
     },
@@ -463,6 +469,46 @@ pub enum BrainCommands {
 
 fn now_iso() -> String {
     Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
+}
+
+/// Print a failed proof-verify report. `bundle` is present when the proof was
+/// self-consistent but failed the pinned-key check.
+fn emit_proof_verify_failure(
+    path: &Path,
+    receipt_mode: bool,
+    error: &str,
+    bundle: Option<&qat_core_lib::ledger::SijillBundle>,
+    pinned: Option<&str>,
+) -> Result<()> {
+    if receipt_mode {
+        let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
+        out.subtitle("offline Sijill verification · FAILED");
+        out.divider();
+        out.row("path", path.display().to_string());
+        out.row("verdict", "REJECTED · the proof did not verify");
+        out.row("error", error.to_string());
+        out.divider();
+        out.note("exit code 1 · the file is not a proof signed by the pinned ledger key");
+        println!("{}", out.render());
+    } else {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({
+                "ok": false,
+                "self_consistent": bundle.is_some(),
+                "identity_verified": false,
+                "trust": if pinned.is_some() { "pinned" } else { "unpinned" },
+                "path": path.display().to_string(),
+                "head": bundle.map(|bundle| bundle.head().to_string()),
+                "records": bundle.map(|bundle| bundle.record_count()),
+                "ledger_public_key": bundle.map(|bundle| bundle.ledger_public_key.clone()),
+                "key_pinned": pinned.is_some(),
+                "pinned_public_key": pinned,
+                "error": error,
+            }))?
+        );
+    }
+    Ok(())
 }
 
 fn decode_output(bytes: &[u8]) -> String {
@@ -1219,6 +1265,21 @@ pub fn execute_brain_decide(input: &str) -> Result<Decision> {
     qat_brain::decide_json(&raw).map_err(|error| anyhow!(error))
 }
 
+/// A check that succeeded internally but is not a full identity pass.
+/// `main` maps this to exit code 2.
+#[derive(Debug)]
+pub struct IncompleteTrust {
+    pub message: String,
+}
+
+impl std::fmt::Display for IncompleteTrust {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for IncompleteTrust {}
+
 /// Dispatch a parsed command. `None` launches the HUD.
 pub fn run(cli: Cli) -> Result<()> {
     match cli.command {
@@ -1654,16 +1715,28 @@ pub fn run(cli: Cli) -> Result<()> {
                 let pinned = public_key
                     .as_deref()
                     .map(str::trim)
-                    .filter(|key| !key.is_empty());
-                let verified =
-                    qat_core_lib::ledger::SijillBundle::verify_json(&raw).and_then(|bundle| {
-                        match pinned {
-                            Some(key) => bundle.verify_with_public_key(key).map(|()| bundle),
-                            None => Ok(bundle),
-                        }
-                    });
-                match verified {
+                    .filter(|key| !key.is_empty())
+                    .map(str::to_ascii_lowercase);
+                let consistent = qat_core_lib::ledger::SijillBundle::verify_json(&raw);
+                match consistent {
                     Ok(bundle) => {
+                        let pin_error = pinned.as_deref().and_then(|key| {
+                            bundle
+                                .verify_with_public_key(key)
+                                .err()
+                                .map(|error| error.to_string())
+                        });
+                        if let Some(error) = pin_error {
+                            emit_proof_verify_failure(
+                                &path,
+                                receipt_mode,
+                                &error,
+                                Some(&bundle),
+                                pinned.as_deref(),
+                            )?;
+                            return Err(anyhow!("sijill verification failed: {error}"));
+                        }
+                        let identity_verified = pinned.is_some();
                         if receipt_mode {
                             let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
                             out.subtitle(
@@ -1673,15 +1746,16 @@ pub fn run(cli: Cli) -> Result<()> {
                             out.row("path", path.display().to_string());
                             out.row(
                                 "verdict",
-                                match pinned {
-                                    Some(_) => format!(
+                                if identity_verified {
+                                    format!(
                                         "VERIFIED · pinned ledger key · {} record(s)",
                                         bundle.record_count()
-                                    ),
-                                    None => format!(
+                                    )
+                                } else {
+                                    format!(
                                         "SELF-CONSISTENT ONLY · unpinned · {} record(s)",
                                         bundle.record_count()
-                                    ),
+                                    )
                                 },
                             );
                             out.row("head", bundle.head().to_string());
@@ -1689,56 +1763,52 @@ pub fn run(cli: Cli) -> Result<()> {
                             out.row("ledger key", bundle.ledger_public_key.clone());
                             out.row(
                                 "key pin",
-                                match pinned {
+                                match pinned.as_deref() {
                                     Some(key) => format!("pinned · {key}"),
-                                    None => "NOT PINNED · pass --public-key <hex> for identity"
+                                    None => "NOT PINNED · pass --public-key <hex> for a full pass"
                                         .to_string(),
                                 },
                             );
                             out.divider();
-                            out.note(if pinned.is_some() {
+                            out.note(if identity_verified {
                                 "trust  bundle signed by the pinned ledger key; freshness/completeness are not proven"
                             } else {
-                                "trust  self-contained proof only; pin the ledger key out of band for identity"
+                                "trust  self-consistent only; this is not a full pass. Pin the ledger key with --public-key"
                             });
                             println!("{}", out.render());
                         } else {
                             println!(
                                 "{}",
                                 serde_json::to_string_pretty(&json!({
-                                    "ok": true,
+                                    "ok": identity_verified,
+                                    "self_consistent": true,
+                                    "identity_verified": identity_verified,
+                                    "trust": if identity_verified { "pinned" } else { "unpinned" },
                                     "path": path.display().to_string(),
                                     "head": bundle.head(),
                                     "records": bundle.record_count(),
                                     "ledger_public_key": bundle.ledger_public_key,
-                                    "key_pinned": pinned.is_some(),
+                                    "key_pinned": identity_verified,
                                     "pinned_public_key": pinned,
                                 }))?
                             );
                         }
-                        Ok(())
+                        if identity_verified {
+                            Ok(())
+                        } else {
+                            Err(anyhow::Error::new(IncompleteTrust {
+                                message: "qat proof verify: SELF-CONSISTENT ONLY — not a full pass. Re-run with --public-key <64-hex> to pin the ledger identity.".to_string(),
+                            }))
+                        }
                     }
                     Err(error) => {
-                        if receipt_mode {
-                            let mut out = receipt::Receipt::new("QAT · PROOF VERIFY");
-                            out.subtitle("offline Sijill verification · FAILED");
-                            out.divider();
-                            out.row("path", path.display().to_string());
-                            out.row("verdict", "REJECTED · the proof did not verify");
-                            out.row("error", error.to_string());
-                            out.divider();
-                            out.note("exit code 1 · the file is not a valid signed Sijill bundle");
-                            println!("{}", out.render());
-                        } else {
-                            println!(
-                                "{}",
-                                serde_json::to_string_pretty(&json!({
-                                    "ok": false,
-                                    "path": path.display().to_string(),
-                                    "error": error.to_string(),
-                                }))?
-                            );
-                        }
+                        emit_proof_verify_failure(
+                            &path,
+                            receipt_mode,
+                            &error.to_string(),
+                            None,
+                            pinned.as_deref(),
+                        )?;
                         Err(anyhow!("sijill verification failed: {error}"))
                     }
                 }
@@ -1781,9 +1851,10 @@ pub fn run(cli: Cli) -> Result<()> {
                         "notice": redact::NOTICE,
                         "signature_verification": "original-proof-only; the redacted projection is NOT signed",
                         "verify": format!(
-                            "qat proof verify-redacted {} --original {}",
+                            "qat proof verify-redacted {} --original {} --public-key {}",
                             out.display(),
-                            proof.display()
+                            proof.display(),
+                            document.original.ledger_public_key
                         ),
                     }))?
                 );
@@ -1811,14 +1882,40 @@ pub fn run(cli: Cli) -> Result<()> {
                     .filter(|key| !key.is_empty());
                 let report =
                     redact::verify_redacted_document(&document, original_raw.as_deref(), pinned);
-                println!("{}", serde_json::to_string_pretty(&report)?);
-                if report.ok {
-                    Ok(())
-                } else {
+                let identity_verified =
+                    report.ok && report.verdict == "verified-against-original" && pinned.is_some();
+                let mut value = serde_json::to_value(&report)?;
+                if let Some(object) = value.as_object_mut() {
+                    // Library `ok` means no check failed. CLI `ok` is a full
+                    // pass only: original verified against a pinned key.
+                    object.insert("self_consistent".to_string(), json!(report.ok));
+                    object.insert("ok".to_string(), json!(identity_verified));
+                    object.insert("identity_verified".to_string(), json!(identity_verified));
+                    object.insert(
+                        "trust".to_string(),
+                        json!(if pinned.is_some() {
+                            "pinned"
+                        } else {
+                            "unpinned"
+                        }),
+                    );
+                    object.insert("key_pinned".to_string(), json!(pinned.is_some()));
+                }
+                println!("{}", serde_json::to_string_pretty(&value)?);
+                if !report.ok {
                     Err(anyhow!(
                         "redacted projection verification failed: {} error(s)",
                         report.errors.len()
                     ))
+                } else if identity_verified {
+                    Ok(())
+                } else {
+                    Err(anyhow::Error::new(IncompleteTrust {
+                        message: format!(
+                            "qat proof verify-redacted: {} — not a full pass. A full pass requires --original and --public-key.",
+                            report.verdict
+                        ),
+                    }))
                 }
             }
         },
@@ -2130,11 +2227,14 @@ mod tests {
 
     #[test]
     fn dossier_parses_proof_and_out_flags() {
+        let key = "ab".repeat(32);
         let cli = Cli::try_parse_from([
             "qat",
             "dossier",
             "--proof",
             "session.qat-proof",
+            "--public-key",
+            &key,
             "--out",
             "dossier.html",
         ])
@@ -2143,16 +2243,29 @@ mod tests {
             Some(Commands::Dossier(args)) => {
                 assert_eq!(args.proof.as_os_str(), "session.qat-proof");
                 assert_eq!(args.out.as_os_str(), "dossier.html");
+                assert_eq!(args.public_key, key);
             }
             other => panic!("unexpected command: {other:?}"),
         }
-        let cli = Cli::try_parse_from(["qat", "dossier", "--proof", "p.qat-proof"]).expect("parse");
+        let cli = Cli::try_parse_from([
+            "qat",
+            "dossier",
+            "--proof",
+            "p.qat-proof",
+            "--public-key",
+            &key,
+        ])
+        .expect("parse");
         match cli.command {
             Some(Commands::Dossier(args)) => {
                 assert_eq!(args.out.as_os_str(), "dist/incident-dossier.html");
             }
             other => panic!("unexpected command: {other:?}"),
         }
+        assert!(
+            Cli::try_parse_from(["qat", "dossier", "--proof", "p.qat-proof"]).is_err(),
+            "dossier without --public-key must not parse"
+        );
     }
 
     #[test]
@@ -2342,6 +2455,17 @@ mod tests {
         ])
         .expect("parse verify-redacted");
         run(verify_cli).expect("verify-redacted command runs");
+
+        let unpinned = Cli::try_parse_from([
+            "qat",
+            "proof",
+            "verify-redacted",
+            out.to_str().expect("out path"),
+            "--original",
+            proof.to_str().expect("proof path"),
+        ])
+        .expect("parse unpinned verify-redacted");
+        run(unpinned).expect_err("unpinned redacted verify is not a full pass");
 
         // Without --original, or without a pinned ledger key, the result is
         // not a pass.

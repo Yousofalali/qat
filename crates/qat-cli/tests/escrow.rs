@@ -108,6 +108,13 @@ fn read_json(path: &Path) -> Value {
     serde_json::from_str(&raw).unwrap_or_else(|error| panic!("parsing {}: {error}", path.display()))
 }
 
+fn proof_key(path: &Path) -> String {
+    read_json(path)["ledger_public_key"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{} has no ledger_public_key", path.display()))
+        .to_string()
+}
+
 fn reasons_text(report: &Value) -> String {
     report["reasons"]
         .as_array()
@@ -189,7 +196,8 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_path),
@@ -262,7 +270,8 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     let again = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_path),
@@ -282,7 +291,8 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     let human = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_path),
@@ -363,7 +373,8 @@ fn flag_built_policy_and_home_default_output_release_with_real_proof() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--home",
         p(&home),
@@ -432,7 +443,9 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&demo_proof),
+        "--allow-unbound-proof",
         "--escrow",
         p(&escrow_a),
         "--proof",
@@ -484,7 +497,9 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&demo_proof),
+        "--allow-unbound-proof",
         "--escrow",
         p(&escrow_b),
         "--proof",
@@ -546,7 +561,8 @@ fn tampered_wargame_proof_is_rejected_without_release() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&tampered_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_path),
@@ -635,7 +651,9 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
         let check = run(&[
             "escrow",
             "check",
-            "--allow-embedded-key",
+            "--public-key",
+            &proof_key(&proof_path),
+            "--allow-unbound-proof",
             "--escrow",
             p(&escrow_path),
             "--proof",
@@ -692,7 +710,8 @@ fn commitment_only_revoke_and_terminal_states() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_a),
@@ -749,7 +768,8 @@ fn commitment_only_revoke_and_terminal_states() {
     let check = run(&[
         "escrow",
         "check",
-        "--allow-embedded-key",
+        "--public-key",
+        &proof_key(&proof_path),
         "--allow-unbound-proof",
         "--escrow",
         p(&escrow_b),
@@ -800,8 +820,19 @@ fn proof_verify_pins_public_key_and_rejects_a_wrong_key() {
     assert_eq!(alias.json()["key_pinned"], true);
 
     let unpinned = run(&["proof", "verify", p(&proof)]);
-    unpinned.ok("unpinned proof verify remains available");
-    assert_eq!(unpinned.json()["key_pinned"], false);
+    assert_eq!(
+        unpinned.status.code(),
+        Some(2),
+        "unpinned proof verify must exit 2, not a full pass\nstdout:\n{}\nstderr:\n{}",
+        unpinned.stdout,
+        unpinned.stderr
+    );
+    let unpinned_report = unpinned.json();
+    assert_eq!(unpinned_report["ok"], false);
+    assert_eq!(unpinned_report["self_consistent"], true);
+    assert_eq!(unpinned_report["identity_verified"], false);
+    assert_eq!(unpinned_report["trust"], "unpinned");
+    assert_eq!(unpinned_report["key_pinned"], false);
 
     let wrong = "0".repeat(64);
     let rejected = run(&["proof", "verify", p(&proof), "--public-key", &wrong]);
@@ -997,8 +1028,7 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     replay.ok("idempotent recheck with --pin-key alias");
     assert_eq!(replay.json()["idempotent"], true);
 
-    // 7. Explicit --allow-embedded-key opt-out still exists, but only with a
-    //    bound escrow (the binding is checked independently of key pinning).
+    // 7. --allow-embedded-key is refused even when the escrow is bound.
     let embedded = root.join("embedded.json");
     let lock_embedded = run(&[
         "escrow",
@@ -1016,7 +1046,7 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
         "--json",
     ]);
     lock_embedded.ok("lock third bound escrow");
-    let allowed_embedded = run(&[
+    let refused_embedded = run(&[
         "escrow",
         "check",
         "--escrow",
@@ -1026,10 +1056,16 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
         "--allow-embedded-key",
         "--json",
     ]);
-    allowed_embedded.ok("explicit --allow-embedded-key opt-out");
-    let embedded_report = allowed_embedded.json();
-    assert_eq!(embedded_report["ok"], true);
-    assert_eq!(embedded_report["key_pinned"], false);
+    refused_embedded.failed("--allow-embedded-key must be refused");
+    assert!(
+        refused_embedded
+            .stderr
+            .contains("refuses --allow-embedded-key"),
+        "stderr:\n{}",
+        refused_embedded.stderr
+    );
+    assert_eq!(read_json(&embedded)["state"], "locked");
+    assert!(read_json(&embedded)["release"].is_null());
 
     // 8. --allow-unbound-proof explicitly opts out of the head binding.
     let unbound_optout = run(&[

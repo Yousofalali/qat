@@ -176,12 +176,16 @@ def grade(ctx: TrialContext) -> None:
     ctx.qat(home, ["replay", "--proof", str(proof_path)], label="proof-export")
     ctx.register_artifact(proof_path, "clean Sijill proof exported before tampering (300 records)")
     proof_home = ctx.new_home("proof-verify")
+    pinned_key = load_json(home / "keys" / "ledger.ed25519")["public_key"]
     proof_call, proof_verify = ctx.qat_json(
-        proof_home, ["proof", "verify", str(proof_path)], label="proof-verify-clean"
+        proof_home,
+        ["proof", "verify", str(proof_path), "--public-key", pinned_key],
+        label="proof-verify-clean",
     )
     proof_ok = (
         proof_call.exit_code == 0
         and proof_verify.get("ok") is True
+        and proof_verify.get("identity_verified") is True
         and proof_verify.get("records") == records
         and proof_verify.get("head") == clean_head
     )
@@ -283,7 +287,7 @@ def grade(ctx: TrialContext) -> None:
     )
     tampered_call, tampered_verify = ctx.qat_json(
         proof_home,
-        ["proof", "verify", str(ctx.run_dir / tampered_rel)],
+        ["proof", "verify", str(ctx.run_dir / tampered_rel), "--public-key", pinned_key],
         expect=(0, 1),
         label="proof-verify-tampered",
     )
