@@ -35,8 +35,12 @@ version = "2.4.0"
 edition = "2021"
 rust-version = "1.92"
 license = "Apache-2.0"
-authors = ["QAT Project Contributors"]
+authors = ["Yousof Al-Ali Al-Malkawi"]
 repository = "https://github.com/Yousofalali/qat"
+homepage = "https://qat.steadywrk.app"
+description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verification"
+keywords = ["qat", "agent-flight-recorder", "agent-security", "mcp", "offline-proof"]
+categories = ["command-line-utilities", "development-tools"]
 
 [workspace.dependencies]
 qat-brain = { path = "crates/qat-brain" }

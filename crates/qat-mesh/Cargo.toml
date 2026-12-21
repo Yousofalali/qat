@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "QAT zero-copy mesh transport: rkyv frames, tokio broadcast bus and mutual-TLS QUIC"
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_mesh"

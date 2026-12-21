@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 description = "Detect an evidence format and verify it, reporting what the check established"
 repository.workspace = true
+authors.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_evidence_verify"

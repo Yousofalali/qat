@@ -6,7 +6,7 @@
 # so those platforms fail instead of installing an unverified binary.
 class Qat < Formula
   desc "Open Agent Flight Recorder CLI"
-  homepage "https://github.com/Yousofalali/qat"
+  homepage "https://qat.steadywrk.app"
   version "2.4.0"
   license "Apache-2.0"
 
