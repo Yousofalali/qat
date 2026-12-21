@@ -1,40 +1,69 @@
 # Install QAT
 
 **Release:** 2.4.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
+**Canonical site:** [https://qat.steadywrk.app](https://qat.steadywrk.app)
 **Files:** [RELEASE.md](RELEASE.md) (pipeline, layout, signing/SBOM plan) · [INSTALL.md](INSTALL.md)
 
-> **v2.4.0 note (2026-12-20):** The current release is **v2.4.0**. Its assets are
+> **v2.4.0 note (2026-12-20):** The current published release is **v2.4.0**. Its assets are
 > `qat-v2.4.0-windows-x64-setup.exe`, `qat-v2.4.0-windows-x64.zip`,
 > `qat-v2.4.0-linux-x64.tar.gz`, `qat-v2.4.0-linux-x64.AppImage`,
 > `qat_2.4.0_amd64.deb`, `qat-2.4.0.cdx.json` and `SHA256SUMS.txt` on the
-> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0). The step
-> bodies below still use the recorded **v1.0.0** filenames and hashes from the
-> v1.0.0 build manifest; substitute the matching v2.4.0 asset name and take the
-> current digest from that release's `SHA256SUMS.txt` — never reuse the v1.0.0
-> hashes for a v2.4.0 download.
+> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0). Take
+> digests from that release's `SHA256SUMS.txt` (or `CHECKSUMS.txt` once a later
+> release publishes it). The next tagged release also ships Linux arm64 and macOS
+> CLI tarballs.
 
 QAT ships as a **Windows x64 desktop bundle** (CLI + Flutter HUD) and a **Linux x64 CLI**.
 Linux artifacts are CLI-only: there is no Linux HUD build and no Linux eBPF/Ring-0 execution
 is claimed. Everything below installs **per user** unless noted; none of the installers asks
 for administrator rights or edits the machine-wide PATH.
 
+## One-line install
+
+Inspect the script first if you want the high-assurance path. The one-liners download the
+installer from `main` and run it.
+
+```bash
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
+```
+
+```powershell
+# Windows
+irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
+```
+
+```bash
+# Docker (CLI image, non-root)
+docker build -t qat:2.4.0 https://github.com/Yousofalali/qat.git
+docker run --rm qat:2.4.0 --version
+```
+
+```yaml
+# GitHub Actions
+- uses: Yousofalali/qat@v2.4.0
+  with:
+    proof: dist/session.qat-proof
+    receipt-out: dist/qat-verify-receipt.json
+```
+
 ## 30-second install
 
 ### Windows — Inno Setup installer (recommended)
 
-1. Download `qat-v1.0.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
+1. Download `qat-v2.4.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
    [Releases](https://github.com/Yousofalali/qat/releases/latest).
 2. Verify the checksum (PowerShell):
 
    ```powershell
-   (Get-FileHash .\qat-v1.0.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\qat-v2.4.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
    Select-String -Path .\SHA256SUMS.txt -Pattern 'windows-x64-setup\.exe$'
    ```
 
    Both values must match. Optional provenance check:
 
    ```powershell
-   gh attestation verify .\qat-v1.0.0-windows-x64-setup.exe --repo Yousofalali/qat
+   gh attestation verify .\qat-v2.4.0-windows-x64-setup.exe --repo Yousofalali/qat
    ```
 
 3. Run the installer. It installs to `%LOCALAPPDATA%\QAT`, adds that directory to your **user**
@@ -60,7 +89,7 @@ atomically replaces `%LOCALAPPDATA%\QAT`, updates the user PATH, and runs `qat d
 Invoke-WebRequest -UseBasicParsing `
   https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 -OutFile .\install.ps1
 notepad .\install.ps1        # optional review
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 1.0.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 2.4.0
 ```
 
 To pin the script itself, compare its SHA-256 with the value published in the release notes.
@@ -71,10 +100,10 @@ To pin the script itself, compare its SHA-256 with the value published in the re
 # Download, review, then run. The script does not pipe downloaded content into a shell.
 curl -fsSLO https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh
 less install.sh
-bash install.sh --version 1.0.0
+bash install.sh --version 2.4.0
 ```
 
-What it does: downloads `qat-v1.0.0-linux-x64.tar.gz` and `SHA256SUMS.txt`, verifies the
+What it does: downloads `qat-v2.4.0-linux-x64.tar.gz` and `CHECKSUMS.txt` or `SHA256SUMS.txt`, verifies the
 archive SHA-256 and the in-archive `SHA256SUMS.txt`, installs to `~/.local/qat`, links
 `~/.local/bin/qat`, prints PATH guidance if `~/.local/bin` is not on PATH, and runs
 `qat doctor`. Pass `--add-path` to append a managed block to `~/.profile`, or `--prefix /opt/qat`

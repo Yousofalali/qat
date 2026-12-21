@@ -6,7 +6,7 @@ version: 2.4.0
 date-released: 2026-12-20
 license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
-url: "https://github.com/Yousofalali/qat"
+url: "https://qat.steadywrk.app"
 abstract: >-
   QAT (قَطّ) is an open, local-first Agent Flight Recorder for autonomous agents:
   signed default-deny capability scope (flight envelope), a tamper-evident
@@ -16,12 +16,12 @@ abstract: >-
   the recorder; wider engines are labelled QAT Labs Preview. Released under
   Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
   crates/qat-ring0-ebpf/bpf/ and the documented third-party components (including
-  the bundled Apache-2.0 zword v0.2.3 executable). Built in Aqaba, Jordan.
+  the bundled Apache-2.0 zword v0.2.3 executable).
 authors:
-  - family-names: Almalkawi
-    given-names: Yousof
-    alias: "Yousof Alali"
-    affiliation: "STEADYWRK, Aqaba, Jordan"
+  - family-names: Al-Malkawi
+    given-names: Yousof Al-Ali
+    alias: "Yousof Al-Ali Al-Malkawi"
+    affiliation: "STEADYWRK"
   - name: "QAT Project Contributors"
 keywords:
   - agent flight recorder
@@ -35,6 +35,9 @@ keywords:
   - MCP
   - Rust
 identifiers:
+  - type: url
+    value: "https://qat.steadywrk.app"
+    description: "QAT canonical site"
   - type: url
     value: "https://github.com/Yousofalali/qat"
     description: "QAT repository"

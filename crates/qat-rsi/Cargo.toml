@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "QAT recursive self-improvement: WIT Wasm component tools, sandboxed hot-swap registry, synthesis workers, and Ed25519-signed skill distillation."
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "qat_rsi"

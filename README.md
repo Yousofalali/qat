@@ -30,7 +30,7 @@
 
 **Try it now:** [WASM playground](https://yousofalali.github.io/qat/) · [forensic verifier](https://yousofalali.github.io/qat/verify.html) · [5-level arena](https://yousofalali.github.io/qat/arena.html) · [MCP server (stdio)](mcp/README.md) · [90-second proof](#the-90-second-proof-what-actually-runs) · [Yousof Almalkawi · /yousof](https://steadywrk.app/yousof)
 
-**One-line quickstart:** `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked`, then `.\target\release\qat.exe doctor`. Prefer the browser? The playground runs the real `qat-brain` T0 core with no install.
+**One-line install:** Linux/macOS `curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash` · Windows `irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex` · source `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked`. Prefer the browser? The playground runs the real `qat-brain` T0 core with no install. Canonical site: [https://qat.steadywrk.app](https://qat.steadywrk.app).
 
 <!-- Structured data (JSON-LD): entity graph + the genuine README FAQ. Companion copy: docs/assets/qat-schema.jsonld. GitHub's README renderer strips script tags; the JSON stays in the raw file. -->
 <!-- claims:ignore:start -->
@@ -319,7 +319,20 @@ trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Install
 
+```bash
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
+
+# Docker
+docker build -t qat:2.4.0 https://github.com/Yousofalali/qat.git
+docker run --rm qat:2.4.0 --help
+```
+
 ```powershell
+# Windows
+irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
+
+# Source
 git clone https://github.com/Yousofalali/qat
 cd qat
 cargo build --release -p qat-cli --locked
@@ -327,7 +340,7 @@ cargo build --release -p qat-cli --locked
 cd app; flutter build windows --release; cd ..
 ```
 
-Windows installer, portable zip and verification steps: [docs/INSTALL.md](docs/INSTALL.md). Prerequisites: Rust 1.92+ (reference host: 1.100.1); `rustup target add wasm32-wasip2` for a green `qat doctor`; Flutter only for the HUD. The Linux CLI is built and smoke-tested in CI (ubuntu-24.04); Linux Ring-0/eBPF runtime and a Linux HUD remain unverified.
+Windows installer, portable zip, Docker, GitHub Action and verification steps: [docs/INSTALL.md](docs/INSTALL.md). Prerequisites: Rust 1.92+ (reference host: 1.100.1); `rustup target add wasm32-wasip2` for a green `qat doctor`; Flutter only for the HUD. The Linux CLI is built and smoke-tested in CI (ubuntu-24.04); Linux Ring-0/eBPF runtime and a Linux HUD remain unverified.
 
 ### QAT Bench v0 — measured, not marketed
 

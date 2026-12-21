@@ -26,6 +26,8 @@ fi
 grep -q 'public-key' "$root/action.yml"
 grep -q 'An unpinned check is not a verification pass' "$root/action.yml"
 grep -q 'v2.4.0' "$root/action.yml"
+grep -q 'receipt-path' "$root/action.yml"
+grep -q 'Yousof Al-Ali Al-Malkawi' "$root/action.yml"
 blank="$(printf '   ' | tr -d '[:space:]')"
 if [ -n "   " ] && [ -z "$blank" ]; then
   :
