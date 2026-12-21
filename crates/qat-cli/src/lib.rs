@@ -19,6 +19,7 @@ use qat_core_lib::scope::{parse_scope_target, parse_ttl, ActionRequest, MintRequ
 use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 
+pub mod attack_sim;
 pub mod attestation;
 pub mod capsule;
 pub mod controls;
@@ -31,6 +32,7 @@ pub mod flight;
 pub mod proxy;
 pub mod receipt;
 pub mod redact;
+pub mod shield;
 pub mod wargame;
 pub mod wrap;
 
@@ -40,6 +42,7 @@ pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
+pub use shield::ShieldArgs;
 pub use wargame::WargameArgs;
 pub use wrap::WrapArgs;
 
@@ -146,7 +149,15 @@ pub enum Commands {
     /// offline-verifies a `.qat-proof`, and prints a high-contrast Unicode
     /// Flight Recorder Receipt with counts, median decision latency, BLAKE3
     /// root and head, and a sealed line. No network is used.
+    ///
+    /// `qat demo --attack-sim` runs the QAT Shield scenario: simulated
+    /// `rm -rf /`, `.env` / AWS-key exfiltration, SSRF metadata, and
+    /// prompt-injection tool escalation, then a runtime kill-switch, a SHA-256
+    /// receipt chain (`PASS`), and a one-byte tamper (`FAIL — hash mismatch at
+    /// receipt #2`). Payloads are never executed.
     Demo(DemoArgs),
+    /// Verify a QAT Shield SHA-256 receipt bundle offline.
+    Shield(ShieldArgs),
     /// Deterministic red-vs-blue fuzzer for the proxy policy; fails on any escape, seals a proof.
     ///
     /// Runs `--iterations` seeded attack vectors (path traversal, URL-encoded
@@ -1845,6 +1856,7 @@ pub fn run(cli: Cli) -> Result<()> {
         }
         Some(Commands::Wrap(args)) => wrap::run_wrap(&args),
         Some(Commands::Demo(args)) => demo::run_demo(&args),
+        Some(Commands::Shield(args)) => shield::run_shield(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
@@ -2053,14 +2065,38 @@ mod tests {
         match cli.command {
             Some(Commands::Demo(args)) => {
                 assert!(args.catch_escape);
+                assert!(!args.attack_sim);
                 assert_eq!(args.home.as_deref(), Some(Path::new("tmp-home")));
                 assert!(args.proof_out.is_none());
             }
             other => panic!("unexpected command: {other:?}"),
         }
+        let cli = Cli::try_parse_from([
+            "qat",
+            "demo",
+            "--attack-sim",
+            "--non-interactive",
+            "--receipts-out",
+            "shield-receipts.json",
+        ])
+        .expect("parse");
+        match cli.command {
+            Some(Commands::Demo(args)) => {
+                assert!(args.attack_sim);
+                assert!(args.non_interactive);
+                assert_eq!(
+                    args.receipts_out.as_deref(),
+                    Some(Path::new("shield-receipts.json"))
+                );
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
         let cli = Cli::try_parse_from(["qat", "demo"]).expect("parse");
         match cli.command {
-            Some(Commands::Demo(args)) => assert!(!args.catch_escape),
+            Some(Commands::Demo(args)) => {
+                assert!(!args.catch_escape);
+                assert!(!args.attack_sim);
+            }
             other => panic!("unexpected command: {other:?}"),
         }
     }

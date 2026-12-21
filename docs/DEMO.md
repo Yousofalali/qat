@@ -1,5 +1,16 @@
 # Demo — proof, not a movie
 
+## QAT Shield attack simulation (1 command)
+
+```bash
+python scripts/demo_attack_sim.py
+```
+
+This offline scenario feeds synthetic `tools/call` requests through QAT Shield.
+It never executes `rm -rf /` or any other payload. Expected result: one allow,
+five blocks, receipt chain `PASS`, then `FAIL — hash mismatch at receipt #2`
+after a one-byte edit. Details: [compliance/README.md](compliance/README.md).
+
 **QAT v2.2.0 · 2026-12-20 · ~90 seconds, one terminal, no model, no network**
 
 > **Honest state first:** the "Catch the Escape" prompt-injection demo from the launch

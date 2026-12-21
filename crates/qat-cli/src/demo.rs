@@ -33,15 +33,27 @@ use crate::proxy::{
 /// Arguments for `qat demo`.
 #[derive(Debug, Args, Clone)]
 pub struct DemoArgs {
-    /// Run the deterministic catch-escape scenario (offline; the only scenario in v1.2.0).
+    /// Run the deterministic catch-escape scenario (offline).
     #[arg(long)]
     pub catch_escape: bool,
+    /// Run the offline QAT Shield attack-simulation scenario.
+    #[arg(long)]
+    pub attack_sim: bool,
+    /// Pause between Shield beats when stdin is a terminal.
+    #[arg(long)]
+    pub interactive: bool,
+    /// Run the Shield scenario without pausing (default for scripts and tests).
+    #[arg(long)]
+    pub non_interactive: bool,
     /// QAT home for the ledger, keys and default proof (default: a fresh temporary directory).
     #[arg(long, value_name = "DIR")]
     pub home: Option<PathBuf>,
     /// Write the signed demo `.qat-proof` here (default: `<home>/session.qat-proof`).
     #[arg(long, value_name = "FILE")]
     pub proof_out: Option<PathBuf>,
+    /// Write the Shield SHA-256 receipt bundle here (attack-sim only).
+    #[arg(long, value_name = "FILE")]
+    pub receipts_out: Option<PathBuf>,
 }
 
 /// One request in the catch-escape scenario.
@@ -139,11 +151,19 @@ fn write_demo_files(workspace: &Path, home: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Run `qat demo --catch-escape`.
+/// Run `qat demo --catch-escape` or `qat demo --attack-sim`.
 pub fn run_demo(args: &DemoArgs) -> Result<()> {
+    if args.catch_escape && args.attack_sim {
+        return Err(anyhow!(
+            "qat demo accepts one scenario: `--catch-escape` or `--attack-sim`"
+        ));
+    }
+    if args.attack_sim {
+        return crate::attack_sim::run_attack_sim(args);
+    }
     if !args.catch_escape {
         return Err(anyhow!(
-            "qat demo needs a scenario: run `qat demo --catch-escape`"
+            "qat demo needs a scenario: run `qat demo --catch-escape` or `qat demo --attack-sim`"
         ));
     }
 
