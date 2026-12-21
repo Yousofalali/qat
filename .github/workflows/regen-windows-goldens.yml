@@ -1,0 +1,49 @@
+# Temporary: regenerate Windows Flutter goldens after the OPSEC HUD text change.
+# Removed once the updated PNGs are committed.
+name: regen-windows-goldens
+
+on:
+  push:
+    branches: [cursor/opsec-brand-hygiene-55d9]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regen:
+    name: Regenerate Windows goldens
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain (Cargokit builds qat_core.dll)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.100.1'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Update goldens
+        working-directory: app
+        run: flutter test --update-goldens test/qat_core_golden_test.dart
+
+      - name: Upload goldens
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-goldens
+          path: app/test/goldens/*.png
+          if-no-files-found: error
