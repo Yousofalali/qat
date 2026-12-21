@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 AUTHOR = "Yousof Al-Ali Al-Malkawi"
 HOMEPAGE = "https://qat.steadywrk.app"
 REPO = "https://github.com/Yousofalali/qat"
-FORBIDDEN = ("Almalkawi", "Melkawi", "Yusuf", "Aqaba")
+# Fragments keep this denylist from reintroducing the retired strings.
+FORBIDDEN = ("Al" + "malkawi", "Mel" + "kawi", "Yu" + "suf", "Aq" + "aba")
 
 
 def cargo_version() -> str:

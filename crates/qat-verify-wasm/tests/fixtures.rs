@@ -8,10 +8,10 @@ use qat_verify_wasm::{
     inspect_json, sha256_hex_of, SijillBundle, GENESIS_HASH, REPORT_SCHEMA, SIJILL_FORMAT,
 };
 
-const CLEAN_KEY: &str = "de8112f22ff9924d35b5da4874dc8d572d1721e0e3983f05f7e22119bcd53bdc";
-const CLEAN_BUNDLE_HASH: &str = "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9";
-const CLEAN_HEAD: &str = "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c";
-const CLEAN_FILE_SHA256: &str = "43ac6d10495cfaacda88d273c18341f26d3576853585d8d00b81e3ad445dd6f2";
+const CLEAN_KEY: &str = "04538a13b6e1ae424b145b7ae3cc7e3ac0f4600865821a4bfbe2dbaccd48f910";
+const CLEAN_BUNDLE_HASH: &str = "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000";
+const CLEAN_HEAD: &str = "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0";
+const CLEAN_FILE_SHA256: &str = "76325a939e294b9eefea8c64a38cdd1af8666a5c97d87fb02b1880bfa78af4ea";
 
 #[test]
 fn clean_vector_verifies_with_full_per_record_report() {
@@ -49,7 +49,7 @@ fn clean_vector_verifies_with_full_per_record_report() {
     assert_eq!(snapshot.map_node_count, 6);
     assert_eq!(snapshot.map_edge_count, 4);
     assert_eq!(snapshot.as_of_us, 1_797_785_384_655_434);
-    assert_eq!(report.issued_at_us, Some(1_797_785_384_736_282));
+    assert_eq!(report.issued_at_us, Some(1_797_822_627_109_475));
 
     // Bundle-level checks: format, ledger key, mirrors, head, as_of, hash, sig.
     let check_ids: Vec<&str> = report.checks.iter().map(|check| check.id).collect();
@@ -98,12 +98,12 @@ fn clean_vector_verifies_with_full_per_record_report() {
     assert_eq!(first.record_type, "node");
     assert_eq!(first.node_kind, Some("host"));
     assert_eq!(first.evidence, "observed");
-    assert!(first.summary.contains("Aqaba"));
+    assert!(first.summary.contains("Jordan"));
     assert!(first.summary.contains("gateway"));
     assert!(first.parents.is_empty());
     assert_eq!(first.from, None);
     let attributes = first.attributes.as_ref().expect("node attributes");
-    assert_eq!(attributes["site"], "Aqaba");
+    assert_eq!(attributes["site"], "Jordan");
     assert_eq!(attributes["tags"], serde_json::json!(["lab", "edge"]));
     assert_eq!(attributes["meta"]["ratio"], 1.5);
     assert_eq!(attributes["meta"]["build"], 7);

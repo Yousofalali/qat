@@ -3,7 +3,7 @@
 > QAT is an open, local-first Agent Flight Recorder for autonomous agents: signed
 > default-deny capability scope (*flight envelope*), tamper-evident evidence-classed
 > ledger (*black box*), deterministic replay, and a signed Sijill `.qat-proof` that
-> anyone can verify offline. **Agents act. QAT proves.** From Aqaba, with proof.
+> anyone can verify offline. **Agents act. QAT proves.** From Jordan, with proof.
 
 **Version:** 2.4.0 · **Released:** 2026-12-20 · **Canonical repo:** https://github.com/Yousofalali/qat
 **This file:** extended index for AI readers. Root [../llms.txt](../llms.txt) is the short index.
@@ -37,7 +37,7 @@ Linux / Ring-0 **UNVERIFIED**. No formal audit.
 - **Not shipped:** `qat wrap` (general agent mediator), `qat kill` CLI, MCP server,
   MCP 2026-07-28, AG-UI, A2A, local LLM, hosted service, independent verifier port,
   external timestamp/witness anchors, budget caps, proof redaction/encryption.
-- **Built in Aqaba, Jordan.** Copyright 2026 QAT Project Contributors. Mission: make agent
+- **Built in Jordan.** Copyright 2026 QAT Project Contributors. Mission: make agent
   evidence open, local and independently checkable; publish raw logs, failures and gaps
   with the claims.
 
@@ -158,7 +158,7 @@ in `sbom/`, `sbom/SHA256SUMS.txt` (Rust crates only).
 - `tools/zword.exe`: zword v0.2.3, Apache-2.0, pinned commit `1d2f55fbc66b`, separate external process.
 - Flutter Windows scaffold: nine files, BSD-3-Clause, Flutter 3.50.3 template.
 - 23 open-source projects informed the design; no upstream source is vendored (except zword); ten of 23 are AGPL/GPL/non-commercial and reference-only. "Clean-room" = engineering declaration, not formal legal clean room.
-- Brand artwork `assets/brand/` is © 2026 Yousof Almalkawi and not under the Apache-2.0 code licence.
+- Brand artwork `assets/brand/` is © 2026 Yousof Al-Ali Al-Malkawi and not under the Apache-2.0 code licence.
 - Open gates: cargo-deny/cargo-about config, signed release + reproducible-build proof, some third-party notice texts (zword own notices, ONNX Runtime/DirectML); policy and status in [LICENSE_COMPLIANCE.md](LICENSE_COMPLIANCE.md), [RELEASE.md](RELEASE.md).
 
 ## Optional

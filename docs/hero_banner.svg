@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- QAT original vector brand asset (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag; it is not an official state insignia and implies no government endorsement. -->
+<!-- QAT original vector brand asset (c) 2026 Yousof Al-Ali Al-Malkawi; not licensed under Apache-2.0. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag; it is not an official state insignia and implies no government endorsement. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
-  <title id="title">QAT · قَطّ — Agents act. QAT proves. From Aqaba, with proof. AGENT FLIGHT RECORDER</title>
-  <desc id="desc">QAT hero banner: obsidian field, Aqaba relief contours, a platinum seven-pointed star with crimson ring and a cyan blade, and the words: QAT · قَطّ; AGENT FLIGHT RECORDER; Agents act. QAT proves.; From Aqaba, with proof. Original QAT vector artwork, 2026-12-20. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag. It is not an official state insignia and implies no government endorsement or affiliation. Brand assets (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0.</desc>
+  <title id="title">QAT · قَطّ — Agents act. QAT proves. From Jordan, with proof. AGENT FLIGHT RECORDER</title>
+  <desc id="desc">QAT hero banner: obsidian field, Jordan relief contours, a platinum seven-pointed star with crimson ring and a cyan blade, and the words: QAT · قَطّ; AGENT FLIGHT RECORDER; Agents act. QAT proves.; From Jordan, with proof. Original QAT vector artwork, 2026-12-20. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag. It is not an official state insignia and implies no government endorsement or affiliation. Brand assets (c) 2026 Yousof Al-Ali Al-Malkawi; not licensed under Apache-2.0.</desc>
   <defs>
     <radialGradient id="h-bg1" cx="14%" cy="4%" r="96%">
       <stop offset="0%" stop-color="#0C1724"/>
@@ -96,7 +96,7 @@
   <rect width="1280" height="640" fill="url(#h-grid)"/>
   <rect width="1280" height="640" fill="url(#h-vignette)"/>
 
-  <!-- Aqaba relief contours -->
+  <!-- Jordan relief contours -->
   <g>
     <path d="M 1302.31 610 L 1305.57 616.53 L 1307.75 623.3 L 1308.53 630.22 L 1307.68 637.13 L 1305.06 643.86 L 1300.66 650.25 L 1294.61 656.13 L 1287.12 661.41 L 1278.51 666.02 L 1269.13 669.98 L 1259.31 673.33 L 1249.36 676.21 L 1239.5 678.73 L 1229.86 681.04 L 1220.5 683.27 L 1211.36 685.48 L 1202.34 687.73 L 1193.31 689.98 L 1184.15 692.18 L 1174.75 694.2 L 1165.05 695.93 L 1155.08 697.24 L 1144.88 698.03 L 1134.55 698.22 L 1124.2 697.79 L 1113.95 696.76 L 1103.87 695.18 L 1094.02 693.14 L 1084.39 690.71 L 1074.96 687.98 L 1065.69 684.99 L 1056.55 681.77 L 1047.53 678.29 L 1038.67 674.51 L 1030.1 670.37 L 1021.99 665.8 L 1014.57 660.78 L 1008.1 655.27 L 1002.84 649.31 L 998.99 642.98 L 996.71 636.37 L 996.03 629.64 L 996.87 622.91 L 999.06 616.33 L 1002.31 610 L 1006.3 603.97 L 1010.67 598.25 L 1015.09 592.79 L 1019.3 587.51 L 1023.15 582.3 L 1026.6 577.03 L 1029.72 571.63 L 1032.71 566.02 L 1035.81 560.22 L 1039.31 554.27 L 1043.51 548.3 L 1048.62 542.44 L 1054.8 536.89 L 1062.11 531.82 L 1070.5 527.38 L 1079.85 523.7 L 1089.96 520.84 L 1100.61 518.79 L 1111.57 517.52 L 1122.65 516.94 L 1133.69 516.92 L 1144.61 517.35 L 1155.35 518.14 L 1165.91 519.2 L 1176.3 520.52 L 1186.52 522.1 L 1196.58 523.99 L 1206.4 526.25 L 1215.9 528.93 L 1224.96 532.1 L 1233.45 535.77 L 1241.25 539.92 L 1248.26 544.52 L 1254.47 549.47 L 1259.91 554.66 L 1264.69 560 L 1268.98 565.39 L 1272.98 570.76 L 1276.9 576.1 L 1280.9 581.41 L 1285.09 586.76 L 1289.47 592.21 L 1293.95 597.86 L 1298.33 603.78 Z" fill="none" stroke="#00E5FF" stroke-opacity="0.085" stroke-width="1"/>
     <path d="M 1340.58 610 L 1343.83 618.34 L 1345.4 626.9 L 1344.99 635.51 L 1342.43 643.96 L 1337.69 652.04 L 1330.9 659.56 L 1322.32 666.38 L 1312.32 672.42 L 1301.34 677.67 L 1289.8 682.19 L 1278.1 686.13 L 1266.53 689.64 L 1255.27 692.92 L 1244.39 696.12 L 1233.84 699.37 L 1223.48 702.72 L 1213.13 706.16 L 1202.59 709.61 L 1191.7 712.93 L 1180.36 715.95 L 1168.53 718.48 L 1156.26 720.37 L 1143.67 721.5 L 1130.91 721.79 L 1118.12 721.25 L 1105.47 719.91 L 1093.04 717.88 L 1080.9 715.25 L 1069.05 712.13 L 1057.48 708.62 L 1046.13 704.76 L 1035.02 700.57 L 1024.15 696.01 L 1013.65 691.03 L 1003.66 685.56 L 994.44 679.55 L 986.25 672.97 L 979.37 665.83 L 974.05 658.21 L 970.46 650.21 L 968.68 642 L 968.64 633.72 L 970.15 625.55 L 972.93 617.62 L 976.58 610 L 980.72 602.72 L 984.94 595.72 L 988.94 588.93 L 992.53 582.21 L 995.64 575.43 L 998.37 568.45 L 1000.93 561.22 L 1003.63 553.72 L 1006.86 546 L 1010.96 538.21 L 1016.26 530.52 L 1022.96 523.18 L 1031.17 516.4 L 1040.84 510.41 L 1051.84 505.38 L 1063.92 501.39 L 1076.78 498.47 L 1090.11 496.57 L 1103.64 495.58 L 1117.15 495.35 L 1130.48 495.71 L 1143.56 496.51 L 1156.38 497.64 L 1168.95 499.02 L 1181.33 500.65 L 1193.53 502.57 L 1205.52 504.84 L 1217.26 507.56 L 1228.62 510.8 L 1239.48 514.63 L 1249.68 519.06 L 1259.12 524.05 L 1267.72 529.55 L 1275.49 535.43 L 1282.5 541.58 L 1288.92 547.89 L 1294.94 554.27 L 1300.76 560.67 L 1306.58 567.1 L 1312.51 573.6 L 1318.58 580.25 L 1324.68 587.15 L 1330.61 594.38 L 1336.04 601.99 Z" fill="none" stroke="#00E5FF" stroke-opacity="0.085" stroke-width="1"/>
@@ -174,7 +174,7 @@
     </g>
   </g></g>
   <text x="130" y="78" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif, Tahoma, 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Arial, sans-serif" font-size="29" font-weight="600" letter-spacing="0.8" fill="#E7EBF0">QAT · قَطّ</text>
-  <text x="1208" y="73" text-anchor="end" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12.5" letter-spacing="2.4" fill="#8794A1">29.5321° N · 35.0063° E · AQABA, JORDAN</text>
+  <text x="1208" y="73" text-anchor="end" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace" font-size="12.5" letter-spacing="2.4" fill="#8794A1">JORDAN</text>
 
   <!-- emblem -->
   <g>
@@ -228,7 +228,7 @@
 
   <!-- subline -->
   <rect x="72" y="480" width="5" height="36" fill="#C8281E"/>
-  <text x="94" y="510" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="500" letter-spacing="0.7" fill="#D9DCE1">From Aqaba, with proof.</text>
+  <text x="94" y="510" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="500" letter-spacing="0.7" fill="#D9DCE1">From Jordan, with proof.</text>
 
   <!-- footer -->
   <line x1="72" y1="560" x2="1208" y2="560" stroke="url(#h-rule)" stroke-width="1.2"/>

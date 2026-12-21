@@ -1,7 +1,7 @@
 # WAVE 4 HANDOFF — The single-window tactical HUD
 
 > **Superseded in part by `WAVE_5_HANDOFF.md` (2026-12-20 18:10 +03):** the default home
-> screen is now **THE RELIEF** (Gulf of Aqaba subsea-to-kernel relief, zero-chrome interior,
+> screen is now **THE RELIEF** (Jordanian coast subsea-to-kernel relief, zero-chrome interior,
 > smoked-sapphire diff/Sijill planes, tactile rail). The five original views remain reachable
 > via `1–5`; the window title is `QAT | قَطّ — Agent Flight Recorder`; tests are now 88/88
 > with `flutter analyze` clean. Statements below about the old Command Deck as default and

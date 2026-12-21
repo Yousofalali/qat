@@ -29,7 +29,7 @@ abstract final class QatColors {
   static const Color panelFill = Color(0xE60C0E15);
   static const Color panelFillSoft = Color(0xB30C0E15);
 
-  // V2 — Gulf of Aqaba Subsea-to-Kernel Relief tokens.
+  // V2 — Jordanian coast Subsea-to-Kernel Relief tokens.
   static const Color reliefVoid = Color(0xFF030406);
   static const Color obsidianGlass = Color(0xFF080B10);
   static const Color smokedSapphire = Color(0xFF0B1522);

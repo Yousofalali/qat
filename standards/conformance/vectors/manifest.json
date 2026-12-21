@@ -4,7 +4,7 @@
   "date": "2026-12-20",
   "status": "draft",
   "description": "Conformance vectors for .qat-proof (qat-sijill/1) verifiers. Pointers to existing fixtures; no proof bytes are copied into this directory.",
-  "spec": "docs/specs/draft-almalkawi-qat-sijill-00.md",
+  "spec": "docs/specs/draft-al-malkawi-qat-sijill-00.md",
   "reference_verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
@@ -69,7 +69,7 @@
     {
       "id": "F03",
       "path": "crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof",
-      "sha256": "43ac6d10495cfaacda88d273c18341f26d3576853585d8d00b81e3ad445dd6f2",
+      "sha256": "76325a939e294b9eefea8c64a38cdd1af8666a5c97d87fb02b1880bfa78af4ea",
       "records": 10,
       "expected": {
         "verdict": "valid",
@@ -78,8 +78,8 @@
         "verified": true,
         "flagged_records": [],
         "failed_checks": [],
-        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+        "head": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+        "bundle_hash": "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000"
       },
       "description": "10-record clean vector (6 nodes + 4 edges); base for the 24 tamper-suite vectors"
     },
@@ -289,7 +289,7 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "value": "TAMPERED gateway — Jordan"
         }
       ]
     },
@@ -323,12 +323,12 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "value": "TAMPERED gateway — Jordan"
         },
         {
           "op": "replace",
-          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "pointer": "/snapshot/nodes/14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c/label",
+          "value": "TAMPERED gateway — Jordan"
         }
       ]
     },
@@ -795,7 +795,7 @@
       "ops": [
         {
           "op": "replace",
-          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
+          "pointer": "/snapshot/nodes/14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c/label",
           "value": "mirror-only tamper"
         }
       ]
@@ -861,8 +861,8 @@
         "records": 10,
         "flagged_records": [],
         "failed_checks": [],
-        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+        "head": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+        "bundle_hash": "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000"
       },
       "ops": [
         {
@@ -893,7 +893,7 @@
         },
         {
           "op": "add",
-          "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/unknown_map_field",
+          "pointer": "/snapshot/nodes/14222801f6852154ed8561ee6b6e7957e7b71b7d5243b83282cae15862f1d95c/unknown_map_field",
           "value": null
         },
         {
@@ -995,8 +995,8 @@
         "records": 10,
         "flagged_records": [],
         "failed_checks": [],
-        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+        "head": "30389af96b7398c36142ecec685f30175dc10d139aba761e7f01a6d4bd5c65a0",
+        "bundle_hash": "fa4ce25ab7ad33e8bba8f71a4c91e47558653474b76c9da8737c5975a23c5000"
       },
       "ops": []
     }

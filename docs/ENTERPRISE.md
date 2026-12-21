@@ -2,7 +2,7 @@
 
 QAT's open-source core (Apache-2.0) is a local-first **Agent Flight Recorder**: a default-deny stdio MCP gate, a signed evidence ledger, and portable `.qat-proof` bundles that verify offline. The commercial work is integration, assurance, and field hardening around that core — not a gated fork of the CLI.
 
-Engagements are delivered by **Yousof Almalkawi / STEADYWORK**, built in Aqaba, Jordan. → [Talk to Yousof](https://steadywrk.app/yousof)
+Engagements are delivered by **Yousof Al-Ali Al-Malkawi / STEADYWRK**, built in Jordan. → [Talk to Yousof](https://steadywrk.app/yousof)
 
 ## Engagement tracks
 

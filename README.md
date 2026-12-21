@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="#english"><img src="docs/banner.png" width="860" alt="QAT — Agents act. QAT proves. From Aqaba, with proof." /></a>
+  <a href="#english"><img src="docs/banner.png" width="860" alt="QAT — Agents act. QAT proves. From Jordan, with proof." /></a>
 </p>
 
 <div align="center">
   <img src="assets/brand/qat-mark-512.png" width="112" alt="QAT emblem — an eight-pointed Nabataean star" />
   <h1>QAT · قَطّ</h1>
   <p><strong>Agents act. QAT proves.</strong></p>
-  <p><strong>From Aqaba, with proof.</strong></p>
+  <p><strong>From Jordan, with proof.</strong></p>
   <p>The open <strong>Agent Flight Recorder</strong> — bound the agent. Record the evidence. Prove what it did.</p>
 </div>
 
@@ -28,7 +28,7 @@
 > actually did (*the black box*). A portable `.qat-proof` lets anyone verify and replay that record offline.
 > **Every claim in this repo has a command and a log behind it — or it is marked not claimed.**
 
-**Try it now:** [WASM playground](https://yousofalali.github.io/qat/) · [forensic verifier](https://yousofalali.github.io/qat/verify.html) · [5-level arena](https://yousofalali.github.io/qat/arena.html) · [MCP server (stdio)](mcp/README.md) · [90-second proof](#the-90-second-proof-what-actually-runs) · [Yousof Almalkawi · /yousof](https://steadywrk.app/yousof)
+**Try it now:** [WASM playground](https://yousofalali.github.io/qat/) · [forensic verifier](https://yousofalali.github.io/qat/verify.html) · [5-level arena](https://yousofalali.github.io/qat/arena.html) · [MCP server (stdio)](mcp/README.md) · [90-second proof](#the-90-second-proof-what-actually-runs) · [Yousof Al-Ali Al-Malkawi · /yousof](https://steadywrk.app/yousof)
 
 **One-line install:** Linux/macOS `curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash` · Windows `irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex` · source `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked`. Prefer the browser? The playground runs the real `qat-brain` T0 core with no install. Canonical site: [https://qat.steadywrk.app](https://qat.steadywrk.app).
 
@@ -49,8 +49,8 @@
     {
       "@type": "Person",
       "@id": "https://steadywrk.app/yousof#person",
-      "name": "Yousof Almalkawi",
-      "alternateName": ["Yousof Alali", "يوسف الملكاوي"],
+      "name": "Yousof Al-Ali Al-Malkawi",
+      "alternateName": ["Yousof Al-Ali Al-Malkawi", "يوسف العلي الملكاوي"],
       "url": "https://steadywrk.app/yousof",
       "sameAs": [
         "https://steadywrk.app/yousof",
@@ -178,10 +178,10 @@
 - [5-level "Break the Flight Envelope" arena](https://yousofalali.github.io/qat/arena.html) — try to bypass the policy to reach `/vault/master.key`; shareable battle receipt.
 - `qat wargame --iterations 128` — deterministic seeded red-vs-blue fuzz (path traversal, homoglyph domains, CIDR edges, JSON-RPC smuggling): 128/128 blocked, 6/6 controls allowed, signed receipt in `dist/wargame-v1.2.0.qat-proof`.
 - `qat dossier --proof <FILE>` — offline-verified, print-ready incident & compliance dossier (self-contained HTML, CSP `default-src 'none'`). `qat capsule export|apply` — Ed25519-signed immunity capsules that peer proxies enforce.
-- **STEADYWORK live-estate proof** — read-only scoped audit of 5 domains / 180 URLs → 417-record proof, 6/6 negative boundary denials (`dist/steadywrk-estate-v1.2.0.qat-proof`).
+- **STEADYWRK live-estate proof** — read-only scoped audit of 5 domains / 180 URLs → 417-record proof, 6/6 negative boundary denials (`dist/steadywrk-estate-v1.2.0.qat-proof`).
 <!-- claims:ignore:end -->
 
-**Built in Aqaba · STEADYWORK** — MCP hardening sprints, red-team audits, sovereign deployments → [steadywrk.app/yousof](https://steadywrk.app/yousof)
+**Built in Jordan · STEADYWRK** — MCP hardening sprints, red-team audits, sovereign deployments → [steadywrk.app/yousof](https://steadywrk.app/yousof)
 
 ### The 30-second version
 
@@ -190,7 +190,7 @@
 - **Prove it.** `qat proof verify` checks a Sijill `.qat-proof` offline — no server, no account. Change one covered byte and verification fails at the exact record. Need to share only part of it? `qat proof redact` writes a separate, commitment-based redacted projection (not a signed proof) — see [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Replay it.** `qat replay` reconstructs the state at any record or timestamp.
 - **Stop it.** Revocation and TTL make later scope checks deny; the HUD hardware kill switch (Esc ×2) gates subsequent HUD-initiated analysis/synthesis and exposes honest `armed` / `generation` / `triggered` telemetry.
-- **Built in Aqaba, open to everyone.** Apache-2.0 core. Arabic + English. A control layer for mediated tools — not a sandbox for arbitrary code. We say so up front.
+- **Built in Jordan, open to everyone.** Apache-2.0 core. Arabic + English. A control layer for mediated tools — not a sandbox for arbitrary code. We say so up front.
 
 > *Proof or it didn't happen.*
 
@@ -198,7 +198,7 @@
 
 ![QAT — THE RELIEF](docs/assets/hud/home-1440x900.png)
 
-The Windows executable opens on a zero-chrome obsidian interior built around **THE RELIEF**: a stylised volumetric elevation of Aqaba's coastline and Petra's canyons, with subsea-to-kernel execution filaments in Red Sea cyan (nominal), Nabataean crimson (blocked / intrusion) and platinum (observed). Smoked-sapphire side planes slide in for the zword typed-C diff (left) and the Sijill Merkle-DAG time-travel scrubber (right); a tactile bottom rail carries the event-driven waveform and the ESC ×2 kill switch. Every filament, pulse, crack and proof seal is driven by the runtime snapshot; the caption reads `STYLISED RELIEF · SCHEMATIC ROUTES`.
+The Windows executable opens on a zero-chrome obsidian interior built around **THE RELIEF**: a stylised volumetric elevation of Jordan's coastline and Petra's canyons, with subsea-to-kernel execution filaments in Red Sea cyan (nominal), Nabataean crimson (blocked / intrusion) and platinum (observed). Smoked-sapphire side planes slide in for the zword typed-C diff (left) and the Sijill Merkle-DAG time-travel scrubber (right); a tactile bottom rail carries the event-driven waveform and the ESC ×2 kill switch. Every filament, pulse, crack and proof seal is driven by the runtime snapshot; the caption reads `STYLISED RELIEF · SCHEMATIC ROUTES`.
 
 `1`–`5` switch views · `0` / `Home` returns to the Relief · `Ctrl/Cmd+K` command palette · `/` command line · `D` typed-C diff plane · `S` Sijill scrubber · `T` time travel · `[` `]` step time · `V` verify and seal · `R` replay · `Space` motion · `?` shortcuts. States: boot · empty · live · alert · replay · proof-verified · degraded — images in [docs/assets/hud](docs/assets/hud/).
 
@@ -394,7 +394,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 ### Licence, credits, provenance
 
 - **QAT's original code:** [Apache-2.0](LICENSE). **One deliberate exception:** the BPF-LSM C program and the eBPF source it emits are **GPL-2.0-only** (a separate kernel-loaded program, QAT Labs preview; see [NOTICE](NOTICE)).
-- **Brand assets** in `assets/brand/` are © 2026 Yousof Almalkawi and are **not** covered by the Apache-2.0 code licence.
+- **Brand assets** in `assets/brand/` are © 2026 Yousof Al-Ali Al-Malkawi and are **not** covered by the Apache-2.0 code licence.
 - **Upstream:** 23 repositories were studied; 10 have copyleft/noncommercial or conflicting licences and are **reference-only — no code copied or linked**. Per-repo licences, pinned commits and usage mode: [CREDITS.md](CREDITS.md). Bundled dependencies/third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Clean-room statement and verification: [docs/PROVENANCE.md](docs/PROVENANCE.md), [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md).
 - **`zword.exe`** (Apache-2.0, pinned commit) is bundled as a separate external process, not linked.
 - **SBOM:** CycloneDX 1.5 Rust SBOM in [`sbom/qat-1.0.0.cdx.json`](sbom/qat-1.0.0.cdx.json) plus per-crate files; Flutter/Dart is not in that SBOM.
@@ -404,10 +404,10 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **Status:** v2.4.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
 - **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); archived DOI: [10.5281/zenodo.25463794](https://doi.org/10.5281/zenodo.25463794).
-- **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
+- **Maintainer:** [Yousof Al-Ali Al-Malkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Jordan.
 - **Licence of contributions:** Apache-2.0 (inbound = outbound).
 
-<p align="center"><sub>Built in Aqaba. Open to the world. — <strong>قَطّ</strong></sub></p>
+<p align="center"><sub>Built in Jordan. Open to the world. — <strong>قَطّ</strong></sub></p>
 
 ---
 
@@ -419,11 +419,11 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 # قَطّ — مُسجّل رحلات الوكلاء المفتوح
 
-**الوكلاء يتصرّفون. قَطّ يُثبت.** · **من العقبة، مع الدليل.**
+**الوكلاء يتصرّفون. قَطّ يُثبت.** · **من الأردن، مع الدليل.**
 
 **قَطّ** طبقةُ تحكّمٍ محلية مفتوحة المصدر لوكلاء الأمن المستقلّين: **نطاقٌ موقّع** يحدّد ما يجوز للوكيل لمسه (ظرف الطيران)، و**سجلٌّ غير قابل للعبث** بتجزئة Merkle-DAG يسجّل ما فعله فعلًا (الصندوق الأسود)، و**إثبات `.qat-proof`** يمكن لأي شخص التحقق منه وإعادة تشغيله دون اتصال.
 
-**ابدأ الآن:** [الملعب التجريبي (WASM)](https://yousofalali.github.io/qat/) · [خادم MCP](mcp/README.md) · [الدليل السريع](docs/QUICKSTART.md) · [يوسف الملكاوي · /yousof](https://steadywrk.app/ar/yousof)
+**ابدأ الآن:** [الملعب التجريبي (WASM)](https://yousofalali.github.io/qat/) · [خادم MCP](mcp/README.md) · [الدليل السريع](docs/QUICKSTART.md) · [يوسف العلي الملكاوي · /yousof](https://steadywrk.app/ar/yousof)
 
 **سطر واحد للبدء:** `git clone https://github.com/Yousofalali/qat && cd qat && cargo build --release -p qat-cli --locked` ثم `.\target\release\qat.exe doctor`.
 
@@ -436,10 +436,10 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 **الحالة بصراحة:** الإصدار 2.4.0 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
 
-**الترخيص:** الشيفرة الأصلية بترخيص Apache-2.0 (باستثناء برنامج eBPF بترخيص GPL-2.0-only المبيَّن في [NOTICE](NOTICE)). الأصول البصرية © 2026 يوسف الملكاوي وليست ضمن ترخيص الشيفرة.
+**الترخيص:** الشيفرة الأصلية بترخيص Apache-2.0 (باستثناء برنامج eBPF بترخيص GPL-2.0-only المبيَّن في [NOTICE](NOTICE)). الأصول البصرية © 2026 يوسف العلي الملكاوي وليست ضمن ترخيص الشيفرة.
 
 **ابدأ:** [COMMANDS](docs/COMMANDS.md) · [QUICKSTART](docs/QUICKSTART.md) · [INSTALL](docs/INSTALL.md) · [DEMO](docs/DEMO.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [QAT PROOF SPEC](docs/QAT_PROOF_SPEC.md) · [MCP](mcp/README.md) · [THREAT MODEL](docs/THREAT_MODEL.md) · [CLAIMS](docs/CLAIMS.md)
 
-**المشرف:** [يوسف الملكاوي](https://steadywrk.app/ar/yousof) — مؤسس STEADYWRK · العقبة، الأردن.
+**المشرف:** [يوسف العلي الملكاوي](https://steadywrk.app/ar/yousof) — مؤسس STEADYWRK · الأردن.
 
 </div>

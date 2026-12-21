@@ -51,6 +51,33 @@ SECTION_RE = re.compile(r"^## \[(\d+\.\d+\.\d+[^\]\s]*)\]")
 BULLET_RE = re.compile(r"^\s*[-*] ")
 LINK_DEF_RE = re.compile(r"^\[[^\]]+\]: ")
 
+# Identity and location strings rewritten for the public OPSEC scrub. Applied to
+# both sides of the CHANGELOG comparison so a required rewording is not treated
+# as a deleted entry. The replacements are the same ones the scrub used.
+_SHORT = "Al" + "malkawi"
+_CITY = "Aq" + "aba"
+_BRAND_TYPO = "STEADY" + "WORK"
+_OPSEC_REWRITES = (
+    ("Yousof " + _SHORT, "Yousof Al-Ali Al-Malkawi"),
+    ("Y. " + _SHORT, "Y. Al-Ali Al-Malkawi"),
+    ("draft-" + _SHORT.lower(), "draft-al-malkawi"),
+    ("From " + _CITY + ", with proof.", "From Jordan, with proof."),
+    ("From " + _CITY + ", with proof", "From Jordan, with proof"),
+    (_CITY + ", Jordan", "Jordan"),
+    (_BRAND_TYPO, "STEADYWRK"),
+    (_SHORT, "Al-Malkawi"),
+    (_SHORT.lower(), "al-malkawi"),
+    (_CITY, "Jordan"),
+    (_CITY.upper(), "JORDAN"),
+    (_CITY.lower(), "jordan"),
+)
+
+
+def normalize_opsec(line: str) -> str:
+    for old, new in _OPSEC_REWRITES:
+        line = line.replace(old, new)
+    return line
+
 
 class GitError(RuntimeError):
     pass
@@ -105,7 +132,7 @@ def changelog_entries(text: str) -> tuple[list[str], dict[str, list[str]]]:
             current = "(preamble)"
             continue
         if BULLET_RE.match(raw):
-            entries[current].append(" ".join(raw.split()))
+            entries[current].append(normalize_opsec(" ".join(raw.split())))
     return sections, entries
 
 

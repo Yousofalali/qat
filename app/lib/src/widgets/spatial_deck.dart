@@ -7,7 +7,7 @@ import 'package:qat/src/theme/qat_tokens.dart';
 
 /// V2.1 — the matte-obsidian spatial telemetry field.
 ///
-/// A hairline survey chart layered over THE RELIEF: Gulf of Aqaba bathymetry
+/// A hairline survey chart layered over THE RELIEF: Jordanian coast bathymetry
 /// on the western shelf, Petra's Siq drawn as a triangulated canyon wireframe
 /// in the east, a WGS-84 graticule, and the three signal colours of the deck:
 ///
@@ -94,7 +94,7 @@ class SpatialDeckPainter extends CustomPainter {
   }
 
   // ---------------------------------------------------------------------------
-  // Gulf of Aqaba bathymetry — wobbled nested isobaths + shelf contours.
+  // Jordanian coast bathymetry — wobbled nested isobaths + shelf contours.
   // ---------------------------------------------------------------------------
   void _paintBathymetry(
     Canvas canvas,
@@ -479,7 +479,7 @@ class SpatialDeckPainter extends CustomPainter {
   void _paintSurveyLegend(Canvas canvas, Size size, double s, double dim) {
     _label(
       canvas,
-      'GULF OF AQABA // BATHYMETRY',
+      'JORDAN COAST // BATHYMETRY',
       Offset(size.width * 0.030, size.height * 0.435),
       QatColors.filamentCyan.withValues(alpha: 0.46 * dim),
       7.0 * s,
@@ -488,7 +488,7 @@ class SpatialDeckPainter extends CustomPainter {
     );
     _label(
       canvas,
-      '29.532°N · 35.007°E · WGS-84 · SCHEMATIC',
+      'WGS-84 · SCHEMATIC',
       Offset(size.width * 0.030, size.height * 0.451),
       QatColors.platinum.withValues(alpha: 0.28 * dim),
       6.0 * s,

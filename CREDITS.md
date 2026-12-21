@@ -211,7 +211,7 @@ file:
   included. QAT's Rust, Dart and Python dependencies are listed separately
   in `THIRD_PARTY_NOTICES.md`.
 - **Brand artwork** under `assets/brand/` is user-supplied QAT artwork,
-  Copyright 2026 Yousof Almalkawi / QAT; it is not from any upstream
+  Copyright 2026 Yousof Al-Ali Al-Malkawi / QAT; it is not from any upstream
   repository and is not licensed under Apache-2.0. See `NOTICE`.
 
 Credit is for inspiration and prior art. It does not imply that any

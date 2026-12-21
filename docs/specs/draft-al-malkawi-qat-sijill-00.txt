@@ -1,10 +1,10 @@
 
-Internet-Draft                                              Y. Almalkawi
-Intended status: Informational                                STEADYWORK
+Internet-Draft                                      Y. Al-Ali Al-Malkawi
+Intended status: Informational                                STEADYWRK
 Expires: 20 June 2027                                   20 December 2026
 
                 Sijill Proof Wire Format -- qat-sijill/1
-                     draft-almalkawi-qat-sijill-00
+                     draft-al-malkawi-qat-sijill-00
 
 Abstract
 
@@ -20,8 +20,8 @@ About This Document
    repository is https://github.com/Yousofalali/qat; repository-relative
    paths in this document resolve from its root.
 
-   Version: draft-00. Date: 20 December 2026. Author: Yousof Almalkawi,
-   STEADYWORK. Format: qat-sijill/1. Describes: QAT v1.2.0 (qat-ledger,
+   Version: draft-00. Date: 20 December 2026. Author: Yousof Al-Ali Al-Malkawi,
+   STEADYWRK. Format: qat-sijill/1. Describes: QAT v1.2.0 (qat-ledger,
    qat-verify-wasm). Vectors: crates/qat-verify-wasm/tests/fixtures/ and
    crates/qat-verify-wasm/tests/tamper.rs.
 
@@ -53,9 +53,10 @@ Status of This Memo
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 1]
+Al-Malkawi                 Expires 20 June 2027                 [Page 1]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -111,9 +112,10 @@ Table of Contents
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 2]
+Al-Malkawi                 Expires 20 June 2027                 [Page 2]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -169,9 +171,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 3]
+Al-Malkawi                 Expires 20 June 2027                 [Page 3]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -227,9 +230,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 4]
+Al-Malkawi                 Expires 20 June 2027                 [Page 4]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -285,9 +289,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 5]
+Al-Malkawi                 Expires 20 June 2027                 [Page 5]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -343,9 +348,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 6]
+Al-Malkawi                 Expires 20 June 2027                 [Page 6]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -401,9 +407,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 7]
+Al-Malkawi                 Expires 20 June 2027                 [Page 7]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -459,9 +466,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 8]
+Al-Malkawi                 Expires 20 June 2027                 [Page 8]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -517,9 +525,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                 [Page 9]
+Al-Malkawi                 Expires 20 June 2027                 [Page 9]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -575,9 +584,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 10]
+Al-Malkawi                 Expires 20 June 2027                [Page 10]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -633,9 +643,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 11]
+Al-Malkawi                 Expires 20 June 2027                [Page 11]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -691,9 +702,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 12]
+Al-Malkawi                 Expires 20 June 2027                [Page 12]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -749,9 +761,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 13]
+Al-Malkawi                 Expires 20 June 2027                [Page 13]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -772,11 +785,11 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
    *  File: clean-vector.qat-proof
       (crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof)
-      Contents: 10 records (6 nodes, 4 edges); head bc8f4168...;
-        bundle_hash 1dca1324...; key de8112f2...; file SHA-256
-        43ac6d10...
+      Contents: 10 records (6 nodes, 4 edges); head 30389af9...;
+        bundle_hash fa4ce25a...; key 04538a13...; file SHA-256
+        76325a93...
       Expected: Valid; as_of_us 1797785384655434, issued_at_us
-        1797785384736282
+        1797822627109475
 
    *  File: smoke-05-proof.qat-proof
       (crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof)
@@ -807,9 +820,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 14]
+Al-Malkawi                 Expires 20 June 2027                [Page 14]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -843,7 +857,7 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
    *  1
       Test function:
         label_tamper_in_the_record_is_localised_to_record_one
-      Mutation: records[0].node.label -> "TAMPERED gateway -- Aqaba"
+      Mutation: records[0].node.label -> "TAMPERED gateway -- Jordan"
       Expected: flagged 1: content-blake3, content-sha256, signature;
         failed nodes_mirror, bundle_hash, bundle_signature; 6 issues
 
@@ -865,9 +879,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 15]
+Al-Malkawi                 Expires 20 June 2027                [Page 15]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -923,9 +938,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 16]
+Al-Malkawi                 Expires 20 June 2027                [Page 16]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -981,9 +997,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 17]
+Al-Malkawi                 Expires 20 June 2027                [Page 17]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -1039,9 +1056,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 18]
+Al-Malkawi                 Expires 20 June 2027                [Page 18]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -1058,8 +1076,8 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
       Test function:
         clean_vector_key_and_hash_constants_are_the_ones_in_the_fixture
       Mutation: None (fixture self-check)
-      Expected: Key de8112f2..., bundle_hash 1dca1324..., head
-        bc8f4168..., genesis 00...00; fixture itself valid
+      Expected: Key 04538a13..., bundle_hash fa4ce25a..., head
+        30389af9..., genesis 00...00; fixture itself valid
 
 8.  Security Considerations and Limits
 
@@ -1097,9 +1115,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 19]
+Al-Malkawi                 Expires 20 June 2027                [Page 19]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -1155,9 +1174,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 20]
+Al-Malkawi                 Expires 20 June 2027                [Page 20]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -1213,9 +1233,10 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 21]
+Al-Malkawi                 Expires 20 June 2027                [Page 21]
 
-
+
+
 
 Internet-Draft          Sijill Proof Wire Format           December 2026
 
@@ -1236,9 +1257,9 @@ Internet-Draft          Sijill Proof Wire Format           December 2026
 
 Authors' Addresses
 
-   Yousof Almalkawi
-   STEADYWORK
-   Aqaba, Jordan
+   Yousof Al-Ali Al-Malkawi
+   STEADYWRK
+   Jordan
    Email: yousof@steadywrk.org
 
 
@@ -1271,4 +1292,4 @@ Authors' Addresses
 
 
 
-Almalkawi                  Expires 20 June 2027                [Page 22]
+Al-Malkawi                 Expires 20 June 2027                [Page 22]

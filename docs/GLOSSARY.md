@@ -30,7 +30,7 @@ Read: [docs/QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md) ·
 
 ## THE RELIEF
 
-The spatial HUD: a stylised volumetric elevation of Aqaba's coastline and Petra's
+The spatial HUD: a stylised volumetric elevation of Jordan's coastline and Petra's
 canyons, with subsea-to-kernel execution filaments (cyan nominal, crimson blocked,
 platinum observed), a Sijill Merkle-DAG time-travel scrubber and an ESC ×2 kill
 switch. Every filament and proof seal is driven by the runtime snapshot, and the

@@ -46,7 +46,7 @@ conversation.
 | **Sample proofs** | [`docs/wasm/sample.qat-proof`](https://github.com/Yousofalali/qat/blob/main/docs/wasm/sample.qat-proof), [`docs/wasm/sample-tampered.qat-proof`](https://github.com/Yousofalali/qat/blob/main/docs/wasm/sample-tampered.qat-proof) | The 7-record acceptance proof (4 nodes + 3 edges) and its record-3 tampered twin (`workspace/notes.md` → `workspace/payroll.csv` in record and mirror). |
 | **Clean vector + smoke proofs** | [`crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof`](https://github.com/Yousofalali/qat/blob/main/crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof), [`crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof`](https://github.com/Yousofalali/qat/blob/main/crates/qat-verify-wasm/tests/fixtures/smoke-05-proof.qat-proof) | 10-record clean vector (base for the tamper suite) and 1-record smoke proof. |
 | **Conformance pointers** | [`standards/conformance/vectors/manifest.json`](https://github.com/Yousofalali/qat/blob/main/standards/conformance/vectors/manifest.json) | 36-case manifest (8 fixtures, 4 required checks, 24 tamper vectors) that points at the proofs above; expected verdicts, flags and failed checks included. Runner: [`standards/conformance/conformance.py`](https://github.com/Yousofalali/qat/blob/main/standards/conformance/conformance.py). |
-| **Format specification** | [`docs/specs/draft-almalkawi-qat-sijill-00.md`](https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-almalkawi-qat-sijill-00.md) | Draft wire spec for the `qat-sijill/1` proof bundle (author: Yousof Almalkawi, 2026-12-20). A draft, not an IETF submission. |
+| **Format specification** | [`docs/specs/draft-al-malkawi-qat-sijill-00.md`](https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-al-malkawi-qat-sijill-00.md) | Draft wire spec for the `qat-sijill/1` proof bundle (author: Yousof Al-Ali Al-Malkawi, 2026-12-20). A draft, not an IETF submission. |
 
 ### QAT Bench v0 — the recorded result, without inflation
 
@@ -167,7 +167,7 @@ decisions were correct — that is what the wargame code and its tests are for.
   and [`NOTICE`](https://github.com/Yousofalali/qat/blob/main/NOTICE)).
 - **Citation:** if you use these artifacts in research, cite the software as
   described in [`CITATION.cff`](https://github.com/Yousofalali/qat/blob/main/CITATION.cff)
-  — “QAT (قَطّ): The Open Agent Flight Recorder”, Yousof Almalkawi / STEADYWRK,
+  — “QAT (قَطّ): The Open Agent Flight Recorder”, Yousof Al-Ali Al-Malkawi / STEADYWRK,
   Apache-2.0, <https://github.com/Yousofalali/qat>.
 - **Version of this card:** 0.1, 2026-12-20. No data files are added by this
   directory; the pointers above are the dataset. To publish a Hugging Face

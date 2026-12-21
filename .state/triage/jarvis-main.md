@@ -69,7 +69,7 @@ The first tick honestly returns `net == null` and CPU 0 (no prior window). → `
 ## 5. Licensing note
 
 - Source: **Apache License 2.0** (`LICENSE:1-4`; README:418-447, 538-547), with a `NOTICE` file; README:425-426 states no copyleft in the dependency graph. Reuse requires keeping the licence and NOTICE text.
-- **Non-commercial caveat on the distributed build:** the bundled openWakeWord `hey_jarvis` model is **CC BY-NC-SA 4.0** (README:428-441). Do not ship it in a commercial QAT product; replace the wake-word model. GPU builds also bundle cuBLAS under the CUDA EULA (README:443-444).
+- **Non-commercial caveat on the distributed build:** the bundled openWakeWord `hey_jarvis` model is **CC BY-NC-SA 4.0** (README:428-441). Do not ship it in a commercial QAT product; replace the wake-word model. GPU builds also bundle cuBLAS under the NVIDIA compute EULA (README:443-444).
 - **Trademark:** "JARVIS" is a Marvel trademark and the project ships a trademark analysis (README:449-500, `TRADEMARKS.md`). QAT must not reuse the name, logo, or Marvel-associated art.
 - Bundled fonts (`assets/fonts/`, wired in `pubspec.yaml:74-90`) are OFL-1.1 per README:426 — keep their notices if copied.
 

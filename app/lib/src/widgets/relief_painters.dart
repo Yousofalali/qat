@@ -109,7 +109,7 @@ class QatCoreBackdropPainter extends CustomPainter {
   bool shouldRepaint(covariant QatCoreBackdropPainter oldDelegate) => false;
 }
 
-/// Volumetric elevation mesh: stylised Aqaba coastline, Gulf water, Petra
+/// Volumetric elevation mesh: stylised Jordan coastline, Gulf water, Petra
 /// canyons and the eastern sandstone highlands. Not survey data.
 class QatReliefTerrainPainter extends CustomPainter {
   QatReliefTerrainPainter({required this.data});
@@ -354,7 +354,7 @@ class QatReliefTerrainPainter extends CustomPainter {
       canvas.drawPath(cp, contour);
     }
 
-    // Luminous shoreline: where the Gulf meets the Aqaba shelf.
+    // Luminous shoreline: where the Gulf meets the Jordan shelf.
     final Paint shoreGlow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5 * projection.scale

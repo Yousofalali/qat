@@ -445,7 +445,7 @@ body.home .microbar { flex: 0 0 auto; }
 
 <main id="main" class="home-shell" tabindex="-1">
   <section class="home-copy" aria-labelledby="home-title">
-    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
+    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">JORDAN – PETRA</span></div>
     <h1 id="home-title" class="reveal">Read the<br /><span class="outline">terrain.</span></h1>
     <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose an intrusion — the envelope answers with a verdict, reasons, and a hash you can trace.</p>
     <div class="preset-head">
@@ -483,7 +483,7 @@ body.home .microbar { flex: 0 0 auto; }
   <section class="home-console reveal" id="playground" aria-labelledby="playground-title">
     <div class="stage-top">
       <h2 id="playground-title">01 / Live decision field</h2>
-      <span class="stage-coords">AQABA <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
+      <span class="stage-coords">JORDAN <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
     </div>
     <div class="stage-north" aria-hidden="true"><span>29°31′46″N</span><i></i><span>35°00′18″E</span></div>
 
@@ -522,7 +522,7 @@ body.home .microbar { flex: 0 0 auto; }
 </main>
 
 <nav class="microbar" aria-label="Field notes and project links">
-  <span class="coords"><span class="dot">◆</span> 29.532°N 35.006°E — Aqaba bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
+  <span class="coords"><span class="dot">◆</span> Jordan bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
   <span class="micro-links">
     <a href="CLAIMS.md">Claims</a>
     <a href="HARDWARE_MATRIX.md">Hardware</a>
@@ -633,7 +633,7 @@ body.home .microbar { flex: 0 0 auto; }
 
 <script src="wasm/wasi_shim.js"></script>
 <script>
-/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+/* QAT v2.1.0 — shared spatial layer: Jordan/Petra terrain + command palette + inspector drawers. */
 (function () {
   'use strict';
 
@@ -642,7 +642,7 @@ body.home .microbar { flex: 0 0 auto; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------
-     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     Procedural 2.5D field: Jordan bathymetry (cyan) meets the Petra
      canyon massif (gold). Static contours are cached once; only two
      sonar contours and markers animate. rAF pauses when the tab hides.
      ------------------------------------------------------------------ */
@@ -666,14 +666,14 @@ body.home .microbar { flex: 0 0 auto; }
       return t * t * (3 - 2 * t);
     }
 
-    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    // u = west → east, v = north → south. Negative = Jordan basin, positive = Petra plateau.
     function heightAt(u, v) {
       var ax = u - .43, ay = v - .31;
       var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
       var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
       var basin = 1 - smooth(.22, 1.04, bd);
       var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
-      var aqaba = -.88 * basin + shelf;
+      var jordan = -.88 * basin + shelf;
 
       var px = (u - .80) / .25, py = (v - .29) / .25;
       var pd = Math.sqrt(px * px + py * py);
@@ -684,7 +684,7 @@ body.home .microbar { flex: 0 0 auto; }
       var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
       var petra = plateau * (.63 + ripple) - canyon * .54;
 
-      return aqaba + petra;
+      return jordan + petra;
     }
 
     function buildHeights() {
@@ -762,7 +762,7 @@ body.home .microbar { flex: 0 0 auto; }
       sctx.clearRect(0, 0, W, H);
       strokeMesh(sctx);
 
-      // Aqaba — bathymetry, cyan.
+      // Jordan — bathymetry, cyan.
       var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
       for (var i = 0; i < bathy.length; i++) {
         sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
@@ -818,7 +818,7 @@ body.home .microbar { flex: 0 0 auto; }
       ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
       traceLevel(ctx, sonarG, 1);
 
-      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
+      drawMarker(t, .43, .31, 'JORDAN / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, 'Jordan');
       drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
       frames++;
     }

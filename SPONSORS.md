@@ -1,6 +1,6 @@
 # Sponsors & partners — fund the flight recorder
 
-QAT is an open-source **Agent Flight Recorder** built in Aqaba, Jordan: signed scope, tamper-evident evidence, offline proofs and a pre-registered benchmark. The core stays **Apache-2.0** and usable by a student on a laptop. Sponsorship pays for the unglamorous parts that make evidence trustworthy: independent evaluations, hardware, documentation, Arabic education and maintenance.
+QAT is an open-source **Agent Flight Recorder** built in Jordan: signed scope, tamper-evident evidence, offline proofs and a pre-registered benchmark. The core stays **Apache-2.0** and usable by a student on a laptop. Sponsorship pays for the unglamorous parts that make evidence trustworthy: independent evaluations, hardware, documentation, Arabic education and maintenance.
 
 > **Sponsorship never buys a claim.** No tier can change QAT Bench results, the claim register, the threat model or a security disclosure. No sponsor endorsement is implied without written consent. Client and partner names are never published without permission.
 
@@ -40,4 +40,4 @@ QAT is an open-source **Agent Flight Recorder** built in Aqaba, Jordan: signed s
 - The code is Apache-2.0 (with the documented GPL-2.0-only eBPF exception): [LICENSE](LICENSE), [NOTICE](NOTICE).
 - Sponsor list lives in this file. If you are listed by mistake, write to [hello@steadywrk.app](mailto:hello@steadywrk.app).
 
-**Founder & maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) · STEADYWRK · Aqaba, Jordan.
+**Founder & maintainer:** [Yousof Al-Ali Al-Malkawi](https://steadywrk.app/yousof) · STEADYWRK · Jordan.

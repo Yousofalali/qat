@@ -1363,7 +1363,7 @@ def render_svg(ctx: dict[str, Any]) -> str:
     )
     parts.append(svg_text(64, 1375, "QAT", size=13, fill=CYAN, weight=700, mono=True, spacing=2.4))
     parts.append(
-        svg_text(112, 1375, "AGENT FLIGHT RECORDER · Agents act. QAT proves. From Aqaba, with proof.",
+        svg_text(112, 1375, "AGENT FLIGHT RECORDER · Agents act. QAT proves. From Jordan, with proof.",
                  size=10.2, fill=INK, opacity=0.5, mono=True, spacing=0.4)
     )
     footer_right = f"Generated {ctx['generated_at_utc']} · single-host measurement, not a benchmark claim"

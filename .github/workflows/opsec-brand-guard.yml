@@ -1,0 +1,35 @@
+# OPSEC, identity, and brand-hygiene regression guard.
+#
+# Fails the push or pull request when a forbidden location, short name, brand
+# typo, preview host, or exact coordinate string reappears in the tracked tree.
+name: opsec-brand-guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qat-opsec-brand-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  opsec-brand-guard:
+    name: opsec-brand-guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan tracked files
+        run: python3 scripts/check_opsec_brand.py
+
+      - name: Guard unit tests
+        run: python3 scripts/test_opsec_brand.py

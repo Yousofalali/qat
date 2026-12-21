@@ -252,7 +252,7 @@ issue.
   `Signed-off-by: Your Name <you@example.com>` (use an identity you can be
   contacted at; a GitHub noreply address is fine). By signing off you certify the
   DCO terms. If you cannot sign off, say so in the PR before review.
-- Brand assets in `assets/brand/` are © 2026 Yousof Almalkawi and are not covered
+- Brand assets in `assets/brand/` are © 2026 Yousof Al-Ali Al-Malkawi and are not covered
   by the Apache-2.0 code licence. The eBPF carve-out stays GPL-2.0-only.
 - No new dependency, snippet or asset without its origin, licence and obligation
   recorded — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),

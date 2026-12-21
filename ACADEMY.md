@@ -29,7 +29,7 @@
 
 **Four-session outline:** **S1** = modules 1–2 (flight envelope + black box) · **S2** = modules 3–4 (time travel + proof) · **S3** = module 5 (the cockpit) · **S4** = module 6 + capstone (the bench + report).
 
-## Wargame: "Aqaba Subsea-to-Kernel" — **not built in v1.0.0**
+## Wargame: "Jordan Subsea-to-Kernel" — **not built in v1.0.0**
 
 > **`qat arena` is NOT BUILT in v1.0.0** and is not available in this release. The scenario below is the design for a future **simulation-only** lab, not a shipped feature. Until it exists, the same storyline is reproducible with the CLI tour in [docs/DEMO.md](docs/DEMO.md).
 
@@ -53,4 +53,4 @@ A zero-setup, 60-second **simulation** inside QAT (no real network, no real targ
 3. Join the [FAQ](docs/FAQ.md)/issues with your lab report.
 4. Want to sponsor labs, hardware (NPU/iGPU), or a fellowship track? See [SPONSORS.md](SPONSORS.md).
 
-**Contact:** [hello@steadywrk.app](mailto:hello@steadywrk.app) · [Yousof Almalkawi](https://steadywrk.app/yousof)
+**Contact:** [hello@steadywrk.app](mailto:hello@steadywrk.app) · [Yousof Al-Ali Al-Malkawi](https://steadywrk.app/yousof)

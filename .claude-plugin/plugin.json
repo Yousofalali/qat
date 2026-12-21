@@ -3,7 +3,7 @@
   "version": "2.4.0",
   "description": "QAT — the open Agent Flight Recorder. Wires the local qat MCP server (doctor, brain decide, scope check, ledger verify, proof verify) into Claude Code. Local-only; no network or credentials.",
   "author": {
-    "name": "Yousof Almalkawi",
+    "name": "Yousof Al-Ali Al-Malkawi",
     "url": "https://steadywrk.app/yousof"
   },
   "homepage": "https://github.com/Yousofalali/qat",

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- QAT original vector brand asset (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag; it is not an official state insignia and implies no government endorsement. -->
+<!-- QAT original vector brand asset (c) 2026 Yousof Al-Ali Al-Malkawi; not licensed under Apache-2.0. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag; it is not an official state insignia and implies no government endorsement. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
   <title id="title">QAT · قَطّ — Agent Flight Recorder</title>
-  <desc id="desc">QAT English and Arabic wordmark with a seven-pointed star, crimson ring and cyan blade. Original QAT vector artwork, 2026-12-20. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag. It is not an official state insignia and implies no government endorsement or affiliation. Brand assets (c) 2026 Yousof Almalkawi; not licensed under Apache-2.0.</desc>
+  <desc id="desc">QAT English and Arabic wordmark with a seven-pointed star, crimson ring and cyan blade. Original QAT vector artwork, 2026-12-20. The seven-pointed star is an original geometric motif inspired by the seven-pointed star of the Jordanian flag. It is not an official state insignia and implies no government endorsement or affiliation. Brand assets (c) 2026 Yousof Al-Ali Al-Malkawi; not licensed under Apache-2.0.</desc>
   <defs>
     <linearGradient id="d-pt" x1="0%" y1="0%" x2="82%" y2="100%">
       <stop offset="0%" stop-color="#FCFDFE"/>
@@ -113,5 +113,5 @@
   <rect x="338" y="276" width="858" height="1.2" fill="url(#d-rule)"/>
   <text x="338" y="320" font-family="Bahnschrift, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="8.4" fill="#BCC5D0">AGENT FLIGHT RECORDER</text>
   <circle cx="1008" cy="313" r="3.2" fill="#C8281E"/>
-  <text x="1024" y="319" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace" font-size="14.5" font-weight="400" letter-spacing="3.4" fill="#7D8996">AQABA · JORDAN</text>
+  <text x="1024" y="319" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace" font-size="14.5" font-weight="400" letter-spacing="3.4" fill="#7D8996">JORDAN</text>
 </svg>

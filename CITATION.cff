@@ -16,12 +16,12 @@ abstract: >-
   the recorder; wider engines are labelled QAT Labs Preview. Released under
   Apache-2.0, except the separately licensed GPL-2.0-only eBPF program under
   crates/qat-ring0-ebpf/bpf/ and the documented third-party components (including
-  the bundled Apache-2.0 zword v0.2.3 executable).
+  the bundled Apache-2.0 zword v0.2.3 executable). Built in Jordan.
 authors:
   - family-names: Al-Malkawi
-    given-names: Yousof Al-Ali
+    given-names: "Yousof Al-Ali"
     alias: "Yousof Al-Ali Al-Malkawi"
-    affiliation: "STEADYWRK"
+    affiliation: "STEADYWRK, Jordan"
   - name: "QAT Project Contributors"
 keywords:
   - agent flight recorder

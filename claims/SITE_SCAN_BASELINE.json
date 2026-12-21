@@ -12,7 +12,7 @@
     },
     {
       "path": "docs/alliance.html",
-      "line": "      <p class=\"seed-line\"><strong>Seed artifacts exist and are public.</strong> The <a class=\"tlink\" href=\"specs/draft-almalkawi-qat-sijill-00.md\">draft wire spec</a>, a <a class=\"tlink\" href=\"https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md\" target=\"_blank\" rel=\"noopener noreferrer\">36-case conformance suite</a>, <a class=\"tlink\" href=\"leaderboard.html\">ProofBench</a>, and <a class=\"tlink\" href=\"BENCHMARKS.md\">QAT Bench v0</a> (4/12 registered tasks passed, L1) are a first-party starting point — not an adopted standard. <a class=\"tlink\" href=\"report-2026.html\">Read the 2026 receipt report →</a></p>"
+      "line": "      <p class=\"seed-line\"><strong>Seed artifacts exist and are public.</strong> The <a class=\"tlink\" href=\"specs/draft-al-malkawi-qat-sijill-00.md\">draft wire spec</a>, a <a class=\"tlink\" href=\"https://github.com/Yousofalali/qat/blob/main/standards/conformance/CONFORMANCE.md\" target=\"_blank\" rel=\"noopener noreferrer\">36-case conformance suite</a>, <a class=\"tlink\" href=\"leaderboard.html\">ProofBench</a>, and <a class=\"tlink\" href=\"BENCHMARKS.md\">QAT Bench v0</a> (4/12 registered tasks passed, L1) are a first-party starting point — not an adopted standard. <a class=\"tlink\" href=\"report-2026.html\">Read the 2026 receipt report →</a></p>"
     },
     {
       "path": "docs/alliance.html",
@@ -392,7 +392,7 @@
     },
     {
       "path": "docs/report-2026.html",
-      "line": "            <li><a href=\"https://github.com/Yousofalali/qat/blob/main/README.md\" target=\"_blank\" rel=\"noopener noreferrer\">README</a> — wargame (128/128, 6/6) and STEADYWORK estate (180 URLs, 417 records, 6/6 denies) summaries.</li>"
+      "line": "            <li><a href=\"https://github.com/Yousofalali/qat/blob/main/README.md\" target=\"_blank\" rel=\"noopener noreferrer\">README</a> — wargame (128/128, 6/6) and STEADYWRK estate (180 URLs, 417 records, 6/6 denies) summaries.</li>"
     },
     {
       "path": "docs/report-2026.html",
@@ -432,7 +432,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "line": "- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Aqaba bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets."
+      "line": "- **Spatial UI**: docs/index.html, verify.html, arena.html and THE RELIEF HUD rebuilt as #030406 spatial consoles — Jordan bathymetry/Petra wireframe canvas, Cmd/Ctrl+K palette, frosted drawers, DAG time machine; 104/104 Flutter tests, Playwright audits at 1440x900 & 1920x1080, screenshots in docs/assets."
     },
     {
       "path": "CHANGELOG.md",

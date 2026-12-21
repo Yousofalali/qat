@@ -4,7 +4,7 @@ This directory holds QATT-native wire specifications.
 
 ## Drafts
 
-- [draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md) — **Draft — not an IETF submission**: formal wire specification for the `.qat-proof` bundle format `qat-sijill/1` (Sijill v1). Author: Yousof Almalkawi, STEADYWORK. Date: 2026-12-20. Version: draft-00.
+- [draft-al-malkawi-qat-sijill-00.md](draft-al-malkawi-qat-sijill-00.md) — **Draft — not an IETF submission**: formal wire specification for the `.qat-proof` bundle format `qat-sijill/1` (Sijill v1). Author: Yousof Al-Ali Al-Malkawi, STEADYWRK. Date: 2026-12-20. Version: draft-00.
 
 All documents in this directory are drafts. They are not IETF submissions and create no standards-process, IANA, or registration obligation.
 

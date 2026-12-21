@@ -163,5 +163,5 @@ Searched README + all `docs/**/*.md` (including specs) case-insensitively for:
   `PRIVACY.md`, `QAT_PROOF_SPEC.md`, `QUICKSTART.md`, `RELEASE.md`, `ROADMAP.md`,
   `THREAT_MODEL.md`, `ZK_STATUS.md`
 - `docs/ENTERPRISE.md` (v1.2.0 → v2.2.0 CLI wording + COMMANDS link)
-- `docs/specs/draft-almalkawi-qat-sijill-00.md`
+- `docs/specs/draft-al-malkawi-qat-sijill-00.md`
 - `CHANGELOG.md` — not edited (2.1.0/2.2.0 entries restored by lead and used as canonical)
