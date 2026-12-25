@@ -36,7 +36,10 @@ use qat_ring0_ebpf::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::decoy::{redact_credential_headers, DecoyMesh, DecoyPolicy, TrapHit, TrapHitRecorder};
+use crate::decoy::{
+    redact_credential_headers, redact_credential_query, DecoyMesh, DecoyPolicy, TrapHit,
+    TrapHitRecorder,
+};
 use crate::dns::{DnsHit, DnsHitRecorder, DnsSinkPolicy, DnsSinkhole};
 use crate::error::Ring0Error;
 
@@ -421,9 +424,11 @@ impl Ring0Engine {
     /// `qat.ring0.trap.http`.
     pub fn record_trap_hit(&self, hit: &TrapHit) -> Result<LedgerNode, Ring0Error> {
         // Redact at the recording boundary so a caller-supplied TrapHit cannot
-        // persist Authorization, Cookie or other credential header values.
+        // persist Authorization, Cookie or other credential header values, or
+        // credential values carried in the query string.
         let mut stored = hit.clone();
         stored.headers = redact_credential_headers(&stored.headers);
+        stored.query = stored.query.as_deref().map(redact_credential_query);
         let hit_value = serde_json::to_value(&stored)?;
         let mut attributes: BTreeMap<String, serde_json::Value> = match hit_value.clone() {
             serde_json::Value::Object(map) => map.into_iter().collect(),

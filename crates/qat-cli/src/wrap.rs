@@ -184,6 +184,11 @@ struct WrapManifest {
 struct ManifestFile {
     path: String,
     backup: String,
+    /// SHA-256 of the file as wrap left it. Empty when the backup is not what
+    /// the file held right before the last wrap: undo then takes back only the
+    /// wrapped entries instead of restoring the backup.
+    #[serde(default)]
+    written: String,
 }
 
 /// Run `qat wrap`.
@@ -684,29 +689,46 @@ fn apply_wrap(
         if !changed {
             continue;
         }
+        let path_text = target.path.display().to_string();
         let backup = backup_path(&target.path);
+        let known = manifest
+            .files
+            .iter()
+            .position(|file| file.path == path_text);
+        // The backup may be restored as a whole only if nobody changed the
+        // file since it was taken.
+        let backup_is_current = match known {
+            Some(index) => manifest.files[index].written == digest(&original),
+            None => !backup.exists(),
+        };
         if !backup.exists() {
-            fs::write(&backup, &original)
+            // A copy keeps the permissions: these files can hold tokens.
+            fs::copy(&target.path, &backup)
                 .with_context(|| format!("writing backup {}", backup.display()))?;
         }
         let encoded =
             serde_json::to_string_pretty(&value).context("encoding wrapped MCP configuration")?;
         let mut out = encoded;
         out.push('\n');
-        fs::write(&target.path, out.as_bytes())
-            .with_context(|| format!("writing {}", target.path.display()))?;
-        let path_text = target.path.display().to_string();
-        if !manifest.files.iter().any(|file| file.path == path_text) {
-            manifest.files.push(ManifestFile {
+        let written = if backup_is_current {
+            digest(out.as_bytes())
+        } else {
+            String::new()
+        };
+        match known {
+            Some(index) => manifest.files[index].written = written,
+            None => manifest.files.push(ManifestFile {
                 path: path_text,
                 backup: backup.display().to_string(),
-            });
+                written,
+            }),
         }
+        // The manifest goes first: undo must know every file that was touched,
+        // also when a later file cannot be written.
+        store_manifest(qat_home, &manifest)?;
+        replace_file(&target.path, out.as_bytes())?;
     }
 
-    if !manifest.files.is_empty() {
-        store_manifest(qat_home, &manifest)?;
-    }
     if rewritten.is_empty() && skipped.is_empty() {
         notes.push("no matching stdio MCP servers were found".to_string());
     }
@@ -776,7 +798,8 @@ fn wrap_stdio_entry(
     object.insert("args".to_string(), Value::Array(args));
     // Do not add extra keys. Claude Desktop has rewritten this file when an
     // entry contained a field it did not expect. The original command stays
-    // in the arguments after `--`, and undo restores the backup.
+    // in the arguments after `--`; undo restores the backup or, when the file
+    // was changed since, reads the command from there.
     Ok(())
 }
 
@@ -856,25 +879,75 @@ fn undo_wrap(qat_home: &Path) -> Result<WrapReport> {
         .with_context(|| format!("no wrap manifest at {}", manifest_path(qat_home).display()))?;
     let mut restored = Vec::new();
     let mut notes = Vec::new();
+    let mut left = Vec::new();
     for file in &manifest.files {
         let backup = PathBuf::from(&file.backup);
         let path = PathBuf::from(&file.path);
-        if !backup.exists() {
-            notes.push(format!("backup missing, left {} unchanged", path.display()));
+        if !path.exists() {
+            notes.push(format!(
+                "{} is gone, nothing to undo there; its backup is kept at {}",
+                path.display(),
+                backup.display()
+            ));
             continue;
         }
-        let bytes =
-            fs::read(&backup).with_context(|| format!("reading backup {}", backup.display()))?;
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
+        let current = fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
+        let original = fs::read(&backup).ok();
+        match original {
+            // Nobody touched the file since wrap: the original bytes go back.
+            Some(original) if digest(&current) == file.written => {
+                replace_file(&path, &original)?;
+                fs::remove_file(&backup)
+                    .with_context(|| format!("removing backup {}", backup.display()))?;
+            }
+            // The client or the user changed the file since. Only the wrapped
+            // entries are taken back; everything else stays as it is now.
+            original => {
+                let mut value = match parse_client_json(&String::from_utf8_lossy(&current)) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        notes.push(format!(
+                            "{} was left unchanged, it cannot be read: {error:#}",
+                            path.display()
+                        ));
+                        left.push(file.clone());
+                        continue;
+                    }
+                };
+                if unwrap_entries(&mut value, &qat_home.join("wrap-proofs")) > 0 {
+                    let mut out = serde_json::to_string_pretty(&value)
+                        .context("encoding the unwrapped MCP configuration")?;
+                    out.push('\n');
+                    replace_file(&path, out.as_bytes())?;
+                }
+                let Some(original) = original else {
+                    restored.push(path.display().to_string());
+                    continue;
+                };
+                if serde_json::from_slice::<Value>(&original).is_ok() {
+                    fs::remove_file(&backup)
+                        .with_context(|| format!("removing backup {}", backup.display()))?;
+                } else {
+                    notes.push(format!(
+                        "{} changed since wrap, so its comments could not be put back; they are in {}",
+                        path.display(),
+                        backup.display()
+                    ));
+                }
+            }
         }
-        fs::write(&path, bytes).with_context(|| format!("restoring {}", path.display()))?;
-        fs::remove_file(&backup)
-            .with_context(|| format!("removing backup {}", backup.display()))?;
         restored.push(path.display().to_string());
     }
     let manifest_file = manifest_path(qat_home);
-    if manifest_file.exists() {
+    if !left.is_empty() {
+        store_manifest(
+            qat_home,
+            &WrapManifest {
+                version: manifest.version,
+                files: left,
+            },
+        )?;
+    } else if manifest_file.exists() {
         fs::remove_file(&manifest_file)
             .with_context(|| format!("removing {}", manifest_file.display()))?;
     }
@@ -886,6 +959,74 @@ fn undo_wrap(qat_home: &Path) -> Result<WrapReport> {
         restored,
         notes,
     })
+}
+
+/// Take back every entry that this QAT home wrapped, wherever it stands in the
+/// file. Entries with their own `qat proxy` command are not ours and stay.
+fn unwrap_entries(value: &mut Value, proof_dir: &Path) -> usize {
+    match value {
+        Value::Array(items) => items
+            .iter_mut()
+            .map(|item| unwrap_entries(item, proof_dir))
+            .sum(),
+        Value::Object(object) => {
+            if let Some((command, args)) = original_command(object, proof_dir) {
+                object.insert("command".to_string(), command);
+                object.insert("args".to_string(), Value::Array(args));
+                return 1;
+            }
+            object
+                .iter_mut()
+                .map(|(_, item)| unwrap_entries(item, proof_dir))
+                .sum()
+        }
+        _ => 0,
+    }
+}
+
+/// The command and arguments an entry had before wrap, if wrap wrote it.
+fn original_command(
+    object: &serde_json::Map<String, Value>,
+    proof_dir: &Path,
+) -> Option<(Value, Vec<Value>)> {
+    object.get("command")?.as_str()?;
+    let args = object.get("args")?.as_array()?;
+    if args.first()?.as_str() != Some("proxy") {
+        return None;
+    }
+    let end = args.iter().position(|arg| arg.as_str() == Some("--"))?;
+    let proof = args[..end]
+        .iter()
+        .position(|arg| arg.as_str() == Some("--proof-out"))?;
+    let proof = Path::new(args[..end].get(proof + 1)?.as_str()?);
+    if proof.parent() != Some(proof_dir) {
+        return None;
+    }
+    let command = args.get(end + 1)?.clone();
+    Some((command, args[end + 2..].to_vec()))
+}
+
+fn digest(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
+}
+
+/// Replace the content of a client file in one step, so that a client that
+/// reads it at the same moment never sees half a file. Permissions stay, and a
+/// link stays a link.
+fn replace_file(path: &Path, bytes: &[u8]) -> Result<()> {
+    let real = fs::canonicalize(path).with_context(|| format!("resolving {}", path.display()))?;
+    let mut temp = real.as_os_str().to_os_string();
+    temp.push(".qat-wrap.tmp");
+    let temp = PathBuf::from(temp);
+    let swapped = fs::copy(&real, &temp)
+        .and_then(|_| fs::write(&temp, bytes))
+        .and_then(|()| fs::rename(&temp, &real));
+    if swapped.is_ok() {
+        return Ok(());
+    }
+    // Some programs keep the file open in a way that forbids the swap.
+    let _ = fs::remove_file(&temp);
+    fs::write(&real, bytes).with_context(|| format!("writing {}", path.display()))
 }
 
 fn manifest_path(qat_home: &Path) -> PathBuf {
@@ -1331,6 +1472,103 @@ mod tests {
         let undone = execute_wrap(&undo).expect("undo");
         assert!(!undone.restored.is_empty());
         assert_eq!(fs::read_to_string(&desktop).unwrap(), original);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn undo_keeps_what_was_changed_after_wrap() {
+        let root = temp_root("undo-later-edits");
+        let home_cfg = root.join("home");
+        let workspace = root.join("work");
+        let qat_home = root.join("qat-home");
+        fs::create_dir_all(&workspace).unwrap();
+        let state = home_cfg.join(".claude.json");
+        write(
+            &state,
+            r#"{"numStartups":4,"mcpServers":{"a":{"command":"node","args":["a.js","--","x"]},"own":{"command":"qat","args":["proxy","--auto-scope","--","node","own.js"]}}}"#,
+        );
+        let args = args_for(&home_cfg, &qat_home, &workspace, "linux");
+        execute_wrap(&args).expect("wrap");
+
+        // The client goes on writing to its file, and the user adds a server.
+        let mut value: Value = serde_json::from_str(&fs::read_to_string(&state).unwrap()).unwrap();
+        value["numStartups"] = json!(9);
+        value["mcpServers"]["b"] = json!({"command": "python", "args": ["b.py"]});
+        write(&state, &value.to_string());
+        let report = execute_wrap(&args).expect("second wrap");
+        assert_eq!(report.rewritten.len(), 1, "{report:?}");
+
+        let mut undo = args.clone();
+        undo.undo = true;
+        let report = execute_wrap(&undo).expect("undo");
+        assert_eq!(report.restored.len(), 1, "{report:?}");
+        let after: Value = serde_json::from_str(&fs::read_to_string(&state).unwrap()).unwrap();
+        assert_eq!(
+            after,
+            json!({"numStartups": 9, "mcpServers": {
+                "a": {"command": "node", "args": ["a.js", "--", "x"]},
+                "own": {"command": "qat", "args": ["proxy", "--auto-scope", "--", "node", "own.js"]},
+                "b": {"command": "python", "args": ["b.py"]}
+            }})
+        );
+        assert!(!backup_path(&state).exists());
+        assert!(!manifest_path(&qat_home).exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn undo_does_not_touch_a_file_it_cannot_read_and_can_be_repeated() {
+        let root = temp_root("undo-broken");
+        let home_cfg = root.join("home");
+        let workspace = root.join("work");
+        let qat_home = root.join("qat-home");
+        fs::create_dir_all(&workspace).unwrap();
+        let state = home_cfg.join(".claude.json");
+        write(
+            &state,
+            r#"{"mcpServers":{"a":{"command":"node","args":["a.js"]}}}"#,
+        );
+        let args = args_for(&home_cfg, &qat_home, &workspace, "linux");
+        execute_wrap(&args).expect("wrap");
+        let wrapped = fs::read_to_string(&state).unwrap();
+        write(&state, &wrapped[..wrapped.len() / 2]);
+
+        let mut undo = args.clone();
+        undo.undo = true;
+        let report = execute_wrap(&undo).expect("undo");
+        assert!(report.restored.is_empty(), "{report:?}");
+        assert_eq!(
+            fs::read_to_string(&state).unwrap(),
+            &wrapped[..wrapped.len() / 2]
+        );
+        assert!(backup_path(&state).exists());
+
+        write(&state, &wrapped);
+        let report = execute_wrap(&undo).expect("second undo");
+        assert_eq!(report.restored.len(), 1, "{report:?}");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_backup_is_as_private_as_the_file() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = temp_root("private");
+        let home_cfg = root.join("home");
+        let workspace = root.join("work");
+        fs::create_dir_all(&workspace).unwrap();
+        let state = home_cfg.join(".claude.json");
+        write(
+            &state,
+            r#"{"mcpServers":{"a":{"command":"node","env":{"TOKEN":"x"}}}}"#,
+        );
+        fs::set_permissions(&state, fs::Permissions::from_mode(0o600)).unwrap();
+        let args = args_for(&home_cfg, &root.join("qat-home"), &workspace, "linux");
+        execute_wrap(&args).expect("wrap");
+        for path in [&state, &backup_path(&state)] {
+            let mode = fs::metadata(path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600, "{}", path.display());
+        }
         let _ = fs::remove_dir_all(&root);
     }
 

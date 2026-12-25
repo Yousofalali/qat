@@ -1,6 +1,6 @@
 # Quickstart — from zero to a verified `.qat-proof`
 
-**QAT v2.4.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
+**QAT v2.5.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
 
 This walkthrough uses only commands that exist in the `qat` binary. It proves one
 thing end to end: a small signed evidence chain, a deterministic replay, a portable
@@ -13,7 +13,7 @@ a target — that is the point; the evidence path works on its own.
 ## 0. Get `qat`
 
 **Install (Windows):** follow [INSTALL.md](INSTALL.md) — one of
-`qat-v2.4.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
+`qat-v2.5.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
 The install adds the CLI and the HUD. Verify the download against `SHA256SUMS.txt`
 first ([INSTALL.md §Verify a download by hand](INSTALL.md#verify-a-download-by-hand)).
 
@@ -30,11 +30,11 @@ cd app; flutter build windows --release; cd ..
 The debug binary works too (`target\debug\qat.exe`). If you use it, add
 `target\debug` to `PATH` or call it by path. `qat --version` prints `qat 1.0.0`.
 
-**Prerequisites note:** `qat doctor` has two **required** checks — the local ledger
-must verify, and the Rust `wasm32-wasip2` target must be installed (used by the
-preview Wasm tool builder). On a machine without Rust, run
-`rustup target add wasm32-wasip2` (or `qat doctor --fix` with rustup present) for a
-green doctor. The installers only warn on a non-green doctor.
+**Prerequisites note:** `qat doctor` requires the local ledger to verify. The Rust
+`wasm32-wasip2` target is reported for the preview Wasm tool builder and is not
+required to run the installed CLI. On a machine without that target, doctor warns
+and still exits 0 when the ledger is valid. `rustup target add wasm32-wasip2`
+(or `qat doctor --fix` with rustup present) clears the warning.
 
 ## 1. Isolate the lab and check the host
 
@@ -293,7 +293,7 @@ Use `--json` on `scope list`, `ledger append`, `ledger verify`, `ledger list`,
 | Symptom | Fix |
 |---|---|
 | `qat` is not recognised | New terminal (PATH), or call the full path / `target\debug\qat.exe`. |
-| `qat doctor` fails `wasm32_wasip2` | `rustup target add wasm32-wasip2` (or `qat doctor --fix`). The CLI still works; doctor's required check is strict. |
+| `qat doctor` warns `wasm32_wasip2` | `rustup target add wasm32-wasip2` (or `qat doctor --fix`) if you need the preview Wasm tool builder. The installed CLI does not require it. |
 | `no Flutter HUD binary found` | `cd app; flutter build windows --release`, or install the Windows bundle, or set `QAT_HUD_BIN`. |
 | `qat scope check` exits 0 on a denied action | Expected. Read `ALLOW`/`DENY` or `--json` → `allowed`. |
 | `qat proof verify` fails after editing JSON | You changed a signed value. Formatting/whitespace changes are allowed; covered-field changes are the tamper case. |

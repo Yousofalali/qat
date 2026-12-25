@@ -227,7 +227,7 @@ qat mesh join <peer> [--server-name localhost] [--message TEXT]
 `hud_release` and `wsl2` are non-required checks/warnings. Its exit code is non-zero
 when a required check fails.
 
-**Not in the binary:** `qat wrap`, `qat kill`, `qat bench`, `qat arena`, `qat verify`
+**Not in the binary:** `qat kill`, `qat bench`, `qat arena`, `qat verify`
 (the command is `qat proof verify`). Added after v1.0.0 and present in v2.2.0:
 `qat demo`, `qat proxy` (alias `mcp`), `qat wargame`, `qat dossier`, `qat capsule`,
 `qat escrow`, `qat proof redact` / `verify-redacted`, and `qat proof verify

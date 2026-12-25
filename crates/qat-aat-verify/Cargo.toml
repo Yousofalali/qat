@@ -1,0 +1,23 @@
+[package]
+name = "qat-aat-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Verifier for Agent Audit Trail records, written from draft-sharif-agent-audit-trail-12"
+repository.workspace = true
+
+[lib]
+name = "qat_aat_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-aat-verify"
+path = "src/main.rs"
+
+[dependencies]
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+p256 = { version = "0.14", features = ["ecdsa"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }

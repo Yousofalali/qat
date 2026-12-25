@@ -549,6 +549,102 @@ pub fn is_credential_header(name: &str) -> bool {
     CREDENTIAL_HEADERS.contains(&lowered.as_str())
 }
 
+/// Placeholder stored in place of a credential-bearing query value.
+pub const REDACTED_QUERY_VALUE: &str = "[redacted by qat: credential query]";
+
+/// Query parameter names whose values are credentials or session material.
+/// Matching is case-insensitive and treats `-` and `_` as the same separator,
+/// so `api_key`, `api-key` and `API_KEY` are all covered.
+pub const CREDENTIAL_QUERY_PARAMS: [&str; 28] = [
+    "access_token",
+    "api_key",
+    "apikey",
+    "auth",
+    "auth_token",
+    "authorization",
+    "aws_access_key_id",
+    "aws_secret_access_key",
+    "aws_session_token",
+    "client_secret",
+    "cookie",
+    "csrf",
+    "csrf_token",
+    "id_token",
+    "passwd",
+    "password",
+    "pwd",
+    "refresh_token",
+    "secret",
+    "secret_key",
+    "session",
+    "session_id",
+    "sessionid",
+    "sid",
+    "token",
+    "x_amz_security_token",
+    "x_api_key",
+    "x_auth_token",
+];
+
+fn normalize_query_name(name: &str) -> String {
+    let mut decoded = String::with_capacity(name.len());
+    let bytes = name.as_bytes();
+    let mut index = 0usize;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'+' => {
+                decoded.push(' ');
+                index += 1;
+            }
+            b'%' if index + 2 < bytes.len() => {
+                let hex = |byte: u8| match byte {
+                    b'0'..=b'9' => Some(byte - b'0'),
+                    b'a'..=b'f' => Some(byte - b'a' + 10),
+                    b'A'..=b'F' => Some(byte - b'A' + 10),
+                    _ => None,
+                };
+                match (hex(bytes[index + 1]), hex(bytes[index + 2])) {
+                    (Some(high), Some(low)) => {
+                        decoded.push(char::from((high << 4) | low));
+                        index += 3;
+                    }
+                    _ => {
+                        decoded.push('%');
+                        index += 1;
+                    }
+                }
+            }
+            byte => {
+                decoded.push(char::from(byte));
+                index += 1;
+            }
+        }
+    }
+    decoded.trim().to_ascii_lowercase().replace('-', "_")
+}
+
+/// True when `name` is a credential-bearing query parameter.
+pub fn is_credential_query_param(name: &str) -> bool {
+    let normalized = normalize_query_name(name);
+    CREDENTIAL_QUERY_PARAMS.contains(&normalized.as_str())
+}
+
+/// Copy of a raw query string with every credential-bearing value replaced by
+/// [`REDACTED_QUERY_VALUE`]. Parameter names and non-credential pairs are kept
+/// so the hit still shows *that* a credential was presented in the query.
+pub fn redact_credential_query(query: &str) -> String {
+    query
+        .split('&')
+        .map(|pair| match pair.split_once('=') {
+            Some((name, _)) if is_credential_query_param(name) => {
+                format!("{name}={REDACTED_QUERY_VALUE}")
+            }
+            _ => pair.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
 /// Copy of `headers` with every credential-bearing value replaced by
 /// [`REDACTED_HEADER_VALUE`]. Keys are kept so the hit still shows *that* a
 /// credential header was presented.
@@ -570,6 +666,8 @@ pub fn redact_credential_headers(headers: &BTreeMap<String, String>) -> BTreeMap
 /// `headers` keys are lowercased, duplicate values joined with `", "`, and
 /// credential-bearing values (see [`CREDENTIAL_HEADERS`]) replaced with
 /// [`REDACTED_HEADER_VALUE`] before the hit is stored or recorded.
+/// `query` keeps parameter names; credential-bearing values (see
+/// [`CREDENTIAL_QUERY_PARAMS`]) are replaced with [`REDACTED_QUERY_VALUE`].
 /// `token` is the identifier of the honeytoken whose value appeared anywhere
 /// in the request (path, query, headers or body), if any. `severity` is the
 /// policy baseline, escalated for repeat sources and forced to `Critical` when
@@ -590,7 +688,7 @@ pub struct TrapHit {
     pub token: Option<String>,
     /// Hit severity.
     pub severity: TrapSeverity,
-    /// Raw query string (without `?`), if present.
+    /// Query string (without `?`), if present. Credential values are redacted.
     pub query: Option<String>,
     /// Template that produced the response (`admin_login`, `env_file`, …).
     pub template: String,
@@ -631,6 +729,32 @@ mod tests {
         assert!(!is_credential_header("authorization-note"));
         assert!(is_credential_header("AUTHORIZATION"));
         assert!(is_credential_header(" cookie "));
+    }
+
+    #[test]
+    fn credential_query_values_are_redacted_and_others_kept() {
+        let redacted = redact_credential_query(
+            "page=2&api_key=query-secret-55&API-KEY=other-secret&user=alice&token=tok-99",
+        );
+        assert_eq!(
+            redacted,
+            format!(
+                "page=2&api_key={REDACTED_QUERY_VALUE}&API-KEY={REDACTED_QUERY_VALUE}&user=alice&token={REDACTED_QUERY_VALUE}"
+            )
+        );
+        assert!(!redacted.contains("query-secret-55"));
+        assert!(!redacted.contains("other-secret"));
+        assert!(!redacted.contains("tok-99"));
+        assert!(redacted.contains("page=2"));
+        assert!(redacted.contains("user=alice"));
+        // Percent-encoded names still match; ordinary names do not.
+        let encoded = redact_credential_query("api%5Fkey=hidden-1&page=3");
+        assert!(!encoded.contains("hidden-1"));
+        assert!(encoded.contains("page=3"));
+        assert!(!is_credential_query_param("page"));
+        assert!(!is_credential_query_param("api_key_note"));
+        assert!(is_credential_query_param("Password"));
+        assert!(is_credential_query_param("access-token"));
     }
 
     #[test]

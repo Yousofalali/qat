@@ -221,4 +221,11 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
     RemoveFromUserPath(ExpandConstant('{app}'));
+  { Keeping %USERPROFILE%\.qat is intentional: the ledger and signing keys live
+    there and must survive an uninstall. Say so after a non-silent uninstall. }
+  if (CurUninstallStep = usPostUninstall) and (not UninstallSilent) then
+    MsgBox('QAT was uninstalled.'#13#10#13#10 +
+      'User data in ' + GetEnv('USERPROFILE') + '\.qat was kept on purpose, including the ledger and signing keys.'#13#10 +
+      'Delete that folder yourself if you want it removed.',
+      mbInformation, MB_OK);
 end;

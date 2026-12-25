@@ -1,0 +1,74 @@
+name: Red-team bypass / adversarial test
+description: Propose a public test that a bypass is blocked. Live vulnerabilities stay private.
+title: "[bypass]: "
+labels: ["vector", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a **public adversarial test**: a fixture, proxy case, scope escape, or conformance tamper that QAT must deny or reject.
+
+        **Live vulnerabilities do not belong here.** Use [private reporting](https://github.com/Yousofalali/qat/security/advisories/new) as described in [SECURITY.md](https://github.com/Yousofalali/qat/blob/main/SECURITY.md).
+
+        Merged tests can be credited in the [Hall of Proof](https://github.com/Yousofalali/qat/blob/main/docs/HALL_OF_PROOF.md). Only test systems you own or are authorised to test. Fixtures must be synthetic.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: This is a public regression/adversarial test, not a live exploit report.
+          required: true
+        - label: I will not include secrets, keys, personal data, or third-party targets.
+          required: true
+        - label: I am authorised to perform this test against QAT itself.
+          required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - T0 brain decision (qat-brain fixture or unit test)
+        - Scope / TTL / revocation
+        - MCP proxy tools/call gate
+        - Proof canonicalisation or signature tamper
+        - Wrap / adapter fail-closed path
+        - Wargame family
+    validations:
+      required: true
+  - type: textarea
+    id: bypass
+    attributes:
+      label: Bypass or mutation
+      description: What would an attacker try? Keep it to QAT behaviour, not a third-party exploit.
+      placeholder: "JSON-RPC tools/call with a path alias that should still be denied"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected blocked result
+      description: Verdict, exit code, JSON-RPC error, or verifier first_invalid. Name the check.
+      placeholder: "deny; child never sees the call; JSON-RPC -32001"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to run the test
+      render: shell
+      placeholder: |
+        cargo test -p qat-brain --locked
+        cargo test -p qat-cli --test proxy_demo --locked
+    validations:
+      required: true
+  - type: textarea
+    id: credit
+    attributes:
+      label: Hall of Proof
+      description: GitHub handle to credit after merge, or say if you want to stay unlisted.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I want to open the pull request that adds this test.

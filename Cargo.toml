@@ -22,6 +22,9 @@ members = [
     "crates/qat-verify-wasm",
     "crates/qat-tracekit-verify",
     "crates/qat-evidence-verify",
+    "crates/qat-aat-verify",
+    "crates/qat-scitt-air-verify",
+    "crates/qat-witness",
     "crates/qat-zk",
     "crates/qat-flow",
     "crates/qat-quorum",
@@ -31,7 +34,7 @@ members = [
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
 [workspace.package]
-version = "2.4.0"
+version = "2.5.0"
 edition = "2021"
 rust-version = "1.92"
 license = "Apache-2.0"
@@ -72,7 +75,7 @@ ipnet = { version = "2.11", features = ["serde"] }
 # DirectML is Windows-only; qat-router enables that feature in its
 # `[target.'cfg(windows)'.dependencies]` block so Linux builds do not try to
 # link DirectML native libraries.
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "api-31"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-31"] }
 petgraph = "0.8"
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
 rand = "0.8"

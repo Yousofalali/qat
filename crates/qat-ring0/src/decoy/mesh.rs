@@ -467,7 +467,10 @@ impl DecoyMesh {
             ts: now,
             token: token_match,
             severity,
-            query: request.query.clone(),
+            query: request
+                .query
+                .as_deref()
+                .map(super::policy::redact_credential_query),
             template: template.as_str().to_string(),
             response_source,
             policy_revision: policy.revision,
@@ -679,6 +682,53 @@ mod tests {
         assert!(!serde_json::to_string(&hits[2])
             .unwrap()
             .contains("victim-secret"));
+
+        // A credential in the query string is matched if it is a honeytoken,
+        // then the stored query keeps the parameter name and drops the value.
+        let query_request = format!(
+            "GET /admin?api_key={}&page=2 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+            api.value
+        );
+        let response = http_once(addr, query_request.as_bytes()).await;
+        assert_eq!(crate::decoy::http::response_status(&response), Some(200));
+        let hits = mesh.hits();
+        assert_eq!(hits.len(), 4);
+        assert_eq!(hits[3].token.as_deref(), Some(api.id.as_str()));
+        assert_eq!(
+            hits[3].query.as_deref(),
+            Some(
+                format!(
+                    "api_key={}&page=2",
+                    super::super::policy::REDACTED_QUERY_VALUE
+                )
+                .as_str()
+            )
+        );
+        let query_hit_json = serde_json::to_string(&hits[3]).unwrap();
+        assert!(!query_hit_json.contains(&api.value), "{query_hit_json}");
+        assert!(query_hit_json.contains("page=2"), "{query_hit_json}");
+
+        let response = http_once(
+            addr,
+            b"GET /admin?password=query-secret-55&user=alice HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+        )
+        .await;
+        assert_eq!(crate::decoy::http::response_status(&response), Some(200));
+        let hits = mesh.hits();
+        assert_eq!(hits.len(), 5);
+        assert!(!serde_json::to_string(&hits[4])
+            .unwrap()
+            .contains("query-secret-55"));
+        assert_eq!(
+            hits[4].query.as_deref(),
+            Some(
+                format!(
+                    "password={}&user=alice",
+                    super::super::policy::REDACTED_QUERY_VALUE
+                )
+                .as_str()
+            )
+        );
 
         // POST to the login lure is answered with 401.
         let response = http_once(

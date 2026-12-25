@@ -121,7 +121,7 @@ from `qat-flow`.
 
 **Not claimed.** No injection detection, no model-susceptibility measurement, no
 “prompt-injection-proof” claim. QB-04 is deterministic and executes no target;
-unmediated tools bypass QAT; there is no `qat wrap` and no general LLM firewall.
+unmediated tools bypass QAT; there is no general LLM firewall.
 QAT Flow uses declared labels and heuristics — it is not an oracle. See
 T-09/T-12 in [THREAT_MODEL.md](THREAT_MODEL.md) and
 [TAINT_LATTICE.md](TAINT_LATTICE.md).
@@ -256,8 +256,8 @@ reaches the child. Scope rules: [QUICKSTART.md](QUICKSTART.md) §2; design:
 [AGENT_FLIGHT_RECORDER.md](AGENT_FLIGHT_RECORDER.md); trust boundary:
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Not claimed.** Only QAT-mediated paths are covered — there is no `qat wrap`
-and an unmediated tool bypasses scope. `subject` is printed metadata, not an
+**Not claimed.** Only QAT-mediated paths are covered: an unmediated
+tool bypasses scope. `subject` is printed metadata, not an
 authorization input; TTL/revocation rely on the host clock; there are no
 call/byte/spend budgets or global CLI kill. Whoever holds the ledger key can
 re-sign history, so pin the public key. See T-01, T-04, T-07, T-08, T-20 in

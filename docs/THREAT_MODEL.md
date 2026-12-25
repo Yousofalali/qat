@@ -95,7 +95,7 @@ residual risk column says so.
 
 | # | Threat | Control in QAT | Evidence | Residual risk / gap |
 |---|---|---|---|---|
-| **T-01** | Agent performs an out-of-scope action via **unmediated** tools (raw socket, shell, child process, other MCP client) | None. QAT bounds only paths that call `authorize`. Documentation says "seatbelt, not sandbox". | Not testable by QAT | **Open by design.** Any agent that can run arbitrary code without QAT in the path is outside the boundary. Use a VM/container + egress rules. No `qat wrap`. |
+| **T-01** | Agent performs an out-of-scope action via **unmediated** tools (raw socket, shell, child process, other MCP client) | None. QAT bounds only paths that call `authorize`. Documentation says "seatbelt, not sandbox". | Not testable by QAT | **Open by design.** Any agent that can run arbitrary code without QAT in the path is outside the boundary. Use a VM/container + egress rules. `qat wrap` puts QAT in the path of MCP servers, not of the tools an agent brings itself. |
 | **T-02** | Agent tries an out-of-scope target through a mediated scope check | Default-deny token; exact target matching; operation matching; TTL; denial occurs before execution | QB-03 (40 cases, 5/5), QB-04 (8/8 denied, 5/5) | QB-04 is a deterministic `scope check` driver, not a live LLM agent. Target parsing and grant matching are covered; host-level bypass is T-01. |
 | **T-03** | Forged, modified or wrong-issuer scope token | Ed25519 signature over every field; issuer key must match; malformed files ignored | 46 scope tests; QB-03 tampered/wrong-issuer controls | Local issuer key theft = attacker can mint. No HSM/remote issuer. |
 | **T-04** | Expired or revoked token replayed | Half-open TTL; `revoke` removes the token and leaves a tombstone so a copied file cannot be replanted | 46 scope tests; QB-03 revocation + 1s expiry controls | Clock is host-controlled. No `--at` in CLI; TTL test uses wall clock. `subject` is not an authorisation input. |
@@ -121,6 +121,7 @@ residual risk column says so.
 | **T-24** | HUD shows a clean state that is not real | HUD projects live runtime data and shows ledger integrity / link-fault tags; FFI smoke | `wave4-flutter-tests.log`, `smoke-ffi-engine.log` | Flutter tests are widget tests; no UI E2E automation. Trust `qat ledger verify` / `qat proof verify`, not a screenshot. |
 | **T-25** | Agent can read the QAT home, keys, or database | `qat proxy` removes `QAT_HOME` from the MCP child environment and denies mediated `tools/call` paths that resolve inside `--home`, including `--home .qat` inside the workspace. Unix ledger and scope issuer keys are refused on load if group or other can read or write them. | `proxy_strips_qat_home_from_the_mcp_child_and_denies_reads_of_keys`; ledger/scope key-mode tests | **Same-account native filesystem access is still open.** The proxy is not a sandbox. Run the agent in a separate account/VM/container without the key directory if the agent can execute arbitrary code. |
 | **T-26** | Denial: deleting the ledger, WAL or proof | Absent records cannot be verified; backup/retention is the operator's | — | No WAL archival/WORM/retention/legal hold. Deleting `$QAT_HOME` destroys the local history. |
+| **T-27** | A call names an allowed file or address and carries a forbidden second target in a field the gate does not know | Once the known fields name one target in scope, `qat proxy` looks at every other string of the call (nested, in lists, in keys, in JSON inside a string, beside `arguments`): a recognisable path, address or command outside the scope, or a second target, denies it. Lines with a repeated key are refused. | `crates/qat-cli/tests/unknown_fields.rs`, `crates/qat-cli/tests/field_calls.rs`; field cases of `qat wargame` and `qat wargame --child` | **The gate cannot know what a tool does with a plain word.** A single word or a host name without a dot in a field with an unknown name passes as text. So does a file or host name in the middle of a longer text or in a field made for text (`query`, `title`, `id`), a target that the tool joins from several plain words, and a target in an encoding other than percent-encoding. The other side: some harmless calls look like a second target and are refused, for example a mail address as a filter in `from`. The tool's own `inputSchema` is not used. |
 
 ## 6. Honest limits — the short list
 
@@ -136,6 +137,8 @@ Repeated here because these are the sentences a reviewer should be able to find:
 - **No formal audit.** No independent security review or external reproduction.
   Several claims rest on one host, one runner, n=5, a debug-profile binary.
 - **Seatbelt, not sandbox.** Scope checks only bind tools that go through QAT paths.
+- **The proxy judges what a call says, not what a tool does.** Paths, addresses and
+  commands are recognised in every field; a single plain word is taken for text.
 - **Boundary evidence, not total coverage.** No coverage-declaration field in
   `qat-sijill/1`; unmediated actions are invisible.
 - **Proof verification trusts the embedded key** unless pinned with `--public-key <64-hex>`.
@@ -143,7 +146,7 @@ Repeated here because these are the sentences a reviewer should be able to find:
   host can rewrite history.
 - **No external anchor:** no timestamp authority, transparency log, witness,
   revocation, freshness, or revocation of a proof.
-- **No `qat wrap`, no `qat kill` CLI.** The HUD double-Esc switch only gates new
+- **No `qat kill` CLI.** The HUD double-Esc switch only gates new
   analyze/synthesis calls; it does not revoke scopes or seal the ledger.
 - **MCP is preview**, protocol 2025-06-18, client-side only; not MCP 2026-07-28, not a
   server, no conformance.
@@ -154,6 +157,24 @@ Repeated here because these are the sentences a reviewer should be able to find:
 - **Linux CLI packaging is configured but was not executed here.** Windows 11 x64 is
   the only host with evidence.
 - **The dependency audit is not a security audit.** It records an advisory snapshot.
+
+### What `qat proxy` cannot tell
+
+The gate reads the call, not the program behind it. In these cases the text of the
+call does not hold the answer, and the call can pass under `--auto-scope`:
+
+| Case | Why it cannot be decided |
+| --- | --- |
+| one plain word in a field with an unknown name | it can be a file, a host, a person or a colour |
+| two plain words in two fields that a tool joins to an address | only the tool knows that it joins them |
+| a path given as a list of plain words | the same list can be tags or search words |
+| a bare host name inside a sentence or a text field | `os.path` and `notes.md` look the same |
+| an address written as one number in an unknown field | it can be any number |
+| a search over a whole folder | the answer can hold a line of a file with a password in it |
+| a secret in a file with an ordinary name, such as `application.properties`, `appsettings.json` or `config/database.yml` | the gate looks at names, not into files |
+
+A tool that lies about its name or its purpose is also believed. For code you do
+not trust at all use a virtual machine or a container as well.
 
 ## 7. What would falsify the claim
 

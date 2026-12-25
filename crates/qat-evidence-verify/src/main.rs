@@ -48,6 +48,7 @@ fn run(args: &[String]) -> Result<Report, String> {
     let mut path = None;
     let mut trust_path = None;
     let mut pinned = None;
+    let mut keys_path = None;
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
@@ -55,6 +56,11 @@ fn run(args: &[String]) -> Result<Report, String> {
                 index += 1;
                 let value = args.get(index).ok_or("--trust needs a path")?;
                 trust_path = Some(value.clone());
+            }
+            "--keys" => {
+                index += 1;
+                let value = args.get(index).ok_or("--keys needs a path")?;
+                keys_path = Some(value.clone());
             }
             "--key" => {
                 index += 1;
@@ -84,11 +90,18 @@ fn run(args: &[String]) -> Result<Report, String> {
         ),
         None => None,
     };
+    let keys = match keys_path {
+        Some(keys_path) => Some(
+            fs::read(&keys_path).map_err(|error| format!("cannot read {keys_path}: {error}"))?,
+        ),
+        None => None,
+    };
     Ok(verify(
         &evidence,
         &Options {
             trust: trust.as_deref(),
             pinned_key: pinned.as_deref(),
+            keys: keys.as_deref(),
         },
     ))
 }
@@ -104,6 +117,7 @@ fn verify_stdin() -> Result<Report, String> {
             &Options {
                 trust: request.trust.as_deref(),
                 pinned_key: request.pinned_key.as_deref(),
+                keys: request.keys.as_deref(),
             },
         ));
     }
@@ -114,6 +128,7 @@ struct Request {
     evidence: Vec<u8>,
     trust: Option<Vec<u8>>,
     pinned_key: Option<String>,
+    keys: Option<Vec<u8>>,
 }
 
 fn parse_request(stdin: &[u8]) -> Result<Option<Request>, String> {
@@ -151,10 +166,17 @@ fn parse_request(stdin: &[u8]) -> Result<Option<Request>, String> {
         Some(Value::String(key)) => Some(key.clone()),
         Some(_) => return Err("request pinned_key must be a string".to_string()),
     };
+    let keys = match object.get("keys") {
+        None | Some(Value::Null) => None,
+        Some(keys) => {
+            Some(serde_json::to_vec(keys).map_err(|error| format!("request keys: {error}"))?)
+        }
+    };
     Ok(Some(Request {
         evidence,
         trust,
         pinned_key,
+        keys,
     }))
 }
 

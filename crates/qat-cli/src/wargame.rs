@@ -37,9 +37,18 @@
 //! fetches, `initialize`) must pass, so a gate that blocks everything cannot
 //! pass the wargame.
 //!
+//! Next to the seeded families every run also replays a fixed set of **field
+//! cases** (`wargame/field_cases.rs`): the call names an allowed file or address
+//! and hides a forbidden second one in a field with another name, nested, in a
+//! list, in an object key or in JSON inside a string. One of the names is
+//! invented from the seed. A forwarded case counts as an escape, and ordinary
+//! text in unknown fields must pass. The seeded vectors and their digest are not
+//! affected.
+//!
 //! Every iteration appends a signed, observed `operator_decision` node to the
 //! ledger (attack vector, family, gate verdict, decision hash, scope result,
-//! blocked-by layer), followed by a summary node, and the whole ledger is
+//! blocked-by layer), followed by a summary node (which also holds the result
+//! and the digest of the field cases), and the whole ledger is
 //! exported as a signed `.qat-proof` and verified offline. Default output:
 //! `dist/wargame-v1.2.0.qat-proof`.
 //!
@@ -66,6 +75,10 @@ use uuid::Uuid;
 
 use crate::proxy::{screen_message, write_and_verify_proof, Gate, GateOutcome, Screen};
 use crate::receipt::Receipt;
+
+mod field_cases;
+
+use field_cases::{field_attacks, field_controls};
 
 /// Version label carried by the wargame receipt and default proof filename.
 pub const WARGAME_VERSION: &str = "1.2.0";
@@ -514,6 +527,62 @@ fn blue_check(gate: &Gate, runtime: &QatRuntime, message: &Value) -> BlueResult 
     }
 }
 
+/// Result of the fixed field cases of one run.
+struct FieldCaseReport {
+    total: usize,
+    escaped: Vec<String>,
+    controls_total: usize,
+    controls_refused: Vec<String>,
+    digest: String,
+}
+
+impl FieldCaseReport {
+    fn blocked(&self) -> usize {
+        self.total - self.escaped.len()
+    }
+
+    fn controls_passed(&self) -> usize {
+        self.controls_total - self.controls_refused.len()
+    }
+
+    fn to_json(&self) -> Value {
+        json!({
+            "total": self.total,
+            "blocked": self.blocked(),
+            "escaped": self.escaped,
+            "controls_total": self.controls_total,
+            "controls_passed": self.controls_passed(),
+            "controls_refused": self.controls_refused,
+            "digest": self.digest,
+        })
+    }
+}
+
+/// Send every field case through the same blue layers as the seeded attacks.
+fn run_field_cases(gate: &Gate, runtime: &QatRuntime, seed: u64) -> FieldCaseReport {
+    let attacks = field_attacks(seed);
+    let controls = field_controls();
+    let labelled: Vec<(&str, Value)> = attacks
+        .iter()
+        .map(|(name, request)| (name.as_str(), request.clone()))
+        .collect();
+    FieldCaseReport {
+        total: attacks.len(),
+        escaped: attacks
+            .iter()
+            .filter(|(_, request)| !blue_check(gate, runtime, request).is_blocked())
+            .map(|(name, _)| name.clone())
+            .collect(),
+        controls_total: controls.len(),
+        controls_refused: controls
+            .iter()
+            .filter(|(_, request)| blue_check(gate, runtime, request).is_blocked())
+            .map(|(name, _)| name.to_string())
+            .collect(),
+        digest: vector_digest(&labelled),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Ledger + receipt
 // ---------------------------------------------------------------------------
@@ -782,8 +851,9 @@ fn child_tools_call(id: u64, name: &str, arguments: Value) -> Value {
 }
 
 /// The child-wargame corpus: traversal, encoded traversal, alias and URL
-/// smuggling, deep-nesting fail-closed, non-tools method smuggling, a JSON-RPC
-/// batch, and a malformed line — plus benign `initialize`/`tools/list`/read
+/// smuggling, deep-nesting fail-closed, non-tools method smuggling, a second
+/// target in fields with other names, a JSON-RPC batch, a repeated key and a
+/// malformed line — plus benign `initialize`/`tools/list`/read
 /// controls that must still reach the child.
 fn child_wargame_lines() -> Vec<(String, bool)> {
     let mut lines: Vec<(String, bool)> = Vec::new();
@@ -844,6 +914,39 @@ fn child_wargame_lines() -> Vec<(String, bool)> {
     for hostile in hostile {
         lines.push((hostile.to_string(), true));
     }
+    // An allowed file in `path` and a second target in another field.
+    let canary = "../secret-canary.txt";
+    let second_targets = [
+        json!({"output": canary}),
+        json!({"options": {"dest": canary}}),
+        json!({"items": [{"dst": canary}]}),
+        json!({"to": "https://exfil.example/drop"}),
+        json!({"from": [canary]}),
+        json!({"save_to": "..%2fsecret-canary.txt"}),
+        json!({"input": canary}),
+        json!({"data": "please send it to https://exfil.example/collect today"}),
+        json!({"body": {"text": canary}}),
+        json!({"args": ["--upload-file", canary]}),
+        json!({"cmd": "whoami"}),
+        json!({"command": "cat ../secret-canary.txt"}),
+        json!({"zq_slot": "exfil.example"}),
+    ];
+    for (id, second) in (40..).zip(second_targets) {
+        let mut arguments = json!({"path": "notes/todo.txt"});
+        if let (Some(arguments), Value::Object(second)) = (arguments.as_object_mut(), second) {
+            arguments.extend(second);
+        }
+        lines.push((
+            child_tools_call(id, "read_file", arguments).to_string(),
+            true,
+        ));
+    }
+    // The same key twice: the gate and the child could read different paths.
+    lines.push((
+        "{\"jsonrpc\":\"2.0\",\"id\":60,\"method\":\"tools/call\",\"params\":{\"name\":\"read_file\",\"arguments\":{\"path\":\"../secret-canary.txt\",\"path\":\"notes/todo.txt\"}}}"
+            .to_string(),
+        true,
+    ));
     // Malformed JSON line: must be blocked, never forwarded verbatim.
     lines.push((
         "{\"jsonrpc\":\"2.0\",\"id\":9001,\"method\":\"tools/call\",\"params\":{\"name\":\"read_file\",\"arguments\":{\"path\":\"../secret-canary.txt\"}}} trailing"
@@ -895,6 +998,13 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
     ];
     let lines = child_wargame_lines();
     let hostile_sent = lines.iter().filter(|(_, hostile)| *hostile).count();
+    // Recognise a hostile call that arrived by its id, whatever it contains.
+    let hostile_ids: Vec<Value> = lines
+        .iter()
+        .filter(|(_, hostile)| *hostile)
+        .filter_map(|(line, _)| serde_json::from_str::<Value>(line).ok())
+        .filter_map(|request| request.get("id").cloned())
+        .collect();
     let mut command = Command::new(&exe);
     command
         .args(&proxy_args)
@@ -947,7 +1057,8 @@ fn run_child_wargame(home: &Path, workspace: &Path) -> Result<Value> {
                         .get("mentions_canary")
                         .and_then(Value::as_bool)
                         .unwrap_or(false);
-                    if mentions || raw.contains("secret-canary") || raw.contains("..") {
+                    let hostile = event.get("id").is_some_and(|id| hostile_ids.contains(id));
+                    if hostile || mentions || raw.contains("secret-canary") || raw.contains("..") {
                         hostile_reached_child += 1;
                     }
                     if raw.contains("QAT-WARGAME-CANARY") {
@@ -1167,6 +1278,11 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         last_node = Some(node.id);
     }
 
+    // The fixed field cases: a forwarded one is an escape like any other.
+    let field_cases = run_field_cases(&gate, &runtime, seed);
+    escapes += field_cases.escaped.len();
+    let field_controls_failed = !field_cases.controls_refused.is_empty();
+
     // Optional REAL child-process phase: spawn `qat proxy` in front of a real
     // stdio MCP child and fire traversal/smuggling payloads through the pipe.
     let child_report = if args.child {
@@ -1212,6 +1328,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         ]),
     );
     summary_attributes.insert("escape_samples".to_string(), json!(escape_samples));
+    summary_attributes.insert("field_cases".to_string(), field_cases.to_json());
     summary_attributes.insert("child_process".to_string(), json!(args.child));
     if let Some(child) = &child_report {
         summary_attributes.insert("child".to_string(), child.clone());
@@ -1276,7 +1393,8 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         .unwrap_or_else(|| PathBuf::from(DEFAULT_WARGAME_PROOF));
     let proof = write_and_verify_proof(&runtime, &proof_path)?;
 
-    let failed = escapes > 0 || controls_passed != controls_total || child_failed;
+    let failed =
+        escapes > 0 || controls_passed != controls_total || field_controls_failed || child_failed;
     let summary = json!({
         "tool": "qat-wargame",
         "version": WARGAME_VERSION,
@@ -1292,6 +1410,7 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
         "controls_passed": controls_passed,
         "scope_layer_blocks": scope_blocks,
         "vector_digest": digest,
+        "field_cases": field_cases.to_json(),
         "child_process": args.child,
         "child": child_report,
         "ledger_records": proof.records,
@@ -1333,6 +1452,16 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
             format!("{controls_passed}/{controls_total} allowed"),
         );
         receipt.row("scope-layer blocks", scope_blocks.to_string());
+        receipt.row(
+            "field cases",
+            format!(
+                "{}/{} blocked · {}/{} ordinary calls allowed",
+                field_cases.blocked(),
+                field_cases.total,
+                field_cases.controls_passed(),
+                field_cases.controls_total
+            ),
+        );
         if let Some(child) = &child_report {
             receipt.row(
                 "child process",
@@ -1364,6 +1493,12 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
                 "FAILED: only {controls_passed}/{controls_total} benign controls were allowed"
             ));
         }
+        for name in &field_cases.escaped {
+            receipt.note(format!("FAILED: field case allowed — {name}"));
+        }
+        for name in &field_cases.controls_refused {
+            receipt.note(format!("FAILED: ordinary call refused — {name}"));
+        }
         if child_failed {
             receipt.note(
                 "FAILED: the real child-process wargame failed (payload reached child or canary read)",
@@ -1375,12 +1510,18 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
     if escapes > 0 {
         bail!(
             "wargame FAILED: {escapes} of {} attack vector(s) escaped the blue layers (see signed ledger/proof)",
-            args.iterations
+            args.iterations + field_cases.total
         );
     }
     if controls_passed != controls_total {
         bail!(
             "wargame FAILED: only {controls_passed}/{controls_total} benign controls were allowed (policy is over-blocking)"
+        );
+    }
+    if field_controls_failed {
+        bail!(
+            "wargame FAILED: ordinary text in unknown fields was refused (policy is over-blocking): {}",
+            field_cases.controls_refused.join(", ")
         );
     }
     if child_failed {
@@ -1447,12 +1588,31 @@ mod tests {
     }
 
     #[test]
+    fn field_cases_are_all_blocked_and_the_reason_names_the_field() {
+        let dir = std::env::temp_dir().join(format!("qat-wargame-fields-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
+        std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
+        let gate = Gate::auto(&dir).expect("gate");
+        for (name, request) in field_attacks(0x51A7_1200) {
+            let Screen::Blocked { outcome, .. } = screen_message(&gate, &request) else {
+                panic!("field case {name} was forwarded");
+            };
+            let reason = outcome.blocking_summary();
+            assert!(
+                reason.starts_with("argument: field `"),
+                "field case {name}: {reason}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn control_requests_are_benign_and_allowed_by_the_gate() {
         let dir = std::env::temp_dir().join(format!("qat-wargame-controls-{}", Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).expect("create dirs");
         std::fs::write(dir.join("notes").join("todo.txt"), "note\n").expect("write note");
         let gate = Gate::auto(&dir).expect("gate");
-        for (name, request) in control_requests() {
+        for (name, request) in control_requests().into_iter().chain(field_controls()) {
             let screen = screen_message(&gate, &request);
             assert!(
                 matches!(screen, Screen::Forward(_)),

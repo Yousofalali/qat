@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -26,10 +27,13 @@ SERVER = ROOT / "mcp" / "qat_mcp_server.py"
 
 
 def find_qat() -> str:
-    for p in (ROOT / "target" / "release" / "qat.exe", ROOT / "target" / "debug" / "qat.exe",
-              ROOT / "dist" / "qat" / "qat.exe", ROOT / "target" / "release" / "qat"):
-        if p.exists():
-            return str(p)
+    names = ("qat.exe", "qat") if os.name == "nt" else ("qat", "qat.exe")
+    candidates = [ROOT / name for name in names]
+    for folder in (ROOT / "target" / "release", ROOT / "target" / "debug", ROOT / "dist" / "qat"):
+        candidates.extend(folder / name for name in names)
+    for path in candidates:
+        if path.exists():
+            return str(path)
     return "qat"
 
 

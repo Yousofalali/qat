@@ -1,6 +1,6 @@
 {
   "name": "@yousofalali/qat-proxy",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Thin zero-dependency npx launcher for the official QAT release binary: resolves qat (or downloads the matching GitHub release), then runs `qat proxy`. Not a reimplementation.",
   "license": "Apache-2.0",
   "author": "Yousof Al-Ali Al-Malkawi",

@@ -1,0 +1,21 @@
+[package]
+name = "qat-scitt-air-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Verifier for SCITT AgentInteractionRecord chains from draft-emirdag-scitt-ai-agent-execution-01"
+repository.workspace = true
+
+[lib]
+name = "qat_scitt_air_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-scitt-air-verify"
+path = "src/main.rs"
+
+[dependencies]
+hex = { workspace = true }
+p256 = { version = "0.14", features = ["ecdsa"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }

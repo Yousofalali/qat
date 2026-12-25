@@ -9,13 +9,35 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
-## [Unreleased]
+## [2.5.0] - 2026-12-25
 
+- **`qat wrap`** — puts `qat proxy --auto-scope` in front of the MCP servers of Claude, Cursor, VS Code, Copilot and Gemini CLI, with a private backup. `qat wrap --undo` takes back only what `qat wrap` wrote and keeps what was changed in the file since. See [docs/WRAP.md](docs/WRAP.md).
+- **Security: files with passwords and keys** — `--auto-scope` handed out every file of the workspace, also `.env`, private keys and credential files. It now refuses them by name, also through links, encodings and file patterns of a search. A search over a whole folder can still show a line of such a file.
+- **Linux: starts on older systems** — the program needed a library that only systems as new as Ubuntu 24.04 have, for optional local models. It is now opened only when such a model is present, so `qat` starts on Ubuntu 22.04 and Debian 12 as well. With a local model on Linux, install ONNX Runtime yourself or set `ORT_DYLIB_PATH`.
+- **Security: encoded backslashes on Linux** — a path such as `..%5csecret.txt` was read as an ordinary file name on Linux and is now read as a step out of the folder, as on Windows.
+- **Hidden targets** — base64, HTML entities and lists of byte numbers are undone before a field is judged.
+- **Windows one-line install keeps your window open** — `irm ... | iex` ended the PowerShell session it was typed into, also when the install had failed and the message could not be read any more.
+- **`qat doctor` names real NPUs only** — every device with "input" in its name was listed as an NPU.
+- **Security: second targets in other fields** — `qat proxy` read the target of a `tools/call` only from the path, url and host fields it knew by name. A call that named an allowed file or address there could carry a forbidden one in any other field (`output`, `to`, `data`, `command`, also nested or in a list) to the tool. The gate now looks at every string of a call: a recognisable path, address or command outside the scope, or a second target, denies it, and the reason names the field. Ordinary text passes. Calls that name two different targets, or a file name or host in a field of its own, are refused where they passed before, also some harmless ones, such as a mail address as a filter in `from`.
+- **Security: one reading per call** — a line with a repeated JSON key, or with a member that differs from a known one only in case, is refused. `evil.example/?x=://localhost` is no longer read as `localhost`, `file://localhost/...` is no longer a loopback address, and `~`, `$VAR`, `%VAR%` and network shares are no longer taken for names in the workspace.
+- **Security: `localhost` counts only for web and database addresses** — `unix://localhost/...`, `smb://localhost/...` and `gopher://localhost/...` reach files, sockets or other programs of this computer and are no longer read as a local web server.
+- **Security: a damaged list of deny rules stops the proxy** — when the rules of applied capsules could not be read, `qat proxy` went on without them. It now says which file is damaged and does not start.
+- **`--auto-scope` lasts as long as the session** — every call was refused once the proxy had run for an hour, because its own token had ended. It now gets the next one. A token file you signed still ends when it says so.
+- **War game field cases** — every `qat wargame` also replays fixed calls with a second target in known, invented, nested and listed fields, and ordinary calls that must pass; `--child` sends such calls to the real child. The seeded vectors and their digest are unchanged.
+- **Licence texts of all Rust crates** — every package now carries them in `licenses/rust-crates.txt`; the list in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) is up to date again.
+- **Arabic file names** — a path argument may hold plain Arabic letters and digits, also under `--auto-scope`. Presentation forms, the tatweel, vowel signs, direction marks and all other scripts are still refused.
+- **`qat proof verify`** — the output has a `trust` line that says when no expected public key was given.
+- **Contributor magnet** — `CONTRIBUTING.md` first-PR tracks, root `ROADMAP.md` and `SECURITY.md`, `docs/GOOD_FIRST_ISSUES.md`, Hall of Proof board, and GitHub issue forms for policy rules, adapters, bypass tests, and bug reports.
 - **Install and release packaging** — one-line installers for Linux, macOS and Windows; Docker image runs as a non-root user; GitHub Action writes a JSON verification receipt; tagged releases publish `CHECKSUMS.txt` beside `SHA256SUMS.txt` and add Linux arm64 plus macOS CLI tarballs.
 - **Package metadata** — workspace authors, homepage `https://qat.steadywrk.app`, Apache-2.0 licence, and matching npm/PyPI/CITATION fields.
 - **README 90-second proof** — the Windows path now states that `qat.exe` needs the Microsoft Visual C++ 2015–2022 x64 Redistributable before it will start.
 - **Report claim scan** — `docs/report-2026.html` no longer prints unbacked conformance timing, ledger-record, or case-ratio figures.
 - **Recorded bench run** — a new Windows recorded run pins the current fixture lock. The claim register cites that run [QATT-0001]. The earlier published run is retained and was not edited.
+- **Attestation verify without a GitHub login** — `docs/INSTALL.md` and `docs/RELEASE.md` document the public attestation-bundle commands. `gh attestation verify --repo` and `gh attestation download` exit 4 when `gh` is not logged in.
+- **Leaderboard ProofBench links** — `docs/leaderboard.html` now points at the repository files on GitHub. The previous `../bench/proofbench/` links returned 404 on the docs site, which publishes `docs/` only.
+- **Uninstall keeps `%USERPROFILE%\.qat` on purpose** — the Windows uninstaller now says that the ledger and signing keys in that folder were kept. Silent uninstall still keeps the folder and shows no message.
+- **HUD window on a small display** — the Windows HUD now clamps its initial size and position to the monitor work area, and the minimum size cannot exceed that work area. A small display no longer clips the default window.
+- **`qat doctor` on a fresh install** — `wasm32-wasip2` is an optional warning, so a machine without the Rust Wasm target can still exit 0 when the ledger verifies. WSL is reported available only when `wsl --status` exits 0 and a status line ends with default version `1` or `2`, including when Windows localizes the label.
 
 ## [2.4.0] - 2026-12-20
 

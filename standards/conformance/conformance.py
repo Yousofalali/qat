@@ -296,6 +296,14 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         fh.write("\n")
 
 
+def shown(path: Any, root: Any) -> str:
+    """The path as the report shows it: relative to the repository, never the folders of this computer."""
+    try:
+        return Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
 def main(argv: list[str] | None = None) -> int:
     script_dir = Path(__file__).resolve().parent
     repo_default = script_dir.parents[1]
@@ -319,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
         "schema": REPORT_SCHEMA,
         "tool": {"name": TOOL_NAME, "version": TOOL_VERSION},
         "generated_at": utc_now(),
-        "manifest": {"path": str(manifest_path), "sha256": None, "schema": None, "version": None, "date": None},
+        "manifest": {"path": shown(manifest_path, args.repo_root), "sha256": None, "schema": None, "version": None, "date": None},
         "verifier": {},
         "environment": {
             "platform": platform.platform(),

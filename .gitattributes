@@ -15,3 +15,8 @@ crates/qat-cli/tests/fixtures/*.qat-proof -text
 crates/qat-cli/tests/fixtures/*.wasm -text
 # Third-party notice texts are recorded by SHA-256; keep their exact bytes.
 tools/zword.THIRD-PARTY-NOTICES.txt -text
+packaging/notices/rust-crates.txt text eol=lf
+# Shell scripts must keep LF: bash stops at a carriage return.
+*.sh text eol=lf
+# The conformance manifest pins this file by SHA-256.
+docs/wasm/verify_shim.js text eol=lf

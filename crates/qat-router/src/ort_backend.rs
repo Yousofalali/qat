@@ -284,16 +284,60 @@ pub fn directml_build_supported() -> bool {
 static SHARED_ENVIRONMENT: OnceLock<Result<Environment, String>> = OnceLock::new();
 
 /// Get the process-wide ONNX Runtime environment, creating it on first use.
-pub(crate) fn create_environment() -> Result<Environment, String> {
+///
+/// On Linux the runtime is a separate shared library. It is opened only when
+/// `model_dir` holds a model, so a machine without models or without the
+/// library loses nothing but the optional local models.
+pub(crate) fn create_environment(model_dir: &Path) -> Result<Environment, String> {
+    #[cfg(target_os = "linux")]
+    if !has_local_model(model_dir) {
+        return Err(NO_LOCAL_MODEL.to_string());
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = model_dir;
     SHARED_ENVIRONMENT
         .get_or_init(|| {
-            ort::init()
+            environment_builder()?
                 .with_name("qat-router")
                 .with_telemetry(false)
                 .build()
                 .map_err(|error| format!("ONNX Runtime environment initialisation failed: {error}"))
         })
         .clone()
+}
+
+/// Reason reported on Linux when there is no model to load.
+#[cfg(target_os = "linux")]
+pub(crate) const NO_LOCAL_MODEL: &str = "not opened, because no local model is installed";
+
+#[cfg(target_os = "linux")]
+fn has_local_model(model_dir: &Path) -> bool {
+    [
+        EMBEDDING_MODEL_FILE,
+        ANOMALY_MODEL_FILE,
+        WHISPER_ENCODER_FILE,
+        WHISPER_DECODER_FILE,
+    ]
+    .iter()
+    .any(|file| model_dir.join(file).is_file())
+}
+
+#[cfg(target_os = "linux")]
+fn environment_builder() -> Result<ort::environment::EnvironmentBuilder, String> {
+    let library = std::env::var_os("ORT_DYLIB_PATH")
+        .filter(|path| !path.is_empty())
+        .map_or_else(|| PathBuf::from("libonnxruntime.so"), PathBuf::from);
+    ort::init_from(&library).map_err(|error| {
+        format!(
+            "local models need ONNX Runtime 1.{} or newer; install it or set ORT_DYLIB_PATH to its libonnxruntime.so: {error}",
+            ort::MINOR_VERSION
+        )
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn environment_builder() -> Result<ort::environment::EnvironmentBuilder, String> {
+    Ok(ort::init())
 }
 
 fn session_io_names(session: &Session) -> (Vec<String>, Vec<String>) {

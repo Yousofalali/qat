@@ -1,17 +1,20 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Start here — good first issues
-    url: https://github.com/Yousofalali/qat/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
-    about: Six scoped on-ramps — tampered-signature vector, Arabic PRIVACY translation, registry manifest, glossary, problem→solution map, ProofBench entry.
-  - name: Read CONTRIBUTING.md first
+  - name: First PR in minutes — CONTRIBUTING.md
     url: https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md
-    about: Dev setup, required gates, claim rules, DCO sign-off and PR standards.
-  - name: Call for review — issue #1
-    url: https://github.com/Yousofalali/qat/issues/1
-    about: Tell us what would make the proof more checkable, or where the claims outrun the evidence.
+    about: Setup commands and the three tracks — policy rule, framework adapter, red-team bypass.
+  - name: Good first issues
+    url: https://github.com/Yousofalali/qat/blob/main/docs/GOOD_FIRST_ISSUES.md
+    about: Fifteen scoped starter tasks spanning MCP, wrap clients, adapters, verifiers, and compliance packs.
+  - name: Public roadmap
+    url: https://github.com/Yousofalali/qat/blob/main/ROADMAP.md
+    about: What v2.5 and v3.0 are for. Unbuilt items stay marked not claimed.
+  - name: QAT site
+    url: https://qat.steadywrk.app
+    about: Canonical project URL.
   - name: Security vulnerability — private report
     url: https://github.com/Yousofalali/qat/security/advisories/new
-    about: Do not open a public issue for a vulnerability. Use private vulnerability reporting (see SECURITY.md).
-  - name: Sponsorship
-    url: https://steadywrk.app/contact?subject=QAT%20sponsorship
-    about: Community Backer, Compute/Hardware Partner, Sovereign/Enterprise Founding Sponsor — see SPONSORS.md.
+    about: Do not open a public issue for a live vulnerability. See SECURITY.md.
+  - name: Hall of Proof
+    url: https://github.com/Yousofalali/qat/blob/main/docs/HALL_OF_PROOF.md
+    about: Credit for merged adversarial tests. Live findings stay in private reporting.

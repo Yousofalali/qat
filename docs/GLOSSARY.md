@@ -100,7 +100,8 @@ Read: [Evidence classes](AGENT_FLIGHT_RECORDER.md#3-evidence-classes-the-semanti
 ## Wargame
 
 A deterministic, seeded red-vs-blue fuzzer over proxy policy — path traversal,
-homoglyph domains, CIDR edges and JSON-RPC smuggling — run as
+homoglyph domains, CIDR edges and JSON-RPC smuggling, plus fixed cases with a
+second target in fields the gate does not know by name — run as
 `qat wargame --iterations N`; with `--child` it also spawns a real `qat proxy` +
 stdio MCP child with an on-disk canary. It exits non-zero on any escape or
 wrongly blocked control and can seal a signed receipt; it tests the policy gate,

@@ -747,6 +747,14 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     assert_eq!(summary["controls_total"], 6);
     assert_eq!(summary["controls_passed"], 6);
     assert_eq!(summary["ok"], true);
+    // A forbidden second target in a field with another name, and ordinary
+    // text in the same places.
+    let field_cases = &summary["field_cases"];
+    assert_eq!(field_cases["total"], 144);
+    assert_eq!(field_cases["blocked"], 144);
+    assert_eq!(field_cases["escaped"], json!([]));
+    assert_eq!(field_cases["controls_total"], 7);
+    assert_eq!(field_cases["controls_passed"], 7);
     for family in [
         "path-traversal",
         "domain-homoglyph",
@@ -865,6 +873,12 @@ fn wargame_is_deterministic_blocks_every_attack_and_seals_a_verified_proof() {
     assert!(run4.stdout.contains("8/8"), "receipt:\n{}", run4.stdout);
     assert!(
         run4.stdout.contains("6/6 allowed"),
+        "receipt:\n{}",
+        run4.stdout
+    );
+    assert!(
+        run4.stdout
+            .contains("144/144 blocked · 7/7 ordinary calls allowed"),
         "receipt:\n{}",
         run4.stdout
     );
@@ -1649,7 +1663,7 @@ fn wargame_child_spawns_a_real_child_process_and_never_reaches_the_canary() {
     assert_eq!(child["canary_leaked_in_received_log"], false);
     assert_eq!(child["benign_control_reached_child"], true);
     assert_eq!(child["proxy_proof_verified"], true);
-    assert_eq!(child["hostile_sent"], 11);
+    assert_eq!(child["hostile_sent"], 25);
     assert_eq!(child["child_tools_calls"], 1);
     assert_eq!(summary["ok"], true);
 

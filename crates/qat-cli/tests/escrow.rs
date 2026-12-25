@@ -64,6 +64,26 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Run {
     }
 }
 
+/// Run `qat` with an isolated `--home`.
+///
+/// Escrow commands that omit `--home` open the process default ledger
+/// (`QAT_HOME` or `~/.qat`). `cargo test` runs these cases in parallel, and on
+/// Windows that shared SQLite file returns `database is locked` even though
+/// each case already has its own temporary directory for escrow files.
+fn run_escrow<S: AsRef<OsStr>>(home: &Path, args: &[S]) -> Run {
+    let output = Command::new(env!("CARGO_BIN_EXE_qat"))
+        .args(args)
+        .arg("--home")
+        .arg(home)
+        .output()
+        .expect("spawn qat binary");
+    Run {
+        status: output.status,
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
+}
+
 fn p(path: &Path) -> &str {
     path.to_str().expect("temporary path is valid UTF-8")
 }
@@ -125,6 +145,7 @@ fn reasons_text(report: &Value) -> String {
 fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     let dir = tempfile::tempdir().expect("tempdir");
     let root = dir.path();
+    let home = root.join("qat-home");
     let (payload_path, payload_bytes) = write_dummy_payload(root, "payload.bin");
     let payload_sha = sha256_hex(&payload_bytes);
     let escrow_path = root.join("escrow.json");
@@ -144,19 +165,22 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     .to_string();
 
     // --- lock -----------------------------------------------------------
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        &policy,
-        "--out",
-        p(&escrow_path),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            &policy,
+            "--out",
+            p(&escrow_path),
+            "--json",
+        ],
+    );
     lock.ok("qat escrow lock");
     let lock_json = lock.json();
     assert_eq!(lock_json["ok"], true);
@@ -186,19 +210,22 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     );
 
     // --- check: happy path ---------------------------------------------
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_path),
-        "--proof",
-        p(&proof_path),
-        "--out",
-        p(&release_path),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_path),
+            "--proof",
+            p(&proof_path),
+            "--out",
+            p(&release_path),
+            "--json",
+        ],
+    );
     check.ok("qat escrow check (wargame proof)");
     let report = check.json();
     assert_eq!(report["ok"], true);
@@ -259,17 +286,20 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     assert_eq!(escrow_released["last_check"]["proof_head"], head);
 
     // --- check again: idempotent replay, same receipt --------------------
-    let again = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_path),
-        "--proof",
-        p(&proof_path),
-        "--json",
-    ]);
+    let again = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_path),
+            "--proof",
+            p(&proof_path),
+            "--json",
+        ],
+    );
     again.ok("idempotent qat escrow check");
     let again_json = again.json();
     assert_eq!(again_json["ok"], true);
@@ -279,23 +309,29 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     assert_eq!(again_json["release"]["released_at"], release["released_at"]);
 
     // --- human output -----------------------------------------------------
-    let human = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_path),
-        "--proof",
-        p(&proof_path),
-    ]);
+    let human = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_path),
+            "--proof",
+            p(&proof_path),
+        ],
+    );
     human.ok("human escrow check replay");
     assert!(human.stdout.contains("ESCROW RELEASE"));
     assert!(human.stdout.contains(&release_hash));
     assert!(!human.stdout.contains("not a real secret"));
 
     // --- status -----------------------------------------------------------
-    let status = run(&["escrow", "status", "--escrow", p(&escrow_path), "--json"]);
+    let status = run_escrow(
+        &home,
+        &["escrow", "status", "--escrow", p(&escrow_path), "--json"],
+    );
     status.ok("qat escrow status --json");
     let status_json = status.json();
     assert_eq!(status_json["escrow"]["state"], "released");
@@ -307,7 +343,7 @@ fn wargame_proof_releases_escrow_and_recheck_is_idempotent() {
     assert!(!status.stdout.contains("not a real secret"));
     assert!(!status.stdout.contains("content_base64"));
 
-    let status_human = run(&["escrow", "status", "--escrow", p(&escrow_path)]);
+    let status_human = run_escrow(&home, &["escrow", "status", "--escrow", p(&escrow_path)]);
     status_human.ok("qat escrow status");
     assert!(status_human.stdout.contains("RELEASED"));
     assert!(status_human.stdout.contains(&release_hash));
@@ -413,32 +449,38 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
 
     // Policy A: require zero denied calls -> the four blocked demo calls fail it.
     let escrow_a = root.join("escrow-deny.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        r#"{"require_zero_denied_calls":true,"min_observed_receipts":1}"#,
-        "--expected-proof-head",
-        &demo_head,
-        "--out",
-        p(&escrow_a),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            r#"{"require_zero_denied_calls":true,"min_observed_receipts":1}"#,
+            "--expected-proof-head",
+            &demo_head,
+            "--out",
+            p(&escrow_a),
+            "--json",
+        ],
+    );
     lock.ok("lock deny-policy escrow");
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--escrow",
-        p(&escrow_a),
-        "--proof",
-        p(&demo_proof),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--escrow",
+            p(&escrow_a),
+            "--proof",
+            p(&demo_proof),
+            "--json",
+        ],
+    );
     check.failed("demo proof must not satisfy require_zero_denied_calls");
     let report = check.json();
     assert_eq!(report["ok"], false);
@@ -465,32 +507,38 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
 
     // Policy B: require zero out-of-scope calls -> the same demo proof fails too.
     let escrow_b = root.join("escrow-scope.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        r#"{"require_zero_out_of_scope":true,"min_observed_receipts":1}"#,
-        "--expected-proof-head",
-        &demo_head,
-        "--out",
-        p(&escrow_b),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            r#"{"require_zero_out_of_scope":true,"min_observed_receipts":1}"#,
+            "--expected-proof-head",
+            &demo_head,
+            "--out",
+            p(&escrow_b),
+            "--json",
+        ],
+    );
     lock.ok("lock out-of-scope-policy escrow");
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--escrow",
-        p(&escrow_b),
-        "--proof",
-        p(&demo_proof),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--escrow",
+            p(&escrow_b),
+            "--proof",
+            p(&demo_proof),
+            "--json",
+        ],
+    );
     check.failed("demo proof must not satisfy require_zero_out_of_scope");
     let report = check.json();
     assert_eq!(report["ok"], false);
@@ -509,6 +557,7 @@ fn demo_proof_with_blocks_keeps_escrow_locked() {
 fn tampered_wargame_proof_is_rejected_without_release() {
     let dir = tempfile::tempdir().expect("tempdir");
     let root = dir.path();
+    let home = root.join("qat-home");
     let (payload_path, _) = write_dummy_payload(root, "tamper-payload.bin");
     let policy = json!({
         "min_observed_receipts": 1,
@@ -516,19 +565,22 @@ fn tampered_wargame_proof_is_rejected_without_release() {
     })
     .to_string();
     let escrow_path = root.join("escrow.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "settlement",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        &policy,
-        "--out",
-        p(&escrow_path),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "settlement",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            &policy,
+            "--out",
+            p(&escrow_path),
+            "--json",
+        ],
+    );
     lock.ok("lock before tamper check");
 
     // Flip the last hex digit of bundle_hash; the signature/hash check must fail.
@@ -543,17 +595,20 @@ fn tampered_wargame_proof_is_rejected_without_release() {
     let tampered_path = root.join("tampered.qat-proof");
     fs::write(&tampered_path, tampered).expect("write tampered proof");
 
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_path),
-        "--proof",
-        p(&tampered_path),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_path),
+            "--proof",
+            p(&tampered_path),
+            "--json",
+        ],
+    );
     check.failed("tampered proof must be rejected");
     let report = check.json();
     assert_eq!(report["ok"], false);
@@ -582,6 +637,7 @@ fn tampered_wargame_proof_is_rejected_without_release() {
 fn policy_failures_keep_escrow_locked_with_exact_reasons() {
     let dir = tempfile::tempdir().expect("tempdir");
     let root = dir.path();
+    let home = root.join("qat-home");
     let (payload_path, _) = write_dummy_payload(root, "policy-payload.bin");
     let proof_path = wargame_proof();
     let proof_head = wargame_json()["snapshot"]["head"]
@@ -616,32 +672,38 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
 
     for (index, (label, policy, needle)) in cases.iter().enumerate() {
         let escrow_path = root.join(format!("escrow-policy-{index}.json"));
-        let lock = run(&[
-            "escrow",
-            "lock",
-            "--kind",
-            "token",
-            "--payload-file",
-            p(&payload_path),
-            "--policy",
-            policy,
-            "--expected-proof-head",
-            &proof_head,
-            "--out",
-            p(&escrow_path),
-            "--json",
-        ]);
+        let lock = run_escrow(
+            &home,
+            &[
+                "escrow",
+                "lock",
+                "--kind",
+                "token",
+                "--payload-file",
+                p(&payload_path),
+                "--policy",
+                policy,
+                "--expected-proof-head",
+                &proof_head,
+                "--out",
+                p(&escrow_path),
+                "--json",
+            ],
+        );
         lock.ok(&format!("lock ({label})"));
-        let check = run(&[
-            "escrow",
-            "check",
-            "--allow-embedded-key",
-            "--escrow",
-            p(&escrow_path),
-            "--proof",
-            p(&proof_path),
-            "--json",
-        ]);
+        let check = run_escrow(
+            &home,
+            &[
+                "escrow",
+                "check",
+                "--allow-embedded-key",
+                "--escrow",
+                p(&escrow_path),
+                "--proof",
+                p(&proof_path),
+                "--json",
+            ],
+        );
         check.failed(&format!("check must fail ({label})"));
         let report = check.json();
         assert_eq!(report["ok"], false, "ok for {label}");
@@ -664,22 +726,26 @@ fn policy_failures_keep_escrow_locked_with_exact_reasons() {
 fn commitment_only_revoke_and_terminal_states() {
     let dir = tempfile::tempdir().expect("tempdir");
     let root = dir.path();
+    let home = root.join("qat-home");
     let proof_path = wargame_proof();
 
     // --- commitment-only lock and release ---------------------------------
     let escrow_a = root.join("escrow-commit.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "settlement",
-        "--no-payload",
-        "--policy",
-        r#"{"min_observed_receipts":135,"grader":{"kind":"wargame_escapes_zero"}}"#,
-        "--out",
-        p(&escrow_a),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "settlement",
+            "--no-payload",
+            "--policy",
+            r#"{"min_observed_receipts":135,"grader":{"kind":"wargame_escapes_zero"}}"#,
+            "--out",
+            p(&escrow_a),
+            "--json",
+        ],
+    );
     lock.ok("commitment-only lock");
     let locked = lock.json();
     assert_eq!(locked["escrow"]["payload"]["sha256"], Value::Null);
@@ -689,17 +755,20 @@ fn commitment_only_revoke_and_terminal_states() {
     assert!(!raw.contains("content_base64"));
     assert!(!raw.contains("not a real secret"));
 
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_a),
-        "--proof",
-        p(&proof_path),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_a),
+            "--proof",
+            p(&proof_path),
+            "--json",
+        ],
+    );
     check.ok("commitment-only check");
     let report = check.json();
     assert_eq!(report["ok"], true);
@@ -708,35 +777,44 @@ fn commitment_only_revoke_and_terminal_states() {
     assert_eq!(report["release"]["proof_records"], 135);
 
     // A released escrow is terminal: revoke is refused.
-    let revoke_released = run(&["escrow", "revoke", "--escrow", p(&escrow_a), "--json"]);
+    let revoke_released = run_escrow(
+        &home,
+        &["escrow", "revoke", "--escrow", p(&escrow_a), "--json"],
+    );
     revoke_released.failed("revoke must refuse a released escrow");
     assert!(revoke_released.stderr.contains("already released"));
     assert_eq!(read_json(&escrow_a)["state"], "released");
 
     // --- revoke a locked escrow, then check must refuse -------------------
     let escrow_b = root.join("escrow-revoke.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "approval",
-        "--no-payload",
-        "--policy",
-        r#"{"min_observed_receipts":1}"#,
-        "--out",
-        p(&escrow_b),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "approval",
+            "--no-payload",
+            "--policy",
+            r#"{"min_observed_receipts":1}"#,
+            "--out",
+            p(&escrow_b),
+            "--json",
+        ],
+    );
     lock.ok("lock revocable escrow");
-    let revoke = run(&[
-        "escrow",
-        "revoke",
-        "--escrow",
-        p(&escrow_b),
-        "--reason",
-        "operator cancelled the deal",
-        "--json",
-    ]);
+    let revoke = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "revoke",
+            "--escrow",
+            p(&escrow_b),
+            "--reason",
+            "operator cancelled the deal",
+            "--json",
+        ],
+    );
     revoke.ok("qat escrow revoke");
     let revoked = revoke.json();
     assert_eq!(revoked["escrow"]["state"], "revoked");
@@ -746,17 +824,20 @@ fn commitment_only_revoke_and_terminal_states() {
     );
     assert!(revoked["escrow"]["revoked_at"].as_str().is_some());
 
-    let check = run(&[
-        "escrow",
-        "check",
-        "--allow-embedded-key",
-        "--allow-unbound-proof",
-        "--escrow",
-        p(&escrow_b),
-        "--proof",
-        p(&proof_path),
-        "--json",
-    ]);
+    let check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--allow-embedded-key",
+            "--allow-unbound-proof",
+            "--escrow",
+            p(&escrow_b),
+            "--proof",
+            p(&proof_path),
+            "--json",
+        ],
+    );
     check.failed("check must refuse a revoked escrow");
     let report = check.json();
     assert_eq!(report["ok"], false);
@@ -768,12 +849,18 @@ fn commitment_only_revoke_and_terminal_states() {
     assert!(after["release"].is_null());
 
     // Revoke is idempotent.
-    let revoke_again = run(&["escrow", "revoke", "--escrow", p(&escrow_b), "--json"]);
+    let revoke_again = run_escrow(
+        &home,
+        &["escrow", "revoke", "--escrow", p(&escrow_b), "--json"],
+    );
     revoke_again.ok("idempotent revoke");
     assert_eq!(revoke_again.json()["escrow"]["state"], "revoked");
 
     // status reports the revoked state.
-    let status = run(&["escrow", "status", "--escrow", p(&escrow_b), "--json"]);
+    let status = run_escrow(
+        &home,
+        &["escrow", "status", "--escrow", p(&escrow_b), "--json"],
+    );
     status.ok("status revoked");
     assert_eq!(status.json()["escrow"]["state"], "revoked");
 }
@@ -794,6 +881,9 @@ fn proof_verify_pins_public_key_and_rejects_a_wrong_key() {
     assert_eq!(report["key_pinned"], true);
     assert_eq!(report["pinned_public_key"], key);
     assert_eq!(report["records"], 135);
+    assert!(report["trust"]
+        .as_str()
+        .is_some_and(|trust| trust.starts_with("signed by the expected public key")));
 
     let alias = run(&["proof", "verify", p(&proof), "--pin-key", &key]);
     alias.ok("proof verify with --pin-key alias");
@@ -802,6 +892,20 @@ fn proof_verify_pins_public_key_and_rejects_a_wrong_key() {
     let unpinned = run(&["proof", "verify", p(&proof)]);
     unpinned.ok("unpinned proof verify remains available");
     assert_eq!(unpinned.json()["key_pinned"], false);
+    assert!(
+        unpinned.json()["trust"]
+            .as_str()
+            .is_some_and(|trust| trust.starts_with("no expected public key was given")),
+        "an unpinned check must say that nobody was identified: {}",
+        unpinned.stdout
+    );
+    let receipt = run(&["proof", "verify", p(&proof), "--receipt"]);
+    receipt.ok("unpinned proof verify --receipt");
+    assert!(
+        receipt.stdout.contains("no expected public key was given"),
+        "{}",
+        receipt.stdout
+    );
 
     let wrong = "0".repeat(64);
     let rejected = run(&["proof", "verify", p(&proof), "--public-key", &wrong]);
@@ -817,6 +921,7 @@ fn proof_verify_pins_public_key_and_rejects_a_wrong_key() {
 fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     let dir = tempfile::tempdir().expect("tempdir");
     let root = dir.path();
+    let home = root.join("qat-home");
     let payload_path = root.join("payload.txt");
     fs::write(&payload_path, b"dummy escrow payload, not a real secret").expect("write payload");
     let proof_path = wargame_proof();
@@ -833,34 +938,40 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
 
     // A bound escrow: proof head fixed at lock time.
     let bound = root.join("bound.json");
-    let lock = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        policy,
-        "--expected-proof-head",
-        &head,
-        "--out",
-        p(&bound),
-        "--json",
-    ]);
+    let lock = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            policy,
+            "--expected-proof-head",
+            &head,
+            "--out",
+            p(&bound),
+            "--json",
+        ],
+    );
     lock.ok("lock escrow with --expected-proof-head");
     assert_eq!(lock.json()["escrow"]["expected_proof_head"], head);
 
     // 1. No pinned key and no explicit opt-out: refused before any state change.
-    let unpinned = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&bound),
-        "--proof",
-        p(&proof_path),
-        "--json",
-    ]);
+    let unpinned = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&bound),
+            "--proof",
+            p(&proof_path),
+            "--json",
+        ],
+    );
     unpinned.failed("escrow check without a pinned key must be refused");
     assert!(
         unpinned
@@ -873,17 +984,20 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
 
     // 2. Wrong pinned key: the proof is signed by a different ledger key.
     let wrong = "0".repeat(64);
-    let wrong_key = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&bound),
-        "--proof",
-        p(&proof_path),
-        "--public-key",
-        &wrong,
-        "--json",
-    ]);
+    let wrong_key = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&bound),
+            "--proof",
+            p(&proof_path),
+            "--public-key",
+            &wrong,
+            "--json",
+        ],
+    );
     wrong_key.failed("escrow check with the wrong pinned key must be refused");
     assert_eq!(wrong_key.json()["ok"], false);
     assert_eq!(read_json(&bound)["state"], "locked");
@@ -894,33 +1008,39 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     let other_head = "a".repeat(64);
     assert_ne!(other_head, head);
     let other = root.join("other-head.json");
-    let lock_other = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        policy,
-        "--expected-proof-head",
-        &other_head,
-        "--out",
-        p(&other),
-        "--json",
-    ]);
+    let lock_other = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            policy,
+            "--expected-proof-head",
+            &other_head,
+            "--out",
+            p(&other),
+            "--json",
+        ],
+    );
     lock_other.ok("lock escrow bound to a different head");
-    let mismatch = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&other),
-        "--proof",
-        p(&proof_path),
-        "--public-key",
-        &key,
-        "--json",
-    ]);
+    let mismatch = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&other),
+            "--proof",
+            p(&proof_path),
+            "--public-key",
+            &key,
+            "--json",
+        ],
+    );
     mismatch.failed("proof whose head differs from expected_proof_head must not release");
     let mismatch_report = mismatch.json();
     assert_eq!(mismatch_report["ok"], false);
@@ -933,47 +1053,56 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     // 4. Unbound escrow (no expected head): refused without the explicit
     //    --allow-unbound-proof opt-out, even with the correct pinned key.
     let unbound = root.join("unbound.json");
-    let lock_unbound = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        policy,
-        "--out",
-        p(&unbound),
-        "--json",
-    ]);
+    let lock_unbound = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            policy,
+            "--out",
+            p(&unbound),
+            "--json",
+        ],
+    );
     lock_unbound.ok("lock escrow without --expected-proof-head");
-    let unbound_check = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&unbound),
-        "--proof",
-        p(&proof_path),
-        "--public-key",
-        &key,
-        "--json",
-    ]);
+    let unbound_check = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&unbound),
+            "--proof",
+            p(&proof_path),
+            "--public-key",
+            &key,
+            "--json",
+        ],
+    );
     unbound_check.failed("unbound escrow must not release by default");
     assert!(reasons_text(&unbound_check.json()).contains("no expected_proof_head binding"));
     assert_eq!(read_json(&unbound)["state"], "locked");
 
     // 5. Correct pinned key + matching expected head: release.
-    let released = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&bound),
-        "--proof",
-        p(&proof_path),
-        "--public-key",
-        &key,
-        "--json",
-    ]);
+    let released = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&bound),
+            "--proof",
+            p(&proof_path),
+            "--public-key",
+            &key,
+            "--json",
+        ],
+    );
     released.ok("bound escrow releases under the pinned key");
     let report = released.json();
     assert_eq!(report["ok"], true);
@@ -983,67 +1112,79 @@ fn escrow_check_requires_a_pinned_key_and_an_expected_proof_head_binding() {
     assert_eq!(report["release"]["proof_head"], head);
 
     // 6. --pin-key alias on idempotent replay.
-    let replay = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&bound),
-        "--proof",
-        p(&proof_path),
-        "--pin-key",
-        &key,
-        "--json",
-    ]);
+    let replay = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&bound),
+            "--proof",
+            p(&proof_path),
+            "--pin-key",
+            &key,
+            "--json",
+        ],
+    );
     replay.ok("idempotent recheck with --pin-key alias");
     assert_eq!(replay.json()["idempotent"], true);
 
     // 7. Explicit --allow-embedded-key opt-out still exists, but only with a
     //    bound escrow (the binding is checked independently of key pinning).
     let embedded = root.join("embedded.json");
-    let lock_embedded = run(&[
-        "escrow",
-        "lock",
-        "--kind",
-        "token",
-        "--payload-file",
-        p(&payload_path),
-        "--policy",
-        policy,
-        "--expected-proof-head",
-        &head,
-        "--out",
-        p(&embedded),
-        "--json",
-    ]);
+    let lock_embedded = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "lock",
+            "--kind",
+            "token",
+            "--payload-file",
+            p(&payload_path),
+            "--policy",
+            policy,
+            "--expected-proof-head",
+            &head,
+            "--out",
+            p(&embedded),
+            "--json",
+        ],
+    );
     lock_embedded.ok("lock third bound escrow");
-    let allowed_embedded = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&embedded),
-        "--proof",
-        p(&proof_path),
-        "--allow-embedded-key",
-        "--json",
-    ]);
+    let allowed_embedded = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&embedded),
+            "--proof",
+            p(&proof_path),
+            "--allow-embedded-key",
+            "--json",
+        ],
+    );
     allowed_embedded.ok("explicit --allow-embedded-key opt-out");
     let embedded_report = allowed_embedded.json();
     assert_eq!(embedded_report["ok"], true);
     assert_eq!(embedded_report["key_pinned"], false);
 
     // 8. --allow-unbound-proof explicitly opts out of the head binding.
-    let unbound_optout = run(&[
-        "escrow",
-        "check",
-        "--escrow",
-        p(&unbound),
-        "--proof",
-        p(&proof_path),
-        "--public-key",
-        &key,
-        "--allow-unbound-proof",
-        "--json",
-    ]);
+    let unbound_optout = run_escrow(
+        &home,
+        &[
+            "escrow",
+            "check",
+            "--escrow",
+            p(&unbound),
+            "--proof",
+            p(&proof_path),
+            "--public-key",
+            &key,
+            "--allow-unbound-proof",
+            "--json",
+        ],
+    );
     unbound_optout.ok("explicit --allow-unbound-proof opt-out");
     assert_eq!(unbound_optout.json()["state"], "released");
 }

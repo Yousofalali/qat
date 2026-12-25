@@ -16,7 +16,7 @@ int EnvDimension(const wchar_t* name, int fallback) {
   if (length == 0 || length >= 32) return fallback;
   wchar_t* end = nullptr;
   const long value = std::wcstol(buffer, &end, 10);
-  if (end == buffer || value < 960 || value > 7680) return fallback;
+  if (end == buffer || value < 320 || value > 7680) return fallback;
   return static_cast<int>(value);
 }
 }  // namespace

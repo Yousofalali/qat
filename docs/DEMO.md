@@ -3,7 +3,7 @@
 **QAT v2.2.0 · 2026-12-20 · ~90 seconds, one terminal, no model, no network**
 
 > **Honest state first:** the "Catch the Escape" prompt-injection demo from the launch
-> concept is **not a live LLM demo**; there is no `qat wrap` and no recorded video in
+> concept is **not a live LLM demo**, and there is no recorded video in
 > the repository. Since v1.2.0, `qat demo --catch-escape` runs a deterministic 6-call
 > version of it through the same proxy gate (2 allow / 4 blocked). What this page
 > walks is the

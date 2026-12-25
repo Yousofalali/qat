@@ -19,6 +19,9 @@ path = "src/main.rs"
 
 [dependencies]
 base64 = { workspace = true }
+hex = { workspace = true }
+qat-aat-verify = { path = "../qat-aat-verify" }
+qat-scitt-air-verify = { path = "../qat-scitt-air-verify" }
 qat-tracekit-verify = { path = "../qat-tracekit-verify" }
 qat-verify-wasm = { path = "../qat-verify-wasm" }
 serde = { workspace = true }

@@ -233,8 +233,21 @@ fn assert_close(actual: f32, expected: f32, label: &str) {
 // Tests
 // ---------------------------------------------------------------------------
 
+/// Linux opens ONNX Runtime as a separate library. Without `ORT_DYLIB_PATH`
+/// there is none to test against, and the test says so instead of failing.
+fn runtime_missing(test: &str) -> bool {
+    let missing = cfg!(target_os = "linux") && std::env::var_os("ORT_DYLIB_PATH").is_none();
+    if missing {
+        eprintln!("SKIPPED {test}: set ORT_DYLIB_PATH to a libonnxruntime.so to run it");
+    }
+    missing
+}
+
 #[test]
 fn feature_embedding_anomaly_and_whisper_sessions_execute() {
+    if runtime_missing("feature_embedding_anomaly_and_whisper_sessions_execute") {
+        return;
+    }
     let dir = tempfile::tempdir().expect("tempdir");
     write_fixture(
         dir.path(),
@@ -423,6 +436,9 @@ fn feature_embedding_anomaly_and_whisper_sessions_execute() {
 
 #[test]
 fn token_mode_embedding_runs_wordpiece_and_mean_pooling() {
+    if runtime_missing("token_mode_embedding_runs_wordpiece_and_mean_pooling") {
+        return;
+    }
     let dir = tempfile::tempdir().expect("tempdir");
     write_fixture(dir.path(), "embedding.onnx", &token_embedding_model());
     fs::write(
@@ -466,6 +482,9 @@ fn token_mode_embedding_runs_wordpiece_and_mean_pooling() {
 
 #[test]
 fn invalid_model_contract_falls_back_without_failing_construction() {
+    if runtime_missing("invalid_model_contract_falls_back_without_failing_construction") {
+        return;
+    }
     let dir = tempfile::tempdir().expect("tempdir");
     write_fixture(
         dir.path(),

@@ -1,0 +1,15 @@
+This crate implements a local witness for C2SP checkpoints.
+
+The note, checkpoint, cosignature, and witness request formats are the
+public specifications:
+- https://c2sp.org/signed-note
+- https://c2sp.org/tlog-checkpoint
+- https://c2sp.org/tlog-cosignature
+- https://c2sp.org/tlog-witness
+
+The implementation was written from those specifications. It is not a
+port of transparency-dev/witness or of Tracekit.
+
+The checkpoint in testdata/c2sp_checkpoint.public.json is the public
+Tracekit test vector already used by qat-tracekit-verify. It contains
+public keys and signatures only.

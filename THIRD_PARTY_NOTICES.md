@@ -1,16 +1,17 @@
 # QAT Third-Party Notices
 
-**Snapshot:** 2026-12-20 (Asia/Amman; dependency counts refreshed after the
-17:44 security bump). **Derived from:** `Cargo.lock` +
+**Snapshot:** 2026-12-24 for the Rust crates (section 4, appendices A and B),
+2026-12-20 for the rest. **Derived from:** `Cargo.lock` +
 `cargo metadata --locked --format-version 1` (after `cargo fetch --locked`),
 `app/pubspec.lock` +
 the local pub cache, `tools/zword.exe --version` and hashes, and the
 workspace's `ort` feature configuration.
 
 This file summarises the third-party components that QAT links, bundles or
-downloads at build time. It is not the complete licence-text bundle: before
-publishing release artifacts, regenerate the full texts with the procedure
-in section 8 and ship them alongside the binaries. Counts and licence fields
+downloads at build time. The licence texts themselves travel in the `licenses/`
+folder of every package: `rust-crates.txt` and
+`onnxruntime-ThirdPartyNotices.txt`, kept in `packaging/notices/`. Section 8
+says how to make them again. Counts and licence fields
 here are copied from the actual lockfiles and package metadata at the
 snapshot; no licence was guessed and no third-party package was omitted from
 the inventories in the appendices.
@@ -25,8 +26,8 @@ vendored, and their licences are not part of the dependency graph below.
 | Component | Pin / version | Licence | How it reaches the user | Bundled or linked now? |
 | --- | --- | --- | --- | --- |
 | zword executable | 0.2.3, commit `1d2f55fbc66b` | Apache-2.0 | Separate process, `tools/zword.exe` | Yes — bundled; licence at `tools/zword.LICENSE` |
-| Rust crates (third party) | 380 packages from `Cargo.lock` | Per-package (section 4) | Statically linked into QAT Rust binaries | Yes, via the build |
-| QAT workspace Rust crates | 15 packages, version 1.0.0 | Apache-2.0 (BPF C carved out as GPL-2.0-only) | Source; compiled into QAT | Yes — first party |
+| Rust crates (third party) | 435 packages from `Cargo.lock` | Per-package (section 4) | Statically linked into QAT Rust binaries | Yes, via the build |
+| QAT workspace Rust crates | 29 packages, version 2.5.0 | Apache-2.0 (BPF C carved out as GPL-2.0-only) | Source; compiled into QAT | Yes — first party |
 | Flutter SDK / engine | Flutter 3.50.3, Dart 3.14.3 | BSD-3-Clause | Flutter Windows engine DLL + app framework | Yes, in the Flutter app build |
 | Dart packages | 43 lock entries (36 hosted, 6 SDK, 1 path) | Per-package (section 5) | Dart code compiled into the app | Yes, in the Flutter app build |
 | ONNX Runtime | 1.31.0, via `ort` 2.0.0-rc.15 | MIT | Static library linked when `ort` is enabled | Build-time download; linked into `qat-router` consumers |
@@ -37,11 +38,10 @@ vendored, and their licences are not part of the dependency graph below.
 Other first-party and build-time facts:
 
 - Only one third-party executable is bundled: `tools/zword.exe`.
-- `Cargo.lock` has **395** package entries. `cargo metadata` reports
-  **395** packages: **15** workspace members and **380** third-party
-  packages, all sourced from crates.io. None is missing a `license` field;
+- `Cargo.lock` has **464** package entries: **29** workspace members and
+  **435** third-party packages, all sourced from crates.io. None is missing a `license` field;
   there are no git dependencies and no third-party path dependencies.
-- The 15 workspace crates all declare `license = "Apache-2.0"`. Section 7
+- The 29 workspace crates all declare `license = "Apache-2.0"`. Section 7
   records the BPF carve-out.
 - No ONNX model files, fonts, upstream images or logos are tracked in the
   repository.
@@ -206,11 +206,11 @@ are not shipped.
 
 ## 4. Rust crates — summary from `Cargo.lock`
 
-**Method (2026-12-20).** `cargo metadata --locked --format-version 1` was run
+**Method (2026-12-24).** `cargo metadata --locked --format-version 1` was run
 against the workspace after `cargo fetch --locked` (with the crates fetched,
-the same command runs offline); the result reported 395 packages, matching
-the 395 `[[package]]` entries in `Cargo.lock`. 15 are workspace members
-(QAT's own); 380 are third-party packages, all from
+the same command runs offline); the result reported 464 packages, matching
+the 464 `[[package]]` entries in `Cargo.lock`. 29 are workspace members
+(QAT's own); 435 are third-party packages, all from
 `registry+https://github.com/rust-lang/crates.io-index`. Every third-party
 package has a non-empty `license` field; there are no git or path
 third-party dependencies. The table below reproduces the declared licence
@@ -218,40 +218,42 @@ expressions exactly as metadata reports them.
 
 | Declared licence expression | Packages |
 | --- | ---: |
-| `MIT OR Apache-2.0` | 201 |
-| `MIT` | 43 |
-| `Apache-2.0 WITH LLVM-exception` | 33 |
-| `Apache-2.0 OR MIT` | 25 |
+| `MIT OR Apache-2.0` | 212 |
+| `MIT` | 44 |
+| `Apache-2.0 OR MIT` | 41 |
+| `Apache-2.0 WITH LLVM-exception` | 40 |
+| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 25 |
+| `MIT/Apache-2.0` | 18 |
 | `Unicode-3.0` | 18 |
-| `MIT/Apache-2.0` | 16 |
-| `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | 11 |
-| `Apache-2.0` | 5 |
-| `Unlicense OR MIT` | 3 |
+| `Apache-2.0` | 6 |
+| `ISC` | 4 |
 | `BSD-3-Clause` | 3 |
-| `ISC` | 3 |
-| `BSD-2-Clause OR Apache-2.0 OR MIT` | 2 |
-| `Zlib` | 2 |
-| `CDLA-Permissive-2.0` | 2 |
+| `Unlicense OR MIT` | 3 |
 | `Apache-2.0 OR ISC OR MIT` | 2 |
-| `MIT OR Apache-2.0 OR Zlib` | 1 |
-| `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | 1 |
+| `BSD-2-Clause OR Apache-2.0 OR MIT` | 2 |
+| `CDLA-Permissive-2.0` | 2 |
+| `Zlib` | 2 |
 | `(Apache-2.0 OR MIT) AND BSD-3-Clause` | 1 |
+| `(MIT OR Apache-2.0) AND Unicode-3.0` | 1 |
+| `0BSD OR MIT OR Apache-2.0` | 1 |
+| `Apache-2.0 AND ISC` | 1 |
+| `Apache-2.0 OR BSL-1.0` | 1 |
+| `BSD-2-Clause OR MIT OR Apache-2.0` | 1 |
 | `CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception` | 1 |
 | `CC0-1.0 OR MIT-0 OR Apache-2.0` | 1 |
-| `BSD-2-Clause OR MIT OR Apache-2.0` | 1 |
-| `Apache-2.0 OR BSL-1.0` | 1 |
-| `Apache-2.0 AND ISC` | 1 |
-| `(MIT OR Apache-2.0) AND Unicode-3.0` | 1 |
 | `MIT OR Apache-2.0 OR BSD-1-Clause` | 1 |
+| `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | 1 |
+| `MIT OR Apache-2.0 OR Zlib` | 1 |
+| `MIT OR Zlib OR Apache-2.0` | 1 |
 | `Zlib OR Apache-2.0 OR MIT` | 1 |
-| **Total** | **380** |
+| **Total** | **435** |
 
 Review notes (no licence text is inferred beyond the declared field):
 
 - **No GPL, AGPL, SSPL or noncommercial licence is declared.** The only
   copyleft mention is `r-efi 7.2.0` = `MIT OR Apache-2.0 OR
   LGPL-2.1-or-later`; QAT selects the MIT or Apache-2.0 option, not the
-  LGPL option. The release notice should state which option is elected.
+  LGPL option.
 - **AND expressions need all branches honoured:** `encoding_rs 0.8.44`
   (`(Apache-2.0 OR MIT) AND BSD-3-Clause`), `ring 0.17.14`
   (`Apache-2.0 AND ISC`) and `unicode-ident 1.0.27`
@@ -263,8 +265,8 @@ Review notes (no licence text is inferred beyond the declared field):
   `webpki-roots 1.0.12` (root certificate data). Include the licence and
   attribution.
 - **Unlicense / CC0 / BSL-1.0 / Zlib / ISC / BSD** options are permissive;
-  the per-crate full texts must still be included via the generated bundle.
-- `MIT/Apache-2.0` (16 crates) is the legacy Cargo spelling of a dual
+  the per-crate full texts are in `packaging/notices/rust-crates.txt`.
+- `MIT/Apache-2.0` (18 crates) is the legacy Cargo spelling of a dual
   MIT-or-Apache-2.0 grant; treat it as such and include both texts.
 - **Dependency security refresh (17:44).** The final lockfile includes
   `wasmtime 36.0.25`, `curve25519-dalek 5.1.0`, `ed25519-dalek 3.0.0`,
@@ -275,11 +277,10 @@ Review notes (no licence text is inferred beyond the declared field):
   `docs/LICENSE_COMPLIANCE.md` §2.1.
 - This summary uses `license` metadata, not a file-by-file legal review.
   Some crates bundle native code (for example SQLite through
-  `libsqlite3-sys`, cryptography through `ring`) whose own notices are
-  generated from the crate's packaged licence files by `cargo-about`.
-  Run the full notice generator (section 8) before release.
+  `libsqlite3-sys`, cryptography through `ring`); the notices they carry in
+  their top folder are in the collected texts.
 
-The full package-level inventory is in Appendix A. The 15 workspace crates
+The full package-level inventory is in Appendix A. The 29 workspace crates
 in Appendix B are QAT's own; they are not third-party notices.
 
 ## 5. Flutter and Dart dependencies
@@ -332,7 +333,7 @@ Flutter SDK, and 1 local path package (`qat_ffi` → `app/rust_builder`).
 
 ## 7. QAT's own packages and the BPF carve-out
 
-All 15 workspace Cargo packages declare `Apache-2.0` and are listed in
+All 29 workspace Cargo packages declare `Apache-2.0` and are listed in
 Appendix B. One deliberate exception exists at source-file level:
 
 - `crates/qat-ring0-ebpf/bpf/qat_lsm.bpf.c` carries
@@ -360,35 +361,27 @@ Flutter app's `app/rust` package declares `Apache-2.0`; the Dart package
 
 Run these steps from the repository root whenever `Cargo.lock`,
 `app/pubspec.lock`, `tools/zword.*` or the `ort` features change, and before
-every release. Update the snapshot date and counts above. Then pack the
-generated licence texts with the release.
+every release, and update the snapshot date and counts above. The packagers
+copy the texts from `packaging/notices/`.
 
 ### 8.1 Rust licence metadata and full texts
 
 ```powershell
-# 1. Confirm the lockfile and collect metadata offline.
+# 1. Fetch the crates once.
 cargo fetch --locked
-cargo metadata --locked --offline --format-version 1 > cargo-metadata.json
 
-# 2. Recompute the summary and the Appendix A inventory.
-$m  = Get-Content cargo-metadata.json -Raw | ConvertFrom-Json
-$ws = $m.workspace_members
-$ext = $m.packages | Where-Object { $ws -notcontains $_.id }
-"packages=$($m.packages.Count) workspace=$($ws.Count) third_party=$($ext.Count)"
-$ext | Group-Object license | Sort-Object Count -Descending | Format-Table Count, Name
-$ext | Sort-Object name, version | Format-Table name, version, license
+# 2. Write the tables of section 4 and appendices A and B, and collect all
+#    licence texts in packaging/notices/rust-crates.txt. --check only compares.
+python scripts/third_party_notices.py
 
-# 3. Policy and full licence bundle (install once with cargo install):
+# 3. Policy, once a deny.toml exists:
 cargo deny --locked check licenses bans sources
-cargo about generate --fail --locked about.hbs > THIRD_PARTY_LICENSES.html
-cargo cyclonedx --format json --spec-version 1.5 --all > qat.cdx.json
 ```
 
-`cargo-deny`, `cargo-about` and `cargo-cyclonedx` are not configured in this
-snapshot; adding `deny.toml`, `about.toml` and the `about.hbs` template is a
-release-gate task. The policy they must enforce is in
-`docs/LICENSE_COMPLIANCE.md`. Do not mark this file as the full licence
-bundle: attach the generated texts for every crate that ships.
+`cargo-deny` is not configured yet; the policy it must enforce is in
+`docs/LICENSE_COMPLIANCE.md`. The release workflow makes the component list
+(CycloneDX). Crates that carry no licence file of their own are named at the
+top of `rust-crates.txt` with their declared licence.
 
 ### 8.2 Dart / Flutter
 
@@ -452,17 +445,19 @@ package. Update section 3 and the release checklist.
 
 ---
 
-## Appendix A — third-party Rust crates (380)
+## Appendix A — third-party Rust crates (435)
 
 Source: `cargo metadata --locked` / `Cargo.lock`, snapshot
-2026-12-20 (after the 17:44 dependency-security bump). Licence column is the
+2026-12-24. Licence column is the
 crate's declared expression; it is not a substitute for the licence text.
 Workspace members are excluded here and listed in Appendix B.
 
 | Crate | Version | Declared licence expression |
 | --- | --- | --- |
 | `addr2line` | 0.25.1 | Apache-2.0 OR MIT |
+| `adler2` | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
 | `allocator-api2` | 0.2.22 | MIT OR Apache-2.0 |
+| `ambient-authority` | 0.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `android_system_properties` | 0.1.7 | MIT OR Apache-2.0 |
 | `anstream` | 1.0.1 | MIT OR Apache-2.0 |
 | `anstyle` | 1.0.15 | MIT OR Apache-2.0 |
@@ -476,10 +471,12 @@ Workspace members are excluded here and listed in Appendix B.
 | `asn1-rs-derive` | 0.6.0 | MIT OR Apache-2.0 |
 | `asn1-rs-impl` | 0.2.0 | MIT/Apache-2.0 |
 | `assert_matches` | 1.5.0 | MIT/Apache-2.0 |
+| `async-trait` | 0.1.92 | MIT OR Apache-2.0 |
 | `atomic-waker` | 1.1.2 | Apache-2.0 OR MIT |
 | `autocfg` | 1.5.2 | Apache-2.0 OR MIT |
 | `aya` | 0.16.0 | MIT OR Apache-2.0 |
 | `aya-obj` | 0.6.0 | MIT OR Apache-2.0 |
+| `base16ct` | 1.0.0 | Apache-2.0 OR MIT |
 | `base64` | 0.22.1 | MIT OR Apache-2.0 |
 | `base64` | 0.23.1 | MIT OR Apache-2.0 |
 | `base64ct` | 1.8.3 | Apache-2.0 OR MIT |
@@ -492,21 +489,30 @@ Workspace members are excluded here and listed in Appendix B.
 | `bytecheck` | 0.8.3 | MIT |
 | `bytecheck_derive` | 0.8.3 | MIT |
 | `bytes` | 1.12.2 | MIT |
+| `cap-fs-ext` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `cap-net-ext` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `cap-primitives` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `cap-rand` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `cap-std` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `cap-time-ext` | 3.4.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `cc` | 1.15.0 | MIT OR Apache-2.0 |
-| `cfg_aliases` | 0.2.2 | MIT |
 | `cfg-if` | 1.0.5 | MIT OR Apache-2.0 |
+| `cfg_aliases` | 0.2.2 | MIT |
 | `chacha20` | 0.10.2 | MIT OR Apache-2.0 |
 | `chrono` | 0.4.46 | MIT OR Apache-2.0 |
 | `clap` | 4.6.10 | MIT OR Apache-2.0 |
 | `clap_builder` | 4.6.10 | MIT OR Apache-2.0 |
 | `clap_derive` | 4.6.9 | MIT OR Apache-2.0 |
 | `clap_lex` | 1.1.2 | MIT OR Apache-2.0 |
+| `cmov` | 0.5.4 | Apache-2.0 OR MIT |
 | `cobs` | 0.3.0 | MIT OR Apache-2.0 |
 | `colorchoice` | 1.0.6 | MIT OR Apache-2.0 |
+| `const-oid` | 0.10.3 | Apache-2.0 OR MIT |
 | `constant_time_eq` | 0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
-| `core_detect` | 1.0.0 | MIT/Apache-2.0 |
 | `core-foundation` | 0.10.1 | MIT OR Apache-2.0 |
 | `core-foundation-sys` | 0.8.7 | MIT OR Apache-2.0 |
+| `core_detect` | 1.0.0 | MIT/Apache-2.0 |
+| `cpubits` | 0.1.1 | MIT OR Apache-2.0 |
 | `cpufeatures` | 0.2.17 | MIT OR Apache-2.0 |
 | `cpufeatures` | 0.3.2 | MIT OR Apache-2.0 |
 | `cranelift-assembler-x64` | 0.123.25 | Apache-2.0 WITH LLVM-exception |
@@ -523,8 +529,10 @@ Workspace members are excluded here and listed in Appendix B.
 | `cranelift-native` | 0.123.25 | Apache-2.0 WITH LLVM-exception |
 | `cranelift-srcgen` | 0.123.25 | Apache-2.0 WITH LLVM-exception |
 | `crc32fast` | 1.5.6 | MIT OR Apache-2.0 |
+| `crypto-bigint` | 0.7.12 | Apache-2.0 OR MIT |
 | `crypto-common` | 0.1.7 | MIT OR Apache-2.0 |
 | `crypto-common` | 0.2.2 | MIT OR Apache-2.0 |
+| `ctutils` | 0.4.9 | Apache-2.0 OR MIT |
 | `curve25519-dalek` | 5.1.0 | BSD-3-Clause |
 | `curve25519-dalek-derive` | 0.1.1 | MIT/Apache-2.0 |
 | `data-encoding` | 2.11.1 | MIT |
@@ -534,9 +542,11 @@ Workspace members are excluded here and listed in Appendix B.
 | `digest` | 0.10.7 | MIT OR Apache-2.0 |
 | `digest` | 0.11.3 | MIT OR Apache-2.0 |
 | `displaydoc` | 0.2.7 | MIT OR Apache-2.0 |
+| `ecdsa` | 0.17.1 | Apache-2.0 OR MIT |
 | `ed25519` | 3.0.0 | Apache-2.0 OR MIT |
 | `ed25519-dalek` | 3.0.0 | BSD-3-Clause |
 | `either` | 1.19.0 | MIT OR Apache-2.0 |
+| `elliptic-curve` | 0.14.3 | Apache-2.0 OR MIT |
 | `embedded-io` | 0.4.0 | MIT OR Apache-2.0 |
 | `embedded-io` | 0.6.1 | MIT OR Apache-2.0 |
 | `encoding_rs` | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
@@ -545,6 +555,8 @@ Workspace members are excluded here and listed in Appendix B.
 | `fallible-iterator` | 0.3.0 | MIT/Apache-2.0 |
 | `fallible-streaming-iterator` | 0.1.9 | MIT/Apache-2.0 |
 | `fastrand` | 2.5.0 | Apache-2.0 OR MIT |
+| `fd-lock` | 4.0.4 | MIT OR Apache-2.0 |
+| `ff` | 0.14.0 | MIT/Apache-2.0 |
 | `fiat-crypto` | 0.3.0 | MIT OR Apache-2.0 OR BSD-1-Clause |
 | `find-msvc-tools` | 0.1.18 | MIT OR Apache-2.0 |
 | `foldhash` | 0.1.5 | Zlib |
@@ -552,19 +564,25 @@ Workspace members are excluded here and listed in Appendix B.
 | `foreign-types` | 0.3.2 | MIT/Apache-2.0 |
 | `foreign-types-shared` | 0.1.1 | MIT/Apache-2.0 |
 | `form_urlencoded` | 1.2.3 | MIT OR Apache-2.0 |
+| `fs-set-times` | 0.20.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `futures` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-channel` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-core` | 0.3.34 | MIT OR Apache-2.0 |
+| `futures-io` | 0.3.34 | MIT OR Apache-2.0 |
+| `futures-sink` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-task` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-util` | 0.3.34 | MIT OR Apache-2.0 |
 | `generic-array` | 0.14.7 | MIT |
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 |
 | `getrandom` | 0.4.4 | MIT OR Apache-2.0 |
 | `gimli` | 0.32.3 | MIT OR Apache-2.0 |
+| `group` | 0.14.0 | MIT/Apache-2.0 |
 | `hashbrown` | 0.15.5 | MIT OR Apache-2.0 |
 | `hashbrown` | 0.17.2 | MIT OR Apache-2.0 |
 | `hashlink` | 0.12.3 | MIT OR Apache-2.0 |
 | `heck` | 0.5.0 | MIT OR Apache-2.0 |
 | `hex` | 0.4.3 | MIT OR Apache-2.0 |
+| `hmac` | 0.13.0 | MIT OR Apache-2.0 |
 | `hmac-sha256` | 1.1.17 | ISC |
 | `http` | 1.6.0 | MIT OR Apache-2.0 |
 | `http-body` | 1.1.0 | MIT |
@@ -587,26 +605,33 @@ Workspace members are excluded here and listed in Appendix B.
 | `idna` | 1.1.0 | MIT OR Apache-2.0 |
 | `idna_adapter` | 1.2.2 | Apache-2.0 OR MIT |
 | `indexmap` | 2.15.0 | Apache-2.0 OR MIT |
+| `io-extras` | 0.18.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `io-lifetimes` | 2.0.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `ipnet` | 2.12.3 | MIT OR Apache-2.0 |
 | `is_terminal_polyfill` | 1.70.2 | MIT OR Apache-2.0 |
 | `itertools` | 0.14.0 | MIT OR Apache-2.0 |
 | `itoa` | 1.0.19 | MIT OR Apache-2.0 |
 | `js-sys` | 0.3.107 | MIT OR Apache-2.0 |
 | `lazy_static` | 1.5.1 | MIT OR Apache-2.0 |
+| `leb128` | 0.2.7 | MIT OR Apache-2.0 |
 | `leb128fmt` | 0.1.0 | MIT OR Apache-2.0 |
 | `libc` | 0.2.192 | MIT OR Apache-2.0 |
+| `libloading` | 0.9.1 | ISC |
 | `libm` | 0.2.16 | MIT |
 | `libsqlite3-sys` | 0.41.0 | MIT |
 | `linux-raw-sys` | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `linux-raw-sys` | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `litemap` | 0.8.3 | Unicode-3.0 |
 | `log` | 0.4.35 | MIT OR Apache-2.0 |
 | `lru-slab` | 0.1.3 | MIT OR Apache-2.0 OR Zlib |
 | `lzma-rust2` | 0.15.8 | Apache-2.0 |
 | `mach2` | 0.4.3 | BSD-2-Clause OR MIT OR Apache-2.0 |
 | `matrixmultiply` | 0.3.11 | MIT/Apache-2.0 |
+| `maybe-owned` | 0.3.4 | MIT OR Apache-2.0 |
 | `memchr` | 2.8.4 | Unlicense OR MIT |
 | `memfd` | 0.6.6 | MIT OR Apache-2.0 |
 | `minimal-lexical` | 0.2.1 | MIT/Apache-2.0 |
+| `miniz_oxide` | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | `mio` | 1.2.6 | MIT |
 | `multiversion_no_op` | 1.0.0 | Apache-2.0 OR MIT |
 | `munge` | 0.4.7 | MIT |
@@ -630,10 +655,12 @@ Workspace members are excluded here and listed in Appendix B.
 | `openssl-sys` | 0.9.119 | MIT |
 | `ort` | 2.0.0-rc.15 | MIT OR Apache-2.0 |
 | `ort-sys` | 2.0.0-rc.15 | MIT OR Apache-2.0 |
+| `p256` | 0.14.0 | Apache-2.0 OR MIT |
 | `pem` | 4.0.1 | MIT |
 | `pem-rfc7468` | 1.0.0 | Apache-2.0 OR MIT |
 | `percent-encoding` | 2.3.2 | MIT OR Apache-2.0 |
 | `pin-project-lite` | 0.2.19 | Apache-2.0 OR MIT |
+| `pkcs8` | 0.11.0 | Apache-2.0 OR MIT |
 | `pkg-config` | 0.3.34 | MIT OR Apache-2.0 |
 | `portable-atomic` | 1.15.0 | Apache-2.0 OR MIT |
 | `portable-atomic-util` | 0.2.8 | Apache-2.0 OR MIT |
@@ -641,6 +668,8 @@ Workspace members are excluded here and listed in Appendix B.
 | `potential_utf` | 0.1.6 | Unicode-3.0 |
 | `powerfmt` | 0.2.1 | MIT OR Apache-2.0 |
 | `ppv-lite86` | 0.2.21 | MIT OR Apache-2.0 |
+| `primefield` | 0.14.0 | Apache-2.0 OR MIT |
+| `primeorder` | 0.14.0 | Apache-2.0 OR MIT |
 | `proc-macro2` | 1.0.107 | MIT OR Apache-2.0 |
 | `ptr_meta` | 0.3.2 | MIT |
 | `ptr_meta_derive` | 0.3.2 | MIT |
@@ -663,15 +692,18 @@ Workspace members are excluded here and listed in Appendix B.
 | `regalloc2` | 0.12.2 | Apache-2.0 WITH LLVM-exception |
 | `rend` | 0.5.4 | MIT |
 | `reqwest` | 0.12.28 | MIT OR Apache-2.0 |
+| `rfc6979` | 0.6.0 | Apache-2.0 OR MIT |
 | `ring` | 0.17.14 | Apache-2.0 AND ISC |
 | `rkyv` | 0.8.18 | MIT |
 | `rkyv_derive` | 0.8.18 | MIT |
 | `rsqlite-vfs` | 0.2.0 | MIT |
 | `rusqlite` | 0.44.0 | MIT |
-| `rustc_version` | 0.4.1 | MIT OR Apache-2.0 |
 | `rustc-hash` | 2.1.5 | Apache-2.0 OR MIT |
+| `rustc_version` | 0.4.1 | MIT OR Apache-2.0 |
 | `rusticata-macros` | 4.1.0 | MIT/Apache-2.0 |
+| `rustix` | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `rustix` | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `rustix-linux-procfs` | 0.1.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `rustls` | 0.23.49 | Apache-2.0 OR ISC OR MIT |
 | `rustls-pki-types` | 1.16.0 | MIT OR Apache-2.0 |
 | `rustls-webpki` | 0.103.17 | ISC |
@@ -679,6 +711,7 @@ Workspace members are excluded here and listed in Appendix B.
 | `ryu` | 1.0.23 | Apache-2.0 OR BSL-1.0 |
 | `schannel` | 0.1.30 | MIT |
 | `scopeguard` | 1.2.0 | MIT OR Apache-2.0 |
+| `sec1` | 0.8.1 | Apache-2.0 OR MIT |
 | `security-framework` | 3.7.0 | MIT OR Apache-2.0 |
 | `security-framework-sys` | 2.17.0 | MIT OR Apache-2.0 |
 | `semver` | 1.0.28 | MIT OR Apache-2.0 |
@@ -687,6 +720,7 @@ Workspace members are excluded here and listed in Appendix B.
 | `serde_derive` | 1.0.230 | MIT OR Apache-2.0 |
 | `serde_json` | 1.0.157 | MIT OR Apache-2.0 |
 | `serde_urlencoded` | 0.7.1 | MIT/Apache-2.0 |
+| `serdect` | 0.4.3 | Apache-2.0 OR MIT |
 | `sha2` | 0.10.9 | MIT OR Apache-2.0 |
 | `sha2` | 0.11.3 | MIT OR Apache-2.0 |
 | `shlex` | 2.0.1 | MIT OR Apache-2.0 |
@@ -696,6 +730,7 @@ Workspace members are excluded here and listed in Appendix B.
 | `slab` | 0.4.12 | MIT |
 | `smallvec` | 1.16.7 | MIT OR Apache-2.0 |
 | `socket2` | 0.6.7 | MIT OR Apache-2.0 |
+| `spki` | 0.8.1 | Apache-2.0 OR MIT |
 | `sqlite-wasm-rs` | 0.7.1 | MIT |
 | `stable_deref_trait` | 1.2.1 | MIT OR Apache-2.0 |
 | `strsim` | 0.11.1 | MIT |
@@ -705,10 +740,13 @@ Workspace members are excluded here and listed in Appendix B.
 | `sync_wrapper` | 1.0.3 | Apache-2.0 |
 | `synstructure` | 0.13.2 | MIT |
 | `synstructure` | 0.14.0 | MIT |
+| `system-interface` | 0.27.5 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `target-lexicon` | 0.13.6 | Apache-2.0 WITH LLVM-exception |
 | `tempfile` | 3.27.0 | MIT OR Apache-2.0 |
 | `termcolor` | 1.4.1 | Unlicense OR MIT |
+| `thiserror` | 1.0.69 | MIT OR Apache-2.0 |
 | `thiserror` | 2.0.21 | MIT OR Apache-2.0 |
+| `thiserror-impl` | 1.0.69 | MIT OR Apache-2.0 |
 | `thiserror-impl` | 2.0.21 | MIT OR Apache-2.0 |
 | `time` | 0.3.55 | MIT OR Apache-2.0 |
 | `time-core` | 0.1.9 | MIT OR Apache-2.0 |
@@ -723,6 +761,7 @@ Workspace members are excluded here and listed in Appendix B.
 | `tower-layer` | 0.3.3 | MIT |
 | `tower-service` | 0.3.3 | MIT |
 | `tracing` | 0.1.45 | MIT |
+| `tracing-attributes` | 0.1.32 | MIT |
 | `tracing-core` | 0.1.37 | MIT |
 | `try-lock` | 0.2.5 | MIT |
 | `typenum` | 1.20.1 | MIT OR Apache-2.0 |
@@ -735,10 +774,10 @@ Workspace members are excluded here and listed in Appendix B.
 | `ureq` | 3.6.0 | MIT OR Apache-2.0 |
 | `ureq-proto` | 0.7.2 | MIT OR Apache-2.0 |
 | `url` | 2.5.9 | MIT OR Apache-2.0 |
-| `utf_types` | 1.0.0 | Apache-2.0 OR MIT |
-| `utf8_iter` | 1.1.0 | Apache-2.0 OR MIT |
 | `utf8-zero` | 0.8.1 | MIT OR Apache-2.0 |
+| `utf8_iter` | 1.1.0 | Apache-2.0 OR MIT |
 | `utf8parse` | 0.2.2 | Apache-2.0 OR MIT |
+| `utf_types` | 1.0.0 | Apache-2.0 OR MIT |
 | `uuid` | 1.29.3 | Apache-2.0 OR MIT |
 | `vcpkg` | 0.2.15 | MIT/Apache-2.0 |
 | `version_check` | 0.9.5 | MIT/Apache-2.0 |
@@ -769,32 +808,22 @@ Workspace members are excluded here and listed in Appendix B.
 | `wasmtime-internal-versioned-export-macros` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
 | `wasmtime-internal-winch` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
 | `wasmtime-internal-wit-bindgen` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
+| `wasmtime-wasi` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
+| `wasmtime-wasi-io` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
 | `wast` | 264.0.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `wast` | 35.0.2 | Apache-2.0 WITH LLVM-exception |
 | `wat` | 1.264.0 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `web-sys` | 0.3.107 | MIT OR Apache-2.0 |
 | `web-time` | 1.1.0 | MIT OR Apache-2.0 |
 | `webpki-root-certs` | 1.0.12 | CDLA-Permissive-2.0 |
 | `webpki-roots` | 1.0.12 | CDLA-Permissive-2.0 |
+| `wiggle` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
+| `wiggle-generate` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
+| `wiggle-macro` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
 | `winapi-util` | 0.1.11 | Unlicense OR MIT |
 | `winch-codegen` | 36.0.25 | Apache-2.0 WITH LLVM-exception |
 | `windows` | 0.101.0 | MIT OR Apache-2.0 |
 | `windows` | 0.61.3 | MIT OR Apache-2.0 |
-| `windows_aarch64_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_aarch64_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_aarch64_msvc` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_aarch64_msvc` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_i686_gnu` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_i686_gnu` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_i686_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_i686_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_i686_msvc` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_i686_msvc` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_x86_64_gnu` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_x86_64_gnu` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_x86_64_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_x86_64_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
-| `windows_x86_64_msvc` | 0.52.6 | MIT OR Apache-2.0 |
-| `windows_x86_64_msvc` | 0.53.1 | MIT OR Apache-2.0 |
 | `windows-collections` | 0.101.0 | MIT OR Apache-2.0 |
 | `windows-collections` | 0.2.0 | MIT OR Apache-2.0 |
 | `windows-core` | 0.101.0 | MIT OR Apache-2.0 |
@@ -826,7 +855,26 @@ Workspace members are excluded here and listed in Appendix B.
 | `windows-threading` | 0.1.0 | MIT OR Apache-2.0 |
 | `windows-threading` | 0.101.0 | MIT OR Apache-2.0 |
 | `windows-time` | 0.101.0 | MIT OR Apache-2.0 |
+| `windows_aarch64_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_aarch64_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_aarch64_msvc` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_aarch64_msvc` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_i686_gnu` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_i686_gnu` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_i686_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_i686_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_i686_msvc` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_i686_msvc` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_x86_64_gnu` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_x86_64_gnu` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_x86_64_gnullvm` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_x86_64_gnullvm` | 0.53.1 | MIT OR Apache-2.0 |
+| `windows_x86_64_msvc` | 0.52.6 | MIT OR Apache-2.0 |
+| `windows_x86_64_msvc` | 0.53.1 | MIT OR Apache-2.0 |
+| `winx` | 0.36.5 | Apache-2.0 WITH LLVM-exception |
 | `wit-parser` | 0.236.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `witx` | 0.9.1 | Apache-2.0 |
+| `wnaf` | 0.14.1 | Apache-2.0 OR MIT |
 | `writeable` | 0.6.4 | Unicode-3.0 |
 | `x509-parser` | 0.18.1 | MIT OR Apache-2.0 |
 | `yasna` | 0.6.0 | MIT OR Apache-2.0 |
@@ -842,29 +890,43 @@ Workspace members are excluded here and listed in Appendix B.
 | `zerovec-derive` | 0.11.7 | Unicode-3.0 |
 | `zmij` | 1.0.23 | MIT |
 
-## Appendix B — QAT workspace crates (15)
+## Appendix B — QAT workspace crates (29)
 
-All 15 declare `Apache-2.0` in `cargo metadata`. This declaration does not
+All 29 declare `Apache-2.0` in `cargo metadata`. This declaration does not
 cover the GPL-2.0-only BPF C source/generated eBPF source described in
 section 7; the Rust host/compiler remains Apache-2.0.
 
 | Workspace package | Version | Declared licence |
 | --- | --- | --- |
-| `qat-cli` | 1.0.0 | Apache-2.0 |
-| `qat-core` | 1.0.0 | Apache-2.0 |
-| `qat-cybernetics` | 1.0.0 | Apache-2.0 |
-| `qat-ffi` | 1.0.0 | Apache-2.0 |
-| `qat-forge` | 1.0.0 | Apache-2.0 |
-| `qat-hud` | 1.0.0 | Apache-2.0 |
-| `qat-ledger` | 1.0.0 | Apache-2.0 |
-| `qat-mesh` | 1.0.0 | Apache-2.0 |
-| `qat-re` | 1.0.0 | Apache-2.0 |
-| `qat-ring0` | 1.0.0 | Apache-2.0 |
-| `qat-ring0-ebpf` | 1.0.0 | Apache-2.0 |
-| `qat-router` | 1.0.0 | Apache-2.0 |
-| `qat-rsi` | 1.0.0 | Apache-2.0 |
-| `qat-scope` | 1.0.0 | Apache-2.0 |
-| `qat-strike` | 1.0.0 | Apache-2.0 |
+| `qat-aat-verify` | 2.5.0 | Apache-2.0 |
+| `qat-brain` | 2.5.0 | Apache-2.0 |
+| `qat-cli` | 2.5.0 | Apache-2.0 |
+| `qat-core` | 2.5.0 | Apache-2.0 |
+| `qat-cybernetics` | 2.5.0 | Apache-2.0 |
+| `qat-evidence-verify` | 2.5.0 | Apache-2.0 |
+| `qat-exec` | 2.5.0 | Apache-2.0 |
+| `qat-ffi` | 2.5.0 | Apache-2.0 |
+| `qat-flow` | 2.5.0 | Apache-2.0 |
+| `qat-forge` | 2.5.0 | Apache-2.0 |
+| `qat-hud` | 2.5.0 | Apache-2.0 |
+| `qat-immunity` | 2.5.0 | Apache-2.0 |
+| `qat-immunity-core` | 2.5.0 | Apache-2.0 |
+| `qat-ledger` | 2.5.0 | Apache-2.0 |
+| `qat-mesh` | 2.5.0 | Apache-2.0 |
+| `qat-quorum` | 2.5.0 | Apache-2.0 |
+| `qat-re` | 2.5.0 | Apache-2.0 |
+| `qat-ring0` | 2.5.0 | Apache-2.0 |
+| `qat-ring0-ebpf` | 2.5.0 | Apache-2.0 |
+| `qat-router` | 2.5.0 | Apache-2.0 |
+| `qat-rsi` | 2.5.0 | Apache-2.0 |
+| `qat-sandbox` | 2.5.0 | Apache-2.0 |
+| `qat-scitt-air-verify` | 2.5.0 | Apache-2.0 |
+| `qat-scope` | 2.5.0 | Apache-2.0 |
+| `qat-strike` | 2.5.0 | Apache-2.0 |
+| `qat-tracekit-verify` | 2.5.0 | Apache-2.0 |
+| `qat-verify-wasm` | 2.5.0 | Apache-2.0 |
+| `qat-witness` | 2.5.0 | Apache-2.0 |
+| `qat-zk` | 2.5.0 | Apache-2.0 |
 
 ## Appendix C — Dart/Flutter packages (43)
 

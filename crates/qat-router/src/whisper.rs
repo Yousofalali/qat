@@ -421,7 +421,7 @@ impl WhisperRecognizer {
     /// `ModelUnavailable`.
     pub fn new(model_dir: impl AsRef<Path>) -> Result<Self, RouterError> {
         let model_dir = model_dir.as_ref().to_path_buf();
-        match crate::ort_backend::create_environment() {
+        match crate::ort_backend::create_environment(&model_dir) {
             Ok(environment) => {
                 let mut stats = ExecutionProviderStats::default();
                 Ok(Self::load_with_environment(
@@ -753,7 +753,9 @@ impl WhisperRecognizer {
     }
 
     fn unavailable_error(&self) -> RouterError {
-        if let Some(error) = &self.runtime_error {
+        // Without any model file the missing files are the reason, not the runtime.
+        let any_model = !(self.encoder_status.is_absent() && self.decoder_status.is_absent());
+        if let Some(error) = self.runtime_error.as_ref().filter(|_| any_model) {
             return RouterError::ModelUnavailable(format!(
                 "Whisper models cannot run because the ONNX Runtime backend is unavailable: {error}"
             ));

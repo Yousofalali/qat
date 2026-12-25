@@ -426,14 +426,35 @@ async fn decoy_mesh_records_http_hits_and_token_replay_on_ledger_and_bus() {
         assert!(!node_json.contains(&api_token.value), "{node_json}");
     }
 
-    // Three observed DecoyNode ledger records now exist.
+    // A credential passed as a query parameter must not be stored either.
+    let (status, _head, _body) = http_request(
+        addr,
+        b"GET /admin?api_key=query-secret-55&page=2 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP);
+    let query_frame = recv_frame(&mut subscriber);
+    assert_eq!(query_frame.topic, TOPIC_TRAP_HTTP);
+    let query_announcement: TrapAnnouncement = query_frame.json_payload().expect("trap decodes");
+    let query_json = serde_json::to_string(&query_announcement).expect("json");
+    assert!(!query_json.contains("query-secret-55"), "{query_json}");
+    assert!(query_json.contains(qat_ring0::REDACTED_QUERY_VALUE));
+    assert!(query_json.contains("page=2"), "{query_json}");
+    let snapshot = runtime.ledger.checkout("").expect("checkout");
+    for node in snapshot.nodes.values() {
+        let node_json = serde_json::to_string(&node.attributes).expect("json");
+        assert!(!node_json.contains("query-secret-55"), "{node_json}");
+    }
+
+    // Four observed DecoyNode ledger records now exist.
     let snapshot = runtime.ledger.checkout("").expect("checkout");
     let observed: Vec<_> = snapshot
         .nodes
         .values()
         .filter(|candidate| candidate.kind == NodeKind::DecoyNode)
         .collect();
-    assert_eq!(observed.len(), 3);
+    assert_eq!(observed.len(), 4);
     assert!(observed
         .iter()
         .all(|candidate| candidate.evidence == EvidenceClass::Observed));
@@ -467,7 +488,7 @@ async fn record_trap_hit_redacts_caller_supplied_credential_headers() {
         ts: now_unix_us(),
         token: None,
         severity: TrapSeverity::High,
-        query: None,
+        query: Some("api_key=caller-secret-93&page=2".to_string()),
         template: "admin_login".to_string(),
         response_source: "local-template".to_string(),
         policy_revision: 1,
@@ -485,7 +506,19 @@ async fn record_trap_hit_redacts_caller_supplied_credential_headers() {
         !node_json.contains("caller-secret-92"),
         "ledger stored Cookie: {node_json}"
     );
+    assert!(
+        !node_json.contains("caller-secret-93"),
+        "ledger stored query api_key: {node_json}"
+    );
     assert!(node_json.contains(qat_ring0::REDACTED_HEADER_VALUE));
+    assert!(node_json.contains(qat_ring0::REDACTED_QUERY_VALUE));
+    assert_eq!(
+        node.attributes["query"],
+        serde_json::json!(format!(
+            "api_key={}&page=2",
+            qat_ring0::REDACTED_QUERY_VALUE
+        ))
+    );
     assert_eq!(
         node.attributes["headers"]["user-agent"],
         serde_json::json!("caller-probe")
@@ -497,11 +530,16 @@ async fn record_trap_hit_redacts_caller_supplied_credential_headers() {
     let announcement_json = serde_json::to_string(&announcement).expect("json");
     assert!(!announcement_json.contains("caller-secret-91"));
     assert!(!announcement_json.contains("caller-secret-92"));
+    assert!(!announcement_json.contains("caller-secret-93"));
     assert_eq!(recv_frame(&mut subscriber).topic, TOPIC_TRAP_HTTP);
 
     // Negative case: the caller's original hit is left unchanged.
     assert_eq!(
         hit.headers.get("authorization").map(String::as_str),
         Some("Bearer caller-secret-91")
+    );
+    assert_eq!(
+        hit.query.as_deref(),
+        Some("api_key=caller-secret-93&page=2")
     );
 }

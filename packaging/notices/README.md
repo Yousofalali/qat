@@ -5,7 +5,7 @@ README) into a `licenses/` directory inside `dist/qat/` (Windows) and the Linux
 staging tree, and record its SHA-256 in the release manifest. Use this to ship
 the full notice texts that `THIRD_PARTY_NOTICES.md` says are still missing.
 
-Both notice texts below are now checked in, so the packagers no longer warn
+The notice texts below are checked in, so the packagers no longer warn
 about them; the manifest records any remaining gate under `notice_gaps`:
 
 1. **ONNX Runtime `ThirdPartyNotices.txt` (v1.31.0)** — **CHECKED IN** at the
@@ -14,7 +14,8 @@ about them; the manifest records any remaining gate under `notice_gaps`:
    (338,088 bytes; SHA-256
    `143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3`;
    git blob `75af6ad7e3db5c34e9ff923734ea49056c578d5f`). Required because
-   `qat-router` statically links ONNX Runtime; the packagers copy it into
+   `qat-router` statically links ONNX Runtime on Windows and macOS (on Linux it is
+   opened at run time and not shipped); the packagers copy it into
    `licenses/` and stop emitting the ONNX Runtime gap.
 
    ```text
@@ -46,5 +47,9 @@ about them; the manifest records any remaining gate under `notice_gaps`:
    `DirectML.dll`, obtain the matching `Microsoft.AI.DirectML` NuGet licence
    terms, add them here, and update `THIRD_PARTY_NOTICES.md` before shipping.
 
-Neither file is a substitute for legal review. Record hashes in
+4. **Rust crates** — **CHECKED IN** as `rust-crates.txt`: the licence texts of
+   every crate in `Cargo.lock`, made by `python scripts/third_party_notices.py`.
+   Run it again whenever `Cargo.lock` changes.
+
+None of these files is a substitute for legal review. Record hashes in
 `THIRD_PARTY_NOTICES.md` when the notices are added.

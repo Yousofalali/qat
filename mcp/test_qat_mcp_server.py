@@ -53,7 +53,7 @@ class McpServerTests(unittest.TestCase):
             ],
             env,
         )
-        self.assertEqual(replies[0]["result"]["serverInfo"]["version"], "2.4.0")
+        self.assertEqual(replies[0]["result"]["serverInfo"]["version"], "2.5.0")
         tools = {tool["name"]: tool for tool in replies[1]["result"]["tools"]}
         self.assertIn("public_key", tools["qat_proof_verify"]["inputSchema"]["properties"])
 
