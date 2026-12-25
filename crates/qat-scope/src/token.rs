@@ -420,6 +420,27 @@ mod tests {
     }
 
     #[test]
+    fn malformed_domain_targets_never_match_wildcard_grants() {
+        // `ScopeTarget::Domain` can be built without going through
+        // parse_scope_target; the match path must not accept malformed labels.
+        let grant = grant_with_domains(&["*.example.com", "example.com"]);
+        let mut malformed = vec![
+            "..example.com".to_string(),
+            "api..example.com".to_string(),
+            ".example.com".to_string(),
+            "-api.example.com".to_string(),
+            "api-.example.com".to_string(),
+        ];
+        malformed.push(format!("{}.example.com", "a".repeat(64)));
+        for denied in &malformed {
+            assert!(
+                !grant.permits_target(&ScopeTarget::Domain(denied.clone())),
+                "{denied:?} must not match a wildcard grant"
+            );
+        }
+    }
+
+    #[test]
     fn empty_operation_list_authorizes_nothing() {
         let grant = CapabilityGrant {
             domains: vec!["example.com".to_string()],
