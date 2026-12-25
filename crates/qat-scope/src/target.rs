@@ -241,11 +241,11 @@ pub(crate) fn normalize_domain_value(raw: &str, allow_wildcard: bool) -> Result<
 /// Normalize a domain used on the matching hot path. Invalid or wildcard
 /// target strings simply fail to match (grants remain authoritative).
 pub(crate) fn normalize_domain_for_match(raw: &str) -> Option<String> {
-    let trimmed = raw.trim().trim_end_matches('.').to_ascii_lowercase();
-    if trimmed.is_empty() || trimmed.contains('*') || trimmed.chars().any(char::is_whitespace) {
-        return None;
-    }
-    Some(trimmed)
+    // Reuse the same label validation as `parse_scope_target`. `ScopeTarget::Domain`
+    // is a public enum variant, so an API caller can bypass the parser and hand us
+    // a malformed string; matching must still fail closed (e.g. `..example.com`
+    // must never satisfy a `*.example.com` grant).
+    normalize_domain_value(raw, false).ok()
 }
 
 /// Validate and trim a process name. Exact matching is performed separately.
