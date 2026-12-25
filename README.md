@@ -69,7 +69,7 @@ file. Whether a file really was built from this source you can check yourself:
 [install.ps1](install.ps1), read it, run it. Open a new terminal afterwards; `qat doctor` says whether everything is in place.
 [Uninstall](docs/INSTALL.md#uninstall).
 
-Tried on Windows 11, Ubuntu 22.04 and 24.04, and Debian 12 (source builds). The published Linux x64 binary needs glibc 2.39 or newer (Ubuntu 24.04+, Debian 13+). The macOS files are only built and started on GitHub's machines.
+Tried on Windows 11, Ubuntu 22.04 and 24.04, and Debian 12, all x64. On Linux arm64 it needs Ubuntu 24.04, Debian 13 or newer, on a Mac macOS 13.4 or newer; those files are only built and started on GitHub's machines.
 
 ### Turn it on
 
@@ -106,7 +106,7 @@ More: [try it in the browser](https://yousofalali.github.io/qat/) · [check a re
 - **Files with passwords and keys** — `.env`, private keys, credential files and the like inside the project are refused under `--auto-scope`, also when a search asks for them by name.
 - **In front of what you already use** — `qat wrap` for the MCP servers of Claude, Cursor, VS Code, Copilot and Gemini CLI. [WRAP](docs/WRAP.md)
 - **Security repairs in `qat proxy`** — a forbidden target could travel in a field the gate did not read. Everybody who uses `qat proxy` should update. [Release text](docs/releases/v2.5.0.md)
-- **Linux x64 floor** — the published Linux x64 build needs glibc 2.39 or newer (Ubuntu 24.04+, Debian 13+); optional ONNX Runtime is loaded at run time.
+- **Linux x64** — starts on Ubuntu 22.04 and Debian 12 as well.
 
 The v2.2.0 release, which this tree still includes, added the following on top of the v1.2 Agent Firewall and the v2.0 capability-safe kernel. Later releases are listed in [CHANGELOG.md](CHANGELOG.md):
 

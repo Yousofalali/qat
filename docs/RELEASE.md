@@ -96,7 +96,7 @@ the scoped `GITHUB_TOKEN`).
 | `meta` | `ubuntu-latest` | validates version/tag, outputs `version`, `tag`, `publish` | `contents: read` |
 | `audit` | `ubuntu-22.04` | `cargo audit` (advisory report), `cargo-cyclonedx` per-crate SBOMs, merge to workspace SBOM, upload `sbom` + `audit-report` artifacts | `contents: read` |
 | `windows-x64` | `windows-2022` | builds CLI + Flutter HUD, installs pinned Inno Setup 6.7.4, runs `package-release.ps1 -SkipCliBuild -SkipFlutterBuild -BuildInstaller`, downloads SBOM, attests, uploads zip + setup + checksums | `contents: read`, `id-token: write`, `attestations: write` |
-| `linux-x64` | `ubuntu-24.04` | builds CLI, smoke-tests `--version`/`doctor`, fetches pinned zword v0.2.3 (optional), downloads pinned appimagetool 1.9.1 (optional), runs `package-linux.sh`, downloads SBOM, attests, uploads tar.gz + deb + (optional) AppImage + checksums. The runner is 24.04, so the published Linux x64 binary needs glibc 2.39 or newer (Ubuntu 24.04+, Debian 13+); on Linux ONNX Runtime is not linked but opened at run time, and only when a local model is present. | `contents: read`, `id-token: write`, `attestations: write` |
+| `linux-x64` | `ubuntu-24.04` | builds CLI, smoke-tests `--version`/`doctor`, fetches pinned zword v0.2.3 (optional), downloads pinned appimagetool 1.9.1 (optional), runs `package-linux.sh`, downloads SBOM, attests, uploads tar.gz + deb + (optional) AppImage + checksums. ONNX Runtime is not linked but opened at run time, and only when a local model is present; what the binary needs above glibc 2.34 are two weak symbols, so it also starts on Ubuntu 22.04 and Debian 12, where the loader prints one line about them. | `contents: read`, `id-token: write`, `attestations: write` |
 | `release` (tag only) | `ubuntu-latest` | downloads all artifacts, assembles flat `release/`, recomputes and verifies `SHA256SUMS.txt`, writes release notes, creates or updates the GitHub Release | `contents: write` |
 
 Pinned tooling and downloads (update deliberately; verify hashes before bumping):
@@ -311,7 +311,7 @@ Treat these as **blocking checklist items** before flipping the repo public / pu
    add/remove logic is compile-checked only. `install.ps1` was executed end-to-end in a temp
    directory with `-NoPath` (see below); a clean-VM run of the setup exe is still needed.
 8. **Linux job risks to watch on first run:** `--locked` builds with the ORT DirectML feature
-   on Linux, `dpkg-deb` dependency metadata (`libc6 >= 2.39`, `libgcc-s1`, `libstdc++6`),
+   on Linux, `dpkg-deb` dependency metadata (`libc6 >= 2.35`, `libgcc-s1`, `libstdc++6`),
    appimagetool extraction (`APPIMAGE_EXTRACT_AND_RUN=1`), and the `doctor` informational
    step. Fix-forward, then record the first green run here.
 9. **`install.sh`/`package-linux.sh` runtime not executed** (syntax `bash -n` clean, and
