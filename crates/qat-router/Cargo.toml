@@ -27,17 +27,18 @@ tokio.workspace = true
 # keeps Linux (the CI Linux CLI build and future Ring-0 hosts) linkable.
 ort = { workspace = true, features = ["directml"] }
 
-[target.'cfg(not(target_os = "linux"))'.dependencies]
+[target.'cfg(not(any(target_os = "linux", target_os = "macos")))'.dependencies]
 # `tls-native` completes `download-binaries`: ort-sys uses ureq to fetch the
 # ONNX Runtime archive at build time and ureq needs a TLS backend selected by
 # the consuming crate.
 ort = { workspace = true, features = ["download-binaries", "copy-dylibs", "tls-native"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
-# The prebuilt Linux archive needs glibc 2.38 and a GCC 13 libstdc++, which
-# would keep the whole CLI from starting on Debian 12 or Ubuntu 22.04. Linux
-# therefore opens `libonnxruntime.so` at run time, and only when a local model
-# is present. Nothing else in QAT needs it.
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+# The prebuilt Linux archive needs glibc 2.38 and a GCC 13 libstdc++, and there
+# is no prebuilt x86_64 macOS archive. Both platforms therefore open the ONNX
+# Runtime shared library at run time, and only when a local model is present:
+# `libonnxruntime.so` on Linux, `libonnxruntime.dylib` on macOS. Nothing else
+# in QAT needs it.
 ort = { workspace = true, features = ["load-dynamic"] }
 
 [dev-dependencies]

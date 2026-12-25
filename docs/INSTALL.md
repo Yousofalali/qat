@@ -321,7 +321,7 @@ the `qat` program and stop working when it is gone.
 | `qat doctor` warns `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2` if you need the preview Wasm tool builder. The installed CLI does not require it. |
 | `install.sh`: `~/.local/bin/qat exists and is not a symlink` | Move/remove that file, or pass `--no-path` / `--bin-dir <dir>`. The script will not overwrite a regular file. |
 | Linux: `version 'GLIBC_2.38' not found` | Versions up to 2.4.0 start only on systems as new as Ubuntu 24.04. Update: later versions start on Ubuntu 22.04, Debian 12 and newer. |
-| Linux: a local ONNX model is reported as failed | Install ONNX Runtime 1.31 or newer, or set `ORT_DYLIB_PATH` to its `libonnxruntime.so`. Only local models need it. |
+| Linux / macOS: a local ONNX model is reported as failed | Install ONNX Runtime 1.31 or newer, or set `ORT_DYLIB_PATH` to its `libonnxruntime.so` (Linux) / `libonnxruntime.dylib` (macOS). Only local models need it. |
 | `zword` warning on Linux | The pinned upstream asset was unavailable when the artifact was built; install zword separately or set `QAT_ZWORD_BIN` to a binary. The release manifest records whether zword was bundled. |
 
 ## Build and install locally

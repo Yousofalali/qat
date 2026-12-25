@@ -856,8 +856,8 @@ fn local_backends_fallback_to_hashing_and_statistical_without_models() {
     let router = quiet_router(dir.path());
     let report = router.backend_report();
     assert_eq!(report.model_dir, dir.path());
-    // Linux opens the separate ONNX Runtime library only when a model exists.
-    let runtime_expected = !cfg!(target_os = "linux");
+    // Linux and macOS open the separate ONNX Runtime library only when a model exists.
+    let runtime_expected = !cfg!(any(target_os = "linux", target_os = "macos"));
     assert_eq!(
         report.ort_runtime_available, runtime_expected,
         "unexpected ORT state without models: {report:?}"
