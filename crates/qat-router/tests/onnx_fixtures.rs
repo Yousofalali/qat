@@ -233,12 +233,19 @@ fn assert_close(actual: f32, expected: f32, label: &str) {
 // Tests
 // ---------------------------------------------------------------------------
 
-/// Linux opens ONNX Runtime as a separate library. Without `ORT_DYLIB_PATH`
-/// there is none to test against, and the test says so instead of failing.
+/// Linux and macOS open ONNX Runtime as a separate library. Without
+/// `ORT_DYLIB_PATH` there is none to test against, and the test says so
+/// instead of failing.
 fn runtime_missing(test: &str) -> bool {
-    let missing = cfg!(target_os = "linux") && std::env::var_os("ORT_DYLIB_PATH").is_none();
+    let dynamic = cfg!(any(target_os = "linux", target_os = "macos"));
+    let missing = dynamic && std::env::var_os("ORT_DYLIB_PATH").is_none();
     if missing {
-        eprintln!("SKIPPED {test}: set ORT_DYLIB_PATH to a libonnxruntime.so to run it");
+        let library = if cfg!(target_os = "macos") {
+            "libonnxruntime.dylib"
+        } else {
+            "libonnxruntime.so"
+        };
+        eprintln!("SKIPPED {test}: set ORT_DYLIB_PATH to a {library} to run it");
     }
     missing
 }

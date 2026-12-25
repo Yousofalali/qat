@@ -285,15 +285,15 @@ static SHARED_ENVIRONMENT: OnceLock<Result<Environment, String>> = OnceLock::new
 
 /// Get the process-wide ONNX Runtime environment, creating it on first use.
 ///
-/// On Linux the runtime is a separate shared library. It is opened only when
-/// `model_dir` holds a model, so a machine without models or without the
-/// library loses nothing but the optional local models.
+/// On Linux and macOS the runtime is a separate shared library. It is opened
+/// only when `model_dir` holds a model, so a machine without models or without
+/// the library loses nothing but the optional local models.
 pub(crate) fn create_environment(model_dir: &Path) -> Result<Environment, String> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     if !has_local_model(model_dir) {
         return Err(NO_LOCAL_MODEL.to_string());
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let _ = model_dir;
     SHARED_ENVIRONMENT
         .get_or_init(|| {
@@ -306,11 +306,11 @@ pub(crate) fn create_environment(model_dir: &Path) -> Result<Environment, String
         .clone()
 }
 
-/// Reason reported on Linux when there is no model to load.
-#[cfg(target_os = "linux")]
+/// Reason reported on Linux and macOS when there is no model to load.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) const NO_LOCAL_MODEL: &str = "not opened, because no local model is installed";
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn has_local_model(model_dir: &Path) -> bool {
     [
         EMBEDDING_MODEL_FILE,
@@ -322,20 +322,25 @@ fn has_local_model(model_dir: &Path) -> bool {
     .any(|file| model_dir.join(file).is_file())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn environment_builder() -> Result<ort::environment::EnvironmentBuilder, String> {
+    let default_library = format!(
+        "{}onnxruntime{}",
+        std::env::consts::DLL_PREFIX,
+        std::env::consts::DLL_SUFFIX
+    );
     let library = std::env::var_os("ORT_DYLIB_PATH")
         .filter(|path| !path.is_empty())
-        .map_or_else(|| PathBuf::from("libonnxruntime.so"), PathBuf::from);
+        .map_or_else(|| PathBuf::from(default_library.as_str()), PathBuf::from);
     ort::init_from(&library).map_err(|error| {
         format!(
-            "local models need ONNX Runtime 1.{} or newer; install it or set ORT_DYLIB_PATH to its libonnxruntime.so: {error}",
-            ort::MINOR_VERSION
+            "local models need ONNX Runtime 1.{} or newer; install it or set ORT_DYLIB_PATH to its {}: {error}",
+            ort::MINOR_VERSION, default_library
         )
     })
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn environment_builder() -> Result<ort::environment::EnvironmentBuilder, String> {
     Ok(ort::init())
 }
