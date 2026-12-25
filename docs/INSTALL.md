@@ -1,17 +1,16 @@
 # Install QAT
 
-**Release:** 2.4.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
+**Release:** 2.5.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
 **Canonical site:** [https://qat.steadywrk.app](https://qat.steadywrk.app)
 **Files:** [RELEASE.md](RELEASE.md) (pipeline, layout, signing/SBOM plan) · [INSTALL.md](INSTALL.md)
 
-> **v2.4.0 note (2026-12-20):** The current published release is **v2.4.0**. Its assets are
-> `qat-v2.4.0-windows-x64-setup.exe`, `qat-v2.4.0-windows-x64.zip`,
-> `qat-v2.4.0-linux-x64.tar.gz`, `qat-v2.4.0-linux-x64.AppImage`,
-> `qat_2.4.0_amd64.deb`, `qat-2.4.0.cdx.json` and `SHA256SUMS.txt` on the
-> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0). Take
-> digests from that release's `SHA256SUMS.txt` (or `CHECKSUMS.txt` once a later
-> release publishes it). The next tagged release also ships Linux arm64 and macOS
-> CLI tarballs.
+> **v2.5.0 note (2026-12-25):** The current published release is **v2.5.0**. Its assets are
+> `qat-v2.5.0-windows-x64-setup.exe`, `qat-v2.5.0-windows-x64.zip`,
+> `qat-v2.5.0-linux-x64.tar.gz`, `qat-v2.5.0-linux-x64.AppImage`,
+> `qat_2.5.0_amd64.deb`, CLI tarballs for Linux arm64 and macOS, `qat-2.5.0.cdx.json`
+> and `SHA256SUMS.txt` (the same list as `CHECKSUMS.txt`) on the
+> [v2.5.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.5.0). Take
+> digests from that release's `SHA256SUMS.txt`.
 
 QAT ships as a **Windows x64 desktop bundle** (CLI + Flutter HUD) and a **Linux x64 CLI**.
 Linux artifacts are CLI-only: there is no Linux HUD build and no Linux eBPF/Ring-0 execution
@@ -35,13 +34,13 @@ irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
 
 ```bash
 # Docker (CLI image, non-root)
-docker build -t qat:2.4.0 https://github.com/Yousofalali/qat.git
-docker run --rm qat:2.4.0 --version
+docker build -t qat:2.5.0 https://github.com/Yousofalali/qat.git
+docker run --rm qat:2.5.0 --version
 ```
 
 ```yaml
 # GitHub Actions
-- uses: Yousofalali/qat@v2.4.0
+- uses: Yousofalali/qat@v2.5.0
   with:
     proof: dist/session.qat-proof
     receipt-out: dist/qat-verify-receipt.json
@@ -51,20 +50,22 @@ docker run --rm qat:2.4.0 --version
 
 ### Windows — Inno Setup installer (recommended)
 
-1. Download `qat-v2.4.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
+1. Download `qat-v2.5.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
    [Releases](https://github.com/Yousofalali/qat/releases/latest).
 2. Verify the checksum (PowerShell):
 
    ```powershell
-   (Get-FileHash .\qat-v2.4.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\qat-v2.5.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
    Select-String -Path .\SHA256SUMS.txt -Pattern 'windows-x64-setup\.exe$'
    ```
 
    Both values must match. Optional provenance check:
 
    ```powershell
-   gh attestation verify .\qat-v2.4.0-windows-x64-setup.exe --repo Yousofalali/qat
+   gh attestation verify .\qat-v2.5.0-windows-x64-setup.exe --repo Yousofalali/qat
    ```
+
+   That command asks the GitHub API for the attestation and exits 4 when `gh` is not logged in. The public bundle verifies without a login; see [Verify a download by hand](#verify-a-download-by-hand).
 
 3. Run the installer. It installs to `%LOCALAPPDATA%\QAT`, adds that directory to your **user**
    PATH, creates Start Menu shortcuts (`QAT HUD`, `QAT CLI`, `Uninstall QAT`) and registers an
@@ -89,7 +90,7 @@ atomically replaces `%LOCALAPPDATA%\QAT`, updates the user PATH, and runs `qat d
 Invoke-WebRequest -UseBasicParsing `
   https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 -OutFile .\install.ps1
 notepad .\install.ps1        # optional review
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 2.4.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 2.5.0
 ```
 
 To pin the script itself, compare its SHA-256 with the value published in the release notes.
@@ -100,17 +101,17 @@ To pin the script itself, compare its SHA-256 with the value published in the re
 # Download, review, then run. The script does not pipe downloaded content into a shell.
 curl -fsSLO https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh
 less install.sh
-bash install.sh --version 2.4.0
+bash install.sh --version 2.5.0
 ```
 
-What it does: downloads `qat-v2.4.0-linux-x64.tar.gz` and `CHECKSUMS.txt` or `SHA256SUMS.txt`, verifies the
+What it does: downloads `qat-v2.5.0-linux-x64.tar.gz` and `CHECKSUMS.txt` or `SHA256SUMS.txt`, verifies the
 archive SHA-256 and the in-archive `SHA256SUMS.txt`, installs to `~/.local/qat`, links
 `~/.local/bin/qat`, prints PATH guidance if `~/.local/bin` is not on PATH, and runs
 `qat doctor`. Pass `--add-path` to append a managed block to `~/.profile`, or `--prefix /opt/qat`
 (run with `sudo`) for a system-wide install (links `/usr/local/bin/qat`).
 
-Before the first `qat doctor` on Linux, note that the doctor's required checks include the
-Rust `wasm32-wasip2` target (see [Doctor expectations](#doctor-expectations)).
+Before the first `qat doctor` on Linux, note that `wasm32-wasip2` is reported and is
+not required for the installed CLI (see [Doctor expectations](#doctor-expectations)).
 
 ## What gets installed
 
@@ -125,6 +126,9 @@ data\                    Flutter assets (app.so, icudtl.dat, flutter_assets\, ..
 tools\zword.exe          zword 0.2.3 (Apache-2.0) binary — invoked as a separate process
 tools\zword.LICENSE      canonical Apache-2.0 text for zword
 tools\zword.BUILD_COMMIT.txt
+mcp\qat_mcp_server.py    stdio MCP server; initialize reports the package version
+mcp\README.md
+mcp\configure.py         prints a local MCP client snippet; does not edit global config
 LICENSE, NOTICE, CREDITS.md, THIRD_PARTY_NOTICES.md
 README.md                (included when the repository has one at package time)
 SHA256SUMS.txt           SHA-256 of every payload file, including manifest.json
@@ -212,7 +216,7 @@ backs up the old prefix during the swap, and refuses to overwrite a non-symlink 
 - Per-user install: `PrivilegesRequired=lowest`, `DefaultDirName={localappdata}\QAT`; no elevation.
 - Start Menu: `QAT\QAT HUD`, `QAT\QAT CLI`, `QAT\Uninstall QAT`; optional desktop icon (unchecked by default).
 - Adds `{app}` to `HKCU\Environment\Path` once; the uninstaller removes only that entry.
-- Uninstall entry and `UninstallDisplayIcon`; uninstall leaves user data in `%USERPROFILE%\.qat` alone.
+- Uninstall entry and `UninstallDisplayIcon`; uninstall leaves user data in `%USERPROFILE%\.qat` alone, on purpose, because the ledger and signing keys live there. A non-silent uninstall says that the folder was kept. Silent uninstall (`/VERYSILENT`) keeps the folder and shows no message.
 - `MinVersion=10.0.18362` (Windows 10 1903+, the DirectML system-component floor); `x64compatible` only.
 - Requires Inno Setup **6.3+** (validated with 6.7.4). If ISCC is unavailable, the repo still
   builds the portable zip; the installer is optional locally and is built in CI from a pinned,
@@ -235,6 +239,27 @@ sha256sum -c SHA256SUMS.txt
 gh attestation verify qat-v1.0.0-linux-x64.tar.gz --repo Yousofalali/qat
 ```
 
+`gh attestation verify <asset> --repo Yousofalali/qat` and `gh attestation download` both call the GitHub API. With no GitHub login they exit 4 (`please run: gh auth login`). The attestation bundles themselves are public. Fetch them by digest, write each `bundle` object as one JSON line, and verify that file:
+
+```bash
+asset=qat-v2.5.0-windows-x64.zip
+digest=$(sha256sum "$asset" | awk '{print $1}')
+curl -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:${digest}" \
+  | python3 -c 'import json,sys; [print(json.dumps(a["bundle"], separators=(",", ":"))) for a in json.load(sys.stdin)["attestations"]]' \
+  > "sha256-${digest}.jsonl"
+gh attestation verify "$asset" --repo Yousofalali/qat --bundle "sha256-${digest}.jsonl"
+```
+
+```powershell
+$asset = '.\qat-v2.5.0-windows-x64.zip'
+$digest = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+curl.exe -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:$digest" -o attestations.json
+python -c "import json; doc=json.load(open('attestations.json', encoding='utf-8')); open(r'sha256-$digest.jsonl','w', encoding='utf-8', newline='\n').write(''.join(json.dumps(item['bundle'], separators=(',', ':')) + chr(10) for item in doc['attestations']))"
+gh attestation verify $asset --repo Yousofalali/qat --bundle "sha256-$digest.jsonl"
+```
+
+The public API returns one bundle per attestation (build provenance and SBOM). `--bundle` checks the file on disk, so this path does not need `gh auth login`. Substitute the asset name and use the digest of the file you downloaded.
+
 Inside the extracted tree, `SHA256SUMS.txt` covers every payload file (including
 `manifest.json`), and `manifest.json` lists the exact size and SHA-256 of every payload file.
 The installers check both layers: archive digest against the published checksum, then the
@@ -242,22 +267,24 @@ in-archive manifest/SHA256SUMS before replacing anything.
 
 `gh attestation verify` checks GitHub's Sigstore-backed build-provenance / SBOM attestations
 created by the release workflow. It is independent of `SHA256SUMS.txt` and is recommended for
-high-assurance installs. Code-signing certificates are not yet available for the PE binaries
+high-assurance installs. Without a GitHub login, use the public-bundle commands above. Code-signing certificates are not yet available for the PE binaries
 (see [RELEASE.md](RELEASE.md#signing-sbom-and-attestation-plan)); Windows SmartScreen may warn
 about an unsigned installer.
 
 ## Doctor expectations
 
 `qat doctor` reports required and optional checks. Its exit code is non-zero when a **required**
-check fails: the signed ledger must verify and the Rust `wasm32-wasip2` target must be
-installed (the doctor checks the local Rust toolchain). Typical output on a clean machine:
+check fails: the signed ledger must verify. The Rust `wasm32-wasip2` target is reported and
+is not required to run the installed CLI. Typical output on a clean machine:
 
 - `ledger_integrity` — required; passes (an empty, signed ledger is valid).
-- `wasm32_wasip2` — required; fails if Rust/rustup or the target is missing. Fix with Rust
-  installed: `rustup target add wasm32-wasip2` (or `qat doctor --fix`).
+- `wasm32_wasip2` — optional; warns if Rust/rustup or the target is missing. The preview Wasm
+  tool builder needs it. Install with `rustup target add wasm32-wasip2` (or `qat doctor --fix`).
 - `flutter_toolchain`, `hud_release`, `zword` — optional warnings if absent.
-- `wsl2` — optional warning on this project's Windows host and on Linux (WSL2 is not installed
-  and is not required to use the CLI).
+- `wsl2` — optional warning when WSL is not installed. `wsl --status` counts as available only
+  when it exits 0 and a status line ends with default version `1` or `2`. The version digit is
+  the same when Windows localizes the label. A missing install, a disabled optional component,
+  or a stub that does not confirm WSL is reported unavailable.
 - `linux_ring0` — always `UNVERIFIED` here; Linux eBPF enforcement is not exercised by the
   doctor or by CI.
 
@@ -266,6 +293,9 @@ non-zero (pass `-RequireDoctor` / `--require-doctor` to enforce it, e.g. in a co
 image). On Linux, install Rust first if you want a green doctor; the CLI itself works without it.
 
 ## Uninstall
+
+If you ran `qat wrap`, run `qat wrap --undo` **first**: the wrapped servers start through
+the `qat` program and stop working when it is gone.
 
 - **Windows (`install.ps1`)**: `install.ps1` has no uninstall command. Delete
   `%LOCALAPPDATA%\QAT` and remove that directory from the user PATH. Then delete
@@ -288,9 +318,10 @@ image). On Linux, install Rust first if you want a green doctor; the CLI itself 
 | Missing `VCRUNTIME140.dll` / `MSVCP140.dll` | Install the Microsoft Visual C++ 2015–2022 x64 Redistributable. |
 | Older version left at `%LOCALAPPDATA%\.qat-old-*` | The HUD or CLI was running during upgrade. Close it and delete that folder. |
 | `install.ps1` blocked by execution policy | Run with `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 ...` after reviewing the script. |
-| `qat doctor` fails `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2`; the install itself succeeded. |
+| `qat doctor` warns `wasm32_wasip2` | Install Rust and run `rustup target add wasm32-wasip2` if you need the preview Wasm tool builder. The installed CLI does not require it. |
 | `install.sh`: `~/.local/bin/qat exists and is not a symlink` | Move/remove that file, or pass `--no-path` / `--bin-dir <dir>`. The script will not overwrite a regular file. |
-| Linux binary needs newer glibc | The CI .deb/tarball are built on `ubuntu-24.04` and target glibc **2.39+** because the ONNX Runtime Linux binary needs newer symbols; rebuild from source on an older distro if needed. |
+| Linux: `version 'GLIBC_2.38' not found` | Versions up to 2.4.0 start only on systems as new as Ubuntu 24.04. Update: later versions start on Ubuntu 22.04, Debian 12 and newer. |
+| Linux: a local ONNX model is reported as failed | Install ONNX Runtime 1.31 or newer, or set `ORT_DYLIB_PATH` to its `libonnxruntime.so`. Only local models need it. |
 | `zword` warning on Linux | The pinned upstream asset was unavailable when the artifact was built; install zword separately or set `QAT_ZWORD_BIN` to a binary. The release manifest records whether zword was bundled. |
 
 ## Build and install locally

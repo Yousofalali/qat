@@ -2,7 +2,7 @@
   "name": "qat",
   "title": "QAT — the open Agent Flight Recorder",
   "description": "Local MCP server for QAT: deterministic T0 decisions, default-deny scope checks, evidence-ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0, no network, no credentials.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "repository": "https://github.com/Yousofalali/qat",
   "homepage": "https://qat.steadywrk.app",
   "license": "Apache-2.0",

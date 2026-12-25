@@ -856,11 +856,13 @@ fn local_backends_fallback_to_hashing_and_statistical_without_models() {
     let router = quiet_router(dir.path());
     let report = router.backend_report();
     assert_eq!(report.model_dir, dir.path());
-    assert!(
-        report.ort_runtime_available,
-        "ORT environment should initialise: {report:?}"
+    // Linux opens the separate ONNX Runtime library only when a model exists.
+    let runtime_expected = !cfg!(target_os = "linux");
+    assert_eq!(
+        report.ort_runtime_available, runtime_expected,
+        "unexpected ORT state without models: {report:?}"
     );
-    assert!(report.ort_runtime_error.is_none());
+    assert_eq!(report.ort_runtime_error.is_none(), runtime_expected);
     assert!(!report.ort_version.is_empty());
     assert_eq!(report.embedding.state, ModelState::Absent);
     assert_eq!(report.anomaly.state, ModelState::Absent);
@@ -882,7 +884,7 @@ fn local_backends_fallback_to_hashing_and_statistical_without_models() {
     // The report is JSON-serializable for HUD/telemetry surfaces.
     let json = serde_json::to_value(&report).expect("serialize report");
     assert_eq!(json["embedding"]["state"], "absent");
-    assert_eq!(json["ort_runtime_available"], true);
+    assert_eq!(json["ort_runtime_available"], runtime_expected);
 
     // Hashing embeddings: 384 dims, unit norm, deterministic.
     let first = router
@@ -931,8 +933,8 @@ fn local_backends_fallback_to_hashing_and_statistical_without_models() {
     // A second live router shares the process-wide ONNX Runtime environment.
     let second = quiet_router(dir.path());
     let second_report = second.backend_report();
-    assert!(
-        second_report.ort_runtime_available,
+    assert_eq!(
+        second_report.ort_runtime_available, runtime_expected,
         "second router must reuse the process-wide ORT environment: {second_report:?}"
     );
     assert_eq!(second_report.embedding.state, ModelState::Absent);

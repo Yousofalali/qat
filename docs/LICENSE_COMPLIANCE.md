@@ -63,7 +63,7 @@ Rules that implement the table:
 
 - **Lockfile is the source of truth.** Audit from `Cargo.lock` (`cargo
   metadata --locked --offline`) and `app/pubspec.lock`, not from a hand
-  list. All 380 third-party Cargo packages at the snapshot are crates.io
+  list. All 435 third-party Cargo packages at the snapshot are crates.io
   dependencies; no git dependencies are permitted without review.
 - **No missing licence metadata.** A package with no licence, `UNKNOWN` or
   `NOASSERTION` fails the gate. If a crate's metadata is wrong, add a
@@ -284,7 +284,7 @@ should be re-run after engine integration is complete.
       append the audit record.
 - [ ] `cargo deny --locked check licenses bans sources` succeeds with a
       reviewed `deny.toml` (to be added).
-- [ ] `cargo about generate --fail --locked about.hbs` produces the full
+- [ ] `python scripts/third_party_notices.py` (it replaces `cargo about`) produces the full
       Rust licence bundle; commit/attach it to the release.
 - [x] CycloneDX 1.5 Rust-workspace SBOM generated locally (`sbom/qat-1.0.0.cdx.json`, 395 components, with `sbom/SHA256SUMS.txt`); full Dart/zword/ONNX coverage still pending.
 - [ ] Full Dart/Flutter licence bundle generated and attached.

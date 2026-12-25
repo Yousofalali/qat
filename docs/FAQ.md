@@ -105,13 +105,12 @@ serve|join`, `qat ui`, and no-arg `qat` to launch the HUD. Full list with one-li
 
 ### Is there a `qat wrap`? A `qat kill`? A `qat verify`?
 
-No `qat wrap`, no `qat kill`, no top-level `qat verify` as of v2.2.0. The verification
-command is **`qat proof verify <path>`** (`--public-key <64-hex>` pins the ledger
-key). `qat proxy --auto-scope` is a stdio MCP `tools/call` gate, not a general
-agent wrapper. The HUD's double-Esc kill switch blocks new
+`qat wrap` yes: it puts `qat proxy --auto-scope` in front of the MCP servers of six
+clients and undoes it again ([WRAP.md](WRAP.md)). There is no `qat kill` and no
+top-level `qat verify`. The verification command is **`qat proof verify <path>`**
+(`--public-key <64-hex>` pins the ledger key). The HUD's double-Esc kill switch blocks new
 `analyze`/`rsi synthesize` calls; it does not revoke scopes, stop in-flight work, or
-seal the ledger. A general agent wrapper and a CLI kill are roadmap items, not shipped
-features.
+seal the ledger. A CLI kill is a roadmap item, not a shipped feature.
 
 ### Is there a runnable "Catch the Escape" demo?
 
@@ -214,7 +213,8 @@ input.
 ### What if the agent doesn't use QAT's tools?
 
 Then QAT has no boundary and no record. That is the T-01 limit. Use a VM/container
-and network egress control for hard isolation. There is no `qat wrap`.
+and network egress control for hard isolation. `qat wrap` covers MCP servers; the
+tools an agent brings itself, such as its shell, are not seen.
 
 ### Is QAT air-gapped / zero-trust / unhackable?
 
@@ -373,7 +373,7 @@ Do not paste upstream code; provenance is a gate.
 
 ### What is still missing?
 
-An independent verifier, `qat wrap`/a general mediator, CLI kill, budgets, coverage
+An independent verifier, a mediator for tools outside MCP, CLI kill, budgets, coverage
 declarations and recording trust levels, external timestamps/witnesses, proof
 redaction/encryption, signed releases, cargo-deny gates, a Linux run (QB-07), a
 reproduced benchmark on another host, and any formal audit. All are listed in the

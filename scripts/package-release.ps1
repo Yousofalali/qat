@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Stage and package a QAT Windows x64 release (CLI + Flutter HUD + zword + docs).
+    Stage and package a QAT Windows x64 release (CLI + Flutter HUD + zword + MCP server + docs).
 
 .DESCRIPTION
     Builds (by default) the release CLI and the Flutter Windows release, then
@@ -445,6 +445,17 @@ try {
         }
         Write-Ok 'tools\zword.exe + zword.LICENSE + zword.BUILD_COMMIT.txt'
 
+        $mcpStage = Join-Path $stage 'mcp'
+        New-Item -ItemType Directory -Force -Path $mcpStage | Out-Null
+        foreach ($mcpFile in @('qat_mcp_server.py', 'README.md', 'configure.py')) {
+            $mcpSource = Join-Path $RepoRoot (Join-Path 'mcp' $mcpFile)
+            if (-not (Test-Path -LiteralPath $mcpSource -PathType Leaf)) {
+                throw "MCP server file missing: $mcpSource"
+            }
+            Copy-Item -LiteralPath $mcpSource -Destination (Join-Path $mcpStage $mcpFile)
+        }
+        Write-Ok 'mcp\qat_mcp_server.py, mcp\README.md, mcp\configure.py'
+
         foreach ($doc in $requiredDocs) {
             Copy-Item -LiteralPath (Join-Path $RepoRoot $doc) -Destination (Join-Path $stage $doc)
         }
@@ -547,7 +558,7 @@ try {
             platform = 'windows-x64'
             target = 'x86_64-pc-windows-msvc'
             artifact = "qat-v$Version-windows-x64.zip"
-            entrypoints = [ordered]@{ cli = 'qat.exe'; hud = 'qat-hud.exe' }
+            entrypoints = [ordered]@{ cli = 'qat.exe'; hud = 'qat-hud.exe'; mcp = 'mcp/qat_mcp_server.py' }
             built_utc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
             source_commit = $sourceCommit
             source_dirty = [bool]$sourceDirty
@@ -556,6 +567,7 @@ try {
             notice_gaps = $noticeGaps
             notes = @(
                 'HUD is the Flutter Windows release runner qat.exe renamed to qat-hud.exe; the CLI finds it next to qat.exe.',
+                'mcp/qat_mcp_server.py is the stdio MCP server. It reports the package version from manifest.json and finds qat.exe next to the mcp folder.',
                 'DirectML.dll is a Windows 10 1903+/Windows 11 system component and is not bundled; ONNX Runtime is statically linked into qat.exe.',
                 'Requires the Microsoft Visual C++ 2015-2022 x64 Redistributable.',
                 'Linux builds are CLI-only and are produced by the Linux CI job; this manifest describes the Windows x64 artifact.'

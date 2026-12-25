@@ -101,7 +101,7 @@ impl HybridRouter {
         let directml_supported = directml_build_supported();
         let whisper: WhisperRecognizer;
 
-        match create_environment() {
+        match create_environment(&model_dir) {
             Ok(environment) => {
                 ort_runtime_available = true;
 

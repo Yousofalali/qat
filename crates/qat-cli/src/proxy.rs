@@ -52,12 +52,27 @@
 //! * Hardening: traversal and percent-encoded forms (`../`, `..%2f`, `..%5c`,
 //!   double encoding) are decoded to a fixed point (at most 16 rounds),
 //!   refuse any residual `%HH`, and fail closed on escaping or dangling
-//!   symlinks; non-ASCII path arguments are refused; every path/url/host-like
-//!   key and alias (`path`, `filePath`, `file_path`, `url`, `callback`,
-//!   `host`, ...) at any nesting depth is validated, and disagreeing targets
-//!   deny the call; network hosts under `*.workspace.qat` are refused because
-//!   the pseudo-domain is reserved for path targets; `tools/call` is matched
-//!   trimmed and case-insensitively; JSON-RPC batches are refused whole.
+//!   symlinks; path arguments may hold printable ASCII and plain Arabic letters
+//!   and digits, everything else is refused, and so are `~`, `$VAR`, `%VAR%`
+//!   and network shares, which only the tool could resolve; the path/url/host
+//!   keys QAT knows by name (`path`, `filePath`, `file_path`, `url`,
+//!   `callback`, `host`, ...) are read at any nesting depth, and disagreeing
+//!   targets deny the call; network hosts under `*.workspace.qat` are refused
+//!   because the pseudo-domain is reserved for path targets; `tools/call` is
+//!   matched trimmed and case-insensitively; JSON-RPC batches are refused whole.
+//! * All other fields: once the known keys name one target that is in scope,
+//!   every remaining string of the call is looked at, whatever its field is
+//!   called (`proxy/fields.rs`). A recognisable path, address or command
+//!   outside the scope, or a second target, denies the call, and the reason
+//!   names the field. Ordinary text passes. A single plain word in a field with
+//!   an unknown name counts as text, even if the tool would run it or resolve
+//!   it as a host name.
+//! * Files inside the workspace that usually hold passwords or keys are closed
+//!   (`proxy/secrets.rs`): a call that names one, or a file filter that aims at
+//!   them, is refused. A search over a whole folder can still show their lines.
+//! * A line with a repeated JSON key, or with a member such as `Params` that
+//!   differs from a known one only in case, is refused: the gate and the server
+//!   could read two different calls.
 //!
 //! Tool names map to operations by token (snake_case and camelCase):
 //!
@@ -96,11 +111,18 @@ use qat_core_lib::QatRuntime;
 use qat_flow::{analyze as analyze_taint, Proof as TaintProof};
 use qat_immunity::{derive_rule as derive_immunity_rule, Family as ImmunityFamily, WasmFilter};
 use qat_quorum::{verify_quorum, QuorumCertificate, QuorumPolicy};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
 use crate::capsule::CapsuleRule;
 use crate::digest::{digest_bytes, digest_value};
+
+mod fields;
+mod secrets;
+mod strict_json;
+
+use fields::{check_fields, explain_known_fields, FieldCheck, FieldFindings};
+use secrets::secret_in_call;
 
 /// JSON-RPC error code used for every QAT-blocked tool call.
 pub const BLOCKED_ERROR_CODE: i64 = -32001;
@@ -126,14 +148,28 @@ AUTO-SCOPE POLICY (--auto-scope, T0 via qat-brain, fail-closed)
   their hostname; only localhost and loopback IPs are in scope.
   Hardening: traversal and percent-encoded forms (../, ..%2f, ..%5c, double
   encoding) are decoded to a fixed point (at most 16 rounds), residual %HH
-  escapes and dangling/escaping symlinks fail closed;
-  non-ASCII path arguments are refused; every path/url/host-like key and alias
-  (path, filePath, file_path, url, callback, host, ...) at any nesting depth
-  is validated, and disagreeing targets deny the call; network hosts under
-  *.workspace.qat are refused (that pseudo-domain is reserved for path
-  targets). tools/call is matched trimmed and case-insensitively.
-  FAIL-CLOSED JSON-RPC: a line that is not valid JSON is answered with a
-  JSON-RPC -32700 error and is NOT forwarded. Non-object values, JSON-RPC
+  escapes and dangling/escaping symlinks fail closed; path arguments may hold
+  printable ASCII and plain Arabic letters and digits, anything else is
+  refused, and so are ~, $VAR, %VAR% and network shares. The path/url/host keys
+  QAT knows by name (path, filePath, file_path, url, callback, host, ...) are
+  read at any nesting depth, and disagreeing targets deny the call; network
+  hosts under *.workspace.qat are refused (that pseudo-domain is reserved for
+  path targets). tools/call is matched trimmed and case-insensitively.
+  ALL OTHER FIELDS: every remaining string of an otherwise allowed call is
+  looked at, whatever its field is called, also in nested objects and lists.
+  A recognisable path, address or command outside the scope, or a second
+  target, denies the call; the reason names the field. Ordinary text, numbers
+  and dates pass. LIMIT: a single plain word in a field with an unknown name
+  counts as text, even if the tool would run it or resolve it as a host name.
+  So does a file or host name in the middle of a longer text or in a field made
+  for text (query, title, id), and a target the tool joins from plain words.
+  SECRET FILES: with --auto-scope a call that names a file such as .env, id_rsa,
+  *.pem or secrets.json, or a file filter that aims at such files, is refused,
+  also inside the workspace. QAT looks at names, not into files. LIMIT: a search
+  over a whole folder can still show a line of such a file.
+  FAIL-CLOSED JSON-RPC: a line that is not valid JSON, or that repeats a key,
+  is answered with a JSON-RPC -32700 error and is NOT forwarded. A member that
+  differs from a known one only in case (Params), non-object values, JSON-RPC
   batches, and objects that are not JSON-RPC 2.0 requests with a string method
   are refused whole. Only initialize, tools/list, ping, notifications, and
   tools/call are relayed; every other method — including resources/read,
@@ -303,6 +339,9 @@ pub struct Gate {
     workspace_root: PathBuf,
     capsule_rules: Vec<CapsuleRule>,
     signed_scope: Option<SignedScope>,
+    /// What took the place of the `--auto-scope` token of this run when its
+    /// hour was over. Shared by the clones of a gate.
+    renewed_scope: Arc<Mutex<Option<SignedScope>>>,
     immunity_filter: Option<ImmunityFilterLayer>,
     quorum_policy: Option<QuorumPolicy>,
     taint_lattice: bool,
@@ -328,6 +367,7 @@ impl Gate {
             workspace_root: root,
             capsule_rules: Vec::new(),
             signed_scope: None,
+            renewed_scope: Arc::default(),
             immunity_filter: None,
             quorum_policy: None,
             taint_lattice: false,
@@ -385,6 +425,30 @@ impl Gate {
     pub fn with_signed_scope(mut self, signed: SignedScope) -> Self {
         self.signed_scope = Some(signed);
         self
+    }
+
+    /// The signed layer for the call at hand. The token of `--auto-scope` is
+    /// QAT's own and lives an hour; a session that lasts longer gets the next
+    /// one with the same grant. A token file somebody signed is never renewed:
+    /// its end is the decision of whoever signed it.
+    fn current_scope(&self) -> Option<SignedScope> {
+        let signed = self.signed_scope.as_ref()?;
+        let now_us = unix_now_us();
+        if !signed.is_ephemeral() || now_us < signed.expires_at_us() {
+            return Some(signed.clone());
+        }
+        let mut renewed = self
+            .renewed_scope
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if renewed
+            .as_ref()
+            .is_none_or(|token| now_us >= token.expires_at_us())
+        {
+            // Without a new token the old one stays, and it refuses the call.
+            *renewed = ephemeral_signed_scope().ok();
+        }
+        Some(renewed.clone().unwrap_or_else(|| signed.clone()))
     }
 
     /// Layer a compiled qat-immunity wasm filter over the decision path.
@@ -451,6 +515,18 @@ impl Gate {
         arguments: &Value,
         meta: Option<&Value>,
     ) -> GateOutcome {
+        self.evaluate_call(tool, arguments, meta, None)
+    }
+
+    /// Decide one `tools/call`. `outer` holds the members of the message that
+    /// sit outside `arguments`, see [`outer_members`].
+    fn evaluate_call(
+        &self,
+        tool: &str,
+        arguments: &Value,
+        meta: Option<&Value>,
+        outer: Option<&Value>,
+    ) -> GateOutcome {
         let started = Instant::now();
         let mapped = map_tool_call(
             &self.workspace_root,
@@ -490,7 +566,8 @@ impl Gate {
         }
         let mut scope_token_id: Option<String> = None;
         let mut signed_scope_ran = false;
-        if let Some(signed) = &self.signed_scope {
+        let signed_scope = self.current_scope();
+        if let Some(signed) = &signed_scope {
             signed_scope_ran = true;
             if decision.verdict == Verdict::Allow {
                 match signed.authorize(mapped.action.as_deref(), mapped.target.as_deref()) {
@@ -514,6 +591,78 @@ impl Gate {
                 }
             }
         }
+        // The known fields named one target and it is in scope. Now look at every
+        // other string of the call, whatever its field is called.
+        let mut other_targets = FieldFindings::default();
+        if decision.verdict == Verdict::Allow {
+            let in_scope = |target: &str| {
+                let other = DecisionRequest {
+                    target: Some(target.to_string()),
+                    ..request.clone()
+                };
+                decide(&other).verdict == Verdict::Allow
+                    && signed_scope.as_ref().is_none_or(|signed| {
+                        signed
+                            .authorize(mapped.action.as_deref(), Some(target))
+                            .is_ok()
+                    })
+            };
+            let in_protected_home = |path: &str| {
+                self.protected_home.as_ref().is_some_and(|home| {
+                    call_path_is_inside_home(
+                        &self.workspace_root,
+                        &canonical_or_lexical(home),
+                        path,
+                    )
+                })
+            };
+            let check = FieldCheck {
+                workspace: &self.workspace_root,
+                auto_policy: self.policy == "auto-scope",
+                own_target: mapped.target.as_deref().unwrap_or_default(),
+                in_scope: &in_scope,
+                in_protected_home: &in_protected_home,
+            };
+            match check_fields(&check, arguments, outer) {
+                Ok(findings) => {
+                    if !findings.evidence_refs.is_empty() {
+                        decision
+                            .evidence_refs
+                            .extend(findings.evidence_refs.iter().cloned());
+                        decision.decision_hash = decision.compute_hash();
+                    }
+                    other_targets = findings;
+                }
+                Err(reason) => {
+                    decision.verdict = Verdict::Deny;
+                    decision.reasons.insert(0, reason);
+                    decision.decision_hash = decision.compute_hash();
+                }
+            }
+        } else if self.scope.is_some() && is_outside_target(&mapped) && !is_high_risk_call(&mapped)
+        {
+            // Already denied; say which field did it.
+            if let Some(reason) =
+                explain_known_fields(&self.workspace_root, self.policy == "auto-scope", arguments)
+            {
+                decision.reasons.push(reason);
+                decision.decision_hash = decision.compute_hash();
+            }
+        }
+        // Inside the scope there can still be a file with passwords or keys.
+        if self.policy == "auto-scope" && decision.verdict == Verdict::Allow {
+            if let Some(name) = secret_in_call(&self.workspace_root, &tool, arguments) {
+                decision.verdict = Verdict::Deny;
+                decision.reasons.insert(
+                    0,
+                    format!(
+                        "secrets: `{}` usually holds passwords or keys, and the strict policy does not hand such files out",
+                        truncate_chars(&name, 80)
+                    ),
+                );
+                decision.decision_hash = decision.compute_hash();
+            }
+        }
         // k-of-n quorum: high-risk (write/delete/execute/unclassified) calls
         // must present a valid certificate bound to the T0 decision hash.
         let mut quorum: Option<QuorumLayerEvidence> = None;
@@ -531,13 +680,19 @@ impl Gate {
                 arguments,
                 &mapped,
                 meta,
+                other_targets.names_address,
                 &mut decision,
             ));
         }
         // qat-immunity wasm guest over every target-like argument string.
         let mut immunity: Option<ImmunityLayerEvidence> = None;
         if let Some(layer) = &self.immunity_filter {
-            immunity = Some(apply_immunity_layer(layer, arguments, &mut decision));
+            immunity = Some(apply_immunity_layer(
+                layer,
+                arguments,
+                &other_targets.values,
+                &mut decision,
+            ));
         }
         let latency_us = started.elapsed().as_micros() as u64;
         let capsule_rule = self
@@ -590,6 +745,15 @@ fn is_high_risk_call(mapped: &MappedCall) -> bool {
         return true;
     }
     !matches!(mapped.action.as_deref(), Some("read" | "list" | "recon"))
+}
+
+/// True when the mapped target is one of the synthetic `*.outside.qat` targets
+/// that stand for an escaping, conflicting or unreadable argument.
+fn is_outside_target(mapped: &MappedCall) -> bool {
+    mapped
+        .target
+        .as_deref()
+        .is_some_and(|target| target.ends_with(".outside.qat"))
 }
 
 /// Verify `_meta.qat_cert` against the pinned policy and the T0 decision hash.
@@ -732,11 +896,13 @@ fn is_filter_candidate_key(key: &str) -> bool {
     is_path_argument_key(key) || is_url_argument_key(key) || is_host_argument_key(key)
 }
 
-/// Extract the target-like strings the immunity wasm filter will evaluate.
+/// Extract the target-like strings the immunity wasm filter will evaluate:
+/// those of the known fields plus `other_targets` found in any other field.
 /// The second value is true when the argument walker failed closed.
-fn collect_filter_candidates(arguments: &Value) -> (Vec<String>, bool) {
+fn collect_filter_candidates(arguments: &Value, other_targets: &[String]) -> (Vec<String>, bool) {
     let mut candidates = Vec::new();
     let failed = collect_matching_strings(arguments, is_filter_candidate_key, &mut candidates, 0);
+    candidates.extend(other_targets.iter().cloned());
     let mut unique: Vec<String> = Vec::new();
     for candidate in candidates {
         if !unique.iter().any(|existing| existing == &candidate) {
@@ -752,9 +918,10 @@ fn collect_filter_candidates(arguments: &Value) -> (Vec<String>, bool) {
 fn apply_immunity_layer(
     layer: &ImmunityFilterLayer,
     arguments: &Value,
+    other_targets: &[String],
     decision: &mut Decision,
 ) -> ImmunityLayerEvidence {
-    let (candidates, walk_failed) = collect_filter_candidates(arguments);
+    let (candidates, walk_failed) = collect_filter_candidates(arguments, other_targets);
     let wasm_blake3 = layer.filter.wasm_blake3().to_string();
     let input_digest = digest_value(&json!(candidates)).blake3;
     let mut blocked = false;
@@ -848,6 +1015,7 @@ fn assemble_taint_trace(
     arguments: &Value,
     mapped: &MappedCall,
     meta: Option<&Value>,
+    names_other_address: bool,
 ) -> std::result::Result<AssembledTaint, String> {
     let strings = collect_all_strings(arguments)
         .map_err(|_| "argument nesting exceeds 64; trace assembly failed closed".to_string())?;
@@ -859,7 +1027,7 @@ fn assemble_taint_trace(
         .unwrap_or(false);
     let secret_source =
         explicit_secret || strings.iter().any(|string| contains_secret_marker(string));
-    let egress_sink = is_egress_call(tool, arguments, mapped);
+    let egress_sink = names_other_address || is_egress_call(tool, arguments, mapped);
     let source = json!({
         "record_type": "node",
         "node": {
@@ -912,6 +1080,7 @@ fn apply_taint_layer(
     arguments: &Value,
     mapped: &MappedCall,
     meta: Option<&Value>,
+    names_other_address: bool,
     decision: &mut Decision,
 ) -> TaintLayerEvidence {
     let mut evidence = TaintLayerEvidence {
@@ -923,7 +1092,7 @@ fn apply_taint_layer(
         violations: Vec::new(),
         trace_digest: String::new(),
     };
-    let assembled = match assemble_taint_trace(tool, arguments, mapped, meta) {
+    let assembled = match assemble_taint_trace(tool, arguments, mapped, meta, names_other_address) {
         Ok(assembled) => assembled,
         Err(reason) => {
             evidence.violations.push(reason.clone());
@@ -1051,6 +1220,10 @@ impl SignedScope {
     /// Token id that authorizes calls under this signed layer.
     pub fn token_id(&self) -> &str {
         &self.inner.token_id
+    }
+
+    fn is_ephemeral(&self) -> bool {
+        matches!(self.inner.kind, SignedScopeKind::Ephemeral { .. })
     }
 
     /// Exclusive expiry instant (Unix microseconds) of the signed token.
@@ -1198,7 +1371,10 @@ pub fn mint_ephemeral_scope_token(now_us: i64) -> Result<(CapabilityToken, Signi
 
 /// Mint and verify the ephemeral signed scope used by `Gate::auto`.
 pub fn ephemeral_signed_scope() -> Result<SignedScope> {
-    let now_us = unix_now_us();
+    ephemeral_signed_scope_at(unix_now_us())
+}
+
+fn ephemeral_signed_scope_at(now_us: i64) -> Result<SignedScope> {
     let (token, signing_key) = mint_ephemeral_scope_token(now_us)?;
     let verifying_key = signing_key.verifying_key();
     verify_scope_token_with_key(&token, &verifying_key, now_us)
@@ -1463,10 +1639,14 @@ impl GateOutcome {
         }
         let reasons = &self.decision.reasons;
         let primary = match self.decision.verdict {
+            // T0 allowed the call and the field check after it refused it.
             Verdict::Deny => reasons
-                .iter()
-                .find(|reason| {
-                    reason.starts_with("default-deny:") || reason.starts_with("invalid:")
+                .first()
+                .filter(|reason| reason.starts_with("argument:"))
+                .or_else(|| {
+                    reasons.iter().find(|reason| {
+                        reason.starts_with("default-deny:") || reason.starts_with("invalid:")
+                    })
                 })
                 .or_else(|| {
                     reasons
@@ -1553,6 +1733,12 @@ pub fn evaluate_tool_call(gate: &Gate, message: &Value) -> GateOutcome {
         .and_then(|params| params.get("arguments"))
         .cloned()
         .unwrap_or(Value::Null);
+    if let Some(member) = params
+        .and_then(Value::as_object)
+        .and_then(|params| ambiguous_member(params, &["name", "arguments", "_meta"]))
+    {
+        return gate.forced_deny(tool, &arguments, ambiguous_member_reason(member));
+    }
     // `_meta.qat_cert` (PCTC embedding shape) and `_meta.qat_labels` may sit at
     // the top level of the JSON-RPC request or under `params._meta`; prefer the
     // top-level object and fail closed if both disagree.
@@ -1575,7 +1761,56 @@ pub fn evaluate_tool_call(gate: &Gate, message: &Value) -> GateOutcome {
         (None, Some(inner)) => Some(inner),
         (None, None) => None,
     };
-    gate.evaluate_with_meta(tool, &arguments, meta)
+    gate.evaluate_call(tool, &arguments, meta, outer_members(message).as_ref())
+}
+
+/// Everything in a `tools/call` message that is not part of the call the gate
+/// decides on. A server may read it all the same, so it is checked for
+/// recognisable paths and addresses. The two `_meta` members of QAT itself
+/// have their own checks.
+fn outer_members(message: &Value) -> Option<Value> {
+    let rest = |object: &Value, known: &[&str]| -> Map<String, Value> {
+        let mut rest = object.as_object().cloned().unwrap_or_default();
+        rest.retain(|key, _| !known.contains(&key.as_str()));
+        if let Some(Value::Object(meta)) = rest.get_mut("_meta") {
+            meta.retain(|key, _| key != "qat_cert" && key != "qat_labels");
+        }
+        rest
+    };
+    let around = rest(message, &["jsonrpc", "id", "method", "params"]);
+    let params = message
+        .get("params")
+        .map(|params| rest(params, &["name", "arguments"]))
+        .unwrap_or_default();
+    (!around.is_empty() || !params.is_empty()).then(|| json!({"message": around, "params": params}))
+}
+
+/// A member that is not one of `names` but that a parser which ignores case
+/// would take for it: `Params` next to `params`. The gate and the server would
+/// then decide and run two different calls.
+fn ambiguous_member<'a>(object: &'a Map<String, Value>, names: &[&str]) -> Option<&'a str> {
+    let folded = |key: &str| -> String {
+        key.trim()
+            .chars()
+            .map(|ch| match ch {
+                // The two letters outside ASCII that fold to an ASCII letter.
+                '\u{017F}' => 's',
+                '\u{212A}' => 'k',
+                _ => ch.to_ascii_lowercase(),
+            })
+            .collect()
+    };
+    object
+        .keys()
+        .map(String::as_str)
+        .find(|key| !names.contains(key) && names.iter().any(|name| folded(key) == folded(name)))
+}
+
+fn ambiguous_member_reason(member: &str) -> String {
+    format!(
+        "json-rpc: member `{}` differs from a known member only in case; not forwarded",
+        sanitize_ref(&truncate_chars(member, 48))
+    )
 }
 
 /// The result of screening one parsed agent message through the policy gate.
@@ -1654,6 +1889,19 @@ pub fn screen_message(gate: &Gate, value: &Value) -> Screen {
                     note,
                 };
             };
+            if let Some(member) = ambiguous_member(object, &["jsonrpc", "id", "method", "params"]) {
+                let outcome = gate.forced_deny(method, &params, ambiguous_member_reason(member));
+                let response = outcome.rpc_error(&id);
+                let note = format!(
+                    "blocked ambiguous JSON-RPC request decision={}",
+                    outcome.decision.decision_hash
+                );
+                return Screen::Blocked {
+                    outcome,
+                    response,
+                    note,
+                };
+            }
             let normalized = normalized_method(method);
             if normalized == "tools/call" {
                 let outcome = evaluate_tool_call(gate, value);
@@ -2103,7 +2351,7 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
     }
     // Layered immunity: verified capsules applied to this QAT home deny matching
     // calls even when the T0 gate would allow them.
-    let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home));
+    let gate = gate.with_capsule_rules(crate::capsule::load_deny_rules(&home)?);
     if let Some(signed) = &gate.signed_scope {
         eprintln!(
             "qat proxy: signed qat-scope layer ACTIVE — Ed25519 token {} (expires_at_us {}); every allowed tools/call must also pass it",
@@ -2230,11 +2478,12 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         if line.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        let parsed: Value = match serde_json::from_slice(trim_end_ascii(&line)) {
+        let parsed: Value = match strict_json::from_slice(trim_end_ascii(&line)) {
             Ok(value) => value,
             Err(error) => {
-                // Fail closed: a line the proxy cannot parse is never forwarded
-                // verbatim (a wrapped server might use a more lenient parser).
+                // Fail closed: a line the proxy cannot parse, or that has a
+                // repeated key and so two readings, is never forwarded verbatim
+                // (a wrapped server might use a more lenient parser).
                 let response = json!({
                     "jsonrpc": "2.0",
                     "id": Value::Null,
@@ -3088,7 +3337,14 @@ fn resolve_target(
 fn web_target(raw: &str, kind: &str, auto_policy: bool) -> Option<ResolvedTarget> {
     let host = extract_host(raw)?;
     let evidence_ref = Some(format!("{}:{}", kind, sanitize_ref(&redact_url(raw))));
-    if auto_policy && host.ends_with(".workspace.qat") {
+    let is_file_url = raw
+        .trim()
+        .get(..5)
+        .is_some_and(|scheme| scheme.eq_ignore_ascii_case("file:"));
+    let elsewhere = !asks_a_server(raw) || host.ends_with(".workspace.qat");
+    if is_file_url || auto_policy && elsewhere {
+        // `file://localhost/etc/passwd` is a local file, not a loopback host,
+        // and `unix://localhost/run/docker.sock` is a socket of this computer.
         // `*.workspace.qat` is a reserved pseudo-domain for path targets only.
         // A real network host under it must never inherit that grant.
         let digest = blake3::hash(raw.trim().as_bytes()).to_hex().to_string();
@@ -3103,6 +3359,33 @@ fn web_target(raw: &str, kind: &str, auto_policy: bool) -> Option<ResolvedTarget
         // strings or fragments (the full URL is bound by the arguments digest).
         evidence_ref,
     })
+}
+
+/// The schemes behind which `localhost` means a server that somebody runs here:
+/// web pages and databases. `unix:`, `smb:`, `gopher:` and the like reach files,
+/// sockets or other programs of this computer under the same name.
+pub(crate) fn asks_a_server(address: &str) -> bool {
+    let scheme = match address.trim().split_once("://") {
+        Some((scheme, _)) if !scheme.contains(['/', '?', '#']) => scheme.to_ascii_lowercase(),
+        _ => return true,
+    };
+    let scheme = scheme.split('+').next().unwrap_or_default();
+    matches!(
+        scheme,
+        "http"
+            | "https"
+            | "ws"
+            | "wss"
+            | "postgres"
+            | "postgresql"
+            | "mysql"
+            | "mariadb"
+            | "mongodb"
+            | "redis"
+            | "rediss"
+            | "amqp"
+            | "amqps"
+    )
 }
 
 /// Drop query strings and fragments from a URL so evidence refs do not leak
@@ -3121,12 +3404,11 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
     // Normalise Windows separators on every platform so `..\secret` is treated
     // as traversal even on Unix (a server may normalise it).
     let normalized = raw.replace('\\', "/");
-    // Non-ASCII (Unicode homoglyph dots/slashes that a server could NFKC
-    // normalise), control characters, and drive-less root paths (`/etc/passwd`
-    // on Windows) are always refused by the auto-scope workspace guard.
-    let mut escape = normalized
-        .chars()
-        .any(|ch| ch.is_control() || !ch.is_ascii())
+    // Characters outside [`is_plain_path_char`] (Unicode homoglyph dots/slashes
+    // that a server could NFKC normalise, control characters) and drive-less
+    // root paths (`/etc/passwd` on Windows) are always refused by the
+    // auto-scope workspace guard.
+    let mut escape = !normalized.chars().all(is_plain_path_char)
         || (normalized.starts_with('/') && !Path::new(&normalized).is_absolute());
 
     // Percent-encoding is decoded to a fixed point (at most 16 rounds): a path
@@ -3138,7 +3420,7 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
     let mut rounds = 0usize;
     if !escape {
         loop {
-            if current.chars().any(|ch| ch.is_control() || !ch.is_ascii()) {
+            if !current.chars().all(is_plain_path_char) || is_resolved_by_the_tool(&current) {
                 escape = true;
                 break;
             }
@@ -3160,7 +3442,8 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
                 escape = true;
                 break;
             }
-            match percent_decode(&current) {
+            // `%5c` decodes to a backslash, which is a separator here as well.
+            match percent_decode(&current).map(|next| next.replace('\\', "/")) {
                 Some(next) if next != current => {
                     current = next;
                     rounds += 1;
@@ -3254,17 +3537,13 @@ fn call_path_is_inside_home(workspace: &Path, home_root: &Path, raw: &str) -> bo
 /// stay inside the workspace.
 fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
-    if normalized
-        .chars()
-        .any(|ch| ch.is_control() || !ch.is_ascii())
-        || (normalized.starts_with('/') && !Path::new(&normalized).is_absolute())
-    {
+    if normalized.starts_with('/') && !Path::new(&normalized).is_absolute() {
         return None;
     }
     let mut current = normalized;
     let mut rounds = 0usize;
     loop {
-        if current.chars().any(|ch| ch.is_control() || !ch.is_ascii()) {
+        if !current.chars().all(is_plain_path_char) || is_resolved_by_the_tool(&current) {
             return None;
         }
         if !contains_percent_encoded_sequence(&current) {
@@ -3273,7 +3552,7 @@ fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
         if rounds >= 16 {
             return None;
         }
-        match percent_decode(&current) {
+        match percent_decode(&current).map(|next| next.replace('\\', "/")) {
             Some(next) if next != current => {
                 current = next;
                 rounds += 1;
@@ -3317,6 +3596,58 @@ fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
             Err(_) => return None,
         }
     }
+}
+
+/// Characters a path argument may consist of: printable ASCII, and the Arabic
+/// letters and digits that mean the same to every program that reads them.
+///
+/// A character qualifies only when no Unicode normalisation form and no case
+/// mapping changes it, alone or next to another one from this list, and when no
+/// Windows code page turns it into a separator, a dot or a drive colon. That
+/// leaves out the presentation forms (U+FB50, U+FE70), the tatweel, vowel signs,
+/// the Arabic comma, full stop and percent sign, and every invisible direction
+/// mark. All other scripts stay refused.
+fn is_plain_path_char(ch: char) -> bool {
+    matches!(
+        ch,
+        ' '..='~'
+            | '\u{0620}'..='\u{063F}'
+            | '\u{0641}'..='\u{064A}'
+            | '\u{0660}'..='\u{0669}'
+            | '\u{066E}'..='\u{066F}'
+            | '\u{0671}'..='\u{0674}'
+            | '\u{0679}'..='\u{06D3}'
+            | '\u{06F0}'..='\u{06FC}'
+    )
+}
+
+/// True for a path that only the tool can resolve: a network share or device,
+/// or a first component that a shell or a library expands (`~`, `$HOME`,
+/// `%TEMP%`). Read as written it would look like a name in the workspace.
+/// Checked before the file system is asked, because opening a share already
+/// contacts the other computer.
+fn is_resolved_by_the_tool(path: &str) -> bool {
+    if path.starts_with("//") {
+        let drive = path.strip_prefix("//?/").map(str::as_bytes);
+        return !drive.is_some_and(|drive| {
+            drive.len() > 1 && drive[0].is_ascii_alphabetic() && drive[1] == b':'
+        });
+    }
+    let first = path.split('/').next().unwrap_or("");
+    let is_home = first
+        .strip_prefix('~')
+        .is_some_and(|user| !user.starts_with(|ch: char| !ch.is_alphanumeric()));
+    let is_shell_variable = first.strip_prefix('$').is_some_and(|name| {
+        !name.is_empty()
+            && name
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '{' | '}' | ':'))
+    });
+    let is_windows_variable = first
+        .strip_prefix('%')
+        .and_then(|rest| rest.split_once('%'))
+        .is_some_and(|(name, _)| name.len() > 2);
+    is_home || is_shell_variable || is_windows_variable
 }
 
 /// True when `input` still contains a `%[0-9a-fA-F]{2}` escape.
@@ -3365,9 +3696,11 @@ pub(crate) fn extract_host(input: &str) -> Option<String> {
     if text.contains('\\') {
         return None;
     }
+    // Only a `://` before the first path, query or fragment sign ends a scheme:
+    // the host of `evil.example/?next=://localhost` is `evil.example`.
     let mut rest = match text.find("://") {
-        Some(index) => &text[index + 3..],
-        None => text.strip_prefix("//").unwrap_or(text),
+        Some(index) if !text[..index].contains(['/', '?', '#']) => &text[index + 3..],
+        _ => text.strip_prefix("//").unwrap_or(text),
     };
     if let Some(index) = rest.find(['/', '?', '#']) {
         rest = &rest[..index];
@@ -4326,6 +4659,20 @@ mod tests {
         verify_scope_token(&token, now).expect("fresh token verifies");
         verify_scope_token(&token, token.expires_at_us).expect_err("expired at expiry instant");
         verify_scope_token(&token, token.not_before_us - 1).expect_err("not yet valid");
+
+        // A session longer than the hour goes on with the next token.
+        let mut long = Gate::auto(&workspace.root).expect("auto gate");
+        let two_hours = 2 * EPHEMERAL_SCOPE_TTL_SECS * 1_000_000;
+        let old = ephemeral_signed_scope_at(now - two_hours).expect("old token");
+        let old_id = old.token_id().to_string();
+        long.signed_scope = Some(old);
+        let first = long.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert!(!first.blocked, "{:?}", first.decision.reasons);
+        assert_ne!(first.scope_token_id.as_deref(), Some(old_id.as_str()));
+        let second = long.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
+        assert_eq!(first.scope_token_id, second.scope_token_id);
+        let outside = long.evaluate("read_file", &json!({"path": "../secret.txt"}));
+        assert!(outside.blocked);
 
         // Tampering with any signed field invalidates the signature.
         let mut grants_tampered = token.clone();

@@ -21,7 +21,7 @@ if "$qat" proof verify "$tmp/session.qat-proof" --public-key "$(printf '0%.0s' {
 fi
 grep -q 'public-key' "$root/action.yml"
 grep -q 'public-key is blank' "$root/action.yml"
-grep -q 'v2.4.0' "$root/action.yml"
+grep -q 'v2.5.0' "$root/action.yml"
 grep -q 'receipt-path' "$root/action.yml"
 grep -q 'Yousof Al-Ali Al-Malkawi' "$root/action.yml"
 blank="$(printf '   ' | tr -d '[:space:]')"

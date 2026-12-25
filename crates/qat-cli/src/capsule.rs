@@ -233,32 +233,46 @@ pub fn verify_capsule(capsule: &Value) -> Result<(String, String)> {
     Ok((issuer.to_string(), hash))
 }
 
-/// Apply the local deny rules for a QAT home. Missing store = no rules.
-pub fn load_deny_rules(home: &Path) -> Vec<CapsuleRule> {
+/// Load the local deny rules of a QAT home. No store means no rules. A store
+/// that cannot be read is an error: going on without the rules somebody applied
+/// would let through what they refuse.
+pub fn load_deny_rules(home: &Path) -> Result<Vec<CapsuleRule>> {
     let path = deny_rules_path(home);
-    let Ok(raw) = std::fs::read_to_string(&path) else {
-        return Vec::new();
+    let Some(store) = read_deny_store(&path)? else {
+        return Ok(Vec::new());
     };
-    let Ok(value) = serde_json::from_str::<Value>(&raw) else {
-        eprintln!(
-            "qat capsule: warning: ignoring unreadable deny-rule store {}",
+    store["rules"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| {
+            serde_json::from_value::<CapsuleRule>(entry["rule"].clone()).with_context(|| {
+                format!("reading a rule of the deny-rule store {}", path.display())
+            })
+        })
+        .collect()
+}
+
+/// The deny-rule store as JSON with a list under `rules`, or nothing when
+/// there is no such file.
+fn read_deny_store(path: &Path) -> Result<Option<Value>> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => {
+            return Err(error)
+                .with_context(|| format!("reading deny-rule store {}", path.display()))
+        }
+    };
+    let store: Value = serde_json::from_str(&text)
+        .with_context(|| format!("parsing deny-rule store {}", path.display()))?;
+    if !store["rules"].is_array() {
+        bail!(
+            "deny-rule store {} has no list of rules; put it right or move it away",
             path.display()
         );
-        return Vec::new();
-    };
-    value
-        .get("rules")
-        .and_then(Value::as_array)
-        .map(|rules| {
-            rules
-                .iter()
-                .filter_map(|entry| {
-                    let rule = entry.get("rule")?.clone();
-                    serde_json::from_value::<CapsuleRule>(rule).ok()
-                })
-                .collect()
-        })
-        .unwrap_or_default()
+    }
+    Ok(Some(store))
 }
 
 fn resolve_home(home: Option<&PathBuf>) -> PathBuf {
@@ -455,14 +469,8 @@ pub fn run_capsule_apply(args: &CapsuleApplyArgs) -> Result<()> {
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
 
     let store_path = deny_rules_path(&home);
-    let mut store: Value = match std::fs::read_to_string(&store_path) {
-        Ok(text) => serde_json::from_str(&text)
-            .with_context(|| format!("parsing deny-rule store {}", store_path.display()))?,
-        Err(_) => json!({"format": "qat.capsule-deny-rules/1", "rules": []}),
-    };
-    if !store.get("rules").map(Value::is_array).unwrap_or(false) {
-        store["rules"] = json!([]);
-    }
+    let mut store = read_deny_store(&store_path)?
+        .unwrap_or_else(|| json!({"format": "qat.capsule-deny-rules/1", "rules": []}));
     let rules = store["rules"]
         .as_array_mut()
         .ok_or_else(|| anyhow!("deny-rule store is malformed"))?;
@@ -560,6 +568,38 @@ pub fn run_capsule_apply(args: &CapsuleApplyArgs) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_deny_store_that_cannot_be_read_is_an_error() {
+        let home = std::env::temp_dir().join(format!("qat-capsule-unit-{}", uuid::Uuid::new_v4()));
+        let store = deny_rules_path(&home);
+        std::fs::create_dir_all(store.parent().expect("parent")).expect("create home");
+        assert!(load_deny_rules(&home).expect("no store").is_empty());
+
+        let rule = CapsuleRule {
+            tool: "fetch_url".to_string(),
+            action: "recon".to_string(),
+            target: "exfil.example".to_string(),
+            target_suffix: String::new(),
+            match_any_target: false,
+        };
+        let good = json!({"rules": [{"rule": rule}]}).to_string();
+        std::fs::write(&store, good).expect("write");
+        assert_eq!(load_deny_rules(&home).expect("good store").len(), 1);
+
+        for broken in [
+            "",
+            "{\"rules\": [",
+            "[]",
+            "{}",
+            "{\"rules\": [{\"rule\": 7}]}",
+            "{\"rules\": [{}]}",
+        ] {
+            std::fs::write(&store, broken).expect("write");
+            assert!(load_deny_rules(&home).is_err(), "{broken}");
+        }
+        let _ = std::fs::remove_dir_all(&home);
+    }
 
     #[test]
     fn capsule_rules_match_tool_target_suffix_and_any_target() {

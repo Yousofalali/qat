@@ -80,7 +80,7 @@ those, pair QAT with them.
 Choose something else, or pair QAT with something else, if you need:
 
 - **Hard isolation of arbitrary code now.** Use a VM/container/sandbox and egress
-  controls. QAT's scope is not a sandbox; there is no `qat wrap`.
+  controls. QAT is not a sandbox.
 - **Enforcement across every syscall or socket.** QAT only sees QAT-mediated paths;
   Linux eBPF enforcement is unverified and Windows kernel enforcement does not exist.
 - **A complete audit trail across an enterprise.** No SIEM integration, retention,

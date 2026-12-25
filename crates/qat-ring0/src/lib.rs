@@ -68,8 +68,8 @@ pub use decoy::{
     build_response, find_header_end, normalize_path, parse_request_head, percent_decode_path,
     read_request, reason_phrase, response_status, DecoyManager, DecoyMesh, DecoyPolicy,
     DecoyTemplate, Honeytoken, HoneytokenKind, HttpError, HttpRequest, HttpRequestHead, LureSpec,
-    TrapHit, TrapHitRecorder, TrapSeverity, CREDENTIAL_HEADERS, DECOY_PERSONAS,
-    REDACTED_HEADER_VALUE,
+    TrapHit, TrapHitRecorder, TrapSeverity, CREDENTIAL_HEADERS, CREDENTIAL_QUERY_PARAMS,
+    DECOY_PERSONAS, REDACTED_HEADER_VALUE, REDACTED_QUERY_VALUE,
 };
 pub use dns::{
     build_empty_response, build_error_response_from_packet, build_notimp_response,

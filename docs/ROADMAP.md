@@ -1,8 +1,10 @@
-# QAT roadmap — after v1.0.0 (historical; current release v2.4.0)
+# QAT roadmap — after v1.0.0 (historical; current release v2.5.0)
+
+**Public plan (v2.5 → v3.0):** [ROADMAP.md](../ROADMAP.md)
 
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
 
-> **Current state (v2.4.0):** This page is kept as the post-v1.0.0 planning record. Since
+> **Current state (v2.5.0):** This page is kept as the post-v1.0.0 planning record. Since
 > it was written, `qat brain`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`,
 > `qat capsule`, `qat escrow`, `qat proof redact` / `verify-redacted` and
 > `qat proof verify --public-key` shipped, along with the `qat-exec`, `qat-flow`,
@@ -52,7 +54,7 @@ Rekor claim and no DOI exist at v1.0.0.
 | 7 | `qat dispatch --merkle <hash>` | **NOT BUILT · NOT CLAIMED** | No `dispatch` command and no HTML/SVG Mission Replay Card exists. |
 | 8 | `qat arena --scenario aqaba-subsea --headless-smoke` | **NOT BUILT · NOT CLAIMED** | No `arena` command exists. **The scenario is not available in v1.0.0.** When built it must be labelled a *simulation*: local synthetic events, no real targets. |
 | 9 | `qat bunker --export <dir>` | **NOT BUILT · NOT CLAIMED** | No `bunker` command or portable offline bundle exists. |
-| 10 | Docs, governance, templates | **Shipped** | [GOVERNANCE.md](../GOVERNANCE.md), [ACADEMY.md](../ACADEMY.md), [SPONSORS.md](../SPONSORS.md), [.github/FUNDING.yml](../.github/FUNDING.yml), [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/), [.github/pull_request_template.md](../.github/pull_request_template.md), [CHANGELOG.md](../CHANGELOG.md), this roadmap. The README docs-map links are maintained separately in [README.md](../README.md). |
+| 10 | Docs, governance, templates | **Shipped** | [GOVERNANCE.md](../GOVERNANCE.md), [ACADEMY.md](../ACADEMY.md), [SPONSORS.md](../SPONSORS.md), [.github/FUNDING.yml](../.github/FUNDING.yml), [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/), [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md), [CHANGELOG.md](../CHANGELOG.md), this roadmap. The README docs-map links are maintained separately in [README.md](../README.md). |
 | 11 | Windows native active defence in `qat-ring0` | **NOT BUILT · NOT CLAIMED** | Windows policy decisions remain `enforced=false` / `backend="advisory"`. What exists is a real user-space UDP DNS sinkhole and a loopback HTTP decoy mesh (QAT Labs Preview). No netsh/WFP firewall block, process containment or real honeypot listener is implemented or claimed. |
 
 **Summary:** P1 items 5 and 10 shipped as asset/docs work; P1 items 6, 7, 8, 9 and 11 are **NOT BUILT** and **NOT CLAIMED**. There is no `qat bench`, `qat dispatch`, `qat arena`, `qat bunker` or Windows enforcement command in v1.0.0.
@@ -73,7 +75,7 @@ claim that the item is done.
 | Independent evaluator | **NOT BUILT · NOT CLAIMED** | None engaged. No METR/AISI/university/lab partnership or endorsement is claimed. | A named evaluator, a pre-agreed protocol, raw results and corrections published with the evaluator. |
 | QAT Proof v0.1 IETF draft + Zenodo DOI | **NOT BUILT · NOT CLAIMED** | [QAT_PROOF_SPEC.md](QAT_PROOF_SPEC.md) documents `qat-sijill/1`; [CITATION.cff](../CITATION.cff) exists. No draft was submitted and no DOI is minted. | A submitted draft, a minted DOI, and the versioned specification it points to. |
 | QAT Bench remaining tasks | **NOT BUILT · NOT CLAIMED** | Current: 4/12 passed; **QB-05, QB-06, QB-08, QB-09, QB-10, QB-11, QB-12 are `not_run`; QB-07 is `BLOCKED` (WSL2 unavailable)**. | Run each task with its locked fixtures/graders and raw JSONL; new run directories only; never edit a published run; register only evidence-backed claims. QB-07 needs a real Linux host. |
-| `qat wrap` — "Catch the Escape" | **NOT BUILT · NOT CLAIMED** | No `qat wrap`, `qat kill` or `qat demo`. The runnable tour in [DEMO.md](DEMO.md) is a deterministic evidence path, not an LLM run. | A general tool mediator, a pinned synthetic two-host lab, a real agent transcript and proof, clearly labelled simulation. No fake "escape" recording. |
+| "Catch the Escape" with a live model | **NOT BUILT · NOT CLAIMED** | `qat wrap` and a deterministic `qat demo --catch-escape` exist. No run with a live model and no `qat kill`. | A pinned synthetic two-host lab, a real agent transcript and proof, clearly labelled simulation. No fake "escape" recording. |
 | `qat arena --scenario aqaba-subsea --headless-smoke` | **NOT BUILT · NOT CLAIMED** | No `arena` command or simulation output exists. **Not available in v1.0.0.** | Deterministic local synthetic events only, zero setup, labelled `simulation`, no real targets, a verifiable transcript/proof and tests. |
 | `qat bench --svg` | **NOT BUILT · NOT CLAIMED** | No `qat bench` CLI; no scorecard artefact. | Deterministic, signed SVG scorecard generated from the QAT Bench summary with the BLAKE3 hash embedded, tests, and no new benchmark claims. |
 | `qat dispatch --merkle <hash>` | **NOT BUILT · NOT CLAIMED** | No `dispatch` command; no HTML/SVG Mission Replay Card. | Offline, self-contained HTML+SVG replay card generated from a `.qat-proof`, with signature verification, safe escaping and a test against a recorded proof. |
@@ -92,7 +94,7 @@ These are known gaps from [docs/THREAT_MODEL.md](THREAT_MODEL.md) and
   pinning shipped in v2.0.0; there is still no external timestamp, transparency log,
   witness, revocation or coverage field;
 - enforcement holds only for code paths that call `authorize`; QAT is **not a
-  sandbox** and there is no general mediator (`qat wrap`);
+  sandbox**, and tools outside MCP and the Claude Code hook are not seen;
 - Linux CLI is built and smoke-tested in CI, but eBPF / Ring-0 remains **UNVERIFIED**
   until a Linux host runs it;
 - no formal external security audit and no independent reproduction exist.

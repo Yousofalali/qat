@@ -25,18 +25,18 @@ body:
     attributes:
       label: QAT version and commit
       description: Output of `qat --version` and `git rev-parse --short HEAD`.
-      placeholder: "2.3.0 @ 1d8acce"
+      placeholder: "2.5.0 @ abcdef1"
     validations:
       required: true
   - type: dropdown
     id: platform
     attributes:
       label: Platform
-      description: Windows 11 x64 is the verified host. Linux CLI is CI smoke-tested; Linux/Ring-0 runtime is unverified.
+      description: Say what you actually ran. Linux CLI is CI-built; Linux Ring-0 runtime is unverified.
       options:
         - Windows 11 x64
         - Linux x64 (CLI / CI)
-        - macOS or other (not a verified host)
+        - macOS or other
         - Not platform-specific (docs, proof format, benchmark)
     validations:
       required: true
@@ -52,30 +52,36 @@ body:
     id: reproduce
     attributes:
       label: Reproduction steps
-      description: Exact commands in order, starting from a clean `QAT_HOME`. Include any proof hash or ledger head that identifies the artefact.
-      render: powershell
+      description: Exact commands in order, starting from a clean QAT_HOME. Include any proof hash that identifies the artefact.
+      render: shell
       placeholder: |
-        $env:QAT_HOME = "$env:TEMP\qat-repro"
-        cargo build --release -p qat-cli --locked
-        .\target\release\qat.exe ...
+        export QAT_HOME="$(mktemp -d)"
+        cargo build -p qat-cli --locked
+        ./target/debug/qat --version
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
       label: Evidence
-      description: Exit codes, error text, log path (`.state/evidence/...`), proof hash, or a minimal `.qat-proof` fixture. Text is better than screenshots.
+      description: Exit codes, error text, proof hash, or a minimal synthetic `.qat-proof`. Text is better than screenshots.
       render: text
+  - type: textarea
+    id: receipt
+    attributes:
+      label: Receipt verification
+      description: If a `.qat-proof` is involved, paste `qat proof verify` output (and `--public-key` if you pinned). Say whether the proof is synthetic.
+      render: shell
   - type: textarea
     id: impact
     attributes:
       label: Impact
-      description: Does this affect scope enforcement, ledger integrity, proof verification, or only a docs claim?
+      description: Does this affect scope enforcement, ledger integrity, proof verification, proxy gating, or only a docs claim?
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: Rust/Cargo version, build profile, and the relevant part of `qat doctor` output.
+      description: Rust/Cargo version, build profile, and the relevant part of `qat doctor` output. Omit machine identity and personal paths.
   - type: checkboxes
     id: contributing
     attributes:

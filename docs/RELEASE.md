@@ -1,12 +1,12 @@
 # Release engineering — QAT 1.0.0
 
-> **v2.4.0 note (2026-12-20):** This page records the **v1.0.0** release-engineering
-> baseline (build host, hashes, sizes, pipeline). The current release is **v2.4.0**;
+> **v2.5.0 note (2026-12-25):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v2.5.0**;
 > its assets are published on the
-> [v2.4.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.4.0)
-> (`qat-v2.4.0-windows-x64-setup.exe`, `qat-v2.4.0-windows-x64.zip`,
-> `qat-v2.4.0-linux-x64.tar.gz`, `qat-v2.4.0-linux-x64.AppImage`,
-> `qat_2.4.0_amd64.deb`, `qat-2.4.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
+> [v2.5.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.5.0)
+> (`qat-v2.5.0-windows-x64-setup.exe`, `qat-v2.5.0-windows-x64.zip`,
+> `qat-v2.5.0-linux-x64.tar.gz`, `qat-v2.5.0-linux-x64.AppImage`,
+> `qat_2.5.0_amd64.deb`, `qat-2.5.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
 > hashes and sizes below as that recorded build only, not as current downloads.
 
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)
@@ -39,7 +39,7 @@ tools/zword.exe                zword 0.2.3, Apache-2.0, commit 1d2f55f… (43,34
 tools/zword.LICENSE            canonical Apache-2.0 text
 tools/zword.BUILD_COMMIT.txt   full upstream commit 1d2f55fbc66bf86f6896452122d0f94e26955190
 tools/zword.THIRD-PARTY-NOTICES.txt   zword's dependency notices (checked in; THIRD_PARTY_NOTICES.md §2)
-licenses/                      optional notice texts from packaging/notices/ (currently not populated)
+licenses/                      licence texts from packaging/notices/ (Rust crates, ONNX Runtime)
 LICENSE NOTICE CREDITS.md THIRD_PARTY_NOTICES.md README.md(if present)
 SHA256SUMS.txt                 sha256sum -c compatible; covers every payload file incl. manifest.json
 manifest.json                  qat.release-manifest.v1
@@ -96,7 +96,7 @@ the scoped `GITHUB_TOKEN`).
 | `meta` | `ubuntu-latest` | validates version/tag, outputs `version`, `tag`, `publish` | `contents: read` |
 | `audit` | `ubuntu-22.04` | `cargo audit` (advisory report), `cargo-cyclonedx` per-crate SBOMs, merge to workspace SBOM, upload `sbom` + `audit-report` artifacts | `contents: read` |
 | `windows-x64` | `windows-2022` | builds CLI + Flutter HUD, installs pinned Inno Setup 6.7.4, runs `package-release.ps1 -SkipCliBuild -SkipFlutterBuild -BuildInstaller`, downloads SBOM, attests, uploads zip + setup + checksums | `contents: read`, `id-token: write`, `attestations: write` |
-| `linux-x64` | `ubuntu-24.04` | builds CLI, smoke-tests `--version`/`doctor`, fetches pinned zword v0.2.3 (optional), downloads pinned appimagetool 1.9.1 (optional), runs `package-linux.sh`, downloads SBOM, attests, uploads tar.gz + deb + (optional) AppImage + checksums. The runner is 24.04 because ONNX Runtime's Linux binary requires newer glibc/libstdc++ symbols than 22.04 provides. | `contents: read`, `id-token: write`, `attestations: write` |
+| `linux-x64` | `ubuntu-22.04` | builds CLI, smoke-tests `--version`/`doctor`, fetches pinned zword v0.2.3 (optional), downloads pinned appimagetool 1.9.1 (optional), runs `package-linux.sh`, downloads SBOM, attests, uploads tar.gz + deb + (optional) AppImage + checksums. The runner is 22.04 so that the binary also starts there and on Debian 12; on Linux ONNX Runtime is not linked but opened at run time, and only when a local model is present. | `contents: read`, `id-token: write`, `attestations: write` |
 | `release` (tag only) | `ubuntu-latest` | downloads all artifacts, assembles flat `release/`, recomputes and verifies `SHA256SUMS.txt`, writes release notes, creates or updates the GitHub Release | `contents: write` |
 
 Pinned tooling and downloads (update deliberately; verify hashes before bumping):
@@ -236,8 +236,13 @@ lockfile before restaging; verify the hashes in `dist/qat/manifest.json`, not th
   build-provenance predicate; GitHub-hosted signer) for the Windows zip + setup exe and Linux
   tar.gz/.deb/AppImage, and `actions/attest-sbom@v4.1.0` for the merged CycloneDX SBOM
   against the same artifacts. Verify with
-  `gh attestation verify <asset> --repo Yousofalali/qat` (or `--bundle` for a downloaded
-  bundle). Attestations live in GitHub's attestation store; they are not attached as files.
+  `gh attestation verify <asset> --repo Yousofalali/qat`. That API lookup exits 4 when
+  `gh` is not logged in, and so does `gh attestation download`. The bundles are public:
+  `GET https://api.github.com/repos/Yousofalali/qat/attestations/sha256:<digest>` returns
+  them, and `gh attestation verify <asset> --repo Yousofalali/qat --bundle <file.jsonl>`
+  checks a JSONL file of those `bundle` objects with no login. The exact commands are in
+  [INSTALL.md](INSTALL.md#verify-a-download-by-hand). Attestations live in GitHub's
+  attestation store; they are not attached as release files.
 - **Private repository caveat:** GitHub artifact attestations are only available for public
   repositories (or GitHub Enterprise). The workflow skips the attestation steps when
   `github.event.repository.private` is true and writes a job-summary note; checksums and the
@@ -383,7 +388,8 @@ build manifest under `.state/`.
 - [x] Audit findings resolved (wasmtime 36.0.25 / curve25519-dalek 5.1.0 / libsqlite3-sys
       0.41.0); CLI + HUD rebuilt; `cargo audit` exit 0 (chrono unmaintained warning only);
       workflow `audit` step is blocking.
-- [ ] Complete notice bundle (`licenses/onnxruntime-ThirdPartyNotices.txt`,
+- [ ] Complete notice bundle (`python scripts/third_party_notices.py --check` is quiet about stale files;
+      `licenses/rust-crates.txt`, `licenses/onnxruntime-ThirdPartyNotices.txt`,
       `tools/zword.THIRD-PARTY-NOTICES.txt` or `packaging/zword/…`); re-stage so
       `manifest.json.notice_gaps` is `[]`; update `THIRD_PARTY_NOTICES.md` hashes.
 - [ ] Final HUD build staged and hashes reviewed; `source_dirty=false` in CI.

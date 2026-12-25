@@ -8,7 +8,7 @@
   "reference_verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256": "1a816b5b809ee22713f4055ce2bfb41cd810db35beb4a7bde7664ece5ac44db2",
+    "wasm_sha256": "68305588a2d827abd5c6cb07284fb764cbd39d007f3aa7cbe73406fb653fc948",
     "wasm_bytes": 407999,
     "shim": "docs/wasm/verify_shim.js",
     "shim_sha256": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",

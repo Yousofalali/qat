@@ -1,7 +1,7 @@
 # QAT — composite GitHub Action for offline proof verification.
 #
 # Usage:
-#   - uses: Yousofalali/qat@v2.4.0
+#   - uses: Yousofalali/qat@v2.5.0
 #     with:
 #       command: audit                         # verify (default) | audit
 #       proof: dist/session.qat-proof
@@ -38,9 +38,9 @@ inputs:
     description: "Path to the signed .qat-proof file to verify."
     required: true
   qat-version:
-    description: "QAT release tag to download when QAT_BIN is not set (for example v2.4.0)."
+    description: "QAT release tag to download when QAT_BIN is not set (for example v2.5.0)."
     required: false
-    default: v2.4.0
+    default: v2.5.0
   dossier-out:
     description: "audit only: output path for the self-contained HTML dossier. Defaults to $RUNNER_TEMP/qat-incident-dossier.html."
     required: false
@@ -114,10 +114,10 @@ runs:
           exit 0
         fi
 
-        raw_version="${QAT_VERSION:-v2.4.0}"
+        raw_version="${QAT_VERSION:-v2.5.0}"
         version="${raw_version#v}"
         if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-          annotate_error "Invalid qat-version '${raw_version}'. Pass a release tag such as v2.4.0."
+          annotate_error "Invalid qat-version '${raw_version}'. Pass a release tag such as v2.5.0."
           exit 1
         fi
         tag="v${version}"

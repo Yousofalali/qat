@@ -15,10 +15,7 @@ path = "src/lib.rs"
 
 [dependencies]
 blake3.workspace = true
-# `tls-native` completes the workspace `download-binaries` feature: ort-sys uses
-# ureq to fetch the ONNX Runtime archive at build time and ureq needs a TLS
-# backend selected by the consuming crate.
-ort = { workspace = true, features = ["tls-native"] }
+ort = { workspace = true }
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -29,6 +26,19 @@ tokio.workspace = true
 # DirectML/ORT native libraries are Windows-only. Enabling this feature here
 # keeps Linux (the CI Linux CLI build and future Ring-0 hosts) linkable.
 ort = { workspace = true, features = ["directml"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+# `tls-native` completes `download-binaries`: ort-sys uses ureq to fetch the
+# ONNX Runtime archive at build time and ureq needs a TLS backend selected by
+# the consuming crate.
+ort = { workspace = true, features = ["download-binaries", "copy-dylibs", "tls-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The prebuilt Linux archive needs glibc 2.38 and a GCC 13 libstdc++, which
+# would keep the whole CLI from starting on Debian 12 or Ubuntu 22.04. Linux
+# therefore opens `libonnxruntime.so` at run time, and only when a local model
+# is present. Nothing else in QAT needs it.
+ort = { workspace = true, features = ["load-dynamic"] }
 
 [dev-dependencies]
 tempfile.workspace = true

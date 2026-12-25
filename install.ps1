@@ -81,6 +81,12 @@ param(
     [switch]$RequireDoctor
 )
 
+# With `irm ... | iex` these lines run inside the user's own session: `exit` would
+# close their window, and the settings below would stay behind in it.
+$script:InSession = [string]::IsNullOrEmpty($PSCommandPath)
+$script:OldErrorAction = $ErrorActionPreference
+$script:OldProgress = $ProgressPreference
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -557,13 +563,18 @@ try {
     Write-Host "  Verify: & `"$exe`" doctor"
     if (-not $NoPath) { Write-Host '  New terminal: qat doctor    (or just: qat   for the HUD)' }
     Write-Host ''
-    exit 0
+    if (-not $script:InSession) { exit 0 }
 } catch {
     Write-Host ''
     Write-Host "install failed: $($_.Exception.Message)" -ForegroundColor Red
-    exit 1
+    if (-not $script:InSession) { exit 1 }
 } finally {
     if (-not [string]::IsNullOrWhiteSpace($script:TempRoot) -and (Test-Path -LiteralPath $script:TempRoot)) {
         Remove-Item -LiteralPath $script:TempRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($script:InSession) {
+        $ErrorActionPreference = $script:OldErrorAction
+        $ProgressPreference = $script:OldProgress
+        Set-StrictMode -Off
     }
 }

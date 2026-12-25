@@ -1,0 +1,71 @@
+name: Runtime policy rule
+description: Propose or claim a T0 / scope rule that blocks or reviews a new agent attack vector.
+title: "[policy]: "
+labels: ["enhancement", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to add or change a runtime policy rule. The usual first PR is a reserved T0 review flag in `crates/qat-brain`, plus a test.
+
+        Read the Track 1 template in [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md). Live vulnerabilities go through [private reporting](https://github.com/Yousofalali/qat/security/advisories/new), not this form.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and this rule is not already proposed.
+          required: true
+        - label: This is not a live security vulnerability report.
+          required: true
+        - label: Fixtures will be synthetic. No secrets, keys, or real targets.
+          required: true
+  - type: input
+    id: vector
+    attributes:
+      label: Attack vector
+      description: Name the agent behaviour this rule should deny or send to review.
+      placeholder: "tool-description poisoning declared on an otherwise in-scope recon call"
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Required verdict
+      options:
+        - deny
+        - review
+        - allow must stay allow (negative control)
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Proposed rule
+      description: Which file and symbol change? Quote the current gate if you know it.
+      placeholder: "Add tool_poisoning to ATTRIBUTE_REVIEW_FLAGS in crates/qat-brain/src/lib.rs"
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Test that fails today
+      description: Unit test, fixture name, or command. A rule without a failing test is not ready.
+      render: shell
+      placeholder: |
+        cargo test -p qat-brain --locked
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: What this rule does not do
+      description: T0 does not execute tools. Say which bypass stays out of scope.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I want to open the pull request for this rule.

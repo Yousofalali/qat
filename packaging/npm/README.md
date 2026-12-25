@@ -44,7 +44,7 @@ npx @yousofalali/qat-proxy --version
 
 Everything after `--` is forwarded verbatim; the launcher only adds the leading `proxy` subcommand. If your runner removes the leading `--` itself, the same command works without it. `--help` / `-h` / `--version` / `-V` are handled by the wrapper only when they are the **first** argument — use `-- --help` to reach `qat proxy`'s help.
 
-> **Version note:** this launcher is version **2.4.0**, matching the workspace version in `Cargo.toml`. The automatic download asks GitHub for release tag `v2.4.0` and refuses a different tag. `--session-proof` and `--summary-json` are not `qat proxy` flags. The proof flag is `--proof-out`.
+> **Version note:** this launcher is version **2.5.0**, matching the workspace version in `Cargo.toml`. The automatic download asks GitHub for release tag `v2.5.0` and refuses a different tag. `--session-proof` and `--summary-json` are not `qat proxy` flags. The proof flag is `--proof-out`.
 
 ## Local use from this checkout
 
@@ -62,8 +62,8 @@ Build the package tarball and install it locally:
 
 ```sh
 cd packaging/npm
-npm pack                              # -> yousofalali-qat-proxy-2.4.0.tgz
-npm install -g .\yousofalali-qat-proxy-2.4.0.tgz
+npm pack                              # -> yousofalali-qat-proxy-2.5.0.tgz
+npm install -g .\yousofalali-qat-proxy-2.5.0.tgz
 qat-proxy --version
 ```
 
@@ -74,7 +74,7 @@ In order — the first hit wins:
 1. **`QAT_BIN`** — full path to an existing `qat` / `qat.exe`. If set to a path that does not exist, the launcher exits 1 with an error (it does not silently fall through).
 2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux.
 3. **Cache** — a previously downloaded release under the cache directory (see below). The cache is keyed by release tag; a `current` pointer file records the tag.
-4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.4.0`), choosing the asset ending in `-windows-x64.zip` (Windows) or `-linux-x64.tar.gz` (Linux). HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
+4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.5.0`), choosing the asset ending in `-windows-x64.zip` (Windows) or `-linux-x64.tar.gz` (Linux). HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
 
 If all four fail, the launcher prints what it tried and how to fix it (set `QAT_BIN`, put `qat` on `PATH`, download a release manually) and exits **1**. It never pretends a proxy ran.
 
@@ -110,7 +110,7 @@ QAT also offers a zero-install **browser WASM playground** — <https://yousofal
 
 ## Owner publish step
 
-Do not run this from an agent session. After the matching GitHub release `v2.4.0` exists and `SHA256SUMS.txt` lists the Windows x64 zip and Linux x64 tarball:
+Do not run this from an agent session. After the matching GitHub release `v2.5.0` exists and `SHA256SUMS.txt` lists the Windows x64 zip and Linux x64 tarball:
 
 ```sh
 python packaging/launcher-version.py

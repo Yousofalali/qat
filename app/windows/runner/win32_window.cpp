@@ -92,10 +92,16 @@ void ApplyMinMaxInfo(HWND window, MINMAXINFO* info) {
     info->ptMaxSize.y = monitor_info.rcWork.bottom - monitor_info.rcWork.top;
   }
   const UINT dpi = GetDpiForWindow(window);
-  info->ptMinTrackSize.x =
-      LogicalToPhysical(kMinimumWindowWidthDip, dpi);
-  info->ptMinTrackSize.y =
-      LogicalToPhysical(kMinimumWindowHeightDip, dpi);
+  int min_w = LogicalToPhysical(kMinimumWindowWidthDip, dpi);
+  int min_h = LogicalToPhysical(kMinimumWindowHeightDip, dpi);
+  if (GetMonitorInfo(monitor, &monitor_info)) {
+    const int work_w = monitor_info.rcWork.right - monitor_info.rcWork.left;
+    const int work_h = monitor_info.rcWork.bottom - monitor_info.rcWork.top;
+    if (work_w > 0 && min_w > work_w) min_w = work_w;
+    if (work_h > 0 && min_h > work_h) min_h = work_h;
+  }
+  info->ptMinTrackSize.x = min_w;
+  info->ptMinTrackSize.y = min_h;
 }
 
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
@@ -195,10 +201,31 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
+  int phys_x = Scale(origin.x, scale_factor);
+  int phys_y = Scale(origin.y, scale_factor);
+  int phys_w = Scale(size.width, scale_factor);
+  int phys_h = Scale(size.height, scale_factor);
+
+  MONITORINFO monitor_info{};
+  monitor_info.cbSize = sizeof(monitor_info);
+  if (GetMonitorInfo(monitor, &monitor_info)) {
+    const int work_w = monitor_info.rcWork.right - monitor_info.rcWork.left;
+    const int work_h = monitor_info.rcWork.bottom - monitor_info.rcWork.top;
+    if (work_w > 0 && phys_w > work_w) phys_w = work_w;
+    if (work_h > 0 && phys_h > work_h) phys_h = work_h;
+    if (phys_x < monitor_info.rcWork.left) phys_x = monitor_info.rcWork.left;
+    if (phys_y < monitor_info.rcWork.top) phys_y = monitor_info.rcWork.top;
+    if (phys_x + phys_w > monitor_info.rcWork.right) {
+      phys_x = monitor_info.rcWork.right - phys_w;
+    }
+    if (phys_y + phys_h > monitor_info.rcWork.bottom) {
+      phys_y = monitor_info.rcWork.bottom - phys_h;
+    }
+  }
+
   HWND window = CreateWindowEx(
       WS_EX_APPWINDOW, window_class, title.c_str(), kFramelessWindowStyle,
-      Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
+      phys_x, phys_y, phys_w, phys_h,
       nullptr, nullptr, GetModuleHandle(nullptr), this);
 
   if (!window) {

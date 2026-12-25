@@ -103,7 +103,9 @@ mesh.stop().await?;
 * `TrapHit { source, path, method, headers, ts, token, severity, query, template,
   response_source, policy_revision }`; `severity` escalates for repeat source
   IPs and is forced `Critical` when a honeytoken value appears in path/query/
-  headers/body; `token` is the matched token id.
+  headers/body; `token` is the matched token id. Credential header values and
+  credential query values are replaced with a fixed placeholder before the hit
+  is stored.
 * Adaptive: with `adaptive = true`, repeats escalate and 404s become a login
   lure; when `HybridRouter::route()` says cloud, the router may pick one of the
   fixed personas (`legacy-admin`, `staging-env`, `ci-runner`, `internal-portal`)

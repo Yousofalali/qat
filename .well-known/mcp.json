@@ -4,7 +4,7 @@
   "name": "qat",
   "title": "QAT — the open Agent Flight Recorder",
   "description": "Local stdio MCP server for QAT: deterministic offline T0 decisions, default-deny capability checks, evidence-ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0 only — no hosted endpoint, no network, no credentials.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "transport": "stdio",
   "command": "python",
   "args": ["mcp/qat_mcp_server.py"],

@@ -26,6 +26,7 @@ pub mod demo;
 pub mod digest;
 pub mod dossier;
 pub mod escrow;
+pub mod evidence;
 pub mod exec;
 pub mod flight;
 pub mod proxy;
@@ -180,6 +181,15 @@ pub enum Commands {
     /// finding. `--public-key` pins the ledger key; without it, verification
     /// is consistency under the key embedded in the proof.
     Controls(ControlsArgs),
+    /// Export or verify a self-contained offline evidence-room kit.
+    ///
+    /// The kit holds the proof, the pinned public key, a copy of this binary,
+    /// the wasm verifier, a browser page that loads only kit files, checksums
+    /// and instructions. Verification needs no network.
+    EvidenceRoom {
+        #[command(subcommand)]
+        command: evidence::EvidenceCommands,
+    },
     /// Export or apply a signed Immunity Capsule (a portable deny rule from a blocked record).
     ///
     /// `qat capsule export --record <id> --out x.capsule` derives an
@@ -639,24 +649,49 @@ fn powershell_rows(script: &str) -> Vec<String> {
 
 fn wsl_status() -> Value {
     match run_capture("wsl", &["--status"]) {
-        Some((code, stdout, stderr)) => {
-            let combined = format!("{stdout}\n{stderr}");
-            let normalized = combined.to_ascii_lowercase();
-            if normalized.contains("not installed") {
-                json!({
-                    "state": "unavailable",
-                    "reason": "Windows Subsystem for Linux is not installed on this host",
-                    "exit_code": code,
-                })
-            } else {
-                json!({
-                    "state": "available",
-                    "detail": first_line(&combined),
-                    "exit_code": code,
-                })
-            }
-        }
+        Some((code, stdout, stderr)) => classify_wsl_status(code, &format!("{stdout}\n{stderr}")),
         None => json!({"state": "unavailable", "reason": "wsl executable not found"}),
+    }
+}
+
+/// WSL is available only when `wsl --status` exits 0 and a status line ends
+/// with the default version `1` or `2`. Those digits stay the same when the
+/// label is localized. A missing install, a disabled optional component, a
+/// non-zero exit, or output that does not confirm WSL is reported as
+/// unavailable. The previous check treated any text that did not contain
+/// "not installed" as available.
+fn classify_wsl_status(exit_code: i32, output: &str) -> Value {
+    let cleaned = output.replace('\0', "");
+    let normalized = cleaned.to_ascii_lowercase();
+    let missing = normalized.contains("not installed")
+        || normalized.contains("not enabled")
+        || normalized.contains("optional component")
+        || normalized.contains("wsl --install")
+        || normalized.contains("wsl.exe --install");
+    let confirmed = cleaned.lines().any(|line| {
+        let line = line.trim();
+        line.ends_with(": 1")
+            || line.ends_with(": 2")
+            || line.ends_with(":1")
+            || line.ends_with(":2")
+    });
+    if exit_code == 0 && confirmed && !missing {
+        json!({
+            "state": "available",
+            "detail": first_line(output),
+            "exit_code": exit_code,
+        })
+    } else {
+        let reason = if missing || exit_code != 0 || output.trim().is_empty() {
+            "Windows Subsystem for Linux is not installed on this host"
+        } else {
+            "wsl --status did not confirm that WSL is installed"
+        };
+        json!({
+            "state": "unavailable",
+            "reason": reason,
+            "exit_code": exit_code,
+        })
     }
 }
 
@@ -736,7 +771,7 @@ fn toolchain_report() -> Value {
 fn hardware_report() -> Value {
     let video =
         powershell_rows("Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }");
-    let npu = powershell_rows("Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match 'NPU|AI Boost|Neural' } | ForEach-Object { $_.Name }");
+    let npu = powershell_rows("Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\bNPU\\b|AI Boost|Neural' } | ForEach-Object { $_.Name }");
     let gpu_joined = video.join(" ; ").to_ascii_lowercase();
     let npu_joined = npu.join(" ; ").to_ascii_lowercase();
     json!({
@@ -811,7 +846,7 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
     }
     let checks = vec![
         json!({"name": "ledger_integrity", "ok": ledger_valid, "required": true, "detail": ledger_issues}),
-        json!({"name": "wasm32_wasip2", "ok": wasm_ok, "required": true, "detail": "rustup target"}),
+        json!({"name": "wasm32_wasip2", "ok": wasm_ok, "required": false, "detail": "rustup target; needed to build preview Wasm tools, not to run the installed CLI"}),
         json!({"name": "flutter_toolchain", "ok": flutter_ok, "required": false, "detail": toolchain["flutter"]}),
         json!({"name": "zword", "ok": zword.is_some(), "required": false, "detail": zword.as_ref().map(|p| p.display().to_string())}),
         json!({"name": "hud_release", "ok": hud.is_some(), "required": false, "detail": hud.as_ref().map(|p| p.display().to_string())}),
@@ -823,7 +858,7 @@ pub fn collect_doctor(runtime: &QatRuntime, fix: bool) -> Value {
             "detail": format!("state={tpm_state}; {} (presence/readiness probe only, not attestation)", attestation["tpm"]["detail"].as_str().unwrap_or(""))
         }),
     ];
-    let ok = ledger_valid && wasm_ok;
+    let ok = ledger_valid;
     json!({
         "ok": ok,
         "component": "qat-doctor",
@@ -1699,7 +1734,7 @@ pub fn run(cli: Cli) -> Result<()> {
                             out.note(if pinned.is_some() {
                                 "trust  bundle signed by the pinned ledger key; freshness/completeness are not proven"
                             } else {
-                                "trust  self-contained proof only; pin the ledger key out of band for identity"
+                                "trust  no expected public key was given; the record is unchanged since it was signed, but this does not show who signed it"
                             });
                             println!("{}", out.render());
                         } else {
@@ -1707,6 +1742,11 @@ pub fn run(cli: Cli) -> Result<()> {
                                 "{}",
                                 serde_json::to_string_pretty(&json!({
                                     "ok": true,
+                                    "trust": if pinned.is_some() {
+                                        "signed by the expected public key; freshness and completeness are not proven"
+                                    } else {
+                                        "no expected public key was given (--public-key): the record is unchanged since it was signed, but this does not show who signed it"
+                                    },
                                     "path": path.display().to_string(),
                                     "head": bundle.head(),
                                     "records": bundle.record_count(),
@@ -1849,6 +1889,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::WargameChild(args)) => wargame::run_wargame_child(&args),
         Some(Commands::Dossier(args)) => dossier::run_dossier(&args),
         Some(Commands::Controls(args)) => controls::run_controls(&args),
+        Some(Commands::EvidenceRoom { command }) => evidence::run_evidence(&command),
         Some(Commands::Capsule { command }) => match command {
             CapsuleCommands::Export(args) => capsule::run_capsule_export(&args),
             CapsuleCommands::Apply(args) => capsule::run_capsule_apply(&args),
@@ -2352,5 +2393,29 @@ mod tests {
         let unpinned = redact::verify_redacted_document(&document, Some(&raw), None);
         assert!(!unpinned.ok);
         assert!(!unpinned.anchored);
+    }
+
+    #[test]
+    fn wsl_status_requires_a_confirmed_install() {
+        let missing = classify_wsl_status(
+            1,
+            "The Windows Subsystem for Linux is not installed. You can install by running 'wsl.exe --install'.",
+        );
+        assert_eq!(missing["state"], "unavailable");
+
+        let disabled = classify_wsl_status(
+            1,
+            "The Windows Subsystem for Linux optional component is not enabled.",
+        );
+        assert_eq!(disabled["state"], "unavailable");
+
+        let stub = classify_wsl_status(0, "Usage: wsl.exe [Argument]");
+        assert_eq!(stub["state"], "unavailable");
+
+        let present = classify_wsl_status(0, "Default Distribution: Ubuntu\nDefault Version: 2");
+        assert_eq!(present["state"], "available");
+
+        let localized = classify_wsl_status(0, "Varsayılan Dağıtım: Ubuntu\nVarsayılan Sürüm: 2");
+        assert_eq!(localized["state"], "available");
     }
 }

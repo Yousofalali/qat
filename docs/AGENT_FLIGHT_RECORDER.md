@@ -193,7 +193,7 @@ agent*, not independent from the operator. Concretely:
 | External timestamp / witness / transparency anchor | **Not implemented.** |
 | Independent verifier implementation | **Not an independent third-party implementation.** The Rust `qat-ledger` verifier and the `qat-verify-wasm` browser verifier are both first-party; the proof format and `record_preimage()` are public so a second implementation can be written. |
 | Formal audit | **None.** See [THREAT_MODEL.md](THREAT_MODEL.md) and `SECURITY.md`. |
-| Agent wrapper / general mediator | **Partly shipped.** `qat` still has no `wrap` or `kill` command. `qat proxy --auto-scope` is a stdio MCP `tools/call` gate (v1.2.0+); engines call `authorize` internally, and QAT Labs includes a scope-gated MCP router. |
+| Agent wrapper / general mediator | **Partly shipped.** `qat wrap` puts `qat proxy --auto-scope` in front of MCP servers; there is no `kill` command. Other tools are not seen; engines call `authorize` internally, and QAT Labs includes a scope-gated MCP router. |
 
 These are the gaps a serious reviewer should press on. They are listed here, in the
 [threat model](THREAT_MODEL.md), and in the [FAQ](FAQ.md) rather than discovered later.

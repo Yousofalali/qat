@@ -4,10 +4,11 @@
 rewrites each chosen **stdio** server so the client launches `qat proxy`
 instead of the original command. Each rewritten server gets its own
 `--proof-out` path. The original file bytes are saved beside the file, and
-`qat wrap --undo` restores them.
+`qat wrap --undo` takes the change out again (see [Backup and undo](#backup-and-undo)).
 
 This is a configuration rewrite. It is not a sandbox, and it does not see
-tools the client runs itself.
+tools the client runs itself. The shell of Claude Code or Cursor, for
+example, does not pass through here.
 
 ## One command
 
@@ -18,7 +19,7 @@ qat wrap --undo
 ```
 
 `qat wrap` with no flags applies the rewrite. `--list` only reports.
-`--undo` restores every file named in the wrap manifest.
+`--undo` takes QAT out of every file named in the wrap manifest.
 
 Restart the client after wrap or undo.
 
@@ -37,14 +38,34 @@ launch with:
 <absolute path to this qat binary> proxy --auto-scope --workspace <workspace> --home <qat home> --proof-out <qat home>/wrap-proofs/<client>-<scope>-<server>-<hash>.qat-proof -- npx -y some-mcp-server
 ```
 
-`--auto-scope` is the default so a wrapped read/list/recon server still works.
-`--deny-all` omits `--auto-scope`, and then every `tools/call` is denied until
-you add a scope grant by editing the rewritten args.
+`--auto-scope` is a strict policy: only reading, listing, searching and requests
+to this computer pass, inside the workspace, and files that usually hold
+passwords or keys are refused. A server that has to change something does not
+work behind it; choose servers with `--server NAME`. `--deny-all` leaves the policy out, and then every `tools/call` is denied until you add
+a scope grant by editing the rewritten args.
 
 The proof file name ends with a short hash of the client, scope, and server
 name, so two names that sanitize to the same text still get different paths.
 A later session of the same server overwrites that proof file. Copy the proof
 if you need to keep it.
+
+## Allow an address on the internet
+
+Write the addresses into a file, for example `grant.json`:
+
+```json
+{
+  "allowed_operations": ["read", "list", "recon"],
+  "allowed_domains": ["localhost", "*.workspace.qat", "docs.example.com"],
+  "allowed_cidrs": ["127.0.0.1/32", "::1/128"]
+}
+```
+
+`*.workspace.qat` stands for the files of the workspace. In the rewritten args
+replace `--auto-scope` by `--scope-grant <path to grant.json>` and restart the
+client. Changing, deleting and running stay refused whatever the file says. The
+refusal of files with passwords and keys belongs to `--auto-scope` and is **not**
+active with a grant.
 
 ## Clients and files
 
@@ -88,17 +109,21 @@ Claude Desktop remote connectors are added in the Claude UI, not in
 
 ## Backup and undo
 
-Before the first rewrite of a file, wrap copies the original bytes to
+Before the first rewrite of a file, wrap copies the original to
 `<file>.qat-wrap.bak` and records the pair in
 `<QAT home>/wrap-manifest.json`. A second wrap does not replace that backup.
 
-`qat wrap --undo` copies each backup back over the current file, deletes the
-backup, and deletes the manifest. If you edited the file after wrap, undo
-restores the pre-wrap bytes and those later edits are lost.
+`qat wrap --undo` puts the original bytes back if nothing changed the file
+since wrap. If you or the client changed it (Claude Code writes to
+`~/.claude.json` all the time), undo takes back only the wrapped entries and
+leaves every later change in place. Then it deletes the backup and the manifest.
+A file that cannot be read as JSON is left alone, with a note, and undo can be
+run again.
 
 JSONC comments and trailing commas are accepted when reading VS Code
 `mcp.json`. The rewritten file is ordinary JSON, so comments are not kept.
-The backup still has the original bytes.
+Undo brings them back with the original bytes. If the file changed in between,
+the comments cannot be put back; the backup is then kept and undo says where.
 
 ## Limits
 
