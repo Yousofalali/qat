@@ -22,7 +22,7 @@
 #   --appimage-tool <path>  appimagetool binary/AppImage (also $APPIMAGETOOL or PATH)
 #   --no-deb                Do not build the .deb
 #   --no-appimage           Do not build the AppDir or AppImage
-#   --glibc-floor <ver>     Minimum glibc recorded in Depends (default: 2.35; ubuntu-22.04 CI)
+#   --glibc-floor <ver>     Minimum glibc recorded in Depends (default: 2.39; ubuntu-24.04 CI)
 #   -h, --help
 #
 # The Linux package is CLI-only: no Flutter HUD is built or shipped for Linux, and
@@ -42,7 +42,7 @@ ZWORD_DIR=""
 APPIMAGE_TOOL="${APPIMAGETOOL:-}"
 BUILD_DEB=1
 BUILD_APPIMAGE=1
-GLIBC_FLOOR="${QAT_LINUX_GLIBC_FLOOR:-2.35}"
+GLIBC_FLOOR="${QAT_LINUX_GLIBC_FLOOR:-2.39}"
 
 info() { printf '  [i]  %s\n' "$*" >&2; }
 ok()   { printf '  [OK] %s\n' "$*" >&2; }
