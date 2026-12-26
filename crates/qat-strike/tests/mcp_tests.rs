@@ -16,6 +16,11 @@ fn loopback_target() -> ScopeTarget {
     ScopeTarget::Ip("127.0.0.1".parse().expect("ip"))
 }
 
+/// Deadline of the calls that must succeed. It covers the start of the Python
+/// fixture, which took more than 10 s on a cold Windows CI machine. A healthy
+/// fixture answers in milliseconds, so the length only bounds a hang.
+const FIXTURE_DEADLINE: Duration = Duration::from_secs(60);
+
 async fn spawn_fixture(timeout: Duration) -> McpClient {
     let python = common::python_program();
     let script = common::mcp_fixture_path();
@@ -31,7 +36,7 @@ async fn spawn_fixture(timeout: Duration) -> McpClient {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn mcp_client_initializes_lists_paginated_tools_and_calls_tools() {
-    let client = spawn_fixture(Duration::from_secs(10)).await;
+    let client = spawn_fixture(FIXTURE_DEADLINE).await;
 
     let initialized = client.initialize().await.expect("initialize handshake");
     assert_eq!(initialized.protocol_version, MCP_PROTOCOL_VERSION);
@@ -116,11 +121,11 @@ async fn mcp_client_initializes_lists_paginated_tools_and_calls_tools() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn mcp_client_enforces_timeouts_and_reports_spawn_errors() {
-    // Initialize and the echo after the timeout use the same 10 s deadline as
-    // the sibling test. A 300 ms deadline on those calls fails when Windows CI
+    // Initialize and the echo after the timeout use the same deadline as the
+    // sibling tests. A 300 ms deadline on those calls fails when Windows CI
     // is slow to start the Python fixture, even though the fixture is healthy.
     // The 300 ms deadline applies only to the slow tool, which sleeps 1.2 s.
-    let mut client = spawn_fixture(Duration::from_secs(10)).await;
+    let mut client = spawn_fixture(FIXTURE_DEADLINE).await;
     client.initialize().await.expect("initialize handshake");
 
     client.set_request_timeout(Duration::from_millis(300));
@@ -139,7 +144,7 @@ async fn mcp_client_enforces_timeouts_and_reports_spawn_errors() {
     // Give the fixture time to finish its delayed answer, then verify the
     // client is still usable after the timeout (the late response is ignored).
     tokio::time::sleep(Duration::from_millis(1_100)).await;
-    client.set_request_timeout(Duration::from_secs(10));
+    client.set_request_timeout(FIXTURE_DEADLINE);
     let echoed = client
         .call_tool("echo", json!({"text": "after-timeout"}))
         .await
@@ -157,7 +162,7 @@ async fn mcp_client_enforces_timeouts_and_reports_spawn_errors() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn scoped_router_gates_facets_and_scope_before_forwarding() {
     let (_dir, runtime) = common::test_runtime().await;
-    let client = Arc::new(spawn_fixture(Duration::from_secs(10)).await);
+    let client = Arc::new(spawn_fixture(FIXTURE_DEADLINE).await);
     client.initialize().await.expect("initialize handshake");
 
     // 1. Default deny: no capability, so the call fails before any bytes reach

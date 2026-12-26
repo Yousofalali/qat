@@ -223,6 +223,8 @@ jobs:
           echo "Linux host crate compiled; no eBPF object was loaded or attached — Ring-0 runtime remains UNVERIFIED." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package, local-install, and metadata smoke
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           bash scripts/package-linux.sh --version "$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)" --binary target/release/qat --dist-dir dist --no-appimage
@@ -232,3 +234,11 @@ jobs:
           "$prefix/qat" --version
           python3 packaging/check_metadata.py
           python3 packaging/test_install_manifests.py
+
+      - name: Container image builds from the published release
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ARG QAT_VERSION=//p' Dockerfile)"
+          docker build -t "qat:${version}" .
+          docker run --rm "qat:${version}" --version | tee container-version.txt
+          grep -q "qat ${version}" container-version.txt
