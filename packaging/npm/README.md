@@ -9,8 +9,8 @@ It is **not** a reimplementation of QAT: it carries no policy, ledger or MCP log
 ## Requirements
 
 - Node.js **>= 18** (uses only the Node standard library — no runtime dependencies).
-- Windows x64 or Linux x64 for the automatic release download. On other platforms, set `QAT_BIN` to an existing `qat` binary (or put one on `PATH`).
-- `tar` (Windows 10+ includes `tar.exe`; Linux uses `tar -xzf`). On Windows the zip extraction falls back to PowerShell `Expand-Archive`.
+- Windows x64, Linux x64/arm64, or macOS x64/arm64 for the automatic release download. On other platforms, set `QAT_BIN` to an existing `qat` binary (or put one on `PATH`).
+- `tar` (Windows 10+ includes `tar.exe`; Linux and macOS use `tar -xzf`). On Windows the zip extraction falls back to PowerShell `Expand-Archive`.
 - Network access to `api.github.com` and `github.com` on first use (or a pre-populated cache / `QAT_BIN`).
 
 ## Usage (once published)
@@ -72,9 +72,9 @@ qat-proxy --version
 In order — the first hit wins:
 
 1. **`QAT_BIN`** — full path to an existing `qat` / `qat.exe`. If set to a path that does not exist, the launcher exits 1 with an error (it does not silently fall through).
-2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux.
+2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux or macOS.
 3. **Cache** — a previously downloaded release under the cache directory (see below). The cache is keyed by release tag; a `current` pointer file records the tag.
-4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.5.0`), choosing the asset ending in `-windows-x64.zip` (Windows) or `-linux-x64.tar.gz` (Linux). HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
+4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.5.0`), choosing the matching Windows x64, Linux x64/arm64, or macOS x64/arm64 asset. HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
 
 If all four fail, the launcher prints what it tried and how to fix it (set `QAT_BIN`, put `qat` on `PATH`, download a release manually) and exits **1**. It never pretends a proxy ran.
 
@@ -84,7 +84,7 @@ If all four fail, the launcher prints what it tried and how to fix it (set `QAT_
 | --- | --- |
 | Windows | `%LOCALAPPDATA%\qat-proxy` |
 | Linux | `$XDG_CACHE_HOME/qat-proxy`, else `~/.cache/qat-proxy` |
-| macOS | `~/Library/Caches/qat-proxy` (manual `QAT_BIN` only — no macOS release asset) |
+| macOS | `~/Library/Caches/qat-proxy` |
 
 Set `QAT_CACHE_DIR` to override the location. Downloaded releases live in `<cache>/<tag>/` (the full extracted portable tree — on Windows `qat.exe` needs its sibling DLLs/data) with the active tag in `<cache>/current`.
 
@@ -96,7 +96,7 @@ The cache is checked before the network and is **not refreshed automatically**. 
 - The release binary is the official artifact produced by the project's own release pipeline. The release publishes `SHA256SUMS.txt`; when the repository is public, the workflow also produces GitHub build attestations (`gh attestation verify <asset> --repo Yousofalali/qat`). See the release notes and `docs/RELEASE.md` for what each release actually carries: Windows Authenticode code signing is listed there as planned, not implemented, and attestation steps are skipped for private-repository runs.
 - This launcher verifies the downloaded archive against the release `SHA256SUMS.txt` before extraction. A mismatch exits 1 and does not cache the binary. It does not verify GitHub attestations. Release signing has not landed: if a release publishes `SHA256SUMS.txt.sig` or `SHA256SUMS.txt.asc`, this launcher refuses to run that release until signature verification is implemented. If you need a binary you verified yourself, set `QAT_BIN` to it.
 - No telemetry or analytics. The only network request is the GitHub release lookup/download when neither `QAT_BIN`, `PATH`, nor the cache provides a binary. Diagnostics go to **stderr**, never stdout, so the MCP JSON-RPC stream stays clean.
-- On Windows the portable release zip is large (tens of MB: CLI + HUD + DLLs); only the `qat.exe` part is used by this launcher. On Linux the CLI tarball is extracted.
+- On Windows the portable release zip is large (tens of MB: CLI + HUD + DLLs); only the `qat.exe` part is used by this launcher. On Linux and macOS the CLI tarball is extracted.
 
 ## WASM fallback is a separate path
 
@@ -110,7 +110,7 @@ QAT also offers a zero-install **browser WASM playground** — <https://yousofal
 
 ## Owner publish step
 
-Do not run this from an agent session. After the matching GitHub release `v2.5.0` exists and `SHA256SUMS.txt` lists the Windows x64 zip and Linux x64 tarball:
+Do not run this from an agent session. After the matching GitHub release `v2.5.0` exists and `SHA256SUMS.txt` lists the supported platform assets:
 
 ```sh
 python packaging/launcher-version.py
@@ -119,7 +119,7 @@ npm test
 npm publish --access public
 ```
 
-macOS and Linux arm64 hosts still need `QAT_BIN` or `PATH` until those release assets exist.
+Windows arm64 and other unsupported targets still need `QAT_BIN` or `PATH`.
 
 ## License
 

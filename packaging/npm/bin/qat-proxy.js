@@ -13,7 +13,7 @@
  *   2. qat / qat.exe on PATH
  *   3. a previously downloaded binary in the cache directory
  *   4. the GitHub release asset for this launcher version
- *      (Windows x64 zip, Linux x64 tar.gz), after SHA256SUMS.txt matches
+ *      (Windows x64 zip, Linux/macOS x64 or arm64 tar.gz), after SHA256SUMS.txt matches
  *
  * All diagnostics go to stderr so stdout stays reserved for `qat proxy`'s
  * JSON-RPC stream.
@@ -61,7 +61,7 @@ function helpText() {
     '  2. qat / qat.exe on PATH',
     '  3. previously downloaded binary in the cache directory',
     '  4. GitHub release asset for this launcher version',
-    '     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, SHA-256 check, tar or PowerShell extraction)',
+    '     (Windows x64 zip, Linux/macOS x64 or arm64 tar.gz; HTTPS, SHA-256 checked)',
     '',
     'Environment:',
     '  QAT_BIN        Path to an existing qat / qat.exe binary (takes priority)',
@@ -83,7 +83,7 @@ function printHints() {
     '  - set QAT_BIN to the full path of an existing qat / qat.exe',
     '  - put qat / qat.exe on PATH',
     `  - download a release manually from ${RELEASES_URL}`,
-    '  - on Windows x64 and Linux x64 this wrapper can download the matching release itself;',
+    '  - on Windows x64 and Linux/macOS x64 or arm64 this wrapper can download the matching release itself;',
     '    check your network or proxy settings and retry',
     '',
   ];
@@ -202,12 +202,14 @@ function findCachedBinary(cacheDir) {
   return findQatBinary(path.join(cacheDir, tag));
 }
 
-function platformAsset() {
-  if (process.platform === 'win32' && process.arch === 'x64') {
+function platformAsset(platformName = process.platform, architecture = process.arch) {
+  if (platformName === 'win32' && architecture === 'x64') {
     return { suffix: '-windows-x64.zip', kind: 'zip' };
   }
-  if (process.platform === 'linux' && process.arch === 'x64') {
-    return { suffix: '-linux-x64.tar.gz', kind: 'tar.gz' };
+  if (platformName === 'linux' || platformName === 'darwin') {
+    const targetOS = platformName === 'darwin' ? 'darwin' : 'linux';
+    if (architecture === 'x64') return { suffix: `-${targetOS}-x64.tar.gz`, kind: 'tar.gz' };
+    if (architecture === 'arm64') return { suffix: `-${targetOS}-arm64.tar.gz`, kind: 'tar.gz' };
   }
   return null;
 }
@@ -541,12 +543,16 @@ async function main() {
   return result.status === null ? 1 : result.status;
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (err) => {
-    process.stderr.write(`qat-proxy: unexpected error: ${err && err.message ? err.message : err}\n`);
-    process.exitCode = 1;
-  },
-);
+if (require.main === module) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (err) => {
+      process.stderr.write(`qat-proxy: unexpected error: ${err && err.message ? err.message : err}\n`);
+      process.exitCode = 1;
+    },
+  );
+}
+
+module.exports = { platformAsset };

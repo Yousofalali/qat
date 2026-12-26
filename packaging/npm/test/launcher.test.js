@@ -12,6 +12,7 @@ const zlib = require('node:zlib');
 
 const launcher = path.join(__dirname, '..', 'bin', 'qat-proxy.js');
 const version = require('../package.json').version;
+const { platformAsset } = require(launcher);
 
 function workspaceVersion() {
   const cargo = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'Cargo.toml'), 'utf8');
@@ -114,6 +115,21 @@ test('launcher version matches the workspace version', () => {
   const result = runLauncher(process.env, ['--version']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, new RegExp(`qat-proxy ${version}`));
+});
+
+test('platform assets match the published release targets', () => {
+  const supported = [
+    ['win32', 'x64', '-windows-x64.zip', 'zip'],
+    ['linux', 'x64', '-linux-x64.tar.gz', 'tar.gz'],
+    ['linux', 'arm64', '-linux-arm64.tar.gz', 'tar.gz'],
+    ['darwin', 'x64', '-darwin-x64.tar.gz', 'tar.gz'],
+    ['darwin', 'arm64', '-darwin-arm64.tar.gz', 'tar.gz'],
+  ];
+  for (const [platform, architecture, suffix, kind] of supported) {
+    assert.deepEqual(platformAsset(platform, architecture), { suffix, kind });
+  }
+  assert.equal(platformAsset('win32', 'arm64'), null);
+  assert.equal(platformAsset('freebsd', 'x64'), null);
 });
 
 test('fake release download verifies the checksum and forwards --proof-out', async (t) => {
