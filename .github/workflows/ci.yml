@@ -232,3 +232,11 @@ jobs:
           "$prefix/qat" --version
           python3 packaging/check_metadata.py
           python3 packaging/test_install_manifests.py
+
+      - name: Container image builds from the published release
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ARG QAT_VERSION=//p' Dockerfile)"
+          docker build -t "qat:${version}" .
+          docker run --rm "qat:${version}" --version | tee container-version.txt
+          grep -q "qat ${version}" container-version.txt
