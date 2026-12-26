@@ -10,7 +10,7 @@ It is **not** a reimplementation of QAT: it carries no policy, ledger or MCP log
 
 - Node.js **>= 18** (uses only the Node standard library — no runtime dependencies).
 - Windows x64, Linux x64/arm64, or macOS x64/arm64 for the automatic release download. On other platforms, set `QAT_BIN` to an existing `qat` binary (or put one on `PATH`).
-- `tar` (Windows 10+ includes `tar.exe`; Linux uses `tar -xzf`). On Windows the zip extraction falls back to PowerShell `Expand-Archive`.
+- `tar` (Windows 10+ includes `tar.exe`; Linux and macOS use `tar -xzf`). On Windows the zip extraction falls back to PowerShell `Expand-Archive`.
 - Network access to `api.github.com` and `github.com` on first use (or a pre-populated cache / `QAT_BIN`).
 
 ## Usage (once published)
@@ -72,7 +72,7 @@ qat-proxy --version
 In order — the first hit wins:
 
 1. **`QAT_BIN`** — full path to an existing `qat` / `qat.exe`. If set to a path that does not exist, the launcher exits 1 with an error (it does not silently fall through).
-2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux.
+2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux or macOS.
 3. **Cache** — a previously downloaded release under the cache directory (see below). The cache is keyed by release tag; a `current` pointer file records the tag.
 4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.5.0`), choosing the matching Windows x64, Linux x64/arm64, or macOS x64/arm64 asset. HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
 

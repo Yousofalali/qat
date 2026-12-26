@@ -77,7 +77,7 @@ Passing `--help`, `--version`, or a leading `--` behaves the same as in the publ
 In order — the first hit wins:
 
 1. **`QAT_BIN`** — full path to an existing `qat` / `qat.exe`. If set to a path that does not exist, the launcher exits 1 with an error (it does not silently fall through).
-2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux (resolved with `shutil.which`).
+2. **`PATH`** — `qat.exe` on Windows, `qat` on Linux or macOS (resolved with `shutil.which`).
 3. **Cache** — a previously downloaded release under the cache directory (see below). The cache is keyed by release tag; a `current` pointer file records the tag.
 4. **Download** — GitHub release tag `v` plus this package version (`https://api.github.com/repos/Yousofalali/qat/releases/tags/v2.5.0`), choosing the matching Windows x64, Linux x64/arm64, or macOS x64/arm64 asset. HTTPS only, except a loopback `QAT_RELEASE_BASE` used by the local fake-release tests. The archive SHA-256 must match `SHA256SUMS.txt` from the same release before extraction. The `qat/qat.exe` (or `qat/qat`) binary inside is then cached and run.
 
