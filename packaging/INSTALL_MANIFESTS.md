@@ -1,6 +1,6 @@
 # Install manifests
 
-These files describe how to install the published QAT v2.4.0 CLI. They do not publish packages.
+These files describe how to install the published QAT CLI. They do not publish packages.
 
 | File | What it installs |
 | --- | --- |
@@ -9,9 +9,9 @@ These files describe how to install the published QAT v2.4.0 CLI. They do not pu
 | `packaging/scoop/qat.json` | Scoop manifest for the Windows x64 zip. It depends on `extras/vcredist2022`. |
 | `packaging/winget/` | winget manifests for the Windows x64 zip. They depend on `Microsoft.VCRedist.2015+.x64`. |
 
-The published v2.4.0 assets are still Windows x64 and Linux x64. The next tagged release adds Linux arm64 and macOS CLI tarballs. Until that release exists, the Homebrew formula refuses macOS and arm64. The Windows zip needs the Microsoft Visual C++ 2015–2022 x64 Redistributable. Build the image with `docker build -t qat:2.4.0 .`
+The v2.5.0 release includes Linux arm64 and macOS x64/arm64 CLI tarballs alongside the Windows x64 and Linux x64 assets. The Homebrew formula remains Linux x64 only. The Windows zip needs the Microsoft Visual C++ 2015–2022 x64 Redistributable. Build the image with `docker build -t qat:2.5.0 .`
 
-Checksums are the published v2.4.0 `SHA256SUMS.txt` entries:
+The following v2.4.0 checksum examples are historical:
 
 - Linux x64 tarball: `ff9a065e3ff9a7fc47b22877d1de33a2298016dbcb166bf44ee54b0b7393662d`
 - Windows x64 zip: `caaa58f68d721529a42e41bbc66c2beb007f858d7c1244278c02fdd86e99b5a2`
