@@ -223,6 +223,8 @@ jobs:
           echo "Linux host crate compiled; no eBPF object was loaded or attached — Ring-0 runtime remains UNVERIFIED." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package, local-install, and metadata smoke
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           bash scripts/package-linux.sh --version "$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)" --binary target/release/qat --dist-dir dist --no-appimage
