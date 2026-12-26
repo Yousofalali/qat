@@ -19,12 +19,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/Yousofalali/qat/releases"
+RELEASE_API = "https://api.github.com/repos/Yousofalali/qat/releases/latest"
 LINUX = "linux-x64.tar.gz"
 WINDOWS = "windows-x64.zip"
 
@@ -49,17 +51,23 @@ VERSION_RE = re.compile(
 DIGEST_RE = re.compile(r"\b(?:[0-9a-f]{64}|[0-9A-F]{64})\b")
 
 
-def fetch(url: str):
-    request = urllib.request.Request(url, headers={"User-Agent": "qat-install-files/1.0"})
+def fetch(url: str, *, authenticated: bool = False):
+    headers = {"User-Agent": "qat-install-files/1.0"}
+    if authenticated:
+        headers["Accept"] = "application/vnd.github+json"
+        token = os.environ.get("GITHUB_TOKEN")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
     return urllib.request.urlopen(request, timeout=120)
 
 
 def latest_release() -> str:
-    """`x.y.z` of the release that `/releases/latest` leads to."""
-    with fetch(f"{RELEASES}/latest") as response:
-        tag = response.geturl().rsplit("/", 1)[-1]
+    """`x.y.z` of the latest published release."""
+    with fetch(RELEASE_API, authenticated=True) as response:
+        tag = json.loads(response.read().decode("utf-8")).get("tag_name", "")
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise SystemExit(f"{RELEASES}/latest does not lead to a release: {tag!r}")
+        raise SystemExit(f"{RELEASE_API} did not return a release tag: {tag!r}")
     return tag[1:]
 
 
