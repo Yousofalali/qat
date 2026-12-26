@@ -15,6 +15,7 @@ path = "src/lib.rs"
 
 [dependencies]
 ed25519-dalek = { workspace = true }
+qat-ledger = { workspace = true }
 hex = { workspace = true }
 ipnet = { workspace = true }
 rand = { workspace = true }

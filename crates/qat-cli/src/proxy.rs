@@ -26,8 +26,9 @@
 //! The spawned MCP server does not inherit `QAT_HOME`. Mediated `tools/call`
 //! path arguments that resolve inside `--home` are denied, including when
 //! `--home` sits inside the workspace (the documented `--home .qat` layout).
-//! A process running as the same OS account can still open the key files
-//! directly; that needs OS isolation, which this gate does not provide.
+//! The server is started under an OS restriction that denies opening `--home`
+//! and reading this process's memory. A different process the agent starts
+//! itself is not covered by that restriction.
 //!
 //! # `--auto-scope` policy (T0, fail-closed)
 //!
@@ -2363,14 +2364,28 @@ pub fn run_proxy(args: &ProxyArgs) -> Result<ProxyReport> {
         .map_err(|error| anyhow!("opening QAT home {}: {error}", home.display()))?;
     let session_id = Uuid::new_v4().to_string();
 
-    let mut child = Command::new(&args.command[0])
-        .args(&args.command[1..])
-        .env_remove("QAT_HOME")
+    let custody = crate::custody::prepare_proxy_deny(&home)?;
+    let launcher = std::env::current_exe().context("resolving qat executable for key custody")?;
+    let mut command = Command::new(&launcher);
+    command.arg("custody-exec");
+    for path in crate::custody::custody_deny_paths(&home) {
+        command.arg("--deny").arg(path);
+    }
+    command.env_remove("QAT_HOME");
+    if let Some(guard) = custody.as_ref() {
+        if let Some(sid) = guard.sid() {
+            command.env("QAT_CUSTODY_SID", sid);
+        }
+    }
+    let mut child = command
+        .arg("--")
+        .args(&args.command)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .with_context(|| format!("spawning MCP server `{}`", args.command.join(" ")))?;
+    let _custody = custody;
 
     let mut child_stdin = child
         .stdin
@@ -3445,7 +3460,9 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
             // `%5c` decodes to a backslash, which is a separator here as well.
             match percent_decode(&current).map(|next| next.replace('\\', "/")) {
                 Some(next) if next != current => {
-                    current = next;
+                    // A decoded `%5c` is a Windows separator. Normalize after
+                    // every decode so `..%5csecret` is traversal on Unix too.
+                    current = next.replace('\\', "/");
                     rounds += 1;
                 }
                 _ => {
@@ -3495,20 +3512,65 @@ fn path_target(workspace: &Path, raw: &str) -> ResolvedTarget {
     }
 }
 
-/// True when any path-like argument resolves inside `home`.
+/// True when any argument string resolves inside `home`.
 ///
-/// Fail closed: a path argument the walker cannot read, or a path that cannot
-/// be decoded, is treated as touching the home so a crafted argument cannot
-/// skip the check.
+/// Path-argument keys fail closed: a value the walker cannot read, or a path
+/// that cannot be decoded, is treated as touching the home. Other string
+/// arguments are checked too, so an unrecognized key such as `note` cannot
+/// carry `.qat/keys/ledger.ed25519` past the gate. A non-path string that
+/// cannot be resolved as a filesystem path is left alone.
 fn arguments_target_protected_home(workspace: &Path, home: &Path, arguments: &Value) -> bool {
     let mut path_values = Vec::new();
     if collect_matching_strings(arguments, is_path_argument_key, &mut path_values, 0) {
         return true;
     }
     let home_root = canonical_or_lexical(home);
-    path_values
+    if path_values
         .iter()
         .any(|raw| call_path_is_inside_home(workspace, &home_root, raw))
+    {
+        return true;
+    }
+    let mut other_values = Vec::new();
+    if collect_argument_strings(arguments, &mut other_values) {
+        return true;
+    }
+    other_values.iter().any(|raw| {
+        resolve_call_fs_path(workspace, raw)
+            .is_some_and(|resolved| strip_workspace_prefix(&resolved, &home_root).is_some())
+    })
+}
+
+/// Collect every non-empty string leaf. Returns `true` when nesting exceeds
+/// [`MAX_ARGUMENT_DEPTH`], which the home check treats as a hit.
+fn collect_argument_strings(value: &Value, out: &mut Vec<String>) -> bool {
+    let mut failed = false;
+    let mut stack: Vec<(&Value, usize)> = vec![(value, 0)];
+    while let Some((current, depth)) = stack.pop() {
+        if depth > MAX_ARGUMENT_DEPTH {
+            failed = true;
+            continue;
+        }
+        match current {
+            Value::String(text) => {
+                if !text.trim().is_empty() {
+                    out.push(text.clone());
+                }
+            }
+            Value::Array(items) => {
+                for item in items.iter().rev() {
+                    stack.push((item, depth + 1));
+                }
+            }
+            Value::Object(map) => {
+                for child in map.values() {
+                    stack.push((child, depth + 1));
+                }
+            }
+            _ => {}
+        }
+    }
+    failed
 }
 
 fn canonical_or_lexical(path: &Path) -> PathBuf {
@@ -3554,7 +3616,7 @@ fn resolve_call_fs_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
         }
         match percent_decode(&current).map(|next| next.replace('\\', "/")) {
             Some(next) if next != current => {
-                current = next;
+                current = next.replace('\\', "/");
                 rounds += 1;
             }
             _ => return None,
@@ -4018,6 +4080,30 @@ mod tests {
         );
         let encoded = guarded.evaluate("read_file", &json!({"path": ".qat/keys/%6cedger.ed25519"}));
         assert!(encoded.blocked, "percent-encoded key path must be denied");
+        let encoded_backslash = guarded.evaluate(
+            "read_file",
+            &json!({"path": ".qat%5ckeys%5cledger.ed25519"}),
+        );
+        assert!(
+            encoded_backslash.blocked,
+            "encoded backslash key path must be denied: {:?}",
+            encoded_backslash.decision.reasons
+        );
+        let note = guarded.evaluate("read_file", &json!({"note": ".qat/keys/ledger.ed25519"}));
+        assert!(
+            note.blocked,
+            "unrecognized argument key carrying the ledger key path must be denied: {:?}",
+            note.decision.reasons
+        );
+        let skill = guarded.evaluate(
+            "read_file",
+            &json!({"path": ".qat/keys/rsi-skills.ed25519"}),
+        );
+        assert!(
+            skill.blocked,
+            "RSI skill key path must be denied: {:?}",
+            skill.decision.reasons
+        );
         let still_allowed = guarded.evaluate("read_file", &json!({"path": "notes/todo.txt"}));
         assert!(
             !still_allowed.blocked,

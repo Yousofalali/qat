@@ -396,10 +396,13 @@ impl SkillDistiller {
         let mut last_error: Option<RsiError> = None;
         for attempt in 0..20u32 {
             match fs::read_to_string(&path) {
-                Ok(text) => match parse_signing_key(&text) {
-                    Ok(key) => return Ok(Self::from_signing_key(key)),
-                    Err(error) => last_error = Some(error),
-                },
+                Ok(text) => {
+                    qat_ledger::refuse_insecure_key_file(&path).map_err(RsiError::Skill)?;
+                    match parse_signing_key(&text) {
+                        Ok(key) => return Ok(Self::from_signing_key(key)),
+                        Err(error) => last_error = Some(error),
+                    }
+                }
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {
                     if let Some(key) = try_create_key(&path)? {
                         return Ok(Self::from_signing_key(key));
@@ -640,6 +643,8 @@ fn try_create_key(path: &Path) -> Result<Option<SigningKey>, RsiError> {
         Ok(mut file) => {
             file.write_all(contents.as_bytes())?;
             file.sync_all()?;
+            drop(file);
+            qat_ledger::restrict_new_key_path(path).map_err(RsiError::Skill)?;
             Ok(Some(signing_key))
         }
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(None),
@@ -1129,6 +1134,24 @@ mod tests {
         assert!(dir.path().join(SKILL_KEY_FILE).is_file());
         let hex_key = fs::read_to_string(dir.path().join(SKILL_KEY_FILE)).unwrap();
         assert_eq!(hex_key.trim().len(), 64);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn world_readable_skill_key_is_refused() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        SkillDistiller::open(dir.path()).unwrap();
+        let key_path = dir.path().join(SKILL_KEY_FILE);
+        fs::set_permissions(&key_path, fs::Permissions::from_mode(0o644)).unwrap();
+        let error = match SkillDistiller::open(dir.path()) {
+            Ok(_) => panic!("world-readable skill key must be refused"),
+            Err(error) => error,
+        };
+        assert!(
+            error.to_string().contains("0600") || error.to_string().contains("group or other"),
+            "unexpected error: {error}"
+        );
     }
 
     #[test]

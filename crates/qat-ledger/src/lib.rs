@@ -211,7 +211,7 @@ mod verify;
 pub use canonical::{canonical_json, record_preimage};
 pub use codec::{decode_record_body, encode_record_body, BodyPayload, RecordBody, BODY_VERSION};
 pub use error::LedgerError;
-pub use keys::{KEY_FILE_NAME, KEY_FORMAT};
+pub use keys::{refuse_insecure_key_file, restrict_new_key_path, KEY_FILE_NAME, KEY_FORMAT};
 pub use ledger::Ledger;
 pub use model::{
     EdgeDraft, EvidenceClass, IntegrityReport, LedgerEdge, LedgerNode, LedgerRecord, NodeDraft,
