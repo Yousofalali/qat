@@ -10,7 +10,7 @@ Resolution order:
 2. ``qat`` / ``qat.exe`` on ``PATH``
 3. a previously downloaded binary in the user cache directory
 4. the GitHub release asset for this launcher version
-   (Windows x64 zip, Linux x64 tar.gz), after SHA256SUMS.txt matches
+   (Windows x64 zip, Linux/macOS x64 or arm64 tar.gz), after SHA256SUMS.txt matches
 
 All diagnostics go to stderr so stdout stays reserved for ``qat proxy``'s
 JSON-RPC stream.
@@ -75,7 +75,7 @@ def _help_text() -> str:
             "  2. qat / qat.exe on PATH",
             "  3. previously downloaded binary in the cache directory",
             "  4. GitHub release asset for this launcher version",
-            "     (Windows x64 zip, Linux x64 tar.gz; HTTPS download, SHA-256 check, stdlib extraction)",
+            "     (Windows x64 zip, Linux/macOS x64 or arm64 tar.gz; HTTPS, SHA-256 checked)",
             "",
             "Environment:",
             "  QAT_BIN        Path to an existing qat / qat.exe binary (takes priority)",
@@ -100,7 +100,7 @@ def _print_hints() -> None:
                 "  - set QAT_BIN to the full path of an existing qat / qat.exe",
                 "  - put qat / qat.exe on PATH",
                 f"  - download a release manually from {RELEASES_URL}",
-                "  - on Windows x64 and Linux x64 this wrapper can download the matching release itself;",
+                "  - on Windows x64 and Linux/macOS x64 or arm64 this wrapper can download the matching release itself;",
                 "    check your network or proxy settings and retry",
                 "",
             ]
@@ -167,8 +167,16 @@ def _platform_asset() -> Optional[tuple]:
     machine = platform.machine().lower()
     if sys.platform == "win32" and machine in {"amd64", "x86_64"} and sys.maxsize > 2**32:
         return ("-windows-x64.zip", "zip")
-    if sys.platform.startswith("linux") and machine in {"x86_64", "amd64"}:
-        return ("-linux-x64.tar.gz", "tar.gz")
+    if sys.platform.startswith("linux"):
+        os_name = "linux"
+    elif sys.platform == "darwin":
+        os_name = "darwin"
+    else:
+        return None
+    if machine in {"x86_64", "amd64"}:
+        return (f"-{os_name}-x64.tar.gz", "tar.gz")
+    if machine in {"aarch64", "arm64"}:
+        return (f"-{os_name}-arm64.tar.gz", "tar.gz")
     return None
 
 

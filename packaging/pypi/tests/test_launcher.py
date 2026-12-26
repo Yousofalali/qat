@@ -12,6 +12,7 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -116,6 +117,26 @@ class FakeRelease:
 
 
 class LauncherTests(unittest.TestCase):
+    def test_platform_assets_match_published_release_targets(self) -> None:
+        platforms = [
+            ("win32", "AMD64", ("-windows-x64.zip", "zip"), 2**63),
+            ("linux", "x86_64", ("-linux-x64.tar.gz", "tar.gz"), 2**63),
+            ("linux", "aarch64", ("-linux-arm64.tar.gz", "tar.gz"), 2**63),
+            ("darwin", "x86_64", ("-darwin-x64.tar.gz", "tar.gz"), 2**63),
+            ("darwin", "arm64", ("-darwin-arm64.tar.gz", "tar.gz"), 2**63),
+        ]
+        for system, machine, expected, maxsize in platforms:
+            with self.subTest(system=system, machine=machine):
+                with patch.object(cli.sys, "platform", system):
+                    with patch.object(cli.sys, "maxsize", maxsize):
+                        with patch.object(cli.platform, "machine", return_value=machine):
+                            self.assertEqual(cli._platform_asset(), expected)
+
+        with patch.object(cli.sys, "platform", "win32"):
+            with patch.object(cli.sys, "maxsize", 2**63):
+                with patch.object(cli.platform, "machine", return_value="arm64"):
+                    self.assertIsNone(cli._platform_asset())
+
     def test_versions_match_workspace(self) -> None:
         version = workspace_version()
         self.assertEqual(cli.__version__, version)
