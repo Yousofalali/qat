@@ -402,4 +402,7 @@ build manifest under `.state/`.
 - [ ] Code signing (if available) applied before zipping/installer; re-hash; re-attest.
 - [ ] Push tag `v1.0.0` (or run `workflow_dispatch` build-only first); inspect the release
       job, `SHA256SUMS.txt`, SBOM and release notes; download assets and verify checksums.
+- [ ] Right after publishing: `python3 packaging/test_install_manifests.py --write` moves the Docker,
+      Homebrew, Scoop and winget files to the new release and its digests; merge the result. Until then
+      those files install the previous release and CI on `main` fails.
 - [ ] No `git push` by packaging automation agents; the human/lead pushes the tag.
