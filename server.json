@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yousofalali/qat",
+  "title": "QAT — the open Agent Flight Recorder",
+  "description": "Local MCP tools for agent policy, capability checks, and offline evidence/proof verification.",
+  "repository": {
+    "url": "https://github.com/Yousofalali/qat",
+    "source": "github"
+  },
+  "version": "2.5.0",
+  "websiteUrl": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md"
+}
