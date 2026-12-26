@@ -23,10 +23,12 @@ invalidates the record hashes, the chain and the signature. "Redacting" a
 signed proof in place and keeping its signature valid is cryptographically
 impossible without invalidating the evidence.
 
-`qat proof redact` therefore writes a **separate** `qat.redacted-proof/1`
+`qat proof redact` therefore writes a **separate** `qat.redacted-proof/2`
 document: a *redacted projection* of an original proof. The original file is
 not modified and not erased. The Ed25519 signature and BLAKE3 chain are
 verified on the **original**; they never cover the redacted projection.
+Holder salts are written beside the projection and are not part of the public
+document.
 
 ## 2. Commands
 
@@ -96,9 +98,10 @@ Every document carries the fixed `notice`, the fixed `recipe` (checked by the
 verifier) and this fixed commitment scheme:
 
 ```text
+scheme      = qat-hide-commit/1 (the same scheme qat-zk uses for records)
 salt        = 32 random bytes from the OS RNG (OsRng), lowercase hex (64 chars)
 descriptor  = canonical_json({"path": <JSON Pointer>, "value": <original JSON value>})
-commitment  = hex( BLAKE3( "qat.redacted-proof/v1/field" || 0x00 || salt[32]
+commitment  = hex( BLAKE3( "qat-hide-commit/1/field" || 0x00 || salt[32]
                            || 0x00 || descriptor_utf8 ) )
 ```
 
@@ -108,8 +111,10 @@ uses. The descriptor binds the commitment to the **path** and to the JSON
 **value** (including its type), so a commitment cannot be moved to another
 path or reinterpreted as another type.
 
-`redactions[]` entries: `path`, `salt`, `commitment`, `value_type`
-(`null|boolean|number|string|array|object`), `revealed`.
+`redactions[]` entries: `path`, `commitment`, `value_type`
+(`null|boolean|number|string|array|object`), `revealed`, and `salt` only when
+`revealed` is true. A hidden redaction omits the salt. The holder keeps every
+salt in the sibling salts file.
 
 `openings[]` entries: `path`, `salt`, `value` (the original value).
 
@@ -118,18 +123,20 @@ The `original` block references the signed source:
 | Field | Meaning |
 |---|---|
 | `format` | Original proof format, `qat-sijill/1`. |
-| `head` | Original `snapshot.head` (record id; empty for an empty ledger). |
+| `head` | Original `snapshot.head` (record id). Empty when that head id is hidden, because the head is a record hash. |
 | `ledger_public_key` | Original ledger Ed25519 public key (hex). |
-| `bundle_hash` | Original BLAKE3 hash of the canonical signed payload. |
+| `bundle_hash` | Original BLAKE3 hash of the canonical signed payload. Empty while any field stays hidden: the hash would confirm a guess of the hidden field. |
 | `issued_at_us` | Original export timestamp. |
 | `record_count` | Number of original records. |
-| `proof_sha256` | SHA-256 of the **exact original proof file bytes**. |
+| `proof_sha256` | SHA-256 of the **exact original proof file bytes**. Empty while any field stays hidden, for the same reason as `bundle_hash`. |
 
 `projection` is the original proof JSON with exactly the listed redaction paths
-replaced by `{"$qat_redacted": "<commitment>"}`. Everything else (including
-the original `signature`, `bundle_hash`, `prev_hash` values and timestamps) is
-kept as it was — those fields are not secret, and keeping them lets the
-verifier check that every unredacted value belongs to the signed original.
+replaced by `{"$qat_redacted": "<commitment>"}`. When any field stays hidden,
+`bundle_hash` and `signature` in the projection are blank, and
+`snapshot.nodes` / `snapshot.edges` are committed as whole maps because their
+keys are record ids. A verifier who has the original still checks those
+commitments with the holder salts. A verifier who has only the projection
+cannot.
 
 The document also carries `format`, `kind: redacted-projection`,
 `verifier: qat-redact/1`, `created_at_us`, `notice` and `recipe`.
@@ -144,7 +151,8 @@ The document also carries `format`, `kind: redacted-projection`,
 
 1. Schema, fixed notice/recipe/verifier string, commitment scheme description.
 2. Every redaction path is a unique JSON Pointer with no redaction nested in
-   another; salt and commitment are 64 lowercase hex; `value_type` is known.
+   another; the commitment is 64 lowercase hex; a revealed redaction carries
+   its salt and a hidden redaction does not; `value_type` is known.
 3. The projection value at each redaction path is exactly the
    `{"$qat_redacted": commitment}` marker.
 4. Every opening has a matching `revealed: true` redaction and the same salt;
@@ -161,13 +169,16 @@ The document also carries `format`, `kind: redacted-projection`,
 7. The original proof passes full offline verification: BLAKE3 record chain,
    every record signature and the bundle Ed25519 signature. If `--public-key`
    is given, the original must be signed by exactly that key.
-8. SHA-256 of the exact `--original` bytes equals `original.proof_sha256`, and
-   the original's format, head, ledger key, bundle hash, `issued_at_us` and
-   record count equal the `original` block.
+8. When `original.proof_sha256` is present, SHA-256 of the exact `--original`
+   bytes equals it. The original's format, ledger key, `issued_at_us` and
+   record count equal the `original` block. Head and bundle hash are compared
+   when the document still publishes them.
 9. For every redaction, the commitment recomputed from the **original** value
-   at that path using the manifest salt equals the manifest commitment, the
-   original value's type equals `value_type`, and every revealed `opening`
-   value equals the original value.
+   at that path equals the manifest commitment. The salt comes from the
+   opening when the field is revealed, and from the holder salts file when it
+   is hidden. Without that salt a hidden commitment is not checked, and the
+   result is rejected. The original value's type equals `value_type`, and
+   every revealed `opening` value equals the original value.
 10. Rebuilding from the original — replacing exactly the listed redaction
     paths with their markers — equals `projection` exactly. This binds every
     unredacted value (and the absence of extra content) to the signed original.
@@ -204,21 +215,21 @@ omitted, and identity requires pinning the ledger key out of band.
   a valid proof; it is a different format and is rejected there. Only the
   **original** retains signature validity.
 * **No encryption, no zero knowledge.** Commitments are salted BLAKE3 hashes,
-  not ciphertext. Salts and commitments are public in the document. **Low-
-  entropy hidden values (booleans, enums, small numbers, short strings) can be
-  guessed by hashing candidate values with the published salt.** Salts prevent
-  cross-document rainbow tables and precomputed matching; they do not hide
-  guessable data. This is not a zero-knowledge proof and does not prove
-  knowledge of the hidden value.
-* **Redaction is only as complete as your selectors.** Not redacted:
-  object keys and array lengths; ordering; record count; timestamps; sequence
-  numbers; node/edge ids; `blake3`, `sha256`, `signature`, `public_key`,
-  `prev_hash` values; `value_type`; and **any other copy of the same secret
-  outside the selected paths and known mirrors**. Bare-name selectors cover
-  all copies of that key; explicit pointers do not. Review the output and its
-  `redactions` manifest before sharing. Content hashes/signatures of records
-  that still contain a hidden value in part can enable confirmation if an
-  attacker already has candidate full records.
+  not ciphertext. A hidden salt is not in the public document, so a reader
+  who sees only the projection cannot confirm a guess of a low-entropy value
+  by hashing candidates. Publishing the salts file destroys that hiding.
+  This is not a zero-knowledge proof: a verifier who lacks the original
+  cannot confirm that a hidden commitment belongs to the signed proof, and
+  the document does not prove any statement about the hidden records.
+* **Hiding covers the selected field and the bindings that would reopen it.**
+  If any field of a record stays hidden, that record's `id`, `blake3`,
+  `sha256` and `signature` are committed, the `snapshot.nodes` and
+  `snapshot.edges` maps are committed because their keys are record ids, and
+  a later `prev_hash` or `snapshot.head` that repeats a hidden id is
+  committed. Object keys and array lengths outside those maps, record count,
+  timestamps, and `value_type` stay visible. A copy of the same secret
+  outside the selected paths and these bindings stays visible. Review the
+  output and its `redactions` manifest before sharing.
 * **No semantic redaction.** QAT does not detect secrets, infer that another
   field reveals the same fact, or scrub free-form text for PII. A label such as
   `"token=secret"` stays visible unless you select it.
