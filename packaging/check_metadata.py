@@ -62,6 +62,16 @@ def main() -> None:
     if npm.get("license") != "Apache-2.0":
         raise SystemExit("packaging/npm/package.json license mismatch")
 
+    registry = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    if registry.get("version") != version:
+        raise SystemExit(f"server.json version {registry.get('version')} != {version}")
+    if registry.get("name") != "io.github.yousofalali/qat":
+        raise SystemExit("server.json official MCP Registry namespace mismatch")
+    if len(registry.get("description", "")) > 100:
+        raise SystemExit("server.json description exceeds the MCP Registry 100-character limit")
+    if not registry.get("websiteUrl", "").startswith("https://"):
+        raise SystemExit("server.json must link to HTTPS manual installation instructions")
+
     action = (ROOT / "action.yml").read_text(encoding="utf-8")
     require(action, f"author: {AUTHOR}", "action.yml")
     require(action, f"default: v{version}", "action.yml")
