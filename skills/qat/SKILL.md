@@ -97,4 +97,4 @@ qat-probe run --target "<local MCP server command>" --out findings/ --home .qat-
 - Prefer `qat aegis run` over direct shell writes for consequential work; commit only after reading the effect list.
 - Report blocks and the reason code (`write_not_allowed`, `denied_path`, `delete_not_allowed`, `command_exited_nonzero`, `execution_timed_out`, etc.).
 
-[Proof-of-effect docs](../docs/AEGIS.md) · [Agent Flight Recorder](../README.md) · [Human oracle](../docs/ORACLE.md) · [Probe](../docs/PROBE.md) · [Spec](../docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md)
+[Proof-of-effect docs](../../docs/AEGIS.md) · [Agent Flight Recorder](../../README.md) · [Human oracle](../../docs/ORACLE.md) · [Probe](../../docs/PROBE.md) · [Spec](../../docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md)

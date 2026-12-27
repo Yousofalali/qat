@@ -35,7 +35,7 @@ canyons, with subsea-to-kernel execution filaments (cyan nominal, crimson blocke
 platinum observed), a Sijill Merkle-DAG time-travel scrubber and an ESC ×2 kill
 switch. Every filament and proof seal is driven by the runtime snapshot, and the
 canvas is labelled a schematic; the command-line verdict remains the evidence.
-Read: [README — The HUD](../README.md#the-hud--the-relief) ·
+Read: [README — The Windows HUD](../README.md#the-windows-hud) ·
 [HUD captures](assets/hud/).
 
 ## QAT Verified

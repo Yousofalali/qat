@@ -21,7 +21,7 @@ suite.
 
 **Status:** the page and samples are prepared and tested under `docs/`; they are
 **not deployed**. `verify.steadywrk.app` does not resolve (no DNS control /
-hosting credentials in this environment) — see [Deployment](#deployment).
+hosting credentials in this environment) — see [Deployment](#5-deployment).
 
 ---
 

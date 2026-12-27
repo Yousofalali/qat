@@ -983,7 +983,7 @@ A safe near-term artifact would be a clearly named projection (for example a fut
 
 ### 11.1 Implementation under test and environment
 
-These vectors describe the **reference implementation** in the `feat/aegis-omega` tree of QAT v2.5.0 on 2026-12-26: the uncommitted `crates/qat-aegis` crate (source listed in §15) and the existing `qat-ledger`/Sijill layer. The checked-in demo bundles in `dist/aegis-demo-run3/` were produced by the `qat aegis demo` command with the demo policy (the built-in default policy with `capture_previews: true`) and actor `qat-demo` on a Windows host whose sandbox reported `backend: "windows-appcontainer-job"`, `enforced: true`. The receipts therefore contain Windows-specific confinement notes and a Windows command line; **offline verification of these files is platform-independent**. Their fixed timestamps, signatures and hashes make them vectors, not a live ledger.
+These vectors describe the **reference implementation** in the `feat/aegis-omega` tree of QAT v2.5.0 on 2026-12-26: the uncommitted `crates/qat-aegis` crate (source listed in §15) and the existing `qat-ledger`/Sijill layer. The checked-in demo bundles in `examples/aegis-demo/` were produced by the `qat aegis demo` command with the demo policy (the built-in default policy with `capture_previews: true`) and actor `qat-demo` on a Windows host whose sandbox reported `backend: "windows-appcontainer-job"`, `enforced: true`. The receipts therefore contain Windows-specific confinement notes and a Windows command line; **offline verification of these files is platform-independent**. Their fixed timestamps, signatures and hashes make them vectors, not a live ledger.
 
 Test run on the drafting host (2026-12-26):
 
@@ -996,11 +996,11 @@ cargo test -p qat-aegis --tests
 
 The integration suite took about 47 seconds on that host. The checks below were also reproduced with the reference CLI `qat aegis verify` and (for the standalone proof) `qat proof verify`. A separate small Python implementation of §4, independent of the Rust code and of any JCS library, recomputed the receipt id, policy hash, effect root, both tree roots and the argv hash, and matched the recorded values for all of those fields in §11.2–§11.5. That script is not part of the repository; it is evidence that the SHA-256 fields are reproducible from this prose, not an independent verifier of the signature, policy and ledger logic.
 
-The demo files are checked in under `dist/aegis-demo-run3/`; the browser-verifier copy at `docs/wasm/sample.aegis.json` is the same allowed bundle (informative; the browser verifier is not used for the vectors here). The receipt data is also visible inside the standalone `.qat-proof` files.
+The demo files are checked in under `examples/aegis-demo/`; the browser-verifier copy at `docs/wasm/sample.aegis.json` is the same allowed bundle (informative; the browser verifier is not used for the vectors here). The receipt data is also visible inside the standalone `.qat-proof` files.
 
 ### 11.2 Vector A1 — allowed, committed transaction (`allowed.aegis.json`)
 
-Files: [allowed.aegis.json](../../dist/aegis-demo-run3/allowed.aegis.json) (34,336 bytes), [allowed.qat-proof](../../dist/aegis-demo-run3/allowed.qat-proof) (25,301 bytes).
+Files: [allowed.aegis.json](../../examples/aegis-demo/allowed.aegis.json) (34,336 bytes), [allowed.qat-proof](../../examples/aegis-demo/allowed.qat-proof) (25,301 bytes).
 
 Bundle and receipt:
 
@@ -1058,7 +1058,7 @@ Expected verification: `valid: true`; all 14 checks ok; `issues: []`; with no pi
 
 ### 11.3 Vector A2 — blocked, rolled-back transaction (`blocked.aegis.json`)
 
-Files: [blocked.aegis.json](../../dist/aegis-demo-run3/blocked.aegis.json) (55,303 bytes), [blocked.qat-proof](../../dist/aegis-demo-run3/blocked.qat-proof) (45,695 bytes). This is the second transaction in the same demo ledger; its proof has **7** records because it includes the four records of the allowed transaction followed by the blocked effect node, transaction node and decision node.
+Files: [blocked.aegis.json](../../examples/aegis-demo/blocked.aegis.json) (55,303 bytes), [blocked.qat-proof](../../examples/aegis-demo/blocked.qat-proof) (45,695 bytes). This is the second transaction in the same demo ledger; its proof has **7** records because it includes the four records of the allowed transaction followed by the blocked effect node, transaction node and decision node.
 
 | Item | Value |
 |---|---|
@@ -1347,7 +1347,7 @@ This is a personal draft, not an IETF submission, and it is **not ready to be su
 - Aegis crate: [lib.rs](../../crates/qat-aegis/src/lib.rs) (crate boundary and honesty notes); [crypto.rs](../../crates/qat-aegis/src/crypto.rs) (canonical JSON wrapper, domain hash, SHA-256/BLAKE3 helpers); [snapshot.rs](../../crates/qat-aegis/src/snapshot.rs) (tree manifests, diff, previews, safe paths); [policy.rs](../../crates/qat-aegis/src/policy.rs) (policy schema, defaults, validation, glob lists); [glob.rs](../../crates/qat-aegis/src/glob.rs) (glob semantics); [receipt.rs](../../crates/qat-aegis/src/receipt.rs) (receipt, effect, decision and commit types; receipt id; policy evaluation); [verify.rs](../../crates/qat-aegis/src/verify.rs) (the 14 checks, report, commit consistency); [engine.rs](../../crates/qat-aegis/src/engine.rs) (trial, execution, confinement gates, ledger nodes, commit/rollback, atomic output writes).
 - CLI: [crates/qat-cli/src/aegis.rs](../../crates/qat-cli/src/aegis.rs) (`run`, `verify`, `demo`; `--confine` default `required`; `--preview`; `--public-key`).
 - Tests and fixture: [tests/aegis_run.rs](../../crates/qat-aegis/tests/aegis_run.rs), [src/bin/aegis-fixture.rs](../../crates/qat-aegis/src/bin/aegis-fixture.rs).
-- Vectors: [dist/aegis-demo-run3/](../../dist/aegis-demo-run3/) — `allowed.aegis.json`, `allowed.qat-proof`, `blocked.aegis.json`, `blocked.qat-proof`.
+- Vectors: [examples/aegis-demo/](../../examples/aegis-demo/) — `allowed.aegis.json`, `allowed.qat-proof`, `blocked.aegis.json`, `blocked.qat-proof`.
 - Sijill specification and verification: [docs/specs/draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md); `crates/qat-ledger/src/{canonical.rs,sijill.rs,ledger.rs}` and `crates/qat-verify-wasm/`.
 - Research context: [research/01-frontier-cryptography-and-receipts.md](../../research/01-frontier-cryptography-and-receipts.md), [research/02-sandbox-replay-blackbox.md](../../research/02-sandbox-replay-blackbox.md).
 - Source-of-truth note: the `qat-aegis` files were uncommitted and still changing while this draft was written; line numbers are intentionally omitted from citations. Review the revision you are testing. The repository is <https://github.com/Yousofalali/qat>.

@@ -10,7 +10,7 @@ secret or a real project.
   so the default policy blocks changes to it.
 - `.env` contains a fake value and is excluded from the trial copy by default.
   A write to it is therefore discarded, not reported. Use
-  [`observable-env.json`](../policies/observable-env.json) if you want the
+  [`observable-env.json`](../../policies/observable-env.json) if you want the
   trial to copy and gate `.env` explicitly.
 
 `scripts/write_doc.py` (Python) and `scripts/write_doc.mjs` (Node) are the

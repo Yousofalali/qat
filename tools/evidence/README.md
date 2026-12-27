@@ -7,7 +7,7 @@ offline-re-verifiable **Verification Receipt**, and every changelog bullet is re
 claims whose assertions re-derive from captured raw output.
 
 **Status: prototype / preview.** No SLSA build level, GitHub/Sigstore attestation, independent
-reproduction (L2), or formal proof (L3/L4) is claimed. See [Trust model](#trust-model) below.
+reproduction (L2), or formal proof (L3/L4) is claimed. See [Trust model](#trust-model-what-this-does-and-does-not-prove) below.
 
 ## Quick start
 
