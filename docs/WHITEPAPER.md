@@ -47,7 +47,8 @@ This paper separates what exists in the branch from what is a plan.
 
 | Component | What it is | Status and evidence | Honest boundary |
 |---|---|---|---|
-| **Aegis kernel** | Snapshot → confined trial → real-effect diff → deterministic policy → optional commit/rollback → signed receipt and tree manifests | In tree; 46 Aegis tests on Windows; demo and two release smoke bundles produced and verified | Regular-file content only; recorder trusted; optimistic, not crash-atomic commit; metadata not an effect |
+| **Aegis kernel** | Snapshot → confined trial → real-effect diff → deterministic policy → optional commit/rollback → signed receipt and tree manifests | In tree; 48 Aegis tests on Windows (22 unit + 15 integration + 11 composition); demo and two release smoke bundles produced and verified | Regular-file content only; recorder trusted; optimistic, not crash-atomic commit; metadata not an effect |
+| **Optional authorization binding (preview)** | Optional `authorization` object on the Aegis receipt: kind (`wag-token` or `agent-passport`), `sha-256`, a 64-lowercase-hex SHA-256 digest of the artifact, and optional unverified `action_id`/`issuer`; covered by receipt id, transaction node and Sijill signatures; strict verifier flags can require and match it | Implemented optionally; 48 Aegis tests (22 unit + 15 integration + 11 composition), CLI smoke; see [AUTH_BINDING.md](AUTH_BINDING.md) | **Hash commitment only, not token/passport validation or an authorization decision.** No signature, issuer, audience, expiry, revocation, DPoP, nonce, action-id-equality or issuer-pinning check; optional unless a verifier uses strict flags; unbound receipts still verify at 14 checks and bound at 15; not the full proposed `qat-authorization-binding/1` / receipt-v2 profile; a low-entropy secret may be guessable from its digest |
 | **Lens / Proof Theatre** | Browser replay; WASM Sijill ledger verification; WebCrypto recomputation of receipt, roots, diff, policy and bindings; tamper lab | Live; 40 checks including headless Chromium and Rust/JS differential; live assets verified; sample shows 15 checks passing | Companion verifier; integers capped at 2^53−1; not a separate audit |
 | **Probe** | Deterministic stdio-MCP corpus, canary-effect oracle, minimization/redaction, signed proof-of-finding | In tree; 36 tests; vulnerable fixture confirms a canary leak, hardened fixture yields zero findings | Local authorized fixtures; 18-case corpus; no CVE/CNA, severity, full scanner or proof of absence |
 | **Oracle** | `human.escalate_signed` and related MCP tools; separate request/operator Ed25519 keys; risk tiers; TTL; offline verification | In tree; 47 checks; end-to-end MCP handshake | Local single-operator prototype; no quorum, stake, SLA, trusted time or hardware attestation |
@@ -68,7 +69,7 @@ This paper separates what exists in the branch from what is a plan.
 
 An effect transaction has five parts:
 
-1. **Intent and authority.** What was asked, by whom, under which scope and policy. In v0 the Aegis receipt records a command digest, actor label, workspace reference and the policy. Scope tokens and richer authority receipts are outside the current Aegis path.
+1. **Intent and authority.** What was asked, by whom, under which scope and policy. In v0 the Aegis receipt records a command digest, actor label, workspace reference and the policy. Scope tokens and richer authority receipts are outside the current Aegis path; an optional preview hash-only authorization digest can be attached to the receipt, but it is a commitment, not token validation.
 2. **Trial.** The action runs in a copy of the observable workspace under OS confinement when available. The child does not see the real workspace or the effective QAT home; unconfined runs are recorded but do not verify as Aegis transactions.
 3. **Observed effect set.** A deterministic diff of file creates, modifications and deletions, with SHA-256 and BLAKE3 digests. This is the subject of the proof; the command text is not.
 4. **Verdict.** A declarative policy evaluates the effects, not the prompt. The policy and its hash are inside the receipt.
@@ -187,6 +188,7 @@ We ran an internal adversarial review before publishing the preview. The finding
 - The commit ancestor lock is Windows-only; Linux/macOS commit retains the race.
 - No persistent Aegis ledger, external anchor, witness, TEE attestation or independent implementation.
 - The recorder/host is trusted; `enforced` is reported, not attested by hardware.
+- Authorization binding is an optional preview hash commitment only: no token/passport validation, nonce, expiry, DPoP context, issuer pinning or mandatory enforcement, and not the full proposed profile ([AUTH_BINDING.md](AUTH_BINDING.md)).
 - Composition is post-hoc and unsigned; the claim-receipt layer is design only.
 - The draft spec and browser copy reflect pre-remediation semantics in places; a v2 pass is required before calling the wire format final.
 
@@ -280,6 +282,7 @@ A frontier lab can engage without endorsing: review the model, red-team a pilot,
 - No fabricated audits, endorsements, customers, revenue, partnerships, benchmarks or standards status.
 - No security control bypass or account impersonation; upstream writes require a Yousofalali-authenticated session.
 - No claim that the preview is an audit or a production boundary.
+- No claim that the optional preview authorization binding validates a WAG token or Agent Passport, enforces nonce/expiry/DPoP, or implements the full proposed binding profile.
 - Publish failures, negative results and corrections; keep the claim ledger honest.
 
 We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and frontier receipt work because a trust layer must understand its adversaries and neighbours. We took the threat model and the evidence discipline, not the jailbreak playbook. The strongest line from that research is not a slogan from us; it is BT6’s own public doctrine: **“Prove the effect. Separate what the model said, what it attempted and what happened. Check the receiving system.”**
@@ -302,7 +305,7 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and fronti
 
 ## Appendix A — What we can prove today
 
-- 46 Aegis tests on Windows (21 unit + 14 integration + 11 composition).
+- 48 Aegis tests on Windows (22 unit + 15 integration + 11 composition), including the optional preview authorization binding.
 - 40 Lens checks (Node/WASM/Rust-differential plus headless Chromium); live Lens assets 200; Sijill VERIFIED + 15 checks on the sample.
 - 47 Oracle checks; 36 Probe tests; 56 evidence tests; 137 CLI library tests; 5 proxy-http end-to-end tests.
 - AEGIS-Bench v0: all 11 local scenarios passed on Windows at `4e57506` (self-measurement; no competitor comparison).

@@ -20,10 +20,10 @@ use sha2::{Digest, Sha256};
 use crate::crypto::{canonical_json, now_us, sha256_hex, sha256_prefixed};
 use crate::policy::AegisPolicy;
 use crate::receipt::{
-    effect_root, evaluate_effects_with_case, CommitRecord, CommitStatus, ConfinementSummary,
-    DecisionOutcome, Effect, EffectBundle, EffectReceipt, Execution, LedgerRef, Operation,
-    WorkspaceRef, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA, EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA,
-    TRANSACTION_NODE_SCHEMA,
+    effect_root, evaluate_effects_with_case, AuthorizationBinding, CommitRecord, CommitStatus,
+    ConfinementSummary, DecisionOutcome, Effect, EffectBundle, EffectReceipt, Execution, LedgerRef,
+    Operation, WorkspaceRef, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA, EFFECT_NODE_SCHEMA,
+    RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA,
 };
 use crate::snapshot::{
     diff, preview_bytes, preview_file, safe_join, EffectKind, FileDigest, TreeManifest,
@@ -75,6 +75,10 @@ pub struct RunRequest {
     pub bundle_out: Option<PathBuf>,
     /// Default output directory. Defaults to `<home>/aegis`.
     pub output_dir: Option<PathBuf>,
+    /// Optional binding to the authorization artifact used for the action.
+    /// Only the artifact's SHA-256 digest and metadata are recorded; the receipt
+    /// is signed with the binding, and verification can demand it explicitly.
+    pub authorization: Option<AuthorizationBinding>,
 }
 
 impl RunRequest {
@@ -92,6 +96,7 @@ impl RunRequest {
             proof_out: None,
             bundle_out: None,
             output_dir: None,
+            authorization: None,
         }
     }
 }
@@ -237,6 +242,9 @@ struct RawRun {
 /// Execute one Aegis transaction.
 pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
     request.policy.validate()?;
+    if let Some(authorization) = &request.authorization {
+        authorization.validate()?;
+    }
     if request.command.is_empty() {
         return Err(AegisError::Invalid(
             "no command supplied; use `-- <program> [args...]`".into(),
@@ -469,6 +477,7 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
         execution,
         decision: decision.clone(),
         commit: commit_record,
+        authorization: request.authorization.clone(),
     };
     let receipt_id = receipt.seal_id()?;
 

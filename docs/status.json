@@ -1,0 +1,129 @@
+{
+  "schema": "qat.public-status/1",
+  "updated_at_utc": "2026-12-27T04:47:09.334Z",
+  "project": {
+    "name": "QAT (قَطّ) — Agent Flight Recorder",
+    "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
+    "repository": "https://github.com/Yousofalali/qat",
+    "canonical_site": "https://yousofalali.github.io/qat/",
+    "license": "Apache-2.0 with documented GPL-2.0-only eBPF carve-out and third-party notices",
+    "software_doi": "10.5281/zenodo.25463794",
+    "software_doi_version": "2.4.0",
+    "software_concept_doi": "10.5281/zenodo.25463793"
+  },
+  "release": {
+    "stage": "QAT v2.6.0 release; optional authorization-binding preview in PR #84",
+    "latest_tagged_release": "v2.6.0",
+    "aegis_in_latest_tag": true,
+    "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
+    "source_tree_sha256": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3"
+  },
+  "verification": {
+    "aegis_tests": {
+      "total": 48,
+      "unit": 22,
+      "integration": 15,
+      "composition": 11,
+      "passed": 48,
+      "failed": 0
+    },
+    "browser_lens_checks": 40,
+    "receipt_verifier_tests": 22,
+    "evidence_engine_tests": 56,
+    "cli_lib_tests": 137,
+    "oracle_checks": 47,
+    "probe_tests": 36,
+    "attack_range": {
+      "attempts": 25,
+      "rejected": 25,
+      "accepted": 0,
+      "valid_control_accepted": true,
+      "verifier_checks_exercised": 14,
+      "mode": "self-run"
+    },
+    "aegis_bench_v0": {
+      "scenarios_passed": 11,
+      "scenarios_failed": 0,
+      "scenarios_skipped": 0,
+      "mode": "local self-measurement"
+    },
+    "evidence_bundle": {
+      "checks": 6,
+      "claims": 5,
+      "manifest_sha256": "19ccf94a5d9280841c8d4866da91e61a7070b08e57467633c60a9b6daadb2a1f",
+      "key_id": "ed25519-c47cedfbfbd21995",
+      "receipt_ids": [
+        "vr-47N885FWA5JDWTYDVBVKV9ZXVR",
+        "vr-CQB1A0X8M4QAD95EKQ28AFZYRM",
+        "vr-4VM0RXC904GY7V7ADC2ET7EYJ0",
+        "vr-X1J6D4VGNWJRM1711AGFPJAR5C",
+        "vr-2XTPF17ER7SSVS7DV9SHX41ZH0",
+        "vr-TMJAFF8YB0TD3X0F8HAZYYRMSW"
+      ],
+      "gate": "PASS"
+    }
+  },
+  "authorization_binding": {
+    "schema": "qat-aegis.authorization-binding/1",
+    "status": "optional preview, implemented and tested",
+    "kinds": [
+      "wag-token",
+      "agent-passport"
+    ],
+    "digest_algorithm": "sha-256",
+    "covered_by": [
+      "receipt-id",
+      "transaction-node",
+      "sijill-ledger-signature"
+    ],
+    "unbound_checks": 14,
+    "bound_checks": 15,
+    "strict_verify_flags": [
+      "--require-auth-binding",
+      "--expect-auth-kind",
+      "--expect-auth-digest"
+    ],
+    "limits": [
+      "hash commitment only; token or passport signatures, issuer, audience, expiry, revocation and proof of possession are not validated",
+      "no DPoP, nonce, expiry or issuer-pinning enforcement",
+      "optional unless a verifier passes strict flags",
+      "not the full proposed qat-authorization-binding/1 / receipt-v2 profile"
+    ]
+  },
+  "publications": {
+    "papers_library": "https://yousofalali.github.io/qat/papers.html",
+    "papers_published": 8,
+    "formats": [
+      "html",
+      "pdf",
+      "markdown",
+      "bibtex"
+    ],
+    "paper_doi": null,
+    "arxiv_id": null,
+    "peer_reviewed": false,
+    "notes": "Working papers, drafts and reports published for public review. The software DOI archives QAT v2.4.0, not any paper."
+  },
+  "accreditation": {
+    "external_audit": false,
+    "certifications": [],
+    "peer_review": false,
+    "standards_adoption": false,
+    "independent_reproduction": false,
+    "formal_verification": false,
+    "slsa_or_sigstore_attestation": false,
+    "customers": false,
+    "revenue": false,
+    "institutional_endorsements": false,
+    "evidence_level": "L1 (single-host, author-run, signed receipts)",
+    "register": "https://yousofalali.github.io/qat/accreditation.html"
+  },
+  "updates": {
+    "feed": "https://yousofalali.github.io/qat/feed.xml",
+    "verification_register": "https://yousofalali.github.io/qat/accreditation.html",
+    "papers": "https://yousofalali.github.io/qat/papers.html",
+    "claims": "https://yousofalali.github.io/qat/AEGIS_CLAIMS.md",
+    "release_evidence": "https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md",
+    "delivery": "static pull surfaces only; no push notifications, email list or webhook service is offered"
+  }
+}

@@ -13,7 +13,8 @@
     "aegis.bundle.allowed",
     "aegis.proof.allowed",
     "aegis.bundle.blocked",
-    "aegis.proof.blocked"
+    "aegis.proof.blocked",
+    "aegis.bundle.bound"
   ],
   "freshness": {
     "maxReceiptAgeHours": 24

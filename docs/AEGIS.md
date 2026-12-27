@@ -82,8 +82,14 @@ are judged; its text is not.
 | `--actor NAME` | `QAT_ACTOR` / OS user | Actor label recorded in the receipt. |
 | `--preview` | off | Include bounded before/after file previews and stdout/stderr previews. **They can contain secrets.** |
 | `--json` | off | Print machine-readable JSON. |
+| `--auth-kind KIND` | unset | Optional preview binding: `wag-token` or `agent-passport`. Names what was hashed, not a validation result. If any `--auth-*` flag is used, both `--auth-kind` and `--auth-digest` are required. |
+| `--auth-digest HEX` | unset | Optional preview binding: 64 lowercase hex SHA-256 of the token/passport artifact bytes. Aegis records and receives only the digest; raw tokens are never accepted. |
+| `--auth-action-id TEXT` | unset | Optional operator metadata (1–256 chars) stored with the binding; not verified against the artifact. |
+| `--auth-issuer TEXT` | unset | Optional operator metadata (1–256 chars) stored with the binding; not verified against the artifact. |
 
 Exit codes: `0` allowed **and the produced bundle verifies**, `2` blocked, commit failed, or produced bundle invalid.
+
+The `--auth-*` flags are all optional and record a hash-only authorization binding inside the existing receipt v1; see [AUTH_BINDING.md](AUTH_BINDING.md) for hashing, strict verification and limits.
 
 ### What the command sees
 
@@ -184,6 +190,19 @@ The verifier checks:
     counts match, a committed tree's post-root equals the signed after-root,
     non-committing transactions carry no commit output, `confinement.enforced`
     is true, and an incomplete rollback is rejected.
+
+An unbound receipt verifies with those **14 checks**. If the optional
+authorization binding is present, a 15th `authorization-binding` check runs and
+the report shows **15 checks**; the binding's structure is validated by the
+`schemas` check, and the binding is covered by `receipt-id` and
+`transaction-node`. Existing unbound bundles are unchanged.
+
+Optional strict flags make the binding a verifier requirement:
+`--require-auth-binding`, `--expect-auth-kind KIND` and
+`--expect-auth-digest HEX` (the two `--expect-*` flags imply require). Strict
+mode fails on an unbound receipt and on a kind or digest mismatch. These flags
+are a hash commitment check only: Aegis does not validate the token or passport
+itself. See [AUTH_BINDING.md](AUTH_BINDING.md).
 
 Confinement is enforced by the verifier for every valid transaction: a bundle
 with `enforced: false` (including an explicit `--confine off` dry run) is
@@ -366,6 +385,14 @@ See also [THREAT_MODEL.md](THREAT_MODEL.md), the Aegis red-team report
 - **The human layer.** A signed Oracle decision proves a key signed a response
   bound to a request; it does not prove the operator was competent, unbiased,
   authorized in law, or backed by insurance.
+- **Authorization binding is an optional preview, not token validation.** A
+  receipt may carry a hash-only `authorization` object (kind, SHA-256 digest,
+  optional unverified `action_id`/`issuer`); it does not validate a WAG token
+  or Agent Passport. No signature, issuer, audience, expiry, revocation, DPoP,
+  nonce, action-id-equality or issuer-pinning check is implemented. It is
+  optional unless a verifier uses the strict flags. The full
+  `qat-authorization-binding/1` / receipt-v2 profile, per-call receipts,
+  cross-call chains, token issuance and TEE/PQC remain unimplemented.
 
 ## 7. Relationship to the rest of QAT
 
@@ -426,7 +453,7 @@ cargo test -p qat-aegis          # unit + integration tests
 cargo test -p qat-aegis --lib
 ```
 
-On Windows the suite currently runs 46 tests (21 unit, 14 integration, 11 composition); the
+On Windows the suite currently runs 48 tests (22 unit, 15 integration, 11 composition); the
 ADS unit test is Windows-only. The first post-review remediation is recorded
 in [`research/08-aegis-redteam-remediation.md`](../research/08-aegis-redteam-remediation.md).
 

@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Finalize evidence-backed documentation after a successful evidence build.
+
+Reads docs/release-evidence/aegis-preview/MANIFEST.json and writes the real
+commit, source-tree digest, manifest SHA-256, signing key, receipt IDs and gate
+counts into docs/accreditation.html, docs/status.json, docs/feed.xml and
+docs/RELEASE_EVIDENCE.md. Refuses to touch anything unless the signed gate
+reports PASS.
+"""
+from __future__ import annotations
+
+import json
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EV = ROOT / "docs" / "release-evidence" / "aegis-preview"
+MANIFEST_PATH = EV / "MANIFEST.json"
+FRAGMENT_PATH = ROOT / "changes" / "unreleased" / "aegis.json"
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def main() -> int:
+    manifest = read_json(MANIFEST_PATH)
+    gate = manifest["gate"]
+    if gate["status"] != "pass":
+        print("REFUSING: evidence gate is not PASS")
+        print(json.dumps(gate, indent=2))
+        return 1
+    counts = gate["counts"]
+    if counts["checksPassed"] != counts["checks"] or counts["unverified"] != 0:
+        print("REFUSING: gate counts are not clean")
+        print(json.dumps(counts, indent=2))
+        return 1
+
+    manifest_sha = hashlib.sha256(MANIFEST_PATH.read_bytes()).hexdigest()
+    head_full = manifest["git"]["commit"]
+    head_short = head_full[:7]
+    release_version = manifest.get("release", {}).get("version", "aegis-preview")
+    release_date = manifest.get("release", {}).get("date", "2026-12-26")
+    release_headline = manifest.get("release", {}).get(
+        "headline", "Aegis preview evidence (local demo, not a release)."
+    )
+    branch = manifest["git"]["branch"]
+    dirty = manifest["git"]["dirty"]
+    source_sha = manifest["sourceTree"]["digest"]
+    source_files = manifest["sourceTree"]["fileCount"]
+    key_id = manifest["signing"]["keyId"]
+    key_origin = manifest["signing"]["origin"]
+    generated = manifest["generatedAt"]
+    os_name = manifest["environment"].get("os", "Windows")
+    node_version = manifest["environment"].get("node", "unknown")
+    tools = {t["name"]: t.get("version") or "" for t in manifest["environment"].get("tools", [])}
+
+    checks = {c["id"]: c for c in manifest["checks"]}
+    receipt_ids: dict[str, str] = {}
+    for cid in checks:
+        receipt = read_json(EV / "receipts" / f"{cid}.json")
+        receipt_ids[cid] = receipt["predicate"]["receipt_id"]
+
+    fragment = read_json(FRAGMENT_PATH)
+    claim_text = {c["id"]: c["text"] for c in fragment["claims"]}
+    claim_order = [c["id"] for c in manifest["claims"]]
+
+    # --- accreditation.html placeholders -----------------------------------
+    acc_path = ROOT / "docs" / "accreditation.html"
+    acc = acc_path.read_text(encoding="utf-8")
+    replacements = {
+        "__HEAD_SHORT__": head_short,
+        "__HEAD_FULL__": head_full,
+        "__SOURCE_TREE_SHA__": source_sha,
+        "__MANIFEST_SHA__": manifest_sha,
+        "__KEY_ID__": key_id,
+        "__RECEIPT_IDS__": ", ".join(receipt_ids.values()),
+        "__EVIDENCE_BUILT_AT__": generated,
+        # Values from the previous finalized build (so re-running is idempotent
+        # without needing to reset the page to placeholders first).
+        "6d08704": head_short,
+        "9a2922f19ffa1f7167d41e023bcce262e71bad9ab4086d1224c348fb8e85456f": manifest_sha,
+        "ed25519-23465e471ec4acdb": key_id,
+        "2026-12-27T04:24:53.791Z": generated,
+        "f1c3a78": head_short,
+        "d07ecb6795e822d7aeaa9d0846ceadacf7b74e1070e66a3a63cebeac2439450c": manifest_sha,
+        "ed25519-a8018f36fd3d1bbd": key_id,
+        "2026-12-27T04:44:27.266Z": generated,
+    }
+    for key, value in replacements.items():
+        acc = acc.replace(key, value)
+    acc_path.write_text(acc, encoding="utf-8")
+
+    # --- status.json --------------------------------------------------------
+    status_path = ROOT / "docs" / "status.json"
+    status = read_json(status_path)
+    status["updated_at_utc"] = generated
+    status["release"]["commit"] = head_full
+    status["release"]["source_tree_sha256"] = source_sha
+    ev = status["verification"]["evidence_bundle"]
+    ev["checks"] = counts["checks"]
+    ev["claims"] = counts["claims"]
+    ev["manifest_sha256"] = manifest_sha
+    ev["key_id"] = key_id
+    ev["receipt_ids"] = [receipt_ids[cid] for cid in checks]
+    ev["gate"] = gate["status"].upper()
+    status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # --- feed.xml timestamps ------------------------------------------------
+    feed_path = ROOT / "docs" / "feed.xml"
+    feed = feed_path.read_text(encoding="utf-8")
+    feed = re.sub(r"<updated>[^<]+</updated>", f"<updated>{generated}</updated>", feed)
+    feed_path.write_text(feed, encoding="utf-8")
+
+    # --- RELEASE_EVIDENCE.md ------------------------------------------------
+    tests = checks["aegis.tests"]["result"]
+    allowed = checks["aegis.bundle.allowed"]["result"]
+    proof_allowed = checks["aegis.proof.allowed"]["result"]
+    blocked = checks["aegis.bundle.blocked"]["result"]
+    proof_blocked = checks["aegis.proof.blocked"]["result"]
+    bound = checks["aegis.bundle.bound"]["result"]
+
+    rows = [
+        (
+            "aegis.tests",
+            "`cargo test -p qat-aegis --locked`",
+            receipt_ids["aegis.tests"],
+            f"exit 0; **{tests['tests_run']} tests, {tests['passed']} passed, {tests['failed']} failed, {tests['ignored']} ignored** "
+            f"({tests['suites']} suites; Windows: 22 unit + 15 integration + 11 composition)",
+        ),
+        (
+            "aegis.bundle.allowed",
+            "`qat aegis verify --json examples/aegis-demo/allowed.aegis.json`",
+            receipt_ids["aegis.bundle.allowed"],
+            f"VALID; {allowed['checkCount']} checks passed, {allowed['failed']} failed; {allowed['outcome']} / {allowed['commitState']}; "
+            f"{allowed['written']} written, {allowed['deleted']} deleted; {allowed['effectsRecomputed']} effects; proof {allowed['proofRecords']} records; "
+            f"{allowed['verificationMode']} (no key pin)",
+        ),
+        (
+            "aegis.proof.allowed",
+            "`qat proof verify examples/aegis-demo/allowed.qat-proof`",
+            receipt_ids["aegis.proof.allowed"],
+            f"`ok: true`; {proof_allowed['records']} records; ledger key {'pinned' if proof_allowed['keyPinned'] else 'not pinned'}",
+        ),
+        (
+            "aegis.bundle.blocked",
+            "`qat aegis verify --json examples/aegis-demo/blocked.aegis.json`",
+            receipt_ids["aegis.bundle.blocked"],
+            f"VALID; {blocked['checkCount']} checks passed, {blocked['failed']} failed; {blocked['outcome']} ({', '.join(blocked.get('policyReasons') or [])}) / {blocked['commitState']}; "
+            f"{blocked['written']} written, {blocked['deleted']} deleted; {blocked['effectsRecomputed']} effect; proof {blocked['proofRecords']} records; {blocked['verificationMode']}",
+        ),
+        (
+            "aegis.proof.blocked",
+            "`qat proof verify examples/aegis-demo/blocked.qat-proof`",
+            receipt_ids["aegis.proof.blocked"],
+            f"`ok: true`; {proof_blocked['records']} records; ledger key {'pinned' if proof_blocked['keyPinned'] else 'not pinned'}",
+        ),
+        (
+            "aegis.bundle.bound",
+            "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <digest> docs/wasm/sample-bound.aegis.json`",
+            receipt_ids["aegis.bundle.bound"],
+            f"VALID; {bound['checkCount']} checks passed, {bound['failed']} failed, {bound['issues']} issues; {bound['outcome']} / {bound['commitState']}; "
+            f"receipt {bound['receiptId'][:12]}…; binding matches expected kind and digest; {bound['verificationMode']} (no key pin)",
+        ),
+    ]
+    row_text = "\n".join(
+        f"| `{cid}` | {cmd} | `{rid}` | {detail} |" for cid, cmd, rid, detail in rows
+    )
+    manifest_claims = {c["id"]: c for c in manifest["claims"]}
+    claims_text = "\n".join(
+        f"{index}. **{cid}** — {claim_text.get(cid, manifest_claims.get(cid, {}).get('title', ''))}"
+        for index, cid in enumerate(claim_order, start=1)
+    )
+
+    page = f"""# Aegis preview — release evidence
+
+**Status: local self-measurement evidence; not an audit or supply-chain attestation.** This page summarizes the signed
+[`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) bundle produced by the
+proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the PR #84 rebuild on
+top of QAT v2.6.0. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
+an independent audit or policy attestation.
+
+| | |
+|---|---|
+| Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; {counts['checks']} signed receipts, raw output, input copies, manifest and changelog |
+| Release label / date | `{release_version}` / `{release_date}` (UTC) |
+| Manifest headline | {release_headline} |
+| Generated (UTC) | `{generated}` |
+| Git | `{head_full}` on `{branch}`, {'**clean**' if dirty is False else '**dirty**'} |
+| Source tree | {source_files} files, LF-normalised digest `sha256:{source_sha}` |
+| MANIFEST.json SHA-256 | `{manifest_sha}` |
+| Signing key | `{key_id}`, origin **`{key_origin}`**, **not anchored** |
+| Gate | **PASS** — profile `release`; {counts['checksPassed']}/{counts['checks']} checks passed; {counts['verified']}/{counts['claims']} claims verified; {counts['unverified']} unverified; {counts['waived']} waived |
+| Host | Windows 11 x64 (`{os_name}`), Node `{node_version}`, cargo/rustc `{tools.get('cargo', '')}` / `{tools.get('rustc', '')}`, qat `{tools.get('qat', '')}` |
+
+## What ran
+
+All {counts['checks']} checks executed on this host and their exact stdout/stderr bytes are in the bundle's
+`raw/` directory. Receipts are in-toto `Statement` wrappers with detached Ed25519 signatures.
+
+| Check | Command | Receipt | Re-derived result |
+|---|---|---|---|
+{row_text}
+
+The four demo artifacts are tracked in [`examples/aegis-demo/`](../examples/aegis-demo/) so the checks
+run from a clean clone. They are historical fixtures from the pre-remediation demo; they still verify
+under the current, stricter verifier (which rejects unconfined transactions and incomplete rollbacks).
+A newly generated `qat aegis demo` uses a fresh in-memory ledger per transaction, so its blocked proof
+contains 3 records rather than the historical 7. The bound sample is tracked at
+[`docs/wasm/sample-bound.aegis.json`](wasm/sample-bound.aegis.json); it was generated with `--preview`
+(no workspace commit), so its commit state is `DryRun`.
+
+Claims verified by the gate:
+
+{claims_text}
+
+## Verify it yourself
+
+From the repository root (Node ≥ 22, built-in crypto, no dependencies, no network):
+
+```powershell
+node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview
+node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source
+node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --json
+node tools/evidence/bin/evidence.mjs render docs/release-evidence/aegis-preview
+```
+
+Expected: exit 0, gate PASS, {counts['checks']}/{counts['checks']} checks and {counts['claims']}/{counts['claims']} claims; `--check-source` confirms the current source
+snapshot matches the recorded source-tree digest. `--require-anchored` exits 2 because the demo key is
+not pinned in `verify/keys/`.
+
+Verify the Aegis artifacts directly:
+
+```powershell
+target/debug/qat.exe aegis verify examples/aegis-demo/allowed.aegis.json
+target/debug/qat.exe aegis verify examples/aegis-demo/blocked.aegis.json
+target/debug/qat.exe proof verify examples/aegis-demo/allowed.qat-proof
+target/debug/qat.exe aegis verify --json --require-auth-binding \\
+  --expect-auth-kind wag-token --expect-auth-digest <hex> docs/wasm/sample-bound.aegis.json
+```
+
+## Honest trust limits
+
+- **Ephemeral demo key.** The signing key is generated for this run and is not pinned in `verify/keys/`.
+  The bundle proves internal consistency, not who produced it. Set `QAT_EVIDENCE_SIGNING_KEY` and pin
+  its public key in `verify/keys/` for anchored evidence.
+- **No independent reproduction (L2).** One Windows host ran each check once. No external party,
+  CI-protected environment, Sigstore/GitHub attestation, transparency log or SLSA level is claimed.
+- **Self-tests only.** `aegis.tests` is the `qat-aegis` crate's own suite on a debug profile. The proof
+  and bundle checks run the local `qat` binary. Passing tests are not a proof of security.
+- **Authorization binding is a hash commitment only.** The strict check proves the signed binding
+  matches the expected kind and digest. It does not validate token/passport signatures, issuer,
+  audience, expiry, revocation or proof of possession; it is not a mandatory control or the full
+  proposed `qat-authorization-binding/1` / receipt-v2 profile.
+- **The demo artifacts predate the remediation.** They are valid historical fixtures, not a statement
+  that the pre-remediation tree was safe. The red-team report and
+  [remediation status](../research/08-aegis-redteam-remediation.md) are the authoritative record of
+  what broke and what changed.
+- **Lens not part of this gate.** The browser Lens has a separate 40-check suite (including headless
+  Chromium and Rust/JS differential); its results are not folded into this evidence bundle.
+- **No release.** This bundle is not a GitHub Release asset, not a signed binary distribution, and not
+  a root changelog entry.
+
+## Reproduce
+
+```powershell
+# qat-aegis suite
+cargo test -p qat-aegis --locked
+
+# rebuild this bundle (ephemeral key unless QAT_EVIDENCE_SIGNING_KEY is set)
+node tools/evidence/bin/evidence.mjs build `
+  --manifest verify/checks/aegis-preview.json `
+  --policy verify/policy.json `
+  --fragments changes/unreleased `
+  --waivers verify/waivers.json `
+  --out docs/release-evidence/aegis-preview --force
+```
+
+The claims and assertions live in [`changes/unreleased/aegis.json`](../changes/unreleased/aegis.json);
+the {counts['checks']} check definitions live in [`verify/checks/aegis-preview.json`](../verify/checks/aegis-preview.json);
+the gate policy is [`verify/policy.json`](../verify/policy.json).
+"""
+    (ROOT / "docs" / "RELEASE_EVIDENCE.md").write_text(page, encoding="utf-8")
+
+    print(f"finalized: commit={head_short} manifest={manifest_sha[:12]} key={key_id} receipts={list(receipt_ids.values())}")
+    print(f"checks={counts['checks']} passed={counts['checksPassed']} claims={counts['claims']} verified={counts['verified']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

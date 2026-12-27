@@ -11,9 +11,34 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-blue?style=flat-square" /></a> <!-- claims:ignore -->
-  <a href="docs/QUICKSTART.md"><img alt="Windows 11 x64 verified" src="https://img.shields.io/badge/Windows%2011%20x64-verified-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Yousofalali/qat/actions/workflows/ci.yml/badge.svg?branch=main" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Yousofalali/qat?include_prereleases&amp;style=flat-square" /></a> <!-- claims:ignore -->
   <a href="https://doi.org/10.5281/zenodo.25463794"><img alt="DOI: 10.5281/zenodo.25463794" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25463794.svg" /></a> <!-- claims:ignore -->
+</p>
+
+<p align="center">
+  <a href="docs/AEGIS_CLAIMS.md"><img alt="Aegis tests: 48 passing" src="https://img.shields.io/badge/Aegis%20tests-48%20passing-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/AEGIS_CLAIMS.md"><img alt="Browser Lens: 40 checks" src="https://img.shields.io/badge/browser%20Lens-40%20checks-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/RELEASE_EVIDENCE.md"><img alt="Evidence: 6 signed checks, 5 claims" src="https://img.shields.io/badge/evidence-6%20signed%20checks%20%C2%B7%205%20claims-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/aegis-attack-range.html"><img alt="Attack range: 25 tamper attempts rejected (self-run)" src="https://img.shields.io/badge/attack%20range-25%20rejected%20%C2%B7%20self--run-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/accreditation.html"><img alt="Status: research preview, not audited" src="https://img.shields.io/badge/status-research%20preview%20%C2%B7%20not%20audited-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/QUICKSTART.md"><img alt="Windows 11 x64 verified" src="https://img.shields.io/badge/Windows%2011%20x64-verified-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
   <img alt="Languages: English and Arabic" src="https://img.shields.io/badge/language-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-6f42c1?style=flat-square" /> <!-- claims:ignore -->
+</p>
+
+<p align="center">
+  <a href="docs/VERIFY_RECEIPT.md"><img alt="Receipt verifier: 22 tests" src="https://img.shields.io/badge/receipt%20verifier-22%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/RELEASE_EVIDENCE.md"><img alt="Evidence engine: 56 tests" src="https://img.shields.io/badge/evidence%20engine-56%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/papers.html"><img alt="Papers: 8 with HTML and PDF" src="https://img.shields.io/badge/papers-8%20%C2%B7%20HTML%20%2B%20PDF-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/AUTH_BINDING.md"><img alt="Authorization binding: optional preview" src="https://img.shields.io/badge/auth%20binding-optional%20preview-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/pull/83"><img alt="PR #83 merged to main" src="https://img.shields.io/badge/PR%20%2383-merged%20to%20main-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+</p>
+
+<p align="center">
+  <a href="docs/accreditation.html"><strong>Verification &amp; accreditation register</strong></a> — what is verified, by which check, and what is not held ·
+  <a href="docs/papers.html"><strong>Papers library</strong></a> — papers, reports and research notes with HTML, PDF, source and BibTeX ·
+  <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a> ·
+  <a href="docs/feed.xml">Updates (Atom)</a> · <a href="docs/status.json">status.json</a>
 </p>
 
 <p align="center">
@@ -67,8 +92,9 @@ v2.6.0 is the first stable release from `main` that contains Aegis, Probe, Oracl
 - **Browser Lens.** [docs/aegis.html](docs/aegis.html) replays an Aegis bundle and recomputes the receipt, tree roots, diff and policy verdict in WebCrypto, verifies the Sijill proof in WASM, and offers in-memory forgery tests. It reads local files only and uploads nothing. It is a companion verifier; the Rust verifier is the reference.
 - **Probe.** `qat-probe` runs 18 deterministic cases against one named local stdio MCP target. It records a finding only when a restricted canary nonce comes back, or when a response breaks a cited protocol invariant. No LLM judge and no severity score. It is built from source; it is not a separate release asset. See [docs/PROBE.md](docs/PROBE.md).
 - **Oracle.** `qat-oracle` records a signed escalation request and a separate signed operator decision bound to the exact request, action, risk, scope and expiry, with offline verification under pinned keys. It is a local single-operator prototype: no quorum, SLA, trusted time or hardware attestation. It is built from source; it is not a separate release asset. See [docs/ORACLE.md](docs/ORACLE.md).
-- **Evidence engine.** `tools/evidence` turns named checks into signed verification receipts and renders a changelog only from verified claims. The committed evidence bundle, rebuilt at the v2.6.0 release commit, passes 5/5 checks and 4/4 claims; it uses an ephemeral demo key and is self-consistent, not anchored. See [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md).
+- **Evidence engine.** `tools/evidence` turns named checks into signed verification receipts and renders a changelog only from verified claims. The PR #84 rebuild passes 6/6 checks and 5/5 claims, including strict verification of the bound sample; it uses an ephemeral demo key and is self-consistent, not anchored. See [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md).
 - **Gate fixes carried over from v2.5.1.** Targets packed in Base64 in text fields and search filters for key files are refused. `qat ledger append` now requires `--evidence`. See [docs/releases/v2.5.1.md](docs/releases/v2.5.1.md).
+- **Follow-up preview — optional authorization binding (PR #84).** An Aegis receipt may optionally carry a signed `authorization` object (`qat-aegis.authorization-binding/1`): `kind` (`wag-token` or `agent-passport`) + the SHA-256 digest of the artifact + optional unverified `action_id` / `issuer`. Unbound bundles verify with 14 checks; a bound receipt adds one check (15). `--require-auth-binding`, `--expect-auth-kind` and `--expect-auth-digest` enforce a match. This is a **hash commitment only** — no token/passport signature, issuer, audience, expiry, revocation, DPoP or nonce validation, and not the full proposed profile. Details and limits: [docs/AUTH_BINDING.md](docs/AUTH_BINDING.md).
 
 ## Scope and limits
 
@@ -83,9 +109,9 @@ v2.6.0 is the first stable release from `main` that contains Aegis, Probe, Oracl
 
 The numbers below were produced by the project's own AI agents and maintainer, on one Windows 11 x64 host unless stated, with the tests and scripts in this repository. Nobody outside the project has reproduced or audited them.
 
-- **Aegis:** 46 tests (21 unit, 14 integration, 11 composition); `qat aegis verify` passes 14 checks on the allowed and blocked demo bundles; the 25-case evidence-tamper range rejected 25 of 25 cases and accepted the valid control; AEGIS-Bench v0 passed 11 of 11 local scenarios at `4e57506`; two red-team regression scripts no longer reproduce. This is self-measurement, not a competitive benchmark. See [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) and [the claim ledger](docs/AEGIS_CLAIMS.md).
+- **Aegis:** 48 tests (22 unit, 15 integration, 11 composition); `qat aegis verify` passes 14 checks on the allowed and blocked demo bundles and 15 on the bound sample; strict verification checks the expected `wag-token` digest; the 25-case evidence-tamper range rejected 25 of 25 cases and accepted the valid control; AEGIS-Bench v0 passed 11 of 11 local scenarios at `4e57506`; two red-team regression scripts no longer reproduce. This is self-measurement, not a competitive benchmark. See [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) and [the claim ledger](docs/AEGIS_CLAIMS.md).
 - **Claude Code live proof:** in a constrained local run with `qat 2.5.1`, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read. `qat proxy --auto-scope` denied it before the MCP server received the call; the canary and workspace stayed unchanged and the signed proof verified offline. The fallback script that exercises the writes Claude did not attempt is labelled separately. This covers wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools. See [the write-up](docs/CLAUDE_CODE_LIVE_PROOF.md).
-- **Probe, Oracle, Lens, evidence engine:** Probe 36 tests; Oracle 47 checks; browser Lens 40 tests; receipt verifier 22 tests; evidence engine 56 tests, committed evidence bundle 5/5 checks and 4/4 claims (ephemeral demo key, not anchored).
+- **Probe, Oracle, Lens, evidence engine:** Probe 36 tests; Oracle 47 checks; browser Lens 40 tests; receipt verifier 22 tests; evidence engine 56 tests; signed evidence bundle 6/6 checks and 5/5 claims including strict authorization-binding verification (ephemeral demo key, not anchored).
 - **Gate (v2.5.x):** 174 calls with a hidden or second target refused; 229 calls from an hour of attack on 2.4.0 refused; 420 ordinary calls: 58 pass, 362 refused. Those lists were written and run by the project's own agents on a clean Linux machine, and v2.5.1 saw no new external attack. See [v2.5.1 notes](docs/releases/v2.5.1.md#what-was-measured-and-by-whom).
 - **QAT Bench v0:** 4 of 12 tasks passed (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked, no baseline. See [BENCHMARKS](docs/BENCHMARKS.md).
 - **Not proven:** independent reproduction, external audit, production readiness, competitive ranking, completeness of the threat model, or coverage of unproxied actions. Aegis is a research preview.
@@ -96,6 +122,7 @@ The numbers below were produced by the project's own AI agents and maintainer, o
 - **Aegis:** [Guide](docs/AEGIS.md) · [Architecture](docs/AEGIS_ARCHITECTURE.md) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Browser Lens](docs/aegis.html) · [Red-team report](research/08-aegis-redteam.md) · [Composition](docs/COMPOSITION.md) · [Integrations](docs/INTEGRATIONS.md)
 - **Probe and Oracle:** [Probe](docs/PROBE.md) · [Oracle](docs/ORACLE.md) · [Aegis HUD](docs/AEGIS_HUD.md) · [HTTP proxy preview](docs/HTTP_PROXY.md)
 - **Evidence and releases:** [Release notes v2.6.0](docs/releases/v2.6.0.md) · [Changelog](CHANGELOG.md) · [Release evidence](docs/RELEASE_EVIDENCE.md) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Attack range](docs/aegis-attack-range.html) · [Release engineering](docs/RELEASE.md) · [Verifier conformance](standards/conformance/CONFORMANCE.md) · [Proof format](docs/QAT_PROOF_SPEC.md)
+- **Papers and verification:** [Papers library](docs/papers.html) · [Verification &amp; accreditation register](docs/accreditation.html) · [Authorization binding (optional preview)](docs/AUTH_BINDING.md) · [status.json](docs/status.json) · [Atom updates](docs/feed.xml)
 - **Agent entry points:** [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) · [MCP server](mcp/README.md) · [Skill](skills/qat/SKILL.md)
 
 ---

@@ -19,6 +19,196 @@ pub const TRANSACTION_NODE_SCHEMA: &str = "qat-aegis.transaction/1";
 pub const DECISION_NODE_SCHEMA: &str = "qat-aegis.decision/1";
 /// Effect ledger node schema.
 pub const EFFECT_NODE_SCHEMA: &str = "qat-aegis.effect/1";
+/// Schema for the optional post-execution authorization binding in a receipt.
+pub const AUTHORIZATION_BINDING_SCHEMA: &str = "qat-aegis.authorization-binding/1";
+
+/// Authorization artifact kinds accepted by [`AuthorizationBinding`].
+const AUTHORIZATION_KINDS: [&str; 2] = ["wag-token", "agent-passport"];
+/// Digest algorithm recorded by [`AuthorizationBinding`].
+const AUTHORIZATION_DIGEST_ALGORITHM: &str = "sha-256";
+/// Maximum length (in characters) of the optional `action_id` / `issuer` text.
+const MAX_AUTHORIZATION_TEXT_CHARS: usize = 256;
+
+/// Optional cryptographic binding from a receipt to the authorization artifact
+/// that was used for the action.
+///
+/// The binding commits to the **SHA-256 digest** of a WAG token or Agent
+/// Passport artifact and never stores the raw artifact. It is signed as part of
+/// the receipt (content id, transaction node and ledger proof). It is a hash
+/// binding only: Aegis does not validate token or passport signatures, expiry,
+/// issuer, audience or proof-of-possession, and it does not prove that the
+/// authorization was sufficient for the action. See `docs/AUTH_BINDING.md`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuthorizationBinding {
+    /// Must be [`AUTHORIZATION_BINDING_SCHEMA`].
+    pub schema: String,
+    /// `wag-token` or `agent-passport` (exact lowercase).
+    pub kind: String,
+    /// Must be `sha-256`.
+    pub algorithm: String,
+    /// 64 lowercase hex characters: SHA-256 of the token/passport artifact.
+    pub digest: String,
+    /// Optional action identifier the authorization was issued for (metadata).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_id: Option<String>,
+    /// Optional issuer label for the authorization artifact (metadata).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub issuer: Option<String>,
+}
+
+impl AuthorizationBinding {
+    /// Construct a normalized binding from the kind, artifact digest and
+    /// optional metadata. Kind and digest are trimmed and lowercased; optional
+    /// text is trimmed. Invalid values are rejected with [`AegisError::Invalid`].
+    pub fn new(
+        kind: &str,
+        digest: &str,
+        action_id: Option<&str>,
+        issuer: Option<&str>,
+    ) -> Result<Self, AegisError> {
+        let binding = Self {
+            schema: AUTHORIZATION_BINDING_SCHEMA.to_string(),
+            kind: kind.trim().to_ascii_lowercase(),
+            algorithm: AUTHORIZATION_DIGEST_ALGORITHM.to_string(),
+            digest: digest.trim().to_ascii_lowercase(),
+            action_id: normalize_optional_text("action_id", action_id)?,
+            issuer: normalize_optional_text("issuer", issuer)?,
+        };
+        binding.validate()?;
+        Ok(binding)
+    }
+
+    /// Validate the schema, kind, algorithm, digest format and metadata bounds.
+    /// Values are checked as stored: an uppercase or padded digest is rejected
+    /// here even though [`AuthorizationBinding::new`] normalizes input.
+    pub fn validate(&self) -> Result<(), AegisError> {
+        if self.schema != AUTHORIZATION_BINDING_SCHEMA {
+            return Err(AegisError::Invalid(format!(
+                "authorization binding schema {:?} is not {AUTHORIZATION_BINDING_SCHEMA:?}",
+                self.schema
+            )));
+        }
+        if !AUTHORIZATION_KINDS.contains(&self.kind.as_str()) {
+            return Err(AegisError::Invalid(format!(
+                "authorization binding kind {:?} is not one of: {}",
+                self.kind,
+                AUTHORIZATION_KINDS.join(", ")
+            )));
+        }
+        if self.algorithm != AUTHORIZATION_DIGEST_ALGORITHM {
+            return Err(AegisError::Invalid(format!(
+                "authorization binding algorithm {:?} is not {AUTHORIZATION_DIGEST_ALGORITHM:?}",
+                self.algorithm
+            )));
+        }
+        validate_digest("authorization binding digest", &self.digest)?;
+        validate_optional_text("action_id", self.action_id.as_deref())?;
+        validate_optional_text("issuer", self.issuer.as_deref())?;
+        Ok(())
+    }
+}
+
+/// Verifier expectations for an authorization binding.
+///
+/// Any supplied expectation (a required binding, an expected kind or an
+/// expected digest) makes verification require a binding. A matching
+/// expectation proves the receipt names the expected artifact kind/digest; it
+/// does not prove the authorization artifact itself is valid.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthorizationExpectation {
+    /// Fail verification when the receipt carries no authorization binding.
+    pub require_binding: bool,
+    /// Expected normalized binding kind, if any.
+    pub expected_kind: Option<String>,
+    /// Expected normalized 64-hex SHA-256 digest, if any.
+    pub expected_digest: Option<String>,
+}
+
+impl AuthorizationExpectation {
+    /// Construct expectations, validating and normalizing supplied values.
+    /// Supplying a kind or digest implies `require_binding`.
+    pub fn new(
+        require_binding: bool,
+        expected_kind: Option<&str>,
+        expected_digest: Option<&str>,
+    ) -> Result<Self, AegisError> {
+        let expected_kind = match expected_kind {
+            Some(kind) => {
+                let normalized = kind.trim().to_ascii_lowercase();
+                if !AUTHORIZATION_KINDS.contains(&normalized.as_str()) {
+                    return Err(AegisError::Invalid(format!(
+                        "expected authorization kind {:?} is not one of: {}",
+                        kind,
+                        AUTHORIZATION_KINDS.join(", ")
+                    )));
+                }
+                Some(normalized)
+            }
+            None => None,
+        };
+        let expected_digest = match expected_digest {
+            Some(digest) => {
+                let normalized = digest.trim().to_ascii_lowercase();
+                validate_digest("expected authorization digest", &normalized)?;
+                Some(normalized)
+            }
+            None => None,
+        };
+        Ok(Self {
+            require_binding: require_binding
+                || expected_kind.is_some()
+                || expected_digest.is_some(),
+            expected_kind,
+            expected_digest,
+        })
+    }
+
+    /// Whether verification must add an `authorization-binding` check.
+    pub fn requires_check(&self) -> bool {
+        self.require_binding || self.expected_kind.is_some() || self.expected_digest.is_some()
+    }
+}
+
+fn validate_digest(label: &str, digest: &str) -> Result<(), AegisError> {
+    let valid = digest.len() == 64
+        && digest
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+    if !valid {
+        return Err(AegisError::Invalid(format!(
+            "{label} must be 64 lowercase hex characters (SHA-256), got {} character(s)",
+            digest.chars().count()
+        )));
+    }
+    Ok(())
+}
+
+fn validate_optional_text(field: &str, value: Option<&str>) -> Result<(), AegisError> {
+    if let Some(value) = value {
+        if value.trim().is_empty() {
+            return Err(AegisError::Invalid(format!(
+                "authorization binding {field} must not be empty when present"
+            )));
+        }
+        if value.chars().count() > MAX_AUTHORIZATION_TEXT_CHARS {
+            return Err(AegisError::Invalid(format!(
+                "authorization binding {field} must be at most {MAX_AUTHORIZATION_TEXT_CHARS} characters"
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn normalize_optional_text(field: &str, value: Option<&str>) -> Result<Option<String>, AegisError> {
+    match value {
+        None => Ok(None),
+        Some(raw) => {
+            let trimmed = raw.trim();
+            validate_optional_text(field, Some(trimmed))?;
+            Ok(Some(trimmed.to_string()))
+        }
+    }
+}
 
 /// One file effect, including its policy verdict.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -157,6 +347,10 @@ pub struct EffectReceipt {
     pub execution: Execution,
     pub decision: Decision,
     pub commit: CommitRecord,
+    /// Optional post-execution authorization binding. Covered by `compute_id`,
+    /// the signed transaction node and the ledger proof.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorization: Option<AuthorizationBinding>,
 }
 
 impl EffectReceipt {
@@ -449,6 +643,7 @@ mod tests {
                 post_matches_after: None,
                 error: None,
             },
+            authorization: None,
         };
         let first = receipt.compute_id().unwrap();
         let mut altered = receipt.clone();
@@ -457,5 +652,115 @@ mod tests {
             reasons: vec!["forced".into()],
         };
         assert_ne!(first, altered.compute_id().unwrap());
+    }
+
+    #[test]
+    fn authorization_binding_normalizes_and_expectations_require_a_match() {
+        let digest = "AB".repeat(32);
+        let binding = AuthorizationBinding::new(
+            " WAG-Token ",
+            &format!("  {digest}\n"),
+            Some(" action-1 "),
+            Some(" issuer "),
+        )
+        .expect("valid binding");
+        assert_eq!(binding.schema, AUTHORIZATION_BINDING_SCHEMA);
+        assert_eq!(binding.kind, "wag-token");
+        assert_eq!(binding.algorithm, "sha-256");
+        assert_eq!(binding.digest, "ab".repeat(32));
+        assert_eq!(binding.action_id.as_deref(), Some("action-1"));
+        assert_eq!(binding.issuer.as_deref(), Some("issuer"));
+        assert!(binding.validate().is_ok());
+
+        let passport = AuthorizationBinding::new("agent-passport", &digest, None, None).unwrap();
+        assert_eq!(passport.kind, "agent-passport");
+        assert!(passport.validate().is_ok());
+        let bare = serde_json::to_value(&passport).unwrap();
+        assert!(bare.get("action_id").is_none());
+        assert!(bare.get("issuer").is_none());
+        let roundtrip: AuthorizationBinding = serde_json::from_value(bare).unwrap();
+        assert_eq!(roundtrip, passport);
+
+        // Invalid binding inputs are rejected.
+        let valid_digest = "ab".repeat(32);
+        for (kind, digest) in [
+            ("oauth-token", valid_digest.clone()),
+            ("wag_token", valid_digest.clone()),
+            ("wag-token", "ab".repeat(31)),
+            ("wag-token", "ab".repeat(33)),
+            ("wag-token", "zz".repeat(32)),
+            ("wag-token", String::new()),
+        ] {
+            assert!(
+                AuthorizationBinding::new(kind, &digest, None, None).is_err(),
+                "kind {kind:?} digest {digest:?} must be rejected"
+            );
+        }
+        assert!(
+            AuthorizationBinding::new("wag-token", &valid_digest, Some("   "), None).is_err(),
+            "whitespace-only action_id must be rejected"
+        );
+        assert!(
+            AuthorizationBinding::new("wag-token", &valid_digest, None, Some("")).is_err(),
+            "empty issuer must be rejected"
+        );
+        assert!(
+            AuthorizationBinding::new("wag-token", &valid_digest, Some(&"a".repeat(257)), None)
+                .is_err(),
+            "action_id longer than 256 characters must be rejected"
+        );
+        assert!(
+            AuthorizationBinding::new("wag-token", &valid_digest, Some(&"a".repeat(256)), None)
+                .is_ok(),
+            "action_id of exactly 256 characters is allowed"
+        );
+
+        // Structural validation catches non-normalized or malformed stored values.
+        let mut bad = binding.clone();
+        bad.kind = "WAG-TOKEN".into();
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.schema = "qat-aegis.authorization-binding/2".into();
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.algorithm = "sha-512".into();
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.digest = binding.digest.to_uppercase();
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.action_id = Some(String::new());
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.issuer = Some(" ".into());
+        assert!(bad.validate().is_err());
+        let mut bad = binding.clone();
+        bad.issuer = Some("i".repeat(257));
+        assert!(bad.validate().is_err());
+
+        // The expectation constructor normalizes and implies requirement.
+        let expectation = AuthorizationExpectation::new(
+            false,
+            Some(" Agent-Passport "),
+            Some(&format!(" {digest} ")),
+        )
+        .unwrap();
+        assert!(expectation.require_binding);
+        assert!(expectation.requires_check());
+        let normalized_digest = "ab".repeat(32);
+        assert_eq!(expectation.expected_kind.as_deref(), Some("agent-passport"));
+        assert_eq!(
+            expectation.expected_digest.as_deref(),
+            Some(normalized_digest.as_str())
+        );
+        let empty = AuthorizationExpectation::new(false, None, None).unwrap();
+        assert!(!empty.require_binding);
+        assert!(!empty.requires_check());
+        let required = AuthorizationExpectation::new(true, None, None).unwrap();
+        assert!(required.require_binding);
+        assert!(required.requires_check());
+        assert!(AuthorizationExpectation::new(false, Some("oauth-token"), None).is_err());
+        assert!(AuthorizationExpectation::new(false, None, Some("not-a-digest")).is_err());
+        assert!(AuthorizationExpectation::new(false, None, Some(&"ab".repeat(31))).is_err());
     }
 }

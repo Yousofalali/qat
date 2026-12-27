@@ -3,9 +3,11 @@
 **Title:** QAT: Offline-Verifiable Receipts for Autonomous Agent Actions  
 **Author:** Yousof Almalkawi, STEADYWORK (Aqaba, Jordan)  
 **Draft date:** 2026-12-20 · **Version:** 0.1.0-draft  
-**Status:** **Draft prepared for arXiv/Zenodo. Not submitted. Not peer reviewed. No arXiv ID or DOI exists.**
+**Status:** **Draft prepared for arXiv/Zenodo. Not submitted. Not peer reviewed. No arXiv ID or paper DOI exists.**
 
-This folder is a self-contained paper draft for public review. Nothing here has been uploaded to arXiv, Zenodo, or any other venue, and no submission identifier should be cited.
+This folder is a self-contained paper draft for public review. This paper has not been uploaded to arXiv, Zenodo, or any other venue, and no submission identifier should be cited for the paper.
+
+**Software DOI (not a paper DOI).** The QAT **software** release v2.4.0 is archived on Zenodo: DOI [`10.5281/zenodo.25463794`](https://doi.org/10.5281/zenodo.25463794) (concept DOI `10.5281/zenodo.25463793`). That DOI identifies the software, not this paper. Cite it for the software release; do not cite it as the paper's DOI. A paper DOI will be added only after an actual deposit.
 
 ## Files
 

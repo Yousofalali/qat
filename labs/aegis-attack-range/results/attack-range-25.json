@@ -1,16 +1,16 @@
 {
   "schema": "qat-aegis-attack-range/1",
   "title": "AEGIS Attack Range — 25 adversarial tamper cases",
-  "generated_at_utc": "2026-12-27T02:36:27Z",
+  "generated_at_utc": "2026-12-27T04:45:01Z",
   "command": "python labs/aegis-attack-range/run_attack_range.py",
   "invoked_as": [
     "<local path>",
     "labs\\aegis-attack-range\\run_attack_range.py"
   ],
   "commit": {
-    "commit": "a301b9397e22a8d2e5ebeb4b3ce5ec52261d6236",
-    "branch": "feat/aegis-omega",
-    "source": ".git/refs/heads/feat/aegis-omega"
+    "commit": "f1c3a78c888905b241ba13bbcc7aa373f4f3faff",
+    "branch": "feat/aegis-auth-binding",
+    "source": ".git/refs/heads/feat/aegis-auth-binding"
   },
   "environment": {
     "platform": "Windows-11-10.0.26300-SP0",
@@ -19,10 +19,10 @@
   },
   "verifier": {
     "qat_binary": "target/debug/qat.exe",
-    "qat_sha256": "9f70972444b8775ef19265cff4888dd11b12b65f17e56d3060908936e4ecfceb",
-    "qat_sha256_after": "9f70972444b8775ef19265cff4888dd11b12b65f17e56d3060908936e4ecfceb",
+    "qat_sha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
+    "qat_sha256_after": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
     "verifier_stable_during_run": true,
-    "qat_size_bytes": 55431680,
+    "qat_size_bytes": 55568384,
     "command_pattern": "target/debug/qat.exe aegis verify --json <bundle>",
     "verification_mode": "self-consistent (no --public-key pin) for the 25 cases"
   },
@@ -89,7 +89,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -204,7 +204,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -517,7 +517,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -671,7 +671,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -823,7 +823,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -974,7 +974,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1127,7 +1127,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1281,7 +1281,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1432,7 +1432,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1581,7 +1581,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1730,7 +1730,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -1881,7 +1881,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2029,7 +2029,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2180,7 +2180,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2329,7 +2329,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2478,7 +2478,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2624,7 +2624,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2772,7 +2772,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -2917,7 +2917,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3063,7 +3063,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3211,7 +3211,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3356,7 +3356,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3503,7 +3503,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3649,7 +3649,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3778,7 +3778,7 @@
           "commit-consistency"
         ],
         "issues": [
-          "schemas: bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\""
+          "schemas: bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
         ],
         "checks": [
           {
@@ -3794,7 +3794,7 @@
           {
             "id": "schemas",
             "ok": false,
-            "detail": "bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -3947,7 +3947,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",
@@ -4098,7 +4098,7 @@
           {
             "id": "schemas",
             "ok": true,
-            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
           },
           {
             "id": "receipt-id",

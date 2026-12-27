@@ -7,8 +7,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use clap::{Args, Subcommand, ValueEnum};
 use qat_aegis::{
-    compose_now, verify_bundle, AegisPolicy, CommitStatus, ComposePolicy, ConfineMode,
-    DecisionOutcome, EffectBundle, EffectKind, RunOutcome, RunRequest,
+    compose_now, verify_bundle, verify_bundle_with_auth, AegisPolicy, AuthorizationBinding,
+    AuthorizationExpectation, CommitStatus, ComposePolicy, ConfineMode, DecisionOutcome,
+    EffectBundle, EffectKind, RunOutcome, RunRequest,
 };
 use serde_json::json;
 
@@ -22,9 +23,9 @@ pub struct AegisArgs {
 /// Aegis subcommands.
 #[derive(Debug, Subcommand)]
 pub enum AegisCommands {
-    /// Snapshot, trial-run under OS confinement, rule on real effects, optionally commit, and seal a proof.
+    /// Snapshot, trial-run under OS confinement, rule on real effects, optionally bind an authorization digest, optionally commit, and seal a proof.
     Run(AegisRunArgs),
-    /// Verify an `.aegis.json` bundle offline, checking signatures, roots, diff, policy and commit state.
+    /// Verify an `.aegis.json` bundle offline, checking signatures, roots, diff, policy, commit state and any optional authorization binding.
     Verify(AegisVerifyArgs),
     /// Compose several `.aegis.json` bundles and apply one policy to the union of committed effects.
     Compose(AegisComposeArgs),
@@ -53,6 +54,27 @@ impl From<ConfineArg> for ConfineMode {
     }
 }
 
+/// Authorization artifact kind recorded in an optional receipt binding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum AuthKindArg {
+    /// WAG (Workload Authorization Grant) token digest.
+    #[value(name = "wag-token")]
+    WagToken,
+    /// Agent Passport artifact digest.
+    #[value(name = "agent-passport")]
+    AgentPassport,
+}
+
+impl AuthKindArg {
+    /// Canonical lowercase kind recorded in the binding schema.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AuthKindArg::WagToken => "wag-token",
+            AuthKindArg::AgentPassport => "agent-passport",
+        }
+    }
+}
+
 /// Arguments for `qat aegis run`.
 #[derive(Debug, Args)]
 pub struct AegisRunArgs {
@@ -77,6 +99,18 @@ pub struct AegisRunArgs {
     /// Write the self-contained `.aegis.json` bundle here (default: <home>/aegis/<id>.aegis.json).
     #[arg(long, value_name = "FILE")]
     pub bundle_out: Option<PathBuf>,
+    /// Optionally bind the sealed receipt to the authorization artifact used for this action: the kind of artifact (`wag-token` or `agent-passport`). Requires --auth-digest.
+    #[arg(long, value_enum, value_name = "KIND")]
+    pub auth_kind: Option<AuthKindArg>,
+    /// SHA-256 digest (64 hex characters) of the WAG token or Agent Passport artifact. Hash the artifact yourself; pass the digest, never the raw token or passport. Requires --auth-kind.
+    #[arg(long, value_name = "64-HEX")]
+    pub auth_digest: Option<String>,
+    /// Optional action identifier recorded with the binding (metadata only, 1-256 characters). Requires --auth-kind and --auth-digest.
+    #[arg(long, value_name = "TEXT")]
+    pub auth_action_id: Option<String>,
+    /// Optional issuer label recorded with the binding (metadata only, 1-256 characters). Requires --auth-kind and --auth-digest.
+    #[arg(long, value_name = "TEXT")]
+    pub auth_issuer: Option<String>,
     /// QAT home for the default output directory; must be outside the workspace. Aegis uses a fresh in-memory ledger per transaction so prior previews cannot leak into new bundles.
     #[arg(long, value_name = "DIR")]
     pub home: Option<PathBuf>,
@@ -102,6 +136,15 @@ pub struct AegisVerifyArgs {
     /// Pin the expected ledger public key (64 hex characters).
     #[arg(long, value_name = "HEX")]
     pub public_key: Option<String>,
+    /// Strict mode: fail unless the receipt carries a valid authorization binding. Existing unbound bundles still verify without this flag.
+    #[arg(long)]
+    pub require_auth_binding: bool,
+    /// Require the receipt's authorization binding to have this kind (`wag-token` or `agent-passport`). Implies --require-auth-binding.
+    #[arg(long, value_enum, value_name = "KIND")]
+    pub expect_auth_kind: Option<AuthKindArg>,
+    /// Require the receipt's authorization binding to have this SHA-256 digest (64 hex characters). Implies --require-auth-binding.
+    #[arg(long, value_name = "64-HEX")]
+    pub expect_auth_digest: Option<String>,
     /// Emit machine-readable JSON.
     #[arg(long)]
     pub json: bool,
@@ -172,6 +215,34 @@ fn run_transaction(args: AegisRunArgs) -> Result<()> {
     if let Some(actor) = args.actor {
         request.actor = actor;
     }
+    // The digest is the SHA-256 of the token/passport artifact, never the raw
+    // value. Aegis never receives or stores raw authorization artifacts, so a
+    // binding can only be built from a digest; all --auth-* flags are optional
+    // and an unbound transaction remains the default.
+    let any_auth_flag = args.auth_kind.is_some()
+        || args.auth_digest.is_some()
+        || args.auth_action_id.is_some()
+        || args.auth_issuer.is_some();
+    if any_auth_flag {
+        let kind = args.auth_kind.ok_or_else(|| {
+            anyhow!(
+                "--auth-kind is required when any --auth-* flag is supplied; pass --auth-kind <wag-token|agent-passport> together with --auth-digest <64-hex>"
+            )
+        })?;
+        let digest = args.auth_digest.as_deref().ok_or_else(|| {
+            anyhow!(
+                "--auth-digest is required when any --auth-* flag is supplied; pass the SHA-256 digest of the token/passport artifact (64 hex characters), never the raw value"
+            )
+        })?;
+        let binding = AuthorizationBinding::new(
+            kind.as_str(),
+            digest,
+            args.auth_action_id.as_deref(),
+            args.auth_issuer.as_deref(),
+        )
+        .map_err(|error| anyhow!(error.to_string()))?;
+        request.authorization = Some(binding);
+    }
     let outcome = qat_aegis::run(&request).map_err(|error| anyhow!(error.to_string()))?;
     // The command must not report success merely because the run produced a
     // bundle. Re-verify the produced artifact with the bundle's own ledger key
@@ -207,7 +278,22 @@ fn run_verify(args: AegisVerifyArgs) -> Result<()> {
         .with_context(|| format!("reading bundle {}", args.bundle.display()))?;
     let bundle: EffectBundle = serde_json::from_str(&text)
         .map_err(|error| anyhow!("{} is not an Aegis bundle: {error}", args.bundle.display()))?;
-    let report = verify_bundle(&bundle, args.public_key.as_deref());
+    let expectation = if args.require_auth_binding
+        || args.expect_auth_kind.is_some()
+        || args.expect_auth_digest.is_some()
+    {
+        Some(
+            AuthorizationExpectation::new(
+                args.require_auth_binding,
+                args.expect_auth_kind.map(AuthKindArg::as_str),
+                args.expect_auth_digest.as_deref(),
+            )
+            .map_err(|error| anyhow!(error.to_string()))?,
+        )
+    } else {
+        None
+    };
+    let report = verify_bundle_with_auth(&bundle, args.public_key.as_deref(), expectation.as_ref());
     if args.json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
@@ -548,6 +634,19 @@ fn print_outcome(outcome: &RunOutcome, receipt: &qat_aegis::EffectReceipt, inclu
             format!("{} (NOT ENFORCED)", receipt.confinement.backend)
         }
     );
+    if let Some(binding) = &receipt.authorization {
+        let mut line = format!(
+            "   auth      kind={} digest={}",
+            binding.kind, binding.digest
+        );
+        if let Some(action_id) = &binding.action_id {
+            line.push_str(&format!(" action_id={action_id}"));
+        }
+        if let Some(issuer) = &binding.issuer {
+            line.push_str(&format!(" issuer={issuer}"));
+        }
+        println!("{line}");
+    }
     if let Some(id) = &receipt.id {
         println!("   receipt   {id}");
     }
@@ -616,7 +715,7 @@ fn short(value: &str) -> &str {
 }
 
 /// User-facing description for `--help`.
-pub const AEGIS_ABOUT: &str = "Proof-of-effect transactions: run an action in a trial sandbox, observe its real effects, rule on them, commit or roll back, and seal an offline-verifiable receipt.";
+pub const AEGIS_ABOUT: &str = "Proof-of-effect transactions: run an action in a trial sandbox, observe its real effects, rule on them, commit or roll back, and seal an offline-verifiable receipt. Optionally bind the receipt to the SHA-256 digest of a WAG token or Agent Passport artifact (--auth-kind/--auth-digest), and verify that binding strictly with `qat aegis verify --require-auth-binding --expect-auth-kind --expect-auth-digest`. The binding is a hash commitment, not token validation, and it is optional: unbound bundles keep verifying.";
 
 /// Build the deterministic demo command. On Windows this is a single `cmd.exe
 /// /C` invocation using builtins and redirection; on Unix it is `/bin/sh -c`.

@@ -19,7 +19,7 @@
     {
       "id": "schemas",
       "ok": true,
-      "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+      "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
     },
     {
       "id": "receipt-id",

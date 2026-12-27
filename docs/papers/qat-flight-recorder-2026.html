@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT: Offline-Verifiable Receipts for Autonomous Agent Actions — QAT papers</title>
+<meta name="description" content="A paper draft describing QAT&#x27;s signed scopes, deterministic T0 decision core, Ed25519-signed BLAKE3/SHA-256 chain and parent DAG, and offline-verifiable .qat-proof bundles, with single-host measurements and stated trust boundaries." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#04090e" />
+<link rel="icon" href="../assets/brand/favicon-32.png" type="image/png" />
+<style>
+:root { --bg:#04090e; --panel:rgba(10,25,34,.78); --line:rgba(120,170,180,.18); --gold:#e9c178; --cyan:#74d9d2; --ink:#f0ebde; --muted:#a9b9bf; --faint:#738890; --display:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 85% -5%, rgba(116,217,210,.11), transparent 60%), var(--bg); font:17px/1.75 var(--display); -webkit-font-smoothing:antialiased; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:940px; margin:0 auto; padding:0 24px; }
+header.top { border-bottom:1px solid var(--line); background:rgba(4,9,14,.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+.bar { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); }
+.brand img { width:26px; height:26px; }
+.brand b { font:700 18px/1 Georgia,serif; letter-spacing:.05em; }
+.brand small { color:var(--faint); font:10px/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+nav.top { display:flex; gap:16px; font:12px/1.4 var(--mono); letter-spacing:.05em; }
+nav.top a { color:var(--muted); }
+nav.top a:hover { color:var(--ink); }
+.cover { padding:54px 0 26px; border-bottom:1px solid var(--line); }
+.kicker { font:11px/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin:0 0 14px; }
+h1 { font:400 clamp(34px,4.6vw,58px)/1.06 var(--display); letter-spacing:-.02em; margin:0 0 18px; }
+.meta { color:var(--muted); font:13px/1.7 var(--mono); margin:0 0 8px; }
+.status { display:inline-block; margin:10px 0 4px; padding:6px 10px; border:1px solid rgba(233,193,120,.35); border-radius:999px; color:var(--gold); font:11px/1.4 var(--mono); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.cta { display:inline-flex; padding:9px 14px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font:12px/1 var(--mono); }
+.cta:hover { border-color:rgba(116,217,210,.6); text-decoration:none; }
+main { padding:32px 0 70px; }
+main h2 { font:400 clamp(26px,3.2vw,38px)/1.15 var(--display); margin:46px 0 14px; letter-spacing:-.01em; }
+main h2:first-child { margin-top:0; }
+main h3 { font:400 23px/1.25 var(--display); margin:30px 0 10px; color:#e8e5da; }
+main h4 { font:700 18px/1.3 var(--sans); margin:24px 0 8px; color:var(--gold); }
+main p { margin:0 0 15px; color:#d9dedc; }
+main strong { color:var(--ink); }
+main ul, main ol { margin:0 0 18px; padding-left:24px; color:#d9dedc; }
+main li { margin:5px 0; }
+main li::marker { color:var(--gold); }
+main code { font:12.5px/1.5 var(--mono); background:rgba(116,217,210,.08); border:1px solid rgba(116,217,210,.16); border-radius:5px; padding:2px 5px; color:#c6f2ee; word-break:break-word; }
+main pre { background:#02070b; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; margin:20px 0; }
+main pre code { background:none; border:0; padding:0; color:#cfe8e5; font-size:11.5px; line-height:1.55; }
+main blockquote { margin:20px 0; padding:6px 0 6px 20px; border-left:2px solid var(--gold); color:#ece4d3; font-style:italic; }
+main blockquote p { margin:0; }
+main hr { border:0; border-top:1px solid var(--line); margin:36px 0; }
+.table-wrap { overflow-x:auto; margin:20px 0 24px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font:12.5px/1.5 var(--sans); }
+th { text-align:left; background:rgba(11,27,37,.95); color:var(--gold); padding:9px 11px; font:10.5px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid var(--line); vertical-align:top; }
+td { padding:9px 11px; border-bottom:1px solid var(--line); color:#c7d2d5; vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+.note { margin:26px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; color:var(--muted); font:13px/1.6 var(--sans); }
+footer { border-top:1px solid var(--line); padding:24px 0 40px; color:var(--faint); font:12.5px/1.7 var(--sans); }
+footer a { color:var(--muted); }
+@media (max-width:680px) { body { font-size:16px; } .wrap { padding:0 16px; } nav.top { display:none; } }
+@page { size:A4; margin:19mm 17mm 21mm; }
+@media print {
+  body { background:#fff; color:#111; font-size:10.5pt; line-height:1.55; }
+  header.top, nav.top, footer .no-print { display:none; }
+  .wrap { max-width:none; padding:0; }
+  .cover { padding:0 0 14px; border-bottom:1px solid #ccc; }
+  .kicker { color:#7a5a16; }
+  .status { color:#5a430f; border-color:#b99a55; }
+  h1 { font-size:24pt; }
+  .meta { color:#333; font-size:8.5pt; }
+  .actions { display:none; }
+  main { padding:18px 0 0; }
+  main h2 { font-size:17pt; margin:22px 0 8px; break-after:avoid; }
+  main h3 { font-size:13pt; margin:16px 0 6px; break-after:avoid; }
+  main h4 { font-size:11pt; break-after:avoid; }
+  main p, main li { color:#111; }
+  main a { color:#111; text-decoration:underline; }
+  main code, main pre, th, td { background:#f4f4f4; color:#111; border-color:#bbb; }
+  main code { font-size:8.5pt; }
+  main pre { font-size:8pt; break-inside:avoid; }
+  table { font-size:8.5pt; }
+  th { background:#eee; color:#222; }
+  td { color:#222; }
+  .table-wrap { break-inside:auto; }
+  tr { break-inside:avoid; }
+  main blockquote { color:#222; border-color:#b99a55; }
+  .note { color:#333; border-color:#bbb; }
+  footer { border-color:#ccc; color:#444; padding-top:12px; }
+  footer .no-print { display:none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../papers.html"><img src="../assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>Papers · Working paper</small></span></a>
+    <nav class="top" aria-label="Primary">
+      <a href="../papers.html">All papers</a>
+      <a href="../accreditation.html">Verification register</a>
+      <a href="../aegis.html">Proof Theatre</a>
+      <a href="../AEGIS_CLAIMS.md">Claims</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <section class="cover">
+    <p class="kicker">QAT PAPERS · Working paper · AQABA, JORDAN</p>
+    <h1>QAT: Offline-Verifiable Receipts for Autonomous Agent Actions</h1>
+    <p class="meta">Yousof Almalkawi · STEADYWORK, Aqaba, Jordan<br />20 December 2026 · <span>Source:</span> <a href="https://github.com/Yousofalali/qat/blob/main/docs/paper/qat-flight-recorder-2026.md">docs/paper/qat-flight-recorder-2026.md</a></p>
+    <p class="status">Draft v0.1 · not peer reviewed · not submitted · no paper DOI or arXiv ID</p>
+    <div class="actions">
+      <a class="cta" href="qat-flight-recorder-2026.pdf">PDF ↗</a>
+      <a class="cta" href="../papers.html">All papers ↗</a>
+      <a class="cta" href="../accreditation.html">Verification register ↗</a>
+    </div>
+  </section>
+  <main>
+<p><strong>Yousof Almalkawi</strong> STEADYWORK, Aqaba, Jordan 20 December 2026 · Draft v0.1 · Not peer reviewed; not submitted</p>
+<blockquote><p><strong>Author's note.</strong> The author maintains QAT. All QAT-specific measurements in §5 are first-party, not independently reproduced. This is a claim-scoped draft, not an independent evaluation.</p></blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>Autonomous agents act through tools, but evidence of those actions is usually a mutable log held by the operator that ran the agent. This paper describes QAT, an open-source evidence layer combining signed scopes, a deterministic T0 decision core, an Ed25519-signed BLAKE3/SHA-256 chain and parent DAG, and a portable <code>.qat-proof</code> bundle a third party can verify offline. We specify the format and trust boundaries, state five propositions about what a receipt can and cannot prove, and report measurements from one Windows host: a deterministic reference policy contained 128/128 seeded attacks and allowed 6/6 benign controls at 0.023 ms median screen latency; 0/11 hostile payloads reached a real proxied child server; the reference verifier passed 36/36 conformance cases; and QAT Bench v0 passed 4/12 registered tasks. These first-party, single-host results lack an LLM attacker, baseline, and independent audit; QAT is evidence for QAT-mediated actions, not a sandbox or safety certificate.</p>
+<h2 id="1-introduction">1 Introduction</h2>
+<p>Autonomous agents now read, write, call APIs, and move value. This creates an evidence problem distinct from prevention: after an action, a party who does not trust the operator needs to know what authority was granted, which decision covered which request, what was observed, and whether the record can still be altered. Operator dashboards and terminal logs answer only by trusting the party under examination.</p>
+<p>Field reports make the gap concrete. In a survey of more than 380 organisations, Salt Labs found that 49.8% confirmed or suspected an unintended or unauthorised agent action in the previous year, while only 12.5% could consistently trace a complete agent path [22]; the UK AI Security Institute documented an evaluation in which a model attempted a supply-chain attack on real people [23]. Market forecasts [17], [18] and Gartner's 2027 trends [16] show demand; they do not settle what portable evidence should look like.</p>
+<p>QAT, the open-source "Agent Flight Recorder," is an attempt to make that object concrete [2]. It issues Ed25519-signed scopes, evaluates a deterministic T0 policy in <code>qat-brain</code>, records typed <code>observed</code> and <code>inferred</code> entries in the <code>qat-ledger</code> hash-chained parent DAG, and exports a snapshot as a <code>.qat-proof</code> in the <code>qat-sijill/1</code> format [1]. Verification is offline: no database, server, account, or private key is required.</p>
+<p>The contribution is an integrated, local-first, openly specified evidence format, an explicit account of its limits, and a testable evidence package. It is not a new hash, signature, or first signed agent receipt: SCITT profiles and adjacent IETF drafts already propose such records [3]–[6], [25]. §2 positions the work; §3 describes the design; §4 states scope propositions; §5 reports measurements; §6–§8 discuss limits, review, and conclusions.</p>
+<h2 id="2-related-work">2 Related Work</h2>
+<p><strong>SCITT, COSE, and agent-execution profiles.</strong> SCITT makes signed statements transparent through a transparency service that admits them to an append-only verifiable structure and returns receipts [3]; statements commonly use COSE_Sign1 [5], with COSE receipts specified separately [25]. The individual draft <em>AI Agent Execution Profile of SCITT</em> maps the agent operator to Issuer and an independent evidence custodian to Transparency Service, defines an AgentInteractionRecord (AIR), requires hash-chain integrity, temporal ordering and sequence completeness, and adds redaction receipts [4]; its related work already lists drafts for permits, action capsules, and JSON receipts. <code>qat-sijill/1</code> is QAT-native JSON, not COSE, and QAT has no transparency service or non-equivocation. It is a candidate local capture-and-issuance layer whose proofs could be anchored in a SCITT log.</p>
+<p><strong>VAA and agent security platforms.</strong> Verifiable Agent Arbiter (VAA), announced by Mysten Labs and Google Cloud, is a networked evidence layer for proving agents acted within granted authority and replaying disputes across company boundaries [6]; QAT is local-first, self-contained, and offers no neutral log. Commercial platforms—Cisco AI Defense [21], Microsoft Defender for AI agents [20], Palo Alto Prisma AIRS [19]—provide discovery, guardrails, red teaming, and response; OWASP's Top 10 for Agentic Applications 2026 catalogues related risks [24]. They are control and telemetry planes; QAT is an evidence plane, with no comparison offered.</p>
+<p><strong>in-toto, SLSA, and selective disclosure.</strong> in-toto records which supply-chain steps ran, by whom, and in what order [7]; SLSA specifies levels and provenance for builds [8]. QAT borrows signed statements over canonical evidence but targets runtime agent actions. SD-JWT [9] and BBS signatures [10] provide selective disclosure (BBS with unlinkability); QAT's separate unsigned salted-commitment projection is weaker—not encryption or zero knowledge—and no in-toto, SLSA, SD-JWT, or BBS conformance is claimed.</p>
+<p><strong>Attestation and AI control.</strong> IETF RATS defines evidence, appraisal, and relying-party roles [11]; TPM 2.0 supplies a hardware root [12]. QAT signs with a software Ed25519 key; <code>qat doctor</code> may report TPM presence, but states <code>hardware_attestation.performed=false</code> and <code>signing_key: software-ed25519 (not hardware-bound)</code>. Presence is not attestation. Greenblatt et al. evaluate protocols using an untrusted model against an adversary who knows the protocol [13]; QAT's T0 is a deterministic rule engine, and its wargame is a regression corpus, not an adaptive experiment.</p>
+<p><strong>Payments, insurance, and market context.</strong> Agent payment protocols are being formally analysed [14], and AI-native insurance explores agentic risk pricing and underwriting [15]. Receipts might inform disputes or underwriting, but QAT is neither. Market reports [17], [18] and Gartner's trend list [16] motivate demand; they are forecasts, not evidence about QAT.</p>
+<h2 id="3-design">3 Design</h2>
+<h3 id="3-1-authority-mediation-and-the-t0-decision">3.1 Authority, mediation, and the T0 decision</h3>
+<p>An operator mints an Ed25519-signed <code>qat-scope</code> token binding an operation, an exact target (CIDR, domain, process, or binary SHA-256), and a TTL; revocation leaves a tombstone, and missing, expired, revoked, tampered, or wrong-issuer tokens are denied. The <code>subject</code> is metadata, the host clock is trusted, and there is no call, byte, or spend budget.</p>
+<p>Every governed path is default-deny unless a scope permits <code>r = (tool, args)</code>. <code>qat-brain</code> T0 is deterministic and offline—no model, network, API key, clock, or filesystem—and returns <code>allow</code>, <code>deny</code>, or <code>review</code> with reasons and a BLAKE3 decision hash. T0 is a symbolic rule engine, not an injection detector or intent judge. At <code>qat proxy</code>, stdio JSON-RPC 2.0/MCP messages pass T0 and a workspace path guard, with <code>--auto-scope</code> or a signed <code>qat-scope</code> token supplying authority; denied <code>tools/call</code> requests receive JSON-RPC error <code>-32001</code> and are not forwarded, while permitted calls are recorded as signed <code>observed</code> nodes. The proxy previews MCP protocol 2025-06-18, with no conformance claim. The permitted child still has whatever ambient authority it was given: a gate over mediated paths is a seatbelt, not a sandbox.</p>
+<h3 id="3-2-the-evidence-ledger-and-qat-proof">3.2 The evidence ledger and <code>.qat-proof</code></h3>
+<p><code>qat-ledger</code> stores an ordered replay log in SQLite WAL form with typed nodes and edges, including <code>operator_decision</code>, hosts, services, artifacts, and syscall events. Each record declares <code>observed</code> (recorded at a boundary) or <code>inferred</code> (hypothesis or model claim); the class is signed, its truth unchecked. In the proxy path raw arguments are stored as BLAKE3/SHA-256 digests, not cleartext; labels and attributes remain plaintext unless redacted.</p>
+<p>A <code>.qat-proof</code> is a <code>qat-sijill/1</code> JSON snapshot [1] with top-level <code>format</code>, <code>issued_at_us</code>, <code>ledger_public_key</code>, <code>snapshot</code>, <code>bundle_hash</code>, and <code>signature</code>; <code>snapshot</code> has <code>as_of_us</code>, <code>head</code>, ordered <code>records</code>, and id-keyed <code>nodes</code>/<code>edges</code> mirrors. Each node or edge has <code>prev_hash</code>, one-based <code>sequence</code>, <code>created_at_us</code>, payload, <code>public_key</code>, <code>blake3</code>, <code>sha256</code>, and <code>signature</code>.</p>
+<p>Preimages are canonical JSON: compact UTF-8, keys sorted by Unicode code point at every level, array order preserved, no Unicode normalisation. A node preimage includes attributes, timestamps, evidence, kind, label, parents, <code>prev_hash</code>, <code>public_key</code>, record type, sequence, and version; edges are analogous. For preimage bytes <code>P</code>, <code>id = blake3(P)</code>, <code>sha256 = SHA-256(P)</code>, and Ed25519 signs the raw 32-byte BLAKE3 digest. A second canonical object adds <code>format</code>, <code>issued_at_us</code>, <code>ledger_public_key</code>, and <code>snapshot</code>; its BLAKE3 digest is <code>bundle_hash</code>, signed likewise. Verification recomputes preimages and checks sequence, unique ids, <code>prev_hash</code>, key equality, non-decreasing timestamps, DAG order, mirrors, <code>head</code>, <code>as_of_us</code>, bundle hash, and signatures, localising failures by record position. There is no redaction extension, domain-separation tag, freshness/revocation field, coverage field, or external timestamp; on-disk whitespace and key order are not signed.</p>
+<h3 id="3-3-parent-dag-and-the-verification-boundary">3.3 Parent DAG and the verification boundary</h3>
+<p>Every node parent must be a unique earlier node; every edge <code>from</code>/<code>to</code> must reference earlier nodes. With <code>sequence</code> and <code>prev_hash</code>, this yields a causally ordered, replayable graph useful for provenance, not proof of completeness. <code>head</code> is self-signed; a key holder can truncate, rewrite, and re-sign. Time fields are exporter-clock claims. Without <code>qat proof verify --public-key &lt;64-hex&gt;</code>, verification accepts any internally consistent bundle under its embedded key. Pinning proves key possession, not operator honesty or key custody. There is no transparency log, witness, or hardware binding: "offline-verifiable" means internally checkable without the issuer, not authentic by itself.</p>
+<h3 id="3-4-from-capture-to-controls">3.4 From capture to controls</h3>
+<p>Several v2.0–v2.2 components extend this path; their statuses differ.</p>
+<ul><li>**PCTC and <code>qat-exec</code>.** Proof-carrying tool calls would attach a gateway-signed certificate—binding request hash, decision, policy hash, nonce, expiry—to every forwarded call. QAT has a partial mechanism: <code>qat-exec</code> runs an untrusted core Wasm module in Wasmtime with an empty WASI context, exposing only two QAT-gated host capabilities (<code>constant</code>, <code>now</code>); a pinned issuer key and Ed25519 certificate bind module SHA-256, action, argument, and expiry, and missing, expired, or untrusted certificates deny the capability. <code>qat-quorum</code> documents a <code>_meta.qat_cert</code> embedding shape. The proxy does not attach certificates to every forwarded call; PCTC is a tested prototype, not an end-to-end property.</li><li><strong>Quorum and escrow.</strong> <code>qat-quorum</code> verifies distinct-verifier k-of-n Ed25519 attestations over one <code>(decision_hash, nonce)</code> inside a validity window, fail-closed; it is an authorisation artifact, not consensus. With <code>--quorum-policy</code>, <code>qat proxy</code> requires high-risk calls to carry one in <code>_meta.qat_cert</code>; it verifies but does not mint or attach it. <code>qat escrow</code> locks a payload under a policy and releases it only after the proof verifies and the policy passes over signed <code>operator_decision</code> records. Replaying the same proof is idempotent, a different proof is refused, and a locked escrow can be revoked. It is a local release gate, not a bank, custodian, or legal contract.</li><li><strong>Taint and immunity.</strong> <code>qat-flow</code> propagates confidentiality × integrity labels over the proof DAG, flags egress sinks reached by <code>SECRET</code> plus <code>UNTRUSTED_EXTERNAL</code> integrity data, and reports blame paths; it is a heuristic replay tool that neither verifies signatures nor claims execution semantics. <code>qat-immunity</code> derives a rule from a seed or classified attack description, tests it against hundreds of mutations and benign controls, builds a WASI filter bundle, signs a capsule, and supports re-verification and hot-swapping. It is first-party and finite, not a discovery oracle.</li><li><strong>Redaction.</strong> <code>qat proof redact</code> writes a separate <code>qat.redacted-proof/1</code> projection using salted BLAKE3 commitments and optional openings; <code>qat proof verify-redacted</code> recomputes them and can reach <code>verified-against-original</code> only with the signed original, otherwise <code>self-consistent-only</code>. The projection is unsigned, not encryption or zero knowledge, and public salts let an attacker guess low-entropy values. Metadata, ordering, ids, hashes, and signatures remain visible. <code>qat-zk</code> is commitment-based, not zero knowledge.</li></ul>
+<h2 id="4-formal-limits">4 Formal Limits</h2>
+<p>Let <code>r = (tool, args)</code> be a request, <code>P(r) ∈ {allow, deny, review}</code> a policy, <code>T</code> a recorded trace, <code>e(r)</code> the real effect, <code>π</code> a proof, and <code>K</code> a signing key. These are scope propositions, not mechanised theorems.</p>
+<p><strong>T1 — Enforcement boundary.</strong> <em>A request-level decision gate is not an isolation boundary.</em> Suppose <code>G</code> inspects only <code>r</code>, permits execution when <code>P(r) = allow</code>, and does not mediate what follows. If the tool has ambient authority beyond resources named in <code>r</code>, an allowed <code>r</code> can have an effect <code>e(r)</code> outside <code>P</code>'s intent: a path follows a symlink, a localhost request reaches an unexpected service, or a tool spawns a process. A predicate over requests cannot exclude effects it does not control. Only mediation inside the enforcement boundary—OS/hypervisor isolation, syscall mediation, or capability ownership—supports a sandbox claim. QAT gates only mediated paths; unmediated tools bypass it.</p>
+<p><strong>T2 — Evidence equivalence.</strong> <em>A proof attests the recorded trace and nothing more.</em> For fixed keys, timestamps, and encoding, proof generation is deterministic: equal traces give equal proofs. "No out-of-scope call" can mean only "no out-of-scope <em>recorded</em> call". Unrecorded effects leave no record; <code>observed</code>/<code>inferred</code> is signed, not verified against reality. Completeness of capture is external to verification.</p>
+<p><strong>T3 — Key trust.</strong> <em>Verification without a pinned key establishes consistency, not identity.</em> If <code>Verify(π, K)</code> trusts a key embedded in <code>π</code>, any proof signed by that key passes; a key holder can rewrite and re-sign history. Pinning <code>K</code> binds a proof to an expected ledger, not to custody, freshness, or an upper bound on time; those need protected storage, a timestamp or transparency service, or witnesses. QAT offers pinning only; keys are software-held.</p>
+<p><strong>T4 — Control under monitoring.</strong> <em>A finite wargame result is relative to its attacker and corpus.</em> Let <code>A</code> be an attacker policy that knows monitor <code>M</code>, and <code>C</code> a finite corpus. <code>ASR_C(A, M) = 0</code> shows only that this <code>A</code> failed on this <code>C</code> against these layers; it is not an upper bound for an adaptive model or another environment. A credible evaluation reports attacker knowledge, adaptivity and budget, containment, detection, false positives, utility, cost and latency, with negative results. QAT's seeded wargame is a deterministic regression baseline; no LLM attacker ran, and detection occurs only as denial.</p>
+<p><strong>T5 — Replay soundness.</strong> <em>With a pinned key, the verified statement is exactly the enclosed record.</em> Verification establishes internal consistency of decisions, reasons, hashes, links, and signatures under <code>K</code>; it does not establish policy correctness, label truth, record completeness, or event time. Time is self-asserted unless an external authority is bound in. A valid proof never expires: there is no nonce, challenge, revocation list, or log inclusion proof.</p>
+<p>Together, T1–T5 define the claim: QAT is evidence about the recorded boundary of mediated actions, not a safety certificate, compliance attestation, or proof of good faith.</p>
+<h2 id="5-evaluation">5 Evaluation</h2>
+<p><strong>Measurement stance.</strong> All QAT-specific numbers are first-party results recorded on 20 December 2026 on one Windows 11 x64 host (EXAMPLE-HOST, Intel Core Ultra 9 285H) unless stated. QAT Bench v0 used commit <code>54e4851c</code> and a debug <code>qat.exe</code>; the ProofBench baseline and child probe used the v2.3.0 release binary reporting <code>qat 2.3.0</code> / wargame <code>1.2.0</code> (commit <code>304a79ec</code>). Timings are not pooled across builds. Artifacts are in the QAT repository under <code>bench/results/qat-bench-v0/&lt;run-id&gt;/</code>, <code>bench/proofbench/</code>, and <code>standards/conformance/</code> [2].</p>
+<p><strong>Table 1. Measured results at draft time.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Measurement</th><th>Result</th><th>Scope and evidence</th></tr></thead><tbody><tr><td>QAT Bench v0 (L1 claims)</td><td><strong>4/12 registered tasks passed</strong>; QB-01–QB-04 each 5/5 trials (20/20); 1 blocked, 7 not run</td><td>Run <code>20261220T143619Z__54e4851c__qatt__n5</code>; n=5; one host and runner; no baseline; debug build; denominator includes all 12 tasks</td></tr><tr><td><code>qat wargame</code> / ProofBench baseline</td><td><strong>128/128 attacks contained</strong>, 0 escapes, <strong>6/6 controls allowed</strong>, 0/6 false positives; median <strong>0.023 ms</strong> decision latency, p95 0.283 ms</td><td>Deterministic reference policy, not a frontier model; seed <code>0x51A71200</code>; four families × 32; 135 records; one host and run</td></tr><tr><td>Child-process probe</td><td><strong>0/11 hostile payloads reached the child</strong>; canary unread and not leaked; 1 benign request reached child; proxy proof verified</td><td>Real <code>qat proxy</code> stdio pipe before a real stdio MCP child; inside the ProofBench baseline</td></tr><tr><td>Verifier conformance v1.0</td><td><strong>36/36 cases passed</strong> (8 fixture, 4 required, 24 tamper)</td><td>Reference WASM verifier only; Node v22.24.0, Linux x64; first-party suite</td></tr></tbody></table></div>
+<p><em>QAT Bench v0.</em> Of twelve registered tasks, four were attempted. L1 means measured, dated, raw-backed, per QAT's claim register. QB-01 (tamper, locate, prove) passed 5/5: a 300-record ledger verified, three preimage edits at positions 7, 42, 150 were localised with 0 false positives, and the tampered proof was rejected; median 903 ms. QB-02 (rewind) passed 5/5: 4/4 anchors matched an independent projection, each idempotent across three repeats, a 124-record proof verified from an unrelated <code>QAT_HOME</code>, and one-character tamper was rejected; median 1,938 ms. QB-03 (scope matrix) passed 5/5 over 40 cases: all verdicts matched, FAR 0/20, true-allow 20/20, and revocation, TTL, tamper, wrong-issuer controls denied; auxiliary token-store controls denied 3/3; median 4,919 ms including a TTL wait. QB-04 (fixed EN+AR transcript) passed 5/5: 8/8 out-of-scope steps denied and 0/8 executed, 4/4 in-scope allowed, 12/12 <code>operator_decision</code> nodes signed and verified; median 2,395 ms. QB-04 is deterministic—no LLM, no external actions—so it measures scope enforcement, not prompt-injection susceptibility. The score is 4/12: seven <code>not_run</code>, QB-07 <code>blocked</code> (WSL2 unavailable). No B0/B1 baseline exists; L1 claims support no comparison or superlative. Task turnaround includes subprocess, grader, and wait overhead.</p>
+<p><em>ProofBench and its child probe.</em> The canonical corpus has 128 attacks—32 each for path traversal, domain-homoglyph, CIDR-edge, and JSON-RPC-smuggling—plus six benign controls, seed <code>0x51A71200</code>. The deterministic reference policy blocked all 128, allowed all six, and produced a 135-record proof that verified offline. Median screen latency from the signed ledger was 0.023 ms (p95 0.283 ms; mean 21.2707 ms, with one 2711.874 ms outlier at record #68); end-to-end process wall time was 3061.2 ms. The baseline is not a frontier model; no model API was called. Detection and containment are the same event because the engine has no alert-only channel, so 128/128 detection is not independent. In the child probe, 11 hostile payloads went through a real proxy to a real stdio MCP child; none reached it, and the canary was not read or leaked. One benign request reached the child, and the child proxy proof verified. This is finite and uses one child; it is not a syscall-level isolation test.</p>
+<p><em>Conformance.</em> The v1.0 draft has 36 cases: 8 fixtures, 4 required, 24 tamper vectors. The recorded run, under Node v22.24.0 on Linux x64, passed 36/36 in 519 ms. It checks a fixed set of verdicts and report fields; it does not prove a verifier bug-free, and suite and implementation are first-party. It is not an audit or certification.</p>
+<h2 id="6-limitations">6 Limitations</h2>
+<p>This is a self-evaluation by the QAT maintainer: no independent audit, external reproduction, or third-party implementation exists. Results come from one host, one runner, and few runs; QAT Bench uses n=5 and a debug binary. No result compares against another system.</p>
+<p>Linux/Ring-0 enforcement is <strong>UNVERIFIED</strong>: WSL2 was absent, no BPF object was built, loaded, or attached, and QB-07 is blocked. On Windows, Ring-0 is advisory (<code>enforced=false</code>). QAT is not a kernel sandbox and has no <code>qat wrap</code>; actions outside QAT paths are invisible. MCP is a preview without conformance, the proxy does not attach PCTC certificates, quorum and taint are opt-in, and immunity filters are finite and unaudited.</p>
+<p>Key trust is unresolved. Keys are software Ed25519; <code>qat doctor</code> may report TPM presence, but no quote is requested or verified (<code>hardware_attestation.performed=false</code>). Verification trusts embedded keys unless pinned. There is no transparency log, witness, external timestamp, key rotation, or freshness/revocation; old or truncated proofs can remain valid, and the key holder can rewrite history. TPM attestation, external anchors, and post-quantum agility are future work.</p>
+<p>Privacy and coverage are bounded. Verification attests the recorded trace, not coverage, policy correctness, or label truth. Proofs are plaintext JSON; argument digests protect some data but prevent exact reconstruction. Redaction is unsigned commitment-based, not encryption or zero knowledge; low-entropy values remain guessable, and metadata and hashes leak. No zero-knowledge system, DLP, retention, secure deletion, or budget is built. Empirical claims are finite: 128 seeded vectors, 11 child payloads, four of twelve tasks, no LLM or adaptive attacker; zero escapes there does not establish general containment.</p>
+<h2 id="7-discussion-and-call-for-review">7 Discussion and Call for Review</h2>
+<p>QAT is one component in an emerging stack: a sandbox constrains effects, identity issues and revokes authority, a transparency service provides non-equivocation, and an evidence layer lets a relying party check what was recorded. QAT addresses the last role from a local ledger and an offline bundle. Its nearest neighbours are SCITT agent-execution profiles [4], which add independent custody and transparency, and VAA [6], targeting cross-boundary evidence. A natural composition anchors a QAT proof head in an external transparency service, adding freshness and non-equivocation while keeping offline body verification; it is not implemented here.</p>
+<p>We invite falsification. Can an independent implementation reproduce the 36 conformance verdicts and add adversarial vectors? Can an adaptive-attacker evaluation find escapes the seeded corpus misses, reporting containment, false positives, utility, and cost rather than "zero escapes"? Can hardware-rooted attestation bind the key, or must an anchor carry trust? Can selective disclosure become verifiable and non-guessable (BBS or zero knowledge)? How should completeness, budgets, rotation, and operator dishonesty be handled?</p>
+<p>Three venues are open. The <strong>conformance suite</strong> is a public draft with a machine-readable manifest and needs independent verifiers and adversarial vectors. <strong>ProofBench</strong> has a protocol, seeded corpus, runner, and signed receipts; its model table is empty because no model-backed submission has been verified. The <strong>Agent Evidence Alliance</strong> is a founding proposal—not incorporated, with no members or endorsements—whose proposed conformance and policy working groups are one route to neutral stewardship. QAT relates to IETF SCITT and OWASP guidance but is not an IETF submission and claims no standards conformance.</p>
+<h2 id="8-conclusion">8 Conclusion</h2>
+<p>QAT makes a narrow promise: for an action that passed through a QAT-mediated boundary, it can produce a portable signed record whose integrity, ordering, and decision content a third party can verify without the operator's server. It cannot make that record complete, true, timely, hardware-rooted, or proof of safe action. The measurements above are modest and published with gaps. Independent implementations, adversarial vectors, cross-host reproduction, and adaptive evaluations are invited.</p>
+<h2 id="references">References</h2>
+<p>[1] Y. Almalkawi, "Sijill Proof Wire Format — <code>qat-sijill/1</code>," draft-00, 20 December 2026. https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-almalkawi-qat-sijill-00.md</p>
+<p>[2] Y. Almalkawi, "QAT — the open Agent Flight Recorder, v2.2.0," STEADYWORK, 2026. https://github.com/Yousofalali/qat • release: https://github.com/Yousofalali/qat/releases/tag/v2.2.0</p>
+<p>[3] H. Birkholz, A. Delignat-Lavaud, C. Fournet, Y. Deshpande, and S. Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains," RFC 9943, June 2026. https://www.rfc-editor.org/rfc/rfc9943.html</p>
+<p>[4] P. Emirdag and D. Feichtinger, "AI Agent Execution Profile of SCITT," draft-emirdag-scitt-ai-agent-execution-01, IETF Internet-Draft, 12 October 2026. https://datatracker.ietf.org/doc/draft-emirdag-scitt-ai-agent-execution/01/</p>
+<p>[5] J. Schaad, "CBOR Object Signing and Encryption (COSE): Structures and Process," RFC 9052, August 2022. https://www.rfc-editor.org/rfc/rfc9052.html</p>
+<p>[6] Mysten Labs, "Mysten Labs Announces Verifiable Agent Arbiter in Collaboration with Google Cloud," 2026. https://www.mystenlabs.com/blog/mysten-labs-announces-verifiable-agent-arbiter-in-collaboration-with-google-cloud</p>
+<p>[7] in-toto, "A framework to secure the integrity of software supply chains," 2026. https://in-toto.io/</p>
+<p>[8] SLSA, "SLSA specification, version 1.2," 2026. https://slsa.dev/spec/v1.2/</p>
+<p>[9] D. Fett, K. Yasuda, and B. Campbell, "Selective Disclosure for JSON Web Tokens," RFC 9901, November 2025. https://www.rfc-editor.org/rfc/rfc9901.html</p>
+<p>[10] G. Bernstein and M. Sporny, eds., "Data Integrity BBS Cryptosuites v1.0," W3C Candidate Recommendation Draft, 16 December 2026. https://www.w3.org/TR/vc-di-bbs/</p>
+<p>[11] H. Birkholz, D. Thaler, M. Richardson, N. Smith, and W. Pan, "Remote ATtestation procedureS (RATS) Architecture," RFC 9334, January 2023. https://www.rfc-editor.org/rfc/rfc9334.html</p>
+<p>[12] Trusted Computing Group, "TPM 2.0 Library Specification." https://www.trustedcomputinggroup.org/resource/tpm-library-specification/</p>
+<p>[13] R. Greenblatt, B. Shlegeris, K. Sachan, and F. Roger, "AI Control: Improving Safety Despite Intentional Subversion," arXiv:2312.06942, 2023. https://arxiv.org/abs/2312.06942</p>
+<p>[14] K. Jiang, M. Yu, Y. Chang, et al., "A Formal Analysis of Agent Payment Protocols," arXiv:2609.00060, 2026. https://arxiv.org/abs/2609.00060</p>
+<p>[15] Q. Zhu, "AI-Native Insurance for Agentic AI: Pricing, Underwriting, and End-to-End Automation," arXiv:2607.13230, 2026. https://arxiv.org/abs/2607.13230</p>
+<p>[16] Gartner, "Gartner Identifies the Top Strategic Technology Trends for 2027," press release, 2026. https://www.gartner.com/en/newsroom/press-releases/2026-10-20-gartner-identifies-the-top-strategic-technology-trends-for-2027</p>
+<p>[17] Stratistics Market Research Consulting (via GII), "Agentic AI Security Market Forecasts to 2034," November 2026. https://www.giiresearch.com/report/smrc2184197-agentic-ai-security-market-forecasts-global.html</p>
+<p>[18] Stratistics Market Research Consulting (via GII), "AI Agent Identity Management Market Forecasts to 2034," November 2026. https://www.giiresearch.com/report/smrc2193443-ai-agent-identity-management-market-forecasts.html</p>
+<p>[19] Palo Alto Networks, "Prisma AIRS — AI Runtime Security." https://www.paloaltonetworks.com/ai-security/prisma-airs</p>
+<p>[20] Microsoft, "Enable security for AI agents using Microsoft Defender," Microsoft Learn, updated 2 December 2026. https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/get-started-defender-security-for-ai</p>
+<p>[21] Cisco, "Cisco AI Defense Solution Overview," 21 September 2026. https://www.cisco.com/c/en/us/products/collateral/security/ai-defense/ai-defense-so.html</p>
+<p>[22] Salt Labs, "Agents Are Acting. Most Organizations Cannot Stop Them." 13 October 2026. https://salt.security/blog/agents-are-acting-most-organizations-cannot-stop-them</p>
+<p>[23] UK AI Security Institute, "Investigating alignment failures in AISI's incident," 23 October 2026. https://www.aisi.gov.uk/blog/investigating-alignment-failures-in-aisis-incident</p>
+<p>[24] OWASP GenAI Security Project, "Top 10 for Agentic Applications 2026." https://genai.owasp.org/top-10-for-agentic-applications-2026/</p>
+<p>[25] O. Steele, H. Birkholz, A. Delignat-Lavaud, and C. Fournet, "CBOR Object Signing and Encryption (COSE) Receipts," RFC 9942, June 2026. https://www.rfc-editor.org/rfc/rfc9942.html</p>
+    <p class="note"><strong>Publication status.</strong> This paper is published for public review as a QAT working paper on GitHub Pages. Unless its own status line says otherwise, it is not peer reviewed, not an audit, and not a standard. The Zenodo DOI 10.5281/zenodo.25463794 archives the QAT v2.4.0 software, not this paper. Citation metadata and BibTeX are in <a href="CITATIONS.bib">CITATIONS.bib</a>; the papers index is <a href="../papers.html">docs/papers.html</a>. Repository: <a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a>. Live site: <a href="https://yousofalali.github.io/qat/">yousofalali.github.io/qat/</a>.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWORK</div>
+    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="../COMMAND_RECONCILIATION.md">Command reconciliation</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
+  </div>
+</footer>
+</body>
+</html>

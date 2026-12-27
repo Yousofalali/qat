@@ -37,6 +37,130 @@
 </script>
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <link rel="stylesheet" href="assets/aegis/theatre.css" />
+<style>
+/* Optional receipt authorization binding panel (auth-binding/1). Kept in this
+   page because it is a Lens-only affordance; theatre.css stays untouched. */
+.auth-binding {
+  position: relative;
+  margin: 0 0 24px;
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: 22px;
+  border: 1px solid rgba(111, 233, 218, .22);
+  background:
+    radial-gradient(80% 130% at 100% 0%, rgba(111, 233, 218, .08), transparent 58%),
+    linear-gradient(180deg, rgba(8, 24, 32, .82), rgba(4, 13, 19, .8));
+  box-shadow: 0 32px 74px -44px rgba(0, 0, 0, .9);
+}
+.auth-binding[hidden] { display: none !important; }
+.auth-binding::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+  opacity: .8;
+}
+.auth-binding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+.auth-binding-head .kicker { color: var(--aqua); }
+.auth-binding-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.16;
+  color: #f8f3e6;
+}
+.auth-binding-state {
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .03);
+  font: 600 8.6px/1.5 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.auth-binding-state[data-state="ok"] {
+  color: var(--aqua-ink);
+  border-color: rgba(111, 233, 218, .35);
+  background: rgba(111, 233, 218, .06);
+}
+.auth-binding-state[data-state="bad"] {
+  color: var(--coral-ink);
+  border-color: rgba(255, 111, 106, .4);
+  background: rgba(255, 111, 106, .07);
+}
+.auth-binding-note, .auth-binding-foot {
+  margin: 0;
+  max-width: 94ch;
+  font-size: .8rem;
+  line-height: 1.68;
+  color: var(--muted);
+}
+.auth-binding-note code, .auth-binding-foot code {
+  font: 9.6px var(--mono);
+  color: var(--gold-ink);
+  overflow-wrap: anywhere;
+}
+.auth-binding-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+.auth-binding-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: rgba(2, 8, 12, .5);
+}
+.auth-binding-item.is-wide, .auth-binding-item.is-half { grid-column: span 2; }
+.auth-binding-item dt {
+  margin-bottom: 5px;
+  font: 600 8.2px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.auth-binding-item dd {
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.auth-binding-item dd code {
+  font: 10.4px/1.6 var(--mono);
+  color: var(--aqua-ink);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.auth-binding-item dd.is-empty { color: var(--faint); font-style: italic; }
+.auth-binding-optional {
+  color: var(--faint);
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: none;
+}
+.auth-binding-foot { margin-top: 0; color: var(--faint); }
+@media (max-width: 820px) {
+  .auth-binding-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auth-binding-item.is-wide, .auth-binding-item.is-half { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .auth-binding-grid { grid-template-columns: minmax(0, 1fr); }
+  .auth-binding-state { white-space: normal; }
+}
+</style>
 </head>
 <body data-state="loading" data-verdict="loading">
 <a class="skip-link" href="#stage">Skip to the proof theatre</a>
@@ -353,6 +477,41 @@
       </article>
     </div>
 
+    <!-- Optional receipt authorization binding: hidden for unbound bundles. -->
+    <div class="auth-binding" id="authBinding" hidden aria-live="polite">
+      <div class="auth-binding-head">
+        <div>
+          <p class="kicker small">Optional · receipt authorization binding</p>
+          <h3 id="authBindingTitle">A hash commitment to the authorization artifact.</h3>
+        </div>
+        <span class="auth-binding-state" id="authBindingState" data-state="pending">checking…</span>
+      </div>
+      <p class="auth-binding-note" id="authBindingNote">This receipt names a WAG token or Agent Passport artifact by its SHA-256 digest, plus optional operator metadata. The binding is hashed into the receipt id and embedded in the signed transaction node, so changing it after sealing breaks <code>receipt-id</code> and <code>transaction-node</code>. It is a hash binding only: the Lens does not parse or validate the token or passport — no signature, issuer, expiry, scope, revocation or proof-of-possession check runs here — and a matching digest does not prove the authorization existed, covered this action, or was sufficient.</p>
+      <dl class="auth-binding-grid">
+        <div class="auth-binding-item">
+          <dt>Kind</dt>
+          <dd><code id="authBindingKind">—</code></dd>
+        </div>
+        <div class="auth-binding-item">
+          <dt>Algorithm</dt>
+          <dd><code id="authBindingAlgorithm">—</code></dd>
+        </div>
+        <div class="auth-binding-item is-wide">
+          <dt>Artifact SHA-256 digest</dt>
+          <dd><code id="authBindingDigest">—</code></dd>
+        </div>
+        <div class="auth-binding-item is-half">
+          <dt>Action id <span class="auth-binding-optional">optional</span></dt>
+          <dd id="authBindingAction">—</dd>
+        </div>
+        <div class="auth-binding-item is-half">
+          <dt>Issuer <span class="auth-binding-optional">optional</span></dt>
+          <dd id="authBindingIssuer">—</dd>
+        </div>
+      </dl>
+      <p class="auth-binding-foot" id="authBindingFoot"></p>
+    </div>
+
     <div class="check-ledger" aria-labelledby="checksTitle">
       <div class="check-head">
         <div>
@@ -568,5 +727,110 @@ cargo run -p qat-cli -- aegis verify docs/wasm/sample-tampered.aegis.json</code>
 <script src="wasm/verify_shim.js"></script>
 <script src="aegis.js"></script>
 <script src="assets/aegis/theatre.js"></script>
+<script>
+/* Optional receipt authorization binding panel. theatre.js owns the rest of
+ * the Lens; this observer reads its public state and renders the binding
+ * (auth-binding/1) whenever the loaded receipt carries one. Unbound bundles
+ * keep the panel hidden, so their layout is unchanged. */
+(function () {
+  'use strict';
+  var A = window.QatAegis;
+  var card = document.getElementById('authBinding');
+  if (!card || !A) { return; }
+  var stateBadge = document.getElementById('authBindingState');
+  var fields = {
+    kind: document.getElementById('authBindingKind'),
+    algorithm: document.getElementById('authBindingAlgorithm'),
+    digest: document.getElementById('authBindingDigest'),
+    action: document.getElementById('authBindingAction'),
+    issuer: document.getElementById('authBindingIssuer')
+  };
+  var foot = document.getElementById('authBindingFoot');
+  var lastSignature = null;
+  var scheduled = false;
+
+  function setField(el, value) {
+    if (!el) { return; }
+    if (value === undefined || value === null || value === '') {
+      el.textContent = 'not recorded';
+      el.classList.add('is-empty');
+      el.removeAttribute('title');
+    } else {
+      el.textContent = String(value);
+      el.classList.remove('is-empty');
+      el.setAttribute('title', String(value));
+    }
+  }
+
+  function render() {
+    var theatre = window.__QAT_AEGIS_THEATRE__;
+    var displayed = theatre && theatre.state && theatre.state.display;
+    var bundle = displayed && displayed.bundle;
+    var receipt = bundle && bundle.receipt ? bundle.receipt : null;
+    var raw = receipt ? receipt.authorization : null;
+    if (raw === null || raw === undefined) {
+      card.hidden = true;
+      lastSignature = null;
+      return;
+    }
+    var report = theatre.state.report || null;
+    var problem = A.authorizationBindingProblem(raw);
+    /* Display the same fields Rust would serialise, not stray JSON keys. */
+    var binding = A.authorizationForWire(raw);
+    var signature = JSON.stringify([binding, problem, report ? report.valid : null, report ? report.checks.length : null]);
+    if (signature === lastSignature) { return; }
+    lastSignature = signature;
+
+    var shape = binding && typeof binding === 'object' && !Array.isArray(binding) ? binding : {};
+    setField(fields.kind, shape.kind);
+    setField(fields.algorithm, shape.algorithm);
+    setField(fields.digest, shape.digest);
+    setField(fields.action, shape.action_id);
+    setField(fields.issuer, shape.issuer);
+
+    var badgeState = 'pending';
+    var badgeText = 'checking…';
+    if (problem !== null) {
+      badgeState = 'bad';
+      badgeText = '✕ invalid binding shape';
+    } else if (report && report.valid) {
+      badgeState = 'ok';
+      badgeText = '✓ signed with the receipt';
+    } else if (report && report.valid === false) {
+      badgeState = 'bad';
+      badgeText = '✕ not authenticated';
+    }
+    if (stateBadge) {
+      stateBadge.dataset.state = badgeState;
+      stateBadge.textContent = badgeText;
+    }
+    if (foot) {
+      if (problem !== null) {
+        foot.textContent = 'The binding shape is invalid, so the schemas and authorization-binding checks fail: ' + problem;
+      } else if (report && report.valid) {
+        foot.textContent = 'Covered by the receipt id and the signed transaction node. Hash binding only — the Lens never validates the token or passport itself.';
+      } else if (report) {
+        foot.textContent = 'This receipt does not verify, so the values above are not authenticated. The check ledger shows which commitments failed (receipt-id, transaction-node and/or authorization-binding).';
+      } else {
+        foot.textContent = 'Waiting for both witnesses to finish before judging this binding…';
+      }
+    }
+    card.hidden = false;
+  }
+
+  function schedule() {
+    if (scheduled) { return; }
+    scheduled = true;
+    window.setTimeout(function () { scheduled = false; render(); }, 0);
+  }
+
+  var observer = new MutationObserver(schedule);
+  observer.observe(document.body, { attributes: true, attributeFilter: ['data-state', 'data-verdict'] });
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', schedule); }
+  else { schedule(); }
+  var theatre = window.__QAT_AEGIS_THEATRE__;
+  if (theatre && theatre.ready && typeof theatre.ready.then === 'function') { theatre.ready.then(schedule); }
+})();
+</script>
 </body>
 </html>

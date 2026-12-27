@@ -39,5 +39,13 @@
   },
   "license": null,
   "repository": "https://github.com/Yousofalali/qat",
-  "notes": "Draft for public review; not submitted to arXiv or Zenodo; not peer reviewed. The author maintains QAT. All QAT-specific measurements are first-party."
+  "related_software": {
+    "name": "QAT (قَطّ): The Open Agent Flight Recorder",
+    "version": "2.4.0",
+    "doi": "10.5281/zenodo.25463794",
+    "concept_doi": "10.5281/zenodo.25463793",
+    "url": "https://doi.org/10.5281/zenodo.25463794",
+    "note": "This DOI archives the software release, not this paper. No DOI, arXiv ID or peer review exists for the paper."
+  },
+  "notes": "Draft for public review; not submitted to arXiv or Zenodo; not peer reviewed; no paper DOI or arXiv ID. The author maintains QAT. All QAT-specific measurements are first-party. The companion software release QAT v2.4.0 has Zenodo DOI 10.5281/zenodo.25463794; that is a software DOI, not a paper DOI."
 }

@@ -12,7 +12,9 @@
  *   2. docs/wasm/qat_verify.wasm through docs/wasm/verify_shim.js (clean proof,
  *      forged ledger, malformed input);
  *   3. docs/aegis.js + WASM end to end: clean sample, tampered twin, all seven
- *      in-memory forgeries, key pinning, missing-WASM behaviour;
+ *      in-memory forgeries, key pinning, missing-WASM behaviour, and the
+ *      optional authorization binding on docs/wasm/sample-bound.aegis.json
+ *      (hash commitment only — no token or passport validation);
  *   4. optional differential against the Rust CLI (`qat aegis verify --json`)
  *      when target/debug/qat(.exe) or QAT_BIN is present;
  *   5. docs/aegis.html in headless Chromium (Playwright): load, verdict, timeline
@@ -87,12 +89,15 @@ function sleep(ms) {
 
 const SAMPLE_PATH = path.join(DOCS, 'wasm', 'sample.aegis.json');
 const TAMPERED_PATH = path.join(DOCS, 'wasm', 'sample-tampered.aegis.json');
+const BOUND_PATH = path.join(DOCS, 'wasm', 'sample-bound.aegis.json');
 const WASM_PATH = path.join(DOCS, 'wasm', 'qat_verify.wasm');
 const CLEAN_TEXT = fs.readFileSync(SAMPLE_PATH, 'utf8');
 const TAMPERED_TEXT = fs.readFileSync(TAMPERED_PATH, 'utf8');
+const BOUND_TEXT = fs.readFileSync(BOUND_PATH, 'utf8');
 const WASM_BYTES = fs.readFileSync(WASM_PATH);
 const CLEAN = JSON.parse(CLEAN_TEXT);
 const TAMPERED = JSON.parse(TAMPERED_TEXT);
+const BOUND = JSON.parse(BOUND_TEXT);
 
 const EXP = {
   receiptId: '588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf',
@@ -103,11 +108,18 @@ const EXP = {
   proofHead: '706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89',
   publicKey: 'cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373',
   tamperedReceiptId: '89df5798160c5a6e4ba253123d1234583b6c3d5fc6850c60240c4d4e4c13de02',
-  tamperedEffectRoot: '46d68249cef246ef67a02c987cba1110c76e96c9f28c463cfaf480b5fb2f55f7'
+  tamperedEffectRoot: '46d68249cef246ef67a02c987cba1110c76e96c9f28c463cfaf480b5fb2f55f7',
+  /* docs/wasm/sample-bound.aegis.json, generated with target/debug/qat
+   * aegis run --auth-kind wag-token --auth-digest <sha256 of a fake token file>
+   * --auth-action-id action-lens --auth-issuer issuer-lens. */
+  boundReceiptId: '2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5',
+  boundDigest: 'f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c',
+  boundProofHead: 'abb4bc35123fa3a5174d0a12f5f259704ff6914e8f0440c237c5dfaaa041b057'
 };
 
 const RUST_CHECK_IDS = ['proof', 'ledger-public-key', 'schemas', 'receipt-id', 'tree-roots', 'effect-diff', 'policy-hash', 'policy-verdict', 'effect-root', 'effect-nodes', 'transaction-node', 'decision-node', 'ledger-anchors', 'commit-consistency'];
 const JS_CHECK_IDS = ['proof', 'ledger-public-key', 'schemas', 'receipt-id', 'tree-roots', 'effect-diff', 'effect-facts', 'policy-hash', 'policy-verdict', 'effect-root', 'effect-nodes', 'transaction-node', 'decision-node', 'ledger-anchors', 'commit-consistency'];
+const BOUND_JS_CHECK_IDS = JS_CHECK_IDS.concat(['authorization-binding']);
 const TAMPER_FAILURES = {
   preview: ['receipt-id', 'effect-root', 'effect-nodes', 'transaction-node'],
   verdict: ['receipt-id', 'policy-verdict', 'transaction-node', 'decision-node', 'commit-consistency'],
@@ -121,6 +133,7 @@ const TAMPER_FAILURES = {
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const failIds = (report) => report.checks.filter((check) => !check.ok).map((check) => check.id);
 const sameCanonical = (left, right) => A.canonicalJson(left) === A.canonicalJson(right);
+const flipDigest = (value) => (value.charAt(0) === '0' ? '1' : '0') + value.slice(1);
 
 async function runProof(bundle) {
   return shim.run(WASM_BYTES, JSON.stringify(bundle.proof));
@@ -239,6 +252,32 @@ await test('receipt id, policy hash, tree roots and effect root equal the values
   assert.equal(CLEAN.receipt.after_root, EXP.afterRoot);
   assert.equal(await A.effectRoot(CLEAN.receipt.effects), EXP.effectRoot);
   assert.equal(CLEAN.receipt.effect_root, EXP.effectRoot);
+
+  // The optional authorization binding enters the receipt preimage exactly
+  // when present. The unbound sample serializes as before (no extra key).
+  assert.equal(Object.prototype.hasOwnProperty.call(A.receiptForWire(CLEAN.receipt, false), 'authorization'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(A.receiptForWire(CLEAN.receipt, true), 'authorization'), false);
+  const boundWire = A.receiptForWire(BOUND.receipt, false);
+  assert.deepEqual(Object.keys(boundWire.authorization), ['schema', 'kind', 'algorithm', 'digest', 'action_id', 'issuer']);
+  assert.deepEqual(boundWire.authorization, BOUND.receipt.authorization);
+  assert.equal(await A.receiptId(BOUND.receipt), EXP.boundReceiptId);
+  assert.equal(BOUND.receipt.id, EXP.boundReceiptId);
+  // action_id and issuer are omitted when absent or null, as serde does.
+  const noMeta = clone(BOUND.receipt);
+  delete noMeta.authorization.action_id;
+  delete noMeta.authorization.issuer;
+  assert.deepEqual(A.receiptForWire(noMeta, false).authorization, {
+    schema: 'qat-aegis.authorization-binding/1',
+    kind: 'wag-token',
+    algorithm: 'sha-256',
+    digest: EXP.boundDigest
+  });
+  const issuerNull = clone(BOUND.receipt);
+  issuerNull.authorization.issuer = null;
+  assert.deepEqual(Object.keys(A.receiptForWire(issuerNull, false).authorization), ['schema', 'kind', 'algorithm', 'digest', 'action_id']);
+  const unboundNull = clone(CLEAN.receipt);
+  unboundNull.authorization = null;
+  assert.equal(Object.prototype.hasOwnProperty.call(A.receiptForWire(unboundNull, false), 'authorization'), false);
 });
 
 await test('roots are stable when JSON object keys are reordered', async () => {
@@ -659,6 +698,100 @@ await test('clean sample: both witnesses agree; 15 checks pass; the report carri
   const severity = await verify(CLEAN, { expectedPublicKey: EXP.publicKey });
   assert.equal(severity.report.valid, true);
   assert.equal(severity.report.mode, 'pinned');
+
+  // The unbound sample keeps its original check set and schema detail.
+  assert.equal(report.checks.some((check) => check.id === 'authorization-binding'), false);
+  assert.ok(!report.checks.find((check) => check.id === 'schemas').detail.includes('authorization'));
+
+  // The bound sample adds exactly one check. Its binding is signed into the
+  // receipt id and transaction node; the check reports a hash commitment only.
+  const bound = await verify(BOUND);
+  assert.equal(bound.run.exitCode, 0);
+  assert.equal(bound.report.valid, true);
+  assert.equal(bound.report.ledgerValid, true);
+  assert.equal(bound.report.recomputedValid, true);
+  assert.deepEqual(bound.report.issues, []);
+  assert.deepEqual(bound.report.checks.map((check) => check.id), BOUND_JS_CHECK_IDS);
+  assert.equal(bound.report.checks.length, 16);
+  assert.deepEqual(bound.report.jsChecks, { passed: 15, total: 15 });
+  assert.equal(bound.report.wasm.ok, true);
+  assert.deepEqual(bound.report.derived.receiptId, { recorded: EXP.boundReceiptId, computed: EXP.boundReceiptId, ok: true });
+  assert.equal(bound.report.derived.authorization.present, true);
+  assert.equal(bound.report.derived.authorization.checked, true);
+  assert.equal(bound.report.derived.authorization.ok, true);
+  assert.deepEqual(bound.report.derived.authorization.binding, BOUND.receipt.authorization);
+  const boundCheck = bound.report.checks.find((check) => check.id === 'authorization-binding');
+  assert.equal(boundCheck.ok, true);
+  assert.equal(boundCheck.layer, 'binding');
+  assert.ok(boundCheck.title.includes('Authorization binding'));
+  assert.ok(boundCheck.detail.includes('kind=wag-token'));
+  assert.ok(boundCheck.detail.includes('algorithm=sha-256'));
+  assert.ok(boundCheck.detail.includes('digest=' + EXP.boundDigest));
+  assert.ok(boundCheck.detail.includes('hash binding only; the token or passport itself is not validated'));
+  assert.ok(boundCheck.detail.includes('action_id="action-lens"'));
+  assert.ok(boundCheck.detail.includes('issuer="issuer-lens"'));
+  assert.ok(bound.report.checks.find((check) => check.id === 'schemas').detail.includes('authorization binding present (kind wag-token, algorithm sha-256)'));
+  for (const id of ['receipt-id', 'effect-nodes', 'transaction-node', 'decision-node']) {
+    assert.equal(bound.report.checks.find((check) => check.id === id).ok, true, 'bound sample: ' + id);
+  }
+
+  // Strict expectations mirror `qat aegis verify --require-auth-binding
+  // --expect-auth-kind --expect-auth-digest`.
+  const strictBound = await verify(BOUND, {
+    requireAuthorizationBinding: true,
+    expectedAuthorizationKind: ' WAG-TOKEN ',
+    expectedAuthorizationDigest: ' ' + EXP.boundDigest.toUpperCase() + ' '
+  });
+  assert.equal(strictBound.report.valid, true);
+  assert.ok(strictBound.report.checks.find((check) => check.id === 'authorization-binding').detail.includes('matches the expected kind/digest'));
+  const wrongKind = await verify(BOUND, { expectedAuthorizationKind: 'agent-passport' });
+  assert.equal(wrongKind.report.valid, false);
+  assert.deepEqual(failIds(wrongKind.report), ['authorization-binding']);
+  assert.ok(wrongKind.report.checks.find((check) => check.id === 'authorization-binding').detail.includes('kind is "wag-token" but "agent-passport" was expected'));
+  const wrongDigest = await verify(BOUND, { expectedAuthorizationDigest: '11'.repeat(32) });
+  assert.equal(wrongDigest.report.valid, false);
+  assert.deepEqual(failIds(wrongDigest.report), ['authorization-binding']);
+  assert.ok(wrongDigest.report.checks.find((check) => check.id === 'authorization-binding').detail.includes('digest is ' + EXP.boundDigest + ' but ' + '11'.repeat(32) + ' was expected'));
+  const missingBinding = await verify(CLEAN, { requireAuthorizationBinding: true });
+  assert.equal(missingBinding.report.valid, false);
+  assert.equal(missingBinding.report.checks.length, 16);
+  assert.deepEqual(failIds(missingBinding.report), ['authorization-binding']);
+  assert.ok(missingBinding.report.checks.find((check) => check.id === 'authorization-binding').detail.includes('an authorization binding is required but the receipt carries none'));
+
+  // Invalid binding shapes fail the schemas check and the authorization-binding
+  // check, exactly like AuthorizationBinding::validate on the Rust side.
+  const invalidBindings = [
+    ['schema', (binding) => { binding.schema = 'qat-aegis.authorization-binding/2'; }],
+    ['kind', (binding) => { binding.kind = 'bearer-token'; }],
+    ['kind case', (binding) => { binding.kind = 'WAG-TOKEN'; }],
+    ['algorithm', (binding) => { binding.algorithm = 'sha-512'; }],
+    ['digest uppercase', (binding) => { binding.digest = binding.digest.toUpperCase(); }],
+    ['digest short', (binding) => { binding.digest = binding.digest.slice(0, 63); }],
+    ['digest non-hex', (binding) => { binding.digest = 'g' + binding.digest.slice(1); }],
+    ['action_id empty', (binding) => { binding.action_id = '   '; }],
+    ['issuer too long', (binding) => { binding.issuer = 'x'.repeat(257); }],
+    ['issuer not a string', (binding) => { binding.issuer = 42; }]
+  ];
+  for (const [label, mutate] of invalidBindings) {
+    const candidate = clone(BOUND);
+    mutate(candidate.receipt.authorization);
+    const result = await verify(candidate);
+    assert.equal(result.report.valid, false, 'invalid binding (' + label + ') must be rejected');
+    assert.equal(result.report.checks.find((check) => check.id === 'schemas').ok, false, 'invalid binding (' + label + ') must fail schemas');
+    assert.equal(result.report.checks.find((check) => check.id === 'authorization-binding').ok, false, 'invalid binding (' + label + ') must fail authorization-binding');
+    assert.equal(result.report.checks.find((check) => check.id === 'receipt-id').ok, false, 'invalid binding (' + label + ') must fail receipt-id');
+    assert.equal(result.report.checks.find((check) => check.id === 'transaction-node').ok, false, 'invalid binding (' + label + ') must fail transaction-node');
+  }
+
+  // A well-formed digest edited after sealing leaves the binding shape valid;
+  // the receipt id and transaction-node commitments are what catch it.
+  const tamperedBinding = clone(BOUND);
+  tamperedBinding.receipt.authorization.digest = flipDigest(tamperedBinding.receipt.authorization.digest);
+  const tamperedBindingReport = await verify(tamperedBinding);
+  assert.equal(tamperedBindingReport.report.valid, false);
+  assert.deepEqual(failIds(tamperedBindingReport.report), ['receipt-id', 'transaction-node']);
+  assert.equal(tamperedBindingReport.report.checks.find((check) => check.id === 'schemas').ok, true);
+  assert.equal(tamperedBindingReport.report.checks.find((check) => check.id === 'authorization-binding').ok, true, 'shape stays valid; receipt-id and transaction-node catch the edit');
 });
 
 await test('tampered twin: the signed proof stays valid, but four JS/binding checks fail', async () => {
@@ -799,16 +932,18 @@ if (!RUST_QAT) {
   await test('Rust `qat aegis verify` agrees with the JS report on clean, tampered, blocked and every forgery', async () => {
     const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'qat-aegis-test-'));
     try {
-      async function compareBundle(label, bundle, expectedValid) {
+      async function compareBundle(label, bundle, expectedValid, jsOptions, rustArgs) {
         const file = path.join(workdir, label + '.json');
         fs.writeFileSync(file, JSON.stringify(bundle, null, 2) + '\n');
-        const proc = spawnSync(RUST_QAT, ['aegis', 'verify', '--json', file], { encoding: 'utf8', timeout: 60000 });
+        const proc = spawnSync(RUST_QAT, ['aegis', 'verify', '--json'].concat(rustArgs || [], [file]), { encoding: 'utf8', timeout: 60000 });
         let rustReport;
         try { rustReport = JSON.parse(proc.stdout); }
         catch (error) { throw new Error(label + ': Rust verifier did not emit JSON (status ' + proc.status + '): ' + String(proc.stderr || proc.stdout).slice(0, 300)); }
-        const { report: jsReport } = await verify(bundle);
+        const { report: jsReport } = await verify(bundle, jsOptions || {});
+        const bound = !!(bundle.receipt && bundle.receipt.authorization !== undefined && bundle.receipt.authorization !== null);
+        const expectedRustIds = bound ? RUST_CHECK_IDS.concat(['authorization-binding']) : RUST_CHECK_IDS;
         assert.equal(rustReport.schema, 'qat-aegis-verify-report/1', label + ': Rust report schema');
-        assert.deepEqual(rustReport.checks.map((check) => check.id), RUST_CHECK_IDS, label + ': Rust check ids');
+        assert.deepEqual(rustReport.checks.map((check) => check.id), expectedRustIds, label + ': Rust check ids');
         assert.equal(rustReport.valid, expectedValid, label + ': Rust valid');
         assert.equal(jsReport.valid, expectedValid, label + ': JS valid');
         assert.equal(jsReport.valid, rustReport.valid, label + ': overall verdicts disagree');
@@ -819,7 +954,7 @@ if (!RUST_QAT) {
           assert.ok(jsCheck, label + ': JS report lacks Rust check ' + rustCheck.id);
           assert.equal(jsCheck.ok, rustCheck.ok, label + ': check ' + rustCheck.id + ' disagrees (Rust ' + rustCheck.ok + ', JS ' + jsCheck.ok + ')');
         }
-        const extra = jsReport.checks.filter((check) => check.id !== 'key-pin' && !RUST_CHECK_IDS.includes(check.id)).map((check) => check.id);
+        const extra = jsReport.checks.filter((check) => check.id !== 'key-pin' && !expectedRustIds.includes(check.id)).map((check) => check.id);
         assert.deepEqual(extra, ['effect-facts'], label + ': JS-only checks beyond the Rust set');
         return { rustReport, jsReport };
       }
@@ -847,6 +982,35 @@ if (!RUST_QAT) {
       if (fs.existsSync(DIST_BLOCKED)) {
         await compareBundle('blocked', JSON.parse(fs.readFileSync(DIST_BLOCKED, 'utf8')), true);
       }
+
+      // Optional authorization binding: ordinary and strict mode must agree,
+      // and editing the digest after sealing must fail the same commitments.
+      const bound = await compareBundle('bound', BOUND, true);
+      assert.equal(bound.rustReport.checks.length, 15);
+      assert.equal(bound.rustReport.receipt_id, EXP.boundReceiptId);
+      assert.equal(bound.rustReport.proof_head, EXP.boundProofHead);
+      assert.deepEqual(failIds(bound.jsReport), []);
+      assert.equal(bound.jsReport.checks.length, 16);
+      assert.equal(bound.jsReport.checks.find((check) => check.id === 'authorization-binding').ok, true);
+      const strictBound = await compareBundle(
+        'bound-strict',
+        BOUND,
+        true,
+        { requireAuthorizationBinding: true, expectedAuthorizationKind: 'wag-token', expectedAuthorizationDigest: EXP.boundDigest },
+        ['--require-auth-binding', '--expect-auth-kind', 'wag-token', '--expect-auth-digest', EXP.boundDigest]
+      );
+      assert.equal(strictBound.rustReport.valid, true);
+      assert.ok(strictBound.rustReport.checks.find((check) => check.id === 'authorization-binding').detail.includes('matches the expected kind/digest'));
+      assert.ok(strictBound.jsReport.checks.find((check) => check.id === 'authorization-binding').detail.includes('matches the expected kind/digest'));
+      const mismatched = await compareBundle('bound-mismatch', BOUND, false, { expectedAuthorizationDigest: '11'.repeat(32) }, ['--expect-auth-digest', '11'.repeat(32)]);
+      assert.deepEqual(mismatched.rustReport.checks.filter((check) => !check.ok).map((check) => check.id), ['authorization-binding']);
+      assert.deepEqual(failIds(mismatched.jsReport), ['authorization-binding']);
+      const tamperedBinding = clone(BOUND);
+      tamperedBinding.receipt.authorization.digest = flipDigest(tamperedBinding.receipt.authorization.digest);
+      const tamperedBindingResult = await compareBundle('tampered-binding', tamperedBinding, false);
+      const rustBindingFailures = tamperedBindingResult.rustReport.checks.filter((check) => !check.ok).map((check) => check.id).sort();
+      assert.deepEqual(rustBindingFailures, ['receipt-id', 'transaction-node']);
+      assert.deepEqual(failIds(tamperedBindingResult.jsReport).slice().sort(), ['receipt-id', 'transaction-node']);
     } finally {
       fs.rmSync(workdir, { recursive: true, force: true });
     }
@@ -1049,6 +1213,7 @@ async function runBrowserPhase() {
         castCount: document.querySelectorAll('.cast-item').length,
         sceneCount: document.getElementById('sceneCount').textContent,
         threadCount: window.__QAT_AEGIS_THEATRE__.state.scenes.length,
+        authBindingHidden: document.getElementById('authBinding').hidden,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth
       }));
@@ -1078,6 +1243,7 @@ async function runBrowserPhase() {
       assert.equal(snapshot.castCount, 2);
       assert.equal(snapshot.threadCount, 7);
       assert.equal(snapshot.sceneCount, 'Scene 1 / 7');
+      assert.equal(snapshot.authBindingHidden, true, 'unbound samples must not show the authorization binding panel');
       assert.ok(snapshot.scrollWidth <= snapshot.innerWidth, 'desktop horizontal overflow');
     });
 
@@ -1409,15 +1575,100 @@ async function runBrowserPhase() {
         dockSub: document.getElementById('dockSub').textContent,
         heroSource: document.getElementById('heroSource').textContent,
         failed: Array.from(document.querySelectorAll('.check-row[data-ok="false"]')).length,
+        checkCount: document.querySelectorAll('.check-row').length,
+        checkIds: Array.from(document.querySelectorAll('.check-row')).map((row) => row.dataset.checkId),
         sealVerdict: document.getElementById('sealVerdict').textContent,
+        authBindingHidden: document.getElementById('authBinding').hidden,
         scene: window.__QAT_AEGIS_THEATRE__.state.scene
       }));
       assert.equal(uploaded.dockTitle, 'Uploaded bundle');
       assert.ok(uploaded.dockSub.includes('sample.aegis.json') && uploaded.dockSub.includes('uploaded file'));
       assert.equal(uploaded.heroSource, 'sample.aegis.json');
       assert.equal(uploaded.failed, 0);
+      assert.equal(uploaded.checkCount, 15);
+      assert.deepEqual(uploaded.checkIds.slice().sort(), JS_CHECK_IDS.slice().sort());
       assert.equal(uploaded.sealVerdict, 'ACCEPTED');
+      assert.equal(uploaded.authBindingHidden, true, 'unbound upload must keep the authorization binding panel hidden');
       assert.equal(uploaded.scene, 0);
+
+      // Optional authorization binding: the bound sample verifies with one
+      // extra check and surfaces its metadata in the evidence panel.
+      await page.setInputFiles('#fileInput', BOUND_PATH);
+      await page.waitForFunction(() => document.getElementById('heroSource').textContent === 'sample-bound.aegis.json' && document.body.dataset.state === 'ready' && document.body.dataset.verdict === 'valid' && document.getElementById('authBinding').hidden === false, null, { timeout: 20000 });
+      await page.waitForTimeout(160);
+      const boundView = await page.evaluate(() => ({
+        dockTitle: document.getElementById('dockTitle').textContent,
+        dockSub: document.getElementById('dockSub').textContent,
+        heroSource: document.getElementById('heroSource').textContent,
+        heroReceipt: document.getElementById('heroReceipt').textContent,
+        sealVerdict: document.getElementById('sealVerdict').textContent,
+        checks: Array.from(document.querySelectorAll('.check-row')).map((row) => ({ id: row.dataset.checkId, ok: row.dataset.ok })),
+        failed: Array.from(document.querySelectorAll('.check-row[data-ok="false"]')).map((row) => row.dataset.checkId),
+        summary: document.getElementById('checkSummary').textContent,
+        source: document.getElementById('sourceStatus').textContent,
+        bindingHidden: document.getElementById('authBinding').hidden,
+        bindingState: document.getElementById('authBindingState').dataset.state,
+        bindingStateText: document.getElementById('authBindingState').textContent,
+        kind: document.getElementById('authBindingKind').textContent,
+        algorithm: document.getElementById('authBindingAlgorithm').textContent,
+        digest: document.getElementById('authBindingDigest').textContent,
+        action: document.getElementById('authBindingAction').textContent,
+        issuer: document.getElementById('authBindingIssuer').textContent,
+        note: document.getElementById('authBindingNote').textContent,
+        foot: document.getElementById('authBindingFoot').textContent,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth
+      }));
+      assert.equal(boundView.dockTitle, 'Uploaded bundle');
+      assert.ok(boundView.dockSub.includes('sample-bound.aegis.json') && boundView.dockSub.includes('uploaded file'));
+      assert.equal(boundView.heroSource, 'sample-bound.aegis.json');
+      assert.ok(boundView.heroReceipt.startsWith('2deeddba91707471'));
+      assert.equal(boundView.sealVerdict, 'ACCEPTED');
+      assert.deepEqual(boundView.failed, []);
+      assert.deepEqual(boundView.checks.map((check) => check.id).slice().sort(), BOUND_JS_CHECK_IDS.slice().sort());
+      assert.ok(boundView.checks.every((check) => check.ok === 'true'));
+      assert.ok(boundView.summary.includes('All 16 checks pass'));
+      assert.ok(boundView.source.includes('Accepted — 16 checks pass'));
+      assert.equal(boundView.bindingHidden, false);
+      assert.equal(boundView.bindingState, 'ok');
+      assert.ok(boundView.bindingStateText.includes('signed with the receipt'));
+      assert.equal(boundView.kind, 'wag-token');
+      assert.equal(boundView.algorithm, 'sha-256');
+      assert.equal(boundView.digest, EXP.boundDigest);
+      assert.equal(boundView.action, 'action-lens');
+      assert.equal(boundView.issuer, 'issuer-lens');
+      assert.ok(boundView.note.includes('hash binding only'));
+      assert.ok(boundView.note.includes('does not parse or validate the token or passport'));
+      assert.ok(boundView.foot.includes('Covered by the receipt id and the signed transaction node'));
+      assert.ok(boundView.scrollWidth <= boundView.innerWidth, 'bound sample caused horizontal overflow');
+
+      // Editing the binding digest after sealing keeps the shape valid, but
+      // the signed receipt commitments must reject it in the browser Lens too.
+      const tamperedBinding = clone(BOUND);
+      tamperedBinding.receipt.authorization.digest = flipDigest(tamperedBinding.receipt.authorization.digest);
+      await page.evaluate((bundle) => window.__QAT_AEGIS_THEATRE__.loadText(JSON.stringify(bundle), { kind: 'upload', label: 'tampered-binding.aegis.json', title: 'Tampered binding' }), tamperedBinding);
+      await page.waitForFunction(() => document.getElementById('dockTitle').textContent === 'Tampered binding' && document.body.dataset.state === 'ready' && document.body.dataset.verdict === 'invalid' && document.getElementById('authBindingState').dataset.state === 'bad', null, { timeout: 20000 });
+      await page.waitForTimeout(160);
+      const tamperedView = await page.evaluate(() => ({
+        failed: Array.from(document.querySelectorAll('.check-row[data-ok="false"]')).map((row) => row.dataset.checkId),
+        checkCount: document.querySelectorAll('.check-row').length,
+        sealVerdict: document.getElementById('sealVerdict').textContent,
+        source: document.getElementById('sourceStatus').textContent,
+        bindingHidden: document.getElementById('authBinding').hidden,
+        bindingState: document.getElementById('authBindingState').dataset.state,
+        bindingStateText: document.getElementById('authBindingState').textContent,
+        digest: document.getElementById('authBindingDigest').textContent,
+        foot: document.getElementById('authBindingFoot').textContent
+      }));
+      assert.deepEqual(tamperedView.failed, ['receipt-id', 'transaction-node']);
+      assert.equal(tamperedView.checkCount, 16);
+      assert.equal(tamperedView.sealVerdict, 'REJECTED');
+      assert.ok(tamperedView.source.includes('Rejected') && tamperedView.source.includes('2 of 16 checks failed'));
+      assert.equal(tamperedView.bindingHidden, false);
+      assert.equal(tamperedView.bindingState, 'bad');
+      assert.ok(tamperedView.bindingStateText.includes('not authenticated'));
+      assert.equal(tamperedView.digest, tamperedBinding.receipt.authorization.digest);
+      assert.ok(tamperedView.foot.includes('does not verify'));
     });
 
     await test('browser: no horizontal overflow across desktop breakpoints', async () => {
