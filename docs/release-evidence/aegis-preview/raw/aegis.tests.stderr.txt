@@ -50,7 +50,7 @@ warning: unused field `description` in `workspace.package`
    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
 help: consider removing the field `workspace.package.description`
 warning: workspace (manifest) generated 7 warnings
-    Finished `test` profile [optimized] target(s) in 0.36s
+    Finished `test` profile [optimized] target(s) in 0.49s
      Running unittests src\lib.rs (target\debug\build\qat-aegis/74ded7c1bf760aae\out\qat_aegis-74ded7c1bf760aae.exe)
      Running unittests src\bin\aegis-fixture.rs (target\debug\build\qat-aegis/e9e102667835a981\out\aegis_fixture-e9e102667835a981.exe)
      Running tests\aegis_run.rs (target\debug\build\qat-aegis/50694a1309dac814\out\aegis_run-50694a1309dac814.exe)

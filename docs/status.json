@@ -1,6 +1,6 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-27T04:00:00Z",
+  "updated_at_utc": "2026-12-27T04:24:53.791Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
@@ -15,37 +15,74 @@
     "stage": "research preview merged to main",
     "latest_tagged_release": "v2.5.1",
     "aegis_in_latest_tag": false,
-    "commit": "__HEAD_FULL__",
-    "source_tree_sha256": "__SOURCE_TREE_SHA__"
+    "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
+    "source_tree_sha256": "1495d7d177946845befa8656c3c3965bbf3dddeed390659b52a0c6afdc8e6ea1"
   },
   "verification": {
-    "aegis_tests": { "total": 48, "unit": 22, "integration": 15, "composition": 11, "passed": 48, "failed": 0 },
+    "aegis_tests": {
+      "total": 48,
+      "unit": 22,
+      "integration": 15,
+      "composition": 11,
+      "passed": 48,
+      "failed": 0
+    },
     "browser_lens_checks": 40,
     "receipt_verifier_tests": 22,
     "evidence_engine_tests": 56,
     "cli_lib_tests": 137,
     "oracle_checks": 47,
     "probe_tests": 36,
-    "attack_range": { "attempts": 25, "rejected": 25, "accepted": 0, "valid_control_accepted": true, "verifier_checks_exercised": 14, "mode": "self-run" },
-    "aegis_bench_v0": { "scenarios_passed": 11, "scenarios_failed": 0, "scenarios_skipped": 0, "mode": "local self-measurement" },
+    "attack_range": {
+      "attempts": 25,
+      "rejected": 25,
+      "accepted": 0,
+      "valid_control_accepted": true,
+      "verifier_checks_exercised": 14,
+      "mode": "self-run"
+    },
+    "aegis_bench_v0": {
+      "scenarios_passed": 11,
+      "scenarios_failed": 0,
+      "scenarios_skipped": 0,
+      "mode": "local self-measurement"
+    },
     "evidence_bundle": {
       "checks": 6,
       "claims": 5,
-      "manifest_sha256": "__MANIFEST_SHA__",
-      "key_id": "__KEY_ID__",
-      "receipt_ids": ["__RECEIPT_IDS__"],
+      "manifest_sha256": "9a2922f19ffa1f7167d41e023bcce262e71bad9ab4086d1224c348fb8e85456f",
+      "key_id": "ed25519-23465e471ec4acdb",
+      "receipt_ids": [
+        "vr-Q5YG2RSBHH69Q9V0QCH3VH1RSG",
+        "vr-V7RFSJA0X8YXGKG8VQ0BHDY8GR",
+        "vr-12NJZV454AG1TQBCMNN5EGCBGG",
+        "vr-JM8Z9NWC94VJNYF14MG2VVJNP0",
+        "vr-SENJHKJ9AP9YAC6MH0MM0456BW",
+        "vr-MSABS76GHWZZGJ08PWJ67DA7P4"
+      ],
       "gate": "PASS"
     }
   },
   "authorization_binding": {
     "schema": "qat-aegis.authorization-binding/1",
     "status": "optional preview, implemented and tested",
-    "kinds": ["wag-token", "agent-passport"],
+    "kinds": [
+      "wag-token",
+      "agent-passport"
+    ],
     "digest_algorithm": "sha-256",
-    "covered_by": ["receipt-id", "transaction-node", "sijill-ledger-signature"],
+    "covered_by": [
+      "receipt-id",
+      "transaction-node",
+      "sijill-ledger-signature"
+    ],
     "unbound_checks": 14,
     "bound_checks": 15,
-    "strict_verify_flags": ["--require-auth-binding", "--expect-auth-kind", "--expect-auth-digest"],
+    "strict_verify_flags": [
+      "--require-auth-binding",
+      "--expect-auth-kind",
+      "--expect-auth-digest"
+    ],
     "limits": [
       "hash commitment only; token or passport signatures, issuer, audience, expiry, revocation and proof of possession are not validated",
       "no DPoP, nonce, expiry or issuer-pinning enforcement",
@@ -56,7 +93,12 @@
   "publications": {
     "papers_library": "https://yousofalali.github.io/qat/papers.html",
     "papers_published": 8,
-    "formats": ["html", "pdf", "markdown", "bibtex"],
+    "formats": [
+      "html",
+      "pdf",
+      "markdown",
+      "bibtex"
+    ],
     "paper_doi": null,
     "arxiv_id": null,
     "peer_reviewed": false,

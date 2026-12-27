@@ -29,8 +29,8 @@
     },
     {
       "path": "changes/unreleased/aegis.json",
-      "sha256": "1b9468e011632210a998e2ba2b73cc065a25638d379ea0647f6865d97cde3f59",
-      "size": 5764
+      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
+      "size": 8190
     },
     {
       "path": "crates/qat-aegis/Cargo.toml",
@@ -54,8 +54,8 @@
     },
     {
       "path": "crates/qat-aegis/src/engine.rs",
-      "sha256": "af48c775e8ff8349d23171be287a284efbd6cc80ec400455f23b1325ef58bf5a",
-      "size": 45267
+      "sha256": "358dbb04753b59a5d9bff8ad4922d645269340d699089997584d8384c986c8f9",
+      "size": 45765
     },
     {
       "path": "crates/qat-aegis/src/glob.rs",
@@ -64,8 +64,8 @@
     },
     {
       "path": "crates/qat-aegis/src/lib.rs",
-      "sha256": "adc098214a85e64cfcb3e7dfa6aeba6cf8ecb357b8338d036a1d392ba595ec4d",
-      "size": 4322
+      "sha256": "ec45091a6db0c1cf4ad4683b68fa76bc810de6032155d6a5fcde265d5aaaf240",
+      "size": 4429
     },
     {
       "path": "crates/qat-aegis/src/policy.rs",
@@ -74,8 +74,8 @@
     },
     {
       "path": "crates/qat-aegis/src/receipt.rs",
-      "sha256": "8f85dc7869c70abb116cd4cebbcf6a825093b9d6047dbf1bf4f3c4bbb71d4fdf",
-      "size": 15568
+      "sha256": "5c0c3cb49bb8043c279cead1646bef7ab9d9b651ed72e8795137f115b33d1b15",
+      "size": 28524
     },
     {
       "path": "crates/qat-aegis/src/snapshot.rs",
@@ -84,13 +84,13 @@
     },
     {
       "path": "crates/qat-aegis/src/verify.rs",
-      "sha256": "67419c9a446cb238b60e5de92afd33383994226c2b6296dbf359936acaa4e7c6",
-      "size": 19480
+      "sha256": "7bfa36471b87aba5219364b4952ab55cdb5f095200fe36942ebc1a3e524cc488",
+      "size": 24662
     },
     {
       "path": "crates/qat-aegis/tests/aegis_run.rs",
-      "sha256": "217bc3735e5e83715ccf8fea0bb6511b1bdf66a05770189e5b7a9886bf81dc77",
-      "size": 17031
+      "sha256": "2e594b81caaecf2ffc8c7056d101288fb3121047b6346a27f4a428b8cc3a2316",
+      "size": 25449
     },
     {
       "path": "crates/qat-aegis/tests/compose.rs",
@@ -99,8 +99,8 @@
     },
     {
       "path": "crates/qat-cli/src/aegis.rs",
-      "sha256": "1600380cd6eb278a84832d082734f9e7183e3d6b2ad0f7882b6ac393bbbd78a1",
-      "size": 24600
+      "sha256": "336bb8fd07cdd1d24821bfaf548e4ac71af4daabdcd87cbddfc274208ed97fe6",
+      "size": 29626
     },
     {
       "path": "crates/qat-sandbox/Cargo.toml",
@@ -354,13 +354,13 @@
     },
     {
       "path": "verify/checks/aegis-preview.json",
-      "sha256": "273156d0e21354db1c90eb8da0c84948a8eb12ee61803acd0cf99426ff61bb2c",
-      "size": 4506
+      "sha256": "e1ca8d8086e48260511f197e7ec9eb1a7b914b9ac75a7fa12a42e514d0a665b9",
+      "size": 5675
     },
     {
       "path": "verify/policy.json",
-      "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d",
-      "size": 1276
+      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
+      "size": 1302
     },
     {
       "path": "verify/waivers.json",
@@ -368,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a"
+  "digest": "1495d7d177946845befa8656c3c3965bbf3dddeed390659b52a0c6afdc8e6ea1"
 }

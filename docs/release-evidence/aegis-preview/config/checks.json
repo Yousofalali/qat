@@ -100,6 +100,28 @@
       "limitations": [
         "Run without `--public-key`: qat reports the proof as unchanged since signing across the embedded ledger key but does not establish who signed it."
       ]
+    },
+    {
+      "id": "aegis.bundle.bound",
+      "title": "Strict authorization-binding verification",
+      "command": [
+        "target/debug/qat.exe", "aegis", "verify", "--json",
+        "--require-auth-binding",
+        "--expect-auth-kind", "wag-token",
+        "--expect-auth-digest", "f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c",
+        "docs/wasm/sample-bound.aegis.json"
+      ],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 120,
+      "parser": "qat-aegis-verify-json",
+      "class": "deterministic",
+      "artifacts": ["docs/wasm/sample-bound.aegis.json"],
+      "limitations": [
+        "Verified by the local qat binary: the binding is a SHA-256 hash commitment over a synthetic token text used for the demo; it is not a real WAG token.",
+        "The verifier checks the signed binding's shape and its match to the expected kind/digest; it does not validate token or passport signatures, expiry, issuer, audience, revocation or proof of possession.",
+        "The run has no key pin (`--public-key` absent), so the report says self-consistent (no key pin); the demo ledger key is not anchored."
+      ]
     }
   ],
   "environment": {

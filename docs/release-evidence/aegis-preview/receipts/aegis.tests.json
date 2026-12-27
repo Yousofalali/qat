@@ -4,58 +4,58 @@
     {
       "name": "raw/aegis.tests.stderr.txt",
       "digest": {
-        "sha256": "e412e2f046a951b973fc3035b04da7968bd78f0e2bea140ee0cba83fc43d66c7"
+        "sha256": "903839a3e91927551a90b8b18c3bd9890b63af7aff1557922d62881e6ec8a000"
       }
     },
     {
       "name": "raw/aegis.tests.stdout.txt",
       "digest": {
-        "sha256": "51cc9276bf812579f8d526408c559c7746649d79b045d8676e614aeff3d1676a"
+        "sha256": "4115e2250fd0fe34bdf22c48799b74e83400020c67699fdc7959a399b1b4eca2"
       }
     },
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "eecab0b775612dc30d7c57849eb5c2ae81c0e33140054807e2bdd9f6ee1d3169"
+        "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-K6R67KRNDZ04S16T6N8722K1XC",
-    "issued_at": "2026-12-27T03:06:59.946Z",
+    "receipt_id": "vr-Q5YG2RSBHH69Q9V0QCH3VH1RSG",
+    "issued_at": "2026-12-27T04:24:53.780Z",
     "issuer": {
       "kind": "local",
       "repository": "qat",
-      "commit": "ea501bde07141dcde16cadd24af417f196d8c5e1",
-      "branch": "feat/aegis-omega",
+      "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
+      "branch": "feat/aegis-auth-binding",
       "dirty": false,
-      "tree_sha256": "425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a"
+      "tree_sha256": "1495d7d177946845befa8656c3c3965bbf3dddeed390659b52a0c6afdc8e6ea1"
     },
     "subject": [
       {
         "name": "raw/aegis.tests.stderr.txt",
         "digest": {
-          "sha256": "e412e2f046a951b973fc3035b04da7968bd78f0e2bea140ee0cba83fc43d66c7"
+          "sha256": "903839a3e91927551a90b8b18c3bd9890b63af7aff1557922d62881e6ec8a000"
         }
       },
       {
         "name": "raw/aegis.tests.stdout.txt",
         "digest": {
-          "sha256": "51cc9276bf812579f8d526408c559c7746649d79b045d8676e614aeff3d1676a"
+          "sha256": "4115e2250fd0fe34bdf22c48799b74e83400020c67699fdc7959a399b1b4eca2"
         }
       },
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "eecab0b775612dc30d7c57849eb5c2ae81c0e33140054807e2bdd9f6ee1d3169"
+          "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
         }
       }
     ],
     "policy": {
       "uri": "verify/policy.json",
-      "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d",
+      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
       "profile": "release",
       "required_level": "L1"
     },
@@ -69,8 +69,8 @@
           "version": "qat 2.5.1",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "b23c3a99cabeb833e82e15d4692037a6e8d09343b2a06a1c427291349c742d50",
-          "binarySize": 55447552
+          "binarySha256": "1b663d901865ada00ae19d2eb166e685457292a3c63132206a2e2b464dfcd6cf",
+          "binarySize": 55525376
         },
         {
           "name": "cargo",
@@ -106,20 +106,20 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T03:05:48.108Z",
-      "ended_at": "2026-12-27T03:06:59.773Z",
-      "duration_ms": 71665,
+      "started_at": "2026-12-27T04:22:43.274Z",
+      "ended_at": "2026-12-27T04:24:53.559Z",
+      "duration_ms": 130285,
       "inputs": [],
       "outputs": [
         {
           "name": "raw/aegis.tests.stdout.txt",
-          "sha256": "51cc9276bf812579f8d526408c559c7746649d79b045d8676e614aeff3d1676a",
-          "size": 3528,
+          "sha256": "4115e2250fd0fe34bdf22c48799b74e83400020c67699fdc7959a399b1b4eca2",
+          "size": 4624,
           "media_type": "text/plain"
         },
         {
           "name": "raw/aegis.tests.stderr.txt",
-          "sha256": "e412e2f046a951b973fc3035b04da7968bd78f0e2bea140ee0cba83fc43d66c7",
+          "sha256": "903839a3e91927551a90b8b18c3bd9890b63af7aff1557922d62881e6ec8a000",
           "size": 2270,
           "media_type": "text/plain"
         }
@@ -127,8 +127,8 @@
       "result": {
         "exitCode": 0,
         "status": "ok",
-        "tests_run": 46,
-        "passed": 46,
+        "tests_run": 48,
+        "passed": 48,
         "failed": 0,
         "ignored": 0,
         "filtered_out": 0,

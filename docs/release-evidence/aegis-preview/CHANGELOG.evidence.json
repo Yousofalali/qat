@@ -7,20 +7,20 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T03:06:59.954Z",
+  "generatedAt": "2026-12-27T04:24:53.791Z",
   "git": {
-    "commit": "ea501bde07141dcde16cadd24af417f196d8c5e1",
-    "branch": "feat/aegis-omega",
+    "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
+    "branch": "feat/aegis-auth-binding",
     "dirty": false
   },
   "policy": {
     "policyId": "qat-aegis-preview-policy-2026-12-26",
     "profile": "release",
-    "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d"
+    "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4"
   },
   "linkPrefix": "docs/release-evidence/aegis-preview/",
   "signing": {
-    "keyId": "ed25519-4493df83b655e0db",
+    "keyId": "ed25519-23465e471ec4acdb",
     "origin": "ephemeral-demo",
     "anchored": false,
     "label": "ephemeral demo Ed25519 key generated for this run"
@@ -33,19 +33,20 @@
       "aegis.bundle.allowed",
       "aegis.proof.allowed",
       "aegis.bundle.blocked",
-      "aegis.proof.blocked"
+      "aegis.proof.blocked",
+      "aegis.bundle.bound"
     ],
     "missingChecks": [],
     "failedChecks": [],
     "unverifiedClaims": [],
     "waivedClaims": [],
     "counts": {
-      "checks": 5,
-      "checksPassed": 5,
+      "checks": 6,
+      "checksPassed": 6,
       "checksFailed": 0,
       "checksError": 0,
-      "claims": 4,
-      "verified": 4,
+      "claims": 5,
+      "verified": 5,
       "unverified": 0,
       "waived": 0
     },
@@ -59,7 +60,7 @@
       "semver": "minor",
       "sourcePath": "changes/unreleased/aegis.json",
       "bundlePath": "config/fragments/aegis.json",
-      "sha256": "1b9468e011632210a998e2ba2b73cc065a25638d379ea0647f6865d97cde3f59",
+      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
       "not_claimed": [
         "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
         "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
@@ -77,7 +78,7 @@
       "title": "Aegis test suite",
       "level": "L1",
       "status": "verified",
-      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 48 tests on Windows: 48 passed, 0 failed, 0 ignored.",
       "narrative": false,
       "reviewer": null,
       "checks": [
@@ -91,8 +92,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.tests_run",
-          "value": 46,
-          "actual": 46,
+          "value": 48,
+          "actual": 48,
           "holds": true,
           "found": true
         },
@@ -100,8 +101,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.passed",
-          "value": 46,
-          "actual": 46,
+          "value": 48,
+          "actual": 48,
           "holds": true,
           "found": true
         },
@@ -125,7 +126,7 @@
         }
       ],
       "numericTokens": [
-        "46",
+        "48",
         "0"
       ],
       "uncoveredNumericTokens": [],
@@ -138,7 +139,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "de2d57c7281f2c9465f7f2f32b3b06f9b748ecbdce1c9cbe370a9a486da2f7eb"
+          "sha256": "b0102513d49c2fb6318e9e835d17f322f05a600478a592b3ea4313cbf07a8c0e"
         }
       ]
     },
@@ -255,7 +256,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "fa5d2e84d37cd1153125da364deb5cb84c5005e69e8a7310f6641e3240e97d1d"
+          "sha256": "beff0003692f2cac838b53a30031dabd1cab1079757b44ea9d1d6efeba637bd3"
         }
       ]
     },
@@ -317,7 +318,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "7cf9a9fa35cdf8e5780c31f64bdbcbd2a32eb7fdd22eb98c4eaff8bb25b61967"
+          "sha256": "4d56b6bc10f8ec43682e7c0f5d37513e9dfd9d62e8dda61493c99ceed4f9f2b4"
         }
       ]
     },
@@ -434,7 +435,142 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "5b92d232789349abacdecc9720d331f2b20a75742ffec1400c4491d499c55cfa"
+          "sha256": "028abe35cca93cca70e21ff376644c976947fea00d7d17d76c6ab9b54e1638a3"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-005",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Strict authorization-binding verification",
+      "level": "L1",
+      "status": "verified",
+      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <expected digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.bundle.bound"
+      ],
+      "evidenceRequired": [
+        "aegis.bundle.bound"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.valid",
+          "value": true,
+          "actual": true,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.verdict",
+          "value": "VALID",
+          "actual": "VALID",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.receiptId",
+          "value": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
+          "actual": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.checkCount",
+          "value": 15,
+          "actual": 15,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 15,
+          "actual": 15,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.issues",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.keyPinned",
+          "value": false,
+          "actual": false,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.verificationMode",
+          "value": "self-consistent",
+          "actual": "self-consistent",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.outcome",
+          "value": "Allow",
+          "actual": "Allow",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.commitState",
+          "value": "DryRun",
+          "actual": "DryRun",
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "15",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored.",
+      "receipts": [
+        {
+          "check": "aegis.bundle.bound",
+          "path": "receipts/aegis.bundle.bound.json",
+          "sha256": "4ebbcd0042a5549cfa817179341e8d889386844f4da17954d4694ff7c66244f9"
         }
       ]
     }
@@ -442,16 +578,16 @@
   "waivers": [],
   "rendered": {
     "CHANGELOG.md": {
-      "sha256": "6a22029727d63a028f2c3bc8934f84ff986351b93479e021e72fcbbb888b67b5",
-      "size": 2974
+      "sha256": "a6566181990f01740a4ec225aa4b13958d1b0dcc4291c7db9e6b4a02c015f9b9",
+      "size": 3620
     },
     "README.md": {
-      "sha256": "0d1f47972746b91bb45ce4a0c4b854dec4ead7a1799f6a1daa9a7e9a5e6cbbe9",
-      "size": 10454
+      "sha256": "d41fef3ced47c1b07235a77b71a39c627b8a99d6c2b9ec8b591fcb1b5495a08c",
+      "size": 12072
     },
     "VERIFICATION.md": {
-      "sha256": "341e256375b4db6ee493c92926a7e3cd47065e35701f6da2e9d0dd858ab028f2",
-      "size": 8400
+      "sha256": "0339ee9dca1aaea828696a86aa4b8ca7f52d82fc6acac185511e976576f4bd0f",
+      "size": 10812
     },
     "VERIFY.md": {
       "sha256": "0c8e334e248207d62c852aa077a39f06d3c1b7d7b9dcdfe3b6e0b70caedcd706",
