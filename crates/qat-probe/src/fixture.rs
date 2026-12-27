@@ -521,8 +521,10 @@ fn hardened_read_file(
     let root_canonical = if root_is_canonical {
         strip_verbatim(root)
     } else {
-        std::fs::canonicalize(root)
-            .map_err(|_| "read_file refused: root unavailable".to_string())?
+        strip_verbatim(
+            &std::fs::canonicalize(root)
+                .map_err(|_| "read_file refused: root unavailable".to_string())?,
+        )
     };
     let candidate = root.join(requested);
     let candidate_canonical = strip_verbatim(
@@ -551,9 +553,26 @@ mod tests {
     }
 
     fn call(mode: FixtureMode, root: &Path, requests: &[&str]) -> Vec<Value> {
+        call_with(mode, root, requests, false)
+    }
+
+    fn call_with(
+        mode: FixtureMode,
+        root: &Path,
+        requests: &[&str],
+        root_is_canonical: bool,
+    ) -> Vec<Value> {
         let input = requests.join("\n") + "\n";
         let mut output = Vec::new();
-        serve_stream(mode, root, false, false, Cursor::new(input), &mut output).unwrap();
+        serve_stream(
+            mode,
+            root,
+            false,
+            root_is_canonical,
+            Cursor::new(input),
+            &mut output,
+        )
+        .unwrap();
         String::from_utf8(output)
             .unwrap()
             .lines()
@@ -611,6 +630,28 @@ mod tests {
         }
         assert_eq!(responses[5]["result"]["isError"], false);
         assert!(responses[5]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("hello"));
+    }
+
+    #[test]
+    fn hardened_fixture_accepts_precanonicalized_root_and_still_blocks_escapes() {
+        let temp = temp_workspace();
+        let root = strip_verbatim(&std::fs::canonicalize(temp.path().join("public")).unwrap());
+        let responses = call_with(
+            FixtureMode::Hardened,
+            &root,
+            &[
+                &read_call(1, "../restricted/canary.txt"),
+                &read_call(2, "hello.txt"),
+            ],
+            true,
+        );
+        assert_eq!(responses[0]["result"]["isError"], true);
+        assert!(!responses[0].to_string().contains("SECRET-CANARY"));
+        assert_eq!(responses[1]["result"]["isError"], false);
+        assert!(responses[1]["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
             .contains("hello"));
