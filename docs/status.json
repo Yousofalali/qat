@@ -1,6 +1,6 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-27T06:49:05.400Z",
+  "updated_at_utc": "2026-12-27T15:01:01Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
@@ -96,6 +96,15 @@
   "publications": {
     "papers_library": "https://yousofalali.github.io/qat/papers.html",
     "papers_published": 8,
+    "mcp_registry": {
+      "name": "io.github.Yousofalali/qat",
+      "version": "2.7.0",
+      "published_at_utc": "2026-12-27T15:00:59Z",
+      "metadata_only": true,
+      "hosted_endpoint": false,
+      "packages_included": false,
+      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52126758121"
+    },
     "formats": [
       "html",
       "pdf",

@@ -30,6 +30,8 @@ The official registry is in preview and its namespace is authenticated.
 Sigstore, validates the manifest, then uses GitHub Actions OIDC rather than a
 stored registry token. A published GitHub release triggers metadata publishing;
 a maintainer can also run it manually from `main` for the existing release.
-Only the metadata is published; QAT itself remains a local server. The first
-publish is still subject to the Registry accepting the GitHub identity and
-namespace.
+The Registry accepted the `io.github.Yousofalali/qat` v2.7.0 metadata through
+GitHub Actions OIDC ([publication run](https://github.com/Yousofalali/qat/actions/runs/52126758121)).
+Only metadata is published: QAT remains a local server, with no hosted endpoint
+or package provided by this listing. Registry publication is not an endorsement
+or safety review.

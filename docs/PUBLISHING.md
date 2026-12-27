@@ -4,7 +4,10 @@
 > packages are still unpublished.** The main QAT release (`qat-v2.7.0-*` assets,
 > SBOM, checksums) is public. The PyPI `qat-proof`, npm `@steadywrk/qat`,
 > crates.io `qat-verify` and GHCR image described on this page have not been
-> published, and no directory or Marketplace submission was made. Section
+> published. The metadata-only QAT entry in the Official MCP Registry was published
+> through GitHub Actions OIDC ([run](https://github.com/Yousofalali/qat/actions/runs/52126758121));
+> it describes a local stdio server, not a package or hosted endpoint. No directory
+> or Marketplace submission was made. Section
 > [Current blockers](#current-blockers) lists what remains.
 
 > **Workflow template location (2026-12-27):** the publishing workflow is stored at
@@ -109,7 +112,7 @@ Useful companions:
 | Provenance preconditions | npm provenance and npm OIDC trusted publishing require a public repository; GitHub artifact attestations are skipped when the repository is private; npm's `repository.url` must match the publishing repository; PyPI attestations need trusted publishing. | Repository owner (visibility) and release operator. |
 | `@steadywrk` scope | npm scoped package names require ownership of the `@steadywrk` org/scope. `@yousofalali/qat` was unclaimed at check time and is the fallback (rename requires editing `package.json`, `registry.json`, workflow envs, validators, and READMEs). | npm account/org owner. |
 | Marketplace | The Aegis action is a subdirectory action; the main repo root already has a different `action.yml`. A separate public wrapper repo is required for a Marketplace listing; it does not exist yet. | Owner (manual steps in `packaging/aegis/action/README.md`). |
-| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.7.0`, aligned with the workspace and the v2.7.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: the registry publish workflow is not auto-triggered by `release:published`; apply the pending one-line workflow edit and dispatch it manually. No MCP Registry publication is claimed. |
+| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.7.0`, aligned with the workspace and v2.7.0 release. Its metadata-only entry was published through the existing GitHub Actions OIDC workflow ([run](https://github.com/Yousofalali/qat/actions/runs/52126758121)). The entry describes the local stdio server; it does not publish the wrapper packages or provide a hosted endpoint. | No current blocker for this metadata entry. Future versions still require a matching release and maintainer-authorized workflow run. |
 
 ## Registry name checks (snapshot)
 
