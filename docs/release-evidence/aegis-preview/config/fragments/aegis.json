@@ -96,13 +96,29 @@
         { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.commitState", "value": "DryRun" }
       ],
       "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored."
+    },
+    {
+      "id": "QATREL-2026-12-26-006",
+      "title": "Windows sandbox confinement and kernel memory ceiling",
+      "level": "L1",
+      "text": "`cargo test -p qat-sandbox --locked` ran 17 tests on Windows: 17 passed, 0 failed, 0 ignored, including the Windows AppContainer confinement suite and the kernel-enforced Job Object memory-ceiling test.",
+      "checks": ["sandbox.tests"],
+      "evidence_required": ["sandbox.tests"],
+      "assertions": [
+        { "check": "sandbox.tests", "kind": "equals", "path": "result.tests_run", "value": 17 },
+        { "check": "sandbox.tests", "kind": "equals", "path": "result.passed", "value": 17 },
+        { "check": "sandbox.tests", "kind": "equals", "path": "result.failed", "value": 0 },
+        { "check": "sandbox.tests", "kind": "equals", "path": "result.ignored", "value": 0 },
+        { "check": "sandbox.tests", "kind": "equals", "path": "result.suites", "value": 4 }
+      ],
+      "caveats": "Self-tests on one Windows host. The memory-ceiling test runs a confined child under a 128 MiB Job Object limit and checks that an 8 MiB allocation is reported as ALLOC_OK while a 512 MiB allocation is not; the kernel rejects the over-limit allocation. This demonstrates the limit path, not absence of sandbox escapes or a CPU/disk/GPU quota."
     }
   ],
   "not_claimed": [
     "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
     "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
     "The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).",
-    "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.",
+    "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite and the qat-sandbox crate's own confinement tests.",
     "The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour."
   ]
 }

@@ -32,6 +32,18 @@ fn helper_child() -> ! {
             Ok(value) => format!("ENV_SET {value}"),
             Err(_) => "ENV_UNSET".to_string(),
         },
+        "alloc" => {
+            let mib: usize = arg.parse().expect("alloc MiB");
+            let bytes = mib.checked_mul(1024 * 1024).expect("alloc size");
+            // Touch one byte per page so the pages are committed, not merely
+            // reserved: the Job Object limit applies to committed memory.
+            let mut buffer = vec![0u8; bytes];
+            for index in (0..buffer.len()).step_by(4096) {
+                buffer[index] = 1;
+            }
+            std::hint::black_box(&buffer);
+            format!("ALLOC_OK {mib}")
+        }
         other => format!("UNKNOWN {other}"),
     };
     println!("{result}");
@@ -58,6 +70,7 @@ struct Run {
     stdout: String,
     report: qat_sandbox::ConfinementReport,
     events: Vec<qat_sandbox::DenialEvent>,
+    success: bool,
 }
 
 fn run(workspace: &Path, scope: Option<&GrantScope>, action: &str, arg: &str) -> Run {
@@ -84,12 +97,13 @@ fn run(workspace: &Path, scope: Option<&GrantScope>, action: &str, arg: &str) ->
         .expect("stdout")
         .read_to_string(&mut stdout)
         .expect("read stdout");
-    let _ = child.wait().expect("wait");
+    let status = child.wait().expect("wait");
     let events = child.drain_events();
     Run {
         stdout,
         report: child.report().clone(),
         events,
+        success: status.success(),
     }
 }
 
@@ -98,6 +112,24 @@ static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 fn run_locked(workspace: &Path, scope: Option<&GrantScope>, action: &str, arg: &str) -> Run {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
     run(workspace, scope, action, arg)
+}
+
+fn run_with_memory_limit(
+    workspace: &Path,
+    scope: Option<&GrantScope>,
+    action: &str,
+    arg: &str,
+    limit_mib: u64,
+) -> Run {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let previous = std::env::var_os("QAT_SANDBOX_MAX_MEMORY_MB");
+    std::env::set_var("QAT_SANDBOX_MAX_MEMORY_MB", limit_mib.to_string());
+    let result = run(workspace, scope, action, arg);
+    match previous {
+        Some(value) => std::env::set_var("QAT_SANDBOX_MAX_MEMORY_MB", value),
+        None => std::env::remove_var("QAT_SANDBOX_MAX_MEMORY_MB"),
+    }
+    result
 }
 
 #[test]
@@ -213,6 +245,85 @@ fn appcontainer_hides_qat_home_inside_the_workspace() {
     assert!(hidden.stdout.contains("READ_ERR"), "{}", hidden.stdout);
     assert!(!hidden.stdout.contains("home-secret"));
     assert!(env.stdout.contains("ENV_UNSET"), "{}", env.stdout);
+}
+
+#[test]
+fn job_object_memory_ceiling_is_kernel_enforced() {
+    if std::env::var_os(HELPER_ENV).is_some() {
+        return;
+    }
+    let caps = probe();
+    if !caps.appcontainer && skip_or_fail(&format!("AppContainer unavailable: {}", caps.detail)) {
+        return;
+    }
+    let workspace = tempfile::tempdir().unwrap();
+    let scope = auto_scope();
+
+    // 8 MiB fits comfortably under the 128 MiB ceiling.
+    let within = run_with_memory_limit(workspace.path(), Some(&scope), "alloc", "8", 128);
+    assert!(within.success, "8 MiB must succeed: {}", within.stdout);
+    assert!(within.stdout.contains("ALLOC_OK 8"), "{}", within.stdout);
+    assert!(
+        within
+            .report
+            .notes
+            .iter()
+            .any(|note| note.contains("PROCESS_MEMORY and JOB_MEMORY limit = 128 MiB")),
+        "report must disclose the kernel ceiling: {:?}",
+        within.report.notes
+    );
+
+    // 512 MiB cannot be committed inside a 128 MiB Job Object. The kernel
+    // refuses the allocation; the child must not report ALLOC_OK. This is the
+    // contrast that shows the limit is enforced, not merely recorded.
+    let over = run_with_memory_limit(workspace.path(), Some(&scope), "alloc", "512", 128);
+    assert!(
+        !over.success,
+        "512 MiB must not succeed under a 128 MiB ceiling: {}",
+        over.stdout
+    );
+    assert!(
+        !over.stdout.contains("ALLOC_OK 512"),
+        "child reported success beyond the ceiling: {}",
+        over.stdout
+    );
+}
+
+#[test]
+fn invalid_memory_limit_fails_closed() {
+    if std::env::var_os(HELPER_ENV).is_some() {
+        return;
+    }
+    let caps = probe();
+    if !caps.appcontainer && skip_or_fail(&format!("AppContainer unavailable: {}", caps.detail)) {
+        return;
+    }
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let workspace = tempfile::tempdir().unwrap();
+    let exe = std::env::current_exe().unwrap();
+    let policy = SandboxPolicy::derive(
+        workspace.path(),
+        Some(&auto_scope()),
+        &exe.clone().into_os_string(),
+        &[],
+    )
+    .unwrap();
+    let spec = SpawnSpec::new(&exe, &[], policy);
+    let previous = std::env::var_os("QAT_SANDBOX_MAX_MEMORY_MB");
+    std::env::set_var("QAT_SANDBOX_MAX_MEMORY_MB", "not-a-number");
+    let error = match spawn(&spec) {
+        Ok(_) => panic!("spawn must fail closed on an invalid memory limit"),
+        Err(error) => error,
+    };
+    match previous {
+        Some(value) => std::env::set_var("QAT_SANDBOX_MAX_MEMORY_MB", value),
+        None => std::env::remove_var("QAT_SANDBOX_MAX_MEMORY_MB"),
+    }
+    let text = error.to_string();
+    assert!(
+        text.contains("QAT_SANDBOX_MAX_MEMORY_MB"),
+        "error must name the invalid setting: {text}"
+    );
 }
 
 #[test]

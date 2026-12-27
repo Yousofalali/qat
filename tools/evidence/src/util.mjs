@@ -160,6 +160,7 @@ export function mediaTypeForPath(relPath) {
 const IGNORED_SOURCE_DIRS = new Set(['.git', 'target', 'node_modules', '.state']);
 const TEXT_EXTENSIONS = new Set([
   '.rs', '.toml', '.lock', '.json', '.jsonl', '.md', '.mjs', '.js', '.cjs', '.txt', '.yml', '.yaml',
+  '.c', '.h',
   '.html', '.css', '.ps1', '.sh', '.py', '.gitattributes', '.gitignore', '.qat-proof',
 ]);
 

@@ -7,10 +7,10 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T04:47:09.334Z",
+  "generatedAt": "2026-12-27T05:47:06.252Z",
   "git": {
-    "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
-    "branch": "feat/aegis-auth-binding",
+    "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
+    "branch": "feat/kernel-memory-limit",
     "dirty": false
   },
   "environment": {
@@ -46,8 +46,8 @@
   },
   "signing": {
     "algorithm": "ed25519",
-    "keyId": "ed25519-c47cedfbfbd21995",
-    "publicKey": "MCowBQYDK2VwAyEA3lg1BTE45gQNkpNen0MEUIQpXS5vmgegvnv6RAuG/mI=",
+    "keyId": "ed25519-fb58a02fca3d6316",
+    "publicKey": "MCowBQYDK2VwAyEAr5zDnyNOiJwboi9AQzZe0suRTgOmzHQpTaL3svbyZfU=",
     "publicKeyFormat": "spki-der-base64",
     "origin": "ephemeral-demo",
     "anchored": false,
@@ -56,7 +56,7 @@
   },
   "sourceTree": {
     "path": "source-tree.json",
-    "digest": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3",
+    "digest": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e",
     "fileCount": 70,
     "patterns": [
       "crates/qat-aegis/**",
@@ -71,21 +71,21 @@
       "changes/unreleased/aegis.json",
       "tools/evidence/**"
     ],
-    "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac",
-    "size": 12231
+    "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3",
+    "size": 12232
   },
   "config": {
     "checks": {
       "sourcePath": "verify/checks/aegis-preview.json",
       "bundlePath": "config/checks.json",
-      "sha256": "6538b54a54a562ff55e0fe9e9e9e607e61f1c2c3b65ebd8caff32097893614d7",
-      "size": 5845
+      "sha256": "233ef215c15ff2ba1820ab8c0217079c46e99ab98dc61bfd4eebfca32a906fdc",
+      "size": 6799
     },
     "policy": {
       "sourcePath": "verify/policy.json",
       "bundlePath": "config/policy.json",
-      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
-      "size": 1302
+      "sha256": "b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51",
+      "size": 1355
     },
     "waivers": {
       "sourcePath": "verify/waivers.json",
@@ -98,8 +98,8 @@
         "id": "20261226-aegis-proof-of-effect",
         "sourcePath": "changes/unreleased/aegis.json",
         "bundlePath": "config/fragments/aegis.json",
-        "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
-        "size": 8190
+        "sha256": "3faaf555c7449001850a284f0308329048946e58401d4f9ae03bf8869257a152",
+        "size": 9670
       }
     ]
   },
@@ -148,9 +148,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 108772,
-      "startedAt": "2026-12-27T04:45:20.364Z",
-      "endedAt": "2026-12-27T04:47:09.136Z",
+      "durationMs": 126802,
+      "startedAt": "2026-12-27T05:44:35.597Z",
+      "endedAt": "2026-12-27T05:46:42.399Z",
       "parser": "cargo-test",
       "command": [
         "cargo",
@@ -167,24 +167,24 @@
       "raw": {
         "stdout": {
           "path": "raw/aegis.tests.stdout.txt",
-          "sha256": "f8eaaf722362db94d44770af02342edf9a4920e86d9b6f6feaa0653dbe7ff671",
+          "sha256": "8150327c04bceed4c1e121faf9b09e1ecdaba266fa63e09b0f7b15e6582d47b0",
           "size": 4624
         },
         "stderr": {
           "path": "raw/aegis.tests.stderr.txt",
-          "sha256": "bac1ba44d6c4919743fc5bda118242dc420ff032a93d15717b475a6dec39ae84",
-          "size": 2270
+          "sha256": "d8dbb366aac0de933877d55e15e59fa1552b0f3eb25d4e277c0208fb90553f76",
+          "size": 2412
         }
       },
       "artifacts": [],
       "receipt": {
         "path": "receipts/aegis.tests.json",
-        "sha256": "9b2c28b2fd7465d1d0ad91fbecf23ee37c54ca62d77e49a29dbc3548c8b6c45f",
-        "size": 5554
+        "sha256": "0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3",
+        "size": 5555
       },
       "signature": {
         "path": "receipts/aegis.tests.sig.json",
-        "sha256": "a839e8bde969f0d7010e2640e3e5353f700bf56dde98969b5d4b856b02e846df",
+        "sha256": "03acd00f60065a774329ce5b09b2804e2700f3b691c58a4d09260ea35231da3f",
         "size": 415
       },
       "assertions": [
@@ -237,9 +237,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 38,
-      "startedAt": "2026-12-27T04:47:09.138Z",
-      "endedAt": "2026-12-27T04:47:09.176Z",
+      "durationMs": 41,
+      "startedAt": "2026-12-27T05:46:42.401Z",
+      "endedAt": "2026-12-27T05:46:42.442Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -279,12 +279,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.allowed.json",
-        "sha256": "18400a28483d5cbe491fdd3a28af22d4772d3ce46a45e1bb98aeb23b91d602dd",
-        "size": 7664
+        "sha256": "83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67",
+        "size": 7665
       },
       "signature": {
         "path": "receipts/aegis.bundle.allowed.sig.json",
-        "sha256": "77c248babd95c7eabb9d8d60d95cca8a288eadddda86f788fdc3dd4a6747d8e7",
+        "sha256": "574c6b4dc11106474bd704dd915be6a0bacdfdf34b4e4a2c136ae9b8f73d80d3",
         "size": 424
       },
       "assertions": [
@@ -356,9 +356,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 36,
-      "startedAt": "2026-12-27T04:47:09.177Z",
-      "endedAt": "2026-12-27T04:47:09.213Z",
+      "durationMs": 37,
+      "startedAt": "2026-12-27T05:46:42.444Z",
+      "endedAt": "2026-12-27T05:46:42.481Z",
       "parser": "qat-proof-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -392,12 +392,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.proof.allowed.json",
-        "sha256": "43a5c236c56ae7fdd5d0bf175ab3d9803bd831956fb76da56762e8c3aecb85b6",
-        "size": 6356
+        "sha256": "407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3",
+        "size": 6357
       },
       "signature": {
         "path": "receipts/aegis.proof.allowed.sig.json",
-        "sha256": "0ea1cb7e09618e961cb5632072c0794d4972a9cc3f241d06074e8b640e8c71e7",
+        "sha256": "a17c671b030b9ebf368bcc36681a15b8b6831ed0060753546413ed7ef7482157",
         "size": 423
       },
       "assertions": [
@@ -442,9 +442,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 34,
-      "startedAt": "2026-12-27T04:47:09.214Z",
-      "endedAt": "2026-12-27T04:47:09.248Z",
+      "durationMs": 41,
+      "startedAt": "2026-12-27T05:46:42.482Z",
+      "endedAt": "2026-12-27T05:46:42.523Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -484,12 +484,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.blocked.json",
-        "sha256": "8c453e7953245054f45710b5d2968b05e68eea86f62f201076db98e9ea61c1b8",
-        "size": 7676
+        "sha256": "5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa",
+        "size": 7677
       },
       "signature": {
         "path": "receipts/aegis.bundle.blocked.sig.json",
-        "sha256": "dc114a3a18d013e58f8c5779465346f37361be4d59a92ae5cace6c4d4f07d5bb",
+        "sha256": "7631fb88997241e2566ccf1b0f7e41d2cb39ace660494c1e28408daacd342f1b",
         "size": 424
       },
       "assertions": [
@@ -563,9 +563,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 37,
-      "startedAt": "2026-12-27T04:47:09.249Z",
-      "endedAt": "2026-12-27T04:47:09.286Z",
+      "durationMs": 47,
+      "startedAt": "2026-12-27T05:46:42.608Z",
+      "endedAt": "2026-12-27T05:46:42.655Z",
       "parser": "qat-proof-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -598,12 +598,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.proof.blocked.json",
-        "sha256": "bb10e14f8e01d80a7b9cdc8a8b057e3e04aca26a15568e6032d249f8172651b6",
-        "size": 6249
+        "sha256": "cbab73d6b573158b71662361af520020e1c9a6925658c49410bf567d637f1057",
+        "size": 6250
       },
       "signature": {
         "path": "receipts/aegis.proof.blocked.sig.json",
-        "sha256": "4e71b1881277c14d5b8cdd79ae4a97e9644b61bdd105301120b2ac31c1f0f335",
+        "sha256": "f0e55563bc600dbecf14e983a17ddb035e8ca4918d670b11390f38ea2698eaad",
         "size": 423
       },
       "assertions": [
@@ -648,9 +648,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 34,
-      "startedAt": "2026-12-27T04:47:09.287Z",
-      "endedAt": "2026-12-27T04:47:09.321Z",
+      "durationMs": 41,
+      "startedAt": "2026-12-27T05:46:42.657Z",
+      "endedAt": "2026-12-27T05:46:42.698Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -691,12 +691,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.bound.json",
-        "sha256": "ad0d2413725c34843c3674d25cd507db7733327382cc6f04ad8d367129ace569",
-        "size": 7419
+        "sha256": "c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894",
+        "size": 7420
       },
       "signature": {
         "path": "receipts/aegis.bundle.bound.sig.json",
-        "sha256": "038c80f52589622b2d489437da6604388fc06eb04472b881f0ce3952599b9aa4",
+        "sha256": "d618e87463c02bbff759d8952320f5179c84a89c88ed3e3dcb9b71792e8d92a9",
         "size": 422
       },
       "assertions": [
@@ -758,6 +758,96 @@
         "commitState": "DryRun",
         "written": 0,
         "deleted": 0
+      },
+      "parseError": null
+    },
+    {
+      "id": "sandbox.tests",
+      "title": "Windows sandbox confinement and memory-ceiling tests",
+      "class": "deterministic",
+      "status": "pass",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "durationMs": 23535,
+      "startedAt": "2026-12-27T05:46:42.700Z",
+      "endedAt": "2026-12-27T05:47:06.235Z",
+      "parser": "cargo-test",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "qat-sandbox",
+        "--locked"
+      ],
+      "cwd": ".",
+      "limitations": [
+        "Runs the qat-sandbox crate's own unit and Windows confinement tests on the local Windows host; it is not an OS sandbox escape test or independent audit.",
+        "The Windows confinement tests require AppContainer; on a host without it, tests that gate on the capability skip rather than pass enforcement. The recorded host supports it.",
+        "The memory-ceiling test is a kernel-enforced self-test: a control allocation succeeds under the configured Job Object limit and an over-limit allocation does not. It is not a claim about non-Windows backends."
+      ],
+      "raw": {
+        "stdout": {
+          "path": "raw/sandbox.tests.stdout.txt",
+          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+          "size": 1603
+        },
+        "stderr": {
+          "path": "raw/sandbox.tests.stderr.txt",
+          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
+          "size": 2258
+        }
+      },
+      "artifacts": [],
+      "receipt": {
+        "path": "receipts/sandbox.tests.json",
+        "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
+        "size": 5908
+      },
+      "signature": {
+        "path": "receipts/sandbox.tests.sig.json",
+        "sha256": "f3eb4fdd7a1708ce174b3b56fb5d28f40d7d30ef4c598bd51329568e400c7b24",
+        "size": 417
+      },
+      "assertions": [
+        {
+          "id": "exit.expected",
+          "kind": "equals",
+          "path": "exitCode",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "tests.no_failures",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "tests.status",
+          "kind": "equals",
+          "path": "result.status",
+          "value": "ok",
+          "holds": true
+        },
+        {
+          "id": "tests.ran",
+          "kind": "gte",
+          "path": "result.passed",
+          "value": 1,
+          "holds": true
+        }
+      ],
+      "result": {
+        "exitCode": 0,
+        "status": "ok",
+        "tests_run": 17,
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0,
+        "filtered_out": 0,
+        "measured": 0,
+        "suites": 4
       },
       "parseError": null
     }
@@ -1196,6 +1286,73 @@
       "reasons": [],
       "waivers": [],
       "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored."
+    },
+    {
+      "id": "QATREL-2026-12-26-006",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Windows sandbox confinement and kernel memory ceiling",
+      "level": "L1",
+      "status": "verified",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "sandbox.tests"
+      ],
+      "evidenceRequired": [
+        "sandbox.tests"
+      ],
+      "assertions": [
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.tests_run",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.ignored",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.suites",
+          "value": 4,
+          "actual": 4,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Self-tests on one Windows host. The memory-ceiling test runs a confined child under a 128 MiB Job Object limit and checks that an 8 MiB allocation is reported as ALLOC_OK while a 512 MiB allocation is not; the kernel rejects the over-limit allocation. This demonstrates the limit path, not absence of sandbox escapes or a CPU/disk/GPU quota."
     }
   ],
   "waivers": [],
@@ -1208,19 +1365,20 @@
       "aegis.proof.allowed",
       "aegis.bundle.blocked",
       "aegis.proof.blocked",
-      "aegis.bundle.bound"
+      "aegis.bundle.bound",
+      "sandbox.tests"
     ],
     "missingChecks": [],
     "failedChecks": [],
     "unverifiedClaims": [],
     "waivedClaims": [],
     "counts": {
-      "checks": 6,
-      "checksPassed": 6,
+      "checks": 7,
+      "checksPassed": 7,
       "checksFailed": 0,
       "checksError": 0,
-      "claims": 5,
-      "verified": 5,
+      "claims": 6,
+      "verified": 6,
       "unverified": 0,
       "waived": 0
     },
@@ -1235,26 +1393,26 @@
   "files": [
     {
       "path": "CHANGELOG.evidence.json",
-      "sha256": "332646ddf1430e3f193ae08226593226f506fea822de6152f196a50f7792a0be",
-      "size": 18410,
+      "sha256": "c694965ddb07ae217c9bd88229532a9ee34f26c87eb06ca0b9ec37e689341d11",
+      "size": 20985,
       "mediaType": "application/json"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "eadd6aa51eba1cf305f25ab2c85598688657b5d2efa1b1d67314990ac3505120",
-      "size": 3646,
+      "sha256": "35b91fd4b996cd7ceef799788937cfe2c166f719c9553abc5f600ca43e4e1140",
+      "size": 4150,
       "mediaType": "text/markdown"
     },
     {
       "path": "README.md",
-      "sha256": "f4dc7068078434a36e07d3557787c8c4587baafd7a19bec807e4b1ea64e64b9f",
-      "size": 12064,
+      "sha256": "82236c50cca2105b4c0320ca700c56994f01580fcc666fe12ed40b63e20fbc15",
+      "size": 13164,
       "mediaType": "text/markdown"
     },
     {
       "path": "VERIFICATION.md",
-      "sha256": "3c784c281daee2273247670b27dff94e90a7593c1dcebde8066cd8809ff34413",
-      "size": 10804,
+      "sha256": "62cd0a8cbb30c05d1fff2bf7f1949abfce056ced8f7025747c01595629555a8c",
+      "size": 12328,
       "mediaType": "text/markdown"
     },
     {
@@ -1265,20 +1423,20 @@
     },
     {
       "path": "config/checks.json",
-      "sha256": "6538b54a54a562ff55e0fe9e9e9e607e61f1c2c3b65ebd8caff32097893614d7",
-      "size": 5845,
+      "sha256": "233ef215c15ff2ba1820ab8c0217079c46e99ab98dc61bfd4eebfca32a906fdc",
+      "size": 6799,
       "mediaType": "application/json"
     },
     {
       "path": "config/fragments/aegis.json",
-      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
-      "size": 8190,
+      "sha256": "3faaf555c7449001850a284f0308329048946e58401d4f9ae03bf8869257a152",
+      "size": 9670,
       "mediaType": "application/json"
     },
     {
       "path": "config/policy.json",
-      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
-      "size": 1302,
+      "sha256": "b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51",
+      "size": 1355,
       "mediaType": "application/json"
     },
     {
@@ -1379,101 +1537,125 @@
     },
     {
       "path": "raw/aegis.tests.stderr.txt",
-      "sha256": "bac1ba44d6c4919743fc5bda118242dc420ff032a93d15717b475a6dec39ae84",
-      "size": 2270,
+      "sha256": "d8dbb366aac0de933877d55e15e59fa1552b0f3eb25d4e277c0208fb90553f76",
+      "size": 2412,
       "mediaType": "text/plain"
     },
     {
       "path": "raw/aegis.tests.stdout.txt",
-      "sha256": "f8eaaf722362db94d44770af02342edf9a4920e86d9b6f6feaa0653dbe7ff671",
+      "sha256": "8150327c04bceed4c1e121faf9b09e1ecdaba266fa63e09b0f7b15e6582d47b0",
       "size": 4624,
       "mediaType": "text/plain"
     },
     {
+      "path": "raw/sandbox.tests.stderr.txt",
+      "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
+      "size": 2258,
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "raw/sandbox.tests.stdout.txt",
+      "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+      "size": 1603,
+      "mediaType": "text/plain"
+    },
+    {
       "path": "receipts/aegis.bundle.allowed.json",
-      "sha256": "18400a28483d5cbe491fdd3a28af22d4772d3ce46a45e1bb98aeb23b91d602dd",
-      "size": 7664,
+      "sha256": "83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67",
+      "size": 7665,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.allowed.sig.json",
-      "sha256": "77c248babd95c7eabb9d8d60d95cca8a288eadddda86f788fdc3dd4a6747d8e7",
+      "sha256": "574c6b4dc11106474bd704dd915be6a0bacdfdf34b4e4a2c136ae9b8f73d80d3",
       "size": 424,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.blocked.json",
-      "sha256": "8c453e7953245054f45710b5d2968b05e68eea86f62f201076db98e9ea61c1b8",
-      "size": 7676,
+      "sha256": "5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa",
+      "size": 7677,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.blocked.sig.json",
-      "sha256": "dc114a3a18d013e58f8c5779465346f37361be4d59a92ae5cace6c4d4f07d5bb",
+      "sha256": "7631fb88997241e2566ccf1b0f7e41d2cb39ace660494c1e28408daacd342f1b",
       "size": 424,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.bound.json",
-      "sha256": "ad0d2413725c34843c3674d25cd507db7733327382cc6f04ad8d367129ace569",
-      "size": 7419,
+      "sha256": "c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894",
+      "size": 7420,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.bound.sig.json",
-      "sha256": "038c80f52589622b2d489437da6604388fc06eb04472b881f0ce3952599b9aa4",
+      "sha256": "d618e87463c02bbff759d8952320f5179c84a89c88ed3e3dcb9b71792e8d92a9",
       "size": 422,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.allowed.json",
-      "sha256": "43a5c236c56ae7fdd5d0bf175ab3d9803bd831956fb76da56762e8c3aecb85b6",
-      "size": 6356,
+      "sha256": "407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3",
+      "size": 6357,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.allowed.sig.json",
-      "sha256": "0ea1cb7e09618e961cb5632072c0794d4972a9cc3f241d06074e8b640e8c71e7",
+      "sha256": "a17c671b030b9ebf368bcc36681a15b8b6831ed0060753546413ed7ef7482157",
       "size": 423,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.blocked.json",
-      "sha256": "bb10e14f8e01d80a7b9cdc8a8b057e3e04aca26a15568e6032d249f8172651b6",
-      "size": 6249,
+      "sha256": "cbab73d6b573158b71662361af520020e1c9a6925658c49410bf567d637f1057",
+      "size": 6250,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.blocked.sig.json",
-      "sha256": "4e71b1881277c14d5b8cdd79ae4a97e9644b61bdd105301120b2ac31c1f0f335",
+      "sha256": "f0e55563bc600dbecf14e983a17ddb035e8ca4918d670b11390f38ea2698eaad",
       "size": 423,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.tests.json",
-      "sha256": "9b2c28b2fd7465d1d0ad91fbecf23ee37c54ca62d77e49a29dbc3548c8b6c45f",
-      "size": 5554,
+      "sha256": "0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3",
+      "size": 5555,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.tests.sig.json",
-      "sha256": "a839e8bde969f0d7010e2640e3e5353f700bf56dde98969b5d4b856b02e846df",
+      "sha256": "03acd00f60065a774329ce5b09b2804e2700f3b691c58a4d09260ea35231da3f",
       "size": 415,
       "mediaType": "application/json"
     },
     {
+      "path": "receipts/sandbox.tests.json",
+      "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
+      "size": 5908,
+      "mediaType": "application/json"
+    },
+    {
+      "path": "receipts/sandbox.tests.sig.json",
+      "sha256": "f3eb4fdd7a1708ce174b3b56fb5d28f40d7d30ef4c598bd51329568e400c7b24",
+      "size": 417,
+      "mediaType": "application/json"
+    },
+    {
       "path": "source-tree.json",
-      "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac",
-      "size": 12231,
+      "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3",
+      "size": 12232,
       "mediaType": "application/json"
     }
   ],
   "signature": {
     "schema": "qat.ed25519-signature.v1",
     "algorithm": "ed25519",
-    "keyId": "ed25519-c47cedfbfbd21995",
+    "keyId": "ed25519-fb58a02fca3d6316",
     "covers": "canonical-json(manifest without signature)",
-    "payloadSha256": "df3f7b2356be84d814cbe6c6962f4791243eba843ef83f4a0c80e2af1edfd5c0",
-    "signature": "BLCVm50GBlSEFynmgd_JLaPgZGRv54vJHE24xp0qKmw46up6utHRjvXVYSKI9Bi-mrQ_sYp5yxcuZEuUNaIZDA"
+    "payloadSha256": "62a0a08d06094ec6025ad85225f3466d65ea0cded3e2985e736df6339ea49e41",
+    "signature": "8lue5Vx6MAftJm0XQHlktCkpx9Gy_QFMF91jjt047eg6b-UcsGSX7UatG3mkcVvt99Eiw3mOffdmKLX2eIJ3Bw"
   }
 }

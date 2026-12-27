@@ -91,6 +91,32 @@ def main() -> int:
     }
     for key, value in replacements.items():
         acc = acc.replace(key, value)
+    # Keep the accreditation register truthful across rebuilds without
+    # requiring a new hard-coded replacement pair for every run.
+    acc = re.sub(
+        r"Evidence bundle: \d+ signed checks, \d+ claims",
+        f"Evidence bundle: {counts['checks']} signed checks, {counts['claims']} claims",
+        acc,
+    )
+    acc = re.sub(
+        r"evidence-\d+%20signed%20checks%20%C2%B7%20\d+%20claims",
+        f"evidence-{counts['checks']}%20signed%20checks%20%C2%B7%20{counts['claims']}%20claims",
+        acc,
+    )
+    acc = re.sub(
+        r"\d+ checks and \d+ claims in a self-contained Ed25519-signed Release Evidence Bundle; "
+        r"manifest SHA-256 <code>[0-9a-f]{64}</code>; ledger key <code>ed25519-[0-9a-f]+</code>",
+        f"{counts['checks']} checks and {counts['claims']} claims in a self-contained Ed25519-signed "
+        f"Release Evidence Bundle; manifest SHA-256 <code>{manifest_sha}</code>; "
+        f"ledger key <code>{key_id}</code>",
+        acc,
+    )
+    acc = re.sub(
+        r"Build date of the evidence bundle: [0-9T:.Z-]+ \(UTC\)",
+        f"Build date of the evidence bundle: {generated} (UTC)",
+        acc,
+    )
+    acc = re.sub(r"(commit <code>)[0-9a-f]{7,40}(</code>)", rf"\g<1>{head_short}\g<2>", acc, count=1)
     acc_path.write_text(acc, encoding="utf-8")
 
     # --- status.json --------------------------------------------------------
@@ -121,6 +147,7 @@ def main() -> int:
     blocked = checks["aegis.bundle.blocked"]["result"]
     proof_blocked = checks["aegis.proof.blocked"]["result"]
     bound = checks["aegis.bundle.bound"]["result"]
+    sandbox = checks["sandbox.tests"]["result"]
 
     rows = [
         (
@@ -164,6 +191,13 @@ def main() -> int:
             f"VALID; {bound['checkCount']} checks passed, {bound['failed']} failed, {bound['issues']} issues; {bound['outcome']} / {bound['commitState']}; "
             f"receipt {bound['receiptId'][:12]}…; binding matches expected kind and digest; {bound['verificationMode']} (no key pin)",
         ),
+        (
+            "sandbox.tests",
+            "`cargo test -p qat-sandbox --locked`",
+            receipt_ids["sandbox.tests"],
+            f"exit 0; **{sandbox['tests_run']} tests, {sandbox['passed']} passed, {sandbox['failed']} failed, {sandbox['ignored']} ignored** "
+            f"({sandbox['suites']} suites; Windows AppContainer/Job Object confinement and kernel memory-ceiling test)",
+        ),
     ]
     row_text = "\n".join(
         f"| `{cid}` | {cmd} | `{rid}` | {detail} |" for cid, cmd, rid, detail in rows
@@ -178,8 +212,8 @@ def main() -> int:
 
 **Status: local self-measurement evidence; not an audit or supply-chain attestation.** This page summarizes the signed
 [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) bundle produced by the
-proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the PR #84 rebuild on
-top of QAT v2.6.0. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
+proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the clean-tree rebuild on
+top of QAT v2.6.0 and merged PR #84. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
 an independent audit or policy attestation.
 
 | | |
@@ -248,8 +282,13 @@ target/debug/qat.exe aegis verify --json --require-auth-binding \\
   its public key in `verify/keys/` for anchored evidence.
 - **No independent reproduction (L2).** One Windows host ran each check once. No external party,
   CI-protected environment, Sigstore/GitHub attestation, transparency log or SLSA level is claimed.
-- **Self-tests only.** `aegis.tests` is the `qat-aegis` crate's own suite on a debug profile. The proof
+- **Self-tests only.** `aegis.tests` is the `qat-aegis` crate's own suite on a debug profile, and
+  `sandbox.tests` is the `qat-sandbox` crate's own suite (including the Windows confinement tests). The proof
   and bundle checks run the local `qat` binary. Passing tests are not a proof of security.
+- **Windows memory ceiling is a self-test.** The `sandbox.tests` check runs a confined child under a
+  128 MiB Job Object limit: an 8 MiB allocation succeeds and a 512 MiB allocation does not. It demonstrates
+  the kernel limit path on this host; it is not a CPU/disk/GPU quota, a sandbox-escape test, or a claim
+  about non-Windows backends. AppContainer tests require that capability on the host.
 - **Authorization binding is a hash commitment only.** The strict check proves the signed binding
   matches the expected kind and digest. It does not validate token/passport signatures, issuer,
   audience, expiry, revocation or proof of possession; it is not a mandatory control or the full
@@ -268,6 +307,9 @@ target/debug/qat.exe aegis verify --json --require-auth-binding \\
 ```powershell
 # qat-aegis suite
 cargo test -p qat-aegis --locked
+
+# qat-sandbox suite (Windows confinement + kernel memory ceiling)
+cargo test -p qat-sandbox --locked
 
 # rebuild this bundle (ephemeral key unless QAT_EVIDENCE_SIGNING_KEY is set)
 node tools/evidence/bin/evidence.mjs build `

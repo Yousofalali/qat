@@ -1,0 +1,37 @@
+
+running 10 tests
+test net::tests::cidr_matching_is_exact_and_rejects_garbage ... ok
+test net::tests::loopback_includes_mapped_addresses ... ok
+test policy::tests::auto_scope_derives_read_only_workspace_loopback_and_no_processes ... ok
+test policy::tests::home_directories_are_not_runtime_paths ... ok
+test policy::tests::no_scope_is_the_narrowest_policy ... ok
+test policy::tests::non_loopback_cidr_opens_default_ports_and_domains_are_listed_as_limits ... ok
+test policy::tests::validation_rejects_relative_workspace_and_port_zero ... ok
+test policy::tests::qat_home_inside_the_workspace_is_listed_as_hidden ... ok
+test policy::tests::write_and_execute_grants_widen_only_their_own_dimension ... ok
+test probe::tests::probe_reports_this_platform_and_a_backend_name ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test helper_entry ... ok
+test required_confinement_refuses_when_appcontainer_is_missing ... ok
+test concurrent_probes_report_appcontainer_consistently ... ok
+test invalid_memory_limit_fails_closed ... ok
+test job_object_memory_ceiling_is_kernel_enforced ... ok
+test appcontainer_denies_outside_read_connect_and_process_create ... ok
+test appcontainer_hides_qat_home_inside_the_workspace ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.88s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,187 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "raw/sandbox.tests.stderr.txt",
+      "digest": {
+        "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313"
+      }
+    },
+    {
+      "name": "raw/sandbox.tests.stdout.txt",
+      "digest": {
+        "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4"
+      }
+    },
+    {
+      "name": "source-tree.json",
+      "digest": {
+        "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+      }
+    }
+  ],
+  "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
+  "predicate": {
+    "schema": "qat.verification-receipt.v1",
+    "receipt_id": "vr-M7ECA719C0FTAMPKT9BMN3HJM8",
+    "issued_at": "2026-12-27T05:47:06.250Z",
+    "issuer": {
+      "kind": "local",
+      "repository": "qat",
+      "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
+      "branch": "feat/kernel-memory-limit",
+      "dirty": false,
+      "tree_sha256": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
+    },
+    "subject": [
+      {
+        "name": "raw/sandbox.tests.stderr.txt",
+        "digest": {
+          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313"
+        }
+      },
+      {
+        "name": "raw/sandbox.tests.stdout.txt",
+        "digest": {
+          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4"
+        }
+      },
+      {
+        "name": "source-tree.json",
+        "digest": {
+          "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+        }
+      }
+    ],
+    "policy": {
+      "uri": "verify/policy.json",
+      "sha256": "b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51",
+      "profile": "release",
+      "required_level": "L1"
+    },
+    "environment": {
+      "platform": "win32-x64",
+      "os": "Windows_NT 10.0.26300",
+      "node": "v26.15.1",
+      "tools": [
+        {
+          "name": "qat",
+          "version": "qat 2.6.0",
+          "error": null,
+          "digestPath": "target/debug/qat.exe",
+          "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
+          "binarySize": 55568384
+        },
+        {
+          "name": "cargo",
+          "version": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+          "error": null,
+          "digestPath": null,
+          "binarySha256": null,
+          "binarySize": null
+        },
+        {
+          "name": "rustc",
+          "version": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+          "error": null,
+          "digestPath": null,
+          "binarySha256": null,
+          "binarySize": null
+        }
+      ]
+    },
+    "producer": {
+      "id": "sandbox.tests",
+      "title": "Windows sandbox confinement and memory-ceiling tests",
+      "version": "1",
+      "class": "deterministic",
+      "status": "pass",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "qat-sandbox",
+        "--locked"
+      ],
+      "cwd": ".",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "started_at": "2026-12-27T05:46:42.700Z",
+      "ended_at": "2026-12-27T05:47:06.235Z",
+      "duration_ms": 23535,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "raw/sandbox.tests.stdout.txt",
+          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+          "size": 1603,
+          "media_type": "text/plain"
+        },
+        {
+          "name": "raw/sandbox.tests.stderr.txt",
+          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
+          "size": 2258,
+          "media_type": "text/plain"
+        }
+      ],
+      "result": {
+        "exitCode": 0,
+        "status": "ok",
+        "tests_run": 17,
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0,
+        "filtered_out": 0,
+        "measured": 0,
+        "suites": 4
+      },
+      "assertions": [
+        {
+          "id": "exit.expected",
+          "kind": "equals",
+          "path": "exitCode",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "tests.no_failures",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "tests.status",
+          "kind": "equals",
+          "path": "result.status",
+          "value": "ok",
+          "holds": true
+        },
+        {
+          "id": "tests.ran",
+          "kind": "gte",
+          "path": "result.passed",
+          "value": 1,
+          "holds": true
+        }
+      ],
+      "parse_error": null,
+      "limitations": [
+        "Runs the qat-sandbox crate's own unit and Windows confinement tests on the local Windows host; it is not an OS sandbox escape test or independent audit.",
+        "The Windows confinement tests require AppContainer; on a host without it, tests that gate on the capability skip rather than pass enforcement. The recorded host supports it.",
+        "The memory-ceiling test is a kernel-enforced self-test: a control allocation succeeds under the configured Job Object limit and an over-limit allocation does not. It is not a claim about non-Windows backends."
+      ]
+    },
+    "verdict": {
+      "status": "pass",
+      "exit_matches_expected": true,
+      "failed_assertions": []
+    },
+    "limits": [
+      "A receipt records what this local runner observed and signed; it does not prove the host, toolchain, runner or verifier were uncompromised.",
+      "Local Ed25519 signature only: this is not a GitHub/Sigstore attestation and no SLSA build level is claimed.",
+      "Producer assertions re-derive from the captured stdout/stderr bytes; they do not establish that the checks are complete or sufficient.",
+      "No independent reproduction (L2) or formal proof (L3/L4) is established by this receipt."
+    ]
+  }
+}

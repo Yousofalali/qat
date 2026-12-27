@@ -122,6 +122,22 @@
         "The verifier checks the signed binding's shape and its match to the expected kind/digest; it does not validate token or passport signatures, expiry, issuer, audience, revocation or proof of possession.",
         "The run has no key pin (`--public-key` absent), so the report says self-consistent (no key pin); the demo ledger key is not anchored."
       ]
+    },
+    {
+      "id": "sandbox.tests",
+      "title": "Windows sandbox confinement and memory-ceiling tests",
+      "command": ["cargo", "test", "-p", "qat-sandbox", "--locked"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 900,
+      "parser": "cargo-test",
+      "class": "deterministic",
+      "artifacts": [],
+      "limitations": [
+        "Runs the qat-sandbox crate's own unit and Windows confinement tests on the local Windows host; it is not an OS sandbox escape test or independent audit.",
+        "The Windows confinement tests require AppContainer; on a host without it, tests that gate on the capability skip rather than pass enforcement. The recorded host supports it.",
+        "The memory-ceiling test is a kernel-enforced self-test: a control allocation succeeds under the configured Job Object limit and an over-limit allocation does not. It is not a claim about non-Windows backends."
+      ]
     }
   ],
   "environment": {

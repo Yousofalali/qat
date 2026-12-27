@@ -18,6 +18,10 @@ tools/zword.THIRD-PARTY-NOTICES.txt -text
 packaging/notices/rust-crates.txt text eol=lf
 # Shell scripts must keep LF: bash stops at a carriage return.
 *.sh text eol=lf
+# C sources are LF-normalised in the evidence source tree; keep working copies LF
+# so a Windows CRLF checkout and a Linux LF checkout hash identically.
+*.c text eol=lf
+*.h text eol=lf
 # The conformance manifest pins this file by SHA-256.
 docs/wasm/verify_shim.js text eol=lf
 # The Lens test compares these fixtures byte-for-byte with applyTamper() output.

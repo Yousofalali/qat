@@ -1,6 +1,6 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-27T04:47:09.334Z",
+  "updated_at_utc": "2026-12-27T05:47:06.252Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
@@ -15,8 +15,8 @@
     "stage": "QAT v2.6.0 release; optional authorization-binding preview in PR #84",
     "latest_tagged_release": "v2.6.0",
     "aegis_in_latest_tag": true,
-    "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
-    "source_tree_sha256": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3"
+    "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
+    "source_tree_sha256": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
   },
   "verification": {
     "aegis_tests": {
@@ -48,17 +48,18 @@
       "mode": "local self-measurement"
     },
     "evidence_bundle": {
-      "checks": 6,
-      "claims": 5,
-      "manifest_sha256": "19ccf94a5d9280841c8d4866da91e61a7070b08e57467633c60a9b6daadb2a1f",
-      "key_id": "ed25519-c47cedfbfbd21995",
+      "checks": 7,
+      "claims": 6,
+      "manifest_sha256": "6ee6198d1580147dcddceda172e74a94c8454be4f12d7b26c5b3c878f9627992",
+      "key_id": "ed25519-fb58a02fca3d6316",
       "receipt_ids": [
-        "vr-47N885FWA5JDWTYDVBVKV9ZXVR",
-        "vr-CQB1A0X8M4QAD95EKQ28AFZYRM",
-        "vr-4VM0RXC904GY7V7ADC2ET7EYJ0",
-        "vr-X1J6D4VGNWJRM1711AGFPJAR5C",
-        "vr-2XTPF17ER7SSVS7DV9SHX41ZH0",
-        "vr-TMJAFF8YB0TD3X0F8HAZYYRMSW"
+        "vr-434546MNEQKSF9WNVQJR33NETW",
+        "vr-PCBSJTVKP3FF535KKNB05VNH7C",
+        "vr-376W76T11C3XAPDP11KGBNG0C8",
+        "vr-3ZT36D5759DMZQ9NP36AKKSN14",
+        "vr-TK6SNW60JH7ZAFAQ59VF7TEDZC",
+        "vr-5PM9E2D88ZF85BFWBDAWFJ0V6W",
+        "vr-M7ECA719C0FTAMPKT9BMN3HJM8"
       ],
       "gate": "PASS"
     }

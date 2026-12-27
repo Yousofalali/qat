@@ -39,7 +39,8 @@ use windows_sys::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
     SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
     JOB_OBJECT_LIMIT_ACTIVE_PROCESS, JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION,
-    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    JOB_OBJECT_LIMIT_JOB_MEMORY, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    JOB_OBJECT_LIMIT_PROCESS_MEMORY,
 };
 use windows_sys::Win32::System::Pipes::{
     CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
@@ -772,6 +773,29 @@ fn spawn_in_container(
         limits.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
         limits.BasicLimitInformation.ActiveProcessLimit = 1;
     }
+    // Optional kernel-enforced memory ceiling. The setting is explicit and
+    // fail-closed: a malformed value refuses the spawn instead of silently
+    // running without the requested limit.
+    let memory_limit_mib = match std::env::var("QAT_SANDBOX_MAX_MEMORY_MB") {
+        Ok(raw) if !raw.trim().is_empty() => match raw.trim().parse::<u64>() {
+            Ok(mib) if mib > 0 && mib <= 1_048_576 => Some(mib),
+            _ => {
+                // SAFETY: closing the job we created.
+                unsafe { CloseHandle(job) };
+                return Err(SandboxError::Policy(format!(
+                    "QAT_SANDBOX_MAX_MEMORY_MB must be a positive integer number of MiB (1..=1048576), got {raw:?}"
+                )));
+            }
+        },
+        _ => None,
+    };
+    if let Some(mib) = memory_limit_mib {
+        let bytes = (mib * 1024 * 1024) as usize;
+        limits.BasicLimitInformation.LimitFlags |=
+            JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_JOB_MEMORY;
+        limits.ProcessMemoryLimit = bytes;
+        limits.JobMemoryLimit = bytes;
+    }
     // SAFETY: valid job and limits struct.
     let ok = unsafe {
         SetInformationJobObject(
@@ -946,6 +970,11 @@ fn spawn_in_container(
         },
         "denial reporting from the Windows audit log is not implemented; denials are enforced but not recorded per operation".to_string(),
     ];
+    if let Some(mib) = memory_limit_mib {
+        notes.push(format!(
+            "job object: PROCESS_MEMORY and JOB_MEMORY limit = {mib} MiB (kernel-enforced; over-limit allocations fail or terminate the child)"
+        ));
+    }
     notes.extend(spec.policy.limitations.iter().cloned());
     let report = ConfinementReport {
         schema: REPORT_SCHEMA.to_string(),

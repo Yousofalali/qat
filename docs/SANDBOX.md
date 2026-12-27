@@ -82,6 +82,16 @@ What this enforces:
   AppContainer grant is revoked, and the AppContainer SID is denied on the
   home and every file already inside it.
 - No second process unless the scope grants `execute`.
+- An optional kernel-enforced memory ceiling. Set
+  `QAT_SANDBOX_MAX_MEMORY_MB` to a positive integer number of MiB
+  (1..=1048576) in the QAT process environment before the confined child is
+  spawned. The Job Object receives both `PROCESS_MEMORY` and `JOB_MEMORY`
+  limits with that value, and the confinement report notes the applied
+  ceiling. An allocation beyond the ceiling fails in the kernel; Rust
+  children commonly terminate on allocation failure. A malformed value
+  (zero, non-numeric, or above the range) refuses the spawn rather than
+  running without the requested limit. This is a memory limit only: it is
+  not a CPU, disk, GPU or wall-clock quota.
 
 What this does not do: per-operation denial records. Windows audit-log
 collection is not implemented, so `denial_reporting` is false. The denial

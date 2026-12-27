@@ -1,0 +1,12 @@
+{
+  "schema": "qat.ed25519-signature.v1",
+  "algorithm": "ed25519",
+  "keyId": "ed25519-fb58a02fca3d6316",
+  "receipt": {
+    "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
+    "size": 5908,
+    "path": "receipts/sandbox.tests.json"
+  },
+  "signedAt": "2026-12-27T05:47:06.250Z",
+  "signature": "PpD96KO_pnlViaideFJuaUCsL2tiKQ4dT1mAZAQO7lwLMiuBNezQYmtF1MYnFQJvzTTkpQjEEMTZp5EYvKTZDQ"
+}

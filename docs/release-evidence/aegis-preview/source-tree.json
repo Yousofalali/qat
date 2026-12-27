@@ -29,8 +29,8 @@
     },
     {
       "path": "changes/unreleased/aegis.json",
-      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
-      "size": 8190
+      "sha256": "c70f5ca13a2a00c165409f9725cfafbe682aa142bc33b04b484fe5527bee1898",
+      "size": 9546
     },
     {
       "path": "crates/qat-aegis/Cargo.toml",
@@ -114,8 +114,8 @@
     },
     {
       "path": "crates/qat-sandbox/bpf/qat_sandbox.bpf.c",
-      "sha256": "139ab569cf64d8d34a7308afd28d19074e7a32b23a97f2342f51e1cb0b11183a",
-      "size": 20385
+      "sha256": "9011083198675ff2bd42436b276214925f2f80bf8fec221339181eec8d1ec4e3",
+      "size": 19608
     },
     {
       "path": "crates/qat-sandbox/bpf/qat_sandbox.bpf.o",
@@ -134,8 +134,8 @@
     },
     {
       "path": "crates/qat-sandbox/src/lib.rs",
-      "sha256": "bb9de4ae0334cc17ae471ec8a138f410136aefa43e25e58a3c7ce9a36aeabfb2",
-      "size": 14407
+      "sha256": "b44229225a481fffb97cce7b519c568b7980fe71c5b2624878a6f6dbda006cae",
+      "size": 14718
     },
     {
       "path": "crates/qat-sandbox/src/linux/bpf.rs",
@@ -174,8 +174,8 @@
     },
     {
       "path": "crates/qat-sandbox/src/windows.rs",
-      "sha256": "b96f610aaf77279d0170c39588a4377274bd945ef8dd31e3b15795c22eb9569b",
-      "size": 35926
+      "sha256": "77f34d565c5910c60cd923bf87e0c155750998c4129c76afd126ac00862c5f04",
+      "size": 37312
     },
     {
       "path": "crates/qat-sandbox/tests/linux_confinement.rs",
@@ -184,8 +184,8 @@
     },
     {
       "path": "crates/qat-sandbox/tests/windows_confinement.rs",
-      "sha256": "93468e04ffe4347d8c541f74bc38d715fab40e942d9d9c908ea395a0cd44bbce",
-      "size": 8877
+      "sha256": "6ea35f1d64a2185f6029b35d64c5242eaa385caf6ebb46a23a1893f2fdaf0009",
+      "size": 12860
     },
     {
       "path": "examples/aegis-demo/.gitattributes",
@@ -284,8 +284,8 @@
     },
     {
       "path": "tools/evidence/src/util.mjs",
-      "sha256": "6b9758609128095d25a712b5f58b18ec5566a0b93f4f3abe5de191b7fa4e42d4",
-      "size": 12146
+      "sha256": "19ccefd9e28a2c8a344f834599b459559fd8b6b6099a6f0f969bf8735125ee1a",
+      "size": 12160
     },
     {
       "path": "tools/evidence/src/verify.mjs",
@@ -354,13 +354,13 @@
     },
     {
       "path": "verify/checks/aegis-preview.json",
-      "sha256": "dc7bbcb3add5e793bd6efda9f5a4f56dea0fa5eea581f3b891c6c49976742e9b",
-      "size": 5701
+      "sha256": "5da55ca48292b622efb22315ba53a2640068155a92eb162496dfb89a24ce4b64",
+      "size": 6639
     },
     {
       "path": "verify/policy.json",
-      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
-      "size": 1302
+      "sha256": "0fc12f08f92d1b1cf51e8491fda76c4e885ad6097bb89836b89fdf773beefa6d",
+      "size": 1323
     },
     {
       "path": "verify/waivers.json",
@@ -368,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3"
+  "digest": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
 }

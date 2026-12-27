@@ -34,10 +34,14 @@
 //! * **Windows** ([`Backend::WindowsAppContainerJob`]): the server runs in an
 //!   AppContainer with no capabilities (no network), inside a Job Object with
 //!   `KILL_ON_JOB_CLOSE`, `DIE_ON_UNHANDLED_EXCEPTION` and, unless the scope
-//!   grants `execute`, `ACTIVE_PROCESS = 1`. The workspace is granted to the
+//!   grants `execute`, `ACTIVE_PROCESS = 1`. Setting the environment variable
+//!   `QAT_SANDBOX_MAX_MEMORY_MB` to a positive integer number of MiB also
+//!   applies kernel-enforced `PROCESS_MEMORY` and `JOB_MEMORY` limits to the
+//!   Job Object; a malformed value refuses the spawn instead of running
+//!   without the requested ceiling. The workspace is granted to the
 //!   AppContainer SID by an inheritable ACL entry that is removed when the
-//!   session ends. Denials are collected from the Windows security audit log
-//!   when the caller can read it.
+//!   session ends. Denials are enforced but not recorded per operation;
+//!   Windows audit-log collection is not implemented.
 //! * **macOS and other systems**: no confinement backend; [`spawn`] refuses
 //!   when [`Requirement::Required`] is set and reports
 //!   [`Backend::Unconfined`] otherwise.

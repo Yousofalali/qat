@@ -7,20 +7,20 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T04:47:09.334Z",
+  "generatedAt": "2026-12-27T05:47:06.252Z",
   "git": {
-    "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
-    "branch": "feat/aegis-auth-binding",
+    "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
+    "branch": "feat/kernel-memory-limit",
     "dirty": false
   },
   "policy": {
     "policyId": "qat-aegis-preview-policy-2026-12-26",
     "profile": "release",
-    "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4"
+    "sha256": "b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51"
   },
   "linkPrefix": "docs/release-evidence/aegis-preview/",
   "signing": {
-    "keyId": "ed25519-c47cedfbfbd21995",
+    "keyId": "ed25519-fb58a02fca3d6316",
     "origin": "ephemeral-demo",
     "anchored": false,
     "label": "ephemeral demo Ed25519 key generated for this run"
@@ -34,19 +34,20 @@
       "aegis.proof.allowed",
       "aegis.bundle.blocked",
       "aegis.proof.blocked",
-      "aegis.bundle.bound"
+      "aegis.bundle.bound",
+      "sandbox.tests"
     ],
     "missingChecks": [],
     "failedChecks": [],
     "unverifiedClaims": [],
     "waivedClaims": [],
     "counts": {
-      "checks": 6,
-      "checksPassed": 6,
+      "checks": 7,
+      "checksPassed": 7,
       "checksFailed": 0,
       "checksError": 0,
-      "claims": 5,
-      "verified": 5,
+      "claims": 6,
+      "verified": 6,
       "unverified": 0,
       "waived": 0
     },
@@ -60,12 +61,12 @@
       "semver": "minor",
       "sourcePath": "changes/unreleased/aegis.json",
       "bundlePath": "config/fragments/aegis.json",
-      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
+      "sha256": "3faaf555c7449001850a284f0308329048946e58401d4f9ae03bf8869257a152",
       "not_claimed": [
         "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
         "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
         "The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).",
-        "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.",
+        "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite and the qat-sandbox crate's own confinement tests.",
         "The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour."
       ]
     }
@@ -139,7 +140,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "9b2c28b2fd7465d1d0ad91fbecf23ee37c54ca62d77e49a29dbc3548c8b6c45f"
+          "sha256": "0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3"
         }
       ]
     },
@@ -256,7 +257,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "18400a28483d5cbe491fdd3a28af22d4772d3ce46a45e1bb98aeb23b91d602dd"
+          "sha256": "83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67"
         }
       ]
     },
@@ -318,7 +319,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "43a5c236c56ae7fdd5d0bf175ab3d9803bd831956fb76da56762e8c3aecb85b6"
+          "sha256": "407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3"
         }
       ]
     },
@@ -435,7 +436,7 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "8c453e7953245054f45710b5d2968b05e68eea86f62f201076db98e9ea61c1b8"
+          "sha256": "5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa"
         }
       ]
     },
@@ -570,7 +571,88 @@
         {
           "check": "aegis.bundle.bound",
           "path": "receipts/aegis.bundle.bound.json",
-          "sha256": "ad0d2413725c34843c3674d25cd507db7733327382cc6f04ad8d367129ace569"
+          "sha256": "c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-006",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Windows sandbox confinement and kernel memory ceiling",
+      "level": "L1",
+      "status": "verified",
+      "text": "`cargo test -p qat-sandbox --locked` ran 17 tests on Windows: 17 passed, 0 failed, 0 ignored, including the Windows AppContainer confinement suite and the kernel-enforced Job Object memory-ceiling test.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "sandbox.tests"
+      ],
+      "evidenceRequired": [
+        "sandbox.tests"
+      ],
+      "assertions": [
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.tests_run",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.ignored",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.suites",
+          "value": 4,
+          "actual": 4,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "17",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Self-tests on one Windows host. The memory-ceiling test runs a confined child under a 128 MiB Job Object limit and checks that an 8 MiB allocation is reported as ALLOC_OK while a 512 MiB allocation is not; the kernel rejects the over-limit allocation. This demonstrates the limit path, not absence of sandbox escapes or a CPU/disk/GPU quota.",
+      "receipts": [
+        {
+          "check": "sandbox.tests",
+          "path": "receipts/sandbox.tests.json",
+          "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce"
         }
       ]
     }
@@ -578,16 +660,16 @@
   "waivers": [],
   "rendered": {
     "CHANGELOG.md": {
-      "sha256": "eadd6aa51eba1cf305f25ab2c85598688657b5d2efa1b1d67314990ac3505120",
-      "size": 3646
+      "sha256": "35b91fd4b996cd7ceef799788937cfe2c166f719c9553abc5f600ca43e4e1140",
+      "size": 4150
     },
     "README.md": {
-      "sha256": "f4dc7068078434a36e07d3557787c8c4587baafd7a19bec807e4b1ea64e64b9f",
-      "size": 12064
+      "sha256": "82236c50cca2105b4c0320ca700c56994f01580fcc666fe12ed40b63e20fbc15",
+      "size": 13164
     },
     "VERIFICATION.md": {
-      "sha256": "3c784c281daee2273247670b27dff94e90a7593c1dcebde8066cd8809ff34413",
-      "size": 10804
+      "sha256": "62cd0a8cbb30c05d1fff2bf7f1949abfce056ced8f7025747c01595629555a8c",
+      "size": 12328
     },
     "VERIFY.md": {
       "sha256": "c6536e82100ac44e03d4cafadac0bb7be87bf6dacff40c573fe613bd897e85f0",
