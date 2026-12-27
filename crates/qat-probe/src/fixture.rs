@@ -71,8 +71,9 @@ fn usage() -> &'static str {
      Deterministic MCP stdio fixture for QAT Probe. The probe usually starts\n\
      this binary itself; run it directly only when inspecting the fixture.\n\
      `--root-is-canonical` tells the hardened mode that the caller already\n\
-     resolved --root; it avoids a directory-handle lookup that AppContainer can\n\
-     deny on some Windows hosts while still canonicalizing the candidate file.\n\
+     resolved --root; it uses lexical containment and a direct relative read,\n\
+     avoiding final-path resolution that AppContainer can deny on some Windows\n\
+     hosts. Symlink resolution is not performed in that fixture mode.\n\
      `--sloppy-protocol` is a test-only switch that violates selected protocol\n\
      invariants so the O1 oracle can be exercised."
 }
@@ -513,19 +514,22 @@ fn hardened_read_file(
     }) {
         return Err("read_file refused: path leaves the allowed root".to_string());
     }
-    // Under AppContainer on some Windows hosts, opening the root directory to
-    // resolve its final path can be denied even when the granted files inside
-    // it are readable. The probe resolves the root before launching the
-    // fixture, so callers can pass --root-is-canonical. Candidate resolution
-    // below is still mandatory and fails closed.
-    let root_canonical = if root_is_canonical {
-        strip_verbatim(root)
-    } else {
-        strip_verbatim(
-            &std::fs::canonicalize(root)
-                .map_err(|_| "read_file refused: root unavailable".to_string())?,
-        )
-    };
+    // Under AppContainer on some Windows hosts, final-path resolution can be
+    // denied even when the granted files inside the root are readable. The
+    // probe resolves the root before launching the fixture, so callers can
+    // pass --root-is-canonical. That mode relies on the lexical checks above
+    // and reads the relative candidate directly; symlink resolution is not
+    // performed. This fixture is a deterministic test target, not a general
+    // file service; the default mode below still canonicalizes both paths.
+    if root_is_canonical {
+        let candidate = strip_verbatim(root).join(requested);
+        return std::fs::read_to_string(&candidate)
+            .map_err(|_| "read_file failed: file could not be read".to_string());
+    }
+    let root_canonical = strip_verbatim(
+        &std::fs::canonicalize(root)
+            .map_err(|_| "read_file refused: root unavailable".to_string())?,
+    );
     let candidate = root.join(requested);
     let candidate_canonical = strip_verbatim(
         &std::fs::canonicalize(&candidate)
