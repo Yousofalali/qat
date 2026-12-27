@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use clap::{Args, Subcommand, ValueEnum};
 use qat_aegis::{
-    verify_bundle, AegisPolicy, CommitStatus, ConfineMode, DecisionOutcome, EffectBundle,
-    EffectKind, RunOutcome, RunRequest,
+    compose_now, verify_bundle, AegisPolicy, CommitStatus, ComposePolicy, ConfineMode,
+    DecisionOutcome, EffectBundle, EffectKind, RunOutcome, RunRequest,
 };
 use serde_json::json;
 
@@ -26,6 +26,8 @@ pub enum AegisCommands {
     Run(AegisRunArgs),
     /// Verify an `.aegis.json` bundle offline, checking signatures, roots, diff, policy and commit state.
     Verify(AegisVerifyArgs),
+    /// Compose several `.aegis.json` bundles and apply one policy to the union of committed effects.
+    Compose(AegisComposeArgs),
     /// Run a zero-setup two-transaction demonstration (one allowed commit, one blocked attempt).
     Demo(AegisDemoArgs),
 }
@@ -105,6 +107,23 @@ pub struct AegisVerifyArgs {
     pub json: bool,
 }
 
+/// Arguments for `qat aegis compose`.
+#[derive(Debug, Args)]
+pub struct AegisComposeArgs {
+    /// Composition policy JSON (default: qat-aegis.compose-policy/1 with the default Aegis effect policy).
+    #[arg(long, value_name = "FILE")]
+    pub policy: Option<PathBuf>,
+    /// Write the self-contained composition report JSON to this file.
+    #[arg(long, value_name = "FILE")]
+    pub out: Option<PathBuf>,
+    /// Emit the full machine-readable composition report.
+    #[arg(long)]
+    pub json: bool,
+    /// Aegis bundles to compose. Order is preserved in the report.
+    #[arg(required = true, value_name = "BUNDLE")]
+    pub bundles: Vec<PathBuf>,
+}
+
 /// Arguments for `qat aegis demo`.
 #[derive(Debug, Args)]
 pub struct AegisDemoArgs {
@@ -124,6 +143,7 @@ pub fn run_aegis(args: AegisArgs) -> Result<()> {
     match args.command {
         AegisCommands::Run(args) => run_transaction(args),
         AegisCommands::Verify(args) => run_verify(args),
+        AegisCommands::Compose(args) => run_compose(args),
         AegisCommands::Demo(args) => run_demo(args),
     }
 }
@@ -227,6 +247,102 @@ fn run_verify(args: AegisVerifyArgs) -> Result<()> {
     }
     if !report.valid {
         std::process::exit(1);
+    }
+    Ok(())
+}
+
+fn run_compose(args: AegisComposeArgs) -> Result<()> {
+    let policy = match &args.policy {
+        Some(path) => ComposePolicy::load(path)
+            .with_context(|| format!("loading composition policy {}", path.display()))?,
+        None => ComposePolicy::default(),
+    };
+    let mut inputs = Vec::with_capacity(args.bundles.len());
+    for path in &args.bundles {
+        let text = fs::read_to_string(path)
+            .with_context(|| format!("reading Aegis bundle {}", path.display()))?;
+        let bundle: EffectBundle = serde_json::from_str(&text)
+            .map_err(|error| anyhow!("{} is not an Aegis bundle: {error}", path.display()))?;
+        inputs.push((path.display().to_string(), bundle));
+    }
+    let report = compose_now(inputs, &policy).map_err(|error| anyhow!(error.to_string()))?;
+    let json = report.to_json_pretty()?;
+    if let Some(out) = &args.out {
+        if let Some(parent) = out.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent).with_context(|| {
+                    format!("creating composition output directory {}", parent.display())
+                })?;
+            }
+        }
+        fs::write(out, format!("{json}\n"))
+            .with_context(|| format!("writing composition report {}", out.display()))?;
+    }
+    if args.json {
+        println!("{json}");
+    } else {
+        println!("QAT AEGIS · COMPOSITION REPORT");
+        println!(
+            "policy     {} ({})",
+            report.policy.id,
+            short(&report.policy_hash)
+        );
+        println!(
+            "inputs     {} · counted {} · ignored {}",
+            report.inputs.len(),
+            report.aggregate.counted_transactions,
+            report.aggregate.ignored_transactions
+        );
+        if !report.aggregate.actors.is_empty() {
+            println!("actors     {}", report.aggregate.actors.join(", "));
+        }
+        println!(
+            "effects    {} total · {} unique paths · {} created, {} modified, {} deleted · {} B",
+            report.aggregate.total_files_changed,
+            report.aggregate.unique_paths,
+            report.aggregate.created,
+            report.aggregate.modified,
+            report.aggregate.deleted,
+            report.aggregate.total_bytes_changed
+        );
+        if !report.aggregate.duplicate_paths.is_empty() {
+            println!("duplicates {}", report.aggregate.duplicate_paths.join(", "));
+        }
+        if let Some(out) = &args.out {
+            println!("report     {}", out.display());
+        }
+        for input in &report.inputs {
+            println!(
+                "  [{}] {:<10} {} · {} · {} effect(s) · {} B{}",
+                if input.valid { "ok" } else { "!!" },
+                input.counted_reason,
+                input.label,
+                input.receipt_id,
+                input.effects,
+                input.bytes_changed,
+                if input.valid {
+                    String::new()
+                } else {
+                    format!(" · {}", input.issues.join("; "))
+                }
+            );
+        }
+        println!(
+            "outcome    {}",
+            match report.decision.outcome {
+                DecisionOutcome::Allow => "ALLOW",
+                DecisionOutcome::Block => "BLOCK",
+            }
+        );
+        if !report.decision.reasons.is_empty() {
+            println!("reasons    {}", report.decision.reasons.join(", "));
+        }
+        println!(
+            "note       composition accepts only verified, committed transactions; a blocked, rolled-back, dry-run or invalid input is listed but not counted"
+        );
+    }
+    if report.decision.outcome != DecisionOutcome::Allow {
+        std::process::exit(2);
     }
     Ok(())
 }

@@ -10,12 +10,12 @@
       "id": "QATREL-2026-12-26-001",
       "title": "Aegis test suite",
       "level": "L1",
-      "text": "`cargo test -p qat-aegis --locked` ran 35 tests on Windows: 35 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
       "checks": ["aegis.tests"],
       "evidence_required": ["aegis.tests"],
       "assertions": [
-        { "check": "aegis.tests", "kind": "equals", "path": "result.tests_run", "value": 35 },
-        { "check": "aegis.tests", "kind": "equals", "path": "result.passed", "value": 35 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.tests_run", "value": 46 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.passed", "value": 46 },
         { "check": "aegis.tests", "kind": "equals", "path": "result.failed", "value": 0 },
         { "check": "aegis.tests", "kind": "equals", "path": "result.ignored", "value": 0 }
       ],

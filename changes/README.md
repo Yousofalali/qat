@@ -24,7 +24,7 @@ The root `CHANGELOG.md` was intentionally **not** modified by the prototype.
       "id": "QATREL-2026-12-26-001",               // ^QATREL-YYYY-MM-DD-NNN$; globally unique
       "title": "Aegis test suite",                 // optional bullet label (digits are scanned too)
       "level": "L1",                               // L0..L4; policy caps what evidence supports
-      "text": "`cargo test -p qat-aegis --locked` ran 35 tests: 35 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 46 tests: 46 passed, 0 failed, 0 ignored.",
       "checks": ["aegis.tests"],                   // checks behind the claim
       "evidence_required": ["aegis.tests"],        // every listed check must exist and pass
       "assertions": [

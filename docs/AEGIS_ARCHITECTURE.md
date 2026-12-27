@@ -715,7 +715,13 @@ single-transaction and single-workspace. The architecture needs:
   AEGIS-Bench tasks that test composition.
 
 This is a concrete roadmap item driven by the adversarial literature, not a
-rebrand.
+rebrand. A first **composition report** is now in tree: `qat aegis compose`
+verifies a set of bundles, counts only committed transactions, aggregates
+effects, and applies cumulative path/byte/file/transaction/actor/duplicate
+policy to their union (`docs/COMPOSITION.md`, 11 tests). It is a deterministic
+report, not yet a signed proof or a live pre-action gate; lineage, signed
+composition receipts, live aggregate budgets and Oracle escalation remain the
+next steps.
 
 BT6 — the independent frontier red-team collective associated with Pliny the
 Liberator — states the same quality bar in its public doctrine: "Prove the

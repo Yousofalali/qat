@@ -55,6 +55,17 @@ of coverage — see [THREAT_MODEL.md](THREAT_MODEL.md).
 | `qat exec --wasm FILE [--cert FILE] [--issuer-key HEX\|FILE] [--home DIR]` | Run one module through `qat-exec` and append the report digest to the signed ledger. A nonzero WASI guest exit is recorded and then returned as the process status. | [EXEC.md](EXEC.md) |
 | `qat help [COMMAND]` | Print help. | — |
 
+## Aegis preview commands (branch `feat/aegis-omega`; not in the v2.5.0 asset)
+
+| Command | One-liner | Docs |
+|---|---|---|
+| `qat aegis demo [--out DIR] [--json]` | Zero-setup allowed commit + blocked-before-apply demo on Windows AppContainer; verifies both bundles under their generated keys. | [AEGIS.md](AEGIS.md) |
+| `qat aegis run --workspace DIR [--policy FILE] [--commit] [--confine auto\|required\|off] [--timeout-ms N] [--proof-out FILE] [--bundle-out FILE] [--home DIR] [--actor NAME] [--preview] [--json] -- CMD...` | Snapshot → confined trial → real-effect diff → policy verdict → optional commit/rollback → signed receipt, tree manifests and `.qat-proof` bundle. Unconfined runs are recorded but do not verify. | [AEGIS.md](AEGIS.md) |
+| `qat aegis verify <bundle.aegis.json> [--public-key HEX] [--json]` | Offline verifier: proof, roots, diff, policy, node bindings, commit/confinement consistency and effect facts. | [AEGIS.md](AEGIS.md) |
+| `qat aegis compose [--policy FILE] [--out FILE] [--json] <bundle>...` | Multi-agent pack-hunt composition: verify inputs, count only committed transactions, aggregate effects, apply cumulative policy/actor/duplicate/transaction limits. Deterministic report, not yet a signed proof. | [COMPOSITION.md](COMPOSITION.md) |
+| `qat-oracle init\|request\|respond\|status\|verify\|mcp` | Signed human finality: `human.escalate_signed` over MCP + offline verification. Local single-operator prototype; no quorum/stake/SLA. | [ORACLE.md](ORACLE.md) |
+| `qat-probe demo\|run\|verify` | Deterministic authorized MCP proof-of-finding with canary-effect oracle and redacted PoF. No CVE/CNA/LLM judge. | [PROBE.md](PROBE.md) |
+
 Internal, hidden: `qat wargame-child` is the stdio MCP child used by
 `qat wargame --child`; it is not a public entry point.
 

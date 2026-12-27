@@ -210,6 +210,25 @@ qat proof verify <id>.qat-proof --public-key <64-hex-ledger-key>
   tree hashes alone. They are not proof that the preview text is complete or
   truthful.
 
+### Compose several transactions (pack-hunt policy)
+
+A per-transaction proof cannot see an outcome split across several agents or
+sessions. `qat aegis compose` verifies a set of bundles, aggregates the effects
+of **committed** transactions, and applies one effect policy to the union:
+cumulative file/byte budgets, path rules, delete rules, actor allowlist,
+transaction count and duplicate-path detection.
+
+```bash
+qat aegis compose --policy compose-policy.json --out composed.json \
+  agent-a.aegis.json agent-b.aegis.json
+```
+
+The output (`qat-aegis.composition/1`) is a deterministic, self-contained
+report that embeds each input bundle and its verification report. It is **not
+a signed ledger proof yet**, and it is post-hoc analysis, not a pre-action
+enforcement gate. See [COMPOSITION.md](COMPOSITION.md) for the policy schema,
+exact semantics, reasons, tests and next steps.
+
 ## 4. Policy
 
 The default policy is deliberately conservative:
@@ -400,7 +419,7 @@ cargo test -p qat-aegis          # unit + integration tests
 cargo test -p qat-aegis --lib
 ```
 
-On Windows the suite currently runs 35 tests (21 unit, 14 integration); the
+On Windows the suite currently runs 46 tests (21 unit, 14 integration, 11 composition); the
 ADS unit test is Windows-only. The first post-review remediation is recorded
 in [`research/08-aegis-redteam-remediation.md`](../research/08-aegis-redteam-remediation.md).
 

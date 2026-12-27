@@ -35,6 +35,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod compose;
 pub mod crypto;
 pub mod engine;
 pub mod glob;
@@ -92,6 +93,10 @@ impl From<qat_sandbox::SandboxError> for AegisError {
     }
 }
 
+pub use compose::{
+    compose, compose_now, AggregatedEffect, ComposeInput, ComposePolicy, CompositionAggregate,
+    CompositionDecision, CompositionReport, COMPOSE_POLICY_SCHEMA, COMPOSITION_SCHEMA,
+};
 pub use crypto::{blake3_hex, canonical_json, now_us, sha256_hex, sha256_prefixed};
 pub use engine::{confinement_available, default_actor, run, ConfineMode, RunOutcome, RunRequest};
 pub use policy::{AegisPolicy, POLICY_SCHEMA};

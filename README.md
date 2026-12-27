@@ -51,6 +51,7 @@ and watch it fail.
 | **QAT Probe** | Is an MCP/agent finding real, can I replay the canary effect, and what is the redacted proof? |
 | **QAT Oracle** | Who signed the human exception, bound to which exact action, with what risk, scope and expiry? |
 | **QAT Lens** | Can I verify all of it in a browser without trusting the dashboard? |
+| **Aegis Compose** | What happens when several agents each do something allowed, and together they cross a line? |
 
 **And the next evidence surface:** after the June 2026 Fable 5 jailbreak
 dispute, safety claims need reproducible evidence too. See the design brief for
