@@ -31,6 +31,7 @@ pub mod escrow;
 pub mod evidence;
 pub mod exec;
 pub mod flight;
+pub mod provenance;
 pub mod proxy;
 pub mod proxy_http;
 pub mod receipt;
@@ -274,6 +275,16 @@ pub enum Commands {
     /// machine-readable report, and an interactive TTY refreshes live until
     /// Ctrl+C. Exit status is 0 when all required checks pass, 1 otherwise.
     AegisHud(aegis_hud::AegisHudArgs),
+    /// Sign, verify and inspect offline provenance manifests for plugin/skill/MCP directories.
+    ///
+    /// `qat provenance keygen` creates an Ed25519 key pair; `sign` writes a
+    /// `qat-provenance/1` manifest binding every file under a directory and its
+    /// declared capabilities; `verify` rescans the directory under a pinned
+    /// public key and fails closed; `inspect` summarizes a manifest without
+    /// verifying it. Provenance proves key K signed the exact listed bytes and
+    /// declared capabilities; it does not prove publisher identity, safety,
+    /// revocation, expiry, install-time enforcement or absence of TOCTOU.
+    Provenance(provenance::ProvenanceArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
 }
@@ -1961,6 +1972,7 @@ pub fn run(cli: Cli) -> Result<()> {
         Some(Commands::Exec(args)) => exec::run_exec(&args),
         Some(Commands::Aegis(args)) => aegis::run_aegis(args),
         Some(Commands::AegisHud(args)) => aegis_hud::run_hud(args),
+        Some(Commands::Provenance(args)) => provenance::run_provenance(&args),
     }
 }
 

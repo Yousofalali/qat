@@ -2,9 +2,9 @@
 
 > **Preview / local evidence — not a release artifact.** This is a prototype demonstration captured from the local working tree. It is not a tagged release, and its rendered changelog has not been merged into `CHANGELOG.md`.
 
-- **Generated:** `2026-12-27T06:21:26.305Z`
-- **Git:** `e3d22bb30405b37166ef1247aebc58b038dc5ff4` on `release/v2.7.0` (dirty: `false`) — clean tree at the recorded commit
-- **Source tree digest:** `sha256:de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4` over 70 files (LF-normalised text, exact bytes for binaries; see `source-tree.json`)
+- **Generated:** `2026-12-27T06:49:05.400Z`
+- **Git:** `f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a` on `feat/plugin-provenance` (dirty: `false`) — clean tree at the recorded commit
+- **Source tree digest:** `sha256:1bef26786884733655f8938d0eebedc50c54e3dacbc073787c2cf81d3e678a79` over 70 files (LF-normalised text, exact bytes for binaries; see `source-tree.json`)
 - **Verifier:** tools/evidence on Node `v26.15.1`, `win32-x64`
 - **Policy:** `qat-aegis-preview-policy-2026-12-26` (profile `release`), SHA-256 `b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51`
 
@@ -42,7 +42,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Aegis test suite** — `cargo test -p qat-aegis --locked` ran 48 tests on Windows: 48 passed, 0 failed, 0 ignored.
 
 - Checks: `aegis.tests`
-- Receipts: [receipts/aegis.tests.json](receipts/aegis.tests.json) (`sha256:c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac`)
+- Receipts: [receipts/aegis.tests.json](receipts/aegis.tests.json) (`sha256:f90156680641df07c1beca9c4025040fd94069926dfb237548b9f63a15dd221d`)
 - Assertions: 4/4 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Single Windows host, debug test profile, the crate's own tests only. No independent reproduction (L2) is claimed.
 
@@ -52,7 +52,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Allowed transaction verification** — `qat aegis verify` reports the allowed `.aegis.json` bundle VALID after recomputing its proof, tree roots, effect diff, policy verdict and commit state: 14 checks passed, 0 failed, in self-consistent mode (no key pin).
 
 - Checks: `aegis.bundle.allowed`
-- Receipts: [receipts/aegis.bundle.allowed.json](receipts/aegis.bundle.allowed.json) (`sha256:db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1`)
+- Receipts: [receipts/aegis.bundle.allowed.json](receipts/aegis.bundle.allowed.json) (`sha256:fd98166db3a24571139b9e5897e82992dcad305ddbf6fb0271349ff0eafd6ed4`)
 - Assertions: 9/9 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Self-consistent verification under the bundle's own ledger key on this host; not an external audit and not an identity check.
 
@@ -62,7 +62,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Allowed proof verification** — `qat proof verify` confirms the allowed `.qat-proof` is unchanged since signing across 4 ledger records; the ledger key is not pinned.
 
 - Checks: `aegis.proof.allowed`
-- Receipts: [receipts/aegis.proof.allowed.json](receipts/aegis.proof.allowed.json) (`sha256:a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267`)
+- Receipts: [receipts/aegis.proof.allowed.json](receipts/aegis.proof.allowed.json) (`sha256:9fb049b50e74b0a814a62c72a776f6eb567d0103a9c0d4c7786a79fe8cc23ed9`)
 - Assertions: 3/3 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: No --public-key was supplied; qat's trust note says freshness and completeness are not proven.
 
@@ -72,7 +72,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Blocked transaction rollback** — `qat aegis verify` reports the blocked `.aegis.json` bundle VALID: 14 checks passed, 0 failed, with outcome Block and commit state RolledBack (blocked before apply; the disallowed write was not committed).
 
 - Checks: `aegis.bundle.blocked`
-- Receipts: [receipts/aegis.bundle.blocked.json](receipts/aegis.bundle.blocked.json) (`sha256:95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f`)
+- Receipts: [receipts/aegis.bundle.blocked.json](receipts/aegis.bundle.blocked.json) (`sha256:8e5769f2a2df672164d74cb46977ebaf8d96e04b848e216926c6b186b2d47036`)
 - Assertions: 9/9 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Recorded demo transaction; the blocked proof was verified offline by the same local qat binary, and the ledger key is not pinned.
 
@@ -82,7 +82,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Strict authorization-binding verification** — `qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <expected digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.
 
 - Checks: `aegis.bundle.bound`
-- Receipts: [receipts/aegis.bundle.bound.json](receipts/aegis.bundle.bound.json) (`sha256:db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7`)
+- Receipts: [receipts/aegis.bundle.bound.json](receipts/aegis.bundle.bound.json) (`sha256:cce68877329295728b76313e68f4610bb0bb5daf102e36b16b3575af44d31d71`)
 - Assertions: 11/11 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored.
 
@@ -92,7 +92,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Windows sandbox confinement and kernel memory ceiling** — `cargo test -p qat-sandbox --locked` ran 17 tests on Windows: 17 passed, 0 failed, 0 ignored, including the Windows AppContainer confinement suite and the kernel-enforced Job Object memory-ceiling test.
 
 - Checks: `sandbox.tests`
-- Receipts: [receipts/sandbox.tests.json](receipts/sandbox.tests.json) (`sha256:4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3`)
+- Receipts: [receipts/sandbox.tests.json](receipts/sandbox.tests.json) (`sha256:841b3be5f540a49c491b652dbaa25b3b0d68cdc0fed0bd3c0ed707757c7c7cf9`)
 - Assertions: 5/5 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Self-tests on one Windows host. The memory-ceiling test runs a confined child under a 128 MiB Job Object limit and checks that an 8 MiB allocation is reported as ALLOC_OK while a 512 MiB allocation is not; the kernel rejects the over-limit allocation. This demonstrates the limit path, not absence of sandbox escapes or a CPU/disk/GPU quota.
 
@@ -127,7 +127,7 @@ Every required check passed and every claim was re-derived from the captured raw
 | Tool | Version | Digest |
 |---|---|---|
 | node | v26.15.1 | (process runtime) |
-| qat | qat 2.7.0 | `sha256:9bd199af160f9b58ce1b9361f9e3d5b2934bef9778bbac0e3bfa2819fef5d270` |
+| qat | qat 2.7.0 | `sha256:84e9759d7b862a18636b5dd125625b678e4ce8b30c3b85d05f600ae994103d5b` |
 | cargo | cargo 1.101.0 (6b5fa4792 2026-12-16) | — |
 | rustc | rustc 1.101.0 (4fe83d837 2026-12-22) | — |
 

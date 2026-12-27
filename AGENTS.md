@@ -50,6 +50,7 @@ On Unix use `./target/debug/qat` and `./target/debug/qat.exe` does not exist. `a
 - **Run integrations:** see [`integrations/README.md`](integrations/README.md) and [`sdks/node/README.md`](sdks/node/README.md). They require a built debug `qat` binary; tests clean up temporary workspaces.
 - **Run Claude Code evidence-hook tests:** `python -m unittest discover -s integrations/claude-code/tests -v` (real `qat` CLI, throwaway `QAT_HOME`); `claude plugin validate --strict` validates the plugin manifest.
 - **Verify release zip offline:** `pwsh -File scripts/verify-release.ps1 -ZipPath <zip> -SumsPath <SHA256SUMS.txt>`.
+- **Sign and verify plugin provenance:** `cargo test -p qat-provenance`, `cargo test -p qat-cli --test provenance_cli`, then `target\debug\qat.exe provenance inspect <manifest>` / `verify <dir> --manifest <file> --public-key <pinned-key>`. See [`docs/PLUGIN_PROVENANCE.md`](docs/PLUGIN_PROVENANCE.md): a passing verify proves key K signed the exact listed bytes and declared capabilities; it does not prove publisher identity, safety, revocation/expiry or install-time enforcement.
 - **Claims gate:** from `python/`, run `python -m qat_bench claims check`. Do not add superlatives or unbacked numeric claims to scanned pages. If you add a measured figure to a scanned page, back it with a claim/evidence and update the claim ledger; the site scanner treats new numeric tokens as failures unless exempted by the documented convention.
 
 ## If you are an agent making changes here

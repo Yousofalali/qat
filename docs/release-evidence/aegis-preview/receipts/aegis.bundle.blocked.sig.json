@@ -3,10 +3,10 @@
   "algorithm": "ed25519",
   "keyId": "ed25519-beb2eae4d5a531ce",
   "receipt": {
-    "sha256": "95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f",
-    "size": 7675,
+    "sha256": "8e5769f2a2df672164d74cb46977ebaf8d96e04b848e216926c6b186b2d47036",
+    "size": 7686,
     "path": "receipts/aegis.bundle.blocked.json"
   },
-  "signedAt": "2026-12-27T06:21:26.300Z",
-  "signature": "ney_bLUM30C3MWBgCJjZitrtzsyfv0fUIsNck47MTG-yPn1RW-QXjZwnNJPyfF_5ToZKSbc2jnXgFz09c8UhAg"
+  "signedAt": "2026-12-27T06:49:05.393Z",
+  "signature": "QC4Y5Tj9vor0DNNuwoPgfG-hRNNBy0EwAsND-Hsn3cyFybP0b2GRfP6_u8Xiqww7iFzjj1zqgDjnwq14SzeaCQ"
 }

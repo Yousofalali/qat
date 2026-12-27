@@ -1,56 +1,63 @@
 warning: unused workspace dependency `async-trait`
-  --> Cargo.toml:68:1
+  --> Cargo.toml:70:1
    |
-68 | async-trait = "0.1"
+70 | async-trait = "0.1"
    | ^^^^^^^^^^^
    |
    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
 help: consider removing the workspace dependency `async-trait`
 warning: unused workspace dependency `flutter_rust_bridge`
-   --> Cargo.toml:101:1
+   --> Cargo.toml:103:1
     |
-101 | flutter_rust_bridge = "=2.13.0"
+103 | flutter_rust_bridge = "=2.13.0"
     | ^^^^^^^^^^^^^^^^^^^
     |
 help: consider removing the workspace dependency `flutter_rust_bridge`
 warning: unused workspace dependency `futures-util`
-  --> Cargo.toml:75:1
+  --> Cargo.toml:77:1
    |
-75 | futures-util = "0.3"
+77 | futures-util = "0.3"
    | ^^^^^^^^^^^^
    |
 help: consider removing the workspace dependency `futures-util`
 warning: unused workspace dependency `goblin`
-  --> Cargo.toml:76:1
+  --> Cargo.toml:78:1
    |
-76 | goblin = "0.10"
+78 | goblin = "0.10"
    | ^^^^^^
    |
 help: consider removing the workspace dependency `goblin`
 warning: unused workspace dependency `iced-x86`
-  --> Cargo.toml:78:1
+  --> Cargo.toml:80:1
    |
-78 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+80 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
    | ^^^^^^^^
    |
 help: consider removing the workspace dependency `iced-x86`
 warning: unused workspace dependency `petgraph`
-  --> Cargo.toml:84:1
+  --> Cargo.toml:86:1
    |
-84 | petgraph = "0.8"
+86 | petgraph = "0.8"
    | ^^^^^^^^
    |
 help: consider removing the workspace dependency `petgraph`
 warning: unused field `description` in `workspace.package`
-  --> Cargo.toml:47:1
+  --> Cargo.toml:48:1
    |
-47 | description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verif...
+48 | description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verif...
    | ^^^^^^^^^^^
    |
    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
 help: consider removing the field `workspace.package.description`
 warning: workspace (manifest) generated 7 warnings
-    Finished `test` profile [optimized] target(s) in 0.29s
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling qat-sandbox v2.7.0 (<local path>)
+    Finished `test` profile [optimized] target(s) in 5.04s
      Running unittests src\lib.rs (target\debug\build\qat-sandbox/7eebd866ae0d7d8f\out\qat_sandbox-7eebd866ae0d7d8f.exe)
      Running tests\linux_confinement.rs (target\debug\build\qat-sandbox/1908133239f6e08e\out\linux_confinement-1908133239f6e08e.exe)
      Running tests\windows_confinement.rs (target\debug\build\qat-sandbox/b8fffd8a107eaae4\out\windows_confinement-b8fffd8a107eaae4.exe)

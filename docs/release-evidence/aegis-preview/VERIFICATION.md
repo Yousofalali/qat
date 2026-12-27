@@ -2,8 +2,8 @@
 
 **Gate: PASS** (profile `release`)
 
-- Release date: `2026-12-27` · bundle generatedAt: `2026-12-27T06:21:26.305Z`
-- Git: `e3d22bb30405b37166ef1247aebc58b038dc5ff4` on `release/v2.7.0` (dirty: `false`)
+- Release date: `2026-12-27` · bundle generatedAt: `2026-12-27T06:49:05.400Z`
+- Git: `f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a` on `feat/plugin-provenance` (dirty: `false`)
 - Policy: `qat-aegis-preview-policy-2026-12-26` · max claim level `L1` · required checks: `aegis.tests`, `aegis.bundle.allowed`, `aegis.proof.allowed`, `aegis.bundle.blocked`, `aegis.proof.blocked`, `aegis.bundle.bound`, `sandbox.tests`
 - Signing: `ed25519-beb2eae4d5a531ce` (origin `ci-env`, anchored `true`)
 - Counts: 7/7 checks passed, 0 failed, 0 error; 6 claims verified, 0 unverified, 0 waived.
@@ -12,13 +12,13 @@
 
 | Check | Status | Exit | Expected | Duration (ms) | Receipt SHA-256 | Raw stdout |
 |---|---|---|---|---|---|---|
-| `aegis.tests` | pass | 0 | 0 | 24705 | `c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
-| `aegis.bundle.allowed` | pass | 0 | 0 | 52 | `db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
-| `aegis.proof.allowed` | pass | 0 | 0 | 44 | `a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
-| `aegis.bundle.blocked` | pass | 0 | 0 | 47 | `95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
-| `aegis.proof.blocked` | pass | 0 | 0 | 45 | `4b9d99853016fdd5d77833b4cd03d678dfe65f9aea6a8adc62a652f7faa3fde4` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
-| `aegis.bundle.bound` | pass | 0 | 0 | 44 | `db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7` | [raw/aegis.bundle.bound.stdout.txt](raw/aegis.bundle.bound.stdout.txt) |
-| `sandbox.tests` | pass | 0 | 0 | 22722 | `4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3` | [raw/sandbox.tests.stdout.txt](raw/sandbox.tests.stdout.txt) |
+| `aegis.tests` | pass | 0 | 0 | 49488 | `f90156680641df07c1beca9c4025040fd94069926dfb237548b9f63a15dd221d` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
+| `aegis.bundle.allowed` | pass | 0 | 0 | 47 | `fd98166db3a24571139b9e5897e82992dcad305ddbf6fb0271349ff0eafd6ed4` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
+| `aegis.proof.allowed` | pass | 0 | 0 | 38 | `9fb049b50e74b0a814a62c72a776f6eb567d0103a9c0d4c7786a79fe8cc23ed9` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
+| `aegis.bundle.blocked` | pass | 0 | 0 | 37 | `8e5769f2a2df672164d74cb46977ebaf8d96e04b848e216926c6b186b2d47036` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
+| `aegis.proof.blocked` | pass | 0 | 0 | 38 | `b218cd3936378f76ed8146875507d0c2f5380852d2ee04761ecb83b12c60e009` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
+| `aegis.bundle.bound` | pass | 0 | 0 | 35 | `cce68877329295728b76313e68f4610bb0bb5daf102e36b16b3575af44d31d71` | [raw/aegis.bundle.bound.stdout.txt](raw/aegis.bundle.bound.stdout.txt) |
+| `sandbox.tests` | pass | 0 | 0 | 27220 | `841b3be5f540a49c491b652dbaa25b3b0d68cdc0fed0bd3c0ed707757c7c7cf9` | [raw/sandbox.tests.stdout.txt](raw/sandbox.tests.stdout.txt) |
 
 ### Commands
 

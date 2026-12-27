@@ -1,56 +1,81 @@
 warning: unused workspace dependency `async-trait`
-  --> Cargo.toml:68:1
+  --> Cargo.toml:70:1
    |
-68 | async-trait = "0.1"
+70 | async-trait = "0.1"
    | ^^^^^^^^^^^
    |
    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
 help: consider removing the workspace dependency `async-trait`
 warning: unused workspace dependency `flutter_rust_bridge`
-   --> Cargo.toml:101:1
+   --> Cargo.toml:103:1
     |
-101 | flutter_rust_bridge = "=2.13.0"
+103 | flutter_rust_bridge = "=2.13.0"
     | ^^^^^^^^^^^^^^^^^^^
     |
 help: consider removing the workspace dependency `flutter_rust_bridge`
 warning: unused workspace dependency `futures-util`
-  --> Cargo.toml:75:1
+  --> Cargo.toml:77:1
    |
-75 | futures-util = "0.3"
+77 | futures-util = "0.3"
    | ^^^^^^^^^^^^
    |
 help: consider removing the workspace dependency `futures-util`
 warning: unused workspace dependency `goblin`
-  --> Cargo.toml:76:1
+  --> Cargo.toml:78:1
    |
-76 | goblin = "0.10"
+78 | goblin = "0.10"
    | ^^^^^^
    |
 help: consider removing the workspace dependency `goblin`
 warning: unused workspace dependency `iced-x86`
-  --> Cargo.toml:78:1
+  --> Cargo.toml:80:1
    |
-78 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+80 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
    | ^^^^^^^^
    |
 help: consider removing the workspace dependency `iced-x86`
 warning: unused workspace dependency `petgraph`
-  --> Cargo.toml:84:1
+  --> Cargo.toml:86:1
    |
-84 | petgraph = "0.8"
+86 | petgraph = "0.8"
    | ^^^^^^^^
    |
 help: consider removing the workspace dependency `petgraph`
 warning: unused field `description` in `workspace.package`
-  --> Cargo.toml:47:1
+  --> Cargo.toml:48:1
    |
-47 | description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verif...
+48 | description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verif...
    | ^^^^^^^^^^^
    |
    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
 help: consider removing the field `workspace.package.description`
 warning: workspace (manifest) generated 7 warnings
-    Finished `test` profile [optimized] target(s) in 0.27s
+   Compiling simdutf8 v0.1.5
+   Compiling syn v3.0.10
+   Compiling munge_macro v0.4.7
+   Compiling windows-sys v0.61.2
+   Compiling smallvec v1.16.7
+   Compiling bitflags v2.13.2
+   Compiling rusqlite v0.44.0
+   Compiling munge v0.4.7
+   Compiling tempfile v3.27.0
+   Compiling ptr_meta_derive v0.3.2
+   Compiling serde_derive v1.0.230
+   Compiling bytecheck_derive v0.8.3
+   Compiling thiserror-impl v2.0.21
+   Compiling rkyv_derive v0.8.18
+   Compiling ptr_meta v0.3.2
+   Compiling rancor v0.1.3
+   Compiling bytecheck v0.8.3
+   Compiling rend v0.5.4
+   Compiling thiserror v2.0.21
+   Compiling serde v1.0.230
+   Compiling chrono v0.4.46
+   Compiling qat-sandbox v2.7.0 (<local path>)
+   Compiling rkyv v0.8.18
+   Compiling qat-ledger v2.7.0 (<local path>)
+   Compiling qat-aegis v2.7.0 (<local path>)
+    Finished `test` profile [optimized] target(s) in 17.38s
      Running unittests src\lib.rs (target\debug\build\qat-aegis/c85b93fc8287c6fe\out\qat_aegis-c85b93fc8287c6fe.exe)
      Running unittests src\bin\aegis-fixture.rs (target\debug\build\qat-aegis/c6a8652a44a62d63\out\aegis_fixture-c6a8652a44a62d63.exe)
      Running tests\aegis_run.rs (target\debug\build\qat-aegis/bdf9c2f0ed876f3c\out\aegis_run-bdf9c2f0ed876f3c.exe)

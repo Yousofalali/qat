@@ -33,6 +33,7 @@ members = [
     "crates/qat-aegis",
     "crates/qat-probe",
     "crates/qat-oracle",
+    "crates/qat-provenance",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
@@ -64,6 +65,7 @@ qat-rsi = { path = "crates/qat-rsi" }
 qat-cybernetics = { path = "crates/qat-cybernetics" }
 qat-sandbox = { path = "crates/qat-sandbox" }
 qat-aegis = { path = "crates/qat-aegis" }
+qat-provenance = { path = "crates/qat-provenance" }
 anyhow = "1.0"
 async-trait = "0.1"
 base64 = "0.22"

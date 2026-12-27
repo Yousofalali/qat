@@ -3,10 +3,10 @@
   "algorithm": "ed25519",
   "keyId": "ed25519-beb2eae4d5a531ce",
   "receipt": {
-    "sha256": "4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3",
-    "size": 5906,
+    "sha256": "841b3be5f540a49c491b652dbaa25b3b0d68cdc0fed0bd3c0ed707757c7c7cf9",
+    "size": 5917,
     "path": "receipts/sandbox.tests.json"
   },
-  "signedAt": "2026-12-27T06:21:26.304Z",
-  "signature": "BeJkwndOR8G2bpb_9hEDx3b-ITmO6Miwr1w5crSyCIGRrAWpiYwtN-Q6w4Uh_dInR8cxENQBwbeWLqHiwVBeAA"
+  "signedAt": "2026-12-27T06:49:05.399Z",
+  "signature": "NOW4Vo96cDi5UqzE-V9iICNgNDvxDfcbPNs6DBmCHZVpRGI8PICZVsx-Q0UzDYpRTgriwxZXPXzwGDf_QDikBg"
 }

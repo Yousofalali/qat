@@ -1,6 +1,6 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-27T06:21:26.305Z",
+  "updated_at_utc": "2026-12-27T06:49:05.400Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
@@ -15,8 +15,8 @@
     "stage": "QAT v2.7.0 release; PR #84 authorization binding, PR #85 Windows kernel memory ceiling + signed sandbox check, PR #86 opsec scrub/nextgen triage; evidence bundle anchored at the v2.7.0 release commit",
     "latest_tagged_release": "v2.7.0",
     "aegis_in_latest_tag": true,
-    "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
-    "source_tree_sha256": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
+    "commit": "f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a",
+    "source_tree_sha256": "1bef26786884733655f8938d0eebedc50c54e3dacbc073787c2cf81d3e678a79"
   },
   "verification": {
     "aegis_tests": {
@@ -50,17 +50,17 @@
     "evidence_bundle": {
       "checks": 7,
       "claims": 6,
-      "manifest_sha256": "dd4c7ed6c214e2fd2e5abae88c85effc30a1afc5dc479a8dfee912e5e5f81166",
+      "manifest_sha256": "e16f548a803cb8e97dfdd28be04ce90a6ed5a21fff2e70dd55ad4f36c677311c",
       "key_id": "ed25519-beb2eae4d5a531ce",
       "anchored": true,
       "receipt_ids": [
-        "vr-GDDX8MHGAM0NQNMW7FTXECDFYR",
-        "vr-FMMQ6S26QZ30G6QS6Q7CY7VV8M",
-        "vr-8PQ2QDDPHSG9E63NN0BCM7S3EC",
-        "vr-NKY8H2N8ZF3MEFC5KSETGXJFH0",
-        "vr-92RBMQ1WXZ24V3ESR3PQDFY4YR",
-        "vr-EEY4AC2ZE82JZ22X02D9JEFVXW",
-        "vr-VXECZ4VK8V4V10VVQ4S7TKTFQG"
+        "vr-MVD2QHXE3TGXYHWX4CE9MC91Z0",
+        "vr-VMEN7GWW98PBSN7HPWFWF1R77W",
+        "vr-EB2Y6DK71NK4XT2RYQ4N94VCRM",
+        "vr-44DS6BKZPFMR2DCN93PXW7CEGG",
+        "vr-94BBFVF2M5ZHE6M7K6AX1H4MAM",
+        "vr-93DDN8F0T55SFQ9ZABHCS1P82C",
+        "vr-P0DPB0T29PFS8KDYS6C7WC35V4"
       ],
       "gate": "PASS",
       "anchored_by": "qat-release-2027.pub"

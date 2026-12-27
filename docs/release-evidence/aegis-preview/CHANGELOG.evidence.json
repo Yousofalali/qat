@@ -7,10 +7,10 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T06:21:26.305Z",
+  "generatedAt": "2026-12-27T06:49:05.400Z",
   "git": {
-    "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
-    "branch": "release/v2.7.0",
+    "commit": "f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a",
+    "branch": "feat/plugin-provenance",
     "dirty": false
   },
   "policy": {
@@ -140,7 +140,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac"
+          "sha256": "f90156680641df07c1beca9c4025040fd94069926dfb237548b9f63a15dd221d"
         }
       ]
     },
@@ -257,7 +257,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1"
+          "sha256": "fd98166db3a24571139b9e5897e82992dcad305ddbf6fb0271349ff0eafd6ed4"
         }
       ]
     },
@@ -319,7 +319,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267"
+          "sha256": "9fb049b50e74b0a814a62c72a776f6eb567d0103a9c0d4c7786a79fe8cc23ed9"
         }
       ]
     },
@@ -436,7 +436,7 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f"
+          "sha256": "8e5769f2a2df672164d74cb46977ebaf8d96e04b848e216926c6b186b2d47036"
         }
       ]
     },
@@ -571,7 +571,7 @@
         {
           "check": "aegis.bundle.bound",
           "path": "receipts/aegis.bundle.bound.json",
-          "sha256": "db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7"
+          "sha256": "cce68877329295728b76313e68f4610bb0bb5daf102e36b16b3575af44d31d71"
         }
       ]
     },
@@ -652,7 +652,7 @@
         {
           "check": "sandbox.tests",
           "path": "receipts/sandbox.tests.json",
-          "sha256": "4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3"
+          "sha256": "841b3be5f540a49c491b652dbaa25b3b0d68cdc0fed0bd3c0ed707757c7c7cf9"
         }
       ]
     }
@@ -664,12 +664,12 @@
       "size": 4059
     },
     "README.md": {
-      "sha256": "b92b8ad0b58f36ee13fc0ce19e7c843851abb2b403fd7135f882f42d8a6ac5b7",
-      "size": 12841
+      "sha256": "637d40ecf19de155496b5c590ab9222b4c2b15cdbf757fac525cefebe206fd20",
+      "size": 12849
     },
     "VERIFICATION.md": {
-      "sha256": "8dac010e0671ef6348b25bcad6687ca94703d7af58cff6ec5cfdb21ad267c23c",
-      "size": 12217
+      "sha256": "205b3462877b845ee7bb860a1b4906edc97bee4ad717342f76110c93c9e29551",
+      "size": 12225
     },
     "VERIFY.md": {
       "sha256": "049b59ac71740d6b2af825e43ff87150ea7e50208e7b192caa3a7eb05c1b29f7",

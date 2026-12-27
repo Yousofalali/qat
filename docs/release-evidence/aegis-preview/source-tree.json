@@ -19,13 +19,13 @@
   "entries": [
     {
       "path": "Cargo.lock",
-      "sha256": "5f53d1b7351593d2ede63aab63d5d3e1aaaec7c13d5a539c01bf646adc898ac3",
-      "size": 116320
+      "sha256": "2220e0e362ceb96c58100c381ec3425fd4967d13eadb72ecaa875523c8efac3d",
+      "size": 116540
     },
     {
       "path": "Cargo.toml",
-      "sha256": "e221b2eb773f655d95f9d671b9d7a08c08972fca2088af69823d58009421f153",
-      "size": 4251
+      "sha256": "d7e9168698a9e7a5a5d0d006902c42ade12ff38b62538dd3edbc9dfdba53b0d1",
+      "size": 4332
     },
     {
       "path": "changes/unreleased/aegis.json",
@@ -368,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
+  "digest": "1bef26786884733655f8938d0eebedc50c54e3dacbc073787c2cf81d3e678a79"
 }

@@ -2172,6 +2172,7 @@ dependencies = [
  "qat-exec",
  "qat-flow",
  "qat-immunity",
+ "qat-provenance",
  "qat-quorum",
  "rand 0.8.8",
  "reqwest",
@@ -2398,6 +2399,21 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
+]
+
+[[package]]
+name = "qat-provenance"
+version = "2.7.0"
+dependencies = [
+ "chrono",
+ "ed25519-dalek",
+ "hex",
+ "rand 0.8.8",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
