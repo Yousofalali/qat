@@ -1,13 +1,13 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "description": "Open Agent Flight Recorder CLI",
   "homepage": "https://qat.steadywrk.app",
   "license": "Apache-2.0",
   "depends": "extras/vcredist2022",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/Yousofalali/qat/releases/download/v2.5.1/qat-v2.5.1-windows-x64.zip",
-      "hash": "84d7a89d9fbed00636fd1dad537fd722d97b090bc46ca46b492151f6eaff1313",
+      "url": "https://github.com/Yousofalali/qat/releases/download/v2.6.0/qat-v2.6.0-windows-x64.zip",
+      "hash": "b72af0d37ef9f02001c31c847246ea832103d0355e2d88cae376536a53323cfb",
       "extract_dir": "qat"
     }
   },

@@ -308,7 +308,11 @@ Treat these as **blocking checklist items** before flipping the repo public / pu
 6. **Staged HUD is the UI agent's final build only as of 17:38.** If the UI changes again,
    re-run `package-release.ps1` (the manifest records `built_utc`/`source_commit`; `source_dirty`
    is true for local staging because the worktree had uncommitted changes). CI builds from a
-   clean tag checkout (`source_dirty=false`).
+   clean tag checkout, but the Flutter Windows build regenerates
+   `app/windows/flutter/generated_plugin_registrant.cc`, `generated_plugin_registrant.h` and
+   `generated_plugins.cmake` in the checkout. The v2.6.0 Windows manifest therefore records
+   `source_dirty: true` with exactly those three files in `source_changes`; the recorded
+   `source_commit` is the tag commit (`0839ff8`) and the shipped `qat.exe` reports `qat 2.6.0`.
 7. **Untested installer execution.** `qat.iss` compiled with ISCC 6.7.4 (0 errors) but was not
    executed silently on this host because its `[Code]` writes the real user PATH; the PATH
    add/remove logic is compile-checked only. `install.ps1` was executed end-to-end in a temp
@@ -395,7 +399,9 @@ build manifest under `.state/`.
       `licenses/rust-crates.txt`, `licenses/onnxruntime-ThirdPartyNotices.txt`,
       `tools/zword.THIRD-PARTY-NOTICES.txt` or `packaging/zword/…`); re-stage so
       `manifest.json.notice_gaps` is `[]`; update `THIRD_PARTY_NOTICES.md` hashes.
-- [ ] Final HUD build staged and hashes reviewed; `source_dirty=false` in CI.
+- [ ] Final HUD build staged and hashes reviewed; review `source_dirty`/`source_changes` in the
+      Windows manifest (the Flutter build regenerates three plugin-registrant files; v2.6.0
+      recorded `source_dirty=true` with those files listed).
 - [ ] Linux job green on a Linux runner (tar/deb/AppImage); Linux `install.sh` tested there;
       document first-run evidence and fix any `Depends`/appimagetool issues.
 - [ ] Clean Windows 10 1903+/11 VM: setup exe install → HUD launch → CLI doctor → uninstall →
