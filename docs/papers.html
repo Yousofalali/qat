@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT Papers — papers &amp; working papers on verifiable agent evidence</title>
+<meta name="description" content="QAT papers and working papers: offline-verifiable receipts for autonomous agent actions, the Aegis white paper, the Sijill wire-format draft, frontier stack, battlefield triage and challenge papers. HTML, PDF, source and BibTeX." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04090e" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="QAT Papers — read the argument, recompute the evidence" />
+<meta property="og:description" content="Open working papers on proof-of-effect receipts, the Sijill wire format, and the agent-evidence frontier. HTML, PDF, source and BibTeX." />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:url" content="https://yousofalali.github.io/qat/papers.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="QAT Papers — read the argument, recompute the evidence" />
+<meta name="twitter:description" content="Open working papers on verifiable agent evidence: receipts, proof-of-effect, Sijill, the frontier stack and the battlefield." />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "QAT Papers",
+  "url": "https://yousofalali.github.io/qat/papers.html",
+  "description": "QAT papers and working papers on verifiable agent evidence.",
+  "author": { "@type": "Person", "name": "Yousof Almalkawi", "affiliation": { "@type": "Organization", "name": "STEADYWORK" } },
+  "publisher": { "@type": "Organization", "name": "STEADYWORK", "url": "https://steadywrk.app/" }
+}
+</script>
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<link rel="alternate" type="application/atom+xml" title="QAT updates" href="feed.xml" />
+<style>
+:root { --bg:#04090e; --bg2:#07131b; --panel:rgba(10,25,34,.78); --line:rgba(120,170,180,.18); --gold:#e9c178; --cyan:#74d9d2; --ink:#f0ebde; --muted:#a9b9bf; --faint:#738890; --display:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 85% -5%, rgba(116,217,210,.11), transparent 60%), var(--bg); font:17px/1.72 var(--display); -webkit-font-smoothing:antialiased; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+header.top { border-bottom:1px solid var(--line); background:rgba(4,9,14,.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+.bar { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); }
+.brand img { width:28px; height:28px; }
+.brand b { font:700 19px/1 Georgia,serif; letter-spacing:.05em; }
+.brand small { color:var(--faint); font:10px/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+nav.top { display:flex; gap:18px; font:12px/1.4 var(--mono); letter-spacing:.05em; }
+nav.top a { color:var(--muted); }
+nav.top a:hover { color:var(--ink); }
+.cover { padding:68px 0 36px; border-bottom:1px solid var(--line); }
+.kicker { font:11px/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+.cover h1 { font:400 clamp(42px,5.6vw,76px)/1 var(--display); letter-spacing:-.02em; margin:18px 0 18px; max-width:980px; }
+.cover .sub { font:italic 26px/1.35 var(--display); color:var(--cyan); margin:0 0 22px; }
+.cover .meta { color:var(--muted); font:13px/1.7 var(--mono); margin:0; }
+.cover .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.cta { display:inline-flex; padding:11px 16px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font:12px/1 var(--mono); }
+.cta:hover { border-color:rgba(116,217,210,.6); text-decoration:none; }
+.cta.gold { background:linear-gradient(180deg,#f1d08d,#d9ad62); color:#1a140a; border-color:rgba(255,255,255,.18); }
+main { padding:44px 0 80px; }
+section { margin:0 0 54px; }
+h2 { font:400 clamp(30px,3.6vw,44px)/1.12 var(--display); margin:0 0 14px; letter-spacing:-.015em; }
+h3 { font:400 25px/1.25 var(--display); margin:0 0 8px; }
+.lede { color:#cfd8da; max-width:820px; margin:0 0 24px; }
+.small { color:var(--muted); font:13px/1.65 var(--sans); }
+.featured { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.card { border:1px solid var(--line); border-radius:14px; padding:22px 22px 18px; background:linear-gradient(180deg, rgba(10,25,34,.82), rgba(6,15,22,.82)); display:flex; flex-direction:column; gap:8px; }
+.card.gold { border-color:rgba(233,193,120,.32); }
+.pill { display:inline-block; align-self:flex-start; font:10.5px/1.4 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); border:1px solid rgba(233,193,120,.32); padding:4px 8px; border-radius:999px; margin-bottom:4px; }
+.card h3 a { color:var(--ink); }
+.card p { margin:0; color:#cdd6d8; font-size:15.5px; line-height:1.65; }
+.links { display:flex; flex-wrap:wrap; gap:12px; margin-top:auto; padding-top:14px; font:12px/1.4 var(--mono); }
+.links a { color:var(--cyan); }
+.statusline { font:12px/1.55 var(--mono); color:var(--muted); margin:2px 0 0; }
+.papers { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:rgba(7,17,24,.66); }
+.paper { display:grid; grid-template-columns:150px minmax(0,1fr); gap:22px; padding:24px; border-bottom:1px solid var(--line); }
+.paper:last-child { border-bottom:0; }
+.paper .kind { font:11px/1.5 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); padding-top:5px; }
+.paper h3 { font-size:24px; line-height:1.25; }
+.paper h3 a { color:var(--ink); }
+.paper p { margin:6px 0 6px; color:#cbd5d8; font-size:15.5px; }
+.paper .links { padding-top:6px; }
+.callout { border:1px solid rgba(233,193,120,.32); border-radius:14px; padding:20px 22px; background:rgba(20,17,9,.42); color:#e9e2d3; }
+.callout strong { color:var(--gold); }
+pre { background:#02070b; border:1px solid var(--line); border-radius:12px; padding:18px; overflow:auto; margin:16px 0; }
+pre code { font:12.5px/1.6 var(--mono); color:#cfe8e5; }
+code { font:13px/1.5 var(--mono); background:rgba(116,217,210,.08); border:1px solid rgba(116,217,210,.16); border-radius:5px; padding:2px 5px; color:#c6f2ee; }
+.notes { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.notes li { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:14px; align-items:baseline; padding:11px 2px; border-bottom:1px solid var(--line); }
+.notes .n { font:12px/1.4 var(--mono); color:var(--gold); }
+.notes a { color:var(--ink); }
+.notes .tag { font:11px/1.4 var(--mono); color:var(--faint); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.panel { border:1px solid var(--line); border-radius:14px; padding:22px; background:rgba(7,17,24,.62); }
+.panel h3 { font-size:21px; margin-bottom:8px; }
+footer { border-top:1px solid var(--line); padding:28px 0 46px; color:var(--faint); font:13px/1.7 var(--sans); }
+footer a { color:var(--muted); }
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:18px; }
+@media (max-width:900px) { .featured { grid-template-columns:1fr; } .two { grid-template-columns:1fr; } .paper { grid-template-columns:1fr; gap:8px; } nav.top { display:none; } }
+@media (max-width:640px) { body { font-size:16px; } .wrap { padding:0 16px; } .cover { padding-top:44px; } .cover .sub { font-size:21px; } .notes li { grid-template-columns:34px minmax(0,1fr); } .notes .tag { display:none; } }
+@media print { body { background:#fff; color:#111; } header.top, footer, .cover .actions { display:none; } a { color:#111; text-decoration:underline; } .card, .papers, .panel, .callout { background:#fff; border-color:#bbb; } .card p, .paper p, .lede, .small, .statusline { color:#222; } .pill, .paper .kind, .kicker, .notes .n { color:#6b4d12; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="papers.html"><img src="assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>PAPERS</small></span></a>
+    <nav class="top" aria-label="Primary">
+      <a href="papers.html">Papers</a>
+      <a href="accreditation.html">Verification register</a>
+      <a href="aegis.html">Proof Theatre</a>
+      <a href="AEGIS_CLAIMS.md">Claim ledger</a>
+      <a href="https://github.com/Yousofalali/qat">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <section class="cover">
+    <p class="kicker">QAT PAPERS · OPEN WORKING PAPERS · AQABA, JORDAN</p>
+    <h1>Read the argument.<br />Recompute the evidence.</h1>
+    <p class="sub">Papers on receipts, proof-of-effect and the agent-evidence frontier.</p>
+    <p class="meta">Published 27 December 2026 · Yousof Almalkawi · STEADYWORK<br />HTML, PDF, source and BibTeX for every paper. Open for review and attack.</p>
+    <div class="actions">
+      <a class="cta gold" href="#papers">Browse the papers ↓</a>
+      <a class="cta" href="papers/CITATIONS.bib">BibTeX ↗</a>
+      <a class="cta" href="accreditation.html">Verification register ↗</a>
+      <a class="cta" href="https://doi.org/10.5281/zenodo.25463794">Software DOI ↗</a>
+    </div>
+  </section>
+
+  <main>
+    <section id="start">
+      <h2>Start here</h2>
+      <p class="lede">Three entry points: the argument for offline-verifiable receipts, the Aegis proof-of-effect white paper, and the wire-format draft that specifies what is actually implemented and what is still proposed.</p>
+      <div class="featured">
+        <article class="card gold">
+          <span class="pill">Core paper · draft</span>
+          <h3><a href="papers/qat-flight-recorder-2026.html">QAT: Offline-Verifiable Receipts for Autonomous Agent Actions</a></h3>
+          <p class="statusline">Working paper v0.1 · 20 December 2026 · not peer reviewed · no paper DOI</p>
+          <p>The design and trust boundaries of QAT: signed scopes, a deterministic decision core, an Ed25519-signed BLAKE3/SHA-256 ledger, offline-verifiable bundles, first-party measurements and five falsifiable propositions.</p>
+          <div class="links"><a href="papers/qat-flight-recorder-2026.html">Read HTML</a><a href="papers/qat-flight-recorder-2026.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/paper/qat-flight-recorder-2026.md">Source</a></div>
+        </article>
+        <article class="card gold">
+          <span class="pill">White paper · preview</span>
+          <h3><a href="papers/qat-aegis-whitepaper.html">QAT Aegis — The Evidence Layer for the Agent Economy</a></h3>
+          <p class="statusline">White paper v1.0 · 27 December 2026 · research preview · not an audit</p>
+          <p>Effect transactions, browser verification, signed human finality, composition, AI red-team claim receipts, and an explicit line between what is built and what is roadmap.</p>
+          <div class="links"><a href="papers/qat-aegis-whitepaper.html">Read HTML</a><a href="papers/qat-aegis-whitepaper.pdf">PDF</a><a href="whitepaper.html">Designed page</a></div>
+        </article>
+        <article class="card">
+          <span class="pill">Wire-format draft</span>
+          <h3><a href="papers/draft-almalkawi-qat-sijill-01.html">Sijill Proof Wire Format — qat-sijill/1 and proposed qat-sijill/2 suites</a></h3>
+          <p class="statusline">Individual draft · 27 December 2026 · not an IETF submission · not adopted</p>
+          <p>The implemented qat-sijill/1 format, plus clearly labelled proposals for post-quantum suites, authorization binding, retention attestation and adversarial vectors.</p>
+          <div class="links"><a href="papers/draft-almalkawi-qat-sijill-01.html">Read HTML</a><a href="papers/draft-almalkawi-qat-sijill-01.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-almalkawi-qat-sijill-01.md">Source</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="papers">
+      <h2>Published papers &amp; reports</h2>
+      <p class="lede">Every item is published here with a stable HTML page, a PDF, the Markdown source and a BibTeX entry. Each carries its own status line. The papers are working papers, drafts or reports — journal peer review and paper DOIs are not claimed.</p>
+      <div class="papers">
+        <article class="paper">
+          <div class="kind">White paper</div>
+          <div>
+            <h3><a href="papers/qat-aegis-whitepaper.html">QAT Aegis — The Evidence Layer for the Agent Economy</a></h3>
+            <p>From vendor assertions to recomputable evidence for machine actions: effect transactions, browser verification, signed human finality, multi-agent composition, AI red-team claim receipts and what remains roadmap.</p>
+            <p class="statusline">White paper v1.0 · preview · 27 December 2026</p>
+            <div class="links"><a href="papers/qat-aegis-whitepaper.html">HTML</a><a href="papers/qat-aegis-whitepaper.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/WHITEPAPER.md">Source</a><a href="whitepaper.html">Designed page</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Working paper</div>
+          <div>
+            <h3><a href="papers/qat-flight-recorder-2026.html">QAT: Offline-Verifiable Receipts for Autonomous Agent Actions</a></h3>
+            <p>Signed scopes, a deterministic T0 decision core, an Ed25519-signed BLAKE3/SHA-256 chain and parent DAG, and a portable .qat-proof bundle; the format, trust boundaries, five propositions and one-host measurements.</p>
+            <p class="statusline">Draft v0.1 · 20 December 2026 · not peer reviewed · not submitted · author maintains QAT</p>
+            <div class="links"><a href="papers/qat-flight-recorder-2026.html">HTML</a><a href="papers/qat-flight-recorder-2026.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/paper/qat-flight-recorder-2026.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Individual draft</div>
+          <div>
+            <h3><a href="papers/draft-almalkawi-qat-sijill-01.html">Sijill Proof Wire Format — qat-sijill/1 and Proposed qat-sijill/2 Suites</a></h3>
+            <p>Wire format, canonical JSON, content addressing, Ed25519, parent-DAG anchors and offline verification; proposed hybrid and CNSA-aligned post-quantum suites, authorization binding and retention attestation are labelled as proposals.</p>
+            <p class="statusline">Personal draft · 27 December 2026 · not an IETF submission · no working-group adoption · no IANA action</p>
+            <div class="links"><a href="papers/draft-almalkawi-qat-sijill-01.html">HTML</a><a href="papers/draft-almalkawi-qat-sijill-01.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-almalkawi-qat-sijill-01.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Technical report</div>
+          <div>
+            <h3><a href="papers/qat-frontier-stack.html">QAT Frontier Stack — architecture and gap register</a></h3>
+            <p>The capability register behind the Aegis roadmap: authorization binding, causal chains, taint, DPoP, TEE/zkVM, post-quantum signatures and retention, each marked implemented, prototype, proposal or blocked.</p>
+            <p class="statusline">Working design agenda · 27 December 2026 · implementation status labelled per item</p>
+            <div class="links"><a href="papers/qat-frontier-stack.html">HTML</a><a href="papers/qat-frontier-stack.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/FRONTIER_STACK.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Research summary</div>
+          <div>
+            <h3><a href="papers/qat-battlefield-triage.html">The Battlefield — what shipped, what is preview, and what is still missing</a></h3>
+            <p>A sourced map of late-2026 agent identity, gateway, runtime-control, audit and receipt activity at large vendors and standards bodies — and where an offline recomputable effect receipt fits.</p>
+            <p class="statusline">Public research summary · 27 December 2026 · third-party status as of access date · not hands-on evaluation</p>
+            <div class="links"><a href="papers/qat-battlefield-triage.html">HTML</a><a href="papers/qat-battlefield-triage.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/BATTLEFIELD.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Research memo</div>
+          <div>
+            <h3><a href="papers/qat-bigcorp-battlefield-research.html">The big-corp agent-evidence battlefield (late 2026 and 2027 triage)</a></h3>
+            <p>The long-form memo behind the summary: status labels (GA, beta, preview, announced, draft, unproven), source links, and explicit unknowns for the large-vendor agent-evidence landscape.</p>
+            <p class="statusline">Sourced research memo · 27 December 2026 · 88 sources · not a hands-on evaluation or procurement review</p>
+            <div class="links"><a href="papers/qat-bigcorp-battlefield-research.html">HTML</a><a href="papers/qat-bigcorp-battlefield-research.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/research/14-bigcorp-battlefield.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Position paper</div>
+          <div>
+            <h3><a href="papers/qat-wag-passport-challenge.html">The “WAG + Passport = Half a System” Challenge</a></h3>
+            <p>Call-time authorization is not post-execution evidence. Definitions of the IETF Workload Authorization Grant and Agent Passport drafts, the object an offline receipt must add, and a rubric in which QAT's own C1 is partial.</p>
+            <p class="statusline">Draft challenge · 27 December 2026 · not posted · no vendor contacted</p>
+            <div class="links"><a href="papers/qat-wag-passport-challenge.html">HTML</a><a href="papers/qat-wag-passport-challenge.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/launch/WAG_PASSPORT_CHALLENGE.md">Source</a></div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="kind">Strategy paper</div>
+          <div>
+            <h3><a href="papers/qat-untouchable-2027.html">The “Untouchable” 2027 Upgrade — structurally hard to displace, not unhackable</a></h3> <!-- claims:ignore -->
+            <p>What makes an evidence standard hard to displace: open verifiers, signed authorization binding, independent implementation and published falsifiers. A plan, not an announcement.</p>
+            <p class="statusline">Owner-facing synthesis · 27 December 2026 · not an announcement, commitment or accreditation</p>
+            <div class="links"><a href="papers/qat-untouchable-2027.html">HTML</a><a href="papers/qat-untouchable-2027.pdf">PDF</a><a href="https://github.com/Yousofalali/qat/blob/main/docs/launch/UNTOUCHABLE_2027.md">Source</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="cite">
+      <h2>Cite</h2>
+      <div class="two">
+        <div class="panel">
+          <h3>Software archive</h3>
+          <p class="small">QAT v2.4.0 is archived on Zenodo. The DOI below identifies that software release — not any paper on this page.</p>
+<pre><code>@misc{qatsoftware2026,
+  author = {{Al-Malkawi}, Yousof and {QAT Project Contributors}},
+  title = {QAT (قَطّ): The Open Agent Flight Recorder},
+  year = {2026},
+  version = {2.4.0},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25463794},
+  url = {https://doi.org/10.5281/zenodo.25463794}
+}</code></pre>
+          <p class="small"><a href="https://doi.org/10.5281/zenodo.25463794">Open the Zenodo record ↗</a></p>
+        </div>
+        <div class="panel">
+          <h3>Core working paper</h3>
+          <p class="small">No paper DOI or arXiv ID exists yet. Cite the published HTML/PDF URL and the repository; a DOI will be added only after a real deposit.</p>
+<pre><code>@misc{qatflightrecorder2026,
+  author = {Almalkawi, Yousof},
+  title = {QAT: Offline-Verifiable Receipts for
+           Autonomous Agent Actions},
+  year = {2026},
+  howpublished = {QAT working paper draft v0.1},
+  url = {https://yousofalali.github.io/qat/papers/qat-flight-recorder-2026.html},
+  note = {Not peer reviewed; no DOI}
+}</code></pre>
+          <p class="small"><a href="papers/CITATIONS.bib">All BibTeX entries ↗</a> · <a href="https://github.com/Yousofalali/qat/blob/main/CITATION.cff">CITATION.cff ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="research">
+      <h2>Research notes</h2>
+      <p class="lede">The working notes behind the papers: sources, failure modes, competitive teardowns and design options. They are published for transparency, not as peer-reviewed findings. Several are deliberately rough.</p>
+      <ul class="notes">
+        <li><span class="n">01</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/01-frontier-cryptography-and-receipts.md">Frontier Cryptography and Agent Receipts</a></span><span class="tag">working note</span></li>
+        <li><span class="n">02</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/02-sandbox-replay-blackbox.md">Sandbox, Blackbox, and Time-Travel Replay</a></span><span class="tag">working note</span></li>
+        <li><span class="n">03</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/03-verification-and-changelog-engine.md">Verification and Changelog Engine</a></span><span class="tag">working note</span></li>
+        <li><span class="n">04</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/04-agent-security-and-mcp-fuzzing.md">Agent Security, MCP Fuzzing, and AI Control</a></span><span class="tag">working note</span></li>
+        <li><span class="n">05</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/05-local-shiny-hunt.md">Local shiny hunt: unmerged QAT assets, tests, designs and dead ends</a></span><span class="tag">working note</span></li>
+        <li><span class="n">06</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/06-strategy-and-moat.md">QAT Strategy &amp; Moat — The Recourse Layer for Agent Actions</a></span><span class="tag">working note</span></li>
+        <li><span class="n">07</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/07-sandbagging-audit.md">Sandbagging / deception audit: Claude's QAT mission</a></span><span class="tag">working note</span></li>
+        <li><span class="n">08</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md">QAT Aegis — adversarial red-team report</a></span><span class="tag">red team · published</span></li>
+        <li><span class="n">08b</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md">QAT Aegis — red-team remediation status</a></span><span class="tag">remediation · published</span></li>
+        <li><span class="n">09</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/09-time-skipping-techniques.md">Time-Skipping Techniques: cross-domain imports for agent trust, containment and finality</a></span><span class="tag">working note</span></li>
+        <li><span class="n">10</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/10-repo-hunt.md">Repo hunt and competitive teardown</a></span><span class="tag">working note</span></li>
+        <li><span class="n">11</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md">Pliny the Liberator: liberation, evidence, and what QAT should build</a></span><span class="tag">working note</span></li>
+        <li><span class="n">12</span><span><a href="https://github.com/Yousofalali/qat/blob/main/research/12-maha-teardown.md">Maha Strategies governance architecture — teardown and QAT delta</a></span><span class="tag">working note</span></li>
+        <li><span class="n">14</span><span><a href="papers/qat-bigcorp-battlefield-research.html">The big-corp agent-evidence battlefield (late 2026 and 2027 triage)</a></span><span class="tag">paper · PDF above</span></li>
+      </ul>
+    </section>
+
+    <section id="also">
+      <h2>Also read</h2>
+      <div class="two">
+        <div class="panel">
+          <h3>Verify the work</h3>
+          <p class="small"><a href="accreditation.html">Verification &amp; accreditation register</a> — what is verified, by which check, and what external accreditation does not exist. <a href="AEGIS_CLAIMS.md">Aegis claim ledger</a> and <a href="CLAIMS.md">core claim ledger</a>.</p>
+          <p class="small"><a href="aegis.html">Proof Theatre</a> · <a href="aegis-attack-range.html">25-case attack range</a> · <a href="verify-receipt.html">Drop-any-receipt verifier</a> · <a href="verify.html">Browser verifier</a> · <a href="RELEASE_EVIDENCE.md">Signed release evidence</a>.</p>
+        </div>
+        <div class="panel">
+          <h3>Read the story</h3>
+          <p class="small"><a href="WHY_QAT.md">Why QAT</a> · <a href="AEGIS.md">Aegis architecture</a> · <a href="AUTH_BINDING.md">Authorization binding (optional preview)</a> · <a href="COMMAND_RECONCILIATION.md">Command reconciliation</a> · <a href="launch/HERITAGE_HEROISM.md">Heritage &amp; heroism</a> · <a href="https://github.com/Yousofalali/qat">Repository</a>.</p>
+          <p class="small">Published from Aqaba, Jordan. Open source under Apache-2.0 with the repository's documented carve-outs.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap foot">
+    <div>QAT · قَطّ — Intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWORK</div>
+    <div><a href="papers.html">Papers</a> · <a href="accreditation.html">Verification</a> · <a href="AEGIS_CLAIMS.md">Claims</a> · <a href="status.json">status.json</a> · <a href="feed.xml">Updates</a> · <a href="https://github.com/Yousofalali/qat">GitHub</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
+  </div>
+</footer>
+</body>
+</html>

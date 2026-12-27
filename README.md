@@ -11,9 +11,26 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-blue?style=flat-square" /></a> <!-- claims:ignore -->
-  <a href="docs/QUICKSTART.md"><img alt="Windows 11 x64 verified" src="https://img.shields.io/badge/Windows%2011%20x64-verified-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Yousofalali/qat/actions/workflows/ci.yml/badge.svg?branch=main" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Yousofalali/qat?include_prereleases&amp;style=flat-square" /></a> <!-- claims:ignore -->
   <a href="https://doi.org/10.5281/zenodo.25463794"><img alt="DOI: 10.5281/zenodo.25463794" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25463794.svg" /></a> <!-- claims:ignore -->
+</p>
+
+<p align="center">
+  <a href="docs/AEGIS_CLAIMS.md"><img alt="Aegis tests: 48 passing" src="https://img.shields.io/badge/Aegis%20tests-48%20passing-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/AEGIS_CLAIMS.md"><img alt="Browser Lens: 40 checks" src="https://img.shields.io/badge/browser%20Lens-40%20checks-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/RELEASE_EVIDENCE.md"><img alt="Evidence: 6 signed checks, 5 claims" src="https://img.shields.io/badge/evidence-6%20signed%20checks%20%C2%B7%205%20claims-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/aegis-attack-range.html"><img alt="Attack range: 25 tamper attempts rejected (self-run)" src="https://img.shields.io/badge/attack%20range-25%20rejected%20%C2%B7%20self--run-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/accreditation.html"><img alt="Status: research preview, not audited" src="https://img.shields.io/badge/status-research%20preview%20%C2%B7%20not%20audited-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/QUICKSTART.md"><img alt="Windows 11 x64 verified" src="https://img.shields.io/badge/Windows%2011%20x64-verified-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
   <img alt="Languages: English and Arabic" src="https://img.shields.io/badge/language-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-6f42c1?style=flat-square" /> <!-- claims:ignore -->
+</p>
+
+<p align="center">
+  <a href="docs/accreditation.html"><strong>Verification &amp; accreditation register</strong></a> — what is verified, by which check, and what is not held ·
+  <a href="docs/papers.html"><strong>Papers library</strong></a> — papers, reports and research notes with HTML, PDF, source and BibTeX ·
+  <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a> ·
+  <a href="docs/feed.xml">Updates (Atom)</a> · <a href="docs/status.json">status.json</a>
 </p>
 
 <p align="center">
@@ -22,22 +39,22 @@
 
 ## Quick start
 
-**No install:** [open the live Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — replay the trial, recompute the proof, try to forge it.
+**No install:** [open the live Proof Theatre](https://yousofalali.github.io/qat/aegis.html) — replay the trial, recompute the proof, try to forge it.
 
 **Build the Aegis preview from source:**
 
 ```bash
 git clone https://github.com/Yousofalali/qat.git && cd qat
-git fetch https://github.com/gptdiamondsridge-gif/qat.git feat/aegis-omega
-git checkout FETCH_HEAD
 cargo run -p qat-cli -- aegis demo
 ```
 
-**First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows preview binaries are on the [releases page](https://github.com/gptdiamondsridge-gif/qat/releases).
+**First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows x64 Aegis preview binaries are on the [fork pre-releases](https://github.com/gptdiamondsridge-gif/qat/releases); the canonical stable release is [QAT v2.5.1](https://github.com/Yousofalali/qat/releases/tag/v2.5.1).
 
 **For AI agents and reviewers:** [AGENTS.md](AGENTS.md) is the machine-readable map of proof surfaces, verification commands, evidence boundaries and claim rules.
 
 > **A short-lived token proves a call was authorized. It expires. It does not prove what the agent touched.** The Aegis receipt records the observed trial effects, policy verdict, commit state and ledger proof in a bundle that remains offline-verifiable after the token is gone.
+
+> **Optional preview — hash-only authorization binding.** An Aegis receipt may optionally carry a signed `authorization` commitment: a SHA-256 digest of a WAG token or Agent Passport artifact, with optional unverified `action_id`/`issuer` metadata. Unbound bundles still verify with 14 checks; a bound receipt adds one `authorization-binding` check. Strict verifier flags `--require-auth-binding`, `--expect-auth-kind` and `--expect-auth-digest` can require a matching binding. This is a **hash commitment, not token validation** — no signature, issuer, audience, expiry, revocation, DPoP, nonce or issuer-pinning check, and not the full proposed profile. 48 Aegis tests on Windows (22 unit + 15 integration + 11 composition). Details and limits: [docs/AUTH_BINDING.md](docs/AUTH_BINDING.md).
 
 **Live compromise proof:** [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [36-second MP4](labs/claude-code-live-proof/media/claude-code-live-proof.mp4) · [GIF](labs/claude-code-live-proof/media/claude-code-live-proof.gif) — in a constrained local run, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call. The canary and workspace stayed unchanged, and the signed proof verified offline. A separately labelled fallback exercises the writes Claude did not attempt. **Scope:** this covers the wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools.
 
@@ -54,11 +71,11 @@ bundle a stranger can recompute.
 qat aegis demo
 ```
 
-**Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages.
+**Live preview (no install, nothing uploaded):** [Proof Theatre](https://yousofalali.github.io/qat/aegis.html) — canonical Pages.
 
-**Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
+**Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md) · [Papers library](docs/papers.html) · [Verification & accreditation register](docs/accreditation.html).
 
-**Proof room (preview surfaces, with their limits):** [25-case attack range and split-screen video](docs/aegis-attack-range.html) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Live Aegis HUD / readiness doctor](docs/AEGIS_HUD.md) · [Drop-any-agent-receipt verifier](docs/verify-receipt.html) · [Drop-in integrations](docs/INTEGRATIONS.md) · [Hermetic release verification](docs/HERMETIC.md) · [GitHub Action](docs/GITHUB_ACTION.md) · [Battlefield triage](docs/BATTLEFIELD.md) · [Frontier stack and gap register](docs/FRONTIER_STACK.md) · [AGENTS.md](AGENTS.md) · [Agent-native distribution](docs/AGENT_NATIVE_DISTRIBUTION.md) · [Visibility audit](docs/VISIBILITY_AUDIT.md).
+**Proof room (preview surfaces, with their limits):** [25-case attack range and split-screen video](docs/aegis-attack-range.html) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Live Aegis HUD / readiness doctor](docs/AEGIS_HUD.md) · [Optional authorization binding](docs/AUTH_BINDING.md) · [Drop-any-agent-receipt verifier](docs/verify-receipt.html) · [Drop-in integrations](docs/INTEGRATIONS.md) · [Hermetic release verification](docs/HERMETIC.md) · [GitHub Action](docs/GITHUB_ACTION.md) · [Battlefield triage](docs/BATTLEFIELD.md) · [Frontier stack and gap register](docs/FRONTIER_STACK.md) · [AGENTS.md](AGENTS.md) · [Agent-native distribution](docs/AGENT_NATIVE_DISTRIBUTION.md) · [Visibility audit](docs/VISIBILITY_AUDIT.md).
 
 **Launch package (drafts, not posted):** [Show HN](docs/launch/SHOW_HN.md) · [X thread](docs/launch/X_THREAD.md) · [Launch mechanics](docs/launch/LAUNCH_MECHANICS.md) · [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [WAG + Passport challenge](docs/launch/WAG_PASSPORT_CHALLENGE.md) · [Untouchable 2027](docs/launch/UNTOUCHABLE_2027.md) · [Heritage & heroism](docs/launch/HERITAGE_HEROISM.md) · [Enterprise wedge](docs/launch/ENTERPRISE_WEDGE.md) · [Ecosystem](docs/ECOSYSTEM.md) · [Revised Sijill draft -01](docs/specs/draft-almalkawi-qat-sijill-01.md) · [Publishing map](docs/PUBLISHING.md).
 
