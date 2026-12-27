@@ -7,13 +7,13 @@
 class Qat < Formula
   desc "Open Agent Flight Recorder CLI"
   homepage "https://qat.steadywrk.app"
-  version "2.5.0"
+  version "2.5.1"
   license "Apache-2.0"
 
   on_linux do
     on_intel do
-      url "https://github.com/Yousofalali/qat/releases/download/v2.5.0/qat-v2.5.0-linux-x64.tar.gz"
-      sha256 "c189febd632225640b96784480042c8e6f873b62b7355c907547c51762f0adf3"
+      url "https://github.com/Yousofalali/qat/releases/download/v2.5.1/qat-v2.5.1-linux-x64.tar.gz"
+      sha256 "67c650239abf3fc97415cf712d3de375256a7760c9d923fe839ef63e2496b339"
     end
   end
 
