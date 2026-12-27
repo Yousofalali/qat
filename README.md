@@ -65,6 +65,8 @@ yet**; it is the direction the same evidence discipline points to.
 and `qat proxy-http` are in this tree on the Aegis preview branch, not yet in
 the v2.5.0 release asset. Build from source or use the preview artifact.
 
+**Windows x64 preview artifacts:** [v2.5.1-aegis-preview.1](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.1) (zip + `qat.exe`, `qat-probe.exe`, `qat-oracle.exe`, SHA256SUMS).
+
 **Security preview:** an internal adversarial review found and we fixed four
 critical Windows issues in the first Aegis build (commit ancestor swap, hidden
 NTFS alternate streams, over-broad program-directory access and `--home` inside
