@@ -46,6 +46,17 @@ qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 
 **Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, revenue, insurer partnership, or endorsement by Pliny/BT6/Anthropic. The Aegis draft is a personal draft, not an IETF submission.
 
+## Aegis proof surfaces, launch and frontier (preview; 2026-12-27)
+
+- **Attack range + split-screen proof:** `docs/aegis-attack-range.html` and `labs/aegis-attack-range/` run 25 distinct evidence-tamper/forgery/replay mutations against the real verifier; all 25 are rejected, the valid control verifies, and all 14 verifier checks are exercised. The 56.4-second MP4, poster and GIF are generated from the raw results. This is self-measurement on one Windows host, not an OS-sandbox escape test, an audit or a competitor comparison. It includes an open red-team challenge inviting a new case.
+- **AEGIS-Bench v0:** `bench/aegis-bench-v0/` is a local self-measurement harness covering the test suites, allowed/blocked verification, tamper rejection, composition and two published red-team regression scripts. All 11 local scenarios passed on Windows. It is not the full AEGIS-Bench and makes no category-dominance claim.
+- **Live HUD:** `qat aegis-hud [--once|--json]` re-runs real sample verification, tampered-sample rejection, two-copy composition and a confinement capability probe each frame. It is a local self-check, not a signed report or external audit.
+- **Integrations:** Python and Node guards route selected tool actions through a real Aegis trial/commit pipeline; framework adapter patterns are sample-only and were not run against installed frameworks. Nothing is published to PyPI/npm. See `docs/INTEGRATIONS.md`.
+- **Hermetic verification:** `scripts/verify-release.ps1` checks a downloaded preview zip and verifies its example bundles, compose and demo offline; the composite `qat-aegis-verify` GitHub Action is in tree, not on the Marketplace. See `docs/HERMETIC.md` and `docs/GITHUB_ACTION.md`.
+- **Frontier stack and challenge:** `docs/FRONTIER_STACK.md` separates what QAT ships from proposed DPoP/token-binding, cross-call causal chains, TEE/zkVM attestation, taint labels, schema-hash pinning, quorum and post-quantum signatures. The `docs/launch/WAG_PASSPORT_CHALLENGE.md` invites Anthropic, OpenAI, Okta and any gateway/identity vendor to submit offline-verifiable post-execution receipts bound to a WAG token hash or Agent Passport digest. QAT does not yet implement that binding in Aegis v0. No products are accused; no external posts were made.
+- **Sijill draft -01:** `docs/specs/draft-almalkawi-qat-sijill-01.md` adds proposed sections for a hybrid post-quantum/CNSA 2.0 profile, retention/ephemerality attestations, and a contrast with RATS/EAT and agent-mandate drafts. It is a personal draft, not an IETF submission; its extensions are not implemented.
+- **Launch and enterprise package:** `docs/launch/LAUNCH_MECHANICS.md`, `SHOW_HN.md`, `X_THREAD.md`, `ENTERPRISE_WEDGE.md`, `INTEGRATION_PRS.md` and `docs/ECOSYSTEM.md` contain drafts, pricing hypotheses and outreach sequences. Nothing has been posted or sent; no customer, revenue, audit, endorsement, partnership or certification is claimed.
+
 ## Canonical facts
 
 - **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`; tagline "Agents act. QAT proves."

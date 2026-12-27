@@ -308,7 +308,7 @@ action. This is a design requirement for the paid Oracle, not a v0 claim.
 The target is not "human in the loop" theatre. It is **a named human whose
 decision is bound to one exact effect and carries a remedy**.
 
-### 4.4 Strike Engine — **Proof-of-Finding v0 in tree (35 tests)**
+### 4.4 Strike Engine — **Proof-of-Finding v0 in tree (36 tests)**
 
 QAT Probe is not a general scanner and not an autonomous kill-chain agent. It
 is a deterministic, authorized stdio-MCP probe harness that confirms findings

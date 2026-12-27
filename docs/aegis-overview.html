@@ -30,6 +30,8 @@
   "description": "Open proof-of-effect layer for autonomous agent actions: bounded trial, observed effects, deterministic policy, commit or rollback, signed proof, offline and browser verification, signed human finality.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "isPartOf": { "@type": "SoftwareApplication", "name": "QAT", "url": "https://github.com/Yousofalali/qat" },
+  "author": { "@type": "Person", "name": "Yousof Almalkawi", "url": "https://steadywrk.app/yousof", "sameAs": ["https://github.com/Yousofalali", "https://steadywrk.app/yousof"] },
+  "publisher": { "@type": "Organization", "name": "STEADYWORK", "url": "https://steadywrk.app/" },
   "codeRepository": "https://github.com/Yousofalali/qat/pull/83",
   "license": "https://www.apache.org/licenses/LICENSE-2.0"
 }
@@ -167,6 +169,7 @@
     </a>
     <nav aria-label="Primary">
       <a href="#stack">The stack</a>
+      <a href="#proof-room">Proof room</a>
       <a href="#proof">What we can prove</a>
       <a href="#review">Security review</a>
       <a href="#why">Why now</a>
@@ -184,6 +187,7 @@
         <p class="kicker">QAT AEGIS · FROM AQABA, WITH PROOF</p>
         <h1 id="hero-title">Intent is a claim.<br /><em>Effect is evidence.</em></h1>
         <p class="lede">Gateways decide before an action. Logs describe it afterwards. Neither proves what changed. QAT Aegis runs an action in a bounded trial, observes the real effects, rules on them, commits or rolls back, and gives you a proof a stranger can recompute.</p>
+        <p class="lede" style="margin-top:16px"><strong style="color:var(--ink)">A short-lived token proves permission. It expires.</strong> It does not prove what the agent actually touched. The signed receipt records the observed effects and stays offline-verifiable after the token is gone.</p>
         <div class="actions">
           <a class="cta" href="https://gptdiamondsridge-gif.github.io/qat/aegis.html">Watch the trial, check the proof ↗</a>
           <a class="cta ghost" href="https://github.com/Yousofalali/qat/pull/83">Read PR #83 ↗</a>
@@ -258,6 +262,29 @@
       </div>
     </section>
 
+    <section id="proof-room" aria-labelledby="proof-room-title">
+      <div class="sec-head">
+        <div><p class="kicker">02½ · Proof room</p><h2 id="proof-room-title">Don’t trust the page. Run the range.</h2></div>
+        <p>New surfaces that make the claim checkable: an adversarial range, a split-screen video, a self-measurement harness, a live terminal self-check and drop-in guards. Each one states what it does not prove.</p>
+      </div>
+      <div class="card wide">
+        <div>
+          <span class="n">ATTACK RANGE · SPLIT-SCREEN PROOF</span>
+          <h3>Twenty-five ways to lie to a receipt.</h3>
+          <p>We copied signed bundles, forged attacks on the copies and ran the real <span class="mono">qat aegis verify</span> on every one. Every attack was rejected; the untouched control verified. The page has the video, raw results, the full matrix and an open red-team challenge.</p>
+          <p style="margin-top:16px"><a href="aegis-attack-range.html">Watch the split-screen proof and inspect the matrix ↗</a></p>
+          <span class="tag">self-measurement · one Windows host · not an audit</span>
+        </div>
+        <a href="aegis-attack-range.html"><img src="assets/aegis/attack-range/poster.png" alt="Poster for the QAT Aegis attack range: 25 ways to lie to a receipt, 25 rejected" loading="lazy" /></a>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card"><span class="n">AEGIS-BENCH V0</span><h3>Measure the baseline.</h3><p>A local self-measurement harness for the test suites, verifier, tamper sample, composition and published red-team regressions. No competitor comparison is claimed.</p><p style="margin-top:12px"><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/bench/aegis-bench-v0/README.md">Benchmark harness and raw results ↗</a></p></div>
+        <div class="card"><span class="n">LIVE HUD</span><h3>Readiness at a glance.</h3><p><span class="mono">qat aegis-hud</span> re-runs real allowed/blocked verification, tamper rejection, composition and a confinement capability probe each frame. It is a local self-check, not a signed report.</p><p style="margin-top:12px"><a href="AEGIS_HUD.md">HUD guide ↗</a></p></div>
+        <div class="card"><span class="n">DROP-IN</span><h3>Proof where work happens.</h3><p>Thin Python and Node guards plus framework patterns route selected tool actions through a confined Aegis trial. Process-level, not syscall interception; not on any registry yet.</p><p style="margin-top:12px"><a href="INTEGRATIONS.md">Integration guide ↗</a></p></div>
+      </div>
+      <p class="small" style="margin-top:16px"><strong style="color:var(--ink)">Identity at the gate is not evidence inside the run.</strong> QAT records routed tool calls, decisions and denials in a signed BLAKE3/SHA-256 ledger; salted-commitment redaction keeps disclosure selective; the browser Lens and <span class="mono">qat-verify-wasm</span> check proofs offline. Unproxied tools and syscalls remain outside this coverage.</p>
+    </section>
+
     <section id="proof" aria-labelledby="proof-title">
       <div class="sec-head">
         <div><p class="kicker">03 · The evidence</p><h2 id="proof-title">What we can prove today — and what we cannot.</h2></div>
@@ -268,7 +295,7 @@
         <tbody>
           <tr><td>Does the demo run and verify?</td><td class="ok">Yes. Allowed commit + blocked-before-apply; two bundles verify under generated demo keys.</td><td><span class="mono">qat aegis demo</span></td></tr>
           <tr><td>Can the browser recompute the evidence?</td><td class="ok">Yes. Sijill WASM + 15 independent checks on the sample; forged preview/ledger are rejected.</td><td><a href="https://gptdiamondsridge-gif.github.io/qat/aegis.html">Live Proof Theatre ↗</a></td></tr>
-          <tr><td>Did you test your own security?</td><td class="ok">Yes. Four reproduced critical Windows exploits fixed; residuals (metadata, Unix commit race) are published.</td><td><a href="../research/08-aegis-redteam-remediation.md">Red-team remediation ↗</a></td></tr>
+          <tr><td>Did you test your own security?</td><td class="ok">Yes. Four reproduced critical Windows exploits fixed; residuals (metadata, Unix commit race) are published.</td><td><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md">Red-team remediation ↗</a></td></tr>
           <tr><td>Can agents split a bad outcome into small steps?</td><td class="ok">Detectable in a deterministic report over committed bundles; not yet a signed or live gate.</td><td><a href="COMPOSITION.md">Composition policy ↗</a></td></tr>
           <tr><td>Is it audited / production / standard?</td><td>No. This is a hardened research preview; not audited, not a production boundary, not an IETF standard.</td><td><a href="AEGIS_CLAIMS.md">Claim ledger ↗</a></td></tr>
         </tbody>
@@ -302,7 +329,7 @@
             <li>No independent verifier implementation or external audit yet.</li>
             <li>Composition is post-hoc and unsigned; claim receipts for AI red-team disputes are a design only.</li>
           </ul>
-          <p class="small" style="margin-top:14px"><a href="../research/08-aegis-redteam.md">Full red-team report ↗</a> · <a href="../research/08-aegis-redteam-remediation.md">Remediation + residuals ↗</a></p>
+          <p class="small" style="margin-top:14px"><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md">Full red-team report ↗</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md">Remediation + residuals ↗</a></p>
         </div>
       </div>
     </section>

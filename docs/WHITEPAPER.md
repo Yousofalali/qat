@@ -13,6 +13,8 @@
 
 Autonomous agents now edit repositories, run builds, call tools, browse, send messages and move money. The market has gateways that decide **before** an action and logs that describe it **afterwards**. Neither gives a third party a portable answer to the question that matters when something goes wrong: *what changed, under whose authority, under what policy, with what human decision, and can I recompute that answer without trusting the vendor?*
 
+Call-time authorization and post-execution evidence are different objects. A short-lived token, a sender-constrained proof or a gateway allow decision can establish that a call was permitted; once the token expires, it does not by itself give an offline, portable record of what the action actually touched. Aegis is the post-execution half: a receipt that binds what was observed to the action, policy, commit state and ledger, and remains verifiable after the authorization token is gone.
+
 QAT Aegis turns a consequential action into an **effect transaction**: the action runs inside a bounded trial, the real effects are observed, a deterministic policy rules on those effects, allowed effects are committed or rolled back, and everything is sealed into an offline-verifiable proof that a browser can replay. Around that kernel sit a proof-of-finding harness for MCP (Probe), signed human escalation (Oracle), a browser Proof Theatre (Lens), proof-carrying release evidence (Continuum), and a first composition report for pack-hunt patterns across transactions.
 
 This paper states what is shipped, what is only a design, and why the next step is larger than a receipt format. The hundredfold thesis is not “more features.” It is a change in the unit of trust: from **vendor assertions** to **recomputable evidence** for machine actions, safety claims and human exceptions. If that shift happens, the evidence layer becomes infrastructure for gateways, labs, red teams, auditors and insurers. If it does not, QAT remains a useful reference implementation. We publish the falsifiers either way.
@@ -33,7 +35,7 @@ The missing object is an **effect transaction**: a record whose subject is the c
 
 The June 2026 Fable 5 episode is the clearest recent example at the model/safety layer. A researcher claimed a bypass; a vendor disputed it; screenshots, an alleged internal system prompt, press statements and internal reviews circulated; the U.S. Department of Commerce imposed export controls on 12 June 2026 and lifted them on 30 June; Fable 5 was redeployed with changes; a four-axis severity rubric was discussed but not published at the time. Independent outsiders could not reproduce either side from a shared protocol.
 
-Our research on the episode is in [`research/11-pliny-liberation.md`](../research/11-pliny-liberation.md). We do not adjudicate whether a “true” breach occurred; the public record is contested. The structural lesson is not “believe the attacker” or “believe the vendor.” It is that **a claim about model safety needs an evidence object**: target version and configuration, protocol, negative controls, baseline comparison, raw observation digests, judge provenance, replication status and explicit non-claims. That is the same discipline as an effect receipt, applied to a different subject.
+Our research on the episode is in [`research/11-pliny-liberation.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/11-pliny-liberation.md). We do not adjudicate whether a “true” breach occurred; the public record is contested. The structural lesson is not “believe the attacker” or “believe the vendor.” It is that **a claim about model safety needs an evidence object**: target version and configuration, protocol, negative controls, baseline comparison, raw observation digests, judge provenance, replication status and explicit non-claims. That is the same discipline as an effect receipt, applied to a different subject.
 
 The Fable 5 dispute and the agent-action gap are two doors into one missing layer: **evidence under disputed claims**.
 
@@ -47,11 +49,14 @@ This paper separates what exists in the branch from what is a plan.
 |---|---|---|---|
 | **Aegis kernel** | Snapshot → confined trial → real-effect diff → deterministic policy → optional commit/rollback → signed receipt and tree manifests | In tree; 46 Aegis tests on Windows; demo and two release smoke bundles produced and verified | Regular-file content only; recorder trusted; optimistic, not crash-atomic commit; metadata not an effect |
 | **Lens / Proof Theatre** | Browser replay; WASM Sijill ledger verification; WebCrypto recomputation of receipt, roots, diff, policy and bindings; tamper lab | Live; 40 checks including headless Chromium and Rust/JS differential; live assets verified; sample shows 15 checks passing | Companion verifier; integers capped at 2^53−1; not a separate audit |
-| **Probe** | Deterministic stdio-MCP corpus, canary-effect oracle, minimization/redaction, signed proof-of-finding | In tree; 35 tests; vulnerable fixture confirms a canary leak, hardened fixture yields zero findings | Local authorized fixtures; 18-case corpus; no CVE/CNA, severity, full scanner or proof of absence |
+| **Probe** | Deterministic stdio-MCP corpus, canary-effect oracle, minimization/redaction, signed proof-of-finding | In tree; 36 tests; vulnerable fixture confirms a canary leak, hardened fixture yields zero findings | Local authorized fixtures; 18-case corpus; no CVE/CNA, severity, full scanner or proof of absence |
 | **Oracle** | `human.escalate_signed` and related MCP tools; separate request/operator Ed25519 keys; risk tiers; TTL; offline verification | In tree; 47 checks; end-to-end MCP handshake | Local single-operator prototype; no quorum, stake, SLA, trusted time or hardware attestation |
 | **Compose** | Aggregates effects from verified, committed bundles; cumulative file/byte/actor/transaction/duplicate policy | In tree; 11 tests; CLI smoke on two committed bundles | Deterministic report, not a signed proof; post-hoc, not a live gate; no semantic composition |
 | **Continuum** | Claims as code, signed verification receipts, fail-closed gate, deterministic changelog | In tree; 56 tests; clean-tree evidence bundle passes all required checks and claims; ephemeral demo key | No L2/L3/L4; not anchored; self-tests only |
-| **Remote MCP gate** | `qat proxy-http` behind the same `tools/call` gate; narrow `qat wrap` support | In tree; 5 end-to-end tests; 128 CLI unit tests | Not an HTTP server; no OAuth/SSE; see docs |
+| **Remote MCP gate** | `qat proxy-http` behind the same `tools/call` gate; narrow `qat wrap` support | In tree; 5 end-to-end tests; 137 CLI library tests in the current tree (including 9 HUD tests) | Not an HTTP server; no OAuth/SSE; see docs |
+| **Developer surfaces** | Live Aegis HUD (`qat aegis-hud`), thin Python client, Node client, drop-in Python/Node guards, framework adapter patterns, composite GitHub Action, offline release verifier | HUD unit-tested and run against real samples; Python guard 12 tests, adapter/dispatcher 4 tests, Node client 8 tests; Python client tests against the real CLI; release zip verified via `scripts/verify-release.ps1`; Action in tree | The HUD is a local self-check, not a signed report or external audit; the Python client is a convenience wrapper, not an independent verifier; guards are process-level for routed calls, not syscall interception; framework wiring is sample-only and was not run against installed frameworks; the Action is not on the Marketplace and has not been exercised in hosted CI |
+| **AEGIS-Bench v0** | Self-measurement harness for the test suites, verifier, tamper sample, composition and published red-team regression scripts | In tree; all 11 local scenarios passed on Windows at `d68782d`; see [`bench/aegis-bench-v0/`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/bench/aegis-bench-v0/README.md) | Not a competitive benchmark; no independent reproduction; not the full AEGIS-Bench |
+| **Attack range and split-screen proof** | Reproducible evidence-layer attack range: mutations of signed bundles run against the real verifier, plus a video generated from the raw results | In tree; every attack case was rejected, the untouched control verified and all verifier checks were exercised on one Windows host; see [`aegis-attack-range.html`](aegis-attack-range.html) | Evidence-layer mutations, not OS sandbox escapes; no key pin; self-measurement only; not an audit or competitor comparison |
 | **Adversarial review** | Internal red team with exploit scripts and remediation | Four critical Windows issues found and fixed; original exploit scripts rerun and blocked | Residual Unix commit race, metadata, tool-parent directory, trusted recorder; no external audit |
 | **AI red-team claim receipts** | Design brief for reproducible safety-claim evidence | Design only: [`AI_REDTEAM_EVIDENCE.md`](AI_REDTEAM_EVIDENCE.md) | Not implemented |
 
@@ -158,7 +163,7 @@ Aegis v0 implements a slice of the effect kernel (regular files), the evidence f
 
 ## 7. Security and trust: what we found in our own build
 
-We ran an internal adversarial review before publishing the preview. The findings are in [`research/08-aegis-redteam.md`](../research/08-aegis-redteam.md), the fixes and residual risks in [`research/08-aegis-redteam-remediation.md`](../research/08-aegis-redteam-remediation.md).
+We ran an internal adversarial review before publishing the preview. The findings are in [`research/08-aegis-redteam.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md), the fixes and residual risks in [`research/08-aegis-redteam-remediation.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md).
 
 **Four critical Windows issues in the first build:**
 
@@ -191,7 +196,9 @@ We publish these because a proof that hides its failures is a brochure. None of 
 
 ## 8. Evaluation: what would falsify the thesis
 
-The project needs a benchmark that can make the evidence layer lose honestly. **AEGIS-Bench** is planned, not built. Its metrics:
+The project needs a benchmark that can make the evidence layer lose honestly. **AEGIS-Bench v0** now exists as a self-measurement harness: it records the project's test suites, offline verifier, tamper sample, composition and two published red-team regression scripts, with commands, results and host details. On 2026-12-27 at commit `d68782d` all 11 local scenarios passed. That is a baseline, **not** the comparative evaluation the thesis requires: it does not score other products, does not include independent reproduction and is not the full benchmark described here. The full **AEGIS-Bench** remains future work, with these metrics:
+
+Alongside it, the [attack range](aegis-attack-range.html) mutates copies of signed bundles and runs the real verifier on each attack; every case was rejected and the untouched control verified. That is evidence that the verifier catches these mutations on one host — not a comparative evaluation and not a sandbox-escape claim.
 
 - **Coverage:** which effect classes and adapters are exercised; visible coverage gaps.
 - **Containment honesty:** per-child confinement backend and enforcement; failures reported, never silently upgraded.
@@ -230,7 +237,8 @@ Publishing these falsifiers is how the project avoids becoming a narrative machi
 - **One command:** `qat aegis demo`; **one live page:** the Proof Theatre.
 - **One wrapper:** `qat proxy` / `qat proxy-http` in front of MCP servers; `qat wrap` for discovery.
 - **One agent integration:** Claude Code plugin + skill; MCP-native Oracle tools.
-- **One CI primitive:** signed evidence bundle and claim gate; a reusable GitHub Action is planned.
+- **One CI primitive:** signed evidence bundle and claim gate; a composite GitHub Action is in tree ([`GITHUB_ACTION.md`](GITHUB_ACTION.md)), not yet on the Marketplace.
+- **One automation surface:** a thin Python client and Node client for scripts; a hermetic release-check script; framework adapters in progress.
 - **One format:** open spec, conformance fixtures, error vocabularies; independent implementations welcome.
 - **One standards route:** SECDISPATCH/DISPATCH or the Independent Submissions Stream for the current draft — **not** the SCITT list. The SCITT route was suggested by list feedback on 21 December 2026 and is recorded in [`docs/specs/README.md`](specs/README.md); no IETF submission is claimed.
 
@@ -296,7 +304,11 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and fronti
 
 - 46 Aegis tests on Windows (21 unit + 14 integration + 11 composition).
 - 40 Lens checks (Node/WASM/Rust-differential plus headless Chromium); live Lens assets 200; Sijill VERIFIED + 15 checks on the sample.
-- 47 Oracle checks; 35 Probe tests; 56 evidence tests; 128 CLI library tests; 5 proxy-http end-to-end tests.
+- 47 Oracle checks; 36 Probe tests; 56 evidence tests; 137 CLI library tests; 5 proxy-http end-to-end tests.
+- AEGIS-Bench v0: all 11 local scenarios passed on Windows at `d68782d` (self-measurement; no competitor comparison).
+- Attack range: every evidence-tamper case rejected, valid control accepted, all verifier checks exercised; self-measurement on one Windows host; failed-check details and non-claims in [aegis-attack-range.html](aegis-attack-range.html).
+- Thin Python client: 7 tests passed against the built CLI; release zip verified offline with `scripts/verify-release.ps1`.
+- Drop-in guards: Python guard 12 tests and adapter/dispatcher 4 tests; Node client 8 tests; runnable quickstart exercised 5 transactions; framework wiring remains sample-only.
 - Four reproduced critical Windows exploits fixed; original scripts rerun and blocked; residual limits published.
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
 - Live public surfaces: PR #83, profile PR #3, fork Pages, fork preview release with Windows assets and SHA256SUMS.
@@ -313,4 +325,4 @@ Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.
 - [BT6](https://bt6.gg/) public doctrine and operator pages (accessed 2026-12-27).
 - [AutoRedTeamer, arXiv:2503.15754](https://arxiv.org/abs/2503.15754); [Bijection Learning, arXiv:2410.01294](https://arxiv.org/abs/2410.01294).
 
-Internal research: [`research/01-frontier-cryptography-and-receipts.md`](../research/01-frontier-cryptography-and-receipts.md) · [`02-sandbox-replay-blackbox.md`](../research/02-sandbox-replay-blackbox.md) · [`03-verification-and-changelog-engine.md`](../research/03-verification-and-changelog-engine.md) · [`04-agent-security-and-mcp-fuzzing.md`](../research/04-agent-security-and-mcp-fuzzing.md) · [`06-strategy-and-moat.md`](../research/06-strategy-and-moat.md) · [`08-aegis-redteam.md`](../research/08-aegis-redteam.md) · [`09-time-skipping-techniques.md`](../research/09-time-skipping-techniques.md) · [`10-repo-hunt.md`](../research/10-repo-hunt.md) · [`11-pliny-liberation.md`](../research/11-pliny-liberation.md) · [`12-maha-teardown.md`](../research/12-maha-teardown.md).
+Internal research: [`research/01-frontier-cryptography-and-receipts.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/01-frontier-cryptography-and-receipts.md) · [`02-sandbox-replay-blackbox.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/02-sandbox-replay-blackbox.md) · [`03-verification-and-changelog-engine.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/03-verification-and-changelog-engine.md) · [`04-agent-security-and-mcp-fuzzing.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/04-agent-security-and-mcp-fuzzing.md) · [`06-strategy-and-moat.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/06-strategy-and-moat.md) · [`08-aegis-redteam.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md) · [`09-time-skipping-techniques.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/09-time-skipping-techniques.md) · [`10-repo-hunt.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/10-repo-hunt.md) · [`11-pliny-liberation.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/11-pliny-liberation.md) · [`12-maha-teardown.md`](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/12-maha-teardown.md).

@@ -35,6 +35,10 @@ cargo run -p qat-cli -- aegis demo
 
 **First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows preview binaries are on the [releases page](https://github.com/gptdiamondsridge-gif/qat/releases).
 
+> **A short-lived token proves a call was authorized. It expires. It does not prove what the agent touched.** The Aegis receipt records the observed trial effects, policy verdict, commit state and ledger proof in a bundle that remains offline-verifiable after the token is gone.
+
+**The runtime is not blind.** Every `tools/call` routed through the QAT MCP gate is decided and appended as a signed ledger record; denied calls are recorded with reasons, and boundary violations are surfaced where the backend reports them. Nodes and edges are content-addressed with BLAKE3 + SHA-256; `qat proof redact` exposes salted-commitment selective disclosure (`qat.redacted-proof/1`, an unsigned projection, not encryption); `qat-verify-wasm` and the browser Lens verify offline. **Scope:** this covers calls routed through the gate, not unproxied tools or syscalls.
+
 ## Proof of effect, not just logs
 
 **New — QAT Aegis:** run an action in a confined trial, observe the real
@@ -49,6 +53,10 @@ qat aegis demo
 **Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages.
 
 **Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
+
+**Proof room (preview surfaces, with their limits):** [25-case attack range and split-screen video](docs/aegis-attack-range.html) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Live Aegis HUD / readiness doctor](docs/AEGIS_HUD.md) · [Drop-in integrations](docs/INTEGRATIONS.md) · [Hermetic release verification](docs/HERMETIC.md) · [GitHub Action](docs/GITHUB_ACTION.md) · [Visibility audit](docs/VISIBILITY_AUDIT.md) · [Frontier stack and gap register](docs/FRONTIER_STACK.md).
+
+**Launch package (drafts, not posted):** [Show HN](docs/launch/SHOW_HN.md) · [X thread](docs/launch/X_THREAD.md) · [Launch mechanics](docs/launch/LAUNCH_MECHANICS.md) · [Enterprise wedge](docs/launch/ENTERPRISE_WEDGE.md) · [Ecosystem](docs/ECOSYSTEM.md) · [Revised Sijill draft -01](docs/specs/draft-almalkawi-qat-sijill-01.md) · [Publishing map](docs/PUBLISHING.md).
 
 The demo runs an allowed transaction and a blocked one, writes two signed
 proofs, and prints the path to the browser Lens. The Lens replays the effects
