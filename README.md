@@ -31,7 +31,9 @@ bundle a stranger can recompute.
 qat aegis demo
 ```
 
-**Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages, `ab7a3da`.
+**Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages.
+
+**Start with the story:** [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
 
 The demo runs an allowed transaction and a blocked one, writes two signed
 proofs, and prints the path to the browser Lens. The Lens replays the effects
@@ -52,6 +54,10 @@ and watch it fail.
 | **QAT Oracle** | Who signed the human exception, bound to which exact action, with what risk, scope and expiry? |
 | **QAT Lens** | Can I verify all of it in a browser without trusting the dashboard? |
 | **Aegis Compose** | What happens when several agents each do something allowed, and together they cross a line? |
+
+<p align="center">
+  <img src="docs/assets/aegis/aegis-tour.gif" width="760" alt="Animated tour of the QAT Aegis Proof Theatre: the thesis, effect timeline, tampered twin rejection and forgery lab." />
+</p>
 
 **And the next evidence surface:** after the June 2026 Fable 5 jailbreak
 dispute, safety claims need reproducible evidence too. See the design brief for
