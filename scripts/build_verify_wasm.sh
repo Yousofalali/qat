@@ -5,14 +5,15 @@
 #   scripts/build_verify_wasm.sh --check    # build and fail unless the checked-in file is identical
 #   scripts/build_verify_wasm.sh --print    # build and print the SHA-256 only
 #
-# The bytes depend on the toolchain and on the paths the compiler embeds in
-# panic messages, so the build is pinned:
+# The bytes depend on the toolchain, the host, and on the paths the compiler
+# embeds in panic messages, so the build is pinned:
 #   * Rust toolchain from $QAT_RUST_TOOLCHAIN (default 1.100.1, the CI pin);
 #   * target wasm32-wasip1, release profile from the workspace Cargo.toml, --locked;
 #   * cargo registry and workspace paths remapped to fixed prefixes, so the
 #     output does not depend on where the repository or CARGO_HOME lives.
-# With the same toolchain on Linux x86_64 the result is byte-identical between
-# runs. Other hosts are expected to match too, but CI checks the Linux build.
+# Linux x86_64 builds are byte-identical between runs. Windows and macOS hosts
+# emit different wasm bytes from the same toolchain, so the checked-in file is
+# the Linux x86_64 build and the Evidence workflow enforces that rebuild.
 set -euo pipefail
 
 mode="install"

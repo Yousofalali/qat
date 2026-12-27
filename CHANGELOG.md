@@ -24,6 +24,7 @@ Proof-of-effect release: Aegis, Probe, Oracle, the browser Lens and the evidence
 - **Aegis evidence** — the Aegis tests, the evidence-tamper range (every case rejected, valid control accepted) and AEGIS-Bench v0 (all local scenarios) pass; two red-team regression scripts no longer reproduce. All self-measurement on one Windows host; no independent reproduction. See [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md).
 - **Claude Code live proof** — a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call, the canary and workspace stayed unchanged, and the proof verified offline. Wrapped MCP tools only.
 - **Documents** — README rewritten as a product page; [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md) added; the docs index title and description now match the site; the Aegis claim ledger and guides point at `main` and the v2.6.0 release.
+- **Verifier wasm** — `docs/wasm/qat_verify.wasm` is the Linux x86_64 rebuild for 2.6.0; the Evidence workflow enforces that pin. Linux rebuilds are byte-identical; Windows and macOS hosts emit different bytes, and the build helper now says so.
 - **Also in this tree (from 2.5.1)** — Base64-packed targets in text fields and search filters for key files are refused; `qat ledger append` requires `--evidence`; `qat scope check --exit-code` ends with 3 on DENY. See [2.5.1](#251---2026-12-27).
 
 ## [2.5.1] - 2026-12-27
