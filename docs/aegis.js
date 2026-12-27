@@ -14,6 +14,11 @@
  *   - the tree diff and the per-effect facts (digests, byte counts, kinds);
  *   - the deterministic effect-policy verdict (glob rules, limits, reasons);
  *   - commit-state consistency;
+ *   - the optional receipt authorization binding: its shape is validated with
+ *     the schemas check, its digest commitment is covered by the receipt id,
+ *     the signed transaction node and the ledger proof, and the
+ *     `authorization-binding` check reports it. The binding is a hash
+ *     commitment only: the Lens never validates the token or passport itself;
  *   - the receipt ↔ effect-node ↔ transaction-node ↔ decision-node ↔ ledger
  *     bindings, checked against the node map the WASM verifier authenticated.
  *
@@ -47,6 +52,10 @@
   var TRANSACTION_NODE_SCHEMA = 'qat-aegis.transaction/1';
   var DECISION_NODE_SCHEMA = 'qat-aegis.decision/1';
   var SIJILL_FORMAT = 'qat-sijill/1';
+  var AUTHORIZATION_BINDING_SCHEMA = 'qat-aegis.authorization-binding/1';
+  var AUTHORIZATION_KINDS = ['wag-token', 'agent-passport'];
+  var AUTHORIZATION_DIGEST_ALGORITHM = 'sha-256';
+  var AUTHORIZATION_TEXT_MAX_CHARS = 256;
 
   /* Domain separators used by sha256_prefixed(domain, canonical_json). */
   var DOMAINS = {
@@ -74,6 +83,7 @@
     'decision-node': 'Decision node — binds verdict, policy hash and commit status',
     'ledger-anchors': 'Ledger anchors — proof head, decision node, transaction node',
     'commit-consistency': 'Commit consistency — status, counts and post-commit root',
+    'authorization-binding': 'Authorization binding — signed SHA-256 commitment to a token or passport',
     'key-pin': 'Pinned ledger key — out-of-band identity check'
   };
 
@@ -93,6 +103,7 @@
     'decision-node': 'binding',
     'ledger-anchors': 'binding',
     'commit-consistency': 'js',
+    'authorization-binding': 'binding',
     'key-pin': 'binding'
   };
 
@@ -320,6 +331,23 @@
     return { outcome: d.outcome, reasons: d.reasons === undefined ? [] : d.reasons };
   }
 
+  /* Authorization binding as Rust serde would re-serialise it: the four
+   * required fields, then action_id / issuer only when they are present
+   * (serde's Option fields skip serializing when absent). */
+  function authorizationForWire(authorization) {
+    if (authorization === undefined || authorization === null) { return undefined; }
+    if (!isObject(authorization)) { return authorization; }
+    var out = {
+      schema: authorization.schema,
+      kind: authorization.kind,
+      algorithm: authorization.algorithm,
+      digest: authorization.digest
+    };
+    if (authorization.action_id !== undefined && authorization.action_id !== null) { out.action_id = authorization.action_id; }
+    if (authorization.issuer !== undefined && authorization.issuer !== null) { out.issuer = authorization.issuer; }
+    return out;
+  }
+
   /* Receipt as serde would re-serialise it. `includeId` matches the receipt
    * id preimage (id omitted) vs the receipt embedded in the transaction node
    * (id present). */
@@ -355,6 +383,9 @@
     out.execution = executionForWire(r.execution);
     out.decision = decisionForWire(r.decision);
     out.commit = commitForWire(r.commit);
+    if (r.authorization !== undefined && r.authorization !== null) {
+      out.authorization = authorizationForWire(r.authorization);
+    }
     return out;
   }
 
@@ -946,6 +977,89 @@
     return true;
   }
 
+  /* Structural validation of a receipt authorization binding. Mirrors
+   * AuthorizationBinding::validate in crates/qat-aegis/src/receipt.rs: the
+   * stored values are checked as-is (no trimming or case folding), digest and
+   * kind are exact, and optional metadata is bounded. Returns null when the
+   * binding is valid, otherwise a human-readable problem. A null optional
+   * field is treated as absent, matching serde's Option handling. */
+  function authorizationBindingProblem(binding) {
+    if (!isObject(binding)) { return 'authorization binding must be an object'; }
+    if (binding.schema !== AUTHORIZATION_BINDING_SCHEMA) {
+      return 'authorization binding schema ' + JSON.stringify(binding.schema) + ' is not ' + JSON.stringify(AUTHORIZATION_BINDING_SCHEMA);
+    }
+    if (AUTHORIZATION_KINDS.indexOf(binding.kind) === -1) {
+      return 'authorization binding kind ' + JSON.stringify(binding.kind) + ' is not one of: ' + AUTHORIZATION_KINDS.join(', ');
+    }
+    if (binding.algorithm !== AUTHORIZATION_DIGEST_ALGORITHM) {
+      return 'authorization binding algorithm ' + JSON.stringify(binding.algorithm) + ' is not ' + JSON.stringify(AUTHORIZATION_DIGEST_ALGORITHM);
+    }
+    if (typeof binding.digest !== 'string' || !/^[0-9a-f]{64}$/.test(binding.digest)) {
+      var digestChars = typeof binding.digest === 'string' ? Array.from(binding.digest).length : 0;
+      return 'authorization binding digest must be 64 lowercase hex characters (SHA-256), got ' + digestChars + ' character(s)';
+    }
+    var optionalFields = ['action_id', 'issuer'];
+    for (var i = 0; i < optionalFields.length; i++) {
+      var field = optionalFields[i];
+      var value = binding[field];
+      if (value === undefined || value === null) { continue; }
+      if (typeof value !== 'string') {
+        return 'authorization binding ' + field + ' must be a string when present';
+      }
+      if (value.trim() === '') {
+        return 'authorization binding ' + field + ' must not be empty when present';
+      }
+      if (Array.from(value).length > AUTHORIZATION_TEXT_MAX_CHARS) {
+        return 'authorization binding ' + field + ' must be at most ' + AUTHORIZATION_TEXT_MAX_CHARS + ' characters';
+      }
+    }
+    return null;
+  }
+
+  /* Requirement sentence used when a strict expectation asks for a binding the
+   * receipt does not carry. Mirrors verify_authorization_binding in verify.rs. */
+  function authorizationRequirementDetail(expectedKind, expectedDigest) {
+    if (expectedKind !== null && expectedDigest !== null) {
+      return 'an authorization binding of kind ' + JSON.stringify(expectedKind) + ' with digest ' + expectedDigest + ' is required';
+    }
+    if (expectedKind !== null) {
+      return 'an authorization binding of kind ' + JSON.stringify(expectedKind) + ' is required';
+    }
+    if (expectedDigest !== null) {
+      return 'an authorization binding with digest ' + expectedDigest + ' is required';
+    }
+    return 'an authorization binding is required';
+  }
+
+  /* The authorization-binding check. It reports the structural result and,
+   * when the caller supplied expectations, whether the signed kind/digest
+   * match. It never validates the external token or passport artifact. */
+  function authorizationCheckResult(binding, present, problem, expectedKind, expectedDigest) {
+    if (!present) {
+      return { ok: false, detail: authorizationRequirementDetail(expectedKind, expectedDigest) + ' but the receipt carries none' };
+    }
+    if (problem !== null) {
+      return { ok: false, detail: 'receipt authorization binding is structurally invalid: ' + problem };
+    }
+    var mismatches = [];
+    if (expectedKind !== null && binding.kind !== expectedKind) {
+      mismatches.push('kind is ' + JSON.stringify(binding.kind) + ' but ' + JSON.stringify(expectedKind) + ' was expected');
+    }
+    if (expectedDigest !== null && binding.digest !== expectedDigest) {
+      mismatches.push('digest is ' + binding.digest + ' but ' + expectedDigest + ' was expected');
+    }
+    if (mismatches.length) {
+      return { ok: false, detail: 'authorization binding mismatch: ' + mismatches.join('; ') };
+    }
+    var matchNote = expectedKind !== null || expectedDigest !== null
+      ? '; matches the expected kind/digest'
+      : '; no expected kind/digest supplied, so only the binding structure is checked';
+    var detail = 'receipt binds authorization kind=' + binding.kind + ' algorithm=' + binding.algorithm + ' digest=' + binding.digest + matchNote + ' (hash binding only; the token or passport itself is not validated)';
+    if (binding.action_id !== undefined && binding.action_id !== null) { detail += ' action_id=' + JSON.stringify(binding.action_id); }
+    if (binding.issuer !== undefined && binding.issuer !== null) { detail += ' issuer=' + JSON.stringify(binding.issuer); }
+    return { ok: true, detail: detail };
+  }
+
   /* ------------------------------------------------------------------ */
   /* Bundle verification                                                 */
   /* ------------------------------------------------------------------ */
@@ -959,6 +1073,12 @@
    *   wasmError       an error string if the WASM verifier could not be run.
    *   expectedPublicKey  optional out-of-band ledger key pin (hex). Adds the
    *                   `key-pin` check and switches the mode to "pinned".
+   *   requireAuthorizationBinding  strict mode: fail unless the receipt
+   *                   carries a valid authorization binding. Absent by
+   *                   default, so unbound bundles keep the 15 JS checks.
+   *   expectedAuthorizationKind  expected binding kind (implies require).
+   *   expectedAuthorizationDigest  expected 64-hex binding digest (implies require).
+   *                   Both are trimmed and lowercased, matching the Rust CLI.
    *   caseInsensitive override glob case folding. By default the page folds
    *                   ASCII case when the receipt records a windows* confinement
    *                   backend (the Rust verifier folds on Windows hosts).
@@ -982,8 +1102,14 @@
     var expectedKeyRaw = options.expectedPublicKey == null ? '' : String(options.expectedPublicKey).trim();
     var pinned = expectedKeyRaw !== '';
     var expectedKey = expectedKeyRaw.toLowerCase();
+    var requireAuthBinding = options.requireAuthorizationBinding === true;
+    var expectedAuthKind = options.expectedAuthorizationKind == null ? null : String(options.expectedAuthorizationKind).trim().toLowerCase();
+    var expectedAuthDigest = options.expectedAuthorizationDigest == null ? null : String(options.expectedAuthorizationDigest).trim().toLowerCase();
+    var authCheckRequired = requireAuthBinding || expectedAuthKind !== null || expectedAuthDigest !== null;
     var backend = isObject(receipt.confinement) ? String(receipt.confinement.backend || '') : '';
     var caseInsensitive = options.caseInsensitive === undefined ? /windows/i.test(backend) : !!options.caseInsensitive;
+    var authorizationPresent = receipt.authorization !== undefined && receipt.authorization !== null;
+    var authorizationProblem = authorizationPresent ? authorizationBindingProblem(receipt.authorization) : null;
     var unsafeInteger = findUnsafeInteger(b);
     if (unsafeInteger !== null) {
       var unsafeDetail = 'bundle contains an integer outside the exact JavaScript range (±2^53−1): ' + unsafeInteger + '; the Lens refuses to round-trip it. Use `qat aegis verify` for an exact u64 verdict.';
@@ -1020,6 +1146,14 @@
       treeAfter: { root: null, recorded: receipt.after_root === undefined ? null : receipt.after_root, fileCount: null, ok: false },
       effectRoot: { recorded: receipt.effect_root === undefined ? null : receipt.effect_root, computed: null, ok: false },
       decision: { recorded: decisionForWire(receipt.decision), recomputed: null, effects: null, ok: false },
+      authorization: {
+        present: authorizationPresent,
+        binding: authorizationPresent ? authorizationForWire(receipt.authorization) : null,
+        problem: authorizationProblem,
+        checked: false,
+        ok: null,
+        detail: null
+      },
       diff: [],
       commit: null,
       caseInsensitive: caseInsensitive,
@@ -1050,9 +1184,14 @@
         : 'bundle ledger public key does not match the signed proof');
 
     /* ---- 4. schemas ---- */
-    var schemasOk = b.schema === BUNDLE_SCHEMA && receipt.schema === RECEIPT_SCHEMA;
-    add('schemas', schemasOk,
-      'bundle schema ' + JSON.stringify(b.schema) + ', receipt schema ' + JSON.stringify(receipt.schema));
+    var schemasOk = b.schema === BUNDLE_SCHEMA && receipt.schema === RECEIPT_SCHEMA && authorizationProblem === null;
+    var schemasDetail = 'bundle schema ' + JSON.stringify(b.schema) + ', receipt schema ' + JSON.stringify(receipt.schema);
+    if (authorizationPresent) {
+      schemasDetail += '; ' + (authorizationProblem === null
+        ? 'authorization binding present (kind ' + receipt.authorization.kind + ', algorithm ' + receipt.authorization.algorithm + ')'
+        : 'authorization binding present but invalid: ' + authorizationProblem);
+    }
+    add('schemas', schemasOk, schemasDetail);
 
     /* ---- 5. receipt id ---- */
     var receiptIdComputed = null;
@@ -1243,6 +1382,15 @@
           : commit.problems.join('; '));
     } catch (error) {
       add('commit-consistency', false, 'commit consistency could not be checked: ' + messageOf(error));
+    }
+
+    /* ---- 17. authorization binding (only when present or required) ---- */
+    if (authorizationPresent || authCheckRequired) {
+      var authResult = authorizationCheckResult(receipt.authorization, authorizationPresent, authorizationProblem, expectedAuthKind, expectedAuthDigest);
+      derived.authorization.checked = true;
+      derived.authorization.ok = authResult.ok;
+      derived.authorization.detail = authResult.detail;
+      add('authorization-binding', authResult.ok, authResult.detail);
     }
 
     /* ---- final verdict ---- */
@@ -1487,6 +1635,7 @@
     schema: 'qat-aegis-js/1',
     BUNDLE_SCHEMA: BUNDLE_SCHEMA,
     RECEIPT_SCHEMA: RECEIPT_SCHEMA,
+    AUTHORIZATION_BINDING_SCHEMA: AUTHORIZATION_BINDING_SCHEMA,
     POLICY_SCHEMA: POLICY_SCHEMA,
     TREE_SCHEMA: TREE_SCHEMA,
     SIJILL_FORMAT: SIJILL_FORMAT,
@@ -1515,6 +1664,8 @@
     applyTamper: applyTamper,
     effectForWire: effectForWire,
     receiptForWire: receiptForWire,
+    authorizationForWire: authorizationForWire,
+    authorizationBindingProblem: authorizationBindingProblem,
     treeForWire: treeForWire,
     assertSafeJsonIntegers: assertSafeJsonIntegers,
     shortHex: shortHex,

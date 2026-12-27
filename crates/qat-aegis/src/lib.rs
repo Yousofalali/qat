@@ -101,13 +101,14 @@ pub use crypto::{blake3_hex, canonical_json, now_us, sha256_hex, sha256_prefixed
 pub use engine::{confinement_available, default_actor, run, ConfineMode, RunOutcome, RunRequest};
 pub use policy::{AegisPolicy, POLICY_SCHEMA};
 pub use receipt::{
-    effect_root, evaluate_effects, AegisVerifyReport, CommitRecord, CommitStatus,
-    ConfinementSummary, Decision, DecisionOutcome, Effect, EffectBundle, EffectReceipt, Execution,
-    LedgerRef, Operation, VerifyCheck, WorkspaceRef, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA,
+    effect_root, evaluate_effects, AegisVerifyReport, AuthorizationBinding,
+    AuthorizationExpectation, CommitRecord, CommitStatus, ConfinementSummary, Decision,
+    DecisionOutcome, Effect, EffectBundle, EffectReceipt, Execution, LedgerRef, Operation,
+    VerifyCheck, WorkspaceRef, AUTHORIZATION_BINDING_SCHEMA, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA,
     EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
 };
 pub use snapshot::{
     diff, hash_file, preview_bytes, preview_file, safe_join, DiffEntry, EffectKind, FileDigest,
     TreeEntry, TreeManifest, TREE_SCHEMA,
 };
-pub use verify::{report_json, verify_bundle};
+pub use verify::{report_json, verify_bundle, verify_bundle_with_auth};

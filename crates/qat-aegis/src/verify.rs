@@ -18,9 +18,9 @@ use serde_json::Value;
 
 use crate::crypto::canonical_json;
 use crate::receipt::{
-    effect_root, evaluate_effects_with_case, AegisVerifyReport, CommitStatus, DecisionOutcome,
-    EffectBundle, VerifyCheck, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA, EFFECT_NODE_SCHEMA,
-    RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
+    effect_root, evaluate_effects_with_case, AegisVerifyReport, AuthorizationExpectation,
+    CommitStatus, DecisionOutcome, EffectBundle, VerifyCheck, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA,
+    EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
 };
 use crate::snapshot::{diff, EffectKind};
 
@@ -32,6 +32,28 @@ use crate::snapshot::{diff, EffectKind};
 pub fn verify_bundle(
     bundle: &EffectBundle,
     expected_public_key: Option<&str>,
+) -> AegisVerifyReport {
+    verify_bundle_with_auth(bundle, expected_public_key, None)
+}
+
+/// Verify a self-contained effect bundle with optional authorization-binding
+/// expectations.
+///
+/// This is [`verify_bundle`] plus a strict mode. Without expectations it
+/// behaves exactly like `verify_bundle`: unbound bundles keep the 14 ordinary
+/// checks, and a bundle whose receipt carries a binding gains one
+/// `authorization-binding` check. When `auth` supplies a requirement, an
+/// expected kind or an expected digest, the receipt must carry a valid binding
+/// whose normalized kind and digest match; a missing or mismatched binding
+/// fails verification.
+///
+/// The binding check compares a signed SHA-256 digest commitment. It does not
+/// validate the WAG token or Agent Passport artifact itself, and a matching
+/// expectation only proves that the receipt names that digest.
+pub fn verify_bundle_with_auth(
+    bundle: &EffectBundle,
+    expected_public_key: Option<&str>,
+    auth: Option<&AuthorizationExpectation>,
 ) -> AegisVerifyReport {
     let mut checks: Vec<VerifyCheck> = Vec::new();
     let mut issues: Vec<String> = Vec::new();
@@ -66,15 +88,28 @@ pub fn verify_bundle(
         },
     );
 
-    let schema_ok = bundle.schema == BUNDLE_SCHEMA && bundle.receipt.schema == RECEIPT_SCHEMA;
+    let mut schema_ok = bundle.schema == BUNDLE_SCHEMA && bundle.receipt.schema == RECEIPT_SCHEMA;
+    let binding_detail = match &bundle.receipt.authorization {
+        None => "authorization binding absent".to_string(),
+        Some(binding) => match binding.validate() {
+            Ok(()) => format!(
+                "authorization binding present (kind {}, algorithm {})",
+                binding.kind, binding.algorithm
+            ),
+            Err(error) => {
+                schema_ok = false;
+                format!("authorization binding present but invalid: {error}")
+            }
+        },
+    };
     push(
         &mut checks,
         &mut issues,
         "schemas",
         schema_ok,
         format!(
-            "bundle schema {:?}, receipt schema {:?}",
-            bundle.schema, bundle.receipt.schema
+            "bundle schema {:?}, receipt schema {:?}; {binding_detail}",
+            bundle.schema, bundle.receipt.schema,
         ),
     );
 
@@ -323,6 +358,23 @@ pub fn verify_bundle(
         commit_detail,
     );
 
+    // Authorization binding: checked only when the receipt carries one or the
+    // verifier was given a requirement. Ordinary unbound bundles keep the
+    // original 14 checks; bound bundles and strict verification add this one.
+    let binding_required = auth
+        .map(AuthorizationExpectation::requires_check)
+        .unwrap_or(false);
+    if bundle.receipt.authorization.is_some() || binding_required {
+        let (binding_ok, binding_detail) = verify_authorization_binding(bundle, auth);
+        push(
+            &mut checks,
+            &mut issues,
+            "authorization-binding",
+            binding_ok,
+            binding_detail,
+        );
+    }
+
     let valid = checks.iter().all(|check| check.ok);
     AegisVerifyReport {
         schema: VERIFY_REPORT_SCHEMA.to_string(),
@@ -351,6 +403,78 @@ fn push(
         ok,
         detail,
     });
+}
+
+/// Check the authorization binding's structure and, when supplied, compare the
+/// normalized kind and digest with the verifier's expectations.
+fn verify_authorization_binding(
+    bundle: &EffectBundle,
+    auth: Option<&AuthorizationExpectation>,
+) -> (bool, String) {
+    let expected_kind = auth
+        .and_then(|expectation| expectation.expected_kind.as_deref())
+        .map(|kind| kind.trim().to_ascii_lowercase());
+    let expected_digest = auth
+        .and_then(|expectation| expectation.expected_digest.as_deref())
+        .map(|digest| digest.trim().to_ascii_lowercase());
+    let requirement = match (&expected_kind, &expected_digest) {
+        (None, None) => "an authorization binding is required".to_string(),
+        (Some(kind), None) => format!("an authorization binding of kind {kind:?} is required"),
+        (None, Some(digest)) => {
+            format!("an authorization binding with digest {digest} is required")
+        }
+        (Some(kind), Some(digest)) => {
+            format!("an authorization binding of kind {kind:?} with digest {digest} is required")
+        }
+    };
+    let Some(binding) = bundle.receipt.authorization.as_ref() else {
+        return (false, format!("{requirement} but the receipt carries none"));
+    };
+    if let Err(error) = binding.validate() {
+        return (
+            false,
+            format!("receipt authorization binding is structurally invalid: {error}"),
+        );
+    }
+    let mut mismatches: Vec<String> = Vec::new();
+    if let Some(expected_kind) = &expected_kind {
+        if binding.kind != *expected_kind {
+            mismatches.push(format!(
+                "kind is {:?} but {:?} was expected",
+                binding.kind, expected_kind
+            ));
+        }
+    }
+    if let Some(expected_digest) = &expected_digest {
+        if binding.digest != *expected_digest {
+            mismatches.push(format!(
+                "digest is {} but {expected_digest} was expected",
+                binding.digest
+            ));
+        }
+    }
+    if !mismatches.is_empty() {
+        return (
+            false,
+            format!("authorization binding mismatch: {}", mismatches.join("; ")),
+        );
+    }
+    let match_note = if expected_kind.is_some() || expected_digest.is_some() {
+        "; matches the expected kind/digest"
+    } else {
+        "; no expected kind/digest supplied, so only the binding structure is checked"
+    };
+    let mut detail = format!(
+        "receipt binds authorization kind={} algorithm={} digest={}{match_note} (hash binding only; the token or passport itself is not validated)",
+        binding.kind, binding.algorithm, binding.digest
+    );
+    if let Some(action_id) = &binding.action_id {
+        detail.push_str(&format!(" action_id={action_id:?}"));
+    }
+    if let Some(issuer) = &binding.issuer {
+        detail.push_str(&format!(" issuer={issuer:?}"));
+    }
+    (true, detail)
 }
 
 fn verify_effect_nodes(

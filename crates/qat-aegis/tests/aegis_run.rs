@@ -5,8 +5,9 @@ use std::fs;
 use std::path::Path;
 
 use qat_aegis::{
-    confinement_available, run, verify_bundle, CommitStatus, ConfineMode, DecisionOutcome,
-    EffectBundle, RunRequest,
+    confinement_available, run, verify_bundle, verify_bundle_with_auth, AegisError,
+    AuthorizationBinding, AuthorizationExpectation, CommitStatus, ConfineMode, DecisionOutcome,
+    EffectBundle, RunRequest, AUTHORIZATION_BINDING_SCHEMA,
 };
 
 fn fixture_bin() -> OsString {
@@ -501,4 +502,226 @@ fn program_inside_the_workspace_is_refused() {
         error.to_string().contains("lives inside the workspace"),
         "unexpected error: {error}"
     );
+}
+
+#[test]
+fn authorization_binding_is_optional_for_verify_but_enforced_when_expected() {
+    if !require_confinement() {
+        return;
+    }
+    let digest = "ab".repeat(32);
+    let ws = workspace();
+    let home = tempfile::tempdir().unwrap();
+    let mut req = request(ws.path(), home.path(), "allowed", &[]);
+    req.authorization = Some(
+        AuthorizationBinding::new(
+            " WAG-Token ",
+            &format!(" {} ", digest.to_uppercase()),
+            Some(" action-1 "),
+            Some(" issuer "),
+        )
+        .expect("valid binding"),
+    );
+    let outcome = run(&req).unwrap();
+    assert_eq!(outcome.outcome(), DecisionOutcome::Allow);
+    let receipt = &outcome.bundle.receipt;
+    let binding = receipt
+        .authorization
+        .as_ref()
+        .expect("receipt records the authorization binding");
+    assert_eq!(binding.schema, AUTHORIZATION_BINDING_SCHEMA);
+    assert_eq!(binding.kind, "wag-token");
+    assert_eq!(binding.algorithm, "sha-256");
+    assert_eq!(binding.digest, digest);
+    assert_eq!(binding.action_id.as_deref(), Some("action-1"));
+    assert_eq!(binding.issuer.as_deref(), Some("issuer"));
+
+    // Ordinary verification accepts a bound receipt and adds one binding check.
+    let report = verify_bundle(&outcome.bundle, Some(&outcome.bundle.ledger.public_key));
+    assert!(
+        report.valid,
+        "bound bundle should verify; issues: {:#?}",
+        report.issues
+    );
+    assert_eq!(report.checks.len(), 15);
+    assert!(report
+        .checks
+        .iter()
+        .any(|check| check.id == "authorization-binding" && check.ok));
+    assert_eq!(
+        report
+            .checks
+            .iter()
+            .find(|check| check.id == "schemas")
+            .unwrap()
+            .detail
+            .contains("authorization binding present"),
+        true
+    );
+
+    // Strict verification with matching kind and digest passes.
+    let matching = AuthorizationExpectation::new(true, Some("wag-token"), Some(&digest)).unwrap();
+    let report = verify_bundle_with_auth(
+        &outcome.bundle,
+        Some(&outcome.bundle.ledger.public_key),
+        Some(&matching),
+    );
+    assert!(
+        report.valid,
+        "matching strict expectation should verify; issues: {:#?}",
+        report.issues
+    );
+    assert_eq!(report.checks.len(), 15);
+    assert_eq!(report.verification_mode, "pinned");
+
+    // Requiring a binding without pinning a kind/digest accepts any valid binding,
+    // and uppercase/padded expectations normalize to the recorded values.
+    let require_only = AuthorizationExpectation::new(true, None, None).unwrap();
+    assert!(verify_bundle_with_auth(&outcome.bundle, None, Some(&require_only)).valid);
+    let normalized = AuthorizationExpectation::new(
+        false,
+        Some(" WAG-TOKEN "),
+        Some(&format!(" {} ", digest.to_uppercase())),
+    )
+    .unwrap();
+    assert!(normalized.require_binding);
+    assert!(verify_bundle_with_auth(&outcome.bundle, None, Some(&normalized)).valid);
+
+    // A wrong expected digest fails the authorization-binding check.
+    let wrong_digest =
+        AuthorizationExpectation::new(true, Some("wag-token"), Some(&"cd".repeat(32))).unwrap();
+    let report = verify_bundle_with_auth(&outcome.bundle, None, Some(&wrong_digest));
+    assert!(!report.valid);
+    assert_eq!(
+        report.checks.len(),
+        15,
+        "wrong digest must not change the check count"
+    );
+    let check = report
+        .checks
+        .iter()
+        .find(|check| check.id == "authorization-binding")
+        .unwrap();
+    assert!(!check.ok);
+    assert!(
+        check.detail.contains("mismatch"),
+        "unexpected detail: {}",
+        check.detail
+    );
+    assert!(report
+        .issues
+        .iter()
+        .any(|issue| issue.starts_with("authorization-binding:")));
+
+    // A wrong expected kind fails too.
+    let wrong_kind =
+        AuthorizationExpectation::new(true, Some("agent-passport"), Some(&digest)).unwrap();
+    let report = verify_bundle_with_auth(&outcome.bundle, None, Some(&wrong_kind));
+    assert!(!report.valid);
+    let check = report
+        .checks
+        .iter()
+        .find(|check| check.id == "authorization-binding")
+        .unwrap();
+    assert!(!check.ok);
+    assert!(
+        check.detail.contains("kind"),
+        "unexpected detail: {}",
+        check.detail
+    );
+    assert!(report
+        .issues
+        .iter()
+        .any(|issue| issue.contains("authorization-binding:")));
+
+    // Tampering with the bound digest after sealing breaks the receipt id and
+    // the signed transaction node. The digest is still structurally valid, so
+    // the binding check itself passes without expectations.
+    let mut tampered = outcome.bundle.clone();
+    tampered.receipt.authorization.as_mut().unwrap().digest = "ef".repeat(32);
+    let report = verify_bundle(&tampered, None);
+    assert!(!report.valid, "tampered binding must invalidate the bundle");
+    assert!(report
+        .checks
+        .iter()
+        .any(|check| check.id == "receipt-id" && !check.ok));
+    assert!(report
+        .checks
+        .iter()
+        .any(|check| check.id == "transaction-node" && !check.ok));
+    assert!(report
+        .checks
+        .iter()
+        .any(|check| check.id == "authorization-binding" && check.ok));
+    let report = verify_bundle_with_auth(&tampered, None, Some(&matching));
+    assert!(!report.valid);
+    assert!(report
+        .checks
+        .iter()
+        .any(|check| check.id == "authorization-binding" && !check.ok));
+
+    // An unbound bundle still verifies with the original 14 checks and no
+    // binding check, but strict mode adds the check and fails it.
+    let ws2 = workspace();
+    let home2 = tempfile::tempdir().unwrap();
+    let unbound = run(&request(ws2.path(), home2.path(), "allowed", &[])).unwrap();
+    assert!(unbound.bundle.receipt.authorization.is_none());
+    let report = verify_bundle(&unbound.bundle, Some(&unbound.bundle.ledger.public_key));
+    assert!(
+        report.valid,
+        "unbound bundle should verify; issues: {:#?}",
+        report.issues
+    );
+    assert_eq!(report.checks.len(), 14);
+    assert!(report
+        .checks
+        .iter()
+        .all(|check| check.id != "authorization-binding"));
+    let strict_required = AuthorizationExpectation::new(true, None, None).unwrap();
+    let report = verify_bundle_with_auth(
+        &unbound.bundle,
+        Some(&unbound.bundle.ledger.public_key),
+        Some(&strict_required),
+    );
+    assert!(
+        !report.valid,
+        "strict verification must fail on an unbound bundle"
+    );
+    assert_eq!(report.checks.len(), 15);
+    let check = report
+        .checks
+        .iter()
+        .find(|check| check.id == "authorization-binding")
+        .unwrap();
+    assert!(!check.ok);
+    assert!(
+        check.detail.contains("carries none"),
+        "unexpected detail: {}",
+        check.detail
+    );
+    assert!(report
+        .issues
+        .iter()
+        .any(|issue| issue.starts_with("authorization-binding:")));
+    // Expecting a kind or digest without --require-auth-binding implies strict mode.
+    let implied = AuthorizationExpectation::new(false, Some("wag-token"), None).unwrap();
+    assert!(!verify_bundle_with_auth(&unbound.bundle, None, Some(&implied)).valid);
+
+    // `run` rejects a structurally invalid binding before executing anything.
+    let ws3 = workspace();
+    let home3 = tempfile::tempdir().unwrap();
+    let mut bad_binding = AuthorizationBinding::new("wag-token", &digest, None, None).unwrap();
+    bad_binding.digest = "not-a-digest".into();
+    let mut bad_req = request(ws3.path(), home3.path(), "allowed", &[]);
+    bad_req.authorization = Some(bad_binding);
+    let error = run(&bad_req).expect_err("invalid binding must be rejected");
+    assert!(
+        matches!(&error, AegisError::Invalid(_)),
+        "unexpected error: {error}"
+    );
+    assert!(
+        error.to_string().contains("digest"),
+        "unexpected error: {error}"
+    );
+    assert!(!home3.path().join("aegis").exists());
 }

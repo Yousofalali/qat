@@ -10,12 +10,12 @@
       "id": "QATREL-2026-12-26-001",
       "title": "Aegis test suite",
       "level": "L1",
-      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 48 tests on Windows: 48 passed, 0 failed, 0 ignored.",
       "checks": ["aegis.tests"],
       "evidence_required": ["aegis.tests"],
       "assertions": [
-        { "check": "aegis.tests", "kind": "equals", "path": "result.tests_run", "value": 46 },
-        { "check": "aegis.tests", "kind": "equals", "path": "result.passed", "value": 46 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.tests_run", "value": 48 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.passed", "value": 48 },
         { "check": "aegis.tests", "kind": "equals", "path": "result.failed", "value": 0 },
         { "check": "aegis.tests", "kind": "equals", "path": "result.ignored", "value": 0 }
       ],
@@ -74,6 +74,28 @@
         { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.deleted", "value": 0 }
       ],
       "caveats": "Recorded demo transaction; the blocked proof was verified offline by the same local qat binary, and the ledger key is not pinned."
+    },
+    {
+      "id": "QATREL-2026-12-26-005",
+      "title": "Strict authorization-binding verification",
+      "level": "L1",
+      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
+      "checks": ["aegis.bundle.bound"],
+      "evidence_required": ["aegis.bundle.bound"],
+      "assertions": [
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.valid", "value": true },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.verdict", "value": "VALID" },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.receiptId", "value": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5" },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.checkCount", "value": 15 },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.passed", "value": 15 },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.failed", "value": 0 },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.issues", "value": 0 },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.keyPinned", "value": false },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.verificationMode", "value": "self-consistent" },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.outcome", "value": "Allow" },
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.commitState", "value": "Committed" }
+      ],
+      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored."
     }
   ],
   "not_claimed": [
