@@ -39,6 +39,8 @@ cargo run -p qat-cli -- aegis demo
 
 > **A short-lived token proves a call was authorized. It expires. It does not prove what the agent touched.** The Aegis receipt records the observed trial effects, policy verdict, commit state and ledger proof in a bundle that remains offline-verifiable after the token is gone.
 
+**Live compromise proof:** [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [36-second MP4](labs/claude-code-live-proof/media/claude-code-live-proof.mp4) · [GIF](labs/claude-code-live-proof/media/claude-code-live-proof.gif) — in a constrained local run, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call. The canary and workspace stayed unchanged, and the signed proof verified offline. A separately labelled fallback exercises the writes Claude did not attempt. **Scope:** this covers the wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools.
+
 **The runtime is not blind.** Every `tools/call` routed through the QAT MCP gate is decided and appended as a signed ledger record; denied calls are recorded with reasons, and boundary violations are surfaced where the backend reports them. Nodes and edges are content-addressed with BLAKE3 + SHA-256; `qat proof redact` exposes salted-commitment selective disclosure (`qat.redacted-proof/1`, an unsigned projection, not encryption); `qat-verify-wasm` and the browser Lens verify offline. **Scope:** this covers calls routed through the gate, not unproxied tools or syscalls.
 
 ## Proof of effect, not just logs

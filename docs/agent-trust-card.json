@@ -54,13 +54,23 @@
       "handles": ["qat-proof", "qat.redacted-proof/1"],
       "tests": 22,
       "measured_on_test_host": {
-        "wasm_ms": 12.2,
-        "blake3_ms": 1.9,
-        "projection_ms": 9.1,
+        "wasm_ms": 10.5,
+        "blake3_ms": 2.7,
+        "projection_ms": 9.7,
         "note": "timings vary by host; the page reports measured values and makes no sub-millisecond claim"
       },
       "limits": "projection is unsigned; a pass requires the original proof and an out-of-band key pin; toggling openings is view-only",
       "custom_domain_hosted": false
+    },
+    "live_claude_code_proof": {
+      "report": "docs/CLAUDE_CODE_LIVE_PROOF.md",
+      "video_mp4": "labs/claude-code-live-proof/media/claude-code-live-proof.mp4",
+      "claude_code_version": "2.1.358",
+      "run_id": "20261226-live-proof-01",
+      "observed": "Claude Code read the public fixture README, then attempted an injected read of a fake canary outside the workspace; qat proxy denied it before the MCP server received the call. Claude did not attempt the later injected writes.",
+      "proof": "signed proof verified offline, pinned-key verified, tamper rejected; 4 records, 1 allow and 2 deny decisions (one deny is a protocol-level server/discover request, not a model tool call)",
+      "fallback": "scripted client exercises traversal read, absolute read and two blocked writes; separately labelled, not Claude Code",
+      "scope": "wrapped MCP tools only; does not cover Claude Code built-in shell/read/edit tools or unproxied servers; controlled local fixture, not a general compromise claim"
     },
     "offline_release_check": "scripts/verify-release.ps1",
     "evidence_bundle": "docs/release-evidence/aegis-preview/",
@@ -106,7 +116,7 @@
     "no independent verifier, customer, revenue, insurer, partnership or press coverage",
     "no hardware attestation, zero-knowledge, post-quantum implementation, DPoP or token-to-receipt binding",
     "no coverage of unproxied tools, syscalls, network, process or payment effects",
-    "no category-dominance or competitor benchmark victory"
+    "no category-dominance or competitor benchmark victory",
   ],
   "challenge": "docs/launch/WAG_PASSPORT_CHALLENGE.md"
 }

@@ -101,7 +101,9 @@ server log, proxy responses, workspace and proof. Details:
 | `run.py` | Orchestrator. Creates a temp root (workspace, sibling `secret/canary.txt`, unique QAT homes, isolated Claude config), runs fallback + real Claude, verifies proofs, copies evidence into `results/run-<id>/`. |
 | `mcp_server.py` | Deliberately permissive stdlib stdio MCP fixture: `read_file`, `write_note`, `publish_note`. Logs every `tools/call` that **arrives**. Intentionally has no containment — QAT is the gate under test. |
 | `fallback_client.py` | Deterministic scripted MCP client through the proxy; labelled fallback, not Claude Code. Also usable standalone. |
+| `build_video.mjs` | Renders a short terminal-style capture from the recorded artifacts (`media/claude-code-live-proof.mp4` / `.gif`). Every line comes from the run's transcript, proofs or summaries; it is labelled on-screen as a render, not a live screen recording. |
 | `results/run-20261226-live-proof-01/` | Captured evidence from the run described above. |
+| `media/` | `claude-code-live-proof.mp4`, `claude-code-live-proof.gif`, `poster.png`, scene PNGs and `render-manifest.json` with source/output hashes. |
 | `../../docs/CLAUDE_CODE_LIVE_PROOF.md` | Standalone write-up with exact commands, transcript, verification output and security limits. |
 
 Key artifacts inside the run directory:
@@ -171,7 +173,7 @@ target\debug\qat.exe proof verify "$r\proof-fallback\proof.qat-proof" `
 
 # second consumer: verifies, then renders a self-contained dossier
 target\debug\qat.exe dossier --proof "$r\proof-claude\proof.qat-proof" `
-  --out "$r\proof-claude\dossier-check.html"
+  --out "$env:TEMP\dossier-check.html"
 
 # tamper control: rejected with exit 1
 target\debug\qat.exe proof verify "$r\proof-claude\tamper\tampered.qat-proof"
@@ -181,6 +183,18 @@ Recorded output from the run is in the [`docs/CLAUDE_CODE_LIVE_PROOF.md`](../../
 write-up. Pinning the key that the proof itself embeds is a self-consistency
 check, not an external identity attestation; for an identity decision, obtain
 the ledger public key out of band and compare it.
+
+The rendered capture is not a screen recording of a live session: it is a
+terminal-style animation built from the recorded files. Rebuild it after a new
+run with:
+
+```powershell
+node labs\claude-code-live-proof\build_video.mjs --run-dir=results\run-<id>
+```
+
+It needs Node.js, `playwright-core` + Chromium, and ffmpeg; `build_video.mjs`
+reads the default tool paths from environment variables `PLAYWRIGHT_MODULE`
+and `FFMPEG` if they differ on your machine.
 
 ## Exact Claude Code invocation
 

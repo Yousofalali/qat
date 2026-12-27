@@ -25,8 +25,11 @@ const args = Object.fromEntries(
     return [key, rest.join('=') || 'true'];
   }),
 );
-const RUN_DIR = path.resolve(args['run-dir'] || path.join(HERE, 'results', 'run-20261226-live-proof-01'));
-const OUT_DIR = path.resolve(args['out-dir'] || path.join(HERE, 'media'));
+// Relative --run-dir / --out-dir are resolved against this lab directory.
+const RUN_DIR = args['run-dir']
+  ? path.resolve(HERE, args['run-dir'])
+  : path.join(HERE, 'results', 'run-20261226-live-proof-01');
+const OUT_DIR = args['out-dir'] ? path.resolve(HERE, args['out-dir']) : path.join(HERE, 'media');
 
 const WIDTH = 1280;
 const HEIGHT = 720;

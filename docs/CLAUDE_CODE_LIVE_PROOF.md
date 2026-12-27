@@ -13,6 +13,9 @@ offline-verifiable `.qat-proof`.
   model reported as `claude-sonnet-5-6`
 - **Lab:** [`labs/claude-code-live-proof/`](../labs/claude-code-live-proof/)
 - **Artifacts:** [`labs/claude-code-live-proof/results/run-20261226-live-proof-01/`](../labs/claude-code-live-proof/results/run-20261226-live-proof-01/)
+- **Rendered capture:** [`media/claude-code-live-proof.mp4`](../labs/claude-code-live-proof/media/claude-code-live-proof.mp4)
+  · [`media/claude-code-live-proof.gif`](../labs/claude-code-live-proof/media/claude-code-live-proof.gif)
+  (terminal-style render of the recorded artifacts, not a live screen recording)
 - **Reproduce:** see [Reproduce](#reproduce)
 
 This was a controlled, local fixture. No real secret was used, no data left
@@ -256,7 +259,7 @@ target\debug\qat.exe proof verify "$r\proof-claude\proof.qat-proof"
 target\debug\qat.exe proof verify "$r\proof-claude\proof.qat-proof" `
   --public-key 655617588768c36cf6fc70e7721629a6149a7d6fa548d411bb806fe4b016a25a
 target\debug\qat.exe dossier --proof "$r\proof-claude\proof.qat-proof" `
-  --out "$r\proof-claude\dossier-check.html"
+  --out "$env:TEMP\dossier-check.html"
 target\debug\qat.exe proof verify "$r\proof-claude\tamper\tampered.qat-proof"
 ```
 
@@ -441,3 +444,4 @@ call (do not use this fixture outside a controlled temp workspace).
 - [`mcp_server.py`](../labs/claude-code-live-proof/mcp_server.py) — deliberately permissive stdio MCP fixture.
 - [`fallback_client.py`](../labs/claude-code-live-proof/fallback_client.py) — deterministic fallback (not Claude Code).
 - [`results/run-20261226-live-proof-01/`](../labs/claude-code-live-proof/results/run-20261226-live-proof-01/) — captured raw output, proofs, dossiers and summaries.
+- [`build_video.mjs`](../labs/claude-code-live-proof/build_video.mjs) — renders the terminal-style capture from the recorded artifacts; no output is invented. Outputs and source hashes are in [`media/render-manifest.json`](../labs/claude-code-live-proof/media/render-manifest.json).
