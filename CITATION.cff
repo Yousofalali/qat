@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
 title: "QAT (قَطّ): The Open Agent Flight Recorder"
 type: software
-version: 2.6.0
+version: 2.7.0
 date-released: 2026-12-27
 license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
@@ -12,11 +12,14 @@ abstract: >-
   signed default-deny capability scope (flight envelope), a tamper-evident
   evidence-classed ledger with BLAKE3/SHA-256 content addressing and Ed25519
   signatures (black box), deterministic point-in-time replay, and a signed Sijill
-  (.qat-proof) bundle that anyone can verify offline. Version 2.6.0 adds Aegis
-  proof-of-effect transactions as a research preview: a confined trial copy of a
-  workspace, an observed file-content diff, a declarative policy verdict, an
-  optional commit or rollback, and a signed bundle verifiable offline. Aegis is
-  not independently audited. Released under Apache-2.0, except the separately
+  (.qat-proof) bundle that anyone can verify offline. Version 2.7.0 adds optional
+  hash-only authorization binding for Aegis receipts, an optional kernel-enforced
+  Windows Job Object memory ceiling for confined children, and a signed evidence
+  check for the sandbox suite. Aegis is a research preview introduced in 2.6.0:
+  a confined trial copy of a workspace, an observed file-content diff, a
+  declarative policy verdict, an optional commit or rollback, and a signed bundle
+  verifiable offline. Aegis is not independently audited. Released under
+  Apache-2.0, except the separately
   licensed GPL-2.0-only eBPF programs under crates/qat-ring0-ebpf/ and
   crates/qat-sandbox/bpf/, and the documented third-party components (including
   the bundled Apache-2.0 zword v0.2.3 executable).

@@ -50,9 +50,8 @@ warning: unused field `description` in `workspace.package`
    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
 help: consider removing the field `workspace.package.description`
 warning: workspace (manifest) generated 7 warnings
-   Compiling qat-sandbox v2.6.0 (<local path>)
-    Finished `test` profile [optimized] target(s) in 1.33s
-     Running unittests src\lib.rs (target\debug\build\qat-sandbox/b0600f1b732c516c\out\qat_sandbox-b0600f1b732c516c.exe)
-     Running tests\linux_confinement.rs (target\debug\build\qat-sandbox/0c5b5a35003cd883\out\linux_confinement-0c5b5a35003cd883.exe)
-     Running tests\windows_confinement.rs (target\debug\build\qat-sandbox/2c3bf8f805b38822\out\windows_confinement-2c3bf8f805b38822.exe)
+    Finished `test` profile [optimized] target(s) in 0.29s
+     Running unittests src\lib.rs (target\debug\build\qat-sandbox/7eebd866ae0d7d8f\out\qat_sandbox-7eebd866ae0d7d8f.exe)
+     Running tests\linux_confinement.rs (target\debug\build\qat-sandbox/1908133239f6e08e\out\linux_confinement-1908133239f6e08e.exe)
+     Running tests\windows_confinement.rs (target\debug\build\qat-sandbox/b8fffd8a107eaae4\out\windows_confinement-b8fffd8a107eaae4.exe)
    Doc-tests qat_sandbox

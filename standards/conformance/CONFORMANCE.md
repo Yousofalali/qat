@@ -10,7 +10,7 @@ adversarial vectors are welcome through the repository issue tracker.
 | Format under test | `.qat-proof` bundle, `qat-sijill/1` (see [`docs/specs/draft-almalkawi-qat-sijill-00.md`](../../docs/specs/draft-almalkawi-qat-sijill-00.md)) |
 | Machine-readable vectors | [`vectors/manifest.json`](vectors/manifest.json) (`qat-conformance-vectors/1`, 1.0.0) |
 | Reference verifier | [`docs/wasm/qat_verify.wasm`](../../docs/wasm/qat_verify.wasm), driven through [`docs/wasm/verify_shim.js`](../../docs/wasm/verify_shim.js) |
-| Reference wasm SHA-256 | `e9fa150ca745614a40627d25a06be2289828036f15345c534dc6fe36a010bd4f` (407,999 bytes, `qat-verify-wasm 2.6.0`, Linux x86_64 build) |
+| Reference wasm SHA-256 | `41e9e21c442e2a7619575fd89ce9b9ce3845ec83e88596e5ebd896461f1cb182` (407,999 bytes, `qat-verify-wasm 2.7.0`, Linux x86_64 build) |
 | Reference report schema | `qat-verify-report/1` |
 | Conformance report schema | `qat-conformance-report/1` |
 | Runner | [`conformance.py`](conformance.py) — Python 3.9+ stdlib and Node 18+ only |

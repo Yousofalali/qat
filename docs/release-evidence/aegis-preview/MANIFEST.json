@@ -1,16 +1,16 @@
 {
   "schema": "qat.release-evidence-manifest.v1",
   "release": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "date": "2026-12-27",
-    "headline": "Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit).",
+    "headline": "Aegis proof-of-effect evidence for QAT v2.7.0 (local self-measurement; not an audit).",
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T05:47:06.252Z",
+  "generatedAt": "2026-12-27T06:21:26.305Z",
   "git": {
-    "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
-    "branch": "feat/kernel-memory-limit",
+    "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
+    "branch": "release/v2.7.0",
     "dirty": false
   },
   "environment": {
@@ -20,11 +20,11 @@
     "tools": [
       {
         "name": "qat",
-        "version": "qat 2.6.0",
+        "version": "qat 2.7.0",
         "error": null,
         "digestPath": "target/debug/qat.exe",
-        "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
-        "binarySize": 55568384
+        "binarySha256": "9bd199af160f9b58ce1b9361f9e3d5b2934bef9778bbac0e3bfa2819fef5d270",
+        "binarySize": 55541248
       },
       {
         "name": "cargo",
@@ -46,17 +46,17 @@
   },
   "signing": {
     "algorithm": "ed25519",
-    "keyId": "ed25519-fb58a02fca3d6316",
-    "publicKey": "MCowBQYDK2VwAyEAr5zDnyNOiJwboi9AQzZe0suRTgOmzHQpTaL3svbyZfU=",
+    "keyId": "ed25519-beb2eae4d5a531ce",
+    "publicKey": "MCowBQYDK2VwAyEA4RBYOWfSKQtpXPhZiz/MjuzuMLqpa0f19lUV7iauQ14=",
     "publicKeyFormat": "spki-der-base64",
-    "origin": "ephemeral-demo",
-    "anchored": false,
-    "label": "ephemeral demo Ed25519 key generated for this run",
-    "warning": "Ephemeral demo key: it is not a CI identity, is not persisted, and is not pinned in verify/keys. A valid signature proves internal consistency since this run, not who produced the evidence. Set QAT_EVIDENCE_SIGNING_KEY and pin its public key in verify/keys for anchored evidence."
+    "origin": "ci-env",
+    "anchored": true,
+    "label": "Ed25519 key supplied via QAT_EVIDENCE_SIGNING_KEY",
+    "warning": "Anchored: the public key matches verify/keys/qat-release-2027.pub."
   },
   "sourceTree": {
     "path": "source-tree.json",
-    "digest": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e",
+    "digest": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4",
     "fileCount": 70,
     "patterns": [
       "crates/qat-aegis/**",
@@ -71,14 +71,14 @@
       "changes/unreleased/aegis.json",
       "tools/evidence/**"
     ],
-    "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3",
+    "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc",
     "size": 12232
   },
   "config": {
     "checks": {
       "sourcePath": "verify/checks/aegis-preview.json",
       "bundlePath": "config/checks.json",
-      "sha256": "233ef215c15ff2ba1820ab8c0217079c46e99ab98dc61bfd4eebfca32a906fdc",
+      "sha256": "e76f4db85d7621f9d8a08ecbf453d6e9712463dd006d0b7c6714065223d44306",
       "size": 6799
     },
     "policy": {
@@ -90,8 +90,8 @@
     "waivers": {
       "sourcePath": "verify/waivers.json",
       "bundlePath": "config/waivers.json",
-      "sha256": "e5478b7f24c3436c3e8cff279b064cdca17608a90c170f423c4df2c81c184e6e",
-      "size": 59
+      "sha256": "388902bb65f07fb4457aa2676d109e27675f089c60cd2470fe377e5ab0739d41",
+      "size": 63
     },
     "fragments": [
       {
@@ -148,9 +148,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 126802,
-      "startedAt": "2026-12-27T05:44:35.597Z",
-      "endedAt": "2026-12-27T05:46:42.399Z",
+      "durationMs": 24705,
+      "startedAt": "2026-12-27T06:20:38.617Z",
+      "endedAt": "2026-12-27T06:21:03.322Z",
       "parser": "cargo-test",
       "command": [
         "cargo",
@@ -167,24 +167,24 @@
       "raw": {
         "stdout": {
           "path": "raw/aegis.tests.stdout.txt",
-          "sha256": "8150327c04bceed4c1e121faf9b09e1ecdaba266fa63e09b0f7b15e6582d47b0",
-          "size": 4624
+          "sha256": "b3ff09f6eccbe1d93e09b349aa24f200d676222ecaf02060907d567633e4b898",
+          "size": 3603
         },
         "stderr": {
           "path": "raw/aegis.tests.stderr.txt",
-          "sha256": "d8dbb366aac0de933877d55e15e59fa1552b0f3eb25d4e277c0208fb90553f76",
-          "size": 2412
+          "sha256": "88cd7c9c1a59bc49c28fb020538a311254354f37bc90320fb37273245f9757a2",
+          "size": 2270
         }
       },
       "artifacts": [],
       "receipt": {
         "path": "receipts/aegis.tests.json",
-        "sha256": "0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3",
-        "size": 5555
+        "sha256": "c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac",
+        "size": 5552
       },
       "signature": {
         "path": "receipts/aegis.tests.sig.json",
-        "sha256": "03acd00f60065a774329ce5b09b2804e2700f3b691c58a4d09260ea35231da3f",
+        "sha256": "431cc257f62bae2888fcc896b7712b3717af56c7aada6101391f1ac9a1feb0b6",
         "size": 415
       },
       "assertions": [
@@ -237,9 +237,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 41,
-      "startedAt": "2026-12-27T05:46:42.401Z",
-      "endedAt": "2026-12-27T05:46:42.442Z",
+      "durationMs": 52,
+      "startedAt": "2026-12-27T06:21:03.324Z",
+      "endedAt": "2026-12-27T06:21:03.376Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -279,12 +279,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.allowed.json",
-        "sha256": "83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67",
-        "size": 7665
+        "sha256": "db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1",
+        "size": 7663
       },
       "signature": {
         "path": "receipts/aegis.bundle.allowed.sig.json",
-        "sha256": "574c6b4dc11106474bd704dd915be6a0bacdfdf34b4e4a2c136ae9b8f73d80d3",
+        "sha256": "fc60636fa88394c598238d059b33bea4cccad40bca1d928dd982a033ea983cfd",
         "size": 424
       },
       "assertions": [
@@ -356,9 +356,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 37,
-      "startedAt": "2026-12-27T05:46:42.444Z",
-      "endedAt": "2026-12-27T05:46:42.481Z",
+      "durationMs": 44,
+      "startedAt": "2026-12-27T06:21:03.377Z",
+      "endedAt": "2026-12-27T06:21:03.421Z",
       "parser": "qat-proof-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -392,12 +392,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.proof.allowed.json",
-        "sha256": "407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3",
-        "size": 6357
+        "sha256": "a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267",
+        "size": 6355
       },
       "signature": {
         "path": "receipts/aegis.proof.allowed.sig.json",
-        "sha256": "a17c671b030b9ebf368bcc36681a15b8b6831ed0060753546413ed7ef7482157",
+        "sha256": "59580618f37b8c502e03f91ffd8a3bca0ace987e57040411c51ec00931ee115a",
         "size": 423
       },
       "assertions": [
@@ -442,9 +442,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 41,
-      "startedAt": "2026-12-27T05:46:42.482Z",
-      "endedAt": "2026-12-27T05:46:42.523Z",
+      "durationMs": 47,
+      "startedAt": "2026-12-27T06:21:03.423Z",
+      "endedAt": "2026-12-27T06:21:03.470Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -484,12 +484,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.blocked.json",
-        "sha256": "5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa",
-        "size": 7677
+        "sha256": "95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f",
+        "size": 7675
       },
       "signature": {
         "path": "receipts/aegis.bundle.blocked.sig.json",
-        "sha256": "7631fb88997241e2566ccf1b0f7e41d2cb39ace660494c1e28408daacd342f1b",
+        "sha256": "300d37dde2e27c44cd23f5dd6b25a43dfaef3c441fc16a8e0c1e164443501bbb",
         "size": 424
       },
       "assertions": [
@@ -563,9 +563,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 47,
-      "startedAt": "2026-12-27T05:46:42.608Z",
-      "endedAt": "2026-12-27T05:46:42.655Z",
+      "durationMs": 45,
+      "startedAt": "2026-12-27T06:21:03.472Z",
+      "endedAt": "2026-12-27T06:21:03.517Z",
       "parser": "qat-proof-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -598,12 +598,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.proof.blocked.json",
-        "sha256": "cbab73d6b573158b71662361af520020e1c9a6925658c49410bf567d637f1057",
-        "size": 6250
+        "sha256": "4b9d99853016fdd5d77833b4cd03d678dfe65f9aea6a8adc62a652f7faa3fde4",
+        "size": 6248
       },
       "signature": {
         "path": "receipts/aegis.proof.blocked.sig.json",
-        "sha256": "f0e55563bc600dbecf14e983a17ddb035e8ca4918d670b11390f38ea2698eaad",
+        "sha256": "71e27d26eba075cc6fb41ab8d90f572106a41f3a409c46d9093a73dd850c6fc9",
         "size": 423
       },
       "assertions": [
@@ -648,9 +648,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 41,
-      "startedAt": "2026-12-27T05:46:42.657Z",
-      "endedAt": "2026-12-27T05:46:42.698Z",
+      "durationMs": 44,
+      "startedAt": "2026-12-27T06:21:03.518Z",
+      "endedAt": "2026-12-27T06:21:03.562Z",
       "parser": "qat-aegis-verify-json",
       "command": [
         "target/debug/qat.exe",
@@ -691,12 +691,12 @@
       ],
       "receipt": {
         "path": "receipts/aegis.bundle.bound.json",
-        "sha256": "c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894",
-        "size": 7420
+        "sha256": "db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7",
+        "size": 7418
       },
       "signature": {
         "path": "receipts/aegis.bundle.bound.sig.json",
-        "sha256": "d618e87463c02bbff759d8952320f5179c84a89c88ed3e3dcb9b71792e8d92a9",
+        "sha256": "8309d9d81cbf62ec11f6e232e5ed798b682f8407b4dbabfe61e329560c305bcd",
         "size": 422
       },
       "assertions": [
@@ -768,9 +768,9 @@
       "status": "pass",
       "exitCode": 0,
       "expectedExit": 0,
-      "durationMs": 23535,
-      "startedAt": "2026-12-27T05:46:42.700Z",
-      "endedAt": "2026-12-27T05:47:06.235Z",
+      "durationMs": 22722,
+      "startedAt": "2026-12-27T06:21:03.564Z",
+      "endedAt": "2026-12-27T06:21:26.286Z",
       "parser": "cargo-test",
       "command": [
         "cargo",
@@ -788,24 +788,24 @@
       "raw": {
         "stdout": {
           "path": "raw/sandbox.tests.stdout.txt",
-          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+          "sha256": "34930535c0c36f65e6e451f451f9a3bea234da48ec794e4fdd2fa2a5569c408b",
           "size": 1603
         },
         "stderr": {
           "path": "raw/sandbox.tests.stderr.txt",
-          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
-          "size": 2258
+          "sha256": "8a9db9d2eddb547483a0e0d38b0600a8e06002dbdca6fd78af6248d732042f13",
+          "size": 2185
         }
       },
       "artifacts": [],
       "receipt": {
         "path": "receipts/sandbox.tests.json",
-        "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
-        "size": 5908
+        "sha256": "4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3",
+        "size": 5906
       },
       "signature": {
         "path": "receipts/sandbox.tests.sig.json",
-        "sha256": "f3eb4fdd7a1708ce174b3b56fb5d28f40d7d30ef4c598bd51329568e400c7b24",
+        "sha256": "a38cc768d9b3fba308c72644454b6f49200352ba75a4d099baa663a4aa2130db",
         "size": 417
       },
       "assertions": [
@@ -1393,37 +1393,37 @@
   "files": [
     {
       "path": "CHANGELOG.evidence.json",
-      "sha256": "c694965ddb07ae217c9bd88229532a9ee34f26c87eb06ca0b9ec37e689341d11",
-      "size": 20985,
+      "sha256": "86f8a26086dff5505b7f5bbcc23a8f68054ca06b5fb1e683c36a59e38afa7ade",
+      "size": 20966,
       "mediaType": "application/json"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "35b91fd4b996cd7ceef799788937cfe2c166f719c9553abc5f600ca43e4e1140",
-      "size": 4150,
+      "sha256": "de52ea2f6a30651382e7a04778acf0f27a24e572297035d28fcf3177a3d7240f",
+      "size": 4059,
       "mediaType": "text/markdown"
     },
     {
       "path": "README.md",
-      "sha256": "82236c50cca2105b4c0320ca700c56994f01580fcc666fe12ed40b63e20fbc15",
-      "size": 13164,
+      "sha256": "b92b8ad0b58f36ee13fc0ce19e7c843851abb2b403fd7135f882f42d8a6ac5b7",
+      "size": 12841,
       "mediaType": "text/markdown"
     },
     {
       "path": "VERIFICATION.md",
-      "sha256": "62cd0a8cbb30c05d1fff2bf7f1949abfce056ced8f7025747c01595629555a8c",
-      "size": 12328,
+      "sha256": "8dac010e0671ef6348b25bcad6687ca94703d7af58cff6ec5cfdb21ad267c23c",
+      "size": 12217,
       "mediaType": "text/markdown"
     },
     {
       "path": "VERIFY.md",
-      "sha256": "c6536e82100ac44e03d4cafadac0bb7be87bf6dacff40c573fe613bd897e85f0",
-      "size": 2760,
+      "sha256": "049b59ac71740d6b2af825e43ff87150ea7e50208e7b192caa3a7eb05c1b29f7",
+      "size": 2639,
       "mediaType": "text/markdown"
     },
     {
       "path": "config/checks.json",
-      "sha256": "233ef215c15ff2ba1820ab8c0217079c46e99ab98dc61bfd4eebfca32a906fdc",
+      "sha256": "e76f4db85d7621f9d8a08ecbf453d6e9712463dd006d0b7c6714065223d44306",
       "size": 6799,
       "mediaType": "application/json"
     },
@@ -1441,8 +1441,8 @@
     },
     {
       "path": "config/waivers.json",
-      "sha256": "e5478b7f24c3436c3e8cff279b064cdca17608a90c170f423c4df2c81c184e6e",
-      "size": 59,
+      "sha256": "388902bb65f07fb4457aa2676d109e27675f089c60cd2470fe377e5ab0739d41",
+      "size": 63,
       "mediaType": "application/json"
     },
     {
@@ -1537,115 +1537,115 @@
     },
     {
       "path": "raw/aegis.tests.stderr.txt",
-      "sha256": "d8dbb366aac0de933877d55e15e59fa1552b0f3eb25d4e277c0208fb90553f76",
-      "size": 2412,
+      "sha256": "88cd7c9c1a59bc49c28fb020538a311254354f37bc90320fb37273245f9757a2",
+      "size": 2270,
       "mediaType": "text/plain"
     },
     {
       "path": "raw/aegis.tests.stdout.txt",
-      "sha256": "8150327c04bceed4c1e121faf9b09e1ecdaba266fa63e09b0f7b15e6582d47b0",
-      "size": 4624,
+      "sha256": "b3ff09f6eccbe1d93e09b349aa24f200d676222ecaf02060907d567633e4b898",
+      "size": 3603,
       "mediaType": "text/plain"
     },
     {
       "path": "raw/sandbox.tests.stderr.txt",
-      "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
-      "size": 2258,
+      "sha256": "8a9db9d2eddb547483a0e0d38b0600a8e06002dbdca6fd78af6248d732042f13",
+      "size": 2185,
       "mediaType": "text/plain"
     },
     {
       "path": "raw/sandbox.tests.stdout.txt",
-      "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+      "sha256": "34930535c0c36f65e6e451f451f9a3bea234da48ec794e4fdd2fa2a5569c408b",
       "size": 1603,
       "mediaType": "text/plain"
     },
     {
       "path": "receipts/aegis.bundle.allowed.json",
-      "sha256": "83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67",
-      "size": 7665,
+      "sha256": "db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1",
+      "size": 7663,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.allowed.sig.json",
-      "sha256": "574c6b4dc11106474bd704dd915be6a0bacdfdf34b4e4a2c136ae9b8f73d80d3",
+      "sha256": "fc60636fa88394c598238d059b33bea4cccad40bca1d928dd982a033ea983cfd",
       "size": 424,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.blocked.json",
-      "sha256": "5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa",
-      "size": 7677,
+      "sha256": "95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f",
+      "size": 7675,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.blocked.sig.json",
-      "sha256": "7631fb88997241e2566ccf1b0f7e41d2cb39ace660494c1e28408daacd342f1b",
+      "sha256": "300d37dde2e27c44cd23f5dd6b25a43dfaef3c441fc16a8e0c1e164443501bbb",
       "size": 424,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.bound.json",
-      "sha256": "c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894",
-      "size": 7420,
+      "sha256": "db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7",
+      "size": 7418,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.bundle.bound.sig.json",
-      "sha256": "d618e87463c02bbff759d8952320f5179c84a89c88ed3e3dcb9b71792e8d92a9",
+      "sha256": "8309d9d81cbf62ec11f6e232e5ed798b682f8407b4dbabfe61e329560c305bcd",
       "size": 422,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.allowed.json",
-      "sha256": "407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3",
-      "size": 6357,
+      "sha256": "a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267",
+      "size": 6355,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.allowed.sig.json",
-      "sha256": "a17c671b030b9ebf368bcc36681a15b8b6831ed0060753546413ed7ef7482157",
+      "sha256": "59580618f37b8c502e03f91ffd8a3bca0ace987e57040411c51ec00931ee115a",
       "size": 423,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.blocked.json",
-      "sha256": "cbab73d6b573158b71662361af520020e1c9a6925658c49410bf567d637f1057",
-      "size": 6250,
+      "sha256": "4b9d99853016fdd5d77833b4cd03d678dfe65f9aea6a8adc62a652f7faa3fde4",
+      "size": 6248,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.proof.blocked.sig.json",
-      "sha256": "f0e55563bc600dbecf14e983a17ddb035e8ca4918d670b11390f38ea2698eaad",
+      "sha256": "71e27d26eba075cc6fb41ab8d90f572106a41f3a409c46d9093a73dd850c6fc9",
       "size": 423,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.tests.json",
-      "sha256": "0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3",
-      "size": 5555,
+      "sha256": "c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac",
+      "size": 5552,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/aegis.tests.sig.json",
-      "sha256": "03acd00f60065a774329ce5b09b2804e2700f3b691c58a4d09260ea35231da3f",
+      "sha256": "431cc257f62bae2888fcc896b7712b3717af56c7aada6101391f1ac9a1feb0b6",
       "size": 415,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/sandbox.tests.json",
-      "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
-      "size": 5908,
+      "sha256": "4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3",
+      "size": 5906,
       "mediaType": "application/json"
     },
     {
       "path": "receipts/sandbox.tests.sig.json",
-      "sha256": "f3eb4fdd7a1708ce174b3b56fb5d28f40d7d30ef4c598bd51329568e400c7b24",
+      "sha256": "a38cc768d9b3fba308c72644454b6f49200352ba75a4d099baa663a4aa2130db",
       "size": 417,
       "mediaType": "application/json"
     },
     {
       "path": "source-tree.json",
-      "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3",
+      "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc",
       "size": 12232,
       "mediaType": "application/json"
     }
@@ -1653,9 +1653,9 @@
   "signature": {
     "schema": "qat.ed25519-signature.v1",
     "algorithm": "ed25519",
-    "keyId": "ed25519-fb58a02fca3d6316",
+    "keyId": "ed25519-beb2eae4d5a531ce",
     "covers": "canonical-json(manifest without signature)",
-    "payloadSha256": "62a0a08d06094ec6025ad85225f3466d65ea0cded3e2985e736df6339ea49e41",
-    "signature": "8lue5Vx6MAftJm0XQHlktCkpx9Gy_QFMF91jjt047eg6b-UcsGSX7UatG3mkcVvt99Eiw3mOffdmKLX2eIJ3Bw"
+    "payloadSha256": "20e16a913a1755d24f240427cb0847e4dc7c8088adb2aac0e02c07aee7bac17d",
+    "signature": "IEHbi2x-9XvmIoCyDw-eS1yJj4xZmZvY7aEOpiaXxhtc9a0Nb3k44JAbw90EdKPiQ60Y6zrdTib7EnY9IF8eBQ"
   }
 }

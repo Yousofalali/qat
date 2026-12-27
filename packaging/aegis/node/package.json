@@ -1,6 +1,6 @@
 {
   "name": "@steadywrk/qat",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Zero-dependency Node guard and verifier CLI for QAT Aegis proof-of-effect transactions. Thin wrapper over the signed qat binary; not an independent verifier.",
   "license": "Apache-2.0",
   "author": "Yousof Al-Ali Al-Malkawi",

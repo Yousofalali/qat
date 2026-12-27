@@ -1,4 +1,4 @@
-# Offline verification — 2.6.0
+# Offline verification — 2.7.0
 
 Run from the repository root with Node >= 22 (built-in crypto only; no dependencies, no network):
 
@@ -16,7 +16,7 @@ To require a pinned signing key:
 node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --require-anchored
 ```
 
-This bundle was signed with an ephemeral demo key, so `--require-anchored` is expected to **fail with exit code 2** until the key is pinned in `verify/keys/`. That failure is the trust limit, not a bug.
+This bundle records an anchored key, so `--require-anchored` is expected to pass.
 
 What `verify` checks:
 

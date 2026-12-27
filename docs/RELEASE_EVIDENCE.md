@@ -3,21 +3,21 @@
 **Status: local self-measurement evidence; not an audit or supply-chain attestation.** This page summarizes the signed
 [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) bundle produced by the
 proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the clean-tree rebuild on
-top of QAT v2.6.0 and merged PR #84. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
+top of QAT v2.7.0 with merged PR #84, PR #85 and PR #86. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
 an independent audit or policy attestation.
 
 | | |
 |---|---|
 | Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; 7 signed receipts, raw output, input copies, manifest and changelog |
-| Release label / date | `2.6.0` / `2026-12-27` (UTC) |
-| Manifest headline | Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit). |
-| Generated (UTC) | `2026-12-27T05:47:06.252Z` |
-| Git | `a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9` on `feat/kernel-memory-limit`, **clean** |
-| Source tree | 70 files, LF-normalised digest `sha256:d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e` |
-| MANIFEST.json SHA-256 | `6ee6198d1580147dcddceda172e74a94c8454be4f12d7b26c5b3c878f9627992` |
-| Signing key | `ed25519-fb58a02fca3d6316`, origin **`ephemeral-demo`**, **not anchored** |
+| Release label / date | `2.7.0` / `2026-12-27` (UTC) |
+| Manifest headline | Aegis proof-of-effect evidence for QAT v2.7.0 (local self-measurement; not an audit). |
+| Generated (UTC) | `2026-12-27T06:21:26.305Z` |
+| Git | `e3d22bb30405b37166ef1247aebc58b038dc5ff4` on `release/v2.7.0`, **clean** |
+| Source tree | 70 files, LF-normalised digest `sha256:de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4` |
+| MANIFEST.json SHA-256 | `dd4c7ed6c214e2fd2e5abae88c85effc30a1afc5dc479a8dfee912e5e5f81166` |
+| Signing key | `ed25519-beb2eae4d5a531ce`, origin **`ci-env`**, **anchored — pinned in `verify/keys/qat-release-2027.pub`** |
 | Gate | **PASS** — profile `release`; 7/7 checks passed; 6/6 claims verified; 0 unverified; 0 waived |
-| Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `cargo 1.101.0 (6b5fa4792 2026-12-16)` / `rustc 1.101.0 (4fe83d837 2026-12-22)`, qat `qat 2.6.0` |
+| Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `cargo 1.101.0 (6b5fa4792 2026-12-16)` / `rustc 1.101.0 (4fe83d837 2026-12-22)`, qat `qat 2.7.0` |
 
 ## What ran
 
@@ -26,13 +26,13 @@ All 7 checks executed on this host and their exact stdout/stderr bytes are in th
 
 | Check | Command | Receipt | Re-derived result |
 |---|---|---|---|
-| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-434546MNEQKSF9WNVQJR33NETW` | exit 0; **48 tests, 48 passed, 0 failed, 0 ignored** (5 suites; Windows: 22 unit + 15 integration + 11 composition) |
-| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-PCBSJTVKP3FF535KKNB05VNH7C` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
-| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-376W76T11C3XAPDP11KGBNG0C8` | `ok: true`; 4 records; ledger key not pinned |
-| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-3ZT36D5759DMZQ9NP36AKKSN14` | VALID; 14 checks passed, 0 failed; Block (write_not_allowed) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
-| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-TK6SNW60JH7ZAFAQ59VF7TEDZC` | `ok: true`; 7 records; ledger key not pinned |
-| `aegis.bundle.bound` | `qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <digest> docs/wasm/sample-bound.aegis.json` | `vr-5PM9E2D88ZF85BFWBDAWFJ0V6W` | VALID; 15 checks passed, 0 failed, 0 issues; Allow / DryRun; receipt 2deeddba9170…; binding matches expected kind and digest; self-consistent (no key pin) |
-| `sandbox.tests` | `cargo test -p qat-sandbox --locked` | `vr-M7ECA719C0FTAMPKT9BMN3HJM8` | exit 0; **17 tests, 17 passed, 0 failed, 0 ignored** (4 suites; Windows AppContainer/Job Object confinement and kernel memory-ceiling test) |
+| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-GDDX8MHGAM0NQNMW7FTXECDFYR` | exit 0; **48 tests, 48 passed, 0 failed, 0 ignored** (5 suites; Windows: 22 unit + 15 integration + 11 composition) |
+| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-FMMQ6S26QZ30G6QS6Q7CY7VV8M` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
+| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-8PQ2QDDPHSG9E63NN0BCM7S3EC` | `ok: true`; 4 records; ledger key not pinned |
+| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-NKY8H2N8ZF3MEFC5KSETGXJFH0` | VALID; 14 checks passed, 0 failed; Block (write_not_allowed) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
+| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-92RBMQ1WXZ24V3ESR3PQDFY4YR` | `ok: true`; 7 records; ledger key not pinned |
+| `aegis.bundle.bound` | `qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <digest> docs/wasm/sample-bound.aegis.json` | `vr-EEY4AC2ZE82JZ22X02D9JEFVXW` | VALID; 15 checks passed, 0 failed, 0 issues; Allow / DryRun; receipt 2deeddba9170…; binding matches expected kind and digest; self-consistent (no key pin) |
+| `sandbox.tests` | `cargo test -p qat-sandbox --locked` | `vr-VXECZ4VK8V4V10VVQ4S7TKTFQG` | exit 0; **17 tests, 17 passed, 0 failed, 0 ignored** (4 suites; Windows AppContainer/Job Object confinement and kernel memory-ceiling test) |
 
 The four demo artifacts are tracked in [`examples/aegis-demo/`](../examples/aegis-demo/) so the checks
 run from a clean clone. They are historical fixtures from the pre-remediation demo; they still verify
@@ -63,8 +63,7 @@ node tools/evidence/bin/evidence.mjs render docs/release-evidence/aegis-preview
 ```
 
 Expected: exit 0, gate PASS, 7/7 checks and 6/6 claims; `--check-source` confirms the current source
-snapshot matches the recorded source-tree digest. `--require-anchored` exits 2 because the demo key is
-not pinned in `verify/keys/`.
+snapshot matches the recorded source-tree digest. `--require-anchored` PASSES because the signing key is pinned in `verify/keys/qat-release-2027.pub`.
 
 Verify the Aegis artifacts directly:
 
@@ -78,9 +77,7 @@ target/debug/qat.exe aegis verify --json --require-auth-binding \
 
 ## Honest trust limits
 
-- **Ephemeral demo key.** The signing key is generated for this run and is not pinned in `verify/keys/`.
-  The bundle proves internal consistency, not who produced it. Set `QAT_EVIDENCE_SIGNING_KEY` and pin
-  its public key in `verify/keys/` for anchored evidence.
+- **Pinned release evidence key.** The bundle was signed with `ed25519-beb2eae4d5a531ce`, pinned in `verify/keys/qat-release-2027.pub`. That proves the bytes were signed by the key this repository pins; it does **not** prove the signer's external identity, that the host was uncompromised, or that the checks are sufficient, and it is not an independent audit. Custody of the seed is local and outside the repository, so rotation must be transparent: publish a new pinned `.pub` and rebuild the bundle.
 - **No independent reproduction (L2).** One Windows host ran each check once. No external party,
   CI-protected environment, Sigstore/GitHub attestation, transparency log or SLSA level is claimed.
 - **Self-tests only.** `aegis.tests` is the `qat-aegis` crate's own suite on a debug profile, and

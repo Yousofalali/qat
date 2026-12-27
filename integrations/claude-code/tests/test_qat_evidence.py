@@ -7,7 +7,7 @@ Run from the repository root:
 The tests invoke the real hook script (``scripts/qat_evidence.py``) through
 stdin/stdout exactly as Claude Code does, against the real ``qat`` CLI in a
 throwaway ``QAT_HOME``. They never touch the real ``~/.qat``. ``QAT_BIN`` may be
-set to a qat binary; otherwise the build-host debug binary is used when present,
+set to a qat binary; otherwise the repository's ``target/debug`` binary is used when present,
 then ``qat`` on PATH. Tests that need the binary skip when it is missing.
 """
 
@@ -31,7 +31,7 @@ PLUGIN_JSON = REPO / ".claude-plugin" / "plugin.json"
 MARKETPLACE_JSON = REPO / ".claude-plugin" / "marketplace.json"
 SKILL_ROOT = REPO / "skills" / "qat-evidence" / "SKILL.md"
 EVIDENCE_DOC = REPO / "docs" / "CLAUDE_CODE_EVIDENCE_PLUGIN.md"
-DEFAULT_BUILD_QAT = Path(r"<local path>")
+DEFAULT_BUILD_QAT = REPO / "target" / "debug" / ("qat.exe" if os.name == "nt" else "qat")
 
 
 def find_qat() -> str | None:
@@ -313,7 +313,7 @@ class ManifestTest(EvidenceTestBase):
         plugin = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))
         marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
         self.assertEqual(plugin["name"], "qat")
-        self.assertEqual(plugin["version"], "2.6.0")
+        self.assertEqual(plugin["version"], "2.7.0")
         self.assertIn("evidence", plugin["description"].lower())
         self.assertIn("hook", plugin["description"].lower())
         self.assertEqual(plugin["skills"], ["./skills/"])

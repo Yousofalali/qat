@@ -64,13 +64,13 @@ From the repository root (use a build of `qat` that has the `aegis` subcommand):
 
 ```sh
 python packaging/aegis/scripts/sync-sdk.py --check
-python packaging/aegis/scripts/check-versions.py --expected-version 2.6.0
+python packaging/aegis/scripts/check-versions.py --expected-version 2.7.0
 python packaging/aegis/scripts/check-workflow.py
 
 # Python: build, twine check, install wheel, run tests (19 tests)
 python -m build --outdir packaging/aegis/dist/python packaging/aegis/python
 python -m twine check packaging/aegis/dist/python/*
-python -m pip install --no-deps --target .tmp/qat-proof packaging/aegis/dist/python/qat_proof-2.6.0-py3-none-any.whl
+python -m pip install --no-deps --target .tmp/qat-proof packaging/aegis/dist/python/qat_proof-2.7.0-py3-none-any.whl
 PYTHONPATH=.tmp/qat-proof QAT_BIN=target/release/qat.exe python -m unittest discover -s packaging/aegis/python/tests -v
 
 # npm: tests (11 tests), pack and inspect
@@ -84,10 +84,10 @@ cargo package --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --all
 cargo publish --dry-run --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --allow-dirty
 
 # Artifact and Dockerfile static validation
-python packaging/aegis/scripts/validate-artifacts.py --version 2.6.0 \
+python packaging/aegis/scripts/validate-artifacts.py --version 2.7.0 \
   --python-dist packaging/aegis/dist/python \
-  --npm-tarball packaging/aegis/dist/npm/steadywrk-qat-2.6.0.tgz \
-  --crate packaging/aegis/dist/crate/qat-verify-2.6.0.crate
+  --npm-tarball packaging/aegis/dist/npm/steadywrk-qat-2.7.0.tgz \
+  --crate packaging/aegis/dist/crate/qat-verify-2.7.0.crate
 python packaging/aegis/scripts/stage-docker-context.py --qat-bin target/release/qat   # Linux ELF only
 python packaging/aegis/scripts/check-dockerfile.py --context packaging/aegis/dist/docker-context
 ```
@@ -110,11 +110,11 @@ runbook: [`docs/PUBLISHING.md`](../../docs/PUBLISHING.md).
 
 ## Current blockers (short form)
 
-1. The stable `v2.6.0` release is published on `Yousofalali/qat` and the
-   manifests are aligned on `2.6.0`, but the publish workflow template is not
+1. The stable `v2.7.0` release is published on `Yousofalali/qat` and the
+   manifests are aligned on `2.7.0`, but the publish workflow template is not
    installed at `.github/workflows/aegis-publish.yml` (the current credential
    lacks the GitHub `workflow` OAuth scope). Its release preflight also expects
-   the flat preview zip layout, not the standard `qat-v2.6.0-windows-x64.zip`
+   the flat preview zip layout, not the standard `qat-v2.7.0-windows-x64.zip`
    tree consumed by `scripts/verify-release.ps1`.
 2. Registry credentials and the protected `aegis-publish` environment are not
    configured: PyPI token or trusted
@@ -127,4 +127,4 @@ runbook: [`docs/PUBLISHING.md`](../../docs/PUBLISHING.md).
    npm OIDC is rejected with a clear error unless `NPM_TOKEN` is supplied.
 
 No wrapper registry publish, PR or Marketplace submission was performed. The
-`v2.6.0` release itself is published from `main`.
+`v2.7.0` release itself is published from `main`.

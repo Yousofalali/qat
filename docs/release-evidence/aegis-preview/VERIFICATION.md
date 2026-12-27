@@ -1,24 +1,24 @@
-# Verification report — 2.6.0
+# Verification report — 2.7.0
 
 **Gate: PASS** (profile `release`)
 
-- Release date: `2026-12-27` · bundle generatedAt: `2026-12-27T05:47:06.252Z`
-- Git: `a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9` on `feat/kernel-memory-limit` (dirty: `false`)
+- Release date: `2026-12-27` · bundle generatedAt: `2026-12-27T06:21:26.305Z`
+- Git: `e3d22bb30405b37166ef1247aebc58b038dc5ff4` on `release/v2.7.0` (dirty: `false`)
 - Policy: `qat-aegis-preview-policy-2026-12-26` · max claim level `L1` · required checks: `aegis.tests`, `aegis.bundle.allowed`, `aegis.proof.allowed`, `aegis.bundle.blocked`, `aegis.proof.blocked`, `aegis.bundle.bound`, `sandbox.tests`
-- Signing: `ed25519-fb58a02fca3d6316` (origin `ephemeral-demo`, anchored `false`)
+- Signing: `ed25519-beb2eae4d5a531ce` (origin `ci-env`, anchored `true`)
 - Counts: 7/7 checks passed, 0 failed, 0 error; 6 claims verified, 0 unverified, 0 waived.
 
 ## Checks
 
 | Check | Status | Exit | Expected | Duration (ms) | Receipt SHA-256 | Raw stdout |
 |---|---|---|---|---|---|---|
-| `aegis.tests` | pass | 0 | 0 | 126802 | `0846d4fabf324e2ad86f5c0a64bcf080c6e1be484ceb6028c151c366a5a6d7f3` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
-| `aegis.bundle.allowed` | pass | 0 | 0 | 41 | `83a6547ed5be357a0137f5498915f675bcab0d79bf0d6ac7dc538e79dac62f67` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
-| `aegis.proof.allowed` | pass | 0 | 0 | 37 | `407d098c24088a828275e313515318557f6b02df5c599c419ba1b721f3e141c3` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
-| `aegis.bundle.blocked` | pass | 0 | 0 | 41 | `5f258972c3ab49e7148e165a6e3af59b6b6878c7b5b88bf536b293836e7505aa` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
-| `aegis.proof.blocked` | pass | 0 | 0 | 47 | `cbab73d6b573158b71662361af520020e1c9a6925658c49410bf567d637f1057` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
-| `aegis.bundle.bound` | pass | 0 | 0 | 41 | `c6f9f43e86b9318375a295ed576cef9b6f548911aab41a14678aff52d4112894` | [raw/aegis.bundle.bound.stdout.txt](raw/aegis.bundle.bound.stdout.txt) |
-| `sandbox.tests` | pass | 0 | 0 | 23535 | `396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce` | [raw/sandbox.tests.stdout.txt](raw/sandbox.tests.stdout.txt) |
+| `aegis.tests` | pass | 0 | 0 | 24705 | `c235107fd57ac26a66cb649cc45947d925f26dbf9be9989fd960465cad70a2ac` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
+| `aegis.bundle.allowed` | pass | 0 | 0 | 52 | `db606f87942c9ac619f88637448fac3115b9cf1ae7cc3e95cedf6d2752007fd1` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
+| `aegis.proof.allowed` | pass | 0 | 0 | 44 | `a212afd9376ab890496c38e489caf79ea3f3c5c1b26dcc33e4cf548b26580267` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
+| `aegis.bundle.blocked` | pass | 0 | 0 | 47 | `95a9f583ec1ae13ea1b7f534e9e8cc22e67bfbd88ec08f3b426f29e1519ccf9f` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
+| `aegis.proof.blocked` | pass | 0 | 0 | 45 | `4b9d99853016fdd5d77833b4cd03d678dfe65f9aea6a8adc62a652f7faa3fde4` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
+| `aegis.bundle.bound` | pass | 0 | 0 | 44 | `db3c1dc05f656df8775aeedab92af36208549ca1e61c6158fe5817c5cdb764e7` | [raw/aegis.bundle.bound.stdout.txt](raw/aegis.bundle.bound.stdout.txt) |
+| `sandbox.tests` | pass | 0 | 0 | 22722 | `4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3` | [raw/sandbox.tests.stdout.txt](raw/sandbox.tests.stdout.txt) |
 
 ### Commands
 
@@ -139,7 +139,7 @@ No waivers are configured for this bundle. A waiver would be listed here and wou
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite and the qat-sandbox crate's own confinement tests.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-fb58a02fca3d6316`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with Ed25519 key supplied via QAT_EVIDENCE_SIGNING_KEY (`ed25519-beb2eae4d5a531ce`, origin `ci-env`); the public key matches a pinned key in verify/keys.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.
 
 This report is deterministic: re-rendering it from the verified receipts reproduces the same bytes.

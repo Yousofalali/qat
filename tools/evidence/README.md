@@ -23,7 +23,7 @@ node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview 
 # 3. Machine-readable verdict.
 node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --json
 
-# 4. This preview was signed with an ephemeral demo key. Requiring a pinned key must FAIL (exit 2):
+# 4. Require a pinned key: passes for an anchored bundle, exits 2 for an ephemeral demo key.
 node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --require-anchored
 
 # 5. Re-render the changelog/report from the verified receipts (no wall clock, no network).
@@ -296,9 +296,10 @@ docs/release-evidence/aegis-preview/
   self-consistent only with a warning. `--require-anchored` turns a missing pin into exit 2. A
   manifest that records `anchored: true` but whose key is absent from the verifier's trust store is
   rejected (fail-closed).
-- The demo bundle is deliberately **not** anchored: no deterministic demo key is committed. The
-  committed bundle verifies against the public key embedded in its signed manifest; a fresh
-  `build` on another day generates a different demo key.
+- A bundle is anchored only when its embedded public key matches a `*.pub` file in `verify/keys/`.
+  A build without `QAT_EVIDENCE_SIGNING_KEY` uses a fresh ephemeral demo key and is self-consistent
+  only. A release build with `QAT_EVIDENCE_SIGNING_KEY` records `anchored: true` when its public key
+  is pinned; the v2.7.0 release key is pinned in `verify/keys/qat-release-2027.pub`.
 
 `qat proof verify` was run without `--public-key` and `qat aegis verify` in self-consistent mode, so
 the Aegis ledger key is likewise not anchored to an external identity. That is disclosed in the

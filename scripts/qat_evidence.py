@@ -102,7 +102,7 @@ from pathlib import Path
 from typing import Any, Iterator, Optional
 
 PROTOCOL = "qat-claude-evidence/1"
-PLUGIN_VERSION = "2.6.0"
+PLUGIN_VERSION = "2.7.0"
 STATE_DIR_NAME = "claude-evidence"
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 POLICY_KEYS = ("deny_tools", "deny_bash_patterns", "deny_paths")

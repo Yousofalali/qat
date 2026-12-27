@@ -1,7 +1,7 @@
 # Publishing QAT Aegis packages
 
-> **Status (2026-12-27): v2.6.0 is published from `main`; the Aegis wrapper
-> packages are still unpublished.** The main QAT release (`qat-v2.6.0-*` assets,
+> **Status (2026-12-27): v2.7.0 is the current release from `main`; the Aegis wrapper
+> packages are still unpublished.** The main QAT release (`qat-v2.7.0-*` assets,
 > SBOM, checksums) is public. The PyPI `qat-proof`, npm `@steadywrk/qat`,
 > crates.io `qat-verify` and GHCR image described on this page have not been
 > published, and no directory or Marketplace submission was made. Section
@@ -14,8 +14,8 @@
 > `.github/workflows/aegis-publish.yml` before dispatching. Its contents and
 > safety checks are unchanged; no workflow was run. The workflow's release
 > preflight still expects the flat preview zip layout
-> (`qat-aegis-preview-win64.zip`); the standard v2.6.0 Windows zip does not have
-> that layout, so the preflight needs updating before it can gate on v2.6.0.
+> (`qat-aegis-preview-win64.zip`); the standard v2.7.0 Windows zip does not have
+> that layout, so the preflight needs updating before it can gate on v2.7.0.
 
 This page is the runbook for the Aegis distribution artifacts requested for
 the Aegis branch:
@@ -90,26 +90,26 @@ Useful companions:
   does not reserve a name.
 - **npm scope ownership, PyPI/crates.io account ownership, upstream repository
   write access** cannot be verified without credentials and were not tested.
-- The stable `v2.6.0` release is published from `main` and contains Aegis.
+- The stable `v2.7.0` release is the current release from `main` and contains Aegis.
   The workspace, `server.json` and these package manifests are aligned on
-  **`2.6.0`**. Publishing the wrapper packages is still blocked: the workflow
+  **`2.7.0`**. Publishing the wrapper packages is still blocked: the workflow
   template is not installed, the registry credentials and protected environment
   are not configured, and its release preflight expects the flat preview zip
-  layout rather than the standard `qat-v2.6.0-windows-x64.zip` tree.
+  layout rather than the standard `qat-v2.7.0-windows-x64.zip` tree.
 
 ## Current blockers
 
 | Blocker | Detail | Who can unblock |
 | --- | --- | --- |
 | Workflow not installed | The template is at `packaging/aegis/workflows/aegis-publish.yml`; it must be copied to `.github/workflows/aegis-publish.yml` by an owner with GitHub's `workflow` OAuth scope (or the web UI). | Repository owner. |
-| Release preflight layout | The workflow expects a Windows zip with `qat.exe` and `examples/` at the zip root (`qat-aegis-preview-win64.zip`, consumed by `scripts/verify-release.ps1`). The standard `qat-v2.6.0-windows-x64.zip` is a `qat/` tree with no `examples/`, so the preflight cannot gate on it unchanged. | Owner: update the preflight/script for the standard release layout, or provide the flat zip as a release asset. |
+| Release preflight layout | The workflow expects a Windows zip with `qat.exe` and `examples/` at the zip root (`qat-aegis-preview-win64.zip`, consumed by `scripts/verify-release.ps1`). The standard `qat-v2.7.0-windows-x64.zip` is a `qat/` tree with no `examples/`, so the preflight cannot gate on it unchanged. | Owner: update the preflight/script for the standard release layout, or provide the flat zip as a release asset. |
 | No credentials configured | `PYPI_API_TOKEN`, `NPM_TOKEN`, `CARGO_REGISTRY_TOKEN` are not set by this work; trusted publishers are not configured. Nothing here creates or reads secrets. | Owner, in GitHub/npm/PyPI/crates.io settings. |
 | No protected environment | Publish jobs use environment `aegis-publish`; it must exist with required reviewers and a deployment-branch/tag policy, or GitHub creates it unprotected on first use. | Repository owner. |
 | No Docker validation | Local Docker unavailable; image build/smoke must pass in CI before the first GHCR publish. | Owner/CI (GitHub-hosted `ubuntu-24.04` has Docker). |
 | Provenance preconditions | npm provenance and npm OIDC trusted publishing require a public repository; GitHub artifact attestations are skipped when the repository is private; npm's `repository.url` must match the publishing repository; PyPI attestations need trusted publishing. | Repository owner (visibility) and release operator. |
 | `@steadywrk` scope | npm scoped package names require ownership of the `@steadywrk` org/scope. `@yousofalali/qat` was unclaimed at check time and is the fallback (rename requires editing `package.json`, `registry.json`, workflow envs, validators, and READMEs). | npm account/org owner. |
 | Marketplace | The Aegis action is a subdirectory action; the main repo root already has a different `action.yml`. A separate public wrapper repo is required for a Marketplace listing; it does not exist yet. | Owner (manual steps in `packaging/aegis/action/README.md`). |
-| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.6.0`, aligned with the workspace and the v2.6.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: check the MCP Registry publish run for v2.6.0, or re-run the workflow. |
+| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.7.0`, aligned with the workspace and the v2.7.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: the registry publish workflow is not auto-triggered by `release:published`; apply the pending one-line workflow edit and dispatch it manually. No MCP Registry publication is claimed. |
 
 ## Registry name checks (snapshot)
 
@@ -161,7 +161,7 @@ input.
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `version` | `2.6.0` | Stable `X.Y.Z`; must equal `Cargo.toml`, `server.json`, all three package manifests, `qat_proof.__version__`, `registry.json` names and the workflow default. |
+| `version` | `2.7.0` | Stable `X.Y.Z`; must equal `Cargo.toml`, `server.json`, all three package manifests, `qat_proof.__version__`, `registry.json` names and the workflow default. |
 | `release_tag` | empty | Empty = no release verification for a build-only dry run. When publishing, defaults to `v<version>`. Any supplied tag must equal `v<version>`. |
 | `release_zip_asset` | `qat-aegis-preview-win64.zip` | Windows zip in the release with the flat `qat.exe` + `examples/` layout that `scripts/verify-release.ps1` consumes. |
 | `publish` | `false` | Master switch. `false` = build/validate only; any `publish_*` flags are ignored with a warning. |
@@ -319,7 +319,7 @@ publish from the preview branch/tag. For a release candidate `X.Y.Z`:
    `qat-aegis-preview-win64.zip`) and `SHA256SUMS.txt`/`CHECKSUMS.txt`. If the
    release uses a different zip layout, update `scripts/verify-release.ps1` and
    the input before expecting the publish gate to pass.
-   > The stable `v2.6.0` release now exists and the tree declares `2.6.0`, so the
+   > The stable `v2.7.0` release now exists and the tree declares `2.7.0`, so the
    > version/tag gate is satisfied. The remaining preflight mismatch is the zip
    > layout described in [Current blockers](#current-blockers).
 

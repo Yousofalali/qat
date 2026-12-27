@@ -25,7 +25,7 @@ body:
     attributes:
       label: QAT version and commit
       description: Output of `qat --version` and `git rev-parse --short HEAD`.
-      placeholder: "2.6.0 @ abcdef1"
+      placeholder: "2.7.0 @ abcdef1"
     validations:
       required: true
   - type: dropdown

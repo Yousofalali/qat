@@ -53,7 +53,7 @@ tar -xf .\qat-aegis-preview-win64.zip -C .\qat-preview
 - **Trusted recorder:** local proof proves what the recorder observed and signed; `enforced` is reported by the sandbox, not attested by hardware. TEE/remote attestation is future work.
 - **No external anchor:** timestamps are local; RFC 3161/SCITT/witness anchoring is F3 and not shipped.
 - **Browser verifier integer range:** the Lens refuses integers outside ±2^53−1 and tells you to use the Rust verifier; it is a companion, not a separate audit.
-- **Evidence bundle demo key:** the current preview bundle uses an ephemeral demo key and is not anchored; `verify --require-anchored` exits 2. Set `QAT_EVIDENCE_SIGNING_KEY` and pin its public key in `verify/keys/` for anchored evidence.
+- **Evidence bundle key:** the signing key and anchoring status are recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). A bundle signed with an ephemeral demo key is self-consistent only and `verify --require-anchored` exits 2 for it; a bundle signed with `QAT_EVIDENCE_SIGNING_KEY` whose public key is pinned in `verify/keys/` is anchored and `--require-anchored` passes. Anchoring proves which pinned key signed the bytes, not an external identity or independent audit.
 - **The release is Windows x64 only.** Linux/macOS runtime was not exercised on the build host; build from source and re-run the full suite before relying on those platforms.
 
 ## 5. What “hermetic” would mean at the next rung

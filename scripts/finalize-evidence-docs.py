@@ -9,6 +9,7 @@ reports PASS.
 """
 from __future__ import annotations
 
+import base64
 import json
 import hashlib
 import re
@@ -19,10 +20,39 @@ ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "docs" / "release-evidence" / "aegis-preview"
 MANIFEST_PATH = EV / "MANIFEST.json"
 FRAGMENT_PATH = ROOT / "changes" / "unreleased" / "aegis.json"
+KEYS_DIR = ROOT / "verify" / "keys"
 
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def key_id_from_pem(path: Path) -> str | None:
+    """Return the evidence key id for a PEM public key, or None if unreadable."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    body = "".join(
+        line.strip()
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith("-----")
+    )
+    try:
+        der = base64.b64decode(body, validate=True)
+    except Exception:
+        return None
+    return "ed25519-" + hashlib.sha256(der).hexdigest()[:16]
+
+
+def find_anchor_file(key_id: str) -> str | None:
+    """Resolve a pinned key file name from verify/keys for an anchored manifest."""
+    if not KEYS_DIR.is_dir():
+        return None
+    for path in sorted(KEYS_DIR.glob("*.pub")):
+        if key_id_from_pem(path) == key_id:
+            return path.name
+    return None
 
 
 def main() -> int:
@@ -50,8 +80,32 @@ def main() -> int:
     dirty = manifest["git"]["dirty"]
     source_sha = manifest["sourceTree"]["digest"]
     source_files = manifest["sourceTree"]["fileCount"]
-    key_id = manifest["signing"]["keyId"]
-    key_origin = manifest["signing"]["origin"]
+    signing = manifest["signing"]
+    key_id = signing["keyId"]
+    key_origin = signing.get("origin", "unknown")
+    manifest_anchored = signing.get("anchored") is True
+    anchor_ref = signing.get("anchoredBy") or signing.get("anchorFile")
+    anchor_file = None
+    if anchor_ref:
+        candidate = Path(str(anchor_ref)).name
+        if key_id_from_pem(KEYS_DIR / candidate) == key_id:
+            anchor_file = candidate
+    if anchor_file is None:
+        anchor_file = find_anchor_file(key_id)
+    if manifest_anchored and not anchor_file:
+        print(
+            "REFUSING: MANIFEST.json records an anchored signing key "
+            f"({key_id}) but no matching *.pub was found in verify/keys",
+            file=sys.stderr,
+        )
+        return 1
+    anchored = bool(manifest_anchored and anchor_file)
+    if not manifest_anchored and anchor_file:
+        print(
+            f"NOTE: {key_id} matches verify/keys/{anchor_file}, but MANIFEST.json recorded "
+            "anchored=false; rendering the manifest's ephemeral state.",
+            file=sys.stderr,
+        )
     generated = manifest["generatedAt"]
     os_name = manifest["environment"].get("os", "Windows")
     node_version = manifest["environment"].get("node", "unknown")
@@ -130,8 +184,20 @@ def main() -> int:
     ev["claims"] = counts["claims"]
     ev["manifest_sha256"] = manifest_sha
     ev["key_id"] = key_id
+    ev["anchored"] = anchored
+    if anchored:
+        ev["anchored_by"] = anchor_file
+    else:
+        ev.pop("anchored_by", None)
     ev["receipt_ids"] = [receipt_ids[cid] for cid in checks]
     ev["gate"] = gate["status"].upper()
+    stage = str(status["release"].get("stage", ""))
+    if stage:
+        status["release"]["stage"] = re.sub(
+            r"evidence bundle pending (?:anchored )?rebuild",
+            f"evidence bundle {'anchored' if anchored else 'rebuilt'}",
+            stage,
+        )
     status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # --- feed.xml timestamps ------------------------------------------------
@@ -208,12 +274,38 @@ def main() -> int:
         for index, cid in enumerate(claim_order, start=1)
     )
 
+    if anchored:
+        signing_row = (
+            f"| Signing key | `{key_id}`, origin **`{key_origin}`**, "
+            f"**anchored — pinned in `verify/keys/{anchor_file}`** |"
+        )
+        anchor_check = (
+            f"`--require-anchored` PASSES because the signing key is pinned in "
+            f"`verify/keys/{anchor_file}`."
+        )
+        key_trust_bullet = (
+            f"- **Pinned release evidence key.** The bundle was signed with `{key_id}`, pinned in "
+            f"`verify/keys/{anchor_file}`. That proves the bytes were signed by the key this repository "
+            "pins; it does **not** prove the signer's external identity, that the host was uncompromised, "
+            "or that the checks are sufficient, and it is not an independent audit. Custody of the seed is "
+            "local and outside the repository, so rotation must be transparent: publish a new pinned `.pub` "
+            "and rebuild the bundle."
+        )
+    else:
+        signing_row = f"| Signing key | `{key_id}`, origin **`{key_origin}`**, **not anchored** |"
+        anchor_check = "`--require-anchored` exits 2 because the demo key is not pinned in `verify/keys/`."
+        key_trust_bullet = (
+            "- **Ephemeral demo key.** The signing key is generated for this run and is not pinned in `verify/keys/`.\n"
+            "  The bundle proves internal consistency, not who produced it. Set `QAT_EVIDENCE_SIGNING_KEY` and pin\n"
+            "  its public key in `verify/keys/` for anchored evidence."
+        )
+
     page = f"""# Aegis preview — release evidence
 
 **Status: local self-measurement evidence; not an audit or supply-chain attestation.** This page summarizes the signed
 [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) bundle produced by the
 proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the clean-tree rebuild on
-top of QAT v2.6.0 and merged PR #84. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
+top of QAT v2.7.0 with merged PR #84, PR #85 and PR #86. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
 an independent audit or policy attestation.
 
 | | |
@@ -225,7 +317,7 @@ an independent audit or policy attestation.
 | Git | `{head_full}` on `{branch}`, {'**clean**' if dirty is False else '**dirty**'} |
 | Source tree | {source_files} files, LF-normalised digest `sha256:{source_sha}` |
 | MANIFEST.json SHA-256 | `{manifest_sha}` |
-| Signing key | `{key_id}`, origin **`{key_origin}`**, **not anchored** |
+{signing_row}
 | Gate | **PASS** — profile `release`; {counts['checksPassed']}/{counts['checks']} checks passed; {counts['verified']}/{counts['claims']} claims verified; {counts['unverified']} unverified; {counts['waived']} waived |
 | Host | Windows 11 x64 (`{os_name}`), Node `{node_version}`, cargo/rustc `{tools.get('cargo', '')}` / `{tools.get('rustc', '')}`, qat `{tools.get('qat', '')}` |
 
@@ -262,8 +354,7 @@ node tools/evidence/bin/evidence.mjs render docs/release-evidence/aegis-preview
 ```
 
 Expected: exit 0, gate PASS, {counts['checks']}/{counts['checks']} checks and {counts['claims']}/{counts['claims']} claims; `--check-source` confirms the current source
-snapshot matches the recorded source-tree digest. `--require-anchored` exits 2 because the demo key is
-not pinned in `verify/keys/`.
+snapshot matches the recorded source-tree digest. {anchor_check}
 
 Verify the Aegis artifacts directly:
 
@@ -277,9 +368,7 @@ target/debug/qat.exe aegis verify --json --require-auth-binding \\
 
 ## Honest trust limits
 
-- **Ephemeral demo key.** The signing key is generated for this run and is not pinned in `verify/keys/`.
-  The bundle proves internal consistency, not who produced it. Set `QAT_EVIDENCE_SIGNING_KEY` and pin
-  its public key in `verify/keys/` for anchored evidence.
+{key_trust_bullet}
 - **No independent reproduction (L2).** One Windows host ran each check once. No external party,
   CI-protected environment, Sigstore/GitHub attestation, transparency log or SLSA level is claimed.
 - **Self-tests only.** `aegis.tests` is the `qat-aegis` crate's own suite on a debug profile, and
@@ -326,7 +415,8 @@ the gate policy is [`verify/policy.json`](../verify/policy.json).
 """
     (ROOT / "docs" / "RELEASE_EVIDENCE.md").write_text(page, encoding="utf-8")
 
-    print(f"finalized: commit={head_short} manifest={manifest_sha[:12]} key={key_id} receipts={list(receipt_ids.values())}")
+    anchor_note = f" anchored_by=verify/keys/{anchor_file}" if anchored else " anchored=false"
+    print(f"finalized: commit={head_short} manifest={manifest_sha[:12]} key={key_id}{anchor_note} receipts={list(receipt_ids.values())}")
     print(f"checks={counts['checks']} passed={counts['checksPassed']} claims={counts['claims']} verified={counts['verified']}")
     return 0
 

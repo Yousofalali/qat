@@ -15,7 +15,7 @@ sandboxing: the Rust `qat` binary does the work.
 
 - Python **>= 3.9** (standard library only; no runtime dependencies).
 - A `qat` binary that includes the `aegis` subcommand (`qat aegis verify`).
-  The v2.6.0 release ships it for Windows, Linux and macOS; older releases
+  The v2.7.0 release ships it for Windows, Linux and macOS; older releases
   predate Aegis. The wrapper does **not** ship, download or auto-update a binary.
 - Windows x64, Linux x64 or macOS for the CLI; verification itself is offline
   and platform-independent.

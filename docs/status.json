@@ -1,6 +1,6 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-27T05:47:06.252Z",
+  "updated_at_utc": "2026-12-27T06:21:26.305Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
@@ -12,11 +12,11 @@
     "software_concept_doi": "10.5281/zenodo.25463793"
   },
   "release": {
-    "stage": "QAT v2.6.0 release; optional authorization-binding preview in PR #84",
-    "latest_tagged_release": "v2.6.0",
+    "stage": "QAT v2.7.0 release; PR #84 authorization binding, PR #85 Windows kernel memory ceiling + signed sandbox check, PR #86 opsec scrub/nextgen triage; evidence bundle anchored at the v2.7.0 release commit",
+    "latest_tagged_release": "v2.7.0",
     "aegis_in_latest_tag": true,
-    "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
-    "source_tree_sha256": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
+    "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
+    "source_tree_sha256": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
   },
   "verification": {
     "aegis_tests": {
@@ -50,18 +50,20 @@
     "evidence_bundle": {
       "checks": 7,
       "claims": 6,
-      "manifest_sha256": "6ee6198d1580147dcddceda172e74a94c8454be4f12d7b26c5b3c878f9627992",
-      "key_id": "ed25519-fb58a02fca3d6316",
+      "manifest_sha256": "dd4c7ed6c214e2fd2e5abae88c85effc30a1afc5dc479a8dfee912e5e5f81166",
+      "key_id": "ed25519-beb2eae4d5a531ce",
+      "anchored": true,
       "receipt_ids": [
-        "vr-434546MNEQKSF9WNVQJR33NETW",
-        "vr-PCBSJTVKP3FF535KKNB05VNH7C",
-        "vr-376W76T11C3XAPDP11KGBNG0C8",
-        "vr-3ZT36D5759DMZQ9NP36AKKSN14",
-        "vr-TK6SNW60JH7ZAFAQ59VF7TEDZC",
-        "vr-5PM9E2D88ZF85BFWBDAWFJ0V6W",
-        "vr-M7ECA719C0FTAMPKT9BMN3HJM8"
+        "vr-GDDX8MHGAM0NQNMW7FTXECDFYR",
+        "vr-FMMQ6S26QZ30G6QS6Q7CY7VV8M",
+        "vr-8PQ2QDDPHSG9E63NN0BCM7S3EC",
+        "vr-NKY8H2N8ZF3MEFC5KSETGXJFH0",
+        "vr-92RBMQ1WXZ24V3ESR3PQDFY4YR",
+        "vr-EEY4AC2ZE82JZ22X02D9JEFVXW",
+        "vr-VXECZ4VK8V4V10VVQ4S7TKTFQG"
       ],
-      "gate": "PASS"
+      "gate": "PASS",
+      "anchored_by": "qat-release-2027.pub"
     }
   },
   "authorization_binding": {

@@ -518,7 +518,7 @@ sample-only pattern.
 ### Claude Code evidence plugin
 
 **Working now (local checkout validated):** the same root `qat` plugin
-(v2.6.0) installs signed evidence hooks from
+(v2.7.0) installs signed evidence hooks from
 [`hooks/hooks.json`](../hooks/hooks.json), backed by
 [`scripts/qat_evidence.py`](../scripts/qat_evidence.py) (Python 3 stdlib only;
 exec form `python` + args). The hooks cover `SessionStart`, `PreToolUse` (all

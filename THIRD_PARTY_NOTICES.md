@@ -27,7 +27,7 @@ vendored, and their licences are not part of the dependency graph below.
 | --- | --- | --- | --- | --- |
 | zword executable | 0.2.3, commit `1d2f55fbc66b` | Apache-2.0 | Separate process, `tools/zword.exe` | Yes — bundled; licence at `tools/zword.LICENSE` |
 | Rust crates (third party) | 435 packages from `Cargo.lock` | Per-package (section 4) | Statically linked into QAT Rust binaries | Yes, via the build |
-| QAT workspace Rust crates | 32 packages, version 2.6.0 | Apache-2.0 (BPF C carved out as GPL-2.0-only, plus the documented third-party licence texts below) | Source; compiled into QAT | Yes — first party |
+| QAT workspace Rust crates | 32 packages, version 2.7.0 | Apache-2.0 (BPF C carved out as GPL-2.0-only, plus the documented third-party licence texts below) | Source; compiled into QAT | Yes — first party |
 | Flutter SDK / engine | Flutter 3.50.3, Dart 3.14.3 | BSD-3-Clause | Flutter Windows engine DLL + app framework | Yes, in the Flutter app build |
 | Dart packages | 43 lock entries (36 hosted, 6 SDK, 1 path) | Per-package (section 5) | Dart code compiled into the app | Yes, in the Flutter app build |
 | ONNX Runtime | 1.31.0, via `ort` 2.0.0-rc.15 | MIT | Static library linked when `ort` is enabled | Build-time download; linked into `qat-router` consumers |
@@ -890,7 +890,7 @@ Workspace members are excluded here and listed in Appendix B.
 | `zerovec-derive` | 0.11.7 | Unicode-3.0 |
 | `zmij` | 1.0.23 | MIT |
 
-## Appendix B — QAT workspace crates (29)
+## Appendix B — QAT workspace crates (32)
 
 All 32 declare `Apache-2.0` in `cargo metadata`. This declaration does not
 cover the GPL-2.0-only BPF C source/generated eBPF source described in
@@ -898,38 +898,38 @@ section 7; the Rust host/compiler remains Apache-2.0.
 
 | Workspace package | Version | Declared licence |
 | --- | --- | --- |
-| `qat-aat-verify` | 2.6.0 | Apache-2.0 |
-| `qat-aegis` | 2.6.0 | Apache-2.0 |
-| `qat-brain` | 2.6.0 | Apache-2.0 |
-| `qat-cli` | 2.6.0 | Apache-2.0 |
-| `qat-core` | 2.6.0 | Apache-2.0 |
-| `qat-cybernetics` | 2.6.0 | Apache-2.0 |
-| `qat-evidence-verify` | 2.6.0 | Apache-2.0 |
-| `qat-exec` | 2.6.0 | Apache-2.0 |
-| `qat-ffi` | 2.6.0 | Apache-2.0 |
-| `qat-flow` | 2.6.0 | Apache-2.0 |
-| `qat-forge` | 2.6.0 | Apache-2.0 |
-| `qat-hud` | 2.6.0 | Apache-2.0 |
-| `qat-immunity` | 2.6.0 | Apache-2.0 |
-| `qat-immunity-core` | 2.6.0 | Apache-2.0 |
-| `qat-ledger` | 2.6.0 | Apache-2.0 |
-| `qat-mesh` | 2.6.0 | Apache-2.0 |
-| `qat-oracle` | 2.6.0 | Apache-2.0 |
-| `qat-probe` | 2.6.0 | Apache-2.0 |
-| `qat-quorum` | 2.6.0 | Apache-2.0 |
-| `qat-re` | 2.6.0 | Apache-2.0 |
-| `qat-ring0` | 2.6.0 | Apache-2.0 |
-| `qat-ring0-ebpf` | 2.6.0 | Apache-2.0 |
-| `qat-router` | 2.6.0 | Apache-2.0 |
-| `qat-rsi` | 2.6.0 | Apache-2.0 |
-| `qat-sandbox` | 2.6.0 | Apache-2.0 |
-| `qat-scitt-air-verify` | 2.6.0 | Apache-2.0 |
-| `qat-scope` | 2.6.0 | Apache-2.0 |
-| `qat-strike` | 2.6.0 | Apache-2.0 |
-| `qat-tracekit-verify` | 2.6.0 | Apache-2.0 |
-| `qat-verify-wasm` | 2.6.0 | Apache-2.0 |
-| `qat-witness` | 2.6.0 | Apache-2.0 |
-| `qat-zk` | 2.6.0 | Apache-2.0 |
+| `qat-aat-verify` | 2.7.0 | Apache-2.0 |
+| `qat-aegis` | 2.7.0 | Apache-2.0 |
+| `qat-brain` | 2.7.0 | Apache-2.0 |
+| `qat-cli` | 2.7.0 | Apache-2.0 |
+| `qat-core` | 2.7.0 | Apache-2.0 |
+| `qat-cybernetics` | 2.7.0 | Apache-2.0 |
+| `qat-evidence-verify` | 2.7.0 | Apache-2.0 |
+| `qat-exec` | 2.7.0 | Apache-2.0 |
+| `qat-ffi` | 2.7.0 | Apache-2.0 |
+| `qat-flow` | 2.7.0 | Apache-2.0 |
+| `qat-forge` | 2.7.0 | Apache-2.0 |
+| `qat-hud` | 2.7.0 | Apache-2.0 |
+| `qat-immunity` | 2.7.0 | Apache-2.0 |
+| `qat-immunity-core` | 2.7.0 | Apache-2.0 |
+| `qat-ledger` | 2.7.0 | Apache-2.0 |
+| `qat-mesh` | 2.7.0 | Apache-2.0 |
+| `qat-oracle` | 2.7.0 | Apache-2.0 |
+| `qat-probe` | 2.7.0 | Apache-2.0 |
+| `qat-quorum` | 2.7.0 | Apache-2.0 |
+| `qat-re` | 2.7.0 | Apache-2.0 |
+| `qat-ring0` | 2.7.0 | Apache-2.0 |
+| `qat-ring0-ebpf` | 2.7.0 | Apache-2.0 |
+| `qat-router` | 2.7.0 | Apache-2.0 |
+| `qat-rsi` | 2.7.0 | Apache-2.0 |
+| `qat-sandbox` | 2.7.0 | Apache-2.0 |
+| `qat-scitt-air-verify` | 2.7.0 | Apache-2.0 |
+| `qat-scope` | 2.7.0 | Apache-2.0 |
+| `qat-strike` | 2.7.0 | Apache-2.0 |
+| `qat-tracekit-verify` | 2.7.0 | Apache-2.0 |
+| `qat-verify-wasm` | 2.7.0 | Apache-2.0 |
+| `qat-witness` | 2.7.0 | Apache-2.0 |
+| `qat-zk` | 2.7.0 | Apache-2.0 |
 
 ## Appendix C — Dart/Flutter packages (43)
 

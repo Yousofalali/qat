@@ -19,12 +19,12 @@
   "entries": [
     {
       "path": "Cargo.lock",
-      "sha256": "795dd9b1ca7b7eed79e0d51ef5daaf30253314e6dee79db051fa376c64359d4a",
+      "sha256": "5f53d1b7351593d2ede63aab63d5d3e1aaaec7c13d5a539c01bf646adc898ac3",
       "size": 116320
     },
     {
       "path": "Cargo.toml",
-      "sha256": "c71b2cbc28d4e206cdbbb9bf9c4918a4118639bf0a107060e393d9c98e074fbe",
+      "sha256": "e221b2eb773f655d95f9d671b9d7a08c08972fca2088af69823d58009421f153",
       "size": 4251
     },
     {
@@ -219,8 +219,8 @@
     },
     {
       "path": "tools/evidence/README.md",
-      "sha256": "33f4e672c624d8b8d956de6267b7ab50a6cc626cbb65515e48824b5b43986541",
-      "size": 21382
+      "sha256": "1a5565510e7f8e6327f54023f457019e0620a7c0d2fcf15b4b9e2ed31da60fa3",
+      "size": 21515
     },
     {
       "path": "tools/evidence/bin/evidence.mjs",
@@ -354,7 +354,7 @@
     },
     {
       "path": "verify/checks/aegis-preview.json",
-      "sha256": "5da55ca48292b622efb22315ba53a2640068155a92eb162496dfb89a24ce4b64",
+      "sha256": "d3099557e84edd848b16bdce09fa691e42b1badb98bda0facbde5e2587fc4f24",
       "size": 6639
     },
     {
@@ -368,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
+  "digest": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
 }

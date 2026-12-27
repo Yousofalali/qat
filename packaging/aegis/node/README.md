@@ -18,7 +18,7 @@ actions you route through them, not syscall interception.
 ## Requirements
 
 - Node.js **>= 20** (ESM, standard library only, no runtime dependencies).
-- A `qat` binary that includes `qat aegis` (the v2.6.0 release ships it for
+- A `qat` binary that includes `qat aegis` (the v2.7.0 release ships it for
   Windows, Linux and macOS; older releases predate Aegis). The npm package never
   downloads or bundles a binary.
 

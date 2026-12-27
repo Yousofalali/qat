@@ -6,9 +6,9 @@
 # repository root:
 #
 #   docker build -f packaging/aegis/docker/Dockerfile.source \
-#     --build-arg VERSION=2.6.0 \
+#     --build-arg VERSION=2.7.0 \
 #     --build-arg REVISION="$(git rev-parse HEAD)" \
-#     -t ghcr.io/yousofalali/qat:aegis-2.6.0-source .
+#     -t ghcr.io/yousofalali/qat:aegis-2.7.0-source .
 #
 # This is slow (full Rust build, no cache in CI by default) and is not exercised
 # by the local test run (no Docker daemon on the authoring host). The workflow's

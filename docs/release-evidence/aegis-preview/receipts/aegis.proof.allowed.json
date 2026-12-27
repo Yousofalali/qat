@@ -22,22 +22,22 @@
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+        "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-376W76T11C3XAPDP11KGBNG0C8",
-    "issued_at": "2026-12-27T05:47:06.247Z",
+    "receipt_id": "vr-8PQ2QDDPHSG9E63NN0BCM7S3EC",
+    "issued_at": "2026-12-27T06:21:26.299Z",
     "issuer": {
       "kind": "local",
-      "repository": "qat",
-      "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
-      "branch": "feat/kernel-memory-limit",
+      "repository": "qat-release",
+      "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
+      "branch": "release/v2.7.0",
       "dirty": false,
-      "tree_sha256": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
+      "tree_sha256": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
     },
     "subject": [
       {
@@ -61,7 +61,7 @@
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+          "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc"
         }
       }
     ],
@@ -78,11 +78,11 @@
       "tools": [
         {
           "name": "qat",
-          "version": "qat 2.6.0",
+          "version": "qat 2.7.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
-          "binarySize": 55568384
+          "binarySha256": "9bd199af160f9b58ce1b9361f9e3d5b2934bef9778bbac0e3bfa2819fef5d270",
+          "binarySize": 55541248
         },
         {
           "name": "cargo",
@@ -117,9 +117,9 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T05:46:42.444Z",
-      "ended_at": "2026-12-27T05:46:42.481Z",
-      "duration_ms": 37,
+      "started_at": "2026-12-27T06:21:03.377Z",
+      "ended_at": "2026-12-27T06:21:03.421Z",
+      "duration_ms": 44,
       "inputs": [
         {
           "name": "inputs/examples/aegis-demo/allowed.qat-proof",

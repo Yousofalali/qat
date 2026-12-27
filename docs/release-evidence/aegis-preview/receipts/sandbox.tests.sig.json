@@ -1,12 +1,12 @@
 {
   "schema": "qat.ed25519-signature.v1",
   "algorithm": "ed25519",
-  "keyId": "ed25519-fb58a02fca3d6316",
+  "keyId": "ed25519-beb2eae4d5a531ce",
   "receipt": {
-    "sha256": "396b220a5aa809422bb259d48a1e2327a8e68851697175181e96742296f1a9ce",
-    "size": 5908,
+    "sha256": "4f05b64cef714f11a01bbc0d121b2e852f2b0ced853320a7ddebc92b2239ceb3",
+    "size": 5906,
     "path": "receipts/sandbox.tests.json"
   },
-  "signedAt": "2026-12-27T05:47:06.250Z",
-  "signature": "PpD96KO_pnlViaideFJuaUCsL2tiKQ4dT1mAZAQO7lwLMiuBNezQYmtF1MYnFQJvzTTkpQjEEMTZp5EYvKTZDQ"
+  "signedAt": "2026-12-27T06:21:26.304Z",
+  "signature": "BeJkwndOR8G2bpb_9hEDx3b-ITmO6Miwr1w5crSyCIGRrAWpiYwtN-Q6w4Uh_dInR8cxENQBwbeWLqHiwVBeAA"
 }

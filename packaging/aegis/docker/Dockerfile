@@ -7,9 +7,9 @@
 # which contains: qat, qat-aegis-smoke.sh, examples/*, LICENSE, NOTICE.
 #
 #   docker build -f packaging/aegis/docker/Dockerfile \
-#     --build-arg VERSION=2.6.0 \
+#     --build-arg VERSION=2.7.0 \
 #     --build-arg REVISION="$(git rev-parse HEAD)" \
-#     -t ghcr.io/yousofalali/qat:aegis-2.6.0 \
+#     -t ghcr.io/yousofalali/qat:aegis-2.7.0 \
 #     packaging/aegis/dist/docker-context
 #
 # The image only verifies bundles and demos offline. It is not a sandbox and

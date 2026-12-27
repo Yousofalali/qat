@@ -2,13 +2,13 @@
   "schema": "qat.agent-trust-card/1",
   "generated_at": "2026-12-27",
   "name": "QAT Aegis",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "branch": "main",
   "preview": true,
   "status": "hardened research preview; not audited; not production-ready; not an IETF standard",
   "canonical_repo": "https://github.com/Yousofalali/qat",
   "review_pr": "https://github.com/Yousofalali/qat/pull/83",
-  "release": "https://github.com/Yousofalali/qat/releases/tag/v2.6.0",
+  "release": "https://github.com/Yousofalali/qat/releases/tag/v2.7.0",
   "preview_pages": "https://yousofalali.github.io/qat/aegis.html",
   "license": "Apache-2.0 with the repository's GPL-2.0-only eBPF carve-out and third-party notices (see LICENSE, NOTICE, THIRD_PARTY_NOTICES.md)",
   "maintainer": {
@@ -75,7 +75,7 @@
     },
     "offline_release_check": "scripts/verify-release.ps1",
     "evidence_bundle": "docs/release-evidence/aegis-preview/",
-    "evidence_trust": "ephemeral demo key; self-consistent, not externally anchored"
+    "evidence_trust": "signing key and anchoring status in docs/RELEASE_EVIDENCE.md; local self-measurement, not externally audited"
   },
   "test_counts_local": {
     "qat_aegis": 46,

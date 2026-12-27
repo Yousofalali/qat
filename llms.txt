@@ -1,6 +1,6 @@
 # QAT — a gate between your AI agent and its tools
 
-> QAT is an open-source, local-first gate that runs between an AI agent and its MCP tools. It reads every `tools/call` before the server receives it, applies a signed default-deny scope, and records the decision in a tamper-evident ledger. A session can be sealed as a `.qat-proof` that anyone can verify offline. v2.6.0 adds Aegis proof-of-effect transactions as a research preview.
+> QAT is an open-source, local-first gate that runs between an AI agent and its MCP tools. It reads every `tools/call` before the server receives it, applies a signed default-deny scope, and records the decision in a tamper-evident ledger. A session can be sealed as a `.qat-proof` that anyone can verify offline. v2.7.0 brings the optional authorization binding from PR #84 into the stable tree, adds a Windows kernel memory ceiling and a signed sandbox evidence check (PR #85), scrubs internal references from the public docs and publishes the canonical nextgen triage page (PR #86), and fixes the MCP metadata namespace case. Aegis remains a research preview.
 
 Canonical source: https://github.com/Yousofalali/qat
 Canonical site: https://qat.steadywrk.app · Docs: https://yousofalali.github.io/qat/ · Papers: https://yousofalali.github.io/qat/papers.html · Verification & accreditation register: https://yousofalali.github.io/qat/accreditation.html · Status: https://yousofalali.github.io/qat/status.json · Updates: https://yousofalali.github.io/qat/feed.xml
@@ -8,23 +8,23 @@ Maintainer: Yousof Almalkawi — https://steadywrk.app/yousof (Arabic: https://s
 Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF programs; brand assets © 2026 Yousof Almalkawi (not under the code licence).
 Software DOI: 10.5281/zenodo.25463794 (QAT v2.4.0; concept DOI 10.5281/zenodo.25463793). No paper DOI or arXiv ID exists.
 
-**Status (2026-12-27):** v2.6.0 · Windows 11 x64 verified · Linux CLI built and smoke-tested in CI; Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim** · Aegis is a research preview, not independently audited · external audit, certification, peer review, standards adoption and independent reproduction: **none**.
+**Status (2026-12-27):** v2.7.0 · Windows 11 x64 verified · Linux CLI built and smoke-tested in CI; Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim** · Aegis is a research preview, not independently audited · external audit, certification, peer review, standards adoption and independent reproduction: **none**.
 
 ## Canonical facts
 
 - Name: **QAT** (Arabic: قَطّ; "to cut"). The project/campaign is also written QATT. Not Qatar, not khat.
 - Category: **Agent Flight Recorder (AFR)** — a signed, default-deny scope and a tamper-evident record of mediated tool calls and effects. It is not a sandbox for arbitrary code, not an LLM, not a scanner, not an exploit kit.
 - Primitives: default-deny Ed25519 capability tokens (CIDR / domain / process / binary SHA-256 / operation, TTL, revocation); BLAKE3 + SHA-256 content-addressed, Ed25519-signed, hash-chained + parent-DAG ledger with mandatory `observed` / `inferred` evidence classes; deterministic `qat replay`; signed Sijill `.qat-proof` verified offline.
-- Aegis (v2.6.0, research preview; PR #84 adds an optional preview binding): `qat aegis run` copies the observable workspace, runs a command under OS confinement, diffs the real file effects, applies a declarative policy to those effects, optionally commits with optimistic preconditions, and writes a signed `.aegis.json` bundle plus `.qat-proof`. `qat aegis verify` recomputes 14 checks offline for an unbound receipt, or 15 when the optional hash-only authorization binding is present; strict flags can require a matching kind/digest. File-content effects only; trusted recorder; not crash-atomic; no persistent ledger or external anchor; hash commitment only, not token/passport validation.
+- Aegis (v2.6.0+, research preview; the optional preview binding from PR #84 is in v2.7.0): `qat aegis run` copies the observable workspace, runs a command under OS confinement, diffs the real file effects, applies a declarative policy to those effects, optionally commits with optimistic preconditions, and writes a signed `.aegis.json` bundle plus `.qat-proof`. `qat aegis verify` recomputes 14 checks offline for an unbound receipt, or 15 when the optional hash-only authorization binding is present; strict flags can require a matching kind/digest. File-content effects only; trusted recorder; not crash-atomic; no persistent ledger or external anchor; hash commitment only, not token/passport validation.
 - Stack: Rust workspace (32 crates) · Flutter Windows HUD over `qat_core.dll` (Flutter Rust Bridge) · SQLite WAL · rkyv · quinn QUIC mTLS · wasmtime 36.0.x (WASI / wasm32-wasip2) · ONNX Runtime (DirectML/CPU fallback).
 - Built in Aqaba, Jordan. Founder & maintainer: Yousof Almalkawi — https://steadywrk.app/yousof
 - Claims policy: only measured, dated, reproducible claims. No "secure", "unhackable", "state-of-the-art", "#1" or "best" claims. Read `docs/CLAIMS.md`, `docs/AEGIS_CLAIMS.md` and `docs/STANDARDS.md`.
 
 ## Start here
 
-- [Release notes v2.6.0](https://github.com/Yousofalali/qat/blob/v2.6.0/docs/releases/v2.6.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md)
+- [Release notes v2.7.0](https://github.com/Yousofalali/qat/blob/v2.7.0/docs/releases/v2.7.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md)
 - [AGENTS.md](https://github.com/Yousofalali/qat/blob/main/AGENTS.md): for AI agents and reviewers — proof surfaces, exact verification commands, evidence boundaries and claim rules.
-- [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is new in v2.6.0, what is not proven.
+- [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is new in v2.7.0, what is not proven.
 - [Papers library](https://yousofalali.github.io/qat/papers.html): eight papers, reports and research memos as HTML, PDF, source and BibTeX; every item carries its own publication status. The software DOI archives QAT v2.4.0, not a paper.
 - [Next-generation agent-evidence triage (2027)](https://yousofalali.github.io/qat/nextgen.html): companion memo to the battlefield papers — shipped vs proposal, QAT's narrow evidence and verification advantages, its gaps, and a 30/60/90-day plan with falsifiers.
 - [Verification & accreditation register](https://yousofalali.github.io/qat/accreditation.html): maps claims to runnable checks and signed artifacts, with explicit not-held rows for external audit, certification, peer review, standards adoption and independent reproduction.
@@ -34,9 +34,9 @@ Software DOI: 10.5281/zenodo.25463794 (QAT v2.4.0; concept DOI 10.5281/zenodo.25
 - [DEMO](https://github.com/Yousofalali/qat/blob/main/docs/DEMO.md): the deterministic evidence tour that runs.
 - [ARCHITECTURE](https://github.com/Yousofalali/qat/blob/main/docs/ARCHITECTURE.md): crates, data flow, trust boundaries.
 
-## Aegis — proof-of-effect transactions (in v2.6.0; research preview)
+## Aegis — proof-of-effect transactions (since v2.6.0; research preview)
 
-> QAT Aegis turns a bounded agent action into an effect transaction: a confined trial copy → an observed file-content diff → a declarative policy verdict → an optional commit with optimistic preconditions or rollback → a signed `.aegis.json` bundle and `.qat-proof`. It is a hardened research preview in the v2.6.0 release. It is not independently audited and is not a production kernel.
+> QAT Aegis turns a bounded agent action into an effect transaction: a confined trial copy → an observed file-content diff → a declarative policy verdict → an optional commit with optimistic preconditions or rollback → a signed `.aegis.json` bundle and `.qat-proof`. It is a hardened research preview in the v2.7.0 release (introduced in v2.6.0). It is not independently audited and is not a production kernel.
 
 - [AEGIS](https://github.com/Yousofalali/qat/blob/main/docs/AEGIS.md): user guide, flags, the 14 verifier checks and limits.
 - [AEGIS_CLAIMS](https://github.com/Yousofalali/qat/blob/main/docs/AEGIS_CLAIMS.md): claims, evidence and boundaries.
@@ -47,7 +47,7 @@ Software DOI: 10.5281/zenodo.25463794 (QAT v2.4.0; concept DOI 10.5281/zenodo.25
 - [Red-team report](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md) + [remediation](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md): four critical Windows issues in the first build were fixed; residual limits include the trusted recorder, metadata not treated as effects, the non-Windows commit race, and no persistent ledger, witness or external anchor.
 - [Attack range](https://github.com/Yousofalali/qat/blob/main/docs/aegis-attack-range.html): 25 evidence-tamper cases rejected, valid control accepted; self-measurement, not an audit.
 - [AEGIS-Bench v0](https://github.com/Yousofalali/qat/blob/main/bench/aegis-bench-v0/README.md): local self-measurement harness; 11/11 scenarios at `4e57506`; no competitor comparison.
-- [Release evidence](https://github.com/Yousofalali/qat/blob/main/docs/RELEASE_EVIDENCE.md): signed verification receipts and an evidence-derived changelog (6/6 checks, 5/5 claims on the PR #84 rebuild, including strict authorization-binding verification; ephemeral demo key, not anchored).
+- [Release evidence](https://github.com/Yousofalali/qat/blob/main/docs/RELEASE_EVIDENCE.md): signed verification receipts and an evidence-derived changelog (7 checks and 6 claims after the v2.7.0 rebuild, including strict authorization-binding verification and the Windows sandbox tests; signing key and anchoring status in `docs/RELEASE_EVIDENCE.md`).
 - [PROBE](https://github.com/Yousofalali/qat/blob/main/docs/PROBE.md): 18 deterministic cases against one named local stdio MCP target; findings come from a canary-effect oracle or a cited protocol deviation; no LLM judge; source-built, not a release asset.
 - [ORACLE](https://github.com/Yousofalali/qat/blob/main/docs/ORACLE.md): signed escalation request and a separate signed operator decision; local single-operator prototype; source-built, not a release asset.
 - [Aegis HUD](https://github.com/Yousofalali/qat/blob/main/docs/AEGIS_HUD.md): local readiness self-check; not signed evidence.

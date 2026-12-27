@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qat-proof"
-version = "2.6.0"
+version = "2.7.0"
 description = "Thin, zero-dependency Python client and CLI for QAT Aegis offline verification: wraps the signed qat binary to verify .aegis.json proof-of-effect bundles and .qat-proof files. Not a reimplementation."
 readme = "README.md"
 requires-python = ">=3.9"

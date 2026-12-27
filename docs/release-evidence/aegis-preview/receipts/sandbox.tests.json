@@ -4,52 +4,52 @@
     {
       "name": "raw/sandbox.tests.stderr.txt",
       "digest": {
-        "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313"
+        "sha256": "8a9db9d2eddb547483a0e0d38b0600a8e06002dbdca6fd78af6248d732042f13"
       }
     },
     {
       "name": "raw/sandbox.tests.stdout.txt",
       "digest": {
-        "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4"
+        "sha256": "34930535c0c36f65e6e451f451f9a3bea234da48ec794e4fdd2fa2a5569c408b"
       }
     },
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+        "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-M7ECA719C0FTAMPKT9BMN3HJM8",
-    "issued_at": "2026-12-27T05:47:06.250Z",
+    "receipt_id": "vr-VXECZ4VK8V4V10VVQ4S7TKTFQG",
+    "issued_at": "2026-12-27T06:21:26.304Z",
     "issuer": {
       "kind": "local",
-      "repository": "qat",
-      "commit": "a655aa17a8d07d3220f6c1bfaa3bae45e9c055c9",
-      "branch": "feat/kernel-memory-limit",
+      "repository": "qat-release",
+      "commit": "e3d22bb30405b37166ef1247aebc58b038dc5ff4",
+      "branch": "release/v2.7.0",
       "dirty": false,
-      "tree_sha256": "d1e0deee3a64373d76229c33ef8873e7d96f75f16c2d1caae4f21198a475de8e"
+      "tree_sha256": "de197d23055e8faac6b5cba29e3dcbece7d0ae23f172f06a5567819096c7e2c4"
     },
     "subject": [
       {
         "name": "raw/sandbox.tests.stderr.txt",
         "digest": {
-          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313"
+          "sha256": "8a9db9d2eddb547483a0e0d38b0600a8e06002dbdca6fd78af6248d732042f13"
         }
       },
       {
         "name": "raw/sandbox.tests.stdout.txt",
         "digest": {
-          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4"
+          "sha256": "34930535c0c36f65e6e451f451f9a3bea234da48ec794e4fdd2fa2a5569c408b"
         }
       },
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "55382eaa71f95e56a811def66a7907780f874aae75ed5db0cca60cddb0770ce3"
+          "sha256": "badd61ff91b0d40fb45d11caa988ec4496525cebd8e33610fff45b9d124d79fc"
         }
       }
     ],
@@ -66,11 +66,11 @@
       "tools": [
         {
           "name": "qat",
-          "version": "qat 2.6.0",
+          "version": "qat 2.7.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
-          "binarySize": 55568384
+          "binarySha256": "9bd199af160f9b58ce1b9361f9e3d5b2934bef9778bbac0e3bfa2819fef5d270",
+          "binarySize": 55541248
         },
         {
           "name": "cargo",
@@ -106,21 +106,21 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T05:46:42.700Z",
-      "ended_at": "2026-12-27T05:47:06.235Z",
-      "duration_ms": 23535,
+      "started_at": "2026-12-27T06:21:03.564Z",
+      "ended_at": "2026-12-27T06:21:26.286Z",
+      "duration_ms": 22722,
       "inputs": [],
       "outputs": [
         {
           "name": "raw/sandbox.tests.stdout.txt",
-          "sha256": "12276afe496fc26164d5d9468cdefa91926e9190e4c4623640df43a5fa4116a4",
+          "sha256": "34930535c0c36f65e6e451f451f9a3bea234da48ec794e4fdd2fa2a5569c408b",
           "size": 1603,
           "media_type": "text/plain"
         },
         {
           "name": "raw/sandbox.tests.stderr.txt",
-          "sha256": "5b026a2bc116414e2502cb7d53f756d58df13ff5a30206e0c096a8fb547c1313",
-          "size": 2258,
+          "sha256": "8a9db9d2eddb547483a0e0d38b0600a8e06002dbdca6fd78af6248d732042f13",
+          "size": 2185,
           "media_type": "text/plain"
         }
       ],

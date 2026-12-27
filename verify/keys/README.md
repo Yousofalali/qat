@@ -5,10 +5,11 @@ This directory is the anchor for evidence signatures.
 - Files named `*.pub` here are treated as **pinned** Ed25519 public keys (PEM, SPKI) by
   `evidence.mjs build`, `verify`, `render` and `--trusted-keys`.
 - **No private keys or seeds belong here.** Only public keys, committed through normal review.
-- There are currently **no** `*.pub` files: the committed
-  [`docs/release-evidence/aegis-preview/`](../../docs/release-evidence/aegis-preview/README.md) bundle
-  was generated with an ephemeral demo key. It is self-consistent only, and
-  `evidence.mjs verify docs/release-evidence/aegis-preview --require-anchored` is expected to fail
+- [`qat-release-2027.pub`](qat-release-2027.pub) (`ed25519-beb2eae4d5a531ce`) pins the v2.7.0
+  release evidence key. Its seed is held outside the repository. A bundle is anchored only when its
+  `MANIFEST.json` records `anchored: true` and its embedded public key matches a `*.pub` file here;
+  `evidence.mjs verify docs/release-evidence/aegis-preview --require-anchored` then passes. A bundle
+  signed with an ephemeral demo key is self-consistent only, and `--require-anchored` fails on it
   with exit code 2. That failure is the trust limit, not a bug.
 
 ## Pin a CI key

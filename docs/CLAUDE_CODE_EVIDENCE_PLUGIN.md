@@ -1,6 +1,6 @@
 # Claude Code evidence plugin
 
-The root `qat` Claude Code plugin (v2.6.0) ships hash-only, signed evidence
+The root `qat` Claude Code plugin (v2.7.0) ships hash-only, signed evidence
 hooks in [`hooks/hooks.json`](../hooks/hooks.json), backed by
 [`scripts/qat_evidence.py`](../scripts/qat_evidence.py) and the QAT CLI. This
 page covers what is recorded, how to verify it, the optional deny policy, and
@@ -18,8 +18,8 @@ audit, not a sandbox and not a complete record of an agent's effects.
 # From a marketplace (owner-published; see §8 of docs/INTEGRATIONS.md)
 /plugin install qat --marketplace Yousofalali/qat
 
-# Or run a local checkout directly
-claude --plugin-dir <local path>
+# Or run a local checkout directly (from the qat repository root)
+claude --plugin-dir .
 ```
 
 Requirements:
@@ -32,10 +32,10 @@ Requirements:
   state and proofs live; `QAT_CLAUDE_POLICY` selects a deny policy (below);
   `QAT_CLAUDE_TIMEOUT` overrides the per-call CLI timeout (default 10 s).
 
-Validate the plugin manifest locally:
+Validate the plugin manifest locally (from the qat repository root):
 
 ```powershell
-claude plugin validate <local path> --json
+claude plugin validate . --json
 ```
 
 ## What the hooks record
@@ -215,11 +215,11 @@ Read these before using the evidence for a decision:
 
 ```powershell
 # Real-binary hook tests: throwaway QAT_HOME, real qat CLI.
-$env:QAT_BIN = "<local path>"   # optional; default build path is used if present
+$env:QAT_BIN = "<path-to-qat-binary>"   # optional; defaults to target/debug/qat(.exe) in this repo, then qat on PATH
 python -m unittest discover -s integrations/claude-code/tests -v
 
 # Manifest/skill/docs checks run even when qat is absent; real-binary tests skip.
-claude plugin validate <local path> --json
+claude plugin validate . --json
 ```
 
 The suite exercises `SessionStart`/`PreToolUse`/`PostToolUse`/
