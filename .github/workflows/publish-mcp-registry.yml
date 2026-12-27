@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
           jq -e --arg version "$version" \
-            '.version == $version and .name == "io.github.yousofalali/qat" and (.description | length <= 100) and (.websiteUrl | startswith("https://"))' \
+            '.version == $version and .name == "io.github.Yousofalali/qat" and (.description | length <= 100) and (.websiteUrl | startswith("https://"))' \
             server.json >/dev/null
           if [ "$EVENT_NAME" = "release" ]; then
             tag_version="${RELEASE_TAG#v}"
