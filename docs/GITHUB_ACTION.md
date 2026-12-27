@@ -30,7 +30,7 @@ jobs:
           public-key: ${{ vars.QAT_AEGIS_PUBLIC_KEY }}   # optional; pin out of band
 ```
 
-For the preview branch before merge, use `gptdiamondsridge-gif/qat/.github/actions/qat-aegis-verify@feat/aegis-omega` (and review/pin the commit). Once the action lives on the canonical repo, pin to a commit, not a moving tag.
+The action lives on the canonical repo at `Yousofalali/qat/.github/actions/qat-aegis-verify`. Pin it to a full commit SHA, not a moving tag.
 
 The action writes the JSON verification report to `$RUNNER_TEMP/qat-aegis-verify-report.json` and exposes its path as the `report` output.
 

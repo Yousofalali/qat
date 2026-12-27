@@ -1,6 +1,6 @@
 {
   "name": "qat",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "description": "QAT — the open Agent Flight Recorder and proof-of-effect layer. Wires the local qat MCP server into Claude Code and teaches agents effect-gated execution, offline proof verification, MCP proof-of-finding, and signed human escalation.",
   "author": {
     "name": "Yousof Almalkawi",

@@ -1,6 +1,6 @@
 # QAT Frontier Stack — architecture and gap register
 
-**Status:** working design agenda — **not** a claim of implementation, certification, standards status or affiliation. **Date:** 2026-12-27. **Branch:** `feat/aegis-omega`. **Companion documents:** [Sijill draft-01](specs/draft-almalkawi-qat-sijill-01.md) and its [change log](specs/sijill-01-changes.md). **Claim discipline:** [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [CLAIMS.md](CLAIMS.md).
+**Status:** working design agenda — **not** a claim of implementation, certification, standards status or affiliation. **Date:** 2026-12-27. **Baseline:** v2.6.0 (`main`). **Companion documents:** [Sijill draft-01](specs/draft-almalkawi-qat-sijill-01.md) and its [change log](specs/sijill-01-changes.md). **Claim discipline:** [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [CLAIMS.md](CLAIMS.md).
 
 **How to read this file.** The user's "frontier stack" is treated here as a design agenda: a list of capabilities worth building, testing and possibly standardising — not evidence that QAT has them. Every item is labelled **implemented** (in tree and tested), **prototype** (in tree but partial or single-path), **proposal** (design only), or **blocked** (needs hardware, an account, a dependency or another party). Where a claim rests on a test, the exact crate and test count are cited; tests we re-ran for this review are marked "re-run 2026-12-27", and documentation claims we did not re-run are marked as such. Nothing in this file should be used as a customer-facing claim without checking the claim ledger.
 

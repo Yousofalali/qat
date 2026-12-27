@@ -20,3 +20,5 @@ packaging/notices/rust-crates.txt text eol=lf
 *.sh text eol=lf
 # The conformance manifest pins this file by SHA-256.
 docs/wasm/verify_shim.js text eol=lf
+# The Lens test compares these fixtures byte-for-byte with applyTamper() output.
+docs/wasm/*.aegis.json -text

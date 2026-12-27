@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +41,11 @@ def main() -> int:
     manifest_sha = hashlib.sha256(MANIFEST_PATH.read_bytes()).hexdigest()
     head_full = manifest["git"]["commit"]
     head_short = head_full[:7]
+    release_version = manifest.get("release", {}).get("version", "aegis-preview")
+    release_date = manifest.get("release", {}).get("date", "2026-12-26")
+    release_headline = manifest.get("release", {}).get(
+        "headline", "Aegis preview evidence (local demo, not a release)."
+    )
     branch = manifest["git"]["branch"]
     dirty = manifest["git"]["dirty"]
     source_sha = manifest["sourceTree"]["digest"]
@@ -72,6 +78,12 @@ def main() -> int:
         "__KEY_ID__": key_id,
         "__RECEIPT_IDS__": ", ".join(receipt_ids.values()),
         "__EVIDENCE_BUILT_AT__": generated,
+        # Values from the previous finalized build (so re-running is idempotent
+        # without needing to reset the page to placeholders first).
+        "6d08704": head_short,
+        "9a2922f19ffa1f7167d41e023bcce262e71bad9ab4086d1224c348fb8e85456f": manifest_sha,
+        "ed25519-23465e471ec4acdb": key_id,
+        "2026-12-27T04:24:53.791Z": generated,
     }
     for key, value in replacements.items():
         acc = acc.replace(key, value)
@@ -95,7 +107,7 @@ def main() -> int:
     # --- feed.xml timestamps ------------------------------------------------
     feed_path = ROOT / "docs" / "feed.xml"
     feed = feed_path.read_text(encoding="utf-8")
-    feed = feed.replace("2026-12-27T04:00:00Z", generated)
+    feed = re.sub(r"<updated>[^<]+</updated>", f"<updated>{generated}</updated>", feed)
     feed_path.write_text(feed, encoding="utf-8")
 
     # --- RELEASE_EVIDENCE.md ------------------------------------------------
@@ -160,15 +172,17 @@ def main() -> int:
 
     page = f"""# Aegis preview — release evidence
 
-**Status: preview / local evidence, not a release.** This page summarizes the signed
+**Status: local self-measurement evidence; not an audit or supply-chain attestation.** This page summarizes the signed
 [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) bundle produced by the
-proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md). It is not a tagged
-release, and its rendered changelog was **not** merged into the root `CHANGELOG.md`.
+proof-carrying evidence prototype in [`tools/evidence/`](../tools/evidence/README.md) for the PR #84 rebuild on
+top of QAT v2.6.0. Its rendered changelog is **not** merged into the root `CHANGELOG.md`, and the bundle is not
+an independent audit or policy attestation.
 
 | | |
 |---|---|
 | Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; {counts['checks']} signed receipts, raw output, input copies, manifest and changelog |
-| Release label / date | `aegis-preview` / `2026-12-26` (UTC) |
+| Release label / date | `{release_version}` / `{release_date}` (UTC) |
+| Manifest headline | {release_headline} |
 | Generated (UTC) | `{generated}` |
 | Git | `{head_full}` on `{branch}`, {'**clean**' if dirty is False else '**dirty**'} |
 | Source tree | {source_files} files, LF-normalised digest `sha256:{source_sha}` |

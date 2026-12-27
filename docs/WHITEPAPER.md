@@ -314,7 +314,7 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and fronti
 - Drop-in guards: Python guard 12 tests and adapter/dispatcher 4 tests; Node client 8 tests; runnable quickstart exercised 5 transactions; framework wiring remains sample-only.
 - Four reproduced critical Windows exploits fixed; original scripts rerun and blocked; residual limits published.
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
-- Live public surfaces: PR #83, profile PR #3, fork Pages, fork preview release with Windows assets and SHA256SUMS.
+- Live public surfaces: v2.6.0 release on `Yousofalali/qat`, merged PR #83, and the canonical Pages site.
 
 Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md), [EMAIL_FEEDBACK.md](EMAIL_FEEDBACK.md).
 

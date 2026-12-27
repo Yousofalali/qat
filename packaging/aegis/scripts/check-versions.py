@@ -107,6 +107,16 @@ def main() -> int:
     )
 
     workflow_path = ROOT / registry["workflow"]
+    if not workflow_path.is_file():
+        # The publishing workflow is kept as a template under packaging/aegis until
+        # an owner with the GitHub ``workflow`` scope installs it under .github/.
+        template = ROOT / "packaging/aegis/workflows" / workflow_path.name
+        if template.is_file():
+            checks.append(
+                f"workflow not installed at {registry['workflow']}; checked template "
+                f"{template.relative_to(ROOT).as_posix()}"
+            )
+            workflow_path = template
     if workflow_path.is_file():
         try:
             import yaml  # type: ignore

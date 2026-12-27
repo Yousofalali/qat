@@ -1,13 +1,16 @@
 # Release engineering — QAT 1.0.0
 
-> **v2.5.1 note (2026-12-27):** This page records the **v1.0.0** release-engineering
-> baseline (build host, hashes, sizes, pipeline). The current release is **v2.5.1**;
+> **v2.6.0 note (2026-12-27):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v2.6.0**;
 > its assets are published on the
-> [v2.5.1 release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)
-> (`qat-v2.5.1-windows-x64-setup.exe`, `qat-v2.5.1-windows-x64.zip`,
-> `qat-v2.5.1-linux-x64.tar.gz`, `qat-v2.5.1-linux-x64.AppImage`,
-> `qat_2.5.1_amd64.deb`, `qat-2.5.1.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
-> hashes and sizes below as that recorded build only, not as current downloads.
+> [v2.6.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.6.0)
+> (`qat-v2.6.0-windows-x64-setup.exe`, `qat-v2.6.0-windows-x64.zip`,
+> `qat-v2.6.0-linux-x64.tar.gz`, `qat-v2.6.0-linux-x64.AppImage`,
+> `qat_2.6.0_amd64.deb`, Linux arm64 and macOS tarballs, `qat-2.6.0.cdx.json`,
+> `CHECKSUMS.txt`, `SHA256SUMS.txt`). Treat the v1.0.0 hashes and sizes below as
+> that recorded build only, not as current downloads. The v2.6.0 release was built
+> by `.github/workflows/release.yml` from the `v2.6.0` tag; verify the published
+> `CHECKSUMS.txt` rather than the historical hashes in this file.
 
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)
 **Last local validation:** 2026-12-20 (Windows host, Asia/Amman). Windows artifacts were built and

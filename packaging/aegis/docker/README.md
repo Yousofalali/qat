@@ -25,9 +25,9 @@ context (the binary is not committed):
 ```sh
 python packaging/aegis/scripts/stage-docker-context.py --qat-bin target/release/qat
 docker build -f packaging/aegis/docker/Dockerfile \
-  --build-arg VERSION=2.5.1 \
+  --build-arg VERSION=2.6.0 \
   --build-arg REVISION="$(git rev-parse HEAD)" \
-  -t ghcr.io/yousofalali/qat:aegis-2.5.1 \
+  -t ghcr.io/yousofalali/qat:aegis-2.6.0 \
   packaging/aegis/dist/docker-context
 ```
 
@@ -40,19 +40,19 @@ root); it is slower, optional, and only built by CI when
 
 ```sh
 # Default: verify the bundled allowed bundle and print its JSON report.
-docker run --rm ghcr.io/yousofalali/qat:aegis-2.5.1
+docker run --rm ghcr.io/yousofalali/qat:aegis-2.6.0
 
 # Verify your own bundle (mounted read-only).
-docker run --rm -v "$PWD/evidence:/evidence:ro" ghcr.io/yousofalali/qat:aegis-2.5.1 \
+docker run --rm -v "$PWD/evidence:/evidence:ro" ghcr.io/yousofalali/qat:aegis-2.6.0 \
   aegis verify --json --public-key <64-hex> /evidence/release.aegis.json
 
 # Full offline smoke test (allowed/blocked/tampered/compose/proof).
-docker run --rm --entrypoint /usr/local/bin/qat-aegis-smoke ghcr.io/yousofalali/qat:aegis-2.5.1
+docker run --rm --entrypoint /usr/local/bin/qat-aegis-smoke ghcr.io/yousofalali/qat:aegis-2.6.0
 ```
 
 The demo (`qat aegis demo`) is not the default command because its blocked
 transaction depends on OS confinement inside the container. If your runtime
-supports it, run `docker run --rm ghcr.io/yousofalali/qat:aegis-2.5.1 aegis demo`.
+supports it, run `docker run --rm ghcr.io/yousofalali/qat:aegis-2.6.0 aegis demo`.
 
 ## CI and publishing
 

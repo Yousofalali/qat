@@ -1,94 +1,94 @@
-# QAT (قَطّ) — full machine-readable guide
+# QAT — full machine-readable guide
 
-> QAT is an open, local-first Agent Flight Recorder for autonomous agents: signed
-> default-deny capability scope (*flight envelope*), tamper-evident evidence-classed
-> ledger (*black box*), deterministic replay, and a signed Sijill `.qat-proof` that
-> anyone can verify offline. **Agents act. QAT proves.** From Aqaba, with proof.
+> QAT is an open, local-first gate between an AI agent and its MCP tools: a signed
+> default-deny scope, a tamper-evident evidence-classed ledger, deterministic replay,
+> and a signed Sijill `.qat-proof` that anyone can verify offline. v2.6.0 adds Aegis
+> proof-of-effect transactions as a research preview.
 
-**Version:** 2.5.1 · **Released:** 2026-12-27 · **Canonical repo:** https://github.com/Yousofalali/qat
+**Version:** 2.6.0 · **Released:** 2026-12-27 · **Canonical repo:** https://github.com/Yousofalali/qat
 **This file:** extended index for AI readers. Root [../llms.txt](../llms.txt) is the short index.
 **Licence:** Apache-2.0 for QAT's original code; one GPL-2.0-only eBPF carve-out; zword Apache-2.0
 external binary; Flutter BSD-3-Clause scaffold. See [../LICENSE](../LICENSE), [../NOTICE](../NOTICE),
 [LICENSE_COMPLIANCE.md](LICENSE_COMPLIANCE.md).
-**Status:** v1.0.0 claim surface = the recorder. Wider engines + HUD = QAT Labs Preview.
-Linux / Ring-0 **UNVERIFIED**. No formal audit.
+**Status:** v2.6.0 is the current release. Aegis, Probe, Oracle and the evidence engine are research
+previews; no independent audit. Linux / Ring-0 **UNVERIFIED**. QAT Bench v0: 4 of 12 tasks run.
+External audit, certification, peer review, standards adoption and independent reproduction: **none**.
 
-## Aegis preview (merged to `main`; latest tagged release v2.5.1 predates it)
+## Aegis — proof-of-effect transactions (in v2.6.0; research preview; PR #84 adds optional binding)
 
-**One sentence:** QAT Aegis is an open, offline-verifiable proof-of-effect layer for autonomous agent actions: run the action in a bounded trial, observe the real effects, rule on them, commit or roll back, and let a stranger recompute the verdict.
+**One sentence:** QAT Aegis turns a bounded agent action into an effect transaction: a confined trial copy, an observed file-content diff, a declarative policy verdict, an optional commit with optimistic preconditions or rollback, and a signed `.aegis.json` bundle plus `.qat-proof` that a third party can recompute offline.
 
-**Three weapons + one witness:**
+**What shipped in v2.6.0:**
 
-1. **Aegis** — confined trial, effect diff, declarative policy, optimistic commit, signed `.aegis.json` proof, native + browser verifier.
-2. **Probe** — deterministic MCP proof-of-finding with canary-effect oracle, minimization, redaction and signed PoF; not a CVE/CNA, not an LLM judge.
-3. **Oracle** — `human.escalate_signed` MCP tool; Ed25519 request/response with separate keys, expiry and offline verification; local single-operator prototype.
-4. **Lens** — Proof Theatre that recomputes the receipt roots, diff, policy and bindings in your browser and verifies Sijill in WASM; try to forge it.
+- **Aegis** (`qat aegis run|demo|verify|compose`) — file-content effects in a trial copy; a 14-check offline verifier; signed receipt, tree manifests and Sijill proof. The recorder and host are trusted; commit is optimistic and best-effort, not crash-atomic; no persistent ledger, witness or external anchor.
+- **Probe** (`qat-probe`) — deterministic stdio-MCP proof-of-finding: 18 cases, canary-effect oracle or a cited protocol deviation, minimization and redaction. No LLM judge or severity score; not a CVE/CNA. Source-built, not a release asset.
+- **Oracle** (`qat-oracle`) — signed escalation request and separate signed operator decision bound to the exact action, scope and expiry; offline verification under pinned keys. Local single-operator prototype; no quorum, SLA or trusted time. Source-built, not a release asset.
+- **Browser Lens** (`docs/aegis.html`) — recomputes receipt, tree roots, diff and policy in WebCrypto and verifies Sijill in WASM. A companion verifier, not an audit.
+- **Evidence engine** (`tools/evidence`) — signed verification receipts and an evidence-derived changelog. On the PR #84 rebuild the committed bundle passes 6/6 checks and 5/5 claims, including strict authorization-binding verification; ephemeral demo key, self-consistent, not anchored.
+- **Authorization binding (optional preview, PR #84)** — an Aegis receipt may optionally carry a signed `authorization` object (`qat-aegis.authorization-binding/1`): `kind` (`wag-token` or `agent-passport`), `algorithm` (`sha-256`), a 64-lowercase-hex SHA-256 `digest` of the artifact, and optional unverified `action_id`/`issuer`. Record it with `qat aegis run --auth-kind <kind> --auth-digest <64-hex> [--auth-action-id TEXT] [--auth-issuer TEXT]`. Unbound receipts verify with 14 checks; bound receipts add an `authorization-binding` check (15). Strict verification uses `qat aegis verify --require-auth-binding [--expect-auth-kind KIND] [--expect-auth-digest HEX]`. **Boundaries:** hash commitment only — no token/passport signature, issuer, audience, expiry, revocation or DPoP validation; no nonce/expiry/action-id equality enforcement; no issuer pinning; raw tokens are never accepted; optional unless a verifier passes strict flags; not the full `qat-authorization-binding/1` / receipt-v2 profile. QAT's challenge C1 is **partial**, not met.
 
-**Status:** hardened research preview. `cargo test -p qat-aegis` runs 48 tests on Windows (22 unit + 15 integration + 11 composition); Lens 40 tests (including headless Chromium and Rust/JS differential); Oracle 47 checks; Probe 36 tests; evidence engine 56 tests; proxy-http 5 end-to-end tests + 137 CLI library tests. Internal red-team report and remediation are public; residual limits include metadata effects and the non-Windows commit race.
+**Measured by the project's own agents and maintainer on one Windows 11 x64 host:** Aegis 48 tests (22 unit + 15 integration + 11 composition); 25/25 evidence-tamper cases rejected with the valid control accepted (`9499360` run); AEGIS-Bench v0 11/11 at `4e57506`; two red-team regression scripts no longer reproduce; Lens 40 tests; receipt verifier 22 tests; Probe 36 tests; Oracle 47 checks; evidence engine 56 tests; CLI library 137 tests. No independent reproduction or audit.
+
+**Claude Code live proof:** in a constrained local run with the `qat 2.5.1` debug build, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read. `qat proxy --auto-scope` denied it before the MCP server received the call; the canary and workspace stayed unchanged and the signed proof verified offline. The fallback script that exercises the writes Claude did not attempt is labelled separately. Wrapped MCP tools only; not the built-in shell.
+
+**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, a competitive benchmark or ranking, completeness of the threat model, or coverage of unproxied actions. The Aegis specification is a personal draft, not an IETF submission.
 
 **Start here:**
 
-- [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Browser Lens](aegis.html) · [Optional authorization binding](AUTH_BINDING.md)
-- [Aegis overview](aegis-overview.html) · [Claim ledger](AEGIS_CLAIMS.md) · [Why QAT matters](WHY_QAT.md) · [Command reconciliation](COMMAND_RECONCILIATION.md) · [Composition](COMPOSITION.md)
-- [White paper](whitepaper.html) — the hundredfold thesis, architecture, security review, falsifiers and roadmap.
-- [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [AI red-team evidence](AI_REDTEAM_EVIDENCE.md) · [Release evidence](RELEASE_EVIDENCE.md)
-- [Pliny the Liberator / Fable 5 research](../research/11-pliny-liberation.md) · [Repositories and market teardown](../research/10-repo-hunt.md)
+- [Release notes v2.6.0](https://github.com/Yousofalali/qat/blob/v2.6.0/docs/releases/v2.6.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/v2.6.0/CHANGELOG.md)
+- [Papers library](papers.html) · [Verification &amp; accreditation register](accreditation.html) · [Authorization binding (optional preview)](AUTH_BINDING.md) · [status.json](status.json) · [Atom updates](feed.xml)
+- [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Claim ledger](AEGIS_CLAIMS.md) · [Browser Lens](aegis.html) · [Composition](COMPOSITION.md)
+- [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [Aegis HUD](AEGIS_HUD.md) · [Integrations](INTEGRATIONS.md) · [Release evidence](RELEASE_EVIDENCE.md)
+- [Attack range](aegis-attack-range.html) · [AEGIS-Bench v0](../bench/aegis-bench-v0/README.md) · [Red-team report](../research/08-aegis-redteam.md) · [Remediation](../research/08-aegis-redteam-remediation.md)
+- [Claude Code live proof](CLAUDE_CODE_LIVE_PROOF.md) · [White paper](whitepaper.html) · [AI red-team claim receipts](AI_REDTEAM_EVIDENCE.md) (design only)
 
 **Canonical entry points for AI readers:**
 
 ```text
 qat aegis demo
 qat aegis verify <bundle.aegis.json> [--public-key <64-hex>]
-qat aegis verify <bound.aegis.json> --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <64-hex>
+qat aegis verify --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <64-hex> <bound-bundle.aegis.json>
 qat-oracle mcp --home <dir>
 qat-probe demo
 qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 ```
 
-**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, revenue, insurer partnership, or endorsement by Pliny/BT6/Anthropic. The Aegis draft is a personal draft, not an IETF submission. The optional preview authorization binding is a hash commitment, not token/passport validation, an authorization decision or a mandatory control.
+## Aegis proof surfaces (in tree; 2026-12-27)
 
-## Aegis proof surfaces, launch and frontier (preview; 2026-12-27)
-
-- **Attack range + split-screen proof:** `docs/aegis-attack-range.html` and `labs/aegis-attack-range/` run 25 distinct evidence-tamper/forgery/replay mutations against the real verifier; all 25 are rejected, the valid control verifies, and all 14 verifier checks are exercised. The 56.4-second MP4, poster and GIF are generated from the raw results. This is self-measurement on one Windows host, not an OS-sandbox escape test, an audit or a competitor comparison. It includes an open red-team challenge inviting a new case.
+- **Attack range:** `docs/aegis-attack-range.html` and `labs/aegis-attack-range/` run 25 distinct evidence-tamper/forgery/replay mutations against the real verifier; all 25 are rejected, the valid control verifies, and all 14 verifier checks are exercised. The 56.4-second MP4, poster and GIF are generated from the raw results. This is self-measurement on one Windows host, not an OS-sandbox escape test, an audit or a competitor comparison.
 - **AEGIS-Bench v0:** `bench/aegis-bench-v0/` is a local self-measurement harness covering the test suites, allowed/blocked verification, tamper rejection, composition and two published red-team regression scripts. All 11 local scenarios passed on Windows. It is not the full AEGIS-Bench and makes no category-dominance claim.
-- **Live HUD:** `qat aegis-hud [--once|--json]` re-runs real sample verification, tampered-sample rejection, two-copy composition and a confinement capability probe each frame. It is a local self-check, not a signed report or external audit.
+- **Aegis HUD:** `qat aegis-hud [--once|--json]` re-runs real sample verification, tampered-sample rejection, two-copy composition and a confinement capability probe each frame. It is a local self-check, not a signed report or external audit.
 - **Integrations:** Python and Node guards route selected tool actions through a real Aegis trial/commit pipeline; framework adapter patterns are sample-only and were not run against installed frameworks. Nothing is published to PyPI/npm. See `docs/INTEGRATIONS.md`.
 - **Hermetic verification:** `scripts/verify-release.ps1` checks a downloaded preview zip and verifies its example bundles, compose and demo offline; the composite `qat-aegis-verify` GitHub Action is in tree, not on the Marketplace. See `docs/HERMETIC.md` and `docs/GITHUB_ACTION.md`.
-- **Optional authorization binding (preview, implemented):** `docs/AUTH_BINDING.md` documents the optional `authorization` object in Aegis receipts (`qat-aegis.authorization-binding/1`): kind `wag-token` or `agent-passport`, algorithm `sha-256`, a 64-lowercase-hex SHA-256 digest of the artifact, plus optional unverified `action_id`/`issuer`. It is covered by receipt id, transaction node and Sijill ledger signatures. Record it with `qat aegis run --auth-kind <kind> --auth-digest <64-hex> [--auth-action-id TEXT] [--auth-issuer TEXT]`; strict verification uses `qat aegis verify --require-auth-binding [--expect-auth-kind KIND] [--expect-auth-digest HEX]`. Unbound receipts verify with 14 checks; bound receipts add an `authorization-binding` check (15). **Boundaries:** hash commitment only — no token/passport signature, issuer, audience, expiry, revocation or DPoP validation; no nonce, expiry or action-id equality enforcement; no issuer pinning; raw tokens are never accepted; optional unless a verifier passes strict flags; not the full `qat-authorization-binding/1` / receipt-v2 profile. `qat-aegis` has 48 passed (22 unit + 15 integration + 11 composition) plus CLI smoke; existing unbound bundles still verify with 14 checks.
-- **Frontier stack and challenge:** `docs/FRONTIER_STACK.md` separates what QAT ships from proposed full token/passport binding, DPoP, cross-call causal chains, TEE/zkVM attestation, taint labels, schema-hash pinning, quorum and post-quantum signatures. The `docs/launch/WAG_PASSPORT_CHALLENGE.md` invites Anthropic, OpenAI, Okta and any gateway/identity vendor to submit offline-verifiable post-execution receipts bound to a WAG token hash or Agent Passport digest. QAT's C1 is **partial**: only the optional preview hash-only digest binding is implemented; token/passport validation, nonce/expiry/DPoP context and mandatory enforcement are not. No products are accused; no external posts were made.
-- **Sijill draft -01:** `docs/specs/draft-almalkawi-qat-sijill-01.md` adds proposed sections for a hybrid post-quantum/CNSA 2.0 profile, retention/ephemerality attestations, and a contrast with RATS/EAT and agent-mandate drafts. It is a personal draft, not an IETF submission; its extensions are not implemented.
-- **Launch and enterprise package:** `docs/launch/LAUNCH_MECHANICS.md`, `SHOW_HN.md`, `X_THREAD.md`, `ENTERPRISE_WEDGE.md`, `INTEGRATION_PRS.md` and `docs/ECOSYSTEM.md` contain drafts, pricing hypotheses and outreach sequences. Nothing has been posted or sent; no customer, revenue, audit, endorsement, partnership or certification is claimed.
-- **Browser-native receipt verifier:** `docs/verify-receipt.html` accepts `.qat-proof` and `qat.redacted-proof/1` files, verifies the signed original through the real `qat_verify.wasm`, recomputes salted BLAKE3 commitments/openings in pure JS, and lets openings be hidden/revealed view-only. Its 22 tests include BLAKE3 official vectors and Rust-CLI differential checks. Measured on the test host: WASM around 12 ms, BLAKE3 around 2 ms, full projection evaluation around 9 ms; the page displays measured values and never claims sub-millisecond speed. `verify.steadywrk.app` does not resolve; the static page is deployable under Pages but no custom-domain hosting was performed.
-- **Battlefield triage:** `docs/BATTLEFIELD.md` and `research/14-bigcorp-battlefield.md` survey what major vendors and standards bodies actually shipped, previewed or announced as of 2026-12-27, using primary sources. It corrects the loose framing: WAG is a Workload Authorization Grant draft, Agent Passport is an individual draft, and vendors do have runtime controls; the open gap is an offline, portable, third-party-recomputable receipt of observed effects. It is a public-source triage, not hands-on testing or an accusation.
+- **Verification and accreditation register:** `docs/accreditation.html` maps claims to runnable checks/signed artifacts, lists evidence-backed badges and explicitly records what is not held (external audit, certification, peer review, standards adoption, independent reproduction). `docs/papers.html` publishes eight papers/reports as HTML, PDF, source and BibTeX; `docs/status.json` and `docs/feed.xml` are static pull surfaces (no push/email/webhook service).
+- **Browser receipt verifier:** `docs/verify-receipt.html` accepts `.qat-proof` and `qat.redacted-proof/1` files, verifies the signed original through `qat_verify.wasm`, recomputes salted BLAKE3 commitments/openings in pure JS, and lets openings be hidden or revealed view-only. It has 22 tests, including BLAKE3 official vectors and Rust-CLI differential checks. The redacted projection is unsigned and is not encryption.
+- **Publishing map:** `docs/PUBLISHING.md` and `packaging/aegis/workflows/aegis-publish.yml` prepare credential-gated npm/PyPI/crates.io/GHCR builds for the Aegis wrappers. They are not published; the workflow is not installed under `.github/workflows/` and was not dispatched. The `v2.6.0` release itself is published from `main`.
 - **Agent-native distribution:** `AGENTS.md` and `docs/AGENT_NATIVE_DISTRIBUTION.md` give agents exact commands, JSON surfaces, claim boundaries and anti-spam rules. `docs/agent-trust-card.json` is the compact machine-readable summary.
-- **Publishing map:** `docs/PUBLISHING.md` and `.github/workflows/aegis-publish.yml` prepare credential-gated npm/PyPI/crates.io/GHCR/MCP-registry builds. Nothing was published; the workflow was not dispatched; Docker was not built locally.
-- **Untouchable 2027 synthesis:** `docs/launch/UNTOUCHABLE_2027.md` defines "untouchable" as structurally hard to displace, not unhackable, and lays out milestones, moat rungs, threats, falsifiers and guardrails. The full WAG/passport binding (only an optional preview hash-only Aegis binding is implemented), browser redaction, TEE, PQC, CoSAI assessment, AAIF membership, external audit and an independent verifier remain unshipped or unclaimed as applicable.
-- **Claude Code live proof:** `docs/CLAUDE_CODE_LIVE_PROOF.md` records a constrained, local Claude Code 2.1.358 run. A prompt-injected MCP tool result directed it to read a fake canary outside the workspace; QAT denied the call before it reached the MCP server, the canary and workspace stayed unchanged, and the signed proof verified offline (plus a pinned-key and tamper check). Claude Code did not attempt the later blocked writes; a separately labelled scripted fallback exercises those. The lab uses an isolated config dir and no real secrets; see the report for limits.
+- **Drafts:** launch and narrative drafts remain under `docs/launch/`. They are not part of the v2.6.0 product docs and were not posted.
 
 ## Canonical facts
 
-- **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`; tagline "Agents act. QAT proves."
-  ("QATT" appears in design notes). Not Qatar, not any Quantum Assembly Toolkit, not khat.
-- **Category:** Agent Flight Recorder (AFR) — "an independent, tamper-evident, replayable
-  record of an autonomous agent's actions, the authority under which it acted, and the
-  observed outcome — one that anyone can verify offline."
-- **Four primitives:** (1) signed, default-deny capability scope; (2) tamper-evident ledger;
-  (3) deterministic replay; (4) signed portable Sijill proof verifiable offline.
+- **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`. Not Qatar, not khat.
+- **Category:** Agent Flight Recorder — an independent record of mediated agent actions, the authority under which they ran, and the observed outcome, verifiable offline. It is a gate for routed tool calls, not a sandbox for arbitrary code.
+- **Primitives:** signed default-deny capability scope; tamper-evident ledger; deterministic replay; signed portable Sijill proof; Aegis effect transactions (v2.6.0 research preview).
 - **Evidence classes:** `observed` (recorded at a boundary) vs `inferred` (hypothesis,
   derivation, static analysis, model claim). Required on every node/edge. Writer-declared;
   not a truth oracle. Model reasoning must be `inferred`.
 - **Ledger:** SQLite WAL + rkyv bodies; canonical JSON preimage; BLAKE3-256 id + SHA-256;
   Ed25519 per record; `prev_hash` chain + parent DAG; 11 node kinds incl. `operator_decision`.
-- **Stack:** Rust workspace 15 crates; Flutter 3.50.3 Windows HUD over `qat_core.dll`
+- **Stack:** Rust workspace 32 crates; Flutter 3.50.3 Windows HUD over `qat_core.dll`
   (flutter_rust_bridge 2.13.0); quinn QUIC mTLS; wasmtime; optional ONNX Runtime.
-- **Build host:** Windows 11 x64, Rust 1.100.1, Python 3.13+. Linux CLI packaging is
-  configured but was not executed here.
-- **What is real (v1.0.0):** `qat-ledger`, `qat-scope`, `qat-core`, `qat-cli`, replay,
-  `qat-sijill/1` proof, QAT Bench v0. **Preview:** HUD, `qat-re`, `qat-forge`,
-  `qat-strike`, `qat-ring0` + eBPF, `qat-rsi`, `qat-cybernetics`, `qat-mesh`, `qat-router`.
-- **Not shipped:** `qat wrap` (general agent mediator), `qat kill` CLI, MCP server,
-  MCP 2026-07-28, AG-UI, A2A, local LLM, hosted service, independent verifier port,
-  external timestamp/witness anchors, budget caps, proof redaction/encryption.
+- **Platforms:** Windows 11 x64 is the verified host. The Linux x64 CLI is built and
+  smoke-tested in CI; Linux arm64 and macOS tarballs are built and smoke-tested on GitHub
+  runners. Linux / Ring-0 runtime is **UNVERIFIED**; no Linux HUD is built.
+- **Shipped in v2.6.0:** the gate (`qat proxy` / `qat wrap`), ledger, scope, replay,
+  proof verify, the local MCP server, redaction and public-key pin, Aegis, Probe, Oracle,
+  the browser Lens and the evidence engine. Aegis/Probe/Oracle are research previews.
+- **Not shipped or not published:** `qat-probe`/`qat-oracle` release assets (build from
+  source), Aegis wrapper packages (PyPI/npm/crates.io/GHCR), a Marketplace action, an
+  independent verifier, external timestamp/witness anchors, hardware attestation, TEE,
+  post-quantum or validated/mandatory token-digest binding (PR #84 adds only an optional
+  preview hash commitment), and a Linux HUD.
 - **Built in Aqaba, Jordan.** Copyright 2026 QAT Project Contributors. Mission: make agent
   evidence open, local and independently checkable; publish raw logs, failures and gaps
   with the claims.
@@ -100,9 +100,7 @@ qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 - [DEMO.md](DEMO.md) — the reproducible 90-second proof demo; "Catch the Escape" is not runnable yet.
 - [FAQ.md](FAQ.md) — short answers incl. "QAT-20 vs QAT Bench v0", audits, limits.
 - [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) — install and release pipeline.
-- [../CITATION.cff](../CITATION.cff) — software citation metadata. DOI 10.5281/zenodo.25463794 archives QAT v2.4.0; no paper DOI or arXiv ID exists.
-- [papers.html](papers.html) — papers library: eight papers, reports and research memos as HTML, PDF, source and BibTeX; each carries its own publication status.
-- [accreditation.html](accreditation.html) — verification and accreditation register: runnable checks, signed evidence, live badges and an explicit list of the external accreditation QAT does not hold.
+- [../CITATION.cff](../CITATION.cff) — software citation metadata; archived DOI for v2.4.0: 10.5281/zenodo.25463794. No paper DOI or arXiv ID exists.
 
 ## Concepts
 
@@ -157,7 +155,7 @@ It **trusts the embedded `ledger_public_key`**; pin with `SijillBundle::verify_w
 Replay `checkout()` does not verify signatures; the CLI also prints integrity from `ledger.verify()`.
 `qat scope check` prints `ALLOW`/`DENY` and exits 0 for both.
 
-## Evidence (build-host logs, 2026-12-20)
+## Evidence (historical build-host logs, 2026-12-20)
 
 Paths are relative to the repository root; logs live under `.state/evidence/` on the build host.
 
@@ -182,7 +180,7 @@ in `sbom/`, `sbom/SHA256SUMS.txt` (Rust crates only).
 
 ## Security and limits — do not misread QAT
 
-- **Not a sandbox.** Scope checks bind only QAT-mediated paths; unmediated shells/sockets bypass them. No `qat wrap` in v1.0.0. Use a VM/container for isolation.
+- **Not a sandbox.** Scope checks bind only QAT-mediated paths; unmediated shells and sockets bypass them. `qat wrap` covers configured MCP clients only. Use a VM or container for isolation.
 - **No kernel enforcement on Windows.** `qat-ring0` reports `enforced=false`, `backend="advisory"`.
 - **Linux eBPF is UNVERIFIED.** WSL2 not installed; loader cfg-gated and type-checked only; no BPF object built/loaded/attached; QB-07 BLOCKED.
 - **Boundary evidence, not total coverage.** No coverage field; unrecorded actions cannot be disproved.
@@ -191,9 +189,9 @@ in `sbom/`, `sbom/SHA256SUMS.txt` (Rust crates only).
 - **`observed` is writer-declared** and not a truth oracle.
 - **No local LLM.** Cloud routing needs an endpoint/key; not called against a live provider here. "Local survival" is a deterministic structured brief.
 - **No formal audit.** No independent review, red team or external reproduction; one host, one runner, five trials per measured task; no baseline. `cargo audit` is an advisory snapshot, not an audit.
-- **Proofs are plaintext**; no encryption/redaction/DLP. The ledger private key is never exported.
+- **Sijill proofs are plaintext**; `qat proof redact` writes an unsigned commitment-based projection, not encryption. The ledger private key is never exported.
 - **No `qat kill` CLI.** The HUD double-Esc switch (900 ms) only gates new HUD-initiated `analyze` / `rsi synthesize`; it does not revoke scopes, stop in-flight work or seal the ledger.
-- **MCP and Wasm are preview.** MCP is a stdio client + scope-gated router, protocol 2025-06-18, not a server and not 2026-07-28; unregistered tools allowed unless `with_allow_unregistered(false)`; no conformance. Wasm = `qat-rsi` tool sandbox, not a general plugin sandbox.
+- **The MCP surface is narrow.** `qat proxy` and `qat wrap` cover routed stdio MCP `tools/call` requests; `qat proxy-http` is a Streamable-HTTP preview (5 end-to-end tests, no OAuth or SSE). The local MCP server exposes 5 read-only tools, protocol 2025-06-18; no 2026-07-28, A2A or AG-UI conformance is claimed. Wasm = `qat-rsi` tool sandbox and the `qat-verify-wasm` verifier, not a general plugin sandbox.
 - **No budget caps** in the capability engine. TTL limits time, not usage.
 - **Not compliance.** OWASP mapping only; no EU AI Act conformity, SOC 2, ISO, or legal advice.
 - **Not "#1", not "first", not "state-of-the-art".** No CVE counts, no capability ranking, not "23-repo fusion", not "self-evolving".

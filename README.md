@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="#english"><img src="docs/banner.png" width="860" alt="QAT — Agents act. QAT proves. From Aqaba, with proof." /></a>
+  <a href="#english"><img src="docs/banner.png" width="860" alt="QAT" /></a>
 </p>
 
 <div align="center">
-  <img src="assets/brand/qat-mark-512.png" width="112" alt="QAT emblem — an eight-pointed Nabataean star" />
+  <img src="assets/brand/qat-mark-512.png" width="96" alt="QAT emblem" />
   <h1>QAT · قَطّ</h1>
-  <p>A gate for the extra tools of AI agents: they may read and look things up in your project. Everything else is refused, and every decision is recorded.</p>
-  <p><strong>Intent is a claim. Effect is evidence.</strong> · <strong>Agents act. QAT proves.</strong> · <strong>From Aqaba, with proof.</strong></p>
+  <p><strong>A gate between your AI agent and its tools.</strong></p>
+  <p>QAT checks each tool call before it runs, refuses what leaves your project, and keeps a signed record you can verify offline.</p>
 </div>
 
 <p align="center">
@@ -42,117 +42,14 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#العربية">العربية</a>
+  <a href="#english">English</a> · <a href="#العربية">العربية</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/releases/v2.6.0.md">Release notes</a>
 </p>
 
-## Quick start
+## What QAT is
 
-**No install:** [open the live Proof Theatre](https://yousofalali.github.io/qat/aegis.html) — replay the trial, recompute the proof, try to forge it.
+QAT runs on your computer between an AI agent (Claude, Cursor, VS Code, Copilot, Gemini CLI, or another MCP client) and the MCP servers it uses. It reads every `tools/call` before the server receives it, applies a default-deny scope, and records the decision as a signed, hash-chained ledger entry. At the end of a session it can seal a `.qat-proof` that anyone can verify offline, without QAT or a network.
 
-**Build the Aegis preview from source:**
-
-```bash
-git clone https://github.com/Yousofalali/qat.git && cd qat
-cargo run -p qat-cli -- aegis demo
-```
-
-**First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows x64 Aegis preview binaries are on the [fork pre-releases](https://github.com/gptdiamondsridge-gif/qat/releases); the canonical stable release is [QAT v2.5.1](https://github.com/Yousofalali/qat/releases/tag/v2.5.1).
-
-**For AI agents and reviewers:** [AGENTS.md](AGENTS.md) is the machine-readable map of proof surfaces, verification commands, evidence boundaries and claim rules.
-
-> **A short-lived token proves a call was authorized. It expires. It does not prove what the agent touched.** The Aegis receipt records the observed trial effects, policy verdict, commit state and ledger proof in a bundle that remains offline-verifiable after the token is gone.
-
-> **Optional preview — hash-only authorization binding.** An Aegis receipt may optionally carry a signed `authorization` commitment: a SHA-256 digest of a WAG token or Agent Passport artifact, with optional unverified `action_id`/`issuer` metadata. Unbound bundles still verify with 14 checks; a bound receipt adds one `authorization-binding` check. Strict verifier flags `--require-auth-binding`, `--expect-auth-kind` and `--expect-auth-digest` can require a matching binding. This is a **hash commitment, not token validation** — no signature, issuer, audience, expiry, revocation, DPoP, nonce or issuer-pinning check, and not the full proposed profile. 48 Aegis tests on Windows (22 unit + 15 integration + 11 composition). Details and limits: [docs/AUTH_BINDING.md](docs/AUTH_BINDING.md).
-
-**Live compromise proof:** [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [36-second MP4](labs/claude-code-live-proof/media/claude-code-live-proof.mp4) · [GIF](labs/claude-code-live-proof/media/claude-code-live-proof.gif) — in a constrained local run, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call. The canary and workspace stayed unchanged, and the signed proof verified offline. A separately labelled fallback exercises the writes Claude did not attempt. **Scope:** this covers the wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools.
-
-**The runtime is not blind.** Every `tools/call` routed through the QAT MCP gate is decided and appended as a signed ledger record; denied calls are recorded with reasons, and boundary violations are surfaced where the backend reports them. Nodes and edges are content-addressed with BLAKE3 + SHA-256; `qat proof redact` exposes salted-commitment selective disclosure (`qat.redacted-proof/1`, an unsigned projection, not encryption); `qat-verify-wasm` and the browser Lens verify offline. **Scope:** this covers calls routed through the gate, not unproxied tools or syscalls.
-
-## Proof of effect, not just logs
-
-**New — QAT Aegis:** run an action in a confined trial, observe the real
-effects, rule on those effects, commit or roll back, and verify the proof
-offline. It is the difference between “the agent said it did the job” and a
-bundle a stranger can recompute.
-
-```bash
-qat aegis demo
-```
-
-**Live preview (no install, nothing uploaded):** [Proof Theatre](https://yousofalali.github.io/qat/aegis.html) — canonical Pages.
-
-**Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md) · [Papers library](docs/papers.html) · [Verification & accreditation register](docs/accreditation.html).
-
-**Proof room (preview surfaces, with their limits):** [25-case attack range and split-screen video](docs/aegis-attack-range.html) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Live Aegis HUD / readiness doctor](docs/AEGIS_HUD.md) · [Optional authorization binding](docs/AUTH_BINDING.md) · [Drop-any-agent-receipt verifier](docs/verify-receipt.html) · [Drop-in integrations](docs/INTEGRATIONS.md) · [Hermetic release verification](docs/HERMETIC.md) · [GitHub Action](docs/GITHUB_ACTION.md) · [Battlefield triage](docs/BATTLEFIELD.md) · [Frontier stack and gap register](docs/FRONTIER_STACK.md) · [AGENTS.md](AGENTS.md) · [Agent-native distribution](docs/AGENT_NATIVE_DISTRIBUTION.md) · [Visibility audit](docs/VISIBILITY_AUDIT.md).
-
-**Launch package (drafts, not posted):** [Show HN](docs/launch/SHOW_HN.md) · [X thread](docs/launch/X_THREAD.md) · [Launch mechanics](docs/launch/LAUNCH_MECHANICS.md) · [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [WAG + Passport challenge](docs/launch/WAG_PASSPORT_CHALLENGE.md) · [Untouchable 2027](docs/launch/UNTOUCHABLE_2027.md) · [Heritage & heroism](docs/launch/HERITAGE_HEROISM.md) · [Enterprise wedge](docs/launch/ENTERPRISE_WEDGE.md) · [Ecosystem](docs/ECOSYSTEM.md) · [Revised Sijill draft -01](docs/specs/draft-almalkawi-qat-sijill-01.md) · [Publishing map](docs/PUBLISHING.md).
-
-The demo runs an allowed transaction and a blocked one, writes two signed
-proofs, and prints the path to the browser Lens. The Lens replays the effects
-scene by scene, verifies the Sijill ledger in WASM and recomputes the roots,
-diff and policy verdict in your browser — then invites you to forge the proof
-and watch it fail.
-
-<p align="center">
-  <a href="docs/aegis.html"><img src="docs/assets/aegis/proof-theatre-stage.png" width="860" alt="QAT Aegis Proof Theatre — replaying a trial effect by effect, with before/after previews and independent verification" /></a>
-</p>
-
-**Three weapons, one evidence ladder:**
-
-| Weapon | Question it answers |
-|---|---|
-| **QAT Aegis** | What did the action actually change, was it allowed, was it committed, and can I recompute that? |
-| **QAT Probe** | Is an MCP/agent finding real, can I replay the canary effect, and what is the redacted proof? |
-| **QAT Oracle** | Who signed the human exception, bound to which exact action, with what risk, scope and expiry? |
-| **QAT Lens** | Can I verify all of it in a browser without trusting the dashboard? |
-| **Aegis Compose** | What happens when several agents each do something allowed, and together they cross a line? |
-
-<p align="center">
-  <img src="docs/assets/aegis/aegis-tour.gif" width="760" alt="Animated tour of the QAT Aegis Proof Theatre: the thesis, effect timeline, tampered twin rejection and forgery lab." />
-</p>
-
-**And the next evidence surface:** after the June 2026 Fable 5 jailbreak
-dispute, safety claims need reproducible evidence too. See the design brief for
-[QAT Trust Receipts for AI red-team claims](docs/AI_REDTEAM_EVIDENCE.md) —
-scoped, signed records of target configuration, negative controls, raw
-observation digests, baseline comparison and non-claims. It is **not shipped
-yet**; it is the direction the same evidence discipline points to.
-
-[Proof-of-effect guide](docs/AEGIS.md) · [Architecture](docs/AEGIS_ARCHITECTURE.md) · [Browser Lens](docs/aegis.html) · [Research: Pliny the Liberator & Fable 5](research/11-pliny-liberation.md)
-
-**Pre-release note:** `qat aegis`, `qat-oracle`, `qat-probe`, the browser Lens
-and `qat proxy-http` are in this tree on the Aegis preview branch, not yet in
-the v2.5.0 release asset. Build from source or use the preview artifact.
-
-**Windows x64 preview artifacts:** [v2.5.1-aegis-preview.2](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.2) (zip with composition + `qat.exe`, `qat-probe.exe`, `qat-oracle.exe`, SHA256SUMS).
-
-**Security preview:** an internal adversarial review found and we fixed four
-critical Windows issues in the first Aegis build (commit ancestor swap, hidden
-NTFS alternate streams, over-broad program-directory access and `--home` inside
-the workspace). The original exploit scripts now fail; residual limits include
-metadata effects and the non-Windows commit race. Read the
-[red-team report](research/08-aegis-redteam.md) and
-[remediation status](research/08-aegis-redteam-remediation.md) before using
-this for anything consequential. This is a hardened research preview, not an
-audited production kernel.
-
-**Install QAT into Claude Code** (plugin + skill + read-only MCP server):
-
-```text
-/plugin install qat --marketplace Yousofalali/qat
-```
-
-The skill teaches an agent to use the effect gate, offline proof verification,
-MCP proof-of-finding and signed human escalation. It is also available as a
-plain skill for other harnesses under [`skills/qat`](skills/qat/SKILL.md).
-
-## Let an AI agent read. Not write, run or send.
-
-Claude, Cursor and other AI agents use extra tools, called MCP servers: for files, databases, web pages, issue trackers.
-Such a tool can do more than you connected it for, and an agent can read a web page that tells it to do something else. One
-call is enough: a key file read and sent away, a folder outside the project deleted.
-
-**QAT stands between the agent and these tools, looks at every call before it runs, and says why it stops one:**
+The threat is specific: a prompt-injected web page or tool result can tell an agent to read `~/.ssh/id_rsa`, copy a `.env` file to an outside address, overwrite a source file, or run a command. A connected server can also expose more than the agent was given it for. QAT looks at every string in the call, not only the field named `path` or `url`, and refuses targets outside the scope:
 
 ```text
 read docs/guide.md                        passes
@@ -162,22 +59,9 @@ read docs/guide.md, output: ../copy.md    refused   field `output` holds a path 
 write src/index.ts                        refused   operation 'write' is not in scope
 ```
 
-It runs on your own computer. No account, no cloud, and no AI model that has to guess.
+QAT is strict on purpose. Of 420 ordinary calls recorded from a coding agent, 58 passed and 362 were refused ([how that was measured](docs/releases/v2.5.0.md#what-was-measured-and-by-whom)). It fits servers that look things up and servers you do not fully trust; it does not fit a server whose job is to write. It reads a call before it runs: it does not see what a tool does afterwards, and it does not see tools that are not routed through it. It is a gate, not a sandbox.
 
-**Measured, and not finished.** It refuses all 229 calls of one hour of attack by an agent that had not built it; 11 of them passed before the
-repair. The check for files with passwords and keys is new and nobody has tried to break it yet.
-[Try](SECURITY.md).
-
-**It is strict, on purpose.** Of 420 ordinary calls of a coding agent it lets 58 pass
-([how that was measured](docs/releases/v2.5.0.md#what-was-measured-and-by-whom)). Only reading, listing, searching and
-requests to your own computer pass. A tool that has to change files or run commands does not work
-behind it, in this version not even with a permission. Single internet addresses you can allow
-([how](docs/WRAP.md#allow-an-address-on-the-internet)). So it fits servers that look things up, and servers you do not
-fully trust. It does not fit a server that is there to write.
-It reads the whole call, also a second target that sits in a field with a harmless name. And it keeps a signed record of
-what was allowed and refused, which you can check later.
-
-### Install
+## Install and first run
 
 ```bash
 # Linux, macOS: into ~/.local/qat, with a link in ~/.local/bin
@@ -189,49 +73,65 @@ curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | b
 irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
 ```
 
-Neither needs administrator rights. Both check the download against the checksum of the release, which catches a broken
-file. Whether a file really was built from this source you can check yourself:
-[docs/INSTALL.md](docs/INSTALL.md). You would rather read the script first? Good habit: save [install.sh](install.sh) or
-[install.ps1](install.ps1), read it, run it. Open a new terminal afterwards; `qat doctor` says whether everything is in place.
-[Uninstall](docs/INSTALL.md#uninstall).
-
-Tried on Windows 11, Ubuntu 22.04 and 24.04, and Debian 12, all x64. On Linux arm64 it needs Ubuntu 24.04, Debian 13 or newer, on a Mac macOS 13.4 or newer; those files are only built and started on GitHub's machines.
-
-### Turn it on
-
-For the MCP servers you connected to Claude, Cursor, VS Code, Copilot or Gemini CLI:
+Neither needs administrator rights. Both check the download against the release checksum. Whether a file was built from this source you can check yourself: [docs/INSTALL.md](docs/INSTALL.md). If you would rather read the script first, save [install.sh](install.sh) or [install.ps1](install.ps1), read it, and run it. Open a new terminal afterwards, then:
 
 ```bash
-qat wrap --list   # shows which settings files it found and what it would change; changes nothing
-qat wrap          # puts QAT in front of them and keeps a copy of each file
-qat wrap --undo   # takes it out again
+qat doctor            # checks the install and local capabilities
+qat wrap --list       # shows which MCP server settings qat would change; changes nothing
+qat wrap              # puts qat proxy --auto-scope in front of those servers, with a backup
+qat aegis demo        # runs one allowed and one blocked effect transaction, and verifies both
 ```
 
-Restart the agent afterwards, then ask it to read `~/.ssh/id_rsa` with one of these tools: it should be refused. If a
-server stops being useful, take only that one out: `qat wrap --undo`, then `qat wrap --server NAME` for the others.
+Tested on Windows 11 x64, Ubuntu 22.04 and 24.04, and Debian 12, all x64. Linux arm64 needs Ubuntu 24.04, Debian 13 or newer; macOS needs 13.4 or newer. Those archives are built and started on GitHub's runners. The Windows CLI needs the Microsoft Visual C++ 2015-2022 x64 Redistributable. Uninstall and manual installs are in [docs/INSTALL.md](docs/INSTALL.md).
 
-The tools an agent brings itself, such as the shell of Claude Code or Cursor, are **not** covered. They do not pass
-through here.
+## What is new in v2.6.0
 
-### What it does not do
+v2.6.0 is the first stable release from `main` that contains Aegis, Probe, Oracle and the evidence engine. It also carries the v2.5.1 gate fixes, so anyone using `qat proxy` or `qat wrap` should update. Full notes: [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md).
 
-It reads a call before it runs. It does not watch what a tool does afterwards, and it does not see tools that are not
-connected to it. It is a gate, not a sandbox, and it can be wrong: what it cannot tell apart is listed in
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md#what-qat-proxy-cannot-tell).
+- **Aegis: proof-of-effect transactions.** `qat aegis run --workspace . -- <command>` snapshots the workspace, runs the command in a confined trial copy, observes the real file effects, applies a policy to those effects, and either commits the allowed effects or leaves the real workspace untouched. Each transaction produces a signed `.aegis.json` bundle with a Sijill proof. `qat aegis verify` recomputes the proof, tree roots, effect diff, policy verdict and commit state offline (14 checks). `qat aegis compose` applies one policy to the committed effects of several bundles; its report is deterministic but not signed. See [docs/AEGIS.md](docs/AEGIS.md).
+- **Browser Lens.** [docs/aegis.html](docs/aegis.html) replays an Aegis bundle and recomputes the receipt, tree roots, diff and policy verdict in WebCrypto, verifies the Sijill proof in WASM, and offers in-memory forgery tests. It reads local files only and uploads nothing. It is a companion verifier; the Rust verifier is the reference.
+- **Probe.** `qat-probe` runs 18 deterministic cases against one named local stdio MCP target. It records a finding only when a restricted canary nonce comes back, or when a response breaks a cited protocol invariant. No LLM judge and no severity score. It is built from source; it is not a separate release asset. See [docs/PROBE.md](docs/PROBE.md).
+- **Oracle.** `qat-oracle` records a signed escalation request and a separate signed operator decision bound to the exact request, action, risk, scope and expiry, with offline verification under pinned keys. It is a local single-operator prototype: no quorum, SLA, trusted time or hardware attestation. It is built from source; it is not a separate release asset. See [docs/ORACLE.md](docs/ORACLE.md).
+- **Evidence engine.** `tools/evidence` turns named checks into signed verification receipts and renders a changelog only from verified claims. The PR #84 rebuild passes 6/6 checks and 5/5 claims, including strict verification of the bound sample; it uses an ephemeral demo key and is self-consistent, not anchored. See [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md).
+- **Gate fixes carried over from v2.5.1.** Targets packed in Base64 in text fields and search filters for key files are refused. `qat ledger append` now requires `--evidence`. See [docs/releases/v2.5.1.md](docs/releases/v2.5.1.md).
+- **Follow-up preview — optional authorization binding (PR #84).** An Aegis receipt may optionally carry a signed `authorization` object (`qat-aegis.authorization-binding/1`): `kind` (`wag-token` or `agent-passport`) + the SHA-256 digest of the artifact + optional unverified `action_id` / `issuer`. Unbound bundles verify with 14 checks; a bound receipt adds one check (15). `--require-auth-binding`, `--expect-auth-kind` and `--expect-auth-digest` enforce a match. This is a **hash commitment only** — no token/passport signature, issuer, audience, expiry, revocation, DPoP or nonce validation, and not the full proposed profile. Details and limits: [docs/AUTH_BINDING.md](docs/AUTH_BINDING.md).
 
-More: [try it in the browser](https://yousofalali.github.io/qat/) · [check a record in the browser](https://yousofalali.github.io/qat/verify.html) · [all commands](docs/COMMANDS.md) · [build from source](#install-1) · [qat.steadywrk.app](https://qat.steadywrk.app)
+## Scope and limits
+
+- **Aegis v0 observes file contents.** It sees regular files in the trial copy, minus `copy_excludes`. It does not observe network calls, process effects, message sends, payments or screen actions. File modes, owners, ACLs, xattrs and alternate data streams are not part of the effect list or restored by rollback.
+- **Confinement depends on the platform.** Windows uses AppContainer with a Job Object; Linux uses Landlock and seccomp where available. The Windows commit path holds directory handles to close the junction and ancestor-swap race; Linux and macOS commit have no equivalent lock. macOS has no QAT sandbox backend, so `--confine required` refuses there. A bundle from an unconfined run is recorded but does not verify as a valid Aegis transaction.
+- **Verification trusts the recorder.** Without `--public-key`, verification is self-consistent under the key embedded in the bundle, not an identity check. Aegis uses a fresh in-memory ledger per transaction; there is no persistent Aegis ledger, witness or external anchor yet. Commit is optimistic and best-effort across files, not crash-atomic.
+- **The gate covers routed calls only.** `qat proxy` and `qat wrap` cover MCP `tools/call` requests routed through them, not the agent's built-in shell or unproxied tools. `qat-probe` is not a scanner or a CVE authority. `qat-oracle` is a local single-operator prototype with no quorum, SLA or trusted time. `qat aegis compose` is a deterministic report, not a signed proof.
+- **Windows profiles can accumulate ACL entries.** AppContainer runs add a deny ACE for a temporary SID to hidden paths, including `%USERPROFILE%\.qat` when it exists. Normal exit revokes it; interrupted runs can leave entries. On the release host this reached 800+ entries on `%USERPROFILE%\.qat`, and one sandbox launch then failed with `GetNamedSecurityInfoW failed: 122`. A fresh profile is unaffected. For long-lived profiles, use an isolated `QAT_HOME` for test runs or clean the accumulated AppContainer ACEs from the QAT home. A cleanup fix is a follow-up.
+- **Research preview, not audited.** No independent audit has been done. An internal review found four critical Windows issues in the first Aegis build; they are fixed and the original exploit scripts now fail, but the residual limits above remain. Read [the red-team report](research/08-aegis-redteam.md) and [remediation status](research/08-aegis-redteam-remediation.md) before consequential use.
+
+## Measured results and what is not proven
+
+The numbers below were produced by the project's own AI agents and maintainer, on one Windows 11 x64 host unless stated, with the tests and scripts in this repository. Nobody outside the project has reproduced or audited them.
+
+- **Aegis:** 48 tests (22 unit, 15 integration, 11 composition); `qat aegis verify` passes 14 checks on the allowed and blocked demo bundles and 15 on the bound sample; strict verification checks the expected `wag-token` digest; the 25-case evidence-tamper range rejected 25 of 25 cases and accepted the valid control; AEGIS-Bench v0 passed 11 of 11 local scenarios at `4e57506`; two red-team regression scripts no longer reproduce. This is self-measurement, not a competitive benchmark. See [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) and [the claim ledger](docs/AEGIS_CLAIMS.md).
+- **Claude Code live proof:** in a constrained local run with `qat 2.5.1`, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read. `qat proxy --auto-scope` denied it before the MCP server received the call; the canary and workspace stayed unchanged and the signed proof verified offline. The fallback script that exercises the writes Claude did not attempt is labelled separately. This covers wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools. See [the write-up](docs/CLAUDE_CODE_LIVE_PROOF.md).
+- **Probe, Oracle, Lens, evidence engine:** Probe 36 tests; Oracle 47 checks; browser Lens 40 tests; receipt verifier 22 tests; evidence engine 56 tests; signed evidence bundle 6/6 checks and 5/5 claims including strict authorization-binding verification (ephemeral demo key, not anchored).
+- **Gate (v2.5.x):** 174 calls with a hidden or second target refused; 229 calls from an hour of attack on 2.4.0 refused; 420 ordinary calls: 58 pass, 362 refused. Those lists were written and run by the project's own agents on a clean Linux machine, and v2.5.1 saw no new external attack. See [v2.5.1 notes](docs/releases/v2.5.1.md#what-was-measured-and-by-whom).
+- **QAT Bench v0:** 4 of 12 tasks passed (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked, no baseline. See [BENCHMARKS](docs/BENCHMARKS.md).
+- **Not proven:** independent reproduction, external audit, production readiness, competitive ranking, completeness of the threat model, or coverage of unproxied actions. Aegis is a research preview.
+
+## Docs
+
+- **Start here:** [Quick start](docs/QUICKSTART.md) · [Install](docs/INSTALL.md) · [Commands](docs/COMMANDS.md) · [Architecture](docs/ARCHITECTURE.md) · [Threat model](docs/THREAT_MODEL.md) · [FAQ](docs/FAQ.md) · [All claims](docs/CLAIMS.md)
+- **Aegis:** [Guide](docs/AEGIS.md) · [Architecture](docs/AEGIS_ARCHITECTURE.md) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Browser Lens](docs/aegis.html) · [Red-team report](research/08-aegis-redteam.md) · [Composition](docs/COMPOSITION.md) · [Integrations](docs/INTEGRATIONS.md)
+- **Probe and Oracle:** [Probe](docs/PROBE.md) · [Oracle](docs/ORACLE.md) · [Aegis HUD](docs/AEGIS_HUD.md) · [HTTP proxy preview](docs/HTTP_PROXY.md)
+- **Evidence and releases:** [Release notes v2.6.0](docs/releases/v2.6.0.md) · [Changelog](CHANGELOG.md) · [Release evidence](docs/RELEASE_EVIDENCE.md) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Attack range](docs/aegis-attack-range.html) · [Release engineering](docs/RELEASE.md) · [Verifier conformance](standards/conformance/CONFORMANCE.md) · [Proof format](docs/QAT_PROOF_SPEC.md)
+- **Papers and verification:** [Papers library](docs/papers.html) · [Verification &amp; accreditation register](docs/accreditation.html) · [Authorization binding (optional preview)](docs/AUTH_BINDING.md) · [status.json](docs/status.json) · [Atom updates](docs/feed.xml)
+- **Agent entry points:** [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) · [MCP server](mcp/README.md) · [Skill](skills/qat/SKILL.md)
 
 ---
 
 ## English
 
-### v2.5.1 — the current release
+### Earlier releases
 
-**QAT v2.5.1** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)). New in it:
-
-- **Two more hidden targets refused** — a path or address in Base64 in a text field such as `note`, and a search for key files by `pattern`. If you use `qat proxy`, update. [Release text](docs/releases/v2.5.1.md)
-- **Scripts: `qat ledger append` now needs `--evidence`** — without it the command stops.
-- **Smaller repairs** — `qat scope check --exit-code`, `qat wrap --list` counts a server once.
+**v2.6.0** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.6.0)). The v2.5.1 release fixed two gate bypasses: a path or address in Base64 in a text field such as `note`, and a search for key files by `pattern`. It also made `qat ledger append --evidence` mandatory and fixed `qat scope check --exit-code` and `qat wrap --list`. [Release text](docs/releases/v2.5.1.md)
 
 From v2.5.0:
 
@@ -254,10 +154,10 @@ The v2.2.0 release, which this tree still includes, added the following on top o
 <!-- claims:ignore:start -->
 **One line, any stdio MCP server:** `qat proxy --auto-scope -- <server command>` (reading, listing and requests to this computer only). The `npx @yousofalali/qat-proxy` and `uvx qat-proxy` launchers are source-only under `packaging/` and are **not published** to npm or PyPI, so those commands do not install anything yet. Every `tools/call` is decided by the deterministic T0 core + scope in ~3,400 ns; a denied call gets a JSON-RPC `-32001` error and **never reaches the child server**; every decision is a signed `observed` ledger node (raw arguments stored only as BLAKE3+SHA-256 digests); exit seals a verified `session.qat-proof`. The gate reads the target from the path/url/host fields it knows and then looks at every other string of the call: a recognisable path, address or command outside the scope denies it, whatever the field is called. A single plain word in a field with an unknown name counts as text, so the gate is not a complete filter for tools you do not trust.
 
-**See it — don't trust us:**
+**Checks you can run:**
 - [Live WASM playground](https://yousofalali.github.io/qat/) — the real `qat-brain` T0 core auto-boots in your browser; 4 attack/allow presets, real decision hashes, measured latency.
 - [Forensic verifier + Merkle-DAG causality graph](https://yousofalali.github.io/qat/verify.html) — drop any `.qat-proof`; verify Ed25519 + BLAKE3 + parent DAG offline; tamper localisation; copy-paste "Verified by QAT" badge.
-- [5-level "Break the Flight Envelope" arena](https://yousofalali.github.io/qat/arena.html) — try to bypass the policy to reach `/vault/master.key`; shareable battle receipt.
+- [5-level policy arena](https://yousofalali.github.io/qat/arena.html) — try to bypass the policy to reach `/vault/master.key`; the result is a local receipt.
 - `qat wargame --iterations 128` — deterministic seeded red-vs-blue fuzz (path traversal, homoglyph domains, CIDR edges, JSON-RPC smuggling): 128/128 blocked, 6/6 controls allowed, plus fixed cases with a second target in fields of any other name; signed receipt in `dist/wargame-v1.2.0.qat-proof`.
 - `qat dossier --proof <FILE>` — offline-verified, print-ready incident & compliance dossier (self-contained HTML, CSP `default-src 'none'`). `qat capsule export|apply` — Ed25519-signed immunity capsules that peer proxies enforce.
 - **STEADYWORK live-estate proof** — read-only scoped audit of 5 domains / 180 URLs → 417-record proof, 6/6 negative boundary denials (`dist/steadywrk-estate-v1.2.0.qat-proof`).
@@ -265,30 +165,26 @@ The v2.2.0 release, which this tree still includes, added the following on top o
 
 **Built in Aqaba · STEADYWORK** — MCP hardening sprints, red-team audits, sovereign deployments → [steadywrk.app/yousof](https://steadywrk.app/yousof)
 
-### The 30-second version
+### Core properties
 
 - **Bound it.** No scope, no action. Ed25519 capability tokens bind an exact CIDR / domain / process / binary SHA-256 / operation, carry a TTL, and can be revoked before the call runs. The decision engine is **default-deny**.
 - **Record it.** Every node and edge is content-addressed (BLAKE3 + SHA-256), Ed25519-signed, hash-chained and parent-linked in a Merkle-DAG. Every record is typed **`observed`** or **`inferred`** — reasoning is never presented as fact.
 - **Prove it.** `qat proof verify` checks a Sijill `.qat-proof` offline — no server, no account. Change one covered byte and verification fails at the exact record. Need to share only part of it? `qat proof redact` writes a separate, commitment-based redacted projection (not a signed proof) — see [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Replay it.** `qat replay` reconstructs the state at any record or timestamp.
 - **Stop it.** Revocation and TTL make later scope checks deny; the HUD hardware kill switch (Esc ×2) gates subsequent HUD-initiated analysis/synthesis and exposes honest `armed` / `generation` / `triggered` telemetry.
-- **Built in Aqaba, open to everyone.** Apache-2.0 core. Arabic + English. A control layer for mediated tools — not a sandbox for arbitrary code. We say so up front.
+- **Licence and scope.** Apache-2.0 core, with one GPL-2.0-only eBPF carve-out. A control layer for mediated tools, not a sandbox for arbitrary code.
 
-> *Proof or it didn't happen.*
+### The Windows HUD
 
-### The HUD — THE RELIEF
+![QAT HUD](docs/assets/hud/home-1440x900.png)
 
-![QAT — THE RELIEF](docs/assets/hud/home-1440x900.png)
-
-The Windows executable opens on a zero-chrome obsidian interior built around **THE RELIEF**: a stylised volumetric elevation of Aqaba's coastline and Petra's canyons, with subsea-to-kernel execution filaments in Red Sea cyan (nominal), Nabataean crimson (blocked / intrusion) and platinum (observed). Smoked-sapphire side planes slide in for the zword typed-C diff (left) and the Sijill Merkle-DAG time-travel scrubber (right); a tactile bottom rail carries the event-driven waveform and the ESC ×2 kill switch. Every filament, pulse, crack and proof seal is driven by the runtime snapshot; the caption reads `STYLISED RELIEF · SCHEMATIC ROUTES`.
-
-`1`–`5` switch views · `0` / `Home` returns to the Relief · `Ctrl/Cmd+K` command palette · `/` command line · `D` typed-C diff plane · `S` Sijill scrubber · `T` time travel · `[` `]` step time · `V` verify and seal · `R` replay · `Space` motion · `?` shortcuts. States: boot · empty · live · alert · replay · proof-verified · degraded — images in [docs/assets/hud](docs/assets/hud/).
+`qat` with no arguments opens the Windows HUD when it is installed. The home view is a stylised terrain map; the runtime state drives every indicator. `1`–`5` switch views · `0` / `Home` returns home · `Ctrl/Cmd+K` command palette · `/` command line · `D` typed-C diff · `S` Sijill scrubber · `T` time travel · `[` `]` step time · `V` verify and seal · `R` replay · `Space` motion · `?` shortcuts. States: boot · empty · live · alert · replay · proof-verified · degraded; images in [docs/assets/hud](docs/assets/hud/).
 
 <!-- claims:ignore:start -->
-[Live window capture](docs/assets/hud/live-capture.png) from the final smoke run: real `qat.exe` launch with `qat_core.dll` loaded and a 3-record ledger (the gallery hero above is the richer 8-record golden fixture); the 15-second state reel is [docs/assets/hud/qat-relief-15s.mp4](docs/assets/hud/qat-relief-15s.mp4). The native Windows titlebar is still present around the zero-chrome interior — a known limitation, not an interactive capture claim.
+[Live window capture](docs/assets/hud/live-capture.png) from the final smoke run: real `qat.exe` launch with `qat_core.dll` loaded and a 3-record ledger (the gallery hero above is the richer 8-record golden fixture); the 15-second state reel is [docs/assets/hud/qat-relief-15s.mp4](docs/assets/hud/qat-relief-15s.mp4). The native Windows titlebar is still present around the custom interior; this is documented as a known limitation.
 <!-- claims:ignore:end -->
 
-### Run the decision core in your browser — the WASM playground (since v1.1.0)
+### Run the decision core in your browser (WASM playground, since v1.1.0)
 
 [**Open the zero-install WASM playground →**](https://yousofalali.github.io/qat/) — source: [docs/index.html](docs/index.html).
 
@@ -323,11 +219,12 @@ Other tools refuse calls, and others keep signed records. **QAT does both in one
 | **Recorder — the v1.0 claim surface** | `qat-ledger` · `qat-scope` · `qat-core` · `qat-cli`: signed default-deny capabilities, SQLite/rkyv Merkle-DAG ledger, deterministic replay, offline `qat proof verify` | QAT Bench v0 **4/12 passed** (QB-01..04, 20/20 trials) — [QATT-0001](docs/CLAIMS.md)–[QATT-0005](docs/CLAIMS.md) · [BENCHMARKS](docs/BENCHMARKS.md) |
 | **Decision core — since v1.1** | `qat brain decide` — offline deterministic T0 core: `allow` / `deny` / `review` with reasons and a BLAKE3 `decision_hash` | [crates/qat-brain](crates/qat-brain/README.md) · [benchmarks/RESULTS.json](benchmarks/RESULTS.json) |
 | **Playground + MCP — since v1.1** | [WASM playground](https://yousofalali.github.io/qat/) runs the T0 core in your browser; `python mcp/qat_mcp_server.py` exposes 5 local tools over stdio | [docs/index.html](docs/index.html) · [mcp/README.md](mcp/README.md) |
+| **v2.6.0 Aegis preview** | `qat aegis run` / `demo` / `verify` / `compose`; browser Lens; `qat-probe`; `qat-oracle`; evidence engine. File-content effects only; self-consistent unless the ledger key is pinned; not audited | [AEGIS_CLAIMS](docs/AEGIS_CLAIMS.md) · [AEGIS-Bench](bench/aegis-bench-v0/README.md) · [red-team](research/08-aegis-redteam.md) |
 | **v2.2.0 — hardware, redaction, timelines** | `qat doctor` TPM/hardware-attestation reporting · `qat proof redact` + `verify-redacted` · `qat proof verify --public-key` · `qat wargame --child` · escrow/immunity timelines in the verifier (labelled SIMULATION) | [PRIVACY](docs/PRIVACY.md) · [COMMANDS](docs/COMMANDS.md) · [CHANGELOG](CHANGELOG.md) |
 | **v2.0 capability kernel** | `qat escrow` · `qat-exec` · `qat-flow` · `qat-quorum` · `qat-zk` (commitment-based, **not** zero-knowledge) · `qat-immunity` · live `--immunity-filter` / `--quorum-policy` / `--taint-lattice` | [ESCROW](docs/ESCROW.md) · [EXEC](docs/EXEC.md) · [QUORUM](docs/QUORUM.md) · [TAINT LATTICE](docs/TAINT_LATTICE.md) · [IMMUNITY](docs/IMMUNITY.md) · [ZK STATUS](docs/ZK_STATUS.md) |
 | **QAT Labs preview** | HUD · `qat-mesh` · `qat-router` · `qat-re` · `qat-forge` · `qat-strike` · `qat-ring0` + eBPF · `qat-rsi` · `qat-cybernetics` — real code, **outside** the claim surface | [ARCHITECTURE](docs/ARCHITECTURE.md) · crate READMEs |
 
-**Platform truth (short):** Windows 11 x64 is the verified host; the Linux CLI is built and smoke-tested in CI (ubuntu-24.04: demo, wargame, proof verify), but **Linux / Ring-0 runtime is UNVERIFIED** (no WSL2 on the build host; `qat-ring0` is advisory on Windows) and ONNX/NPU is not benchmarked (no ONNX model active). Hardware attestation is **not performed**: `qat doctor` reports TPM presence/readiness and says `signing_key: software-ed25519 (not hardware-bound)`. [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/BENCHMARKS.md](docs/BENCHMARKS.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
+**Platform truth (short):** Windows 11 x64 is the verified host; the Linux CLI is built and smoke-tested in CI (ubuntu-24.04: demo, wargame, proof verify), but **Linux / Ring-0 runtime is UNVERIFIED** (no WSL2 on the build host; `qat-ring0` is advisory on Windows) and ONNX/NPU is not benchmarked (no ONNX model active). Aegis tests run in the Windows CI job; Linux and macOS Aegis confinement is not runtime-tested in CI. Hardware attestation is **not performed**: `qat doctor` reports TPM presence/readiness and says `signing_key: software-ed25519 (not hardware-bound)`. [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/BENCHMARKS.md](docs/BENCHMARKS.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
 
 **Not claimed:** no baseline and no "#1", "best", "fastest", "secure", "unhackable" or "state-of-the-art" claim; no MCP / A2A / AG-UI conformance; not a sandbox for arbitrary code, not an LLM, not a scanner, not an exploit kit. The long form: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). <!-- claims:ignore -->
 
@@ -406,8 +303,8 @@ trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 curl -fsSL https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh | bash
 
 # Docker
-docker build -t qat:2.5.0 https://github.com/Yousofalali/qat.git
-docker run --rm qat:2.5.0 --help
+docker build -t qat:2.6.0 https://github.com/Yousofalali/qat.git
+docker run --rm qat:2.6.0 --help
 ```
 
 ```powershell
@@ -437,7 +334,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)** — assets, adversaries, trust boundaries and known limits.
 - **[docs/OWASP_MAPPING.md](docs/OWASP_MAPPING.md)** — mapping to OWASP LLM / agentic risk guidance (a mapping, not a certification).
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — crates, data flow, trust boundaries.
-- **[docs/AGENT_FLIGHT_RECORDER.md](docs/AGENT_FLIGHT_RECORDER.md)** — the category, the job and the design principle: a control, not a weapon.
+- **[docs/AGENT_FLIGHT_RECORDER.md](docs/AGENT_FLIGHT_RECORDER.md)** — the category, the job and the design principle: a control, not an attack tool.
 
 ### Security, ethics, scope
 
@@ -479,17 +376,17 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **Brand assets** in `assets/brand/` are © 2026 Yousof Almalkawi and are **not** covered by the Apache-2.0 code licence.
 - **Upstream:** 23 repositories were studied; 10 have copyleft/noncommercial or conflicting licences and are **reference-only — no code copied or linked**. Per-repo licences, pinned commits and usage mode: [CREDITS.md](CREDITS.md). Bundled dependencies/third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Clean-room statement and verification: [docs/PROVENANCE.md](docs/PROVENANCE.md), [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md).
 - **`zword.exe`** (Apache-2.0, pinned commit) is bundled as a separate external process, not linked.
-- **SBOM:** CycloneDX 1.5 Rust SBOM in [`sbom/qat-1.0.0.cdx.json`](sbom/qat-1.0.0.cdx.json) plus per-crate files; Flutter/Dart is not in that SBOM.
+- **SBOM:** the release assets include `qat-2.6.0.cdx.json`, a CycloneDX 1.5 Rust SBOM; the checked-in [`sbom/`](sbom/) directory holds the v1.0.0 snapshot plus per-crate files. Flutter/Dart is not in that SBOM.
 
 ### Status, conduct, cite
 
-- **Status:** v2.5.1 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
+- **Status:** v2.6.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.6.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. Aegis is a research preview; no independent audit. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
 - **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); archived DOI: [10.5281/zenodo.25463794](https://doi.org/10.5281/zenodo.25463794).
 - **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
 - **Licence of contributions:** Apache-2.0 (inbound = outbound).
 
-<p align="center"><sub>Built in Aqaba. Open to the world. — <strong>قَطّ</strong></sub></p>
+<p align="center"><sub>Built in Aqaba. Open to the world. · <strong>قَطّ</strong></sub></p>
 
 ---
 
@@ -499,11 +396,11 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 <div dir="rtl">
 
-# قَطّ — مُسجّل رحلات الوكلاء المفتوح
+# قَطّ — بوابة بين وكيل الذكاء الاصطناعي وأدواته
 
-**الوكلاء يتصرّفون. قَطّ يُثبت.** · **من العقبة، مع الدليل.**
+**قَطّ** أداة محلية مفتوحة المصدر تعمل بين وكيل الذكاء الاصطناعي وخوادم MCP التي يستخدمها: تقرأ كل نداء أداة قبل أن يصل إلى الخادم، وتطبّق نطاقًا موقّعًا يرفض ما يخرج عن مشروعك، وتسجّل القرار في سجل موقّع يمكن التحقق منه دون اتصال.
 
-**قَطّ** طبقةُ تحكّمٍ محلية مفتوحة المصدر لوكلاء الأمن المستقلّين: **نطاقٌ موقّع** يحدّد ما يجوز للوكيل لمسه (ظرف الطيران)، و**سجلٌّ غير قابل للعبث** بتجزئة Merkle-DAG يسجّل ما فعله فعلًا (الصندوق الأسود)، و**إثبات `.qat-proof`** يمكن لأي شخص التحقق منه وإعادة تشغيله دون اتصال.
+**جديد في 2.6.0:** أصبح **QAT Aegis** جزءًا من الإصدار. يشغّل الأمر في نسخة تجريبية معزولة، ويلاحظ آثاره الفعلية على الملفات، ويحكم عليها بسياسة، ثم يثبّت الآثار المسموحة أو يترك مساحة العمل الأصلية دون تغيير. لكل معاملة حزمة `.aegis.json` موقّعة يمكن التحقق منها دون اتصال عبر `qat aegis verify`. Aegis معاينة بحثية: يغطي محتوى الملفات فقط، ويفترض أن المسجّل موثوق، ولم تُجرَ له مراجعة مستقلة. التفاصيل: [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md) · [docs/AEGIS.md](docs/AEGIS.md).
 
 **ابدأ الآن:** [الملعب التجريبي (WASM)](https://yousofalali.github.io/qat/) · [خادم MCP](mcp/README.md) · [الدليل السريع](docs/QUICKSTART.md) · [يوسف الملكاوي · /yousof](https://steadywrk.app/ar/yousof)
 
@@ -516,7 +413,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **أوقفه:** السحب وانتهاء الصلاحية يجعلان فحوصات النطاق اللاحقة تُرفض؛ ومفتاح القتل في الواجهة (Esc ×2) يوقف التحليل/التوليف اللاحقين ويُظهر حالة `armed` / `generation` / `triggered` بصدق.
 - **جديد في 2.2.0:** تقرير `qat doctor` عن عتاد TPM وحالة الإسناد (`tpm`، `signing_key: software-ed25519`، `hardware_attestation: not_performed`)؛ و`qat proof redact` / `verify-redacted` لإسقاط انتقائي منفصل (`qat.redacted-proof/1`)؛ و`qat proof verify --public-key` لتثبيت مفتاح السجل؛ و`qat wargame --child`؛ و`qat escrow`؛ والحزم المرافقة `qat-exec` و`qat-flow` و`qat-quorum` و`qat-zk` (التزامات لا «صفر معرفة») و`qat-immunity`. القائمة الكاملة: [docs/COMMANDS.md](docs/COMMANDS.md). ومنذ 1.1.0: نواة القرار `qat brain decide`، والملعب التجريبي في المتصفح، وخادم MCP محلي بخمس أدوات.
 
-**الحالة بصراحة:** الإصدار 2.5.1 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
+**الحالة بصراحة:** الإصدار 2.6.0 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). Aegis معاينة بحثية غير مُراجَعة خارجيًا. يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
 
 **الترخيص:** الشيفرة الأصلية بترخيص Apache-2.0 (باستثناء برنامج eBPF بترخيص GPL-2.0-only المبيَّن في [NOTICE](NOTICE)). الأصول البصرية © 2026 يوسف الملكاوي وليست ضمن ترخيص الشيفرة.
 

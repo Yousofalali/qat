@@ -1,26 +1,26 @@
 {
   "schema": "qat.changelog-evidence.v1",
   "release": {
-    "version": "aegis-preview",
-    "date": "2026-12-26",
-    "headline": "Aegis preview evidence (local demo, not a release).",
+    "version": "2.6.0",
+    "date": "2026-12-27",
+    "headline": "Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit).",
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T04:24:53.791Z",
+  "generatedAt": "2026-12-27T04:31:41.545Z",
   "git": {
-    "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
-    "branch": "feat/aegis-auth-binding",
+    "commit": "43dbe0ebe9aa7a5e4122a4c69281b1b05c9a54f8",
+    "branch": "main",
     "dirty": false
   },
   "policy": {
     "policyId": "qat-aegis-preview-policy-2026-12-26",
     "profile": "release",
-    "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4"
+    "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d"
   },
   "linkPrefix": "docs/release-evidence/aegis-preview/",
   "signing": {
-    "keyId": "ed25519-23465e471ec4acdb",
+    "keyId": "ed25519-4b510bb60b9ec321",
     "origin": "ephemeral-demo",
     "anchored": false,
     "label": "ephemeral demo Ed25519 key generated for this run"
@@ -33,20 +33,19 @@
       "aegis.bundle.allowed",
       "aegis.proof.allowed",
       "aegis.bundle.blocked",
-      "aegis.proof.blocked",
-      "aegis.bundle.bound"
+      "aegis.proof.blocked"
     ],
     "missingChecks": [],
     "failedChecks": [],
     "unverifiedClaims": [],
     "waivedClaims": [],
     "counts": {
-      "checks": 6,
-      "checksPassed": 6,
+      "checks": 5,
+      "checksPassed": 5,
       "checksFailed": 0,
       "checksError": 0,
-      "claims": 5,
-      "verified": 5,
+      "claims": 4,
+      "verified": 4,
       "unverified": 0,
       "waived": 0
     },
@@ -60,7 +59,7 @@
       "semver": "minor",
       "sourcePath": "changes/unreleased/aegis.json",
       "bundlePath": "config/fragments/aegis.json",
-      "sha256": "01faae040728ab527a80bcfcfa48367d0b3f6670b6d47d9f0de2a4da4279d1f7",
+      "sha256": "1b9468e011632210a998e2ba2b73cc065a25638d379ea0647f6865d97cde3f59",
       "not_claimed": [
         "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
         "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
@@ -78,7 +77,7 @@
       "title": "Aegis test suite",
       "level": "L1",
       "status": "verified",
-      "text": "`cargo test -p qat-aegis --locked` ran 48 tests on Windows: 48 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
       "narrative": false,
       "reviewer": null,
       "checks": [
@@ -92,8 +91,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.tests_run",
-          "value": 48,
-          "actual": 48,
+          "value": 46,
+          "actual": 46,
           "holds": true,
           "found": true
         },
@@ -101,8 +100,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.passed",
-          "value": 48,
-          "actual": 48,
+          "value": 46,
+          "actual": 46,
           "holds": true,
           "found": true
         },
@@ -126,7 +125,7 @@
         }
       ],
       "numericTokens": [
-        "48",
+        "46",
         "0"
       ],
       "uncoveredNumericTokens": [],
@@ -139,7 +138,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "b0102513d49c2fb6318e9e835d17f322f05a600478a592b3ea4313cbf07a8c0e"
+          "sha256": "a1e63ac06b73a20298082f0d7fce97d3f28bdd0ee49c5ed67b9e71fe011dbdbb"
         }
       ]
     },
@@ -256,7 +255,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "beff0003692f2cac838b53a30031dabd1cab1079757b44ea9d1d6efeba637bd3"
+          "sha256": "46d86cd351a475ee4df20d620c0a81edf27ba912003dae292620dd22650ab1a5"
         }
       ]
     },
@@ -318,7 +317,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "4d56b6bc10f8ec43682e7c0f5d37513e9dfd9d62e8dda61493c99ceed4f9f2b4"
+          "sha256": "dc9a2ccd19cefcda544f3de317b00d601b95cec855b58c85cca3fe04f24d72bb"
         }
       ]
     },
@@ -435,142 +434,7 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "028abe35cca93cca70e21ff376644c976947fea00d7d17d76c6ab9b54e1638a3"
-        }
-      ]
-    },
-    {
-      "id": "QATREL-2026-12-26-005",
-      "fragmentId": "20261226-aegis-proof-of-effect",
-      "kind": "feat",
-      "title": "Strict authorization-binding verification",
-      "level": "L1",
-      "status": "verified",
-      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <expected digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
-      "narrative": false,
-      "reviewer": null,
-      "checks": [
-        "aegis.bundle.bound"
-      ],
-      "evidenceRequired": [
-        "aegis.bundle.bound"
-      ],
-      "assertions": [
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.valid",
-          "value": true,
-          "actual": true,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.verdict",
-          "value": "VALID",
-          "actual": "VALID",
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.receiptId",
-          "value": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
-          "actual": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.checkCount",
-          "value": 15,
-          "actual": 15,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.passed",
-          "value": 15,
-          "actual": 15,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.failed",
-          "value": 0,
-          "actual": 0,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.issues",
-          "value": 0,
-          "actual": 0,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.keyPinned",
-          "value": false,
-          "actual": false,
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.verificationMode",
-          "value": "self-consistent",
-          "actual": "self-consistent",
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.outcome",
-          "value": "Allow",
-          "actual": "Allow",
-          "holds": true,
-          "found": true
-        },
-        {
-          "check": "aegis.bundle.bound",
-          "kind": "equals",
-          "path": "result.commitState",
-          "value": "DryRun",
-          "actual": "DryRun",
-          "holds": true,
-          "found": true
-        }
-      ],
-      "numericTokens": [
-        "15",
-        "0"
-      ],
-      "uncoveredNumericTokens": [],
-      "superlatives": [],
-      "gaps": [],
-      "reasons": [],
-      "waivers": [],
-      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored.",
-      "receipts": [
-        {
-          "check": "aegis.bundle.bound",
-          "path": "receipts/aegis.bundle.bound.json",
-          "sha256": "4ebbcd0042a5549cfa817179341e8d889386844f4da17954d4694ff7c66244f9"
+          "sha256": "6b360f5e70785ed93b222bd960f7da0f347395c56b1ea41bf1b8a5ef866c3d0e"
         }
       ]
     }
@@ -578,20 +442,20 @@
   "waivers": [],
   "rendered": {
     "CHANGELOG.md": {
-      "sha256": "a6566181990f01740a4ec225aa4b13958d1b0dcc4291c7db9e6b4a02c015f9b9",
-      "size": 3620
+      "sha256": "eea2af2dff5c72a473127a51799f9040af575aa7ea9be7ce6c335d7af52bf520",
+      "size": 3000
     },
     "README.md": {
-      "sha256": "d41fef3ced47c1b07235a77b71a39c627b8a99d6c2b9ec8b591fcb1b5495a08c",
-      "size": 12072
+      "sha256": "d0043b3e01f4a230658a80ef4565185dd37d53ed7010deb1418f379f1aa8cc07",
+      "size": 10434
     },
     "VERIFICATION.md": {
-      "sha256": "0339ee9dca1aaea828696a86aa4b8ca7f52d82fc6acac185511e976576f4bd0f",
-      "size": 10812
+      "sha256": "c6b8894569466ea7abdbfd775088754cf0f9882ca0eb06b874070b73fa0e289f",
+      "size": 8380
     },
     "VERIFY.md": {
-      "sha256": "0c8e334e248207d62c852aa077a39f06d3c1b7d7b9dcdfe3b6e0b70caedcd706",
-      "size": 2768
+      "sha256": "c6536e82100ac44e03d4cafadac0bb7be87bf6dacff40c573fe613bd897e85f0",
+      "size": 2760
     }
   },
   "limits": [

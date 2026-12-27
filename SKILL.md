@@ -19,7 +19,7 @@ No account. No cloud. No model in the decision path.
 - You want a seeded red-vs-blue check of the proxy policy: `qat wargame`.
 - You do **not** need syscall/kernel sandboxing for arbitrary workloads, generic LLM moderation, or compliance certification.
 
-**Get the CLI:** install from [GitHub Releases](https://github.com/Yousofalali/qat/releases) (current: v2.5.1) or the [repo quickstart](https://github.com/Yousofalali/qat#readme). In CI, `Yousofalali/qat@v2.5.1` (root `action.yml`) downloads the official Linux release asset, checks SHA256SUMS, verifies a proof, and can render a dossier. Full command list: [docs/COMMANDS.md](docs/COMMANDS.md).
+**Get the CLI:** install from [GitHub Releases](https://github.com/Yousofalali/qat/releases) (current: v2.6.0) or the [repo quickstart](https://github.com/Yousofalali/qat#readme). In CI, `Yousofalali/qat@v2.6.0` (root `action.yml`) downloads the official Linux release asset, checks SHA256SUMS, verifies a proof, and can render a dossier. Full command list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 Windows PowerShell:
 

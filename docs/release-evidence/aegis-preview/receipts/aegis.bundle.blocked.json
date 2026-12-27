@@ -22,28 +22,28 @@
     {
       "name": "raw/aegis.bundle.blocked.stdout.txt",
       "digest": {
-        "sha256": "4c756226c8c5d18a9b6770cde4fca82e1ac619586ebff9ad567748db4d3dcd84"
+        "sha256": "654621e6f01d050dcb6f19a1f76f665c71fad41984749536331753f8075dea85"
       }
     },
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
+        "sha256": "69097aef59b902c243ac593ac350bc69ab92ef7854776bedc4516622cc881a4b"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-JM8Z9NWC94VJNYF14MG2VVJNP0",
-    "issued_at": "2026-12-27T04:24:53.787Z",
+    "receipt_id": "vr-2083EB1HRVVEC6RSXTHCF374QG",
+    "issued_at": "2026-12-27T04:31:41.543Z",
     "issuer": {
       "kind": "local",
-      "repository": "qat",
-      "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
-      "branch": "feat/aegis-auth-binding",
+      "repository": "qat-260",
+      "commit": "43dbe0ebe9aa7a5e4122a4c69281b1b05c9a54f8",
+      "branch": "main",
       "dirty": false,
-      "tree_sha256": "1495d7d177946845befa8656c3c3965bbf3dddeed390659b52a0c6afdc8e6ea1"
+      "tree_sha256": "0350296a4c28374f977198d58dbc42ded4caf14b5f06efef479f7c757fc43ccb"
     },
     "subject": [
       {
@@ -67,19 +67,19 @@
       {
         "name": "raw/aegis.bundle.blocked.stdout.txt",
         "digest": {
-          "sha256": "4c756226c8c5d18a9b6770cde4fca82e1ac619586ebff9ad567748db4d3dcd84"
+          "sha256": "654621e6f01d050dcb6f19a1f76f665c71fad41984749536331753f8075dea85"
         }
       },
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
+          "sha256": "69097aef59b902c243ac593ac350bc69ab92ef7854776bedc4516622cc881a4b"
         }
       }
     ],
     "policy": {
       "uri": "verify/policy.json",
-      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
+      "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d",
       "profile": "release",
       "required_level": "L1"
     },
@@ -90,11 +90,11 @@
       "tools": [
         {
           "name": "qat",
-          "version": "qat 2.5.1",
+          "version": "qat 2.6.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "1b663d901865ada00ae19d2eb166e685457292a3c63132206a2e2b464dfcd6cf",
-          "binarySize": 55525376
+          "binarySha256": "dc08f0bd12a5868b1dec53984cdd04e41b45734fd00984484a09d2cd1b4465a9",
+          "binarySize": 55490560
         },
         {
           "name": "cargo",
@@ -130,9 +130,9 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T04:24:53.652Z",
-      "ended_at": "2026-12-27T04:24:53.694Z",
-      "duration_ms": 42,
+      "started_at": "2026-12-27T04:31:41.457Z",
+      "ended_at": "2026-12-27T04:31:41.496Z",
+      "duration_ms": 39,
       "inputs": [
         {
           "name": "inputs/examples/aegis-demo/blocked.aegis.json",
@@ -150,8 +150,8 @@
       "outputs": [
         {
           "name": "raw/aegis.bundle.blocked.stdout.txt",
-          "sha256": "4c756226c8c5d18a9b6770cde4fca82e1ac619586ebff9ad567748db4d3dcd84",
-          "size": 2504,
+          "sha256": "654621e6f01d050dcb6f19a1f76f665c71fad41984749536331753f8075dea85",
+          "size": 2474,
           "media_type": "text/plain"
         },
         {

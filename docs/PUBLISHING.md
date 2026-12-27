@@ -1,18 +1,21 @@
 # Publishing QAT Aegis packages
 
-> **Status (2026-12-26, America/Chicago): release preparation only. Nothing was
-> published, pushed, tagged, committed or submitted to a directory.** The
-> packages build and test locally; the publish path is a manual-only,
-> credential-gated GitHub Actions workflow. Section
-> [Current blockers](#current-blockers) lists what must happen before a first
-> release.
+> **Status (2026-12-27): v2.6.0 is published from `main`; the Aegis wrapper
+> packages are still unpublished.** The main QAT release (`qat-v2.6.0-*` assets,
+> SBOM, checksums) is public. The PyPI `qat-proof`, npm `@steadywrk/qat`,
+> crates.io `qat-verify` and GHCR image described on this page have not been
+> published, and no directory or Marketplace submission was made. Section
+> [Current blockers](#current-blockers) lists what remains.
 
 > **Workflow template location (2026-12-27):** the publishing workflow is stored at
 > `packaging/aegis/workflows/aegis-publish.yml`, not under `.github/workflows/`,
-> because the available fork credential lacks GitHub's `workflow` OAuth scope.
+> because the available credential lacks GitHub's `workflow` OAuth scope.
 > An owner with workflow scope (or the GitHub web UI) must copy it to
 > `.github/workflows/aegis-publish.yml` before dispatching. Its contents and
-> safety checks are unchanged; no workflow was run.
+> safety checks are unchanged; no workflow was run. The workflow's release
+> preflight still expects the flat preview zip layout
+> (`qat-aegis-preview-win64.zip`); the standard v2.6.0 Windows zip does not have
+> that layout, so the preflight needs updating before it can gate on v2.6.0.
 
 This page is the runbook for the Aegis distribution artifacts requested for
 the Aegis branch:
@@ -87,25 +90,26 @@ Useful companions:
   does not reserve a name.
 - **npm scope ownership, PyPI/crates.io account ownership, upstream repository
   write access** cannot be verified without credentials and were not tested.
-- The upstream v2.5.0 release predates Aegis; the preview release on the fork
-  (`v2.5.1-aegis-preview.2`) is a GitHub pre-release. During release preparation
-  the workspace, `server.json` and these package manifests were aligned on
-  **`2.5.1`**, but no stable upstream `v2.5.1` release that ships Aegis exists
-  yet, so publishing is still blocked.
+- The stable `v2.6.0` release is published from `main` and contains Aegis.
+  The workspace, `server.json` and these package manifests are aligned on
+  **`2.6.0`**. Publishing the wrapper packages is still blocked: the workflow
+  template is not installed, the registry credentials and protected environment
+  are not configured, and its release preflight expects the flat preview zip
+  layout rather than the standard `qat-v2.6.0-windows-x64.zip` tree.
 
 ## Current blockers
 
 | Blocker | Detail | Who can unblock |
 | --- | --- | --- |
-| No upstream write | Local git `origin` is `Yousofalali/qat`, `fork` is `gptdiamondsridge-gif/qat`; the authenticated `gh` account is `gptdiamondsridge-gif`. GHCR and MCP publishing are refused outside `Yousofalali/qat`. | Repository owner: merge/release in upstream and grant access, or run the workflow there. |
-| No eligible stable release | Workspace, `server.json` and the package manifests are aligned on `2.5.1`; the only Aegis release is the fork pre-release `v2.5.1-aegis-preview.2`, and upstream `v2.5.0` predates Aegis. The workflow publishes only stable `X.Y.Z` with an existing, non-draft, non-prerelease release tagged exactly `v<version>` (so `v2.5.1`, not the preview tag). The release must include the Windows zip asset consumed by `scripts/verify-release.ps1`. Local tests used the preview `qat 2.5.0` binary; the release job rebuilds `qat 2.5.1` from the tagged source. | Owner: cut a stable upstream `v2.5.1` release that ships Aegis. |
+| Workflow not installed | The template is at `packaging/aegis/workflows/aegis-publish.yml`; it must be copied to `.github/workflows/aegis-publish.yml` by an owner with GitHub's `workflow` OAuth scope (or the web UI). | Repository owner. |
+| Release preflight layout | The workflow expects a Windows zip with `qat.exe` and `examples/` at the zip root (`qat-aegis-preview-win64.zip`, consumed by `scripts/verify-release.ps1`). The standard `qat-v2.6.0-windows-x64.zip` is a `qat/` tree with no `examples/`, so the preflight cannot gate on it unchanged. | Owner: update the preflight/script for the standard release layout, or provide the flat zip as a release asset. |
 | No credentials configured | `PYPI_API_TOKEN`, `NPM_TOKEN`, `CARGO_REGISTRY_TOKEN` are not set by this work; trusted publishers are not configured. Nothing here creates or reads secrets. | Owner, in GitHub/npm/PyPI/crates.io settings. |
 | No protected environment | Publish jobs use environment `aegis-publish`; it must exist with required reviewers and a deployment-branch/tag policy, or GitHub creates it unprotected on first use. | Repository owner. |
 | No Docker validation | Local Docker unavailable; image build/smoke must pass in CI before the first GHCR publish. | Owner/CI (GitHub-hosted `ubuntu-24.04` has Docker). |
 | Provenance preconditions | npm provenance and npm OIDC trusted publishing require a public repository; GitHub artifact attestations are skipped when the repository is private; npm's `repository.url` must match the publishing repository; PyPI attestations need trusted publishing. | Repository owner (visibility) and release operator. |
 | `@steadywrk` scope | npm scoped package names require ownership of the `@steadywrk` org/scope. `@yousofalali/qat` was unclaimed at check time and is the fallback (rename requires editing `package.json`, `registry.json`, workflow envs, validators, and READMEs). | npm account/org owner. |
 | Marketplace | The Aegis action is a subdirectory action; the main repo root already has a different `action.yml`. A separate public wrapper repo is required for a Marketplace listing; it does not exist yet. | Owner (manual steps in `packaging/aegis/action/README.md`). |
-| MCP metadata version | `server.json` is `io.github.yousofalali/qat` at `2.5.1`, now aligned with the workspace and manifests. No stable upstream `v2.5.1` release exists yet, and the MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. | Owner: publish the stable release, then run upstream OIDC sync (or the workflow's `publish_mcp`). |
+| MCP metadata version | `server.json` is `io.github.yousofalali/qat` at `2.6.0`, aligned with the workspace and the v2.6.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: check the MCP Registry publish run for v2.6.0, or re-run the workflow. |
 
 ## Registry name checks (snapshot)
 
@@ -157,7 +161,7 @@ input.
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `version` | `2.5.1` | Stable `X.Y.Z`; must equal `Cargo.toml`, `server.json`, all three package manifests, `qat_proof.__version__`, `registry.json` names and the workflow default. |
+| `version` | `2.6.0` | Stable `X.Y.Z`; must equal `Cargo.toml`, `server.json`, all three package manifests, `qat_proof.__version__`, `registry.json` names and the workflow default. |
 | `release_tag` | empty | Empty = no release verification for a build-only dry run. When publishing, defaults to `v<version>`. Any supplied tag must equal `v<version>`. |
 | `release_zip_asset` | `qat-aegis-preview-win64.zip` | Windows zip in the release with the flat `qat.exe` + `examples/` layout that `scripts/verify-release.ps1` consumes. |
 | `publish` | `false` | Master switch. `false` = build/validate only; any `publish_*` flags are ignored with a warning. |
@@ -315,11 +319,9 @@ publish from the preview branch/tag. For a release candidate `X.Y.Z`:
    `qat-aegis-preview-win64.zip`) and `SHA256SUMS.txt`/`CHECKSUMS.txt`. If the
    release uses a different zip layout, update `scripts/verify-release.ps1` and
    the input before expecting the publish gate to pass.
-   > Why a stable version first: the workflow refuses pre-release releases and
-   > requires `release_tag == v<version>`. The current preview release
-   > `v2.5.1-aegis-preview.2` is a pre-release and is not tagged `v2.5.1`, so it
-   > is ineligible by design. The tree now declares `2.5.1`; tag the stable
-   > release exactly `v2.5.1` after merging.
+   > The stable `v2.6.0` release now exists and the tree declares `2.6.0`, so the
+   > version/tag gate is satisfied. The remaining preflight mismatch is the zip
+   > layout described in [Current blockers](#current-blockers).
 
 ### 2. Dry run (no credentials needed, no publishing)
 
@@ -414,7 +416,7 @@ query format in its documentation.
   the GitHub identity that runs the publisher. The entry is
   `io.github.yousofalali/qat`; it can only be published from repository
   **`Yousofalali/qat`** (owner `Yousofalali`) with `id-token: write`. A fork,
-  including `gptdiamondsridge-gif/qat`, cannot publish this namespace. Both the
+  including `Yousofalali/qat`, cannot publish this namespace. Both the
   existing `publish-mcp-registry.yml` and this workflow's `publish-mcp` job
   enforce the upstream restriction.
 - **Metadata, not packages:** `server.json` describes the local stdio MCP server
@@ -456,11 +458,14 @@ the Marketplace or changes the existing root action.
 `SHA256SUMS.txt` line, extracts it, verifies `examples/allowed.aegis.json` and
 `examples/blocked.aegis.json`, composes allowed with itself, and runs the demo.
 It expects the flat preview layout (`qat.exe` and `examples/` at the zip root).
-It passed locally against the public fork asset
-`v2.5.1-aegis-preview.2/qat-aegis-preview-win64.zip` with the release's
-`SHA256SUMS.txt`. In the workflow, `release-preflight` + `release-asset` run it
+It passed locally against the historical fork preview asset
+`v2.5.1-aegis-preview.2/qat-aegis-preview-win64.zip` with that release's
+`SHA256SUMS.txt`. The standard v2.6.0 Windows zip does not carry `examples/` at
+the root, so this check has not been run against v2.6.0. In the workflow,
+`release-preflight` + `release-asset` run it
 on `windows-latest` whenever `publish` is true or `release_tag` is supplied,
-and all publish jobs depend on it. Local reproduction:
+and all publish jobs depend on it. Local reproduction against the historical
+preview layout:
 
 ```powershell
 gh release download v2.5.1-aegis-preview.2 --repo gptdiamondsridge-gif/qat `

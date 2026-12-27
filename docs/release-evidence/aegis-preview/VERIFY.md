@@ -1,4 +1,4 @@
-# Offline verification — aegis-preview
+# Offline verification — 2.6.0
 
 Run from the repository root with Node >= 22 (built-in crypto only; no dependencies, no network):
 

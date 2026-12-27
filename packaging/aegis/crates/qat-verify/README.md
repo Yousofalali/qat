@@ -22,8 +22,7 @@ It runs `qat aegis verify --json`, `qat aegis compose --json` or
 `qat proof verify` with inherited stdio and exits with qat's exit code. It
 **does not re-implement verification**, and it does not ship, download or
 update the `qat` binary. You need a `qat` build with the `aegis` subcommand
-(the fork's `v2.5.1-aegis-preview.2` Windows preview or a release that ships
-Aegis).
+(the v2.6.0 release or a source build).
 
 ## Why this template exists
 

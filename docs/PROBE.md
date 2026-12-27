@@ -1,7 +1,7 @@
 # QAT Probe — deterministic MCP proof-of-finding
 
-**Status:** implemented in `crates/qat-probe` on `feat/aegis-omega` (workspace
-v2.5.0). This document describes a working v0 core, not a finished product or
+**Status:** implemented in `crates/qat-probe` and shipped in v2.6.0 (source-built;
+not a release asset). This document describes a working v0 core, not a finished product or
 a claim-register entry.
 
 **Date of verification:** 2026-12-26 (America/Chicago), Windows host

@@ -11,7 +11,7 @@ This page is the user guide. The bigger architecture is in
 [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md); the wire format is in
 [the draft specification](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md).
 
-**Live preview:** [Proof Theatre](https://yousofalali.github.io/qat/aegis.html) (fork Pages, branch `feat/aegis-omega`). The page serves its sample and WASM locally; nothing is uploaded.
+**Browser Lens:** [Proof Theatre](https://yousofalali.github.io/qat/aegis.html), published from `main` with the docs site. The page loads its sample and WASM locally; nothing is uploaded.
 
 ## 1. See it in one command
 
@@ -371,6 +371,13 @@ See also [THREAT_MODEL.md](THREAT_MODEL.md), the Aegis red-team report
   and it will be discarded and not reported. If you need visibility there,
   change `copy_excludes` deliberately (at the cost of copying secrets/build
   artifacts).
+- **Windows hidden-path ACLs.** AppContainer runs add a deny ACE for a
+  temporary SID to hidden paths, including `%USERPROFILE%\.qat` when it exists.
+  Normal exit revokes it; interrupted runs can leave entries. Long-lived
+  profiles can accumulate hundreds of entries; a sandbox launch may then fail
+  with `GetNamedSecurityInfoW failed: 122`. Use an isolated `QAT_HOME` for test
+  harnesses, and clean accumulated AppContainer ACEs from the QAT home if that
+  occurs.
 - **Previews.** Opt-in; can leak content; signed but not independently
   recomputable.
 - **The policy is not a safety proof.** A proof of a bad policy's verdict is a
