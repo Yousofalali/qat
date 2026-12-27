@@ -9,13 +9,13 @@ release, and its rendered changelog was **not** merged into the root `CHANGELOG.
 |---|---|
 | Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; 5 signed receipts, raw output, input copies, manifest and changelog |
 | Release label / date | `aegis-preview` / `2026-12-26` (UTC) |
-| Generated (UTC) | `2026-12-27T01:56:03.252Z` |
-| Git | `26522c8afbfa93a449a196d99e4df2c471fec15c` on `feat/aegis-omega`, **clean** |
-| Source tree | 70 files, LF-normalised digest `sha256:25091d4e4c49dba5f21963330085b39fd4c5c18781fab326eaa67df4277315c9` |
-| MANIFEST.json SHA-256 | `a086e70e710a569804125ffda813f462c5a4f6b5042928b9fd136eb549470d2d` |
-| Signing key | `ed25519-fe1d7a875b9cb910`, origin **`ephemeral-demo`**, **not anchored** |
+| Generated (UTC) | `2026-12-27T03:06:59.954Z` |
+| Git | `ea501bde07141dcde16cadd24af417f196d8c5e1` on `feat/aegis-omega`, **clean** |
+| Source tree | 70 files, LF-normalised digest `sha256:425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a` |
+| MANIFEST.json SHA-256 | `32d27bf75880dec5a756d2e2b47faf5e35869cccebf45ed39f3c2aef16caf24c` |
+| Signing key | `ed25519-4493df83b655e0db`, origin **`ephemeral-demo`**, **not anchored** |
 | Gate | **PASS** — profile `release`; 5/5 checks passed; 4/4 claims verified; 0 unverified; 0 waived |
-| Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `1.101.0`, qat `2.5.0` |
+| Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `1.101.0`, qat `2.5.1` |
 
 ## What ran
 
@@ -24,11 +24,11 @@ All five checks executed on this host and their exact stdout/stderr bytes are in
 
 | Check | Command | Receipt | Re-derived result |
 |---|---|---|---|
-| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-4H64YZX6HZ042M0PHA3ZDZ5MEG` | exit 0; **46 tests, 46 passed, 0 failed, 0 ignored** (5 suites; Windows: 21 unit + 14 integration + 11 composition) |
-| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-Y5GCRRCWZVNE8MZS9H2JPYG8M0` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
-| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-87YYMWHGBXEJ9ART3NA8KMVG7W` | `ok: true`; 4 records; ledger key not pinned |
-| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-2FXHN79Z0SHTNFXP9HWGC5R6B4` | VALID; 14 checks passed, 0 failed; Block (`["write_not_allowed"]`) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
-| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-3FX285VZEYWNS52R8EY9985PF4` | `ok: true`; 7 records; ledger key not pinned |
+| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-K6R67KRNDZ04S16T6N8722K1XC` | exit 0; **46 tests, 46 passed, 0 failed, 0 ignored** (5 suites; Windows: 21 unit + 14 integration + 11 composition) |
+| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-MXPS8PZTY1A986F35172P208D4` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
+| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-8H1GZX3ADZXJGSKE1AAW8K4P6M` | `ok: true`; 4 records; ledger key not pinned |
+| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-NAC1GSR9RH5G6DE861TJF0Z6RR` | VALID; 14 checks passed, 0 failed; Block (`["write_not_allowed"]`) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
+| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-C8TDHW11NB58E73YSGVYJ9J0TC` | `ok: true`; 7 records; ledger key not pinned |
 
 The four demo artifacts are tracked in [`examples/aegis-demo/`](../examples/aegis-demo/) so the checks
 run from a clean clone. They are historical fixtures from the pre-remediation demo; they still verify

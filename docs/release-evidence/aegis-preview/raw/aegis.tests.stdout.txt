@@ -1,21 +1,21 @@
 
 running 21 tests
+test glob::tests::star_stays_inside_a_segment ... ok
 test glob::tests::double_star_matches_zero_or_more_segments ... ok
-test glob::tests::empty_segments_do_not_widen_a_pattern ... ok
 test glob::tests::extension_and_dotfile_patterns ... ok
-test policy::tests::unknown_fields_are_refused ... ok
-test receipt::tests::allowed_effect_passes ... ok
+test glob::tests::windows_separators_are_normalised ... ok
 test glob::tests::repeated_double_star_is_bounded ... ok
 test policy::tests::absolute_and_parent_patterns_are_refused ... ok
-test policy::tests::policy_hash_is_stable_and_changes_with_policy ... ok
-test receipt::tests::delete_requires_both_allow_delete_and_path_grant ... ok
+test policy::tests::default_policy_allows_docs_src_tests_and_readme_only ... ok
 test receipt::tests::global_limits_and_execution_failure_are_blocking ... ok
-test glob::tests::star_stays_inside_a_segment ... ok
+test policy::tests::unknown_fields_are_refused ... ok
+test receipt::tests::allowed_effect_passes ... ok
+test receipt::tests::delete_requires_both_allow_delete_and_path_grant ... ok
+test glob::tests::empty_segments_do_not_widen_a_pattern ... ok
+test receipt::tests::receipt_id_changes_when_decision_changes ... ok
 test receipt::tests::outside_allowlist_is_blocked_with_stable_reason ... ok
 test receipt::tests::secret_path_is_denied_even_if_pattern_broad ... ok
-test glob::tests::windows_separators_are_normalised ... ok
-test receipt::tests::receipt_id_changes_when_decision_changes ... ok
-test policy::tests::default_policy_allows_docs_src_tests_and_readme_only ... ok
+test policy::tests::policy_hash_is_stable_and_changes_with_policy ... ok
 test snapshot::tests::alternate_data_stream_is_refused ... ok
 test snapshot::tests::symlink_is_refused ... ok
 test snapshot::tests::snapshot_skips_secrets_and_git_and_roots_are_stable ... ok
@@ -38,29 +38,30 @@ test unconfined_dry_run_is_recorded_but_does_not_verify ... ok
 test dry_run_leaves_workspace_untouched ... ok
 test allowed_transaction_commits_and_verifies_offline ... ok
 test confined_run_enforces_effects_inside_trial_when_backend_is_available ... ok
-test tampering_with_receipt_or_proof_is_detected ... ok
 test confined_allowed_run_commits_and_records_backend ... ok
+test tampering_with_receipt_or_proof_is_detected ... ok
 test timeout_blocks_commit_and_is_recorded ... ok
 test command_failure_blocks_commit_and_keeps_original ... ok
 test blocked_effect_rolls_back_everything ... ok
 test blocked_transaction_with_commit_request_is_rolled_back ... ok
+test deletion_is_blocked_by_default_and_allowed_only_when_granted has been running for over 60 seconds
 test deletion_is_blocked_by_default_and_allowed_only_when_granted ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.14s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.85s
 
 
 running 11 tests
+test unknown_policy_fields_are_refused ... ok
 test policy_hash_is_stable_and_changes_with_policy ... ok
 test empty_composition_is_refused ... ok
-test unknown_policy_fields_are_refused ... ok
-test require_valid_inputs_false_still_does_not_count_invalid_inputs ... ok
 test actor_allowlist_is_enforced_for_committed_transactions ... ok
+test require_valid_inputs_false_still_does_not_count_invalid_inputs ... ok
 test blocked_bundle_is_valid_but_not_counted ... ok
 test invalid_bundle_is_never_counted_and_blocks_by_default ... ok
-test max_transactions_counts_committed_inputs ... ok
 test duplicate_paths_can_be_blocking ... ok
-test two_committed_transactions_aggregate_and_allow ... ok
+test max_transactions_counts_committed_inputs ... ok
 test effect_policy_applies_to_the_union ... ok
+test two_committed_transactions_aggregate_and_allow ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 

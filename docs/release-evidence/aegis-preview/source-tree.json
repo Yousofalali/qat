@@ -19,12 +19,12 @@
   "entries": [
     {
       "path": "Cargo.lock",
-      "sha256": "dc75a4daca716c7199d2d69bfffb8d3ecb9b4df740853bfc78546a9db84fcdf2",
+      "sha256": "1ffafe222712fa1b9fa6c80743559cddd130642d12f90377180337f5d4ed3b77",
       "size": 116320
     },
     {
       "path": "Cargo.toml",
-      "sha256": "9c9b4179bd584e03544413abdb7c6fe43d8b1a900a8b7875beac1239c0ebfeef",
+      "sha256": "abdf419db44b716d586f8074fa2165e747aa0e9bcfb297a311f44e6d58b2f48a",
       "size": 4251
     },
     {
@@ -368,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "25091d4e4c49dba5f21963330085b39fd4c5c18781fab326eaa67df4277315c9"
+  "digest": "425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a"
 }
