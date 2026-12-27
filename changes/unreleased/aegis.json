@@ -79,7 +79,7 @@
       "id": "QATREL-2026-12-26-005",
       "title": "Strict authorization-binding verification",
       "level": "L1",
-      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <64-hex digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
+      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <expected digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
       "checks": ["aegis.bundle.bound"],
       "evidence_required": ["aegis.bundle.bound"],
       "assertions": [
