@@ -1,0 +1,28 @@
+version: 2
+# One grouped pull request a week for the small updates of each part, each major version on its
+# own. A version has to be a week old before it is proposed; security updates are not held back.
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 3
+    ignore:
+      # The sandbox engine stays on its long-term support line; moving it is a change of its own.
+      - dependency-name: "wasmtime*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      cargo:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        update-types: [minor, patch]
+  - package-ecosystem: pub
+    directory: /app
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 2
