@@ -11,11 +11,11 @@ an independent audit or policy attestation.
 | Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; 6 signed receipts, raw output, input copies, manifest and changelog |
 | Release label / date | `2.6.0` / `2026-12-27` (UTC) |
 | Manifest headline | Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit). |
-| Generated (UTC) | `2026-12-27T04:44:27.266Z` |
-| Git | `f1c3a78c888905b241ba13bbcc7aa373f4f3faff` on `feat/aegis-auth-binding`, **dirty** |
+| Generated (UTC) | `2026-12-27T04:47:09.334Z` |
+| Git | `18a1faa2ba9fb3721f9fad650b28db0887c363ae` on `feat/aegis-auth-binding`, **clean** |
 | Source tree | 70 files, LF-normalised digest `sha256:ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3` |
-| MANIFEST.json SHA-256 | `d07ecb6795e822d7aeaa9d0846ceadacf7b74e1070e66a3a63cebeac2439450c` |
-| Signing key | `ed25519-a8018f36fd3d1bbd`, origin **`ephemeral-demo`**, **not anchored** |
+| MANIFEST.json SHA-256 | `19ccf94a5d9280841c8d4866da91e61a7070b08e57467633c60a9b6daadb2a1f` |
+| Signing key | `ed25519-c47cedfbfbd21995`, origin **`ephemeral-demo`**, **not anchored** |
 | Gate | **PASS** — profile `release`; 6/6 checks passed; 5/5 claims verified; 0 unverified; 0 waived |
 | Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `cargo 1.101.0 (6b5fa4792 2026-12-16)` / `rustc 1.101.0 (4fe83d837 2026-12-22)`, qat `qat 2.6.0` |
 
@@ -26,12 +26,12 @@ All 6 checks executed on this host and their exact stdout/stderr bytes are in th
 
 | Check | Command | Receipt | Re-derived result |
 |---|---|---|---|
-| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-MDZNPBW6VDB3MDD2QXBCND47M4` | exit 0; **48 tests, 48 passed, 0 failed, 0 ignored** (5 suites; Windows: 22 unit + 15 integration + 11 composition) |
-| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-369AFXZNTG972SFRZ22GCHX1M0` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
-| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-N4DQK453D65KQ0CVJQRVQTAE78` | `ok: true`; 4 records; ledger key not pinned |
-| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-G26S73J7CH7CE4QZ7E831PPJTW` | VALID; 14 checks passed, 0 failed; Block (write_not_allowed) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
-| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-T8ARXXBMPJYVBRDG3PC6ZCHPZ4` | `ok: true`; 7 records; ledger key not pinned |
-| `aegis.bundle.bound` | `qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <digest> docs/wasm/sample-bound.aegis.json` | `vr-H2NRT5Y0JPQNXKT5ZQ5NBXGGGM` | VALID; 15 checks passed, 0 failed, 0 issues; Allow / DryRun; receipt 2deeddba9170…; binding matches expected kind and digest; self-consistent (no key pin) |
+| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-47N885FWA5JDWTYDVBVKV9ZXVR` | exit 0; **48 tests, 48 passed, 0 failed, 0 ignored** (5 suites; Windows: 22 unit + 15 integration + 11 composition) |
+| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-CQB1A0X8M4QAD95EKQ28AFZYRM` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
+| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-4VM0RXC904GY7V7ADC2ET7EYJ0` | `ok: true`; 4 records; ledger key not pinned |
+| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-X1J6D4VGNWJRM1711AGFPJAR5C` | VALID; 14 checks passed, 0 failed; Block (write_not_allowed) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
+| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-2XTPF17ER7SSVS7DV9SHX41ZH0` | `ok: true`; 7 records; ledger key not pinned |
+| `aegis.bundle.bound` | `qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <digest> docs/wasm/sample-bound.aegis.json` | `vr-TMJAFF8YB0TD3X0F8HAZYYRMSW` | VALID; 15 checks passed, 0 failed, 0 issues; Allow / DryRun; receipt 2deeddba9170…; binding matches expected kind and digest; self-consistent (no key pin) |
 
 The four demo artifacts are tracked in [`examples/aegis-demo/`](../examples/aegis-demo/) so the checks
 run from a clean clone. They are historical fixtures from the pre-remediation demo; they still verify

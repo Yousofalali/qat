@@ -4,58 +4,58 @@
     {
       "name": "raw/aegis.tests.stderr.txt",
       "digest": {
-        "sha256": "2929c275add0dd6866924dc11e83c5ed82521cedf5028d273d940c1363b59b9e"
+        "sha256": "bac1ba44d6c4919743fc5bda118242dc420ff032a93d15717b475a6dec39ae84"
       }
     },
     {
       "name": "raw/aegis.tests.stdout.txt",
       "digest": {
-        "sha256": "a6f6b4f5da90ae3e006344dc883702ee3a23583a69ac702c8062932b107b8bed"
+        "sha256": "f8eaaf722362db94d44770af02342edf9a4920e86d9b6f6feaa0653dbe7ff671"
       }
     },
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "69097aef59b902c243ac593ac350bc69ab92ef7854776bedc4516622cc881a4b"
+        "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-SXC823BH4GP0KN93EZETPE7514",
-    "issued_at": "2026-12-27T04:31:41.540Z",
+    "receipt_id": "vr-47N885FWA5JDWTYDVBVKV9ZXVR",
+    "issued_at": "2026-12-27T04:47:09.326Z",
     "issuer": {
       "kind": "local",
-      "repository": "qat-260",
-      "commit": "43dbe0ebe9aa7a5e4122a4c69281b1b05c9a54f8",
-      "branch": "main",
+      "repository": "qat",
+      "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
+      "branch": "feat/aegis-auth-binding",
       "dirty": false,
-      "tree_sha256": "0350296a4c28374f977198d58dbc42ded4caf14b5f06efef479f7c757fc43ccb"
+      "tree_sha256": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3"
     },
     "subject": [
       {
         "name": "raw/aegis.tests.stderr.txt",
         "digest": {
-          "sha256": "2929c275add0dd6866924dc11e83c5ed82521cedf5028d273d940c1363b59b9e"
+          "sha256": "bac1ba44d6c4919743fc5bda118242dc420ff032a93d15717b475a6dec39ae84"
         }
       },
       {
         "name": "raw/aegis.tests.stdout.txt",
         "digest": {
-          "sha256": "a6f6b4f5da90ae3e006344dc883702ee3a23583a69ac702c8062932b107b8bed"
+          "sha256": "f8eaaf722362db94d44770af02342edf9a4920e86d9b6f6feaa0653dbe7ff671"
         }
       },
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "69097aef59b902c243ac593ac350bc69ab92ef7854776bedc4516622cc881a4b"
+          "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac"
         }
       }
     ],
     "policy": {
       "uri": "verify/policy.json",
-      "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d",
+      "sha256": "b7eacda501efaa1110a885e78e0f7f6eba01e5d59a5e77ba56fafcc080749fc4",
       "profile": "release",
       "required_level": "L1"
     },
@@ -69,8 +69,8 @@
           "version": "qat 2.6.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "dc08f0bd12a5868b1dec53984cdd04e41b45734fd00984484a09d2cd1b4465a9",
-          "binarySize": 55490560
+          "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
+          "binarySize": 55568384
         },
         {
           "name": "cargo",
@@ -106,29 +106,29 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T04:31:06.598Z",
-      "ended_at": "2026-12-27T04:31:41.373Z",
-      "duration_ms": 34775,
+      "started_at": "2026-12-27T04:45:20.364Z",
+      "ended_at": "2026-12-27T04:47:09.136Z",
+      "duration_ms": 108772,
       "inputs": [],
       "outputs": [
         {
           "name": "raw/aegis.tests.stdout.txt",
-          "sha256": "a6f6b4f5da90ae3e006344dc883702ee3a23583a69ac702c8062932b107b8bed",
-          "size": 3425,
+          "sha256": "f8eaaf722362db94d44770af02342edf9a4920e86d9b6f6feaa0653dbe7ff671",
+          "size": 4624,
           "media_type": "text/plain"
         },
         {
           "name": "raw/aegis.tests.stderr.txt",
-          "sha256": "2929c275add0dd6866924dc11e83c5ed82521cedf5028d273d940c1363b59b9e",
-          "size": 2474,
+          "sha256": "bac1ba44d6c4919743fc5bda118242dc420ff032a93d15717b475a6dec39ae84",
+          "size": 2270,
           "media_type": "text/plain"
         }
       ],
       "result": {
         "exitCode": 0,
         "status": "ok",
-        "tests_run": 46,
-        "passed": 46,
+        "tests_run": 48,
+        "passed": 48,
         "failed": 0,
         "ignored": 0,
         "filtered_out": 0,

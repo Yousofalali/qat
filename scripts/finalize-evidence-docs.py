@@ -84,6 +84,10 @@ def main() -> int:
         "9a2922f19ffa1f7167d41e023bcce262e71bad9ab4086d1224c348fb8e85456f": manifest_sha,
         "ed25519-23465e471ec4acdb": key_id,
         "2026-12-27T04:24:53.791Z": generated,
+        "f1c3a78": head_short,
+        "d07ecb6795e822d7aeaa9d0846ceadacf7b74e1070e66a3a63cebeac2439450c": manifest_sha,
+        "ed25519-a8018f36fd3d1bbd": key_id,
+        "2026-12-27T04:44:27.266Z": generated,
     }
     for key, value in replacements.items():
         acc = acc.replace(key, value)

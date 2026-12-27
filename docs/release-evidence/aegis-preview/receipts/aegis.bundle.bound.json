@@ -22,22 +22,22 @@
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
+        "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-MSABS76GHWZZGJ08PWJ67DA7P4",
-    "issued_at": "2026-12-27T04:24:53.789Z",
+    "receipt_id": "vr-TMJAFF8YB0TD3X0F8HAZYYRMSW",
+    "issued_at": "2026-12-27T04:47:09.332Z",
     "issuer": {
       "kind": "local",
       "repository": "qat",
-      "commit": "6d0870430d2c2e46312a9a8412e6b22685cd3c9f",
+      "commit": "18a1faa2ba9fb3721f9fad650b28db0887c363ae",
       "branch": "feat/aegis-auth-binding",
       "dirty": false,
-      "tree_sha256": "1495d7d177946845befa8656c3c3965bbf3dddeed390659b52a0c6afdc8e6ea1"
+      "tree_sha256": "ddced9c62b87ed518e55af295099ae3c15009103ce934c86a3dd5751352c54a3"
     },
     "subject": [
       {
@@ -61,7 +61,7 @@
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "302187170c1970614632c603d051c9d3f9fa4b7a47f5cf64557f6952d3b9ed52"
+          "sha256": "0a649b2142a9f16d21608d9e9ad3eb8870701007c15f9fbe0d3c3f0b69e0b9ac"
         }
       }
     ],
@@ -78,11 +78,11 @@
       "tools": [
         {
           "name": "qat",
-          "version": "qat 2.5.1",
+          "version": "qat 2.6.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "1b663d901865ada00ae19d2eb166e685457292a3c63132206a2e2b464dfcd6cf",
-          "binarySize": 55525376
+          "binarySha256": "4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d",
+          "binarySize": 55568384
         },
         {
           "name": "cargo",
@@ -123,9 +123,9 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T04:24:53.735Z",
-      "ended_at": "2026-12-27T04:24:53.774Z",
-      "duration_ms": 39,
+      "started_at": "2026-12-27T04:47:09.287Z",
+      "ended_at": "2026-12-27T04:47:09.321Z",
+      "duration_ms": 34,
       "inputs": [
         {
           "name": "inputs/docs/wasm/sample-bound.aegis.json",
