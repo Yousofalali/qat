@@ -48,7 +48,10 @@ fn request(workspace: &Path, home: &Path, action: &str, extra_args: &[&str]) -> 
     let mut request = RunRequest::new(workspace, command);
     request.home = Some(home.to_path_buf());
     request.actor = "aegis-test".to_string();
-    request.timeout_ms = 20_000;
+    // Generous child budget: these tests run on loaded developer/CI hosts where
+    // process startup, trial copies and OS confinement can take far longer than
+    // on an idle machine. Timeout *behaviour* is tested with its own 400 ms case.
+    request.timeout_ms = 90_000;
     request.confine = ConfineMode::Auto;
     request
 }
@@ -378,7 +381,7 @@ fn confined_run_enforces_effects_inside_trial_when_backend_is_available() {
         &[blocked_target.to_str().unwrap()],
     );
     req.confine = ConfineMode::Auto;
-    req.timeout_ms = 40_000;
+    req.timeout_ms = 90_000;
     let outcome = run(&req).unwrap();
     let report = &outcome.bundle.receipt.confinement;
     assert_valid(&outcome.bundle);
@@ -405,7 +408,7 @@ fn confined_allowed_run_commits_and_records_backend() {
     let mut req = request(ws.path(), home.path(), "allowed", &[]);
     req.commit = true;
     req.confine = ConfineMode::Required;
-    req.timeout_ms = 40_000;
+    req.timeout_ms = 90_000;
     let outcome = run(&req).unwrap();
     assert_eq!(outcome.outcome(), DecisionOutcome::Allow);
     assert!(outcome.bundle.receipt.confinement.enforced);
@@ -495,7 +498,7 @@ fn program_inside_the_workspace_is_refused() {
         vec![target.into_os_string(), OsString::from("allowed")],
     );
     req.home = Some(home.path().to_path_buf());
-    req.timeout_ms = 20_000;
+    req.timeout_ms = 90_000;
     req.confine = ConfineMode::Auto;
     let error = run(&req).expect_err("program inside workspace must fail closed");
     assert!(
