@@ -8,9 +8,9 @@ The harness answers one narrow question: *on this host, at this commit, do the p
 ## Latest local run
 
 - **Label:** `local-2026-12-27`
-- **Generated (UTC):** `2026-12-27T02:21:22Z`
+- **Generated (UTC):** `2026-12-27T03:04:52Z`
 - **Host:** Windows 11 (`Windows-11-10.0.26300-SP0`), Python 3.12.14, Node 26.15.1
-- **Commit measured:** `d68782d712bcaf7ec9067cb8c61b673bcdcea0cc` (branch `feat/aegis-omega`)
+- **Commit measured:** `4e575063572359618827136277387ecca59ab4cf` (branch `feat/aegis-omega`, merged with upstream v2.5.1)
 - **Result:** **11 passed, 0 failed, 0 skipped**
 
 | Scenario | Status | Observed |
@@ -18,7 +18,7 @@ The harness answers one narrow question: *on this host, at this commit, do the p
 | `aegis.tests` | PASS | 46 passed (`qat-aegis`: unit, integration, composition) |
 | `lens.tests` | PASS | 40 passed (Node/WASM/Rust differential + headless Chromium) |
 | `oracle.tests` | PASS | 47 passed |
-| `probe.tests` | PASS | 35 passed |
+| `probe.tests` | PASS | 36 passed |
 | `evidence.tests` | PASS | 56 passed (proof-carrying evidence engine) |
 | `aegis.verify.allowed` | PASS | valid=True, 14 checks |
 | `aegis.verify.blocked` | PASS | valid=True, 14 checks; blocked transaction recorded |

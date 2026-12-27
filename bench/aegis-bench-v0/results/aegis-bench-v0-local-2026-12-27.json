@@ -1,13 +1,13 @@
 {
   "schema": "qat.aegis-bench.v0/1",
   "label": "local-2026-12-27",
-  "generated_at": "2026-12-27T02:21:22.260770+00:00",
+  "generated_at": "2026-12-27T03:04:52.435284+00:00",
   "host": {
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.12.14",
     "node": "C:\\Program Files\\nodejs\\node.EXE",
     "qat": "target\\debug\\qat.exe",
-    "commit": "d68782d712bcaf7ec9067cb8c61b673bcdcea0cc"
+    "commit": "4e575063572359618827136277387ecca59ab4cf"
   },
   "summary": {
     "passed": 11,
@@ -22,7 +22,7 @@
       "passed": 46,
       "failed": 0,
       "suites": 5,
-      "duration_ms": 56304.0,
+      "duration_ms": 70500.0,
       "exit_code": 0,
       "command": "cargo test -p qat-aegis --locked",
       "notes": ""
@@ -33,7 +33,7 @@
       "ok": true,
       "passed": 40,
       "failed": 0,
-      "duration_ms": 16115.8,
+      "duration_ms": 16892.0,
       "exit_code": 0,
       "command": "node tests/aegis_browser.mjs",
       "notes": "Playwright browser phase is optional; see output tail."
@@ -44,7 +44,7 @@
       "ok": true,
       "passed": 47,
       "failed": 0,
-      "duration_ms": 2302.8,
+      "duration_ms": 2150.8,
       "exit_code": 0,
       "command": "cargo test -p qat-oracle",
       "notes": ""
@@ -53,9 +53,9 @@
       "id": "probe.tests",
       "title": "qat-probe suite",
       "ok": true,
-      "passed": 35,
+      "passed": 36,
       "failed": 0,
-      "duration_ms": 61428.6,
+      "duration_ms": 71010.6,
       "exit_code": 0,
       "command": "cargo test -p qat-probe",
       "notes": ""
@@ -66,7 +66,7 @@
       "ok": true,
       "passed": 56,
       "failed": 0,
-      "duration_ms": 3366.7,
+      "duration_ms": 3401.6,
       "exit_code": 0,
       "command": "node --test test/",
       "notes": ""
@@ -77,7 +77,7 @@
       "ok": true,
       "valid": true,
       "checks": 14,
-      "duration_ms": 42.8,
+      "duration_ms": 75.2,
       "exit_code": 0,
       "command": "<local path> aegis verify --json <local path>",
       "notes": ""
@@ -88,7 +88,7 @@
       "ok": true,
       "valid": true,
       "checks": 14,
-      "duration_ms": 27.9,
+      "duration_ms": 25.6,
       "exit_code": 0,
       "command": "<local path> aegis verify --json <local path>",
       "notes": ""
@@ -104,7 +104,7 @@
         "effect-nodes",
         "transaction-node"
       ],
-      "duration_ms": 25.3,
+      "duration_ms": 26.1,
       "exit_code": 1,
       "command": "<local path> aegis verify --json <local path>",
       "notes": ""
@@ -120,7 +120,7 @@
         "docs/new.md",
         "src/lib.rs"
       ],
-      "duration_ms": 27.0,
+      "duration_ms": 29.3,
       "exit_code": 0,
       "command": "<local path> aegis compose --json <local path> <local path>",
       "notes": ""
@@ -130,7 +130,7 @@
       "title": "original quick exploit scripts do not reproduce",
       "ok": true,
       "exploit_reproduced": false,
-      "duration_ms": 1961.2,
+      "duration_ms": 1889.7,
       "exit_code": 1,
       "command": "pwsh -NoProfile -File <local path>",
       "notes": ""
@@ -140,7 +140,7 @@
       "title": "original junction exploit script does not reproduce",
       "ok": true,
       "exploit_reproduced": false,
-      "duration_ms": 2688.1,
+      "duration_ms": 2361.6,
       "exit_code": 1,
       "command": "pwsh -NoProfile -File <local path>",
       "notes": ""
