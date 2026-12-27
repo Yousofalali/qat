@@ -5,7 +5,7 @@
   <link href="https://yousofalali.github.io/qat/feed.xml" rel="self" type="application/atom+xml" />
   <link href="https://yousofalali.github.io/qat/" rel="alternate" type="text/html" />
   <id>https://yousofalali.github.io/qat/feed.xml</id>
-  <updated>2026-12-27T04:24:53.791Z</updated>
+  <updated>2026-12-27T04:44:27.266Z</updated>
   <author>
     <name>Yousof Almalkawi — STEADYWORK</name>
     <uri>https://steadywrk.app/yousof</uri>
@@ -14,28 +14,28 @@
     <title>Verification &amp; accreditation register published</title>
     <link href="https://yousofalali.github.io/qat/accreditation.html" rel="alternate" type="text/html" />
     <id>https://yousofalali.github.io/qat/accreditation.html</id>
-    <updated>2026-12-27T04:24:53.791Z</updated>
+    <updated>2026-12-27T04:44:27.266Z</updated>
     <summary>A single register maps each QAT claim to a runnable check or signed artifact, lists live badges, and states plainly that external audit, certification, peer review, standards adoption and independent reproduction are not held. Evidence level: L1, single-host, author-run.</summary>
   </entry>
   <entry>
     <title>QAT papers library published — eight papers as HTML, PDF, source and BibTeX</title>
     <link href="https://yousofalali.github.io/qat/papers.html" rel="alternate" type="text/html" />
     <id>https://yousofalali.github.io/qat/papers.html</id>
-    <updated>2026-12-27T04:24:53.791Z</updated>
+    <updated>2026-12-27T04:44:27.266Z</updated>
     <summary>The core working paper, Aegis white paper, Sijill draft-01, Frontier Stack, Battlefield triage, big-corp research memo, WAG + Passport challenge and Untouchable 2027 synthesis are published with HTML and PDF renderings and BibTeX. No paper DOI, arXiv ID or peer review is claimed; the Zenodo DOI archives QAT v2.4.0 software.</summary>
   </entry>
   <entry>
     <title>Optional authorization binding in Aegis receipts — preview</title>
     <link href="https://yousofalali.github.io/qat/AUTH_BINDING.md" rel="alternate" type="text/html" />
     <id>https://yousofalali.github.io/qat/AUTH_BINDING.md</id>
-    <updated>2026-12-27T04:24:53.791Z</updated>
+    <updated>2026-12-27T04:44:27.266Z</updated>
     <summary>An Aegis receipt can optionally carry a signed SHA-256 commitment to a WAG token or Agent Passport artifact (kind, digest, optional unverified metadata). Unbound receipts verify with 14 checks; bound receipts add an authorization-binding check (15). Strict verify flags require a matching kind and digest. This is a hash commitment only — not token validation, DPoP, expiry enforcement, issuer pinning or the full proposed profile. Aegis suite: 48 tests passing.</summary>
   </entry>
   <entry>
     <title>Signed evidence bundle rebuilt with strict authorization-binding verification</title>
     <link href="https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md" rel="alternate" type="text/html" />
     <id>https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md</id>
-    <updated>2026-12-27T04:24:53.791Z</updated>
+    <updated>2026-12-27T04:44:27.266Z</updated>
     <summary>The Ed25519-signed evidence bundle now covers six checks and five claims, including strict verification of a bound sample bundle. It remains a local, self-consistent demonstration ledger, not an external audit or supply-chain attestation.</summary>
   </entry>
 </feed>

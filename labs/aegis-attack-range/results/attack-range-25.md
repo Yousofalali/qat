@@ -7,9 +7,9 @@
 ## Run record
 
 - **Command:** `python labs/aegis-attack-range/run_attack_range.py`
-- **Commit:** `949936035b03620f103d0919c02743d26b45188a` (branch `feat/aegis-auth-binding`)
-- **Generated (UTC):** 2026-12-27T04:10:29Z
-- **Verifier binary:** `target/debug/qat.exe` (sha256 `1b663d901865ada00ae19d2eb166e685457292a3c63132206a2e2b464dfcd6cf`)
+- **Commit:** `f1c3a78c888905b241ba13bbcc7aa373f4f3faff` (branch `feat/aegis-auth-binding`)
+- **Generated (UTC):** 2026-12-27T04:45:01Z
+- **Verifier binary:** `target/debug/qat.exe` (sha256 `4ddaa7572fb2785b2fec2d62b68b2f316391726ac5e2d2bfd1298bbd3106a11d`)
 - **Host:** Windows-11-10.0.26300-SP0 · Python 3.12.14
 - **Invocation per case:** `target/debug/qat.exe aegis verify --json <bundle>` (the 25 cases use self-consistent mode; no key pin)
 - **Raw machine-readable results:** `results/attack-range-25.json`
