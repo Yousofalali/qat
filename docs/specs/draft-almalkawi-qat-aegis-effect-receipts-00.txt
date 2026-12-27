@@ -5,6 +5,24 @@ Expires: 26 June 2027                                   26 December 2026
         QAT Aegis -- Proof-of-Effect Receipts and Transaction Bundles
               draft-almalkawi-qat-aegis-effect-receipts-00
 
+Post-review errata (27 December 2026)
+
+   This draft-00 describes the initial implementation. After an internal
+   adversarial review, the source tree and research/08-aegis-redteam-
+   remediation.md supersede these statements: the verifier now requires
+   confinement.enforced == true for a valid proof and rejects incomplete
+   rollbacks; Aegis v0 uses a fresh in-memory Sijill ledger per transaction,
+   so new bundles do not embed prior prefixes/previews; NTFS alternate data
+   streams, overlapping home/output paths and target programs inside the
+   workspace/home are refused; Windows commit holds ancestor directory
+   handles without delete sharing while Linux/macOS still has a residual
+   commit race; glob matching and timeout capture are bounded; policy limits
+   are capped at 2^53-1; case folding is selected from the producer backend;
+   file modes/read-only attributes remain outside the effect list and are
+   not restored by rollback. The test count is 35 on Windows at this date.
+   The checked-in conformance fixtures moved from dist/ (gitignored) to
+   examples/aegis-demo/.
+
 Abstract
 
    A command run by an autonomous agent can change files in ways its
