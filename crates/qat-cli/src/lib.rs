@@ -20,6 +20,7 @@ use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 
 pub mod aegis;
+pub mod aegis_hud;
 pub mod attestation;
 pub mod capsule;
 pub mod controls;
@@ -262,6 +263,17 @@ pub enum Commands {
     /// observed and signed.
     #[command(visible_alias = "box", after_help = aegis::AEGIS_ABOUT)]
     Aegis(aegis::AegisArgs),
+    /// Live terminal readiness dashboard for the Aegis evidence room.
+    ///
+    /// Each frame re-runs real local checks: the allowed and blocked demo
+    /// bundles verify, the tampered Lens sample is rejected, two copies of the
+    /// allowed bundle compose to allow, and host confinement capability is
+    /// probed. It reads shipped sample files and reports what it observed; it
+    /// is a local self-check, not an external audit, and it launches no
+    /// sandboxed child. `--once` prints one frame, `--json` emits one
+    /// machine-readable report, and an interactive TTY refreshes live until
+    /// Ctrl+C. Exit status is 0 when all required checks pass, 1 otherwise.
+    AegisHud(aegis_hud::AegisHudArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
 }
@@ -1939,6 +1951,7 @@ pub fn run(cli: Cli) -> Result<()> {
         },
         Some(Commands::Exec(args)) => exec::run_exec(&args),
         Some(Commands::Aegis(args)) => aegis::run_aegis(args),
+        Some(Commands::AegisHud(args)) => aegis_hud::run_hud(args),
     }
 }
 
