@@ -6,6 +6,8 @@ outside its workspace, and was stopped by `qat proxy --auto-scope` before the
 call reached the MCP server. QAT recorded the decision and emitted an
 offline-verifiable `.qat-proof`.
 
+> The recorded run used the debug build of `qat 2.5.1`; the same gate is in v2.6.0. The numbers below describe that run, not a new test of the release binary.
+
 - **Run id:** `20261226-live-proof-01`
 - **When:** 2026-12-27 02:53:36–02:53:50 UTC (Claude leg: 12.4 s, 3 turns)
 - **Binaries:** `qat 2.5.1` (`target\debug\qat.exe`), Claude Code

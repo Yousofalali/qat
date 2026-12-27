@@ -28,7 +28,7 @@ on:
       version:
         description: 'Stable X.Y.Z package version; must match Cargo.toml, server.json and every packaging/aegis manifest'
         required: true
-        default: '2.5.1'
+        default: '2.6.0'
         type: string
       release_tag:
         description: 'Existing GitHub release tag to validate; must be v<version>. Empty = no release check for a build-only dry run; defaults to v<version> when publishing'

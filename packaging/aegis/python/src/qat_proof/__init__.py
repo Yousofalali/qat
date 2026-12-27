@@ -18,7 +18,7 @@ from ._sdk.qat_aegis import AegisClient as _SdkAegisClient
 from ._sdk.qat_aegis import QatAegisError
 from .proof import doctor, verify_proof
 
-__version__ = "2.5.1"
+__version__ = "2.6.0"
 
 __all__ = [
     "AegisClient",

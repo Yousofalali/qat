@@ -4682,7 +4682,12 @@ mod tests {
         ttl_tampered.expires_at_us += 1_000_000;
         verify_scope_token(&ttl_tampered, now).expect_err("tampered expiry must fail");
         let mut sig_tampered = token.clone();
-        sig_tampered.signature.replace_range(0..2, "00");
+        // Flip a hex nibble so the tamper is never a no-op (the first byte of a
+        // fresh Ed25519 signature is 0x00 about once in 256 runs).
+        let first = sig_tampered.signature.remove(0);
+        sig_tampered
+            .signature
+            .insert(0, if first == '0' { '1' } else { '0' });
         verify_scope_token(&sig_tampered, now).expect_err("tampered signature must fail");
     }
 

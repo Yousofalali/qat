@@ -1,6 +1,6 @@
 # QAT Aegis HUD — live evidence-room readiness
 
-**Status:** preview self-check on `feat/aegis-omega`, in tree and covered by unit tests · not an external audit · output is not signed evidence  
+**Status:** preview self-check in v2.6.0, in tree and covered by unit tests · not an external audit · output is not signed evidence  
 **Command:** `qat aegis-hud [--once] [--json] [--interval-ms <MS>] [--no-color]`
 
 `qat aegis-hud` is a terminal readiness dashboard for the QAT Aegis preview. Each frame re-runs a fixed set of real local checks against the sample bundles shipped in this repository and shows, per check, a PASS/FAIL marker (or WARN for the informational host probe), wall-clock latency, the values the check actually observed, and a timestamp. On an interactive terminal it redraws on an interval until Ctrl+C.

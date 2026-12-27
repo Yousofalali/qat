@@ -22,15 +22,15 @@
 <meta property="og:site_name" content="QAT" />
 <meta property="og:title" content="QAT Aegis Attack Range — 25/25 tamper cases rejected" />
 <meta property="og:description" content="25 ways to lie to a receipt. 25 times the local verifier said no. A reproducible evidence-layer tamper range, a split-screen proof video and a bounded red-team challenge." />
-<meta property="og:image" content="https://gptdiamondsridge-gif.github.io/qat/assets/aegis/attack-range/poster.png" />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/attack-range/poster.png" />
 <meta property="og:image:width" content="1920" />
 <meta property="og:image:height" content="1080" />
 <meta property="og:image:alt" content="QAT Aegis Attack Range poster: 25 ways to lie to a receipt, 25 tamper cases rejected." />
-<meta property="og:url" content="https://gptdiamondsridge-gif.github.io/qat/aegis-attack-range.html" />
+<meta property="og:url" content="https://yousofalali.github.io/qat/aegis-attack-range.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="QAT Aegis Attack Range — 25/25 tamper cases rejected" />
 <meta name="twitter:description" content="A reproducible evidence-layer tamper range, split-screen proof video and bounded red-team challenge. Self-measurement, not an external audit." />
-<meta name="twitter:image" content="https://gptdiamondsridge-gif.github.io/qat/assets/aegis/attack-range/poster.png" />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/attack-range/poster.png" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
 <style>
 :root{
@@ -245,7 +245,7 @@ footer a{color:var(--muted)}
         <p class="lede">We copied two signed Aegis bundles, forged <strong>25 distinct attacks</strong> on the copies, and ran the real <code>qat aegis verify --json</code> on every one. The local verifier <strong>rejected all 25</strong>. The unmutated allowed control still verifies. This page is the run record, the split-screen video, the full matrix, the composition checks, and an open invitation to try to add case 26.</p>
         <div class="actions">
           <a class="cta gold" href="#proof">Watch the 56.4s proof ↓</a>
-          <a class="cta" href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">Raw results JSON ↗</a>
+          <a class="cta" href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">Raw results JSON ↗</a>
           <a class="cta ghost" href="#reproduce">Reproduce it</a>
           <a class="cta ghost" href="#challenge">Red-team challenge</a>
         </div>
@@ -279,7 +279,7 @@ footer a{color:var(--muted)}
       <div><b>14/14</b><span>verifier checks failed by at least one case; 6 cases were caught by exactly one check.</span></div>
       <div><b>0</b><span>tamper cases accepted. No accepted case appears in the results or the video.</span></div>
     </div>
-    <p class="note" id="measurement-note" style="margin-top:12px">Measurement note: every figure on this page — 25/25, 14/14, 56.4s, 1920×1080, 25 cases and the rest — is read from the linked <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> and <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/video-manifest.json">video manifest</a>. These are self-measurement figures from this recorded run, <strong>not QAT Bench register claims</strong>.</p>
+    <p class="note" id="measurement-note" style="margin-top:12px">Measurement note: every figure on this page — 25/25, 14/14, 56.4s, 1920×1080, 25 cases and the rest — is read from the linked <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> and <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/video-manifest.json">video manifest</a>. These are self-measurement figures from this recorded run, <strong>not QAT Bench register claims</strong>.</p>
 
     <section id="thesis" aria-labelledby="thesis-title">
       <div class="sec-head">
@@ -313,7 +313,7 @@ footer a{color:var(--muted)}
         </video>
         <div class="video-meta">
           <span>MP4 · H.264 · 1920×1080 · 30 fps · 56.4s · 2.35 MB · 1692 frames · 27 scenes (1 title + 25 case cards + 1 final)</span>
-          <span><a href="assets/aegis/attack-range/aegis-attack-range-25.mp4">Open MP4</a><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/video-manifest.json">Video manifest</a><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/build_video.mjs">Rebuild script</a></span>
+          <span><a href="assets/aegis/attack-range/aegis-attack-range-25.mp4">Open MP4</a><a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/video-manifest.json">Video manifest</a><a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/build_video.mjs">Rebuild script</a></span>
         </div>
       </div>
       <div class="deliverables">
@@ -340,7 +340,7 @@ footer a{color:var(--muted)}
     <section id="matrix" aria-labelledby="matrix-title">
       <div class="sec-head">
         <div><p class="kicker">03 · The 25-case matrix</p><h2 id="matrix-title">One coherent lie per case. Zero accepted.</h2></div>
-        <p>The matrix below is generated from <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">the raw results JSON</a>. Groups run from forged claims to forged proofs; the last two rebuild every recomputable commitment. “Failed checks” are the ids the verifier itself returned as <code>ok:false</code>.</p>
+        <p>The matrix below is generated from <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">the raw results JSON</a>. Groups run from forged claims to forged proofs; the last two rebuild every recomputable commitment. “Failed checks” are the ids the verifier itself returned as <code>ok:false</code>.</p>
       </div>
       <div class="table-wrap">
         <table class="matrix" aria-label="25 adversarial cases and the verifier checks they failed">
@@ -778,7 +778,7 @@ footer a{color:var(--muted)}
           </tbody>
         </table>
       </div>
-      <p class="note" style="margin-top:14px">All 25 runs used self-consistent mode (no <code>--public-key</code> pin). Each rejected case produced verifier exit code 1 and <code>valid=false</code>; the harness exit code was 0 because the control was accepted and the 25/25 rejection condition held. The harness also asserts every failed-check set against the documented expectation. Full commands and per-check details are in the <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> and the <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a>.</p>
+      <p class="note" style="margin-top:14px">All 25 runs used self-consistent mode (no <code>--public-key</code> pin). Each rejected case produced verifier exit code 1 and <code>valid=false</code>; the harness exit code was 0 because the control was accepted and the 25/25 rejection condition held. The harness also asserts every failed-check set against the documented expectation. Full commands and per-check details are in the <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> and the <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a>.</p>
     </section>
 
     <section id="defense" aria-labelledby="defense-title">
@@ -945,7 +945,7 @@ footer a{color:var(--muted)}
             <li>Build the real verifier: <code>cargo build -p qat-cli --locked</code>.</li>
             <li>Run <code>python labs/aegis-attack-range/run_attack_range.py</code> from the repo root. Expect 25/25 rejected, control valid and harness exit 0.</li>
             <li>Compare your <code>results/attack-range-25.json</code> with the recorded one: case bundle SHA-256s, failed check ids, verifier binary SHA-256 and commit.</li>
-            <li>Watch the video or read the <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a> for the one-line-per-case story first. <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/README.md">Lab README</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/run_attack_range.py">harness</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/build_video.mjs">video builder</a>.</li>
+            <li>Watch the video or read the <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a> for the one-line-per-case story first. <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/README.md">Lab README</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/run_attack_range.py">harness</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/build_video.mjs">video builder</a>.</li>
           </ul>
         </div>
         <div class="card">
@@ -955,7 +955,7 @@ footer a{color:var(--muted)}
             <li><strong>A verifier bypass:</strong> a mutated or synthetic bundle for which the local <code>qat aegis verify --json</code> returns <code>valid=true</code> and exit 0 while violating a documented check invariant. Include the bundle (or a deterministic recipe starting from repo fixtures), the exact command, the commit and binary SHA-256, and expected vs observed output.</li>
             <li><strong>A composition error:</strong> a <code>qat aegis compose</code> report that counts an invalid or uncommitted transaction, includes its effects, or returns a verdict that contradicts its own inputs.</li>
             <li><strong>A claim mismatch:</strong> a documented public claim contradicted by a reproducible log — with the command, output and file paths.</li>
-            <li><strong>A new rejected attack:</strong> a new attack class that the verifier correctly rejects is a valid new range case and can be proposed for the matrix or <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/HALL_OF_PROOF.md">Hall of Proof</a>. It is not a vulnerability, but it is useful.</li>
+            <li><strong>A new rejected attack:</strong> a new attack class that the verifier correctly rejects is a valid new range case and can be proposed for the matrix or <a href="https://github.com/Yousofalali/qat/blob/main/docs/HALL_OF_PROOF.md">Hall of Proof</a>. It is not a vulnerability, but it is useful.</li>
             <li><strong>Not enough:</strong> a hypothetical without a repro; a case that needs a stolen key or compromised host outside the documented threat model; an OS sandbox, kernel or third-party target; a payload with real secrets, credentials, personal data or malware.</li>
           </ul>
         </div>
@@ -963,8 +963,8 @@ footer a{color:var(--muted)}
           <span class="n">STEP 3 · HOW TO SUBMIT</span>
           <h3>GitHub issue or PR. No email needed.</h3>
           <ul class="bullets">
-            <li><strong>New public adversarial test / range case:</strong> open the <a href="https://github.com/Yousofalali/qat/issues/new?template=red-team-bypass.yml">red-team bypass issue form</a> or send a <a href="https://github.com/Yousofalali/qat/pulls">pull request</a>. The form asks for the mutation, expected blocked result and run command; synthetic fixtures only. After merge, rejected tests can be credited in the <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/HALL_OF_PROOF.md">Hall of Proof</a>.</li>
-            <li><strong>Live verification bypass</strong> (the verifier or compose accepts what it should reject): <strong>do not open a public issue with exploit details.</strong> Use <a href="https://github.com/Yousofalali/qat/security/advisories/new">GitHub private vulnerability reporting</a>, as described in <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/SECURITY.md">SECURITY.md</a>. There is no security email address.</li>
+            <li><strong>New public adversarial test / range case:</strong> open the <a href="https://github.com/Yousofalali/qat/issues/new?template=red-team-bypass.yml">red-team bypass issue form</a> or send a <a href="https://github.com/Yousofalali/qat/pulls">pull request</a>. The form asks for the mutation, expected blocked result and run command; synthetic fixtures only. After merge, rejected tests can be credited in the <a href="https://github.com/Yousofalali/qat/blob/main/docs/HALL_OF_PROOF.md">Hall of Proof</a>.</li>
+            <li><strong>Live verification bypass</strong> (the verifier or compose accepts what it should reject): <strong>do not open a public issue with exploit details.</strong> Use <a href="https://github.com/Yousofalali/qat/security/advisories/new">GitHub private vulnerability reporting</a>, as described in <a href="https://github.com/Yousofalali/qat/blob/main/SECURITY.md">SECURITY.md</a>. There is no security email address.</li>
             <li><strong>Public issue/PR rule:</strong> no live exploit details, secrets, keys, personal data or third-party data. Describe the class of bug, the invariant and the test you want. Live findings stay private until coordinated disclosure.</li>
             <li><strong>What to include:</strong> component and commit/binary hash; environment; the mutated bundle or minimal recipe; exact command; expected vs observed report; whether you want credit; whether you plan to open the PR.</li>
             <li><strong>No bounty is promised.</strong> There is no payment, bug bounty, SLA or acknowledgement deadline. Public tests may be credited after merge; live reports follow SECURITY.md.</li>
@@ -978,7 +978,7 @@ footer a{color:var(--muted)}
             <li><strong>Never test third-party systems, accounts, services or data.</strong> No real credentials, secrets, keys, personal data, live malware, or third-party targets in public or private submissions.</li>
             <li><strong>Do not modify the committed example bundles</strong> under <code>examples/aegis-demo/</code> or <code>docs/wasm/</code>. Mutate copies in your own folder.</li>
             <li><strong>Stay on the evidence layer.</strong> No OS sandbox escape, kernel or host exploitation, network attack, supply-chain attack, social engineering, spam or denial of service.</li>
-            <li><strong>Good faith, disclosed responsibly.</strong> QAT's <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/SECURITY.md">SECURITY.md</a> says it will not pursue legal action against good-faith research that targets only QAT code and systems you own or may test, stays in scope, does not access or exfiltrate others' data or systems, does not attack third-party services or the supply chain, gives a chance to fix before public disclosure, and follows applicable law. That is a statement of intent, not a contract or a waiver of third-party rights, and not legal advice.</li>
+            <li><strong>Good faith, disclosed responsibly.</strong> QAT's <a href="https://github.com/Yousofalali/qat/blob/main/SECURITY.md">SECURITY.md</a> says it will not pursue legal action against good-faith research that targets only QAT code and systems you own or may test, stays in scope, does not access or exfiltrate others' data or systems, does not attack third-party services or the supply chain, gives a chance to fix before public disclosure, and follows applicable law. That is a statement of intent, not a contract or a waiver of third-party rights, and not legal advice.</li>
           </ul>
         </div>
         <div class="card wide">
@@ -998,7 +998,7 @@ footer a{color:var(--muted)}
     <section id="reproduce" aria-labelledby="reproduce-title">
       <div class="sec-head">
         <div><p class="kicker">07 · Reproduce</p><h2 id="reproduce-title">Two commands and a JSON file.</h2></div>
-        <p>The harness needs only the Python standard library and the real <code>qat</code> binary. The optional video rebuild needs Node, Playwright's Chromium and ffmpeg/ffprobe. Every artifact on this page is written by a script in <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/README.md">labs/aegis-attack-range/</a>.</p>
+        <p>The harness needs only the Python standard library and the real <code>qat</code> binary. The optional video rebuild needs Node, Playwright's Chromium and ffmpeg/ffprobe. Every artifact on this page is written by a script in <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/README.md">labs/aegis-attack-range/</a>.</p>
       </div>
       <p class="note">GitHub Pages serves <code>docs/</code> as the site root, so links to lab files, the repository README and <code>SECURITY.md</code> point to the <code>feat/aegis-omega</code> branch on GitHub. Docs-internal links and every video, poster and GIF asset stay relative and local under <code>docs/</code>.</p>
       <div class="steps">
@@ -1046,13 +1046,13 @@ footer a{color:var(--muted)}
           <tr><th>Run timestamp (UTC)</th><td><code>2026-12-27T02:36:27Z</code></td></tr>
           <tr><th>Verifier</th><td><code>target/debug/qat.exe</code> · sha256 <code>9f70972444b8775ef19265cff4888dd11b12b65f17e56d3060908936e4ecfceb</code></td></tr>
           <tr><th>Host / Python</th><td><code>Windows-11-10.0.26300-SP0</code> · Python <code>3.12.14</code></td></tr>
-          <tr><th>Results</th><td><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json"><code>labs/aegis-attack-range/results/attack-range-25.json</code></a> · sha256 <code>d314329d795f58bfeedc79ce37ce556ca0fb82e48e106fc510cf904e4b39dbe6</code> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.md">markdown</a></td></tr>
+          <tr><th>Results</th><td><a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json"><code>labs/aegis-attack-range/results/attack-range-25.json</code></a> · sha256 <code>d314329d795f58bfeedc79ce37ce556ca0fb82e48e106fc510cf904e4b39dbe6</code> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">markdown</a></td></tr>
           <tr><th>Video</th><td><a href="assets/aegis/attack-range/aegis-attack-range-25.mp4"><code>docs/assets/aegis/attack-range/aegis-attack-range-25.mp4</code></a> · H.264 · 1920×1080 · 56.4s · 2.35 MB · sha256 <code>31951d9cf400f3053b548c37d07ab0a77df78b85b55fcfb9589602a6c4924d70</code></td></tr>
           <tr><th>Poster / GIF</th><td><a href="assets/aegis/attack-range/poster.png"><code>poster.png</code></a> sha256 <code>33a72824a4e1bda0f4d5a9e8dba749039549d8aa86edb68d5f431c1382d7c937</code> · <a href="assets/aegis/attack-range/aegis-attack-range-25.gif"><code>aegis-attack-range-25.gif</code></a> 29s · 0.85 MB · sha256 <code>8c1d5218d587e8b2369002543e630ae7ad076af1a658562167be50c1fe8dd514</code></td></tr>
-          <tr><th>Manifest</th><td><a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/video-manifest.json"><code>labs/aegis-attack-range/results/video-manifest.json</code></a> · built <code>2026-12-27T02:40:01Z</code> · source_results_sha256 <code>d314329d795f58bfeedc79ce37ce556ca0fb82e48e106fc510cf904e4b39dbe6</code></td></tr>
+          <tr><th>Manifest</th><td><a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/video-manifest.json"><code>labs/aegis-attack-range/results/video-manifest.json</code></a> · built <code>2026-12-27T02:40:01Z</code> · source_results_sha256 <code>d314329d795f58bfeedc79ce37ce556ca0fb82e48e106fc510cf904e4b39dbe6</code></td></tr>
         </tbody>
       </table>
-      <p class="note" style="margin-top:14px">Files: <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/run_attack_range.py">run_attack_range.py</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/build_video.mjs">build_video.mjs</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/build_page.py">build_page.py</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/validate_outputs.py">validate_outputs.py</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/tree/feat/aegis-omega/labs/aegis-attack-range/results/cases/">results/cases/ (25 mutated bundles)</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a> · <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/README.md">lab README</a></p>
+      <p class="note" style="margin-top:14px">Files: <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/run_attack_range.py">run_attack_range.py</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/build_video.mjs">build_video.mjs</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/build_page.py">build_page.py</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/validate_outputs.py">validate_outputs.py</a> · <a href="https://github.com/Yousofalali/qat/tree/main/labs/aegis-attack-range/results/cases/">results/cases/ (25 mutated bundles)</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">results JSON</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">results markdown</a> · <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/README.md">lab README</a></p>
     </section>
 
     <section id="scope" aria-labelledby="scope-title">
@@ -1091,7 +1091,7 @@ footer a{color:var(--muted)}
         </div>
         <div class="scope-item">
           <h3>No bounty, competitor claim or production claim.</h3>
-          <p>The <a href="#challenge">red-team challenge</a> is an open research invitation with no payment, SLA or certification. No third-party product or competitor is evaluated. Nothing here says the Aegis preview is ready for production; see <a href="AEGIS_CLAIMS.md">AEGIS_CLAIMS.md</a> and <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/SECURITY.md">SECURITY.md</a> for the project's stated limits and disclosure policy.</p>
+          <p>The <a href="#challenge">red-team challenge</a> is an open research invitation with no payment, SLA or certification. No third-party product or competitor is evaluated. Nothing here says the Aegis preview is ready for production; see <a href="AEGIS_CLAIMS.md">AEGIS_CLAIMS.md</a> and <a href="https://github.com/Yousofalali/qat/blob/main/SECURITY.md">SECURITY.md</a> for the project's stated limits and disclosure policy.</p>
         </div>
       </div>
       <div class="cta-band" style="margin-top:26px">
@@ -1103,7 +1103,7 @@ footer a{color:var(--muted)}
         <div class="actions">
           <a class="cta gold" href="https://github.com/Yousofalali/qat/issues/new?template=red-team-bypass.yml">Red-team issue form ↗</a>
           <a class="cta ghost" href="https://github.com/Yousofalali/qat/security/advisories/new">Private vulnerability report ↗</a>
-          <a class="cta ghost" href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.json">Raw results ↗</a>
+          <a class="cta ghost" href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.json">Raw results ↗</a>
         </div>
       </div>
     </section>
@@ -1114,15 +1114,15 @@ footer a{color:var(--muted)}
   <div class="wrap foot-grid">
     <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWORK</div>
     <div>
-      <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/README.md">Repo README</a> ·
+      <a href="https://github.com/Yousofalali/qat/blob/main/README.md">Repo README</a> ·
       <a href="aegis.html">Proof Theatre</a> ·
       <a href="aegis-overview.html">Aegis overview</a> ·
       <a href="whitepaper.html">White paper</a> ·
       <a href="AEGIS_CLAIMS.md">Claim ledger</a> ·
-      <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/README.md">Attack range lab</a> ·
-      <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/labs/aegis-attack-range/results/attack-range-25.md">Run record</a> ·
-      <a href="https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/SECURITY.md">Security</a> ·
-      <a href="https://github.com/gptdiamondsridge-gif/qat/tree/feat/aegis-omega/labs/aegis-attack-range">GitHub</a>
+      <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/README.md">Attack range lab</a> ·
+      <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">Run record</a> ·
+      <a href="https://github.com/Yousofalali/qat/blob/main/SECURITY.md">Security</a> ·
+      <a href="https://github.com/Yousofalali/qat/tree/main/labs/aegis-attack-range">GitHub</a>
     </div>
   </div>
 </footer>

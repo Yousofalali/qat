@@ -1,5 +1,7 @@
 # Aegis packaging - local validation record
 
+> **Historical record (2.5.1 preview packaging).** These results were captured on 2026-12-26 for the preview branch and the 2.5.1 manifests. v2.6.0 is now released from `main`; the Aegis wrapper packages remain unpublished. The version numbers, digests and artifact counts below describe that earlier packaging run and were not edited.
+
 Date: 2026-12-26 (America/Chicago). Host: Windows x64. Branch:
 `feat/aegis-omega`. **No git commit/push, no registry publish, no GHCR push, no
 MCP sync, no PR/issue, no Marketplace submission, no secret access.**

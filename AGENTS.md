@@ -6,10 +6,10 @@ This file is written for AI coding agents, reviewers, and procurement agents tha
 
 QAT is an open, local-first Agent Flight Recorder and effect gate: default-deny MCP policy, a signed hash-chained ledger, offline `.qat-proof` verification, and the **Aegis** preview that turns a bounded command into a proof-of-effect transaction (trial → real file-effect diff → policy verdict → commit/rollback → signed bundle).
 
-- **Canonical repo:** <https://github.com/Yousofalali/qat> · **PR #83:** <https://github.com/Yousofalali/qat/pull/83>
-- **Live preview (fork Pages, unmerged):** <https://gptdiamondsridge-gif.github.io/qat/aegis.html> · [overview](https://gptdiamondsridge-gif.github.io/qat/aegis-overview.html) · [white paper](https://gptdiamondsridge-gif.github.io/qat/whitepaper.html)
+- **Canonical repo:** <https://github.com/Yousofalali/qat> · **Release:** [v2.6.0](https://github.com/Yousofalali/qat/releases/tag/v2.6.0) · **Merged PR:** [#83](https://github.com/Yousofalali/qat/pull/83)
+- **Published pages:** [Aegis Lens](https://yousofalali.github.io/qat/aegis.html) · [Aegis overview](https://yousofalali.github.io/qat/aegis-overview.html) · [white paper](https://yousofalali.github.io/qat/whitepaper.html) · [release notes](https://github.com/Yousofalali/qat/blob/v2.6.0/docs/releases/v2.6.0.md)
 - **Authority for claims:** [`docs/AEGIS_CLAIMS.md`](docs/AEGIS_CLAIMS.md) and [`docs/CLAIMS.md`](docs/CLAIMS.md). If a statement is not supported there or by a linked result, do not repeat it as a claim.
-- **Preview status:** Aegis is a hardened research preview on branch `feat/aegis-omega`. It is not audited, not production-ready, not an IETF standard, and not a complete sandbox. Do not describe it with "unhackable", "best", "#1", "world-class", "production-ready", or "enterprise-ready".
+- **Preview status:** Aegis is a hardened research preview inside the v2.6.0 release. It is not audited, not production-ready, not an IETF standard, and not a complete sandbox. Do not describe it with "unhackable", "best", "#1", "world-class", "production-ready", or "enterprise-ready".
 
 ## Fast verification path (no account, no cloud)
 
@@ -35,8 +35,8 @@ On Unix use `./target/debug/qat` and `./target/debug/qat.exe` does not exist. `a
 | Integrations | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md) · [`integrations/`](integrations/) | Tested Python/Node guards for routed calls; framework wiring is sample-only; not published. |
 | Hermetic checks | [`docs/HERMETIC.md`](docs/HERMETIC.md) · [`docs/GITHUB_ACTION.md`](docs/GITHUB_ACTION.md) | Offline preview-zip verification and composite verification Action (in tree, not Marketplace). |
 | White paper | [`docs/whitepaper.html`](docs/whitepaper.html) · [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md) | Architecture, finality ladder, security review, falsifiers and roadmap with explicit shipped-vs-proposed separation. |
-| Frontier stack / gap register | [`docs/FRONTIER_STACK.md`](docs/FRONTIER_STACK.md) · [`docs/launch/WAG_PASSPORT_CHALLENGE.md`](docs/launch/WAG_PASSPORT_CHALLENGE.md) | Proposed post-execution receipt binding to a WAG token hash or Agent Passport digest, DPoP/cross-call causal chains, taint, TEE/zkVM, schema pinning, PQC and the open challenge. These are proposals unless marked implemented. |
-| Launch and enterprise drafts | [`docs/launch/`](docs/launch/) · [`docs/ECOSYSTEM.md`](docs/ECOSYSTEM.md) · [`docs/BATTLEFIELD.md`](docs/BATTLEFIELD.md) | Not posted; no outreach sent; no customers, revenue, audit, endorsement or partnership claimed. |
+| Frontier stack / gap register | [`docs/FRONTIER_STACK.md`](docs/FRONTIER_STACK.md) | Proposed post-execution receipt binding, DPoP/cross-call causal chains, taint, TEE/zkVM, schema pinning and PQC. These are proposals unless marked implemented. |
+| Launch and enterprise drafts | [`docs/launch/`](docs/launch/) · [`docs/ECOSYSTEM.md`](docs/ECOSYSTEM.md) | Drafts only; not part of the v2.6.0 product docs. Not posted; no outreach sent; no customers, revenue, audit, endorsement or partnership claimed. |
 | Machine-readable indexes | [`llms.txt`](llms.txt) · [`docs/llms-full.txt`](docs/llms-full.txt) · [`docs/sitemap.xml`](docs/sitemap.xml) · [`docs/VISIBILITY_AUDIT.md`](docs/VISIBILITY_AUDIT.md) | Discovery surfaces for agents and search. |
 
 ## Commands by task

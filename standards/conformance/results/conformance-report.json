@@ -4,10 +4,10 @@
     "name": "qat-conformance",
     "version": "1.0.0"
   },
-  "generated_at": "2026-12-26T18:16:08Z",
+  "generated_at": "2026-12-27T04:00:51Z",
   "manifest": {
     "path": "standards/conformance/vectors/manifest.json",
-    "sha256": "6053dac5b0ab8cb004c40391b7273a5485c2bb76bfe04496f086c33d86769641",
+    "sha256": "f149a7539e7051e909e71c51e467668d3bd6de57226aec836d8a9a22ed4e2f24",
     "schema": "qat-conformance-vectors/1",
     "version": "1.0.0",
     "date": "2026-12-20"
@@ -15,15 +15,15 @@
   "verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256_expected": "05783d3f8e292b71b6cdf3ce590452bbe5c1d44e2b27b5498cf05704b4905c5a",
-    "wasm_bytes_expected": 407999,
+    "wasm_sha256_expected": "fc55fa3f1997baca199e446c72bb783fc74829abca1d3d2566a63971c86d9df3",
+    "wasm_bytes_expected": 408570,
     "shim": "docs/wasm/verify_shim.js",
     "shim_sha256_expected": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",
     "report_schema": "qat-verify-report/1",
     "node": null,
     "node_version": "v26.15.1",
-    "wasm_sha256_actual": "05783d3f8e292b71b6cdf3ce590452bbe5c1d44e2b27b5498cf05704b4905c5a",
-    "wasm_bytes": 407999,
+    "wasm_sha256_actual": "fc55fa3f1997baca199e446c72bb783fc74829abca1d3d2566a63971c86d9df3",
+    "wasm_bytes": 408570,
     "shim_sha256_actual": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745"
   },
   "environment": {
@@ -112,7 +112,7 @@
         "passed": 24
       }
     },
-    "duration_ms": 468
+    "duration_ms": 578
   },
   "cases": [
     {
@@ -143,7 +143,7 @@
         "bundle_hash": "b9620417a4e27175b566e6735a164fd560ddf607b30edbf9b2324d18434e28bc"
       },
       "failures": [],
-      "verifier_ms": 16.39
+      "verifier_ms": 15.57
     },
     {
       "id": "F02",
@@ -195,7 +195,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): BLAKE3 digest does not match the canonical preimage; record at position 3 (sequence 3): SHA-256 digest does not match the canonical preimage; record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 2.63
+      "verifier_ms": 3.75
     },
     {
       "id": "F03",
@@ -225,7 +225,7 @@
         "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
       },
       "failures": [],
-      "verifier_ms": 3.3
+      "verifier_ms": 3.7
     },
     {
       "id": "F04",
@@ -254,7 +254,7 @@
         "bundle_hash": "0f6afd9a6caa1d71f512440164cef6313290d63a5e7661226d3aa195d3550751"
       },
       "failures": [],
-      "verifier_ms": 0.66
+      "verifier_ms": 0.62
     },
     {
       "id": "F05",
@@ -282,7 +282,7 @@
         "error": "record codec error: cannot parse sijill proof JSON: expected value at line 1 column 1"
       },
       "failures": [],
-      "verifier_ms": 0.49
+      "verifier_ms": 0.41
     },
     {
       "id": "F06",
@@ -312,7 +312,7 @@
         "bundle_hash": "9041ec078278292e4a0628c7cb420eb842bf9b78ef5bc65a247005e9f8c01df6"
       },
       "failures": [],
-      "verifier_ms": 41.22
+      "verifier_ms": 45.82
     },
     {
       "id": "F07",
@@ -342,7 +342,7 @@
         "bundle_hash": "f7ff8644e94b8e3d271d7afe0a6c88f5d5f0826668540ec9f1f70251cf063dc6"
       },
       "failures": [],
-      "verifier_ms": 47.34
+      "verifier_ms": 54.73
     },
     {
       "id": "F08",
@@ -379,7 +379,7 @@
         "error": "sijill proof verification failed: snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 50.2
+      "verifier_ms": 50.21
     },
     {
       "id": "R01",
@@ -410,7 +410,7 @@
         "bundle_hash": "b9620417a4e27175b566e6735a164fd560ddf607b30edbf9b2324d18434e28bc"
       },
       "failures": [],
-      "verifier_ms": 1.43
+      "verifier_ms": 1.65
     },
     {
       "id": "R02",
@@ -463,7 +463,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): BLAKE3 digest does not match the canonical preimage; record at position 3 (sequence 3): SHA-256 digest does not match the canonical preimage; record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.36
+      "verifier_ms": 1.49
     },
     {
       "id": "R03",
@@ -497,7 +497,7 @@
         "error": "sijill proof verification failed: bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.25
+      "verifier_ms": 1.32
     },
     {
       "id": "R04",
@@ -531,7 +531,7 @@
         "error": "sijill proof verification failed: bundle_hash does not match the canonical bundle payload"
       },
       "failures": [],
-      "verifier_ms": 1.49
+      "verifier_ms": 2.16
     },
     {
       "id": "T01",
@@ -586,7 +586,7 @@
         "error": "sijill proof verification failed: record at position 1 (sequence 1): BLAKE3 digest does not match the canonical preimage; record at position 1 (sequence 1): SHA-256 digest does not match the canonical preimage; record at position 1 (sequence 1): Ed25519 signature does not verify: signature error; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.87
+      "verifier_ms": 2.43
     },
     {
       "id": "T02",
@@ -639,7 +639,7 @@
         "error": "sijill proof verification failed: record at position 1 (sequence 1): BLAKE3 digest does not match the canonical preimage; record at position 1 (sequence 1): SHA-256 digest does not match the canonical preimage; record at position 1 (sequence 1): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.86
+      "verifier_ms": 3.88
     },
     {
       "id": "T03",
@@ -688,7 +688,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): SHA-256 digest does not match the canonical preimage; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.95
+      "verifier_ms": 3.59
     },
     {
       "id": "T04",
@@ -739,7 +739,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): blake3 field does not equal id; record at position 3 (sequence 3): BLAKE3 digest does not match the canonical preimage; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.91
+      "verifier_ms": 3.17
     },
     {
       "id": "T05",
@@ -788,7 +788,7 @@
         "error": "sijill proof verification failed: record at position 4 (sequence 4): Ed25519 signature does not verify: signature error; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.93
+      "verifier_ms": 2.94
     },
     {
       "id": "T06",
@@ -841,7 +841,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): prev_hash does not match the previous record id; record at position 3 (sequence 3): BLAKE3 digest does not match the canonical preimage; record at position 3 (sequence 3): SHA-256 digest does not match the canonical preimage; record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 2.05
+      "verifier_ms": 2.98
     },
     {
       "id": "T07",
@@ -896,7 +896,7 @@
         "error": "sijill proof verification failed: record at position 4 (sequence 4): BLAKE3 digest does not match the canonical preimage; record at position 4 (sequence 4): SHA-256 digest does not match the canonical preimage; record at position 4 (sequence 4): Ed25519 signature does not verify: signature error; record at position 4 (sequence 4): parent 02868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378 is not an earlier node in the chain; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.95
+      "verifier_ms": 3.31
     },
     {
       "id": "T08",
@@ -951,7 +951,7 @@
         "error": "sijill proof verification failed: record at position 7 (sequence 7): BLAKE3 digest does not match the canonical preimage; record at position 7 (sequence 7): SHA-256 digest does not match the canonical preimage; record at position 7 (sequence 7): Ed25519 signature does not verify: signature error; record at position 7 (sequence 7): edge source 02868e419ba3354c340f83ce451e055fee448ca5f21959d64cb9cacc3aeae378 is not an earlier node in the chain; snapshot.edges does not exactly mirror the edge records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.86
+      "verifier_ms": 3.0
     },
     {
       "id": "T09",
@@ -1006,7 +1006,7 @@
         "error": "sijill proof verification failed: record at position 8 (sequence 8): BLAKE3 digest does not match the canonical preimage; record at position 8 (sequence 8): SHA-256 digest does not match the canonical preimage; record at position 8 (sequence 8): Ed25519 signature does not verify: signature error; record at position 8 (sequence 8): edge target 09c9279d5240c4cf3526bccec9d7bb849ad663b82ea6b8209a9ef98b7d301e5e is not an earlier node in the chain; snapshot.edges does not exactly mirror the edge records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.89
+      "verifier_ms": 2.94
     },
     {
       "id": "T10",
@@ -1038,7 +1038,7 @@
         "error": "sijill proof verification failed: bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.77
+      "verifier_ms": 2.67
     },
     {
       "id": "T11",
@@ -1070,7 +1070,7 @@
         "error": "sijill proof verification failed: bundle_hash does not match the canonical bundle payload"
       },
       "failures": [],
-      "verifier_ms": 1.87
+      "verifier_ms": 2.86
     },
     {
       "id": "T12",
@@ -1104,7 +1104,7 @@
         "error": "sijill proof verification failed: bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 2.28
+      "verifier_ms": 3.1
     },
     {
       "id": "T13",
@@ -1223,7 +1223,7 @@
         "error": "sijill proof verification failed: record at position 1 (sequence 1): public_key is not the ledger's public key; record at position 2 (sequence 2): public_key is not the ledger's public key; record at position 3 (sequence 3): public_key is not the ledger's public key; record at position 4 (sequence 4): public_key is not the ledger's public key; record at position 5 (sequence 5): public_key is not the ledger's public key; record at position 6 (sequence 6): public_key is not the ledger's public key; record at position 7 (sequence 7): public_key is not the ledger's public key; record at position 8 (sequence 8): public_key is not the ledger's public key; record at position 9 (sequence 9): public_key is not the ledger's public key; record at position 10 (sequence 10): public_key is not the ledger's public key; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 2.02
+      "verifier_ms": 3.71
     },
     {
       "id": "T14",
@@ -1278,7 +1278,7 @@
         "error": "sijill proof verification failed: record at position 5 (sequence 99): sequence is not contiguous from 1 (expected 5); record at position 5 (sequence 99): BLAKE3 digest does not match the canonical preimage; record at position 5 (sequence 99): SHA-256 digest does not match the canonical preimage; record at position 5 (sequence 99): Ed25519 signature does not verify: signature error; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.88
+      "verifier_ms": 2.52
     },
     {
       "id": "T15",
@@ -1333,7 +1333,7 @@
         "error": "sijill proof verification failed: record at position 3 (sequence 3): timestamp goes backwards (1797785384132288 -> 1); record at position 3 (sequence 3): BLAKE3 digest does not match the canonical preimage; record at position 3 (sequence 3): SHA-256 digest does not match the canonical preimage; record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.91
+      "verifier_ms": 2.37
     },
     {
       "id": "T16",
@@ -1371,7 +1371,7 @@
         "error": "sijill proof verification failed: snapshot.edges does not exactly mirror the edge records in the replay log; snapshot head \"bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c\" does not equal the newest record id \"ea4dd7dbd9c961d46e3a1ce1d6c80132ae38e0e70bbd67b2d306c7e921dedcea\"; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.81
+      "verifier_ms": 2.27
     },
     {
       "id": "T17",
@@ -1407,7 +1407,7 @@
         "error": "sijill proof verification failed: snapshot.nodes does not exactly mirror the node records in the replay log; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.92
+      "verifier_ms": 2.73
     },
     {
       "id": "T18",
@@ -1443,7 +1443,7 @@
         "error": "sijill proof verification failed: snapshot head \"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\" does not equal the newest record id \"bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c\"; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.95
+      "verifier_ms": 2.94
     },
     {
       "id": "T19",
@@ -1479,7 +1479,7 @@
         "error": "sijill proof verification failed: snapshot as_of_us 1 precedes the newest included record timestamp 1797785384655434; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 1.97
+      "verifier_ms": 3.28
     },
     {
       "id": "T20",
@@ -1510,7 +1510,7 @@
         "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
       },
       "failures": [],
-      "verifier_ms": 2.13
+      "verifier_ms": 3.48
     },
     {
       "id": "T21",
@@ -1540,7 +1540,7 @@
         "error": "record codec error: cannot parse sijill proof JSON: expected ident at line 1 column 2"
       },
       "failures": [],
-      "verifier_ms": 0.17
+      "verifier_ms": 0.34
     },
     {
       "id": "T22",
@@ -1570,7 +1570,7 @@
         "error": "record codec error: cannot parse sijill proof JSON: missing field `bundle_hash` at line 1 column 16542"
       },
       "failures": [],
-      "verifier_ms": 0.59
+      "verifier_ms": 0.64
     },
     {
       "id": "T23",
@@ -1604,7 +1604,7 @@
         "error": "sijill proof verification failed: bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
       },
       "failures": [],
-      "verifier_ms": 0.43
+      "verifier_ms": 0.32
     },
     {
       "id": "T24",
@@ -1635,7 +1635,7 @@
         "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
       },
       "failures": [],
-      "verifier_ms": 2.87
+      "verifier_ms": 2.91
     }
   ],
   "mismatches": []

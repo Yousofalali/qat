@@ -2,7 +2,7 @@
 
 **What this page is:** a deliberately short register of claims the preview can support today, the exact evidence behind each, and claims it does **not** make. It is a source for launch copy, press, reviews and design-partner conversations. If a statement is not on this page or in `docs/CLAIMS.md` / `changes/unreleased/aegis.json`, do not put it in a headline.
 
-**As of:** 2026-12-27 · branch `feat/aegis-omega` · PR #83 · live Lens on fork Pages · preview release assets on fork
+**As of:** 2026-12-27 · v2.6.0 · `main` (merged from PR #83) · Lens at <https://yousofalali.github.io/qat/aegis.html> · release assets on `Yousofalali/qat`
 
 ## Claims that are supported
 
@@ -25,8 +25,7 @@
 | **QAT Probe finds a real canary leak in a vulnerable fixture and zero in a hardened fixture, with signed PoF.** | Implemented, tested | `cargo test -p qat-probe` 36 passed; `docs/PROBE.md`; sample finding | Local authorized fixtures; 18-case corpus; not a CVE/CNA, not a full scanner, no LLM judge, no proof of absence |
 | **QAT Oracle provides signed human escalation over MCP.** | Implemented, tested; local single-operator | `cargo test -p qat-oracle` 47 checks; `human.escalate_signed`; separate keys; expiry; offline verify | No quorum, stake, SLA, trusted time, hardware attestation or competence proof; private keys share OS user by default |
 | **Proof-carrying changelog gate passes on a clean-tree preview bundle.** | Verified, self-consistent | `docs/release-evidence/aegis-preview/`: 5/5 checks, 4/4 claims, gate PASS; `verify --check-source` exit 0 | Ephemeral demo key, not anchored; no L2/L3/L4; `aegis.tests` is the crate's own suite |
-| **The preview is publicly inspectable.** | Live | PR #83; profile PR #3; live Lens; fork pre-release with Windows assets and SHA256SUMS; research reports and launch drafts | The canonical upstream repo is `Yousofalali/qat`; upstream merge/settings/release need a Yousofalali-authenticated session |
-| **The research on Pliny/BT6/Fable 5 is primary-source-graded.** | Published | `research/11-pliny-liberation.md`; AWS/CSA/SecurityWeek/Reuters/CRS citations; contested claims marked | Fable 5 screenshots/leaks are contested; no primary X post capture; no endorsement by Pliny/BT6/Anthropic |
+| **The preview is publicly inspectable.** | Live | v2.6.0 release on `Yousofalali/qat`; Lens and docs on the canonical Pages site; research reports in the repository | Aegis is merged and released; it is still not independently audited |
 | **No evidence of deliberate Claude sabotage was found in the QAT audit.** | Finding | `research/07-sandbagging-audit.md` | The audit cannot prove a negative; it distinguishes over-caution and two real public overclaims from deliberate deception |
 
 ## What is not claimed
@@ -36,11 +35,10 @@
 - Not a CVE/CNA/severity authority; Probe PoF is not a vulnerability disclosure.
 - Not zero-knowledge, not hardware-attested, not TEE-backed, not quantum-resistant.
 - Not insured, not legal finality, no revenue/customers/SLA/design partners yet.
-- No endorsement, partnership or affiliation with Pliny, BT6, Anthropic, CSA, IETF or any lab.
+- No endorsement, partnership or affiliation with any lab, vendor or standards body.
 - No "unbreakable", "best", "#1", "world-class", "production-ready" or "enterprise-ready" claim.
 - No claim that all agent effects are covered, that composition is a signed proof, that a logged action cannot escape an unconfined or compromised host, or that metadata/xattrs are recorded.
-- Emails were read only for QAT feedback on 2026-12-27 in the `usufmalkawi@gmail.com` mailbox (Lekan Dennis and Jon Geater threads); no replies were sent. Findings: [`EMAIL_FEEDBACK.md`](EMAIL_FEEDBACK.md).
-- No claim that upstream `Yousofalali/qat` settings, main branch, release or Pages were changed; only fork surfaces were changed.
+- No claim of independent audit, production readiness or standards conformance.
 
 ## Where to verify
 
@@ -60,4 +58,4 @@ node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview 
 target/debug/qat.exe aegis compose examples/aegis-demo/allowed.aegis.json examples/aegis-demo/allowed.aegis.json
 ```
 
-Live: <https://gptdiamondsridge-gif.github.io/qat/aegis.html> · PR: <https://github.com/Yousofalali/qat/pull/83> · preview assets: <https://github.com/gptdiamondsridge-gif/qat/releases>
+Live: <https://yousofalali.github.io/qat/aegis.html> · PR: <https://github.com/Yousofalali/qat/pull/83> · preview assets: <https://github.com/Yousofalali/qat/releases>

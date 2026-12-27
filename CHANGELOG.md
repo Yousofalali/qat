@@ -9,6 +9,23 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.6.0] - 2026-12-27
+
+Proof-of-effect release: Aegis, Probe, Oracle, the browser Lens and the evidence engine, merged from PR #83. Aegis is a research preview and is not audited.
+
+- **Aegis (`qat aegis`)** — `run`, `demo`, `verify`, `compose`: a confined trial copy of the workspace, an observed file-effect diff, a declarative policy on those effects, optional commit with optimistic preconditions and rollback, and a signed `.aegis.json` bundle plus `.qat-proof`. `qat aegis verify` recomputes 14 checks offline. File-content effects only; the recorder is trusted; commit is not crash-atomic. See [docs/AEGIS.md](docs/AEGIS.md).
+- **Browser Lens** — `docs/aegis.html` replays a bundle, recomputes the receipt, tree roots, diff and policy verdict in WebCrypto, and verifies the Sijill proof in WASM. 40 tests; a companion verifier, not an audit.
+- **Probe (`qat-probe`)** — 18 deterministic cases against one local stdio MCP server; findings come from a canary-effect oracle or a cited protocol deviation; no LLM judge or severity score. 36 tests; built from source, not a release asset. [docs/PROBE.md](docs/PROBE.md)
+- **Oracle (`qat-oracle`)** — a signed escalation request and a separate signed operator decision bound to the exact action, scope and expiry; offline verification under pinned keys. 47 checks; local single-operator prototype; built from source, not a release asset. [docs/ORACLE.md](docs/ORACLE.md)
+- **Evidence engine** — `tools/evidence` turns named checks into signed verification receipts and renders a changelog only from verified claims. The committed bundle passes its checks and claims; ephemeral demo key, not anchored. [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
+- **Aegis HUD** — `qat aegis-hud --once|--json` is a local terminal readiness self-check (9 tests), not signed evidence.
+- **`qat proxy-http`** — Streamable-HTTP preview of the gate (5 end-to-end tests; no OAuth or SSE; read-only default policy).
+- **Integrations** — Python and Node guards for routed calls, a Python client, and sample framework adapters. Unpublished; framework wiring was not run against installed frameworks.
+- **Aegis evidence** — the Aegis tests, the evidence-tamper range (every case rejected, valid control accepted) and AEGIS-Bench v0 (all local scenarios) pass; two red-team regression scripts no longer reproduce. All self-measurement on one Windows host; no independent reproduction. See [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md).
+- **Claude Code live proof** — a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call, the canary and workspace stayed unchanged, and the proof verified offline. Wrapped MCP tools only.
+- **Documents** — README rewritten as a product page; [docs/releases/v2.6.0.md](docs/releases/v2.6.0.md) added; the docs index title and description now match the site; the Aegis claim ledger and guides point at `main` and the v2.6.0 release.
+- **Also in this tree (from 2.5.1)** — Base64-packed targets in text fields and search filters for key files are refused; `qat ledger append` requires `--evidence`; `qat scope check --exit-code` ends with 3 on DENY. See [2.5.1](#251---2026-12-27).
+
 ## [2.5.1] - 2026-12-27
 
 Faults found by trying every feature of the public 2.5.0 on 25 December 2026.

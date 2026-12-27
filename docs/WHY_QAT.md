@@ -52,7 +52,7 @@ A lab does not need to endorse QAT to use it: it can adopt the format, build an 
 
 What would make adoption explode is not a louder README. It is a stack of **low-friction reasons to adopt**:
 
-1. **A 60-second proof moment.** `qat aegis demo`, or the live [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html), where a visitor replays effects and tries to forge the proof in the browser.
+1. **A 60-second proof moment.** `qat aegis demo`, or the live [Proof Theatre](https://yousofalali.github.io/qat/aegis.html), where a visitor replays effects and tries to forge the proof in the browser.
 2. **One command to check evidence.** `qat aegis verify bundle.json` or `qat proof verify` on Windows/Linux/macOS; no account, no cloud.
 3. **One integration for tool ecosystems.** `qat wrap` / `qat proxy` / `qat proxy-http` in front of MCP servers; a Claude Code plugin + skill; MCP-native Oracle tools.
 4. **A CI primitive.** Verify evidence bundles and attach release receipts on every build; fail closed when a claim lacks a receipt. (A reusable GitHub Action and pinned CI key are roadmap items; the local evidence engine is in tree.)

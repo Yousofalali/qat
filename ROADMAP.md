@@ -1,13 +1,13 @@
 # QAT roadmap
 
-**Current release:** v2.5.1 · **Next:** v2.6 · **Then:** v3.0  
+**Current release:** v2.6.0 · **Next:** v2.7 · **Then:** v3.0  
 **Maintainer:** Yousof Al-Ali Al-Malkawi · **STEADYWRK** · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
 
 This is the public plan. An item is **shipped** only when it is in the tree with a command, test, or other receipt. Everything else is **planned · not claimed**. No dates are promised.
 
 Historical post-v1.0 notes stay in [docs/ROADMAP.md](docs/ROADMAP.md). Release facts stay in [CHANGELOG.md](CHANGELOG.md). Quantitative claims stay in [docs/CLAIMS.md](docs/CLAIMS.md).
 
-## Where QAT is now (v2.5.1)
+## Where QAT is now (v2.6.0)
 
 QAT is a local Agent Flight Recorder: signed default-deny scope, a tamper-evident ledger, deterministic replay, and an offline `.qat-proof`.
 
@@ -21,6 +21,7 @@ Shipped on the current line:
 - Framework adapters (source only): LangGraph, OpenAI Agents SDK, CrewAI
 - Capability kernel companions: escrow, exec, flow, quorum, immunity, commitment-based disclosure (`qat-zk` is not zero-knowledge)
 - Proof redaction, public-key pin, control mapping, conformance draft
+- Aegis proof-of-effect transactions (research preview): `qat aegis run` / `demo` / `verify` / `compose`, browser Lens, `qat-probe`, `qat-oracle`, and the evidence engine
 
 Known limits, still true:
 
@@ -56,7 +57,7 @@ Make QAT the recorder other runtimes can adopt without reading the whole tree.
 
 | Item | Status | What "done" requires |
 |---|---|---|
-| HTTP / Streamable HTTP MCP gate | Planned · not claimed | Scope-gated proxy, tests, threat-model update. Tracked in spirit by open HTTP proxy work; not shipped in v2.5.1 |
+| HTTP / Streamable HTTP MCP gate | Planned · not claimed | Scope-gated proxy, tests, threat-model update. Tracked in spirit by open HTTP proxy work; not shipped in v2.6.0 |
 | Published launchers (`qat-proxy` on npm and PyPI) | Planned · not claimed | Registry artefacts whose hashes match a GitHub release |
 | Independent verifier interop | Planned · not claimed | At least one non-Rust verifier passing the public conformance vectors |
 | Linux Ring-0 / BPF-LSM runtime receipt | Planned · not claimed | A real Linux host run; Windows advisory mode is not a substitute |

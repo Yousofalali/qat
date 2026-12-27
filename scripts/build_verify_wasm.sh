@@ -44,7 +44,13 @@ built_sha="$(sha256sum "$built" | cut -d' ' -f1)"
 built_bytes="$(wc -c < "$built" | tr -d ' ')"
 version="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')"
 
-if ! grep -q "qat-verify-wasm ${version}" <(strings -n 8 "$built"); then
+if command -v strings >/dev/null 2>&1; then
+  version_found="$(strings -n 8 "$built" | grep -Fq "qat-verify-wasm ${version}" && echo yes || echo no)"
+else
+  # Git Bash on Windows may not ship binutils' strings; grep -a reads the binary.
+  version_found="$(grep -aFq "qat-verify-wasm ${version}" "$built" && echo yes || echo no)"
+fi
+if [ "$version_found" != "yes" ]; then
   echo "rebuilt wasm does not embed 'qat-verify-wasm ${version}' (workspace version); refusing" >&2
   exit 1
 fi

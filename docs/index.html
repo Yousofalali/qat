@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>QAT — Read the decision terrain</title>
-<meta name="description" content="Run the real QAT qat-brain T0 decision core (Rust → wasm32-wasip1) on four attack presets in the browser. Default-deny verdicts, gate traces and a session hash chain. No install, no server, no API key." />
+<title>QAT: a gate between your AI agent and its tools</title>
+<meta name="description" content="QAT is a local-first gate between an AI agent and its tools. Try the real deterministic T0 decision core in your browser: default-deny verdicts, reasons and a traceable decision hash. No install, no server, no API key." />
 <link rel="canonical" href="https://yousofalali.github.io/qat/" />
 <link rel="sitemap" type="application/xml" href="sitemap.xml" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="QAT — the open Agent Flight Recorder" />
-<meta property="og:title" content="QAT — Read the decision terrain" />
-<meta property="og:description" content="Try QAT's real deterministic agent-policy core in your browser. Explore default-deny decisions and inspect the reasoning." />
+<meta property="og:title" content="QAT: a gate between your AI agent and its tools" />
+<meta property="og:description" content="Try QAT's real deterministic agent-policy core in your browser. See default-deny verdicts and the reasons behind them, with no install, server or API key." />
 <meta property="og:url" content="https://yousofalali.github.io/qat/" />
 <meta property="og:image" content="https://yousofalali.github.io/qat/banner.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -19,7 +19,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "QAT Decision Terrain",
+  "name": "QAT: a gate between your AI agent and its tools",
   "description": "Browser playground for QAT's deterministic T0 agent-policy core.",
   "url": "https://yousofalali.github.io/qat/",
   "applicationCategory": "DeveloperApplication",
@@ -474,7 +474,7 @@ body.home .microbar { flex: 0 0 auto; }
   <div class="top-actions">
     <span class="local-pill"><i></i>LOCAL WASM</span>
     <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
-    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v2.5.1" rel="noopener">Release v2.5.1 ↗</a>
+    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v2.6.0" rel="noopener">Release v2.6.0 ↗</a>
     <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
     <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
   </div>
@@ -483,8 +483,8 @@ body.home .microbar { flex: 0 0 auto; }
 <main id="main" class="home-shell" tabindex="-1">
   <section class="home-copy" aria-labelledby="home-title">
     <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
-    <h1 id="home-title" class="reveal">Read the<br /><span class="outline">terrain.</span></h1>
-    <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose an intrusion — the envelope answers with a verdict, reasons, and a hash you can trace.</p>
+    <h1 id="home-title" class="reveal">The gate,<br /><span class="outline">in your browser.</span></h1>
+    <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose a tool call and the default-deny policy answers with a verdict, the reasons, and a decision hash you can trace.</p>
     <div class="preset-head">
       <span class="label">Attack presets</span>
       <span class="preset-count">04 vectors <span class="sep">/</span> live</span>
@@ -569,7 +569,7 @@ body.home .microbar { flex: 0 0 auto; }
     <a href="aegis-overview.html">Aegis overview</a>
     <a href="aegis.html">Aegis Lens</a>
     <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
-    <a href="https://github.com/Yousofalali/qat/releases/tag/v2.5.1" rel="noopener">v2.5.1</a>
+    <a href="https://github.com/Yousofalali/qat/releases/tag/v2.6.0" rel="noopener">v2.6.0</a>
     <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
   </span>
 </nav>
@@ -658,8 +658,8 @@ body.home .microbar { flex: 0 0 auto; }
       <button type="button" class="cmd-item" id="cmd-8" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat" data-keywords="source code github repo">
         <span class="cmd-kind">Link</span><span class="cmd-label">GitHub repository<small>Yousofalali/qat · source</small></span><span class="cmd-go" aria-hidden="true">↵</span>
       </button>
-      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases/tag/v2.5.1" data-keywords="release changelog">
-        <span class="cmd-kind">Link</span><span class="cmd-label">Release v2.5.1<small>Tagged release</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases/tag/v2.6.0" data-keywords="release changelog">
+        <span class="cmd-kind">Link</span><span class="cmd-label">Release v2.6.0<small>Tagged release</small></span><span class="cmd-go" aria-hidden="true">↵</span>
       </button>
       <button type="button" class="cmd-item" id="cmd-10" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://steadywrk.app/yousof" data-keywords="author profile">
         <span class="cmd-kind">Link</span><span class="cmd-label">/yousof<small>steadywrk.app/yousof</small></span><span class="cmd-go" aria-hidden="true">↵</span>

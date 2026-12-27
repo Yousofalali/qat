@@ -26,8 +26,8 @@ Pin a commit, not a moving branch or tag:
     public-key: ${{ vars.QAT_AEGIS_PUBLIC_KEY }}   # optional; pin out of band
 ```
 
-For the unmerged preview branch, reference the fork with a pinned commit, for
-example `gptdiamondsridge-gif/qat/.github/actions/qat-aegis-verify@<sha>`.
+Reference the canonical repository with a pinned full commit SHA, for
+example `Yousofalali/qat/.github/actions/qat-aegis-verify@<full-40-char-sha>`.
 See [`docs/GITHUB_ACTION.md`](../../../docs/GITHUB_ACTION.md) for the full
 usage and limits.
 

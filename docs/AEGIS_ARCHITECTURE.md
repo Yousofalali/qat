@@ -1,6 +1,6 @@
 # QAT Aegis — architecture of the proof-of-effect layer
 
-**Status:** working architecture, 2026-12-27 · **Implementation:** `qat-aegis`, `qat-oracle`, `qat-probe`, the browser Lens, the evidence engine and `qat proxy-http` are in this tree and tested on one Windows host; each is marked **in tree**, **prototype**, or **planned/not claimed**. Not independently audited.
+**Status:** working architecture, 2026-12-27 · **Implementation:** `qat-aegis`, `qat-oracle`, `qat-probe`, the browser Lens, the evidence engine and `qat proxy-http` are in v2.6.0 and tested on one Windows host; each is marked **in tree**, **prototype**, or **planned/not claimed**. Not independently audited.
 
 > **Intent is a claim. Effect is evidence.**
 
