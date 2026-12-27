@@ -13,6 +13,37 @@ external binary; Flutter BSD-3-Clause scaffold. See [../LICENSE](../LICENSE), [.
 **Status:** v1.0.0 claim surface = the recorder. Wider engines + HUD = QAT Labs Preview.
 Linux / Ring-0 **UNVERIFIED**. No formal audit.
 
+## Aegis preview (branch `feat/aegis-omega`; not in the v2.5.0 release)
+
+**One sentence:** QAT Aegis is an open, offline-verifiable proof-of-effect layer for autonomous agent actions: run the action in a bounded trial, observe the real effects, rule on them, commit or roll back, and let a stranger recompute the verdict.
+
+**Three weapons + one witness:**
+
+1. **Aegis** — confined trial, effect diff, declarative policy, optimistic commit, signed `.aegis.json` proof, native + browser verifier.
+2. **Probe** — deterministic MCP proof-of-finding with canary-effect oracle, minimization, redaction and signed PoF; not a CVE/CNA, not an LLM judge.
+3. **Oracle** — `human.escalate_signed` MCP tool; Ed25519 request/response with separate keys, expiry and offline verification; local single-operator prototype.
+4. **Lens** — Proof Theatre that recomputes the receipt roots, diff, policy and bindings in your browser and verifies Sijill in WASM; try to forge it.
+
+**Status:** hardened research preview. `cargo test -p qat-aegis` runs 35 tests on Windows; Lens 40 tests (including headless Chromium and Rust/JS differential); Oracle 47 checks; Probe 35 tests; evidence engine 56 tests; proxy-http 5 end-to-end tests + 128 CLI unit tests. Internal red-team report and remediation are public; residual limits include metadata effects and the non-Windows commit race.
+
+**Start here:**
+
+- [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Browser Lens](aegis.html)
+- [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [AI red-team evidence](AI_REDTEAM_EVIDENCE.md) · [Release evidence](RELEASE_EVIDENCE.md)
+- [Pliny the Liberator / Fable 5 research](../research/11-pliny-liberation.md) · [Repositories and market teardown](../research/10-repo-hunt.md)
+
+**Canonical entry points for AI readers:**
+
+```text
+qat aegis demo
+qat aegis verify <bundle.aegis.json> [--public-key <64-hex>]
+qat-oracle mcp --home <dir>
+qat-probe demo
+qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
+```
+
+**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, revenue, insurer partnership, or endorsement by Pliny/BT6/Anthropic. The Aegis draft is a personal draft, not an IETF submission.
+
 ## Canonical facts
 
 - **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`; tagline "Agents act. QAT proves."

@@ -28,6 +28,19 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 - [AGENT_FLIGHT_RECORDER](https://github.com/Yousofalali/qat/blob/main/docs/AGENT_FLIGHT_RECORDER.md): the category, the job, the design principle.
 - [ARCHITECTURE](https://github.com/Yousofalali/qat/blob/main/docs/ARCHITECTURE.md): crates, data flow, trust boundaries.
 
+## Aegis preview — proof of effect (branch, not yet in v2.5.0 release)
+
+> **Intent is a claim. Effect is evidence.** QAT Aegis turns a consequential agent action into an effect transaction: confined trial → observed file effects → declarative policy verdict → optimistic commit or rollback → signed, offline-verifiable proof → browser replay. It is a hardened research preview, not an independently audited production kernel.
+
+- [AEGIS](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS.md): user guide, flags, trust checks and honest limits.
+- [AEGIS_ARCHITECTURE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_ARCHITECTURE.md): the proof-of-effect stack, finality ladder, pack-hunt composition, claim receipts and Anthropic brief.
+- [Browser Lens](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis.html): standalone Proof Theatre; recomputes effects in WebCrypto + WASM; try to forge the proof in memory.
+- [ORACLE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/ORACLE.md): signed human finality over MCP (`human.escalate_signed`); local single-operator v0, no quorum/stake/SLA.
+- [PROBE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PROBE.md): deterministic MCP proof-of-finding with canary-effect oracle and redaction; no CVE/CNA or LLM judge.
+- [AI red-team evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AI_REDTEAM_EVIDENCE.md): design brief for reproducible claim receipts after the Fable 5 dispute; **not implemented**.
+- [Red-team report](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md) + [remediation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md): the first build had four critical Windows issues; all four reproduced exploits are blocked in the current tree, with residual risks declared.
+- [Release evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/RELEASE_EVIDENCE.md): signed proof-carrying changelog demo (5 checks, 4 claims; self-consistent ephemeral demo key).
+
 ## Benchmarks and data
 
 - [BENCHMARKS](https://github.com/Yousofalali/qat/blob/main/docs/BENCHMARKS.md): QAT Bench v0 — 12 deterministic tasks, metrics, baselines, caveats.

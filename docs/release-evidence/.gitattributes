@@ -1,0 +1,4 @@
+# Evidence bundles are hashed as exact bytes. Never convert line endings or
+# apply text filters to anything under docs/release-evidence/, or every digest
+# in MANIFEST.json / SHA256SUMS stops matching after a Windows checkout.
+* -text

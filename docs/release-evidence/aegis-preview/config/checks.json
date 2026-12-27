@@ -1,0 +1,122 @@
+{
+  "schema": "qat.evidence-checks.v1",
+  "release": {
+    "version": "aegis-preview",
+    "date": "2026-12-26",
+    "headline": "Aegis preview evidence (local demo, not a release).",
+    "linkPrefix": "docs/release-evidence/aegis-preview/",
+    "preview": true
+  },
+  "sourcePaths": [
+    "crates/qat-aegis/**",
+    "crates/qat-sandbox/**",
+    "crates/qat-cli/src/aegis.rs",
+    "examples/aegis-demo/**",
+    "Cargo.toml",
+    "Cargo.lock",
+    "verify/checks/aegis-preview.json",
+    "verify/policy.json",
+    "verify/waivers.json",
+    "changes/unreleased/aegis.json",
+    "tools/evidence/**"
+  ],
+  "checks": [
+    {
+      "id": "aegis.tests",
+      "title": "qat-aegis test suite",
+      "command": ["cargo", "test", "-p", "qat-aegis", "--locked"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 900,
+      "parser": "cargo-test",
+      "class": "deterministic",
+      "artifacts": [],
+      "limitations": [
+        "Runs the qat-aegis crate's own unit and integration tests on the local host in the debug profile; no independent reproduction.",
+        "Counts are re-derived from cargo's `test result:` summary lines; timings and compiler diagnostics are not claims."
+      ]
+    },
+    {
+      "id": "aegis.bundle.allowed",
+      "title": "Allowed Aegis bundle verification",
+      "command": ["target/debug/qat.exe", "aegis", "verify", "--json", "examples/aegis-demo/allowed.aegis.json"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 120,
+      "parser": "qat-aegis-verify-json",
+      "class": "deterministic",
+      "artifacts": [
+        "examples/aegis-demo/allowed.aegis.json",
+        "examples/aegis-demo/allowed.qat-proof"
+      ],
+      "limitations": [
+        "Verified by the local qat binary: it recomputes ledger signatures, tree roots, diff, policy and commit state; it is not an independent verifier.",
+        "The run has no key pin (`--public-key` absent), so the report says self-consistent (no key pin); the demo ledger key is not anchored."
+      ]
+    },
+    {
+      "id": "aegis.proof.allowed",
+      "title": "Allowed proof offline verification",
+      "command": ["target/debug/qat.exe", "proof", "verify", "examples/aegis-demo/allowed.qat-proof"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 120,
+      "parser": "qat-proof-verify-json",
+      "class": "deterministic",
+      "artifacts": ["examples/aegis-demo/allowed.qat-proof"],
+      "limitations": [
+        "Run without `--public-key`: qat reports the proof as unchanged since signing across the embedded ledger key but does not establish who signed it.",
+        "qat's own trust note adds that freshness and completeness are not proven by `qat proof verify`."
+      ]
+    },
+    {
+      "id": "aegis.bundle.blocked",
+      "title": "Blocked Aegis bundle verification",
+      "command": ["target/debug/qat.exe", "aegis", "verify", "--json", "examples/aegis-demo/blocked.aegis.json"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 120,
+      "parser": "qat-aegis-verify-json",
+      "class": "deterministic",
+      "artifacts": [
+        "examples/aegis-demo/blocked.aegis.json",
+        "examples/aegis-demo/blocked.qat-proof"
+      ],
+      "limitations": [
+        "Verified by the local qat binary in self-consistent mode (no key pin); the demo ledger key is not anchored.",
+        "The bundle records a demo transaction whose write was blocked before apply (not committed); it does not prove Aegis behaviour on other inputs."
+      ]
+    },
+    {
+      "id": "aegis.proof.blocked",
+      "title": "Blocked proof offline verification",
+      "command": ["target/debug/qat.exe", "proof", "verify", "examples/aegis-demo/blocked.qat-proof"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 120,
+      "parser": "qat-proof-verify-json",
+      "class": "deterministic",
+      "artifacts": ["examples/aegis-demo/blocked.qat-proof"],
+      "limitations": [
+        "Run without `--public-key`: qat reports the proof as unchanged since signing across the embedded ledger key but does not establish who signed it."
+      ]
+    }
+  ],
+  "environment": {
+    "tools": [
+      {
+        "name": "qat",
+        "versionCommand": ["target/debug/qat.exe", "--version"],
+        "digestPath": "target/debug/qat.exe"
+      },
+      {
+        "name": "cargo",
+        "versionCommand": ["cargo", "--version"]
+      },
+      {
+        "name": "rustc",
+        "versionCommand": ["rustc", "--version"]
+      }
+    ]
+  }
+}

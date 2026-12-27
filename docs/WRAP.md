@@ -2,9 +2,12 @@
 
 `qat wrap` finds MCP servers already configured in common agent clients and
 rewrites each chosen **stdio** server so the client launches `qat proxy`
-instead of the original command. Each rewritten server gets its own
-`--proof-out` path. The original file bytes are saved beside the file, and
-`qat wrap --undo` takes the change out again (see [Backup and undo](#backup-and-undo)).
+instead of the original command. A plain **Streamable HTTP** entry (`url`)
+is rewritten to a stdio command that runs `qat proxy-http --url <url>`, so
+the client launches the same gate for a remote server. Each rewritten server
+gets its own `--proof-out` path. The original file bytes are saved beside the
+file, and `qat wrap --undo` takes the change out again (see
+[Backup and undo](#backup-and-undo)).
 
 This is a configuration rewrite. It is not a sandbox, and it does not see
 tools the client runs itself. The shell of Claude Code or Cursor, for
@@ -48,6 +51,35 @@ The proof file name ends with a short hash of the client, scope, and server
 name, so two names that sanitize to the same text still get different paths.
 A later session of the same server overwrites that proof file. Copy the proof
 if you need to keep it.
+
+### Streamable HTTP entries
+
+A remote entry made of a `url` and, optionally, `"type": "http"` is rewritten
+to:
+
+```text
+<absolute path to this qat binary> proxy-http --url <url> --auto-scope --workspace <workspace> --home <qat home> --proof-out <qat home>/wrap-proofs/<client>-<scope>-<server>-<hash>.qat-proof
+```
+
+The client now launches a local command instead of opening the URL itself.
+The gate judges each `tools/call` before anything is POSTed to that URL; a
+blocked call is answered with JSON-RPC `-32001` and never reaches the server.
+See [HTTP_PROXY.md](HTTP_PROXY.md) for what the transport does and does not do.
+
+Only entries that carry `url` and an optional `"type": "http"` are rewritten.
+An entry with `headers`, OAuth, or any other client setting is left unchanged:
+those settings are not copied into the command, so rewriting would drop
+authentication or change what the client means. Wrap such a server by hand
+with `qat proxy-http --url <url> --header 'Name: Value' ...` if it needs no
+interactive OAuth. `httpUrl`, `serverUrl`, `sse` and WebSocket entries are
+left unchanged as well.
+
+Where an entry has a `type`, the client's stdio type replaces it: `stdio` for
+Claude Code and VS Code, `local` for GitHub Copilot. Entries without a `type`
+stay without one. On other clients, an entry that carries a `type` is left
+unchanged for a manual wrap; an entry with a bare `url` is still wrapped.
+Undo restores `url` and `type: "http"` when the client changed the file after
+wrap.
 
 ## Allow an address on the internet
 
@@ -100,8 +132,14 @@ Claude Desktop remote connectors are added in the Claude UI, not in
 
 ## What is left unchanged
 
-- HTTP, SSE and WebSocket entries (`url`, `httpUrl`, or a remote `type`).
-  They are listed by `--list` and skipped by wrap.
+- SSE and WebSocket entries (`httpUrl`, `serverUrl`, `sse`, WebSocket), and
+  HTTP entries with headers, OAuth or any setting besides `url` and
+  `"type": "http"`. They are listed by `--list` and skipped by wrap, with the
+  reason printed.
+- An HTTP entry that carries a `type` on a client other than Claude Code,
+  VS Code and GitHub Copilot. Those clients' stdio type is not set here, so
+  the entry is left for a manual wrap. An entry with a bare `url` is still
+  wrapped.
 - Codex `~/.codex/config.toml` and project `.codex/config.toml`.
 - JetBrains IDE MCP settings.
 - Windsurf / Devin `mcp_config.json`.
@@ -120,6 +158,11 @@ leaves every later change in place. Then it deletes the backup and the manifest.
 A file that cannot be read as JSON is left alone, with a note, and undo can be
 run again.
 
+For an HTTP entry, taking back the wrapped entry means removing `command` and
+`args` and putting the `url` back (and `type: "http"` when wrap replaced a
+type). A command you wrote yourself, including your own `qat proxy-http`, is
+not touched.
+
 JSONC comments and trailing commas are accepted when reading VS Code
 `mcp.json`. The rewritten file is ordinary JSON, so comments are not kept.
 Undo brings them back with the original bytes. If the file changed in between,
@@ -136,3 +179,6 @@ the comments cannot be put back; the backup is then kept and undo says where.
   written into the config.
 - Built-in client tools, shell tools, and MCP servers that were not rewritten
   stay outside `qat proxy`.
+- A wrapped HTTP entry runs `qat proxy-http` over stdio. A client that can
+  only be configured with a URL is not wrapped, and OAuth flows that the
+  client used to run for a remote server are not carried over.

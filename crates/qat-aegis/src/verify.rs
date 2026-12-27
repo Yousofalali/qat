@@ -1,0 +1,565 @@
+//! Offline verification of Aegis effect bundles.
+//!
+//! Verification is deliberately layered:
+//! 1. the Sijill ledger proof (Ed25519 + BLAKE3 + SHA-256 + hash chain);
+//! 2. the signed transaction node binds the receipt;
+//! 3. SHA-256 effect and tree roots are recomputed from the receipt and
+//!    manifests;
+//! 4. the tree diff is recomputed and compared with the receipt;
+//! 5. the effect policy verdict is recomputed from the receipt's policy;
+//! 6. commit-state consistency is checked.
+//!
+//! Preview strings and command output are signed display hints: they are
+//! covered by the receipt id and the ledger signature, but they cannot be
+//! re-derived from tree hashes alone.
+
+use qat_ledger::NodeKind;
+use serde_json::Value;
+
+use crate::crypto::canonical_json;
+use crate::receipt::{
+    effect_root, evaluate_effects_with_case, AegisVerifyReport, CommitStatus, DecisionOutcome,
+    EffectBundle, VerifyCheck, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA, EFFECT_NODE_SCHEMA,
+    RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
+};
+use crate::snapshot::{diff, EffectKind};
+
+/// Verify a self-contained effect bundle.
+///
+/// When `expected_public_key` is supplied, the ledger key is pinned. Without a
+/// pin, the report explicitly says `self-consistent`: the proof is internally
+/// valid and the embedded key signed it, but the key's identity is unproven.
+pub fn verify_bundle(
+    bundle: &EffectBundle,
+    expected_public_key: Option<&str>,
+) -> AegisVerifyReport {
+    let mut checks: Vec<VerifyCheck> = Vec::new();
+    let mut issues: Vec<String> = Vec::new();
+    let pinned = expected_public_key.is_some();
+    let verification_mode = if pinned { "pinned" } else { "self-consistent" };
+
+    let proof_result = match expected_public_key {
+        Some(key) => bundle.proof.verify_with_public_key(key.trim()),
+        None => bundle.proof.verify(),
+    };
+    let proof_ok = proof_result.is_ok();
+    let proof_detail = match &proof_result {
+        Ok(()) => format!(
+            "Sijill verifies: {} record(s), head {}, key {}",
+            bundle.proof.snapshot.records.len(),
+            bundle.proof.snapshot.head,
+            bundle.proof.ledger_public_key
+        ),
+        Err(error) => format!("Sijill verification failed: {error}"),
+    };
+    push(&mut checks, &mut issues, "proof", proof_ok, proof_detail);
+    let key_matches = bundle.ledger.public_key == bundle.proof.ledger_public_key;
+    push(
+        &mut checks,
+        &mut issues,
+        "ledger-public-key",
+        key_matches,
+        if key_matches {
+            "bundle ledger public key matches the signed proof".to_string()
+        } else {
+            "bundle ledger public key does not match the signed proof".to_string()
+        },
+    );
+
+    let schema_ok = bundle.schema == BUNDLE_SCHEMA && bundle.receipt.schema == RECEIPT_SCHEMA;
+    push(
+        &mut checks,
+        &mut issues,
+        "schemas",
+        schema_ok,
+        format!(
+            "bundle schema {:?}, receipt schema {:?}",
+            bundle.schema, bundle.receipt.schema
+        ),
+    );
+
+    let receipt_id = bundle.receipt.id.clone();
+    let mut receipt_id_ok = false;
+    let mut receipt_id_detail = "receipt has no id".to_string();
+    if receipt_id.is_some() {
+        match bundle.receipt.compute_id() {
+            Ok(computed) => {
+                receipt_id_ok = receipt_id.as_deref() == Some(computed.as_str());
+                receipt_id_detail = if receipt_id_ok {
+                    format!("receipt id recomputes: {computed}")
+                } else {
+                    format!(
+                        "receipt id mismatch: recorded {:?}, recomputed {computed}",
+                        receipt_id
+                    )
+                };
+            }
+            Err(error) => receipt_id_detail = format!("receipt id could not be computed: {error}"),
+        }
+    }
+    push(
+        &mut checks,
+        &mut issues,
+        "receipt-id",
+        receipt_id_ok,
+        receipt_id_detail,
+    );
+
+    let before_root = bundle.tree_before.root_hash();
+    let after_root = bundle.tree_after.root_hash();
+    let tree_ok = match (&before_root, &after_root) {
+        (Ok(before), Ok(after)) => {
+            *before == bundle.receipt.before_root && *after == bundle.receipt.after_root
+        }
+        _ => false,
+    };
+    let tree_detail = match (&before_root, &after_root) {
+        (Ok(before), Ok(after)) => format!(
+            "before {} ({} files), after {} ({} files)",
+            if *before == bundle.receipt.before_root {
+                "matches"
+            } else {
+                "MISMATCH"
+            },
+            bundle.tree_before.file_count,
+            if *after == bundle.receipt.after_root {
+                "matches"
+            } else {
+                "MISMATCH"
+            },
+            bundle.tree_after.file_count
+        ),
+        (Err(error), _) | (_, Err(error)) => format!("tree root error: {error}"),
+    };
+    push(&mut checks, &mut issues, "tree-roots", tree_ok, tree_detail);
+
+    let tree_diff = diff(&bundle.tree_before, &bundle.tree_after);
+    let mut diff_ok = tree_diff.len() == bundle.receipt.effects.len();
+    if diff_ok {
+        for (observed, signed) in tree_diff.iter().zip(bundle.receipt.effects.iter()) {
+            if observed.kind != signed.kind
+                || observed.path != signed.path
+                || observed.before != signed.before
+                || observed.after != signed.after
+                || observed.bytes_changed != signed.bytes_changed
+            {
+                diff_ok = false;
+                break;
+            }
+        }
+    }
+    push(
+        &mut checks,
+        &mut issues,
+        "effect-diff",
+        diff_ok,
+        if diff_ok {
+            format!(
+                "{} effect(s) recomputed from the trees and match the signed receipt",
+                tree_diff.len()
+            )
+        } else {
+            format!(
+                "tree diff ({} effect(s)) does not match receipt effects ({})",
+                tree_diff.len(),
+                bundle.receipt.effects.len()
+            )
+        },
+    );
+
+    let policy_hash = bundle.receipt.policy.hash();
+    let policy_hash_ok = match &policy_hash {
+        Ok(hash) => *hash == bundle.receipt.policy_hash,
+        Err(_) => false,
+    };
+    push(
+        &mut checks,
+        &mut issues,
+        "policy-hash",
+        policy_hash_ok,
+        match &policy_hash {
+            Ok(hash) if *hash == bundle.receipt.policy_hash => {
+                format!("policy hash recomputes: {hash}")
+            }
+            Ok(hash) => format!(
+                "policy hash mismatch: receipt {}, recomputed {hash}",
+                bundle.receipt.policy_hash
+            ),
+            Err(error) => format!("policy hash error: {error}"),
+        },
+    );
+
+    let mut reevaluated = bundle.receipt.effects.clone();
+    for effect in reevaluated.iter_mut() {
+        effect.allowed = false;
+        effect.reasons.clear();
+    }
+    let case_insensitive = bundle
+        .receipt
+        .confinement
+        .backend
+        .to_ascii_lowercase()
+        .starts_with("windows");
+    let recomputed_decision = evaluate_effects_with_case(
+        &bundle.receipt.policy,
+        &mut reevaluated,
+        &bundle.receipt.execution,
+        case_insensitive,
+    );
+    let verdict_ok = recomputed_decision == bundle.receipt.decision
+        && reevaluated.len() == bundle.receipt.effects.len()
+        && reevaluated
+            .iter()
+            .zip(bundle.receipt.effects.iter())
+            .all(|(recomputed, signed)| {
+                recomputed.allowed == signed.allowed && recomputed.reasons == signed.reasons
+            });
+    push(
+        &mut checks,
+        &mut issues,
+        "policy-verdict",
+        verdict_ok,
+        if verdict_ok {
+            format!(
+                "policy verdict recomputes: {:?} {:?}",
+                recomputed_decision.outcome, recomputed_decision.reasons
+            )
+        } else {
+            format!(
+                "policy verdict mismatch: receipt {:?} {:?}, recomputed {:?} {:?}",
+                bundle.receipt.decision.outcome,
+                bundle.receipt.decision.reasons,
+                recomputed_decision.outcome,
+                recomputed_decision.reasons
+            )
+        },
+    );
+
+    let effect_root_result = effect_root(&bundle.receipt.effects);
+    let effect_root_ok = match &effect_root_result {
+        Ok(root) => *root == bundle.receipt.effect_root,
+        Err(_) => false,
+    };
+    push(
+        &mut checks,
+        &mut issues,
+        "effect-root",
+        effect_root_ok,
+        match &effect_root_result {
+            Ok(root) if *root == bundle.receipt.effect_root => {
+                format!("effect root recomputes: {root}")
+            }
+            Ok(root) => format!(
+                "effect root mismatch: receipt {}, recomputed {root}",
+                bundle.receipt.effect_root
+            ),
+            Err(error) => format!("effect root error: {error}"),
+        },
+    );
+
+    let nodes = &bundle.proof.snapshot.nodes;
+    let effect_nodes_ok = verify_effect_nodes(bundle, nodes);
+    push(
+        &mut checks,
+        &mut issues,
+        "effect-nodes",
+        effect_nodes_ok,
+        if effect_nodes_ok {
+            format!(
+                "{} effect node(s) are signed and bind the receipt",
+                bundle.ledger.effect_node_ids.len()
+            )
+        } else {
+            "one or more effect nodes are missing or do not match the receipt".to_string()
+        },
+    );
+    let transaction_ok = verify_transaction_node(bundle, nodes);
+    push(
+        &mut checks,
+        &mut issues,
+        "transaction-node",
+        transaction_ok,
+        if transaction_ok {
+            "signed transaction node embeds the exact receipt and effect parents".to_string()
+        } else {
+            "transaction node is missing or does not bind the exact receipt".to_string()
+        },
+    );
+    let decision_ok = verify_decision_node(bundle, nodes);
+    push(
+        &mut checks,
+        &mut issues,
+        "decision-node",
+        decision_ok,
+        if decision_ok {
+            "signed decision node matches the receipt verdict and policy hash".to_string()
+        } else {
+            "decision node is missing or does not match the receipt verdict".to_string()
+        },
+    );
+
+    let anchors_ok = bundle.ledger.proof_head == bundle.proof.snapshot.head
+        && bundle.ledger.proof_head == bundle.ledger.decision_node_id
+        && nodes.contains_key(&bundle.ledger.decision_node_id)
+        && nodes.contains_key(&bundle.ledger.transaction_node_id);
+    push(
+        &mut checks,
+        &mut issues,
+        "ledger-anchors",
+        anchors_ok,
+        if anchors_ok {
+            "signed proof head is the decision node and contains the transaction".to_string()
+        } else {
+            "proof head, decision node id and transaction anchors disagree".to_string()
+        },
+    );
+
+    let (commit_ok, commit_detail) = verify_commit_record(bundle);
+    push(
+        &mut checks,
+        &mut issues,
+        "commit-consistency",
+        commit_ok,
+        commit_detail,
+    );
+
+    let valid = checks.iter().all(|check| check.ok);
+    AegisVerifyReport {
+        schema: VERIFY_REPORT_SCHEMA.to_string(),
+        valid,
+        receipt_id,
+        proof_head: Some(bundle.proof.snapshot.head.clone()),
+        key_pinned: pinned,
+        verification_mode: verification_mode.to_string(),
+        checks,
+        issues,
+    }
+}
+
+fn push(
+    checks: &mut Vec<VerifyCheck>,
+    issues: &mut Vec<String>,
+    id: &str,
+    ok: bool,
+    detail: String,
+) {
+    if !ok {
+        issues.push(format!("{id}: {detail}"));
+    }
+    checks.push(VerifyCheck {
+        id: id.to_string(),
+        ok,
+        detail,
+    });
+}
+
+fn verify_effect_nodes(
+    bundle: &EffectBundle,
+    nodes: &std::collections::BTreeMap<String, qat_ledger::LedgerNode>,
+) -> bool {
+    if bundle.ledger.effect_node_ids.len() != bundle.receipt.effects.len() {
+        return false;
+    }
+    let receipt_id = bundle.receipt.id.as_deref().unwrap_or("");
+    for (index, (node_id, effect)) in bundle
+        .ledger
+        .effect_node_ids
+        .iter()
+        .zip(bundle.receipt.effects.iter())
+        .enumerate()
+    {
+        let Some(node) = nodes.get(node_id) else {
+            return false;
+        };
+        if node.kind != NodeKind::Patch
+            || !node.parents.is_empty()
+            || attr_str(node, "schema") != Some(EFFECT_NODE_SCHEMA)
+            || attr_str(node, "tx_id") != Some(receipt_id)
+            || node.attributes.get("index") != Some(&serde_json::json!(index))
+            || node.attributes.get("effect")
+                != Some(&serde_json::to_value(effect).unwrap_or(Value::Null))
+        {
+            return false;
+        }
+    }
+    true
+}
+
+fn verify_transaction_node(
+    bundle: &EffectBundle,
+    nodes: &std::collections::BTreeMap<String, qat_ledger::LedgerNode>,
+) -> bool {
+    let Some(node) = nodes.get(&bundle.ledger.transaction_node_id) else {
+        return false;
+    };
+    if node.kind != NodeKind::SkillArtifact {
+        return false;
+    }
+    if attr_str(node, "schema") != Some(TRANSACTION_NODE_SCHEMA) {
+        return false;
+    }
+    let receipt_id = bundle.receipt.id.as_deref().unwrap_or("");
+    if attr_str(node, "receipt_id") != Some(receipt_id) {
+        return false;
+    }
+    if node.attributes.get("receipt")
+        != Some(&serde_json::to_value(&bundle.receipt).unwrap_or(Value::Null))
+    {
+        return false;
+    }
+    let effect_ids = match node.attributes.get("effect_node_ids") {
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| item.as_str().map(|s| s.to_string()))
+            .collect::<Option<Vec<_>>>(),
+        _ => None,
+    };
+    if effect_ids.as_deref() != Some(bundle.ledger.effect_node_ids.as_slice()) {
+        return false;
+    }
+    node.parents == bundle.ledger.effect_node_ids
+}
+
+fn verify_decision_node(
+    bundle: &EffectBundle,
+    nodes: &std::collections::BTreeMap<String, qat_ledger::LedgerNode>,
+) -> bool {
+    let Some(node) = nodes.get(&bundle.ledger.decision_node_id) else {
+        return false;
+    };
+    if node.kind != NodeKind::SkillArtifact {
+        return false;
+    }
+    if attr_str(node, "schema") != Some(DECISION_NODE_SCHEMA) {
+        return false;
+    }
+    let receipt_id = bundle.receipt.id.as_deref().unwrap_or("");
+    if attr_str(node, "receipt_id") != Some(receipt_id) {
+        return false;
+    }
+    if node.attributes.get("outcome")
+        != Some(&serde_json::to_value(bundle.receipt.decision.outcome).unwrap_or(Value::Null))
+        || node.attributes.get("reasons")
+            != Some(&serde_json::json!(bundle.receipt.decision.reasons))
+        || attr_str(node, "policy_hash") != Some(bundle.receipt.policy_hash.as_str())
+        || node.attributes.get("commit_status")
+            != Some(&serde_json::to_value(bundle.receipt.commit.status).unwrap_or(Value::Null))
+    {
+        return false;
+    }
+    node.parents.len() == 1 && node.parents[0] == bundle.ledger.transaction_node_id
+}
+
+fn verify_commit_record(bundle: &EffectBundle) -> (bool, String) {
+    let receipt = &bundle.receipt;
+    let decision = receipt.decision.outcome;
+    let commit = &receipt.commit;
+    let expected_written = receipt
+        .effects
+        .iter()
+        .filter(|effect| matches!(effect.kind, EffectKind::Created | EffectKind::Modified))
+        .count();
+    let expected_deleted = receipt
+        .effects
+        .iter()
+        .filter(|effect| effect.kind == EffectKind::Deleted)
+        .count();
+    let mut ok = true;
+    let mut problems: Vec<String> = Vec::new();
+    if !receipt.confinement.enforced {
+        ok = false;
+        problems.push(
+            "transaction was not OS-confined (confinement.enforced=false); Aegis only verifies confined trials"
+                .into(),
+        );
+    }
+    let status_allowed = matches!(
+        (commit.requested, decision, commit.status),
+        (false, DecisionOutcome::Allow, CommitStatus::DryRun)
+            | (false, DecisionOutcome::Block, CommitStatus::Blocked)
+            | (true, DecisionOutcome::Block, CommitStatus::RolledBack)
+            | (
+                true,
+                DecisionOutcome::Allow,
+                CommitStatus::Committed | CommitStatus::Failed
+            )
+    );
+    if !status_allowed {
+        ok = false;
+        problems.push(format!(
+            "status {:?} is invalid for requested={} outcome={:?}",
+            commit.status, commit.requested, decision
+        ));
+    }
+    match commit.status {
+        CommitStatus::Committed => {
+            if commit.post_matches_after != Some(true) {
+                ok = false;
+                problems.push("committed transaction did not verify its post-commit tree".into());
+            }
+            if commit.post_root.as_deref() != Some(receipt.after_root.as_str()) {
+                ok = false;
+                problems.push("committed post root does not equal the signed after root".into());
+            }
+            if commit.files_written != expected_written || commit.files_deleted != expected_deleted
+            {
+                ok = false;
+                problems.push("committed file counts do not match the effects".into());
+            }
+            if commit.error.is_some() {
+                ok = false;
+                problems.push("committed transaction carries an error".into());
+            }
+        }
+        CommitStatus::Failed => {
+            if commit.error.is_none() {
+                ok = false;
+                problems.push("failed commit has no error".into());
+            }
+            if commit
+                .error
+                .as_deref()
+                .map(|error| error.contains("rollback was incomplete"))
+                .unwrap_or(false)
+            {
+                ok = false;
+                problems.push(
+                    "rollback was incomplete; the workspace may be partially changed and this receipt is not a valid success or safe-failure record"
+                        .into(),
+                );
+            }
+        }
+        CommitStatus::DryRun | CommitStatus::Blocked | CommitStatus::RolledBack => {
+            if commit.files_written != 0 || commit.files_deleted != 0 {
+                ok = false;
+                problems.push("non-committing transaction reports changed files".into());
+            }
+            if commit.post_root.is_some() || commit.error.is_some() {
+                ok = false;
+                problems.push("non-committing transaction carries commit output".into());
+            }
+        }
+    }
+    if ok {
+        (
+            true,
+            format!(
+                "commit state {:?} is consistent with outcome {:?} ({} written, {} deleted)",
+                commit.status, decision, commit.files_written, commit.files_deleted
+            ),
+        )
+    } else {
+        (false, problems.join("; "))
+    }
+}
+
+fn attr_str<'a>(node: &'a qat_ledger::LedgerNode, key: &str) -> Option<&'a str> {
+    node.attributes.get(key).and_then(Value::as_str)
+}
+
+/// Serialize a verify report as canonical-ish pretty JSON. Convenience for
+/// callers that want a stable file artifact.
+pub fn report_json(report: &AegisVerifyReport) -> Result<String, crate::AegisError> {
+    let _ = canonical_json(report)?;
+    Ok(serde_json::to_string_pretty(report)?)
+}

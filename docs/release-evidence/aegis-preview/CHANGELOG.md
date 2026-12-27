@@ -1,0 +1,20 @@
+## [aegis-preview] - 2026-12-26
+
+**Aegis preview evidence (local demo, not a release).** Every number below re-derives from a signed receipt; claims that could not be verified are listed under *Not claimed*.
+
+### Added
+
+- **Aegis test suite** — `cargo test -p qat-aegis --locked` ran 35 tests on Windows: 35 passed, 0 failed, 0 ignored. Evidence: [QATREL-2026-12-26-001 · L1](docs/release-evidence/aegis-preview/README.md#qatrel-2026-12-26-001) · [receipt](docs/release-evidence/aegis-preview/receipts/aegis.tests.json)
+- **Allowed transaction verification** — `qat aegis verify` reports the allowed `.aegis.json` bundle VALID after recomputing its proof, tree roots, effect diff, policy verdict and commit state: 14 checks passed, 0 failed, in self-consistent mode (no key pin). Evidence: [QATREL-2026-12-26-002 · L1](docs/release-evidence/aegis-preview/README.md#qatrel-2026-12-26-002) · [receipt](docs/release-evidence/aegis-preview/receipts/aegis.bundle.allowed.json)
+- **Allowed proof verification** — `qat proof verify` confirms the allowed `.qat-proof` is unchanged since signing across 4 ledger records; the ledger key is not pinned. Evidence: [QATREL-2026-12-26-003 · L1](docs/release-evidence/aegis-preview/README.md#qatrel-2026-12-26-003) · [receipt](docs/release-evidence/aegis-preview/receipts/aegis.proof.allowed.json)
+- **Blocked transaction rollback** — `qat aegis verify` reports the blocked `.aegis.json` bundle VALID: 14 checks passed, 0 failed, with outcome Block and commit state RolledBack (blocked before apply; the disallowed write was not committed). Evidence: [QATREL-2026-12-26-004 · L1](docs/release-evidence/aegis-preview/README.md#qatrel-2026-12-26-004) · [receipt](docs/release-evidence/aegis-preview/receipts/aegis.bundle.blocked.json)
+
+### Not claimed in this preview
+
+- No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.
+- No independent reproduction (L2) is claimed: every check ran once on one Windows host against an uncommitted working tree.
+- The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
+- No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
+- The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-183159f19059d853`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.

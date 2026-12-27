@@ -8,8 +8,11 @@
 //!
 //! What this command does **not** do:
 //!
-//! * It does not wrap HTTP, SSE or WebSocket MCP entries. Those are listed
-//!   and left unchanged. The HTTP gate is a separate transport.
+//! * It wraps a plain Streamable HTTP entry (`url`, and optionally
+//!   `"type": "http"`) by turning it into a stdio `qat proxy-http --url ...`
+//!   command. Entries with headers, OAuth or any other setting stay as they
+//!   are, because those settings are not carried into the gate. SSE and
+//!   WebSocket entries are listed and left unchanged.
 //! * It does not rewrite Codex `config.toml`, JetBrains IDE settings, or
 //!   Claude Desktop connectors (remote servers added in the Claude UI).
 //! * It is not a sandbox. After wrap, only the rewritten MCP stdio servers
@@ -577,9 +580,12 @@ fn already_wrapped(entry: &Value) -> bool {
         .cloned()
         .unwrap_or_default();
     is_qat
-        && args
-            .iter()
-            .any(|arg| arg.as_str() == Some("proxy") || arg.as_str() == Some("mcp"))
+        && args.iter().any(|arg| {
+            matches!(
+                arg.as_str(),
+                Some("proxy") | Some("mcp") | Some("proxy-http")
+            )
+        })
 }
 
 fn apply_wrap(
@@ -661,30 +667,39 @@ fn apply_wrap(
                 ));
                 continue;
             }
-            if entry.get("command").and_then(Value::as_str).is_none() {
-                skipped.push(format!(
-                    "{} {} {} ({} is not a stdio server; left unchanged)",
-                    target.client,
-                    scope,
-                    name,
-                    entry
-                        .get("type")
-                        .and_then(Value::as_str)
-                        .unwrap_or("remote")
-                ));
+            let proof = proof_dir.join(proof_file_name(target.client, &scope, &name));
+            if entry.get("command").and_then(Value::as_str).is_some() {
+                wrap_stdio_entry(
+                    entry,
+                    &qat_bin_text,
+                    qat_home,
+                    &workspace,
+                    &proof,
+                    !args.deny_all,
+                )?;
+                rewritten.push(format!("{} {} {}", target.client, scope, name));
+                changed = true;
                 continue;
             }
-            let proof = proof_dir.join(proof_file_name(target.client, &scope, &name));
-            wrap_stdio_entry(
-                entry,
-                &qat_bin_text,
-                qat_home,
-                &workspace,
-                &proof,
-                !args.deny_all,
-            )?;
-            rewritten.push(format!("{} {} {}", target.client, scope, name));
-            changed = true;
+            match http_wrap_plan(target, entry) {
+                Ok(plan) => {
+                    wrap_http_entry(
+                        entry,
+                        &qat_bin_text,
+                        qat_home,
+                        &workspace,
+                        &proof,
+                        !args.deny_all,
+                        plan,
+                    )?;
+                    rewritten.push(format!("{} {} {}", target.client, scope, name));
+                    changed = true;
+                }
+                Err(reason) => skipped.push(format!(
+                    "{} {} {} ({reason}; left unchanged)",
+                    target.client, scope, name
+                )),
+            }
         }
         if !changed {
             continue;
@@ -730,10 +745,10 @@ fn apply_wrap(
     }
 
     if rewritten.is_empty() && skipped.is_empty() {
-        notes.push("no matching stdio MCP servers were found".to_string());
+        notes.push("no matching MCP servers were found".to_string());
     }
     notes.push(
-        "HTTP, SSE and WebSocket entries are left unchanged. Claude Desktop connectors, Codex config.toml and JetBrains settings are not rewritten."
+        "SSE and WebSocket entries, HTTP entries with headers, OAuth or extra settings, Claude Desktop connectors, Codex config.toml and JetBrains settings are not rewritten."
             .to_string(),
     );
     notes.push(
@@ -801,6 +816,166 @@ fn wrap_stdio_entry(
     // in the arguments after `--`; undo restores the backup or, when the file
     // was changed since, reads the command from there.
     Ok(())
+}
+
+/// What to change `type` to when a remote entry becomes a local command.
+#[derive(Debug, Clone, Copy)]
+struct HttpWrapPlan {
+    /// `None` when the entry had no `type`; otherwise the client's stdio type.
+    stdio_type: Option<&'static str>,
+}
+
+/// Decide whether a remote MCP entry is a plain Streamable HTTP server that
+/// wrap can rewrite into `qat proxy-http --url ...`.
+///
+/// Only `url` and an optional `"type": "http"` are accepted. A `headers`
+/// object, OAuth block or any other client setting is not carried into the
+/// gate, so such entries are left alone and the reason is reported. This keeps
+/// the rewrite lossless: undo can put the same `url` (and type) back.
+fn http_wrap_plan(
+    target: &ConfigTarget,
+    entry: &Value,
+) -> std::result::Result<HttpWrapPlan, String> {
+    let Some(object) = entry.as_object() else {
+        return Err("entry is not a JSON object".to_string());
+    };
+    if object.contains_key("httpUrl")
+        || object.contains_key("serverUrl")
+        || object.contains_key("wsUrl")
+    {
+        return Err("legacy SSE or WebSocket entry is not Streamable HTTP".to_string());
+    }
+    let Some(url) = object.get("url").and_then(Value::as_str) else {
+        return Err(format!(
+            "{} is not a stdio or Streamable HTTP server",
+            object
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("remote")
+        ));
+    };
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err("url is not http:// or https://".to_string());
+    }
+    if url.chars().any(|ch| ch.is_whitespace() || ch.is_control()) {
+        return Err("url contains whitespace or control characters".to_string());
+    }
+    let extra: Vec<&str> = object
+        .keys()
+        .map(String::as_str)
+        .filter(|key| *key != "url" && *key != "type")
+        .collect();
+    if !extra.is_empty() {
+        return Err(format!(
+            "has extra settings ({}) that qat proxy-http --url cannot carry; left for a manual wrap",
+            extra.join(", ")
+        ));
+    }
+    let stdio_type = match object.get("type").and_then(Value::as_str) {
+        None => None,
+        Some(kind) if kind.eq_ignore_ascii_case("http") => match target.client {
+            "claude-code" | "vscode" => Some("stdio"),
+            "copilot" => Some("local"),
+            _ => {
+                return Err(format!(
+                    "`{kind}` entry on {} has a client-specific type; left for a manual wrap",
+                    target.client
+                ))
+            }
+        },
+        Some(kind)
+            if kind.eq_ignore_ascii_case("sse")
+                || kind.eq_ignore_ascii_case("ws")
+                || kind.eq_ignore_ascii_case("websocket") =>
+        {
+            return Err(format!("{kind} is not Streamable HTTP"))
+        }
+        Some(kind) => return Err(format!("type `{kind}` is not Streamable HTTP")),
+    };
+    Ok(HttpWrapPlan { stdio_type })
+}
+
+/// Rewrite one plain Streamable HTTP entry so the client launches
+/// `qat proxy-http --url <url>` instead of opening the URL itself.
+fn wrap_http_entry(
+    entry: &mut Value,
+    qat_bin: &str,
+    qat_home: &Path,
+    workspace: &Path,
+    proof: &Path,
+    auto_scope: bool,
+    plan: HttpWrapPlan,
+) -> Result<()> {
+    let object = entry
+        .as_object_mut()
+        .ok_or_else(|| anyhow!("server entry is not a JSON object"))?;
+    let url = object
+        .get("url")
+        .and_then(Value::as_str)
+        .ok_or_else(|| anyhow!("HTTP server is missing url"))?
+        .to_string();
+    let mut args = vec![json!("proxy-http"), json!("--url"), json!(url)];
+    if auto_scope {
+        args.push(json!("--auto-scope"));
+    }
+    args.extend([
+        json!("--workspace"),
+        json!(workspace.display().to_string()),
+        json!("--home"),
+        json!(qat_home.display().to_string()),
+        json!("--proof-out"),
+        json!(proof.display().to_string()),
+    ]);
+    object.remove("url");
+    if let Some(stdio_type) = plan.stdio_type {
+        object.insert("type".to_string(), json!(stdio_type));
+    }
+    object.insert("command".to_string(), json!(qat_bin));
+    object.insert("args".to_string(), Value::Array(args));
+    Ok(())
+}
+
+/// Take back one entry that wrap rewrote from a Streamable HTTP `url` into
+/// `qat proxy-http --url ...`. Only entries whose `--proof-out` is under this
+/// QAT home's wrap-proofs directory are touched; a hand-written command stays.
+fn unwrap_http_entry(object: &mut serde_json::Map<String, Value>, proof_dir: &Path) -> bool {
+    let Some(args) = object.get("args").and_then(Value::as_array) else {
+        return false;
+    };
+    if args.first().and_then(Value::as_str) != Some("proxy-http") {
+        return false;
+    }
+    let value_of = |flag: &str| {
+        let index = args.iter().position(|arg| arg.as_str() == Some(flag))?;
+        args.get(index + 1).and_then(Value::as_str)
+    };
+    let Some(proof) = value_of("--proof-out") else {
+        return false;
+    };
+    if Path::new(proof).parent() != Some(proof_dir) {
+        return false;
+    }
+    let Some(url) = value_of("--url").map(ToOwned::to_owned) else {
+        return false;
+    };
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return false;
+    }
+    // Wrap never writes headers; an entry that has them is not ours.
+    if args.iter().any(|arg| arg.as_str() == Some("--header")) {
+        return false;
+    }
+    let typed = object
+        .get("type")
+        .and_then(Value::as_str)
+        .is_some_and(|kind| kind == "stdio" || kind == "local");
+    object.remove("command");
+    object.remove("args");
+    object.insert("url".to_string(), json!(url));
+    if typed {
+        object.insert("type".to_string(), json!("http"));
+    }
+    true
 }
 
 fn server_names(target: &ConfigTarget, value: &Value) -> Vec<(String, String)> {
@@ -970,6 +1145,9 @@ fn unwrap_entries(value: &mut Value, proof_dir: &Path) -> usize {
             .map(|item| unwrap_entries(item, proof_dir))
             .sum(),
         Value::Object(object) => {
+            if unwrap_http_entry(object, proof_dir) {
+                return 1;
+            }
             if let Some((command, args)) = original_command(object, proof_dir) {
                 object.insert("command".to_string(), command);
                 object.insert("args".to_string(), Value::Array(args));
@@ -1212,10 +1390,10 @@ fn print_report(report: &WrapReport) {
         }
         "apply" => {
             if report.rewritten.is_empty() {
-                println!("qat wrap: no stdio servers were rewritten.");
+                println!("qat wrap: no MCP servers were rewritten.");
             } else {
                 println!(
-                    "qat wrap: rewrote {} server(s) to run through qat proxy",
+                    "qat wrap: rewrote {} server(s) to run through qat",
                     report.rewritten.len()
                 );
                 for item in &report.rewritten {
@@ -1352,6 +1530,169 @@ mod tests {
     }
 
     #[test]
+    fn wraps_plain_streamable_http_entries_and_undo_restores_them() {
+        let root = temp_root("http-remote");
+        let home_cfg = root.join("home");
+        let workspace = root.join("work");
+        let qat_home = root.join("qat-home");
+        fs::create_dir_all(&workspace).unwrap();
+
+        let cursor = home_cfg.join(".cursor").join("mcp.json");
+        let cursor_original = r#"{
+  "mcpServers": {
+    "docs": { "url": "https://example.test/mcp" },
+    "authed": { "url": "https://example.test/authed", "headers": { "Authorization": "Bearer secret" } },
+    "legacy": { "type": "sse", "url": "https://example.test/sse" },
+    "sock": { "type": "websocket", "url": "https://example.test/ws" }
+  }
+}"#;
+        write(&cursor, cursor_original);
+        let claude_code = home_cfg.join(".claude.json");
+        write(
+            &claude_code,
+            r#"{
+  "numStartups": 4,
+  "mcpServers": {
+    "remote-cc": { "type": "http", "url": "https://example.test/cc" }
+  }
+}"#,
+        );
+        let vscode = workspace.join(".vscode").join("mcp.json");
+        write(
+            &vscode,
+            r#"{
+  "servers": {
+    "remote-vs": { "type": "http", "url": "https://example.test/vs" },
+    "local": { "type": "stdio", "command": "npx", "args": ["srv"] }
+  }
+}"#,
+        );
+        let copilot = home_cfg.join(".copilot").join("mcp-config.json");
+        write(
+            &copilot,
+            r#"{"mcpServers":{"remote-copilot":{"type":"http","url":"https://example.test/copilot"}}}"#,
+        );
+
+        let args = args_for(&home_cfg, &qat_home, &workspace, "linux");
+        let report = execute_wrap(&args).expect("wrap");
+        for name in ["docs", "remote-cc", "remote-vs", "remote-copilot"] {
+            assert!(
+                report.rewritten.iter().any(|item| item.ends_with(name)),
+                "missing rewrite for {name}: {report:?}"
+            );
+        }
+        for name in ["authed", "legacy", "sock"] {
+            assert!(
+                report.skipped.iter().any(|item| item.contains(name)),
+                "missing skip for {name}: {report:?}"
+            );
+        }
+
+        let cursor_after: Value =
+            serde_json::from_str(&fs::read_to_string(&cursor).unwrap()).unwrap();
+        let docs = &cursor_after["mcpServers"]["docs"];
+        assert_eq!(docs["command"], fixture_qat_bin_text());
+        assert_eq!(docs["args"][0], "proxy-http");
+        assert_eq!(docs["args"][1], "--url");
+        assert_eq!(docs["args"][2], "https://example.test/mcp");
+        assert!(docs["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|arg| arg == "--auto-scope"));
+        assert!(docs.get("url").is_none());
+        assert!(docs.get("type").is_none());
+        assert_eq!(
+            cursor_after["mcpServers"]["authed"]["url"],
+            "https://example.test/authed"
+        );
+        assert_eq!(
+            cursor_after["mcpServers"]["authed"]["headers"]["Authorization"],
+            "Bearer secret"
+        );
+        assert_eq!(cursor_after["mcpServers"]["legacy"]["type"], "sse");
+        assert_eq!(
+            cursor_after["mcpServers"]["legacy"]["url"],
+            "https://example.test/sse"
+        );
+        assert_eq!(
+            cursor_after["mcpServers"]["sock"]["url"],
+            "https://example.test/ws"
+        );
+
+        let claude_after: Value =
+            serde_json::from_str(&fs::read_to_string(&claude_code).unwrap()).unwrap();
+        assert_eq!(claude_after["numStartups"], 4);
+        assert_eq!(claude_after["mcpServers"]["remote-cc"]["type"], "stdio");
+        assert_eq!(
+            claude_after["mcpServers"]["remote-cc"]["command"],
+            fixture_qat_bin_text()
+        );
+        assert_eq!(
+            claude_after["mcpServers"]["remote-cc"]["args"][0],
+            "proxy-http"
+        );
+
+        let vscode_after: Value =
+            serde_json::from_str(&fs::read_to_string(&vscode).unwrap()).unwrap();
+        assert_eq!(vscode_after["servers"]["remote-vs"]["type"], "stdio");
+        assert_eq!(
+            vscode_after["servers"]["remote-vs"]["command"],
+            fixture_qat_bin_text()
+        );
+        assert_eq!(
+            vscode_after["servers"]["local"]["command"],
+            fixture_qat_bin_text()
+        );
+        assert_eq!(vscode_after["servers"]["local"]["type"], "stdio");
+
+        let copilot_after: Value =
+            serde_json::from_str(&fs::read_to_string(&copilot).unwrap()).unwrap();
+        assert_eq!(
+            copilot_after["mcpServers"]["remote-copilot"]["type"],
+            "local"
+        );
+        assert_eq!(
+            copilot_after["mcpServers"]["remote-copilot"]["command"],
+            fixture_qat_bin_text()
+        );
+
+        // A second wrap recognizes `qat proxy-http` as already wrapped.
+        let second = execute_wrap(&args).expect("second wrap");
+        assert!(second.rewritten.is_empty(), "{second:?}");
+        assert!(
+            second
+                .skipped
+                .iter()
+                .any(|item| item.contains("already wrapped")),
+            "{second:?}"
+        );
+
+        // The client edits the file after wrap; undo reconstructs the HTTP
+        // entry from the command line and keeps the later edit.
+        let mut edited: Value =
+            serde_json::from_str(&fs::read_to_string(&claude_code).unwrap()).unwrap();
+        edited["numStartups"] = json!(9);
+        write(&claude_code, &edited.to_string());
+        let mut undo = args.clone();
+        undo.undo = true;
+        let undone = execute_wrap(&undo).expect("undo");
+        assert!(!undone.restored.is_empty());
+        let restored: Value =
+            serde_json::from_str(&fs::read_to_string(&claude_code).unwrap()).unwrap();
+        assert_eq!(
+            restored,
+            json!({
+                "numStartups": 9,
+                "mcpServers": {"remote-cc": {"type": "http", "url": "https://example.test/cc"}}
+            })
+        );
+        // Files nobody touched after wrap get their exact original bytes back.
+        assert_eq!(fs::read_to_string(&cursor).unwrap(), cursor_original);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn wraps_stdio_servers_and_undo_restores_original_bytes() {
         let root = temp_root("roundtrip");
         let home_cfg = root.join("home");
@@ -1412,7 +1753,7 @@ mod tests {
             "{report:?}"
         );
         assert!(
-            report.skipped.iter().any(|item| item.contains("remote")),
+            report.rewritten.iter().any(|item| item.contains("remote")),
             "{report:?}"
         );
 
@@ -1432,9 +1773,16 @@ mod tests {
         assert!(args_list.contains(&"npx"));
         assert!(args_list.contains(&"server-filesystem"));
         assert_eq!(
-            wrapped["mcpServers"]["remote"]["url"],
+            wrapped["mcpServers"]["remote"]["command"],
+            fixture_qat_bin_text()
+        );
+        assert_eq!(wrapped["mcpServers"]["remote"]["args"][0], "proxy-http");
+        assert_eq!(wrapped["mcpServers"]["remote"]["args"][1], "--url");
+        assert_eq!(
+            wrapped["mcpServers"]["remote"]["args"][2],
             "https://example.test/mcp"
         );
+        assert!(wrapped["mcpServers"]["remote"].get("url").is_none());
         assert_eq!(wrapped["preferences"]["keep"], true);
         assert!(
             desktop
@@ -1630,7 +1978,7 @@ mod tests {
         let desktop = home_cfg.join(".cursor").join("mcp.json");
         write(
             &desktop,
-            r#"{"mcpServers":{"docs":{"command":"python","args":["s.py"]}}}"#,
+            r#"{"mcpServers":{"docs":{"command":"python","args":["s.py"]},"remote":{"url":"https://example.test/mcp"}}}"#,
         );
         let mut args = args_for(&home_cfg, &qat_home, &workspace, "linux");
         args.deny_all = true;
@@ -1645,6 +1993,15 @@ mod tests {
             .collect();
         assert!(!args_list.contains(&"--auto-scope"));
         assert!(args_list.contains(&"proxy"));
+        let remote_args: Vec<&str> = wrapped["mcpServers"]["remote"]["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item.as_str().unwrap())
+            .collect();
+        assert_eq!(remote_args[0], "proxy-http");
+        assert!(remote_args.contains(&"https://example.test/mcp"));
+        assert!(!remote_args.contains(&"--auto-scope"));
         let _ = fs::remove_dir_all(&root);
     }
 

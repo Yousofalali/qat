@@ -1,0 +1,25 @@
+[package]
+name = "qat-aegis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT Aegis — capability-bounded effect transactions with speculative containment, signed proof-of-effect receipts, and offline replay"
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "qat_aegis"
+path = "src/lib.rs"
+
+[dependencies]
+qat-ledger = { workspace = true }
+qat-sandbox = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+blake3 = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }
+tempfile = { workspace = true }

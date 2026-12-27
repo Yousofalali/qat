@@ -55,6 +55,7 @@
 //! and the compiled object embedded from `bpf/qat_sandbox.bpf.o` are
 //! GPL-2.0-only, like the other BPF programs in this repository.
 
+pub mod fguard;
 pub mod net;
 pub mod policy;
 pub mod probe;

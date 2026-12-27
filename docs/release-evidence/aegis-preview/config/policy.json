@@ -1,0 +1,30 @@
+{
+  "schema": "qat.evidence-policy.v1",
+  "policyId": "qat-aegis-preview-policy-2026-12-26",
+  "profile": "release",
+  "claimRules": {
+    "maxClaimLevel": "L1",
+    "superlativeMinLevel": "L3",
+    "requireReviewerForSuperlative": true,
+    "scanNumericTokens": true
+  },
+  "requiredChecks": [
+    "aegis.tests",
+    "aegis.bundle.allowed",
+    "aegis.proof.allowed",
+    "aegis.bundle.blocked",
+    "aegis.proof.blocked"
+  ],
+  "freshness": {
+    "maxReceiptAgeHours": 24
+  },
+  "waiverPolicy": "fail-closed",
+  "levelDefinitions": {
+    "L0": "Observation or hashed artifact only",
+    "L1": "Measured on one recorded host/runner; signed receipt with raw evidence, re-derivable assertions, pinned tools/platform",
+    "L2": "L1 plus independent reproduction on a second host or pre-registered baseline for comparative claims",
+    "L3": "Kernel/model-checked property for a named scope, or independent reproduction plus human review; superlatives allowed with review",
+    "L4": "L3 plus external attestation/transparency log and independent verification/audit"
+  },
+  "note": "Prototype policy: L1 is the maximum level this local single-host evidence supports; waivers are recorded but never verify a claim and keep the gate blocked. This is not a certified SLSA gate."
+}
