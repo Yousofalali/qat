@@ -1,0 +1,38 @@
+[package]
+name = "qat-probe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QAT Probe — deterministic MCP proof-of-finding engine"
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "qat_probe"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-probe"
+path = "src/main.rs"
+
+[[bin]]
+name = "qat-probe-fixture"
+path = "src/bin/qat-probe-fixture.rs"
+
+[dependencies]
+qat-ledger = { workspace = true }
+qat-sandbox = { workspace = true }
+anyhow = { workspace = true }
+blake3 = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+hex = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

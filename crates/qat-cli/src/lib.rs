@@ -19,6 +19,8 @@ use qat_core_lib::scope::{parse_scope_target, parse_ttl, ActionRequest, MintRequ
 use qat_core_lib::QatRuntime;
 use serde_json::{json, Value};
 
+pub mod aegis;
+pub mod aegis_hud;
 pub mod attestation;
 pub mod capsule;
 pub mod controls;
@@ -30,6 +32,7 @@ pub mod evidence;
 pub mod exec;
 pub mod flight;
 pub mod proxy;
+pub mod proxy_http;
 pub mod receipt;
 pub mod redact;
 pub mod wargame;
@@ -41,6 +44,7 @@ pub use demo::DemoArgs;
 pub use dossier::DossierArgs;
 pub use escrow::EscrowCommands;
 pub use proxy::ProxyArgs;
+pub use proxy_http::ProxyHttpArgs;
 pub use wargame::WargameArgs;
 pub use wrap::WrapArgs;
 
@@ -127,16 +131,31 @@ pub enum Commands {
     /// proof summary go to stderr so stdout carries only JSON-RPC lines.
     #[command(visible_alias = "mcp", after_help = proxy::PROXY_AFTER_HELP)]
     Proxy(ProxyArgs),
-    /// Find MCP client configs and put `qat proxy` in front of stdio servers.
+    /// Gate an MCP server reached over Streamable HTTP.
+    ///
+    /// The agent speaks newline-delimited JSON-RPC on stdio, the same as
+    /// `qat proxy`. Each message is screened by the same gate. Allowed
+    /// messages are POSTed to `--url`. A blocked `tools/call` is answered
+    /// with JSON-RPC error -32001 and is not sent upstream. Decisions are
+    /// signed ledger records, and `--proof-out` writes a proof at exit.
+    ///
+    /// This command does not listen as an HTTP server, does not speak the
+    /// deprecated HTTP+SSE transport, and does not perform OAuth.
+    ProxyHttp(ProxyHttpArgs),
+    /// Find MCP client configs and put a QAT gate in front of local and
+    /// remote MCP servers.
     ///
     /// `qat wrap` rewrites Claude Desktop, Claude Code, Cursor, VS Code,
-    /// GitHub Copilot and Gemini CLI MCP configuration so each chosen stdio
-    /// server is launched as `qat proxy --auto-scope --proof-out ... -- <original>`.
+    /// GitHub Copilot and Gemini CLI MCP configuration. A chosen stdio server
+    /// is launched as `qat proxy --auto-scope --proof-out ... -- <original>`;
+    /// a plain Streamable HTTP entry (`url`, and optionally `"type": "http"`)
+    /// is rewritten to a stdio command `qat proxy-http --url <url> ...`.
     /// The original bytes are saved beside each file and recorded in a
     /// manifest under the QAT home. `qat wrap --undo` restores those bytes.
     /// `qat wrap --list` only reports what would be rewritten.
     ///
-    /// HTTP, SSE and WebSocket entries are listed and left unchanged.
+    /// SSE and WebSocket entries, and HTTP entries with headers, OAuth or
+    /// extra settings, are listed and left unchanged.
     /// This command edits client configuration. It is not a sandbox.
     Wrap(WrapArgs),
     /// Run a deterministic offline Flight Recorder scenario and print a Receipt.
@@ -229,6 +248,32 @@ pub enum Commands {
     },
     /// Run one Wasm module in the qat-exec kernel and record the report in the ledger.
     Exec(exec::ExecArgs),
+    /// Run an action in a trial sandbox, observe its real effects, rule on them, commit or roll back, and seal a proof-of-effect receipt.
+    ///
+    /// `qat aegis run --workspace DIR [--commit] -- <command...>` snapshots the
+    /// workspace, copies it to a private trial directory, runs the command under
+    /// OS confinement when available, diffs the real file effects, evaluates a
+    /// declarative effect policy, optionally commits allowed effects with
+    /// optimistic preconditions, and writes a signed `.qat-proof` plus a
+    /// self-contained `.aegis.json` bundle. `qat aegis verify` checks the bundle
+    /// offline. `qat aegis demo` runs a zero-setup allowed + blocked example.
+    ///
+    /// This is not a remote-attestation claim: confinement is real only when
+    /// the receipt says `enforced: true`; the proof binds what the recorder
+    /// observed and signed.
+    #[command(visible_alias = "box", after_help = aegis::AEGIS_ABOUT)]
+    Aegis(aegis::AegisArgs),
+    /// Live terminal readiness dashboard for the Aegis evidence room.
+    ///
+    /// Each frame re-runs real local checks: the allowed and blocked demo
+    /// bundles verify, the tampered Lens sample is rejected, two copies of the
+    /// allowed bundle compose to allow, and host confinement capability is
+    /// probed. It reads shipped sample files and reports what it observed; it
+    /// is a local self-check, not an external audit, and it launches no
+    /// sandboxed child. `--once` prints one frame, `--json` emits one
+    /// machine-readable report, and an interactive TTY refreshes live until
+    /// Ctrl+C. Exit status is 0 when all required checks pass, 1 otherwise.
+    AegisHud(aegis_hud::AegisHudArgs),
     /// Launch the Flutter tactical HUD.
     Ui,
 }
@@ -1892,6 +1937,10 @@ pub fn run(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
+        Some(Commands::ProxyHttp(args)) => {
+            proxy_http::run_proxy_http(&args)?;
+            Ok(())
+        }
         Some(Commands::Wrap(args)) => wrap::run_wrap(&args),
         Some(Commands::Demo(args)) => demo::run_demo(&args),
         Some(Commands::Wargame(args)) => wargame::run_wargame(&args),
@@ -1910,6 +1959,8 @@ pub fn run(cli: Cli) -> Result<()> {
             EscrowCommands::Revoke(args) => escrow::run_escrow_revoke(&args),
         },
         Some(Commands::Exec(args)) => exec::run_exec(&args),
+        Some(Commands::Aegis(args)) => aegis::run_aegis(args),
+        Some(Commands::AegisHud(args)) => aegis_hud::run_hud(args),
     }
 }
 

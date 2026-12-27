@@ -1,0 +1,13 @@
+{
+  "schema": "qat.evidence-policy.v1",
+  "policyId": "fixture-policy",
+  "profile": "release",
+  "claimRules": {
+    "maxClaimLevel": "L1",
+    "superlativeMinLevel": "L3",
+    "requireReviewerForSuperlative": true,
+    "scanNumericTokens": true
+  },
+  "requiredChecks": ["fixture.json", "fixture.cargo-like"],
+  "freshness": { "maxReceiptAgeHours": 24 }
+}

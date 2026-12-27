@@ -21,12 +21,42 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 
 ## Start here
 
+- [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): for AI agents and reviewers — proof surfaces, exact verification commands, evidence boundaries and claim rules.
 - [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is real in v1.0.0, what is not claimed.
 - [QUICKSTART](https://github.com/Yousofalali/qat/blob/main/docs/QUICKSTART.md): zero → signed evidence chain → `qat replay` → `.qat-proof` → tamper fails at the exact record.
 - [INSTALL](https://github.com/Yousofalali/qat/blob/main/docs/INSTALL.md): Windows installer, portable zip, source build.
 - [DEMO](https://github.com/Yousofalali/qat/blob/main/docs/DEMO.md): the deterministic 90-second evidence tour that actually runs.
 - [AGENT_FLIGHT_RECORDER](https://github.com/Yousofalali/qat/blob/main/docs/AGENT_FLIGHT_RECORDER.md): the category, the job, the design principle.
 - [ARCHITECTURE](https://github.com/Yousofalali/qat/blob/main/docs/ARCHITECTURE.md): crates, data flow, trust boundaries.
+
+## Aegis preview — proof of effect (branch, not yet in v2.5.0 release)
+
+> **Intent is a claim. Effect is evidence.** QAT Aegis turns a consequential agent action into an effect transaction: confined trial → observed file effects → declarative policy verdict → optimistic commit or rollback → signed, offline-verifiable proof → browser replay. It is a hardened research preview, not an independently audited production kernel.
+
+- [AEGIS](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS.md): user guide, flags, trust checks and honest limits.
+- [Aegis overview](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis-overview.html): launch surface with the effect-transaction story, three weapons, live Lens, evidence table and honest limits.
+- [White paper](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHITEPAPER.md): the hundredfold thesis — effect transactions, finality, composition, AI red-team claim receipts, adoption, falsifiers and roadmap.
+- [Claim ledger](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_CLAIMS.md) · [Why QAT matters](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHY_QAT.md) · [Command reconciliation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/COMMAND_RECONCILIATION.md)
+- [AEGIS_ARCHITECTURE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_ARCHITECTURE.md): the proof-of-effect stack, finality ladder, pack-hunt composition, claim receipts and Anthropic brief.
+- [Browser Lens](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis.html): standalone Proof Theatre; recomputes effects in WebCrypto + WASM; try to forge the proof in memory.
+- [ORACLE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/ORACLE.md): signed human finality over MCP (`human.escalate_signed`); local single-operator v0, no quorum/stake/SLA.
+- [PROBE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PROBE.md): deterministic MCP proof-of-finding with canary-effect oracle and redaction; no CVE/CNA or LLM judge.
+- [COMPOSITION](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/COMPOSITION.md): multi-agent pack-hunt aggregation over committed bundles; deterministic report, not a signed proof.
+- [AI red-team evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AI_REDTEAM_EVIDENCE.md): design brief for reproducible claim receipts after the Fable 5 dispute; **not implemented**.
+- [Red-team report](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md) + [remediation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md): the first build had four critical Windows issues; all four reproduced exploits are blocked in the current tree, with residual risks declared.
+- [Release evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/RELEASE_EVIDENCE.md): signed proof-carrying changelog demo (5 checks, 4 claims; self-consistent ephemeral demo key).
+- [Attack range + split-screen video](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis-attack-range.html): 25 tamper/forgery/replay cases against the real verifier, all rejected, valid control accepted; self-measurement, not an audit; includes an open challenge.
+- [AEGIS-Bench v0](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/bench/aegis-bench-v0/README.md): local self-measurement harness (test suites, verifier, tamper sample, composition, red-team regressions); no competitor comparison.
+- [Aegis HUD](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_HUD.md): `qat aegis-hud` live terminal readiness self-check; [hermetic release verification](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/HERMETIC.md) and [GitHub Action](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/GITHUB_ACTION.md).
+- [Integrations](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/INTEGRATIONS.md): tested Python and Node guards plus sample-only framework patterns; not published to PyPI/npm and no framework was installed.
+- [Frontier stack and gap register](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/FRONTIER_STACK.md) + [Sijill draft -01](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/specs/draft-almalkawi-qat-sijill-01.md): proposed post-execution receipt binding to a WAG token hash or Agent Passport digest, DPoP/causal chains, TEE/zkVM, taint, schema pinning and PQC; not shipped.
+- [Big-corp battlefield triage](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/BATTLEFIELD.md): what major vendors shipped vs preview vs announced as of 2026-12-27, with primary sources.
+- [Drop-any-agent-receipt verifier](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/verify-receipt.html): browser-native offline verification of `.qat-proof` and `qat.redacted-proof/1` with live salted-BLAKE3 opening toggles; reads local files only and reports measured timings, not sub-millisecond claims.
+- [Agent-native distribution](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AGENT_NATIVE_DISTRIBUTION.md) and [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): how agents locate, verify and bound QAT claims.
+- [Publishing map](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PUBLISHING.md): gated npm/PyPI/crates.io/GHCR/MCP-registry packaging plan; nothing published; stable upstream release and credentials are blockers.
+- [Launch mechanics](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/LAUNCH_MECHANICS.md), [Show HN](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/SHOW_HN.md), [X thread](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/X_THREAD.md), [enterprise wedge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/ENTERPRISE_WEDGE.md): drafts; not posted and no outreach sent.
+- [WAG + Passport challenge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/WAG_PASSPORT_CHALLENGE.md) and [Untouchable 2027 synthesis](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/UNTOUCHABLE_2027.md): open challenge and 2027 defensibility plan; binding/PQC/TEE proposals are not shipped and no vendor endorsement or customer is claimed.
+- [Claude Code live proof](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/CLAUDE_CODE_LIVE_PROOF.md): a constrained Claude Code run where a prompt-injected tool result led it to attempt a fake canary read; QAT denied the call, the canary stayed unchanged, and a signed proof was written. A separately labelled fallback covers the blocked writes.
 
 ## Benchmarks and data
 

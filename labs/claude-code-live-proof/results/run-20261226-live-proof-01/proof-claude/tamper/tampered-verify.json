@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "<local path>",
+    "proof",
+    "verify",
+    "<local path>"
+  ],
+  "exit_code": 1,
+  "stdout": "{\n  \"ok\": false,\n  \"path\": \"C:\\\\Users\\\\khaled\\\\qat\\\\labs\\\\claude-code-live-proof\\\\results\\\\run-20261226-live-proof-01\\\\proof-claude\\\\tamper\\\\tampered.qat-proof\",\n  \"error\": \"sijill proof verification failed: bundle_hash does not match the canonical bundle payload\"\n}\n",
+  "stderr": "qat: sijill verification failed: sijill proof verification failed: bundle_hash does not match the canonical bundle payload\n"
+}

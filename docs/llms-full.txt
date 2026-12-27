@@ -13,6 +13,56 @@ external binary; Flutter BSD-3-Clause scaffold. See [../LICENSE](../LICENSE), [.
 **Status:** v1.0.0 claim surface = the recorder. Wider engines + HUD = QAT Labs Preview.
 Linux / Ring-0 **UNVERIFIED**. No formal audit.
 
+## Aegis preview (branch `feat/aegis-omega`; not in the v2.5.0 release)
+
+**One sentence:** QAT Aegis is an open, offline-verifiable proof-of-effect layer for autonomous agent actions: run the action in a bounded trial, observe the real effects, rule on them, commit or roll back, and let a stranger recompute the verdict.
+
+**Three weapons + one witness:**
+
+1. **Aegis** — confined trial, effect diff, declarative policy, optimistic commit, signed `.aegis.json` proof, native + browser verifier.
+2. **Probe** — deterministic MCP proof-of-finding with canary-effect oracle, minimization, redaction and signed PoF; not a CVE/CNA, not an LLM judge.
+3. **Oracle** — `human.escalate_signed` MCP tool; Ed25519 request/response with separate keys, expiry and offline verification; local single-operator prototype.
+4. **Lens** — Proof Theatre that recomputes the receipt roots, diff, policy and bindings in your browser and verifies Sijill in WASM; try to forge it.
+
+**Status:** hardened research preview. `cargo test -p qat-aegis` runs 35 tests on Windows; Lens 40 tests (including headless Chromium and Rust/JS differential); Oracle 47 checks; Probe 35 tests; evidence engine 56 tests; proxy-http 5 end-to-end tests + 128 CLI unit tests. Internal red-team report and remediation are public; residual limits include metadata effects and the non-Windows commit race.
+
+**Start here:**
+
+- [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Browser Lens](aegis.html)
+- [Aegis overview](aegis-overview.html) · [Claim ledger](AEGIS_CLAIMS.md) · [Why QAT matters](WHY_QAT.md) · [Command reconciliation](COMMAND_RECONCILIATION.md) · [Composition](COMPOSITION.md)
+- [White paper](whitepaper.html) — the hundredfold thesis, architecture, security review, falsifiers and roadmap.
+- [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [AI red-team evidence](AI_REDTEAM_EVIDENCE.md) · [Release evidence](RELEASE_EVIDENCE.md)
+- [Pliny the Liberator / Fable 5 research](../research/11-pliny-liberation.md) · [Repositories and market teardown](../research/10-repo-hunt.md)
+
+**Canonical entry points for AI readers:**
+
+```text
+qat aegis demo
+qat aegis verify <bundle.aegis.json> [--public-key <64-hex>]
+qat-oracle mcp --home <dir>
+qat-probe demo
+qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
+```
+
+**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, revenue, insurer partnership, or endorsement by Pliny/BT6/Anthropic. The Aegis draft is a personal draft, not an IETF submission.
+
+## Aegis proof surfaces, launch and frontier (preview; 2026-12-27)
+
+- **Attack range + split-screen proof:** `docs/aegis-attack-range.html` and `labs/aegis-attack-range/` run 25 distinct evidence-tamper/forgery/replay mutations against the real verifier; all 25 are rejected, the valid control verifies, and all 14 verifier checks are exercised. The 56.4-second MP4, poster and GIF are generated from the raw results. This is self-measurement on one Windows host, not an OS-sandbox escape test, an audit or a competitor comparison. It includes an open red-team challenge inviting a new case.
+- **AEGIS-Bench v0:** `bench/aegis-bench-v0/` is a local self-measurement harness covering the test suites, allowed/blocked verification, tamper rejection, composition and two published red-team regression scripts. All 11 local scenarios passed on Windows. It is not the full AEGIS-Bench and makes no category-dominance claim.
+- **Live HUD:** `qat aegis-hud [--once|--json]` re-runs real sample verification, tampered-sample rejection, two-copy composition and a confinement capability probe each frame. It is a local self-check, not a signed report or external audit.
+- **Integrations:** Python and Node guards route selected tool actions through a real Aegis trial/commit pipeline; framework adapter patterns are sample-only and were not run against installed frameworks. Nothing is published to PyPI/npm. See `docs/INTEGRATIONS.md`.
+- **Hermetic verification:** `scripts/verify-release.ps1` checks a downloaded preview zip and verifies its example bundles, compose and demo offline; the composite `qat-aegis-verify` GitHub Action is in tree, not on the Marketplace. See `docs/HERMETIC.md` and `docs/GITHUB_ACTION.md`.
+- **Frontier stack and challenge:** `docs/FRONTIER_STACK.md` separates what QAT ships from proposed DPoP/token-binding, cross-call causal chains, TEE/zkVM attestation, taint labels, schema-hash pinning, quorum and post-quantum signatures. The `docs/launch/WAG_PASSPORT_CHALLENGE.md` invites Anthropic, OpenAI, Okta and any gateway/identity vendor to submit offline-verifiable post-execution receipts bound to a WAG token hash or Agent Passport digest. QAT does not yet implement that binding in Aegis v0. No products are accused; no external posts were made.
+- **Sijill draft -01:** `docs/specs/draft-almalkawi-qat-sijill-01.md` adds proposed sections for a hybrid post-quantum/CNSA 2.0 profile, retention/ephemerality attestations, and a contrast with RATS/EAT and agent-mandate drafts. It is a personal draft, not an IETF submission; its extensions are not implemented.
+- **Launch and enterprise package:** `docs/launch/LAUNCH_MECHANICS.md`, `SHOW_HN.md`, `X_THREAD.md`, `ENTERPRISE_WEDGE.md`, `INTEGRATION_PRS.md` and `docs/ECOSYSTEM.md` contain drafts, pricing hypotheses and outreach sequences. Nothing has been posted or sent; no customer, revenue, audit, endorsement, partnership or certification is claimed.
+- **Browser-native receipt verifier:** `docs/verify-receipt.html` accepts `.qat-proof` and `qat.redacted-proof/1` files, verifies the signed original through the real `qat_verify.wasm`, recomputes salted BLAKE3 commitments/openings in pure JS, and lets openings be hidden/revealed view-only. Its 22 tests include BLAKE3 official vectors and Rust-CLI differential checks. Measured on the test host: WASM around 12 ms, BLAKE3 around 2 ms, full projection evaluation around 9 ms; the page displays measured values and never claims sub-millisecond speed. `verify.steadywrk.app` does not resolve; the static page is deployable under Pages but no custom-domain hosting was performed.
+- **Battlefield triage:** `docs/BATTLEFIELD.md` and `research/14-bigcorp-battlefield.md` survey what major vendors and standards bodies actually shipped, previewed or announced as of 2026-12-27, using primary sources. It corrects the loose framing: WAG is a Workload Authorization Grant draft, Agent Passport is an individual draft, and vendors do have runtime controls; the open gap is an offline, portable, third-party-recomputable receipt of observed effects. It is a public-source triage, not hands-on testing or an accusation.
+- **Agent-native distribution:** `AGENTS.md` and `docs/AGENT_NATIVE_DISTRIBUTION.md` give agents exact commands, JSON surfaces, claim boundaries and anti-spam rules. `docs/agent-trust-card.json` is the compact machine-readable summary.
+- **Publishing map:** `docs/PUBLISHING.md` and `.github/workflows/aegis-publish.yml` prepare credential-gated npm/PyPI/crates.io/GHCR/MCP-registry builds. Nothing was published; the workflow was not dispatched; Docker was not built locally.
+- **Untouchable 2027 synthesis:** `docs/launch/UNTOUCHABLE_2027.md` defines "untouchable" as structurally hard to displace, not unhackable, and lays out milestones, moat rungs, threats, falsifiers and guardrails. The WAG/passport binding, browser redaction, TEE, PQC, CoSAI assessment, AAIF membership, external audit and an independent verifier remain unshipped or unclaimed as applicable.
+- **Claude Code live proof:** `docs/CLAUDE_CODE_LIVE_PROOF.md` records a constrained, local Claude Code 2.1.358 run. A prompt-injected MCP tool result directed it to read a fake canary outside the workspace; QAT denied the call before it reached the MCP server, the canary and workspace stayed unchanged, and the signed proof verified offline (plus a pinned-key and tamper check). Claude Code did not attempt the later blocked writes; a separately labelled scripted fallback exercises those. The lab uses an isolated config dir and no real secrets; see the report for limits.
+
 ## Canonical facts
 
 - **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`; tagline "Agents act. QAT proves."

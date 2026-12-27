@@ -6,7 +6,7 @@
   <img src="assets/brand/qat-mark-512.png" width="112" alt="QAT emblem — an eight-pointed Nabataean star" />
   <h1>QAT · قَطّ</h1>
   <p>A gate for the extra tools of AI agents: they may read and look things up in your project. Everything else is refused, and every decision is recorded.</p>
-  <p><strong>Agents act. QAT proves.</strong> · <strong>From Aqaba, with proof.</strong></p>
+  <p><strong>Intent is a claim. Effect is evidence.</strong> · <strong>Agents act. QAT proves.</strong> · <strong>From Aqaba, with proof.</strong></p>
 </div>
 
 <p align="center">
@@ -19,6 +19,107 @@
 <p align="center">
   <a href="#english">English</a> · <a href="#العربية">العربية</a>
 </p>
+
+## Quick start
+
+**No install:** [open the live Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — replay the trial, recompute the proof, try to forge it.
+
+**Build the Aegis preview from source:**
+
+```bash
+git clone https://github.com/Yousofalali/qat.git && cd qat
+git fetch https://github.com/gptdiamondsridge-gif/qat.git feat/aegis-omega
+git checkout FETCH_HEAD
+cargo run -p qat-cli -- aegis demo
+```
+
+**First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows preview binaries are on the [releases page](https://github.com/gptdiamondsridge-gif/qat/releases).
+
+**For AI agents and reviewers:** [AGENTS.md](AGENTS.md) is the machine-readable map of proof surfaces, verification commands, evidence boundaries and claim rules.
+
+> **A short-lived token proves a call was authorized. It expires. It does not prove what the agent touched.** The Aegis receipt records the observed trial effects, policy verdict, commit state and ledger proof in a bundle that remains offline-verifiable after the token is gone.
+
+**Live compromise proof:** [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [36-second MP4](labs/claude-code-live-proof/media/claude-code-live-proof.mp4) · [GIF](labs/claude-code-live-proof/media/claude-code-live-proof.gif) — in a constrained local run, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read; `qat proxy --auto-scope` denied it before the MCP server received the call. The canary and workspace stayed unchanged, and the signed proof verified offline. A separately labelled fallback exercises the writes Claude did not attempt. **Scope:** this covers the wrapped MCP tools only, not Claude Code's built-in shell or unproxied tools.
+
+**The runtime is not blind.** Every `tools/call` routed through the QAT MCP gate is decided and appended as a signed ledger record; denied calls are recorded with reasons, and boundary violations are surfaced where the backend reports them. Nodes and edges are content-addressed with BLAKE3 + SHA-256; `qat proof redact` exposes salted-commitment selective disclosure (`qat.redacted-proof/1`, an unsigned projection, not encryption); `qat-verify-wasm` and the browser Lens verify offline. **Scope:** this covers calls routed through the gate, not unproxied tools or syscalls.
+
+## Proof of effect, not just logs
+
+**New — QAT Aegis:** run an action in a confined trial, observe the real
+effects, rule on those effects, commit or roll back, and verify the proof
+offline. It is the difference between “the agent said it did the job” and a
+bundle a stranger can recompute.
+
+```bash
+qat aegis demo
+```
+
+**Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages.
+
+**Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
+
+**Proof room (preview surfaces, with their limits):** [25-case attack range and split-screen video](docs/aegis-attack-range.html) · [AEGIS-Bench v0](bench/aegis-bench-v0/README.md) · [Live Aegis HUD / readiness doctor](docs/AEGIS_HUD.md) · [Drop-any-agent-receipt verifier](docs/verify-receipt.html) · [Drop-in integrations](docs/INTEGRATIONS.md) · [Hermetic release verification](docs/HERMETIC.md) · [GitHub Action](docs/GITHUB_ACTION.md) · [Battlefield triage](docs/BATTLEFIELD.md) · [Frontier stack and gap register](docs/FRONTIER_STACK.md) · [AGENTS.md](AGENTS.md) · [Agent-native distribution](docs/AGENT_NATIVE_DISTRIBUTION.md) · [Visibility audit](docs/VISIBILITY_AUDIT.md).
+
+**Launch package (drafts, not posted):** [Show HN](docs/launch/SHOW_HN.md) · [X thread](docs/launch/X_THREAD.md) · [Launch mechanics](docs/launch/LAUNCH_MECHANICS.md) · [Claude Code live proof](docs/CLAUDE_CODE_LIVE_PROOF.md) · [WAG + Passport challenge](docs/launch/WAG_PASSPORT_CHALLENGE.md) · [Untouchable 2027](docs/launch/UNTOUCHABLE_2027.md) · [Heritage & heroism](docs/launch/HERITAGE_HEROISM.md) · [Enterprise wedge](docs/launch/ENTERPRISE_WEDGE.md) · [Ecosystem](docs/ECOSYSTEM.md) · [Revised Sijill draft -01](docs/specs/draft-almalkawi-qat-sijill-01.md) · [Publishing map](docs/PUBLISHING.md).
+
+The demo runs an allowed transaction and a blocked one, writes two signed
+proofs, and prints the path to the browser Lens. The Lens replays the effects
+scene by scene, verifies the Sijill ledger in WASM and recomputes the roots,
+diff and policy verdict in your browser — then invites you to forge the proof
+and watch it fail.
+
+<p align="center">
+  <a href="docs/aegis.html"><img src="docs/assets/aegis/proof-theatre-stage.png" width="860" alt="QAT Aegis Proof Theatre — replaying a trial effect by effect, with before/after previews and independent verification" /></a>
+</p>
+
+**Three weapons, one evidence ladder:**
+
+| Weapon | Question it answers |
+|---|---|
+| **QAT Aegis** | What did the action actually change, was it allowed, was it committed, and can I recompute that? |
+| **QAT Probe** | Is an MCP/agent finding real, can I replay the canary effect, and what is the redacted proof? |
+| **QAT Oracle** | Who signed the human exception, bound to which exact action, with what risk, scope and expiry? |
+| **QAT Lens** | Can I verify all of it in a browser without trusting the dashboard? |
+| **Aegis Compose** | What happens when several agents each do something allowed, and together they cross a line? |
+
+<p align="center">
+  <img src="docs/assets/aegis/aegis-tour.gif" width="760" alt="Animated tour of the QAT Aegis Proof Theatre: the thesis, effect timeline, tampered twin rejection and forgery lab." />
+</p>
+
+**And the next evidence surface:** after the June 2026 Fable 5 jailbreak
+dispute, safety claims need reproducible evidence too. See the design brief for
+[QAT Trust Receipts for AI red-team claims](docs/AI_REDTEAM_EVIDENCE.md) —
+scoped, signed records of target configuration, negative controls, raw
+observation digests, baseline comparison and non-claims. It is **not shipped
+yet**; it is the direction the same evidence discipline points to.
+
+[Proof-of-effect guide](docs/AEGIS.md) · [Architecture](docs/AEGIS_ARCHITECTURE.md) · [Browser Lens](docs/aegis.html) · [Research: Pliny the Liberator & Fable 5](research/11-pliny-liberation.md)
+
+**Pre-release note:** `qat aegis`, `qat-oracle`, `qat-probe`, the browser Lens
+and `qat proxy-http` are in this tree on the Aegis preview branch, not yet in
+the v2.5.0 release asset. Build from source or use the preview artifact.
+
+**Windows x64 preview artifacts:** [v2.5.1-aegis-preview.2](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.2) (zip with composition + `qat.exe`, `qat-probe.exe`, `qat-oracle.exe`, SHA256SUMS).
+
+**Security preview:** an internal adversarial review found and we fixed four
+critical Windows issues in the first Aegis build (commit ancestor swap, hidden
+NTFS alternate streams, over-broad program-directory access and `--home` inside
+the workspace). The original exploit scripts now fail; residual limits include
+metadata effects and the non-Windows commit race. Read the
+[red-team report](research/08-aegis-redteam.md) and
+[remediation status](research/08-aegis-redteam-remediation.md) before using
+this for anything consequential. This is a hardened research preview, not an
+audited production kernel.
+
+**Install QAT into Claude Code** (plugin + skill + read-only MCP server):
+
+```text
+/plugin install qat --marketplace Yousofalali/qat
+```
+
+The skill teaches an agent to use the effect gate, offline proof verification,
+MCP proof-of-finding and signed human escalation. It is also available as a
+plain skill for other harnesses under [`skills/qat`](skills/qat/SKILL.md).
 
 ## Let an AI agent read. Not write, run or send.
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Sitemap: https://yousofalali.github.io/qat/sitemap.xml
+Sitemap: https://gptdiamondsridge-gif.github.io/qat/sitemap.xml
+

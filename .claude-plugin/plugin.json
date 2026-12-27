@@ -1,7 +1,7 @@
 {
   "name": "qat",
   "version": "2.5.1",
-  "description": "QAT — the open Agent Flight Recorder. Wires the local qat MCP server (doctor, brain decide, scope check, ledger verify, proof verify) into Claude Code. Local-only; no network or credentials.",
+  "description": "QAT — the open Agent Flight Recorder and proof-of-effect layer. Wires the local qat MCP server into Claude Code and teaches agents effect-gated execution, offline proof verification, MCP proof-of-finding, and signed human escalation.",
   "author": {
     "name": "Yousof Almalkawi",
     "url": "https://steadywrk.app/yousof"
@@ -9,7 +9,8 @@
   "homepage": "https://github.com/Yousofalali/qat",
   "repository": "https://github.com/Yousofalali/qat",
   "license": "Apache-2.0",
-  "keywords": ["agent-flight-recorder", "agent-security", "mcp", "evidence", "rust"],
+  "keywords": ["agent-flight-recorder", "agent-security", "mcp", "evidence", "rust", "proof-of-effect", "sandbox", "agent-receipts"],
+  "skills": ["./skills/"],
   "mcpServers": {
     "qat": {
       "command": "python",

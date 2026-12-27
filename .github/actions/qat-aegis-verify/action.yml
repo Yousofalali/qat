@@ -1,0 +1,40 @@
+name: "QAT Aegis Verify"
+description: "Verify a QAT Aegis .aegis.json bundle offline with the signed Rust verifier. Fails closed on an invalid bundle."
+inputs:
+  bundle:
+    description: "Path to the .aegis.json bundle (relative to the caller workspace)."
+    required: true
+  public-key:
+    description: "Optional 64-hex Ed25519 ledger public key to pin out of band."
+    required: false
+    default: ""
+outputs:
+  report:
+    description: "Path to the JSON verification report written by the action."
+    value: ${{ steps.verify.outputs.report }}
+runs:
+  using: "composite"
+  steps:
+    - id: verify
+      shell: bash
+      env:
+        QAT_BUNDLE: ${{ inputs.bundle }}
+        QAT_PUBLIC_KEY: ${{ inputs.public-key }}
+        QAT_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        QAT_ROOT="$(cd "$QAT_ACTION_PATH/../../.." && pwd)"
+        cd "$QAT_ROOT"
+        cargo build -p qat-cli --bin qat --locked --release
+        BIN="$QAT_ROOT/target/release/qat"
+        if [ -x "$BIN.exe" ]; then BIN="$BIN.exe"; fi
+        cd "$GITHUB_WORKSPACE"
+        BUNDLE_ABS="$QAT_BUNDLE"
+        if [ ! -f "$BUNDLE_ABS" ]; then BUNDLE_ABS="$GITHUB_WORKSPACE/$QAT_BUNDLE"; fi
+        REPORT="${RUNNER_TEMP:-/tmp}/qat-aegis-verify-report.json"
+        if [ -n "$QAT_PUBLIC_KEY" ]; then
+          "$BIN" aegis verify --json --public-key "$QAT_PUBLIC_KEY" "$BUNDLE_ABS" | tee "$REPORT"
+        else
+          "$BIN" aegis verify --json "$BUNDLE_ABS" | tee "$REPORT"
+        fi
+        echo "report=$REPORT" >> "$GITHUB_OUTPUT"

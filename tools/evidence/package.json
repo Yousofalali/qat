@@ -1,0 +1,17 @@
+{
+  "name": "qat-evidence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Proof-carrying CI and evidence-derived changelog prototype for QAT (Node >= 22, built-in crypto only).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "build:demo": "node bin/evidence.mjs build --manifest ../../verify/checks/aegis-preview.json --policy ../../verify/policy.json --fragments ../../changes/unreleased --waivers ../../verify/waivers.json --out ../../docs/release-evidence/aegis-preview --force",
+    "verify:demo": "node bin/evidence.mjs verify ../../docs/release-evidence/aegis-preview",
+    "verify:demo:anchored": "node bin/evidence.mjs verify ../../docs/release-evidence/aegis-preview --require-anchored",
+    "render:demo": "node bin/evidence.mjs render ../../docs/release-evidence/aegis-preview --out ../../target/evidence-render-check --force"
+  }
+}

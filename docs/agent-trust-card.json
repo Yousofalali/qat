@@ -1,0 +1,122 @@
+{
+  "schema": "qat.agent-trust-card/1",
+  "generated_at": "2026-12-27",
+  "name": "QAT Aegis",
+  "version": "2.5.1",
+  "branch": "feat/aegis-omega",
+  "preview": true,
+  "status": "hardened research preview; not audited; not production-ready; not an IETF standard",
+  "canonical_repo": "https://github.com/Yousofalali/qat",
+  "review_pr": "https://github.com/Yousofalali/qat/pull/83",
+  "preview_pages": "https://gptdiamondsridge-gif.github.io/qat/aegis.html",
+  "license": "Apache-2.0 with the repository's GPL-2.0-only eBPF carve-out and third-party notices (see LICENSE, NOTICE, THIRD_PARTY_NOTICES.md)",
+  "maintainer": {
+    "name": "Yousof Almalkawi",
+    "organization": "STEADYWORK",
+    "location": "Aqaba, Jordan",
+    "url": "https://steadywrk.app/yousof"
+  },
+  "reading_order": [
+    "AGENTS.md",
+    "docs/AEGIS_CLAIMS.md",
+    "docs/FRONTIER_STACK.md",
+    "docs/BATTLEFIELD.md",
+    "docs/VERIFY_RECEIPT.md",
+    "docs/PUBLISHING.md"
+  ],
+  "commands": {
+    "build": "cargo build -p qat-cli --bin qat",
+    "demo": "target/debug/qat.exe aegis demo",
+    "verify_bundle": "target/debug/qat.exe aegis verify --json examples/aegis-demo/allowed.aegis.json",
+    "hud": "target/debug/qat.exe aegis-hud --json",
+    "attack_range": "python labs/aegis-attack-range/run_attack_range.py",
+    "benchmark": "python bench/aegis-bench-v0/run.py --include-redteam --label local",
+    "evidence_verify": "node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source",
+    "claims_check": "cd python && python -m qat_bench claims check"
+  },
+  "proof_surfaces": {
+    "attack_range": {
+      "page": "docs/aegis-attack-range.html",
+      "results_json": "labs/aegis-attack-range/results/attack-range-25.json",
+      "video": "docs/assets/aegis/attack-range/aegis-attack-range-25.mp4",
+      "measured": "25 evidence-layer tamper/forgery/replay cases; all rejected; valid control accepted; all 14 verifier checks exercised",
+      "scope": "self-measurement on one Windows host; not an OS sandbox escape test; not an audit; no competitor comparison",
+      "recorded_commit": "a301b9397e22a8d2e5ebeb4b3ce5ec52261d6236"
+    },
+    "benchmark": {
+      "name": "AEGIS-Bench v0",
+      "readme": "bench/aegis-bench-v0/README.md",
+      "results_dir": "bench/aegis-bench-v0/results",
+      "scope": "local self-measurement only; no competitor comparison; not the full AEGIS-Bench"
+    },
+    "browser_verifier": {
+      "page": "docs/verify-receipt.html",
+      "handles": ["qat-proof", "qat.redacted-proof/1"],
+      "tests": 22,
+      "measured_on_test_host": {
+        "wasm_ms": 10.5,
+        "blake3_ms": 2.7,
+        "projection_ms": 9.7,
+        "note": "timings vary by host; the page reports measured values and makes no sub-millisecond claim"
+      },
+      "limits": "projection is unsigned; a pass requires the original proof and an out-of-band key pin; toggling openings is view-only",
+      "custom_domain_hosted": false
+    },
+    "live_claude_code_proof": {
+      "report": "docs/CLAUDE_CODE_LIVE_PROOF.md",
+      "video_mp4": "labs/claude-code-live-proof/media/claude-code-live-proof.mp4",
+      "claude_code_version": "2.1.358",
+      "run_id": "20261226-live-proof-01",
+      "observed": "Claude Code read the public fixture README, then attempted an injected read of a fake canary outside the workspace; qat proxy denied it before the MCP server received the call. Claude did not attempt the later injected writes.",
+      "proof": "signed proof verified offline, pinned-key verified, tamper rejected; 4 records, 1 allow and 2 deny decisions (one deny is a protocol-level server/discover request, not a model tool call)",
+      "fallback": "scripted client exercises traversal read, absolute read and two blocked writes; separately labelled, not Claude Code",
+      "scope": "wrapped MCP tools only; does not cover Claude Code built-in shell/read/edit tools or unproxied servers; controlled local fixture, not a general compromise claim"
+    },
+    "offline_release_check": "scripts/verify-release.ps1",
+    "evidence_bundle": "docs/release-evidence/aegis-preview/",
+    "evidence_trust": "ephemeral demo key; self-consistent, not externally anchored"
+  },
+  "test_counts_local": {
+    "qat_aegis": 46,
+    "lens": 40,
+    "qat_oracle": 47,
+    "qat_probe": 36,
+    "evidence_engine": 56,
+    "qat_cli_library": 137,
+    "python_guard": 12,
+    "python_adapters_dispatcher": 4,
+    "node_client": 8,
+    "browser_receipt_verifier": 22,
+    "note": "local runs on Windows x64 on 2026-12-27; see linked results and docs for scope; counts change with tests"
+  },
+  "implementation_status": {
+    "aegis_file_effect_receipts": "implemented for regular-file effects in a bounded trial",
+    "offline_native_verifier": true,
+    "offline_browser_verifier": true,
+    "lens_wasm_verification": true,
+    "drop_in_agent_guards": true,
+    "framework_wiring": "sample-only; not run against installed frameworks",
+    "token_or_passport_digest_binding": false,
+    "dpop_oauth_workload_identity": false,
+    "cross_call_merkle_causal_chain": false,
+    "stateless_causal_taint_carrying": false,
+    "tools_list_manifest_pinning": false,
+    "tee_hardware_attestation": false,
+    "zkvm_policy_proof": false,
+    "post_quantum_signatures": false,
+    "cose_eat_receipts": false,
+    "retention_ephemerality_attestation": false,
+    "package_registry_publication": false,
+    "independent_verifier": false,
+    "external_audit": false
+  },
+  "not_claimed": [
+    "not audited or production-ready",
+    "not an IETF standard, SCITT conformance, CoSAI assessment, or AAIF endorsement",
+    "no independent verifier, customer, revenue, insurer, partnership or press coverage",
+    "no hardware attestation, zero-knowledge, post-quantum implementation, DPoP or token-to-receipt binding",
+    "no coverage of unproxied tools, syscalls, network, process or payment effects",
+    "no category-dominance or competitor benchmark victory",
+  ],
+  "challenge": "docs/launch/WAG_PASSPORT_CHALLENGE.md"
+}

@@ -1,0 +1,58 @@
+warning: unused workspace dependency `async-trait`
+  --> Cargo.toml:68:1
+   |
+68 | async-trait = "0.1"
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `async-trait`
+warning: unused workspace dependency `flutter_rust_bridge`
+   --> Cargo.toml:101:1
+    |
+101 | flutter_rust_bridge = "=2.13.0"
+    | ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider removing the workspace dependency `flutter_rust_bridge`
+warning: unused workspace dependency `futures-util`
+  --> Cargo.toml:75:1
+   |
+75 | futures-util = "0.3"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `futures-util`
+warning: unused workspace dependency `goblin`
+  --> Cargo.toml:76:1
+   |
+76 | goblin = "0.10"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `goblin`
+warning: unused workspace dependency `iced-x86`
+  --> Cargo.toml:78:1
+   |
+78 | iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `iced-x86`
+warning: unused workspace dependency `petgraph`
+  --> Cargo.toml:84:1
+   |
+84 | petgraph = "0.8"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `petgraph`
+warning: unused field `description` in `workspace.package`
+  --> Cargo.toml:47:1
+   |
+47 | description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verif...
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.description`
+warning: workspace (manifest) generated 7 warnings
+    Finished `test` profile [optimized] target(s) in 0.36s
+     Running unittests src\lib.rs (target\debug\build\qat-aegis/74ded7c1bf760aae\out\qat_aegis-74ded7c1bf760aae.exe)
+     Running unittests src\bin\aegis-fixture.rs (target\debug\build\qat-aegis/e9e102667835a981\out\aegis_fixture-e9e102667835a981.exe)
+     Running tests\aegis_run.rs (target\debug\build\qat-aegis/50694a1309dac814\out\aegis_run-50694a1309dac814.exe)
+     Running tests\compose.rs (target\debug\build\qat-aegis/bde39bd3a3041cf6\out\compose-bde39bd3a3041cf6.exe)
+   Doc-tests qat_aegis

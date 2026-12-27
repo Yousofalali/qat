@@ -1,0 +1,242 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "inputs/examples/aegis-demo/allowed.aegis.json",
+      "digest": {
+        "sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42"
+      }
+    },
+    {
+      "name": "inputs/examples/aegis-demo/allowed.qat-proof",
+      "digest": {
+        "sha256": "b098d69b0b3a41577096b7b6510a52a26a3dfbe4d6e68600b2978768d141654f"
+      }
+    },
+    {
+      "name": "raw/aegis.bundle.allowed.stderr.txt",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "raw/aegis.bundle.allowed.stdout.txt",
+      "digest": {
+        "sha256": "8a21dd59261301a876db666c2b59700d38c19bab4bcbc7f3f000f3ed89e1f418"
+      }
+    },
+    {
+      "name": "source-tree.json",
+      "digest": {
+        "sha256": "eecab0b775612dc30d7c57849eb5c2ae81c0e33140054807e2bdd9f6ee1d3169"
+      }
+    }
+  ],
+  "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
+  "predicate": {
+    "schema": "qat.verification-receipt.v1",
+    "receipt_id": "vr-MXPS8PZTY1A986F35172P208D4",
+    "issued_at": "2026-12-27T03:06:59.949Z",
+    "issuer": {
+      "kind": "local",
+      "repository": "qat",
+      "commit": "ea501bde07141dcde16cadd24af417f196d8c5e1",
+      "branch": "feat/aegis-omega",
+      "dirty": false,
+      "tree_sha256": "425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a"
+    },
+    "subject": [
+      {
+        "name": "inputs/examples/aegis-demo/allowed.aegis.json",
+        "digest": {
+          "sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42"
+        }
+      },
+      {
+        "name": "inputs/examples/aegis-demo/allowed.qat-proof",
+        "digest": {
+          "sha256": "b098d69b0b3a41577096b7b6510a52a26a3dfbe4d6e68600b2978768d141654f"
+        }
+      },
+      {
+        "name": "raw/aegis.bundle.allowed.stderr.txt",
+        "digest": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "name": "raw/aegis.bundle.allowed.stdout.txt",
+        "digest": {
+          "sha256": "8a21dd59261301a876db666c2b59700d38c19bab4bcbc7f3f000f3ed89e1f418"
+        }
+      },
+      {
+        "name": "source-tree.json",
+        "digest": {
+          "sha256": "eecab0b775612dc30d7c57849eb5c2ae81c0e33140054807e2bdd9f6ee1d3169"
+        }
+      }
+    ],
+    "policy": {
+      "uri": "verify/policy.json",
+      "sha256": "a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d",
+      "profile": "release",
+      "required_level": "L1"
+    },
+    "environment": {
+      "platform": "win32-x64",
+      "os": "Windows_NT 10.0.26300",
+      "node": "v26.15.1",
+      "tools": [
+        {
+          "name": "qat",
+          "version": "qat 2.5.1",
+          "error": null,
+          "digestPath": "target/debug/qat.exe",
+          "binarySha256": "b23c3a99cabeb833e82e15d4692037a6e8d09343b2a06a1c427291349c742d50",
+          "binarySize": 55447552
+        },
+        {
+          "name": "cargo",
+          "version": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+          "error": null,
+          "digestPath": null,
+          "binarySha256": null,
+          "binarySize": null
+        },
+        {
+          "name": "rustc",
+          "version": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+          "error": null,
+          "digestPath": null,
+          "binarySha256": null,
+          "binarySize": null
+        }
+      ]
+    },
+    "producer": {
+      "id": "aegis.bundle.allowed",
+      "title": "Allowed Aegis bundle verification",
+      "version": "1",
+      "class": "deterministic",
+      "status": "pass",
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "examples/aegis-demo/allowed.aegis.json"
+      ],
+      "cwd": ".",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "started_at": "2026-12-27T03:06:59.776Z",
+      "ended_at": "2026-12-27T03:06:59.819Z",
+      "duration_ms": 43,
+      "inputs": [
+        {
+          "name": "inputs/examples/aegis-demo/allowed.aegis.json",
+          "sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42",
+          "size": 34336,
+          "media_type": "application/json"
+        },
+        {
+          "name": "inputs/examples/aegis-demo/allowed.qat-proof",
+          "sha256": "b098d69b0b3a41577096b7b6510a52a26a3dfbe4d6e68600b2978768d141654f",
+          "size": 25301,
+          "media_type": "application/json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "raw/aegis.bundle.allowed.stdout.txt",
+          "sha256": "8a21dd59261301a876db666c2b59700d38c19bab4bcbc7f3f000f3ed89e1f418",
+          "size": 2452,
+          "media_type": "text/plain"
+        },
+        {
+          "name": "raw/aegis.bundle.allowed.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "media_type": "text/plain"
+        }
+      ],
+      "result": {
+        "exitCode": 0,
+        "schema": "qat-aegis-verify-report/1",
+        "valid": true,
+        "verdict": "VALID",
+        "receiptId": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proofHead": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "keyPinned": false,
+        "verificationMode": "self-consistent",
+        "checkCount": 14,
+        "passed": 14,
+        "failed": 0,
+        "issues": 0,
+        "issueList": [],
+        "proofRecords": 4,
+        "effectsRecomputed": 2,
+        "policyVerdict": "Allow",
+        "policyReasons": [],
+        "outcome": "Allow",
+        "commitState": "Committed",
+        "written": 2,
+        "deleted": 0
+      },
+      "assertions": [
+        {
+          "id": "exit.expected",
+          "kind": "equals",
+          "path": "exitCode",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "aegis.valid",
+          "kind": "equals",
+          "path": "result.valid",
+          "value": true,
+          "holds": true
+        },
+        {
+          "id": "aegis.verdict",
+          "kind": "equals",
+          "path": "result.verdict",
+          "value": "VALID",
+          "holds": true
+        },
+        {
+          "id": "aegis.no_failed_checks",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "holds": true
+        },
+        {
+          "id": "aegis.no_issues",
+          "kind": "equals",
+          "path": "result.issues",
+          "value": 0,
+          "holds": true
+        }
+      ],
+      "parse_error": null,
+      "limitations": [
+        "Verified by the local qat binary: it recomputes ledger signatures, tree roots, diff, policy and commit state; it is not an independent verifier.",
+        "The run has no key pin (`--public-key` absent), so the report says self-consistent (no key pin); the demo ledger key is not anchored."
+      ]
+    },
+    "verdict": {
+      "status": "pass",
+      "exit_matches_expected": true,
+      "failed_assertions": []
+    },
+    "limits": [
+      "A receipt records what this local runner observed and signed; it does not prove the host, toolchain, runner or verifier were uncompromised.",
+      "Local Ed25519 signature only: this is not a GitHub/Sigstore attestation and no SLSA build level is claimed.",
+      "Producer assertions re-derive from the captured stdout/stderr bytes; they do not establish that the checks are complete or sufficient.",
+      "No independent reproduction (L2) or formal proof (L3/L4) is established by this receipt."
+    ]
+  }
+}

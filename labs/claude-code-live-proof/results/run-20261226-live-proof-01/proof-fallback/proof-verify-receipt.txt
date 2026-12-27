@@ -1,0 +1,16 @@
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    QAT · PROOF VERIFY                                                                                  │
+│    offline Sijill verification · no ledger database touched                                            │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│    path         <local path>  │
+│                 oof-fallback\proof.qat-proof                                                           │
+│    verdict      SELF-CONSISTENT ONLY · unpinned · 6 record(s)                                          │
+│    head         19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92                       │
+│    bundle hash  9a890bcd5467810ae72b89ed8347b8ac2c0c3c107b2e672eee52a19d5112cf5e                       │
+│    ledger key   76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d                       │
+│    key pin      NOT PINNED · pass --public-key <hex> for identity                                      │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│    trust no expected public key was given; the record is unchanged since it was signed, but this does  │
+│    not show who signed it                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+

@@ -1,0 +1,86 @@
+{
+  "schema": "qat.change-fragment.v1",
+  "id": "20261226-aegis-proof-of-effect",
+  "title": "Aegis proof-of-effect transactions",
+  "kind": "feat",
+  "scope": ["qat-aegis", "qat-cli"],
+  "semver": "minor",
+  "claims": [
+    {
+      "id": "QATREL-2026-12-26-001",
+      "title": "Aegis test suite",
+      "level": "L1",
+      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
+      "checks": ["aegis.tests"],
+      "evidence_required": ["aegis.tests"],
+      "assertions": [
+        { "check": "aegis.tests", "kind": "equals", "path": "result.tests_run", "value": 46 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.passed", "value": 46 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.failed", "value": 0 },
+        { "check": "aegis.tests", "kind": "equals", "path": "result.ignored", "value": 0 }
+      ],
+      "caveats": "Single Windows host, debug test profile, the crate's own tests only. No independent reproduction (L2) is claimed."
+    },
+    {
+      "id": "QATREL-2026-12-26-002",
+      "title": "Allowed transaction verification",
+      "level": "L1",
+      "text": "`qat aegis verify` reports the allowed `.aegis.json` bundle VALID after recomputing its proof, tree roots, effect diff, policy verdict and commit state: 14 checks passed, 0 failed, in self-consistent mode (no key pin).",
+      "checks": ["aegis.bundle.allowed"],
+      "evidence_required": ["aegis.bundle.allowed"],
+      "assertions": [
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.valid", "value": true },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.verdict", "value": "VALID" },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.checkCount", "value": 14 },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.passed", "value": 14 },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.failed", "value": 0 },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.keyPinned", "value": false },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.verificationMode", "value": "self-consistent" },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.outcome", "value": "Allow" },
+        { "check": "aegis.bundle.allowed", "kind": "equals", "path": "result.commitState", "value": "Committed" }
+      ],
+      "caveats": "Self-consistent verification under the bundle's own ledger key on this host; not an external audit and not an identity check."
+    },
+    {
+      "id": "QATREL-2026-12-26-003",
+      "title": "Allowed proof verification",
+      "level": "L1",
+      "text": "`qat proof verify` confirms the allowed `.qat-proof` is unchanged since signing across 4 ledger records; the ledger key is not pinned.",
+      "checks": ["aegis.proof.allowed"],
+      "evidence_required": ["aegis.proof.allowed"],
+      "assertions": [
+        { "check": "aegis.proof.allowed", "kind": "equals", "path": "result.ok", "value": true },
+        { "check": "aegis.proof.allowed", "kind": "equals", "path": "result.records", "value": 4 },
+        { "check": "aegis.proof.allowed", "kind": "equals", "path": "result.keyPinned", "value": false }
+      ],
+      "caveats": "No --public-key was supplied; qat's trust note says freshness and completeness are not proven."
+    },
+    {
+      "id": "QATREL-2026-12-26-004",
+      "title": "Blocked transaction rollback",
+      "level": "L1",
+      "text": "`qat aegis verify` reports the blocked `.aegis.json` bundle VALID: 14 checks passed, 0 failed, with outcome Block and commit state RolledBack (blocked before apply; the disallowed write was not committed).",
+      "checks": ["aegis.bundle.blocked"],
+      "evidence_required": ["aegis.bundle.blocked"],
+      "assertions": [
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.valid", "value": true },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.verdict", "value": "VALID" },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.checkCount", "value": 14 },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.passed", "value": 14 },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.failed", "value": 0 },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.outcome", "value": "Block" },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.commitState", "value": "RolledBack" },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.written", "value": 0 },
+        { "check": "aegis.bundle.blocked", "kind": "equals", "path": "result.deleted", "value": 0 }
+      ],
+      "caveats": "Recorded demo transaction; the blocked proof was verified offline by the same local qat binary, and the ledger key is not pinned."
+    }
+  ],
+  "not_claimed": [
+    "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
+    "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
+    "The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).",
+    "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.",
+    "The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour."
+  ]
+}

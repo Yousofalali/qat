@@ -1,0 +1,29 @@
+[package]
+name = "qat-verify"
+version = "2.5.1"
+edition = "2021"
+rust-version = "1.92"
+license = "Apache-2.0"
+description = "Thin CLI wrapper that verifies QAT Aegis .aegis.json bundles and .qat-proof files with the official qat binary. Not an independent verifier."
+authors = ["Yousof Al-Ali Al-Malkawi"]
+repository = "https://github.com/Yousofalali/qat"
+homepage = "https://qat.steadywrk.app"
+readme = "README.md"
+keywords = ["qat", "aegis", "verification", "offline", "proof"]
+categories = ["command-line-utilities", "development-tools"]
+include = ["src/**", "tests/**", "README.md", "LICENSE", "NOTICE"]
+
+# This crate is a standalone package template: it is NOT a member of the QAT
+# workspace. The empty [workspace] table makes Cargo treat this directory as its
+# own workspace root so `cargo package`/`cargo publish` work without editing the
+# repository root Cargo.toml. Do not add it to [workspace].members unless the
+# release plan changes.
+[workspace]
+
+[lib]
+name = "qat_verify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat-verify"
+path = "src/main.rs"

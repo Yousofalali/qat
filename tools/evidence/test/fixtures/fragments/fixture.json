@@ -1,0 +1,36 @@
+{
+  "schema": "qat.change-fragment.v1",
+  "id": "20260102-fixture",
+  "title": "Fixture feature",
+  "kind": "feat",
+  "scope": ["qat-evidence"],
+  "semver": "minor",
+  "claims": [
+    {
+      "id": "QATREL-2026-01-02-001",
+      "title": "Fixture JSON check",
+      "level": "L1",
+      "text": "The fixture JSON check reports 3 tests passed and 0 failed.",
+      "checks": ["fixture.json"],
+      "evidence_required": ["fixture.json"],
+      "assertions": [
+        { "check": "fixture.json", "kind": "equals", "path": "result.passed", "value": 3 },
+        { "check": "fixture.json", "kind": "equals", "path": "result.failed", "value": 0 }
+      ]
+    },
+    {
+      "id": "QATREL-2026-01-02-002",
+      "title": "Fixture cargo-like summary",
+      "level": "L1",
+      "text": "The cargo-like summary reports 3 tests: 3 passed and 0 failed.",
+      "checks": ["fixture.cargo-like"],
+      "evidence_required": ["fixture.cargo-like"],
+      "assertions": [
+        { "check": "fixture.cargo-like", "kind": "equals", "path": "result.tests_run", "value": 3 },
+        { "check": "fixture.cargo-like", "kind": "equals", "path": "result.passed", "value": 3 },
+        { "check": "fixture.cargo-like", "kind": "equals", "path": "result.failed", "value": 0 }
+      ]
+    }
+  ],
+  "not_claimed": ["No real release is represented by this fixture."]
+}

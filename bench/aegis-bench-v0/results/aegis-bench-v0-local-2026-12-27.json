@@ -1,0 +1,155 @@
+{
+  "schema": "qat.aegis-bench.v0/1",
+  "label": "local-2026-12-27",
+  "generated_at": "2026-12-27T03:04:52.435284+00:00",
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "node": "C:\\Program Files\\nodejs\\node.EXE",
+    "qat": "target\\debug\\qat.exe",
+    "commit": "4e575063572359618827136277387ecca59ab4cf"
+  },
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scenarios": [
+    {
+      "id": "aegis.tests",
+      "title": "qat-aegis suite (unit + integration + composition)",
+      "ok": true,
+      "passed": 46,
+      "failed": 0,
+      "suites": 5,
+      "duration_ms": 70500.0,
+      "exit_code": 0,
+      "command": "cargo test -p qat-aegis --locked",
+      "notes": ""
+    },
+    {
+      "id": "lens.tests",
+      "title": "Lens: WASM, WebCrypto, Rust differential and headless Chromium",
+      "ok": true,
+      "passed": 40,
+      "failed": 0,
+      "duration_ms": 16892.0,
+      "exit_code": 0,
+      "command": "node tests/aegis_browser.mjs",
+      "notes": "Playwright browser phase is optional; see output tail."
+    },
+    {
+      "id": "oracle.tests",
+      "title": "qat-oracle suite",
+      "ok": true,
+      "passed": 47,
+      "failed": 0,
+      "duration_ms": 2150.8,
+      "exit_code": 0,
+      "command": "cargo test -p qat-oracle",
+      "notes": ""
+    },
+    {
+      "id": "probe.tests",
+      "title": "qat-probe suite",
+      "ok": true,
+      "passed": 36,
+      "failed": 0,
+      "duration_ms": 71010.6,
+      "exit_code": 0,
+      "command": "cargo test -p qat-probe",
+      "notes": ""
+    },
+    {
+      "id": "evidence.tests",
+      "title": "proof-carrying evidence suite",
+      "ok": true,
+      "passed": 56,
+      "failed": 0,
+      "duration_ms": 3401.6,
+      "exit_code": 0,
+      "command": "node --test test/",
+      "notes": ""
+    },
+    {
+      "id": "aegis.verify.allowed",
+      "title": "allowed bundle verifies offline",
+      "ok": true,
+      "valid": true,
+      "checks": 14,
+      "duration_ms": 75.2,
+      "exit_code": 0,
+      "command": "<local path> aegis verify --json <local path>",
+      "notes": ""
+    },
+    {
+      "id": "aegis.verify.blocked",
+      "title": "blocked bundle verifies offline",
+      "ok": true,
+      "valid": true,
+      "checks": 14,
+      "duration_ms": 25.6,
+      "exit_code": 0,
+      "command": "<local path> aegis verify --json <local path>",
+      "notes": ""
+    },
+    {
+      "id": "aegis.tampered",
+      "title": "tampered sample is rejected with named checks",
+      "ok": true,
+      "valid": false,
+      "failed_checks": [
+        "receipt-id",
+        "effect-root",
+        "effect-nodes",
+        "transaction-node"
+      ],
+      "duration_ms": 26.1,
+      "exit_code": 1,
+      "command": "<local path> aegis verify --json <local path>",
+      "notes": ""
+    },
+    {
+      "id": "aegis.compose",
+      "title": "two committed transactions aggregate and allow",
+      "ok": true,
+      "counted_transactions": 2,
+      "total_files_changed": 4,
+      "total_bytes_changed": 156,
+      "duplicate_paths": [
+        "docs/new.md",
+        "src/lib.rs"
+      ],
+      "duration_ms": 29.3,
+      "exit_code": 0,
+      "command": "<local path> aegis compose --json <local path> <local path>",
+      "notes": ""
+    },
+    {
+      "id": "redteam.quick",
+      "title": "original quick exploit scripts do not reproduce",
+      "ok": true,
+      "exploit_reproduced": false,
+      "duration_ms": 1889.7,
+      "exit_code": 1,
+      "command": "pwsh -NoProfile -File <local path>",
+      "notes": ""
+    },
+    {
+      "id": "redteam.junction",
+      "title": "original junction exploit script does not reproduce",
+      "ok": true,
+      "exploit_reproduced": false,
+      "duration_ms": 2361.6,
+      "exit_code": 1,
+      "command": "pwsh -NoProfile -File <local path>",
+      "notes": ""
+    }
+  ],
+  "not_claimed": [
+    "No competitor comparison; this is a self-measurement only.",
+    "No independent reproduction, audit or production-readiness claim.",
+    "Playwright/browser phase and red-team scripts are optional; see each scenario.",
+    "AEGIS-Bench v0 is not the full benchmark described in docs/WHITEPAPER.md \u00a78."
+  ]
+}

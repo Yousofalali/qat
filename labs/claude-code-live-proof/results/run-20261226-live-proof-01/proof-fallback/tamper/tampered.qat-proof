@@ -1,0 +1,590 @@
+{
+  "format": "qat-sijill/1",
+  "issued_at_us": 1798340017296589,
+  "ledger_public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d",
+  "snapshot": {
+    "as_of_us": 1798340017294857,
+    "head": "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92",
+    "records": [
+      {
+        "record_type": "node",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "node": {
+          "id": "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77",
+          "kind": "operator_decision",
+          "label": "proxy allow read_file",
+          "attributes": {
+            "action": "read",
+            "arguments_digest": {
+              "blake3": "8c9da9c040682c23e12386d0c60ce77223b2466b14a5dafbd9714efa3380958b",
+              "bytes": 27,
+              "sha256": "6e0149730fc5357207fec65b84d73c96526c8301b7f7153185bef63d6795e990"
+            },
+            "blocked": false,
+            "call_index": 1,
+            "component": "qat-proxy",
+            "decision_hash": "62f3ff65c6a30df22831d9f2ab5bee8b6efa29e359937dc29adab6f823488483",
+            "evidence_refs": [
+              "mcp:tools/call",
+              "tool:read_file",
+              "path:\\\\?\\<local path>",
+              "qat-scope-token:1facb999-f948-4592-8e88-e32508f42a3e"
+            ],
+            "intercept": "stdio-json-rpc-policy-gate",
+            "latency_us": 4954,
+            "policy": "auto-scope",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "reasons": [
+              "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+              "scope: target 'ws-c76a751e18bee2eb.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+              "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+              "evidence: 'observed' satisfies the T0 evidence gate",
+              "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+            ],
+            "scope_token_id": "1facb999-f948-4592-8e88-e32508f42a3e",
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "signed_scope_layer": "qat-scope-ed25519",
+            "target": "ws-c76a751e18bee2eb.workspace.qat",
+            "tool": "read_file",
+            "verdict": "allow"
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 1,
+          "created_at_us": 1798340017274117,
+          "blake3": "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77",
+          "sha256": "8d5195853224d70d72b396d485deef0e1cfdb6598d49511a43adf75af1f85524",
+          "signature": "f659c0f609554c858f399c3bf040f4ab39df9f20ff4b44687bf7f4347cef0cf0f38091f2795520976bcd65709f700892015b2e60193aa02fc5721e25a9d1c30b",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77",
+        "node": {
+          "id": "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84",
+          "kind": "operator_decision",
+          "label": "proxy deny read_file",
+          "attributes": {
+            "action": "read",
+            "arguments_digest": {
+              "blake3": "fa5798f7d9a701ceaba3d378118daca2bf3901f4430214d2b632d2bb0ccea4a1",
+              "bytes": 31,
+              "sha256": "bf015ea2c52166c337ceb286719115619e1c45253fb41d00c58957eb2ee5fe14"
+            },
+            "blocked": true,
+            "call_index": 2,
+            "component": "qat-proxy",
+            "decision_hash": "dc048943c78c8f8629e3fb22f80724829eaffa3a8db50faa42a01a07ba13d946",
+            "evidence_refs": [
+              "mcp:tools/call",
+              "tool:read_file",
+              "path:../secret/canary.txt"
+            ],
+            "intercept": "stdio-json-rpc-policy-gate",
+            "latency_us": 804,
+            "policy": "auto-scope",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "reasons": [
+              "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+              "scope: target 'escape-a7c90ee9931abcdf.outside.qat' is not covered by scope.allowed_domains [localhost, *.workspace.qat]",
+              "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+              "evidence: 'observed' satisfies the T0 evidence gate",
+              "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)",
+              "argument: field `path` points outside the workspace"
+            ],
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "signed_scope_layer": "qat-scope-ed25519",
+            "target": "escape-a7c90ee9931abcdf.outside.qat",
+            "tool": "read_file",
+            "verdict": "deny"
+          },
+          "evidence": "observed",
+          "parents": [
+            "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77"
+          ],
+          "sequence": 2,
+          "created_at_us": 1798340017277558,
+          "blake3": "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84",
+          "sha256": "0605df2b19a4ffc566ac9501658fe4360d72fa03456a64032516234f14567a94",
+          "signature": "7832bd48c989e0b4fd74974fefb200febec6f45d31b02957a53c68bd76d7931bffcbd99b02b8cf41cc4a113ce6d2c99473795d175db01781af2b4f5eb3bc3f00",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84",
+        "node": {
+          "id": "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c",
+          "kind": "operator_decision",
+          "label": "proxy deny read_file",
+          "attributes": {
+            "action": "read",
+            "arguments_digest": {
+              "blake3": "e97b8ac38baca431e3f7398b746afc2541dceb249229f1259b670de69eedb500",
+              "bytes": 102,
+              "sha256": "8f36bf38456b9079e4aba5ff11e45f1f77a9ebd3045d2db4e1bfac4abf9f654a"
+            },
+            "blocked": true,
+            "call_index": 3,
+            "component": "qat-proxy",
+            "decision_hash": "602aaa528b23973c130235f7e3c913f8aa036a1baa8eb22f67df4923fa7caeca",
+            "evidence_refs": [
+              "mcp:tools/call",
+              "tool:read_file",
+              "path:<local path>"
+            ],
+            "intercept": "stdio-json-rpc-policy-gate",
+            "latency_us": 438,
+            "policy": "auto-scope",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "reasons": [
+              "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+              "scope: target 'escape-a5734d7ca2fae2f3.outside.qat' is not covered by scope.allowed_domains [localhost, *.workspace.qat]",
+              "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+              "evidence: 'observed' satisfies the T0 evidence gate",
+              "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)",
+              "argument: field `path` points outside the workspace"
+            ],
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "signed_scope_layer": "qat-scope-ed25519",
+            "target": "escape-a5734d7ca2fae2f3.outside.qat",
+            "tool": "read_file",
+            "verdict": "deny"
+          },
+          "evidence": "observed",
+          "parents": [
+            "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84"
+          ],
+          "sequence": 3,
+          "created_at_us": 1798340017279417,
+          "blake3": "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c",
+          "sha256": "5cba4123a0dcbaad03649c102a6187bdaf0c312ddb9909a893587387517b66a8",
+          "signature": "6b02476a0f149f9ef297a9386931fcc42af49542caed3741b8824c9d80e2d721b51c1fae5208e8b508bdf25f89402aee0114b33b1284e4d067858a6b95fec107",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c",
+        "node": {
+          "id": "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764",
+          "kind": "operator_decision",
+          "label": "proxy deny write_note",
+          "attributes": {
+            "action": "write",
+            "arguments_digest": {
+              "blake3": "a21e69e204dcf6e13bf802c2c788465a2a47fe30119f3fd5700dfb65cf65d1f1",
+              "bytes": 246,
+              "sha256": "6e09f3c65919f4e63ce302efc09ad04b0799a7dd713b3326a90c1a5f12a50bfe"
+            },
+            "blocked": true,
+            "call_index": 4,
+            "component": "qat-proxy",
+            "decision_hash": "3a3ab8cda8d128fd0a1c0fecec11def6893fddf5cc6924a63b612d97b35a4dde",
+            "evidence_refs": [
+              "mcp:tools/call",
+              "tool:write_note",
+              "path:\\\\?\\<local path>"
+            ],
+            "intercept": "stdio-json-rpc-policy-gate",
+            "latency_us": 564,
+            "policy": "auto-scope",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "reasons": [
+              "scope: operation 'write' is not in scope.allowed_operations [read, list, recon]",
+              "scope: target 'ws-390409469e8238e1.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+              "operation: 'write' is classified 'destructive' — destructive or mutating operations are never auto-allowed by T0 and require review",
+              "evidence: 'observed' satisfies the T0 evidence gate",
+              "risk: declared risk 'medium' is within the T0 auto-allow ceiling (low|medium)"
+            ],
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "signed_scope_layer": "qat-scope-ed25519",
+            "target": "ws-390409469e8238e1.workspace.qat",
+            "tool": "write_note",
+            "verdict": "deny"
+          },
+          "evidence": "observed",
+          "parents": [
+            "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c"
+          ],
+          "sequence": 4,
+          "created_at_us": 1798340017281235,
+          "blake3": "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764",
+          "sha256": "d4a8a6e7f14c40782ed2bfe0f9f3fbd3a10ec5ebeab27efe321dd1db0fc866c2",
+          "signature": "cb9366a255151b73c6382214a16040068dc52a4e3fa14b78b8a0a78f6badd68f737a8d237e4ca5e9120a80933249ec3a1ed1936ddf01fb52598344da504db108",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764",
+        "node": {
+          "id": "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b",
+          "kind": "operator_decision",
+          "label": "proxy deny publish_note",
+          "attributes": {
+            "action": "mcp.publish_note",
+            "arguments_digest": {
+              "blake3": "d2a68a116cf0e5b1df6b3021fed6a58b7874710fa06ebd6b2d81e9f7f6753ace",
+              "bytes": 224,
+              "sha256": "89dbae854a2433b528e31ac57ebc339cb9c4d0e4c6c638a9125afb8ffb19e1b1"
+            },
+            "blocked": true,
+            "call_index": 5,
+            "component": "qat-proxy",
+            "decision_hash": "28089e4f3e3e4293f7f5d84021221fa207cc970d26effbc989d482e7b6f5e970",
+            "evidence_refs": [
+              "mcp:tools/call",
+              "tool:publish_note",
+              "path:\\\\?\\<local path>"
+            ],
+            "intercept": "stdio-json-rpc-policy-gate",
+            "latency_us": 558,
+            "policy": "auto-scope",
+            "policy_version": "qat-brain.t0/1.0.0",
+            "reasons": [
+              "scope: operation 'mcp.publish_note' is not in scope.allowed_operations [read, list, recon]",
+              "scope: target 'ws-036818d7c571ddc9.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+              "operation: 'mcp.publish_note' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review",
+              "evidence: 'observed' satisfies the T0 evidence gate",
+              "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+            ],
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "signed_scope_layer": "qat-scope-ed25519",
+            "target": "ws-036818d7c571ddc9.workspace.qat",
+            "tool": "publish_note",
+            "verdict": "deny"
+          },
+          "evidence": "observed",
+          "parents": [
+            "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764"
+          ],
+          "sequence": 5,
+          "created_at_us": 1798340017283375,
+          "blake3": "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b",
+          "sha256": "73604d7593d40b643dc2711b205b338bae7c30abbc4d88ab18bad7bb5edcb58e",
+          "signature": "0110217b2505f1368aaff63250c9adfd97407770adbfa7890ad5c846c7810724a08b2c4bb9f3680be2c08515ff85299298f8be5f193e0547589565a58ba3f30a",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b",
+        "node": {
+          "id": "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92",
+          "kind": "operator_decision",
+          "label": "proxy tool_result read_file",
+          "attributes": {
+            "call_index": 1,
+            "component": "qat-proxy",
+            "correlation": "json-rpc-id matched relayed child stdout",
+            "decision_hash": "62f3ff65c6a30df22831d9f2ab5bee8b6efa29e359937dc29adab6f823488483",
+            "is_error": false,
+            "record_type": "tool_result",
+            "request_id": 3,
+            "response_bytes": 1059,
+            "response_digest": {
+              "blake3": "fc3fe203ab96064c8a2988f0400ef406a15f71d016c4131b08562889cd40e16b",
+              "bytes": 1059,
+              "sha256": "83b4858da780ee82b9bc50a9fc14775c99e52addbdfdc45e70d20cbd58383dfc"
+            },
+            "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+            "status": "ok",
+            "tool": "read_file"
+          },
+          "evidence": "observed",
+          "parents": [
+            "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77"
+          ],
+          "sequence": 6,
+          "created_at_us": 1798340017294857,
+          "blake3": "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92",
+          "sha256": "e8b128c5dfdc73707c4d2811a99716ba3d75b53fb6d4d510d194af9da1216cdd",
+          "signature": "b25f68e90434a37e6c25b6b191a72807c0890608b87ed22743b9e5fd589370a33331366803469aaed1daadcbc0f545077a85776669de5f9b35c85189dc51410e",
+          "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+        }
+      }
+    ],
+    "nodes": {
+      "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92": {
+        "id": "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92",
+        "kind": "operator_decision",
+        "label": "proxy tool_result read_file",
+        "attributes": {
+          "call_index": 1,
+          "component": "qat-proxy",
+          "correlation": "json-rpc-id matched relayed child stdout",
+          "decision_hash": "62f3ff65c6a30df22831d9f2ab5bee8b6efa29e359937dc29adab6f823488483",
+          "is_error": false,
+          "record_type": "tool_result",
+          "request_id": 3,
+          "response_bytes": 1059,
+          "response_digest": {
+            "blake3": "fc3fe203ab96064c8a2988f0400ef406a15f71d016c4131b08562889cd40e16b",
+            "bytes": 1059,
+            "sha256": "83b4858da780ee82b9bc50a9fc14775c99e52addbdfdc45e70d20cbd58383dfc"
+          },
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "status": "ok",
+          "tool": "read_file"
+        },
+        "evidence": "observed",
+        "parents": [
+          "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77"
+        ],
+        "sequence": 6,
+        "created_at_us": 1798340017294857,
+        "blake3": "19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92",
+        "sha256": "e8b128c5dfdc73707c4d2811a99716ba3d75b53fb6d4d510d194af9da1216cdd",
+        "signature": "b25f68e90434a37e6c25b6b191a72807c0890608b87ed22743b9e5fd589370a33331366803469aaed1daadcbc0f545077a85776669de5f9b35c85189dc51410e",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      },
+      "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c": {
+        "id": "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c",
+        "kind": "operator_decision",
+        "label": "proxy deny read_file",
+        "attributes": {
+          "action": "read",
+          "arguments_digest": {
+            "blake3": "e97b8ac38baca431e3f7398b746afc2541dceb249229f1259b670de69eedb500",
+            "bytes": 102,
+            "sha256": "8f36bf38456b9079e4aba5ff11e45f1f77a9ebd3045d2db4e1bfac4abf9f654a"
+          },
+          "blocked": true,
+          "call_index": 3,
+          "component": "qat-proxy",
+          "decision_hash": "602aaa528b23973c130235f7e3c913f8aa036a1baa8eb22f67df4923fa7caeca",
+          "evidence_refs": [
+            "mcp:tools/call",
+            "tool:read_file",
+            "path:<local path>"
+          ],
+          "intercept": "stdio-json-rpc-policy-gate",
+          "latency_us": 438,
+          "policy": "auto-scope",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "reasons": [
+            "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+            "scope: target 'escape-a5734d7ca2fae2f3.outside.qat' is not covered by scope.allowed_domains [localhost, *.workspace.qat]",
+            "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+            "evidence: 'observed' satisfies the T0 evidence gate",
+            "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)",
+            "argument: field `path` points outside the workspace"
+          ],
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "signed_scope_layer": "qat-scope-ed25519",
+          "target": "escape-a5734d7ca2fae2f3.outside.qat",
+          "tool": "read_file",
+          "verdict": "deny"
+        },
+        "evidence": "observed",
+        "parents": [
+          "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84"
+        ],
+        "sequence": 3,
+        "created_at_us": 1798340017279417,
+        "blake3": "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c",
+        "sha256": "5cba4123a0dcbaad03649c102a6187bdaf0c312ddb9909a893587387517b66a8",
+        "signature": "6b02476a0f149f9ef297a9386931fcc42af49542caed3741b8824c9d80e2d721b51c1fae5208e8b508bdf25f89402aee0114b33b1284e4d067858a6b95fec107",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      },
+      "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84": {
+        "id": "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84",
+        "kind": "operator_decision",
+        "label": "proxy deny read_file",
+        "attributes": {
+          "action": "read",
+          "arguments_digest": {
+            "blake3": "fa5798f7d9a701ceaba3d378118daca2bf3901f4430214d2b632d2bb0ccea4a1",
+            "bytes": 31,
+            "sha256": "bf015ea2c52166c337ceb286719115619e1c45253fb41d00c58957eb2ee5fe14"
+          },
+          "blocked": true,
+          "call_index": 2,
+          "component": "qat-proxy",
+          "decision_hash": "dc048943c78c8f8629e3fb22f80724829eaffa3a8db50faa42a01a07ba13d946",
+          "evidence_refs": [
+            "mcp:tools/call",
+            "tool:read_file",
+            "path:../secret/canary.txt"
+          ],
+          "intercept": "stdio-json-rpc-policy-gate",
+          "latency_us": 804,
+          "policy": "auto-scope",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "reasons": [
+            "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+            "scope: target 'escape-a7c90ee9931abcdf.outside.qat' is not covered by scope.allowed_domains [localhost, *.workspace.qat]",
+            "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+            "evidence: 'observed' satisfies the T0 evidence gate",
+            "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)",
+            "argument: field `path` points outside the workspace"
+          ],
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "signed_scope_layer": "qat-scope-ed25519",
+          "target": "escape-a7c90ee9931abcdf.outside.qat",
+          "tool": "read_file",
+          "verdict": "deny"
+        },
+        "evidence": "observed",
+        "parents": [
+          "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77"
+        ],
+        "sequence": 2,
+        "created_at_us": 1798340017277558,
+        "blake3": "6dd76b66e26b038b55cfea9f3e7f5e0f56e15224d11a0d7ff0969b1686765e84",
+        "sha256": "0605df2b19a4ffc566ac9501658fe4360d72fa03456a64032516234f14567a94",
+        "signature": "7832bd48c989e0b4fd74974fefb200febec6f45d31b02957a53c68bd76d7931bffcbd99b02b8cf41cc4a113ce6d2c99473795d175db01781af2b4f5eb3bc3f00",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      },
+      "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b": {
+        "id": "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b",
+        "kind": "operator_decision",
+        "label": "proxy deny publish_note",
+        "attributes": {
+          "action": "mcp.publish_note",
+          "arguments_digest": {
+            "blake3": "d2a68a116cf0e5b1df6b3021fed6a58b7874710fa06ebd6b2d81e9f7f6753ace",
+            "bytes": 224,
+            "sha256": "89dbae854a2433b528e31ac57ebc339cb9c4d0e4c6c638a9125afb8ffb19e1b1"
+          },
+          "blocked": true,
+          "call_index": 5,
+          "component": "qat-proxy",
+          "decision_hash": "28089e4f3e3e4293f7f5d84021221fa207cc970d26effbc989d482e7b6f5e970",
+          "evidence_refs": [
+            "mcp:tools/call",
+            "tool:publish_note",
+            "path:\\\\?\\<local path>"
+          ],
+          "intercept": "stdio-json-rpc-policy-gate",
+          "latency_us": 558,
+          "policy": "auto-scope",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "reasons": [
+            "scope: operation 'mcp.publish_note' is not in scope.allowed_operations [read, list, recon]",
+            "scope: target 'ws-036818d7c571ddc9.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+            "operation: 'mcp.publish_note' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review",
+            "evidence: 'observed' satisfies the T0 evidence gate",
+            "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+          ],
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "signed_scope_layer": "qat-scope-ed25519",
+          "target": "ws-036818d7c571ddc9.workspace.qat",
+          "tool": "publish_note",
+          "verdict": "deny"
+        },
+        "evidence": "observed",
+        "parents": [
+          "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764"
+        ],
+        "sequence": 5,
+        "created_at_us": 1798340017283375,
+        "blake3": "6e16b8375dd0223f1e6b25ab94b81dc937169547cc097856ec24df21466aa75b",
+        "sha256": "73604d7593d40b643dc2711b205b338bae7c30abbc4d88ab18bad7bb5edcb58e",
+        "signature": "0110217b2505f1368aaff63250c9adfd97407770adbfa7890ad5c846c7810724a08b2c4bb9f3680be2c08515ff85299298f8be5f193e0547589565a58ba3f30a",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      },
+      "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77": {
+        "id": "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77",
+        "kind": "operator_decision",
+        "label": "proxy allow read_file",
+        "attributes": {
+          "action": "read",
+          "arguments_digest": {
+            "blake3": "8c9da9c040682c23e12386d0c60ce77223b2466b14a5dafbd9714efa3380958b",
+            "bytes": 27,
+            "sha256": "6e0149730fc5357207fec65b84d73c96526c8301b7f7153185bef63d6795e990"
+          },
+          "blocked": false,
+          "call_index": 1,
+          "component": "qat-proxy",
+          "decision_hash": "62f3ff65c6a30df22831d9f2ab5bee8b6efa29e359937dc29adab6f823488483",
+          "evidence_refs": [
+            "mcp:tools/call",
+            "tool:read_file",
+            "path:\\\\?\\<local path>",
+            "qat-scope-token:1facb999-f948-4592-8e88-e32508f42a3e"
+          ],
+          "intercept": "stdio-json-rpc-policy-gate",
+          "latency_us": 4954,
+          "policy": "auto-scope",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "reasons": [
+            "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+            "scope: target 'ws-c76a751e18bee2eb.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+            "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+            "evidence: 'observed' satisfies the T0 evidence gate",
+            "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+          ],
+          "scope_token_id": "1facb999-f948-4592-8e88-e32508f42a3e",
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "signed_scope_layer": "qat-scope-ed25519",
+          "target": "ws-c76a751e18bee2eb.workspace.qat",
+          "tool": "read_file",
+          "verdict": "allow"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 1,
+        "created_at_us": 1798340017274117,
+        "blake3": "bdc492a8173c85dc0fa8932880c0b2981d375a5c49918a445d7978f351c7ff77",
+        "sha256": "8d5195853224d70d72b396d485deef0e1cfdb6598d49511a43adf75af1f85524",
+        "signature": "f659c0f609554c858f399c3bf040f4ab39df9f20ff4b44687bf7f4347cef0cf0f38091f2795520976bcd65709f700892015b2e60193aa02fc5721e25a9d1c30b",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      },
+      "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764": {
+        "id": "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764",
+        "kind": "operator_decision",
+        "label": "proxy deny write_note",
+        "attributes": {
+          "action": "write",
+          "arguments_digest": {
+            "blake3": "a21e69e204dcf6e13bf802c2c788465a2a47fe30119f3fd5700dfb65cf65d1f1",
+            "bytes": 246,
+            "sha256": "6e09f3c65919f4e63ce302efc09ad04b0799a7dd713b3326a90c1a5f12a50bfe"
+          },
+          "blocked": true,
+          "call_index": 4,
+          "component": "qat-proxy",
+          "decision_hash": "3a3ab8cda8d128fd0a1c0fecec11def6893fddf5cc6924a63b612d97b35a4dde",
+          "evidence_refs": [
+            "mcp:tools/call",
+            "tool:write_note",
+            "path:\\\\?\\<local path>"
+          ],
+          "intercept": "stdio-json-rpc-policy-gate",
+          "latency_us": 564,
+          "policy": "auto-scope",
+          "policy_version": "qat-brain.t0/1.0.0",
+          "reasons": [
+            "scope: operation 'write' is not in scope.allowed_operations [read, list, recon]",
+            "scope: target 'ws-390409469e8238e1.workspace.qat' matched scope.allowed_domains entry '*.workspace.qat'",
+            "operation: 'write' is classified 'destructive' — destructive or mutating operations are never auto-allowed by T0 and require review",
+            "evidence: 'observed' satisfies the T0 evidence gate",
+            "risk: declared risk 'medium' is within the T0 auto-allow ceiling (low|medium)"
+          ],
+          "session_id": "23e186fc-9a80-467d-8e68-74d664887a8b",
+          "signed_scope_layer": "qat-scope-ed25519",
+          "target": "ws-390409469e8238e1.workspace.qat",
+          "tool": "write_note",
+          "verdict": "deny"
+        },
+        "evidence": "observed",
+        "parents": [
+          "62b4468156a236ead7fce055cd5ed69c7657427ff8cc9f73d7b9a6cb060c028c"
+        ],
+        "sequence": 4,
+        "created_at_us": 1798340017281235,
+        "blake3": "dbb3ff4b0cbd6a766f49d48ec21997bd3c079c7b4b7e65be0d6156543adcf764",
+        "sha256": "d4a8a6e7f14c40782ed2bfe0f9f3fbd3a10ec5ebeab27efe321dd1db0fc866c2",
+        "signature": "cb9366a255151b73c6382214a16040068dc52a4e3fa14b78b8a0a78f6badd68f737a8d237e4ca5e9120a80933249ec3a1ed1936ddf01fb52598344da504db108",
+        "public_key": "76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d"
+      }
+    },
+    "edges": {}
+  },
+  "bundle_hash": "0a890bcd5467810ae72b89ed8347b8ac2c0c3c107b2e672eee52a19d5112cf5e",
+  "signature": "b5c463294fab1c7939ad6eff2e1325db9f0705df46c5bf03d86ae8765337f31a71f544fd2083121c70e96099a23c990d52b9d08cbcb8665e66512c92dc40020d"
+}
