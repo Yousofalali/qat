@@ -27,6 +27,14 @@
 </p>
 
 <p align="center">
+  <a href="docs/VERIFY_RECEIPT.md"><img alt="Receipt verifier: 22 tests" src="https://img.shields.io/badge/receipt%20verifier-22%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/RELEASE_EVIDENCE.md"><img alt="Evidence engine: 56 tests" src="https://img.shields.io/badge/evidence%20engine-56%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/papers.html"><img alt="Papers: 8 with HTML and PDF" src="https://img.shields.io/badge/papers-8%20%C2%B7%20HTML%20%2B%20PDF-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="docs/AUTH_BINDING.md"><img alt="Authorization binding: optional preview" src="https://img.shields.io/badge/auth%20binding-optional%20preview-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+  <a href="https://github.com/Yousofalali/qat/pull/83"><img alt="PR #83 merged to main" src="https://img.shields.io/badge/PR%20%2383-merged%20to%20main-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+</p>
+
+<p align="center">
   <a href="docs/accreditation.html"><strong>Verification &amp; accreditation register</strong></a> — what is verified, by which check, and what is not held ·
   <a href="docs/papers.html"><strong>Papers library</strong></a> — papers, reports and research notes with HTML, PDF, source and BibTeX ·
   <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a> ·
