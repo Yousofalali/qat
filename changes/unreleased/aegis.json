@@ -79,7 +79,7 @@
       "id": "QATREL-2026-12-26-005",
       "title": "Strict authorization-binding verification",
       "level": "L1",
-      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
+      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <64-hex digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
       "checks": ["aegis.bundle.bound"],
       "evidence_required": ["aegis.bundle.bound"],
       "assertions": [
@@ -93,9 +93,9 @@
         { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.keyPinned", "value": false },
         { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.verificationMode", "value": "self-consistent" },
         { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.outcome", "value": "Allow" },
-        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.commitState", "value": "Committed" }
+        { "check": "aegis.bundle.bound", "kind": "equals", "path": "result.commitState", "value": "DryRun" }
       ],
-      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored."
+      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored."
     }
   ],
   "not_claimed": [
