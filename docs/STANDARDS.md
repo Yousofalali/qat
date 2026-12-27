@@ -2,7 +2,7 @@
 
 This page records what the QAT Bench v0 work can and cannot say against the
 standards map in
-[`.state/orchestrator/standards/STANDARDS_BENCHMARKS.md`](../.state/orchestrator/standards/STANDARDS_BENCHMARKS.md)
+the internal standards research notes (not part of the public tree)
 (sections 0–4, task cards QB-01..QB-12 and the claim policy). It is a status
 record, not a conformance certificate.
 
@@ -92,7 +92,7 @@ version, host and date. Security words such as "secure", "unhackable",
 
 ## Sources and related evidence
 
-- Standards input: [`STANDARDS_BENCHMARKS.md`](../.state/orchestrator/standards/STANDARDS_BENCHMARKS.md)
+- Standards input: internal standards research notes (not part of the public tree)
 - Bench registration and hash policy: [`bench/qat-bench-v0/README.md`](../bench/qat-bench-v0/README.md), [`suite.json`](../bench/qat-bench-v0/suite.json), [`fixtures.lock.json`](../bench/qat-bench-v0/fixtures.lock.json)
 - Measured results: [`BENCHMARKS.md`](BENCHMARKS.md), [run RESULTS](../bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md)
 - Claims and checker rules: [`CLAIMS.md`](CLAIMS.md), [`claims/CLAIMS.json`](../claims/CLAIMS.json)

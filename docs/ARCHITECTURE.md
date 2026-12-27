@@ -405,4 +405,4 @@ See [THREAT_MODEL.md](THREAT_MODEL.md) for the full threat/control/residual-risk
 | `docs/QAT_PROOF_SPEC.md` | authoritative `qat-sijill/1` format and verification algorithm |
 | `docs/INSTALL.md` · `docs/RELEASE.md` | install and release pipeline |
 | `docs/LICENSING` docs | `LICENSE`, `NOTICE`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `docs/LICENSE_COMPLIANCE.md`, `docs/PROVENANCE.md` |
-| `.state/evidence/` | gate logs cited throughout the docs (local build-host logs) |
+| `.state/` | local build-host working state and gate logs cited in historical notes; never tracked in the public tree |

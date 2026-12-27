@@ -9,8 +9,8 @@ Wave 2 engine work was landing concurrently). **Reference trees:**
 `qat` git repository.
 
 **Related files:** `LICENSE`, `NOTICE`, `CREDITS.md`,
-`THIRD_PARTY_NOTICES.md`, `docs/LICENSE_COMPLIANCE.md`,
-`.state/SOURCE_MAP.json`, `.state/triage/`, `.state/WAVE_1_HANDOFF.md`.
+`THIRD_PARTY_NOTICES.md`, `docs/LICENSE_COMPLIANCE.md`. Working state
+under `.state/` is local to the build host and is not tracked in the public tree.
 
 This document records QAT's clean-room provenance declaration, the audit
 plan, a per-repository integration map and the commands used to verify that
@@ -86,8 +86,8 @@ review.
 ### What this declaration does and does not prove
 
 "Clean-room" here is used in the engineering sense: QAT code was written
-anew in Rust/Dart/Python from the behavioural and interface notes in
-`.state/triage/`, not copied from upstream source. This is **not** a
+anew in Rust/Dart/Python from the behavioural and interface notes in the
+internal triage notes (local working state, not tracked), not copied from upstream source. This is **not** a
 formally documented two-team clean room: the same build sessions that read
 the reference material also wrote the implementations. The checks in this
 document can show the absence of byte-identical files, the absence of
@@ -106,10 +106,9 @@ contracts) before a commercial release.
   checkouts with `.git`, or the ZIP archive comment SHA for the other 18.
   All 23 pins were confirmed on github.com; the full manifest is in
   `CREDITS.md`.
-- Triage reports in `.state/triage/` cite paths, line numbers and behaviour
-  instead of copying source files. They are research notes, not build
-  inputs. They are tracked today and therefore need a publication review
-  (section 6).
+- Internal triage reports (local working state, not tracked) cite paths,
+  line numbers and behaviour instead of copying source files. They are
+  research notes, not build inputs, and are excluded from the public tree.
 - `raw/` and `packed/` are outside `qat` and never committed. QAT source
   and manifests contain no path dependency, include path or symlink into
   `raw/`.
@@ -165,11 +164,10 @@ contracts) before a commercial release.
 6. **Notice and attribution checks** — `LICENSE`, `NOTICE`, `CREDITS.md`,
    `THIRD_PARTY_NOTICES.md` exist; zword licence/commit/hash match;
    Flutter scaffold attribution recorded; ORT/DirectML notices resolved.
-7. **Public-surface review** — `.state/triage/` and
-   `.state/orchestrator/` contain research notes quoting short upstream
-   material. Before the repo flips public, either exclude these notes from
-   the public tree/release artifact or review them for quotation limits
-   and attribution. Also scan `.state/` for secrets.
+7. **Public-surface review** — the internal triage and orchestration
+   research notes are local working state and are excluded from the public
+   tree; no `.state/` files are tracked. Review local notes for quotation
+   limits and secrets before sharing any artifact built from them.
 8. **Record** — save command output (path, UTC timestamp, tool versions,
    commit/HEAD and hashes) into the release evidence; repeat the audit
    after engine integration is complete and on any new dependency, copied
@@ -193,7 +191,7 @@ time checks; re-run the commands in section 5 to refresh them.
 | --- | --- |
 | `raw` repositories vs `CREDITS.md` rows | 23 raw directories, 23 rows; no missing names |
 | Tracked `raw/`, `packed/`, `.zip` paths in `qat` | 0 |
-| `.state/triage` / `.state/orchestrator` tracked files | 27 / 59 at the final scan (research notes; still growing; public-release review required) |
+| `.state/triage` / `.state/orchestrator` tracked files in the public tree | 0 (internal working notes are local-only) |
 | `Cargo.lock` / `cargo metadata` (after the 17:44 security bump) | 395 packages = 15 workspace + 380 crates.io; no missing licence field; no git dependency |
 | `cargo audit --file Cargo.lock` (17:44–17:45) | Exit 0. Earlier 23 RUSTSEC advisories cleared by the bump; one allowed warning remains: `chrono 0.4.46` unmaintained, RUSTSEC-2026-0543 (`.state/evidence/cargo-audit.log`) |
 | `app/pubspec.lock` | 43 entries = 36 hosted + 6 Flutter SDK + 1 local path |
@@ -300,7 +298,7 @@ cover that residual risk.
 
 ## 4. Per-repository integration map
 
-Engine ownership follows `.state/SOURCE_MAP.json`. "Mode" is the usage
+Engine ownership followed the internal source map (local working state, not tracked). "Mode" is the usage
 mode from `CREDITS.md`. "Snapshot evidence" says whether a code anchor
 naming or clearly implementing that source was found in the tree at this
 snapshot (`anchored`), or whether the triage design is adopted but no
@@ -384,8 +382,9 @@ git -C qat grep -nI -E 'GNU AFFERO|GNU GENERAL PUBLIC LICENSE|PolyForm Noncommer
 ```
 
 The first command should show the BPF file and the generator/its tests;
-the second should produce no hits. `docs/`, `CREDITS.md` and
-`.state/triage/` contain licence names in prose and are excluded by design.
+the second should produce no hits. `docs/` and `CREDITS.md`
+contain licence names in prose and are excluded by design; local internal
+triage notes (not tracked) were excluded the same way.
 If any new AGPL/GPL/NC identifier appears in first-party source, stop and
 review it before proceeding.
 
@@ -540,8 +539,8 @@ Get-ChildItem qat -Recurse -Force -ErrorAction SilentlyContinue |
 
 Check that no tracked file is larger than expected (snapshot: only
 `tools/zword.exe` is over 2 MB) and re-run `git status`/secret scan before
-publishing. `.state/triage/` and `.state/orchestrator/` are research notes
-tracked at snapshot: review or exclude them from the public tree (see
+publishing. The internal `.state/` triage and orchestration notes are local
+working state and are excluded from the public tree (see
 `docs/LICENSE_COMPLIANCE.md`).
 
 ## 6. Known limitations and open items
@@ -557,11 +556,10 @@ tracked at snapshot: review or exclude them from the public tree (see
    code anchor (ARTEX-CC, ARTEX, Claude-BugHunter, Decepticon,
    open-reverselab, pentagi, Pentest-Swarm-AI, redamon). Add anchors or
    demote to triage-only before release; do not overstate "fused".
-4. **Research notes are public-by-default today** — `.state/triage/` (27
-   files) and `.state/orchestrator/` (59 files at the final scan; still
-   growing) are tracked and quote short upstream code/behaviour excerpts.
-   Recommend excluding them from the public release artifact or having
-   them reviewed; also scan `.state` for secrets.
+4. **Research notes are local-only** — the internal triage and orchestration
+   notes under `.state/` quote short upstream code/behaviour excerpts and
+   are excluded from the public tree; no `.state/` files are tracked. Review
+   local notes for quotation limits and secrets before sharing artifacts.
 5. **Notice bundle not generated** — `cargo-about`/`cargo-deny` are not
    configured yet; full licence texts, ONNX Runtime
    `ThirdPartyNotices.txt`, DirectML Microsoft terms, zword's own

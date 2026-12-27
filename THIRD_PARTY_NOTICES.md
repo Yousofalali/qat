@@ -62,7 +62,7 @@ Other first-party and build-time facts:
 | Binary SHA-256 | `B6B1582389E1E6FB6904D81368EBAAEB475288F20E1CC71DF843B603D30854E0` |
 | Licence | Apache License 2.0 — full text at `tools/zword.LICENSE` (SHA-256 `CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30`) |
 | Commit record | `tools/zword.BUILD_COMMIT.txt` — `1d2f55fbc66bf86f6896452122d0f94e26955190` |
-| Build record | `.state/build/zword-target/release/zword.exe` has the same SHA-256 as the bundled binary (ignored build directory, not distributed) |
+| Build record | the local build cache (`.state/build/zword-target/release/zword.exe`, ignored and not tracked) has the same SHA-256 as the bundled binary |
 
 **Version evidence.** `tools/zword.exe --version` prints
 `zword 0.2.3 (commit 1d2f55fbc66b, x86_64-pc-windows-msvc)`. That
@@ -273,7 +273,7 @@ Review notes (no licence text is inferred beyond the declared field):
   `rusqlite 0.44.0` and `libsqlite3-sys 0.41.0`. `cargo audit --file
   Cargo.lock` exits 0 with only the allowed `chrono 0.4.46` unmaintained
   warning (RUSTSEC-2026-0543); the earlier 23 RUSTSEC advisories are
-  cleared. Evidence: `.state/evidence/cargo-audit.log`; see
+  cleared. Evidence: the local build-host log `.state/evidence/cargo-audit.log` (not tracked); see
   `docs/LICENSE_COMPLIANCE.md` §2.1.
 - This summary uses `license` metadata, not a file-by-file legal review.
   Some crates bundle native code (for example SQLite through
@@ -286,7 +286,7 @@ in Appendix B are QAT's own; they are not third-party notices.
 ## 5. Flutter and Dart dependencies
 
 **Pins.** `app/pubspec.yaml` targets Dart `^3.14.3`; the verified toolchain
-recorded in `.state/WAVE_1_HANDOFF.md` is Flutter 3.50.3 / Dart 3.14.3.
+recorded in the internal build notes (local-only, not tracked) is Flutter 3.50.3 / Dart 3.14.3.
 `app/pubspec.lock` has 43 package entries: 36 hosted on pub.dev, 6 from the
 Flutter SDK, and 1 local path package (`qat_ffi` → `app/rust_builder`).
 

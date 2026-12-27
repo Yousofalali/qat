@@ -285,7 +285,7 @@ A frontier lab can engage without endorsing: review the model, red-team a pilot,
 - No claim that the optional preview authorization binding validates a WAG token or Agent Passport, enforces nonce/expiry/DPoP, or implements the full proposed binding profile.
 - Publish failures, negative results and corrections; keep the claim ledger honest.
 
-We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and frontier receipt work because a trust layer must understand its adversaries and neighbours. We took the threat model and the evidence discipline, not the jailbreak playbook. The strongest line from that research is not a slogan from us; it is BT6’s own public doctrine: **“Prove the effect. Separate what the model said, what it attempted and what happened. Check the receiving system.”**
+We researched Pliny the Liberator, BT6, TASS, Trendshift, SCITT and frontier receipt work because a trust layer must understand its adversaries and neighbours. We took the threat model and the evidence discipline, not the jailbreak playbook. The strongest line from that research is not a slogan from us; it is BT6’s own public doctrine: **“Prove the effect. Separate what the model said, what it attempted and what happened. Check the receiving system.”**
 
 ---
 
@@ -316,7 +316,7 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, Maha, SCITT and fronti
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
 - Live public surfaces: v2.6.0 release on `Yousofalali/qat`, merged PR #83, and the canonical Pages site.
 
-Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md), [EMAIL_FEEDBACK.md](EMAIL_FEEDBACK.md).
+Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md).
 
 ## Appendix B — External sources for the Fable 5 analysis
 
@@ -328,4 +328,4 @@ Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.
 - [BT6](https://bt6.gg/) public doctrine and operator pages (accessed 2026-12-27).
 - [AutoRedTeamer, arXiv:2503.15754](https://arxiv.org/abs/2503.15754); [Bijection Learning, arXiv:2410.01294](https://arxiv.org/abs/2410.01294).
 
-Internal research: [`research/01-frontier-cryptography-and-receipts.md`](https://github.com/Yousofalali/qat/blob/main/research/01-frontier-cryptography-and-receipts.md) · [`02-sandbox-replay-blackbox.md`](https://github.com/Yousofalali/qat/blob/main/research/02-sandbox-replay-blackbox.md) · [`03-verification-and-changelog-engine.md`](https://github.com/Yousofalali/qat/blob/main/research/03-verification-and-changelog-engine.md) · [`04-agent-security-and-mcp-fuzzing.md`](https://github.com/Yousofalali/qat/blob/main/research/04-agent-security-and-mcp-fuzzing.md) · [`06-strategy-and-moat.md`](https://github.com/Yousofalali/qat/blob/main/research/06-strategy-and-moat.md) · [`08-aegis-redteam.md`](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md) · [`09-time-skipping-techniques.md`](https://github.com/Yousofalali/qat/blob/main/research/09-time-skipping-techniques.md) · [`10-repo-hunt.md`](https://github.com/Yousofalali/qat/blob/main/research/10-repo-hunt.md) · [`11-pliny-liberation.md`](https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md) · [`12-maha-teardown.md`](https://github.com/Yousofalali/qat/blob/main/research/12-maha-teardown.md).
+Internal research: [`research/01-frontier-cryptography-and-receipts.md`](https://github.com/Yousofalali/qat/blob/main/research/01-frontier-cryptography-and-receipts.md) · [`02-sandbox-replay-blackbox.md`](https://github.com/Yousofalali/qat/blob/main/research/02-sandbox-replay-blackbox.md) · [`03-verification-and-changelog-engine.md`](https://github.com/Yousofalali/qat/blob/main/research/03-verification-and-changelog-engine.md) · [`04-agent-security-and-mcp-fuzzing.md`](https://github.com/Yousofalali/qat/blob/main/research/04-agent-security-and-mcp-fuzzing.md) · [`06-strategy-and-moat.md`](https://github.com/Yousofalali/qat/blob/main/research/06-strategy-and-moat.md) · [`08-aegis-redteam.md`](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md) · [`09-time-skipping-techniques.md`](https://github.com/Yousofalali/qat/blob/main/research/09-time-skipping-techniques.md) · [`10-repo-hunt.md`](https://github.com/Yousofalali/qat/blob/main/research/10-repo-hunt.md) · [`11-pliny-liberation.md`](https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md).

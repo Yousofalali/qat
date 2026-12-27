@@ -16,7 +16,7 @@ MCP sync, no PR/issue, no Marketplace submission, no secret access.**
 | Node / npm | v26.15.1 / 11.21.3 |
 | cargo / rustc | 1.101.0 / 1.101.0 |
 | PowerShell | 7.7.1 |
-| gh CLI | 2.108.0, authenticated as `gptdiamondsridge-gif` |
+| gh CLI | 2.108.0, authenticated with a separate read-only account |
 | Docker | **not installed / no daemon** (`docker --version` produced no output) |
 | `qat` binary used for tests | `target/release/qat.exe`, reports `qat 2.5.0` (preview build) |
 | Package version validated | **2.5.1** (workspace, `server.json`, manifests and workflow were aligned to 2.5.1 during release preparation) |

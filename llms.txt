@@ -26,6 +26,7 @@ Software DOI: 10.5281/zenodo.25463794 (QAT v2.4.0; concept DOI 10.5281/zenodo.25
 - [AGENTS.md](https://github.com/Yousofalali/qat/blob/main/AGENTS.md): for AI agents and reviewers — proof surfaces, exact verification commands, evidence boundaries and claim rules.
 - [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is new in v2.6.0, what is not proven.
 - [Papers library](https://yousofalali.github.io/qat/papers.html): eight papers, reports and research memos as HTML, PDF, source and BibTeX; every item carries its own publication status. The software DOI archives QAT v2.4.0, not a paper.
+- [Next-generation agent-evidence triage (2027)](https://yousofalali.github.io/qat/nextgen.html): companion memo to the battlefield papers — shipped vs proposal, QAT's narrow evidence and verification advantages, its gaps, and a 30/60/90-day plan with falsifiers.
 - [Verification & accreditation register](https://yousofalali.github.io/qat/accreditation.html): maps claims to runnable checks and signed artifacts, with explicit not-held rows for external audit, certification, peer review, standards adoption and independent reproduction.
 - [QUICKSTART](https://github.com/Yousofalali/qat/blob/main/docs/QUICKSTART.md): zero → signed evidence chain → `qat replay` → `.qat-proof` → tamper fails at the exact record.
 - [INSTALL](https://github.com/Yousofalali/qat/blob/main/docs/INSTALL.md): Windows installer, portable zip, Linux/macOS tarballs, source build.

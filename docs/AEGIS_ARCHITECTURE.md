@@ -840,8 +840,6 @@ what it does not is the differentiator.
   Pane, T3 Code, bloodshot, LiteLoaderCC, build-your-own-x.
 - `research/11-pliny-liberation.md` — Pliny the Liberator, BT6/BASI, the Fable 5
   dispute, academic validation and QAT product implications.
-- `research/12-maha-teardown.md` — Maha governance-envelope teardown and QAT
-  delta.
 - `docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md` — wire format.
 - `docs/AEGIS.md` — user guide; `docs/ORACLE.md`; `docs/PROBE.md`;
   `docs/AI_REDTEAM_EVIDENCE.md`; `docs/INTEGRATIONS.md`.

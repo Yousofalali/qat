@@ -458,20 +458,21 @@ the Marketplace or changes the existing root action.
 `SHA256SUMS.txt` line, extracts it, verifies `examples/allowed.aegis.json` and
 `examples/blocked.aegis.json`, composes allowed with itself, and runs the demo.
 It expects the flat preview layout (`qat.exe` and `examples/` at the zip root).
-It passed locally against the historical fork preview asset
+It passed locally against the historical preview asset
 `v2.5.1-aegis-preview.2/qat-aegis-preview-win64.zip` with that release's
-`SHA256SUMS.txt`. The standard v2.6.0 Windows zip does not carry `examples/` at
+`SHA256SUMS.txt`. The canonical v2.6.0 Windows zip does not carry `examples/` at
 the root, so this check has not been run against v2.6.0. In the workflow,
 `release-preflight` + `release-asset` run it
 on `windows-latest` whenever `publish` is true or `release_tag` is supplied,
-and all publish jobs depend on it. Local reproduction against the historical
-preview layout:
+and all publish jobs depend on it. The canonical-asset command below is the
+equivalent for v2.6.0; it is **not yet verified** until the zip layout or the
+script is adapted for the portable-tree layout:
 
 ```powershell
-gh release download v2.5.1-aegis-preview.2 --repo gptdiamondsridge-gif/qat `
-  --pattern qat-aegis-preview-win64.zip --pattern SHA256SUMS.txt --dir release-assets
+gh release download v2.6.0 --repo Yousofalali/qat `
+  --pattern qat-v2.6.0-windows-x64.zip --pattern SHA256SUMS.txt --dir release-assets
 pwsh -NoProfile -File scripts/verify-release.ps1 `
-  -ZipPath release-assets/qat-aegis-preview-win64.zip `
+  -ZipPath release-assets/qat-v2.6.0-windows-x64.zip `
   -SumsPath release-assets/SHA256SUMS.txt
 ```
 

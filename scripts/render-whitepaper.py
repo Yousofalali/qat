@@ -331,7 +331,7 @@ footer a {{ color:var(--muted); }}
 <footer>
   <div class="wrap foot">
     <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWORK</div>
-    <div><a href="AEGIS_CLAIMS.md">Claims</a> · <a href="EMAIL_FEEDBACK.md">Email feedback</a> · <a href="WHY_QAT.md">Frontier agenda</a> · <a href="COMMAND_RECONCILIATION.md">Reconciliation</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
+    <div><a href="AEGIS_CLAIMS.md">Claims</a> · <a href="WHY_QAT.md">Frontier agenda</a> · <a href="COMMAND_RECONCILIATION.md">Reconciliation</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
   </div>
 </footer>
 </body>

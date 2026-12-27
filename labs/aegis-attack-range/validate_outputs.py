@@ -560,12 +560,11 @@ def check_page(report: Report, data: dict, ffprobe: str | None) -> None:
     # Local links and assets resolve; internal anchors exist. GitHub Pages
     # serves docs/ as the content root, so no href/src may point outside docs/
     # with a relative path. Out-of-docs targets must be absolute GitHub URLs on
-    # the fork branch and must resolve to a real file/directory in this checkout.
-    fork_repo = "https://github.com/gptdiamondsridge-gif/qat"
-    fork_branch = "feat/aegis-omega"
+    # canonical main and must resolve to a real file/directory in this checkout.
     canonical_repo = "https://github.com/Yousofalali/qat"
-    fork_url_re = re.compile(
-        rf"^{re.escape(fork_repo)}/(blob|tree)/{re.escape(fork_branch)}/(.+)$"
+    canonical_branch = "main"
+    repo_url_re = re.compile(
+        rf"^{re.escape(canonical_repo)}/(blob|tree)/{re.escape(canonical_branch)}/(.+)$"
     )
     docs_root = docs_dir.resolve()
     missing: list[str] = []
@@ -578,8 +577,8 @@ def check_page(report: Report, data: dict, ffprobe: str | None) -> None:
         "src_total": len(parser.srcs),
         "page_anchors": 0,
         "local_hrefs": 0,
-        "fork_absolute": 0,
-        "fork_verified": 0,
+        "repo_absolute": 0,
+        "repo_verified": 0,
         "canonical_github": 0,
         "other_external": 0,
         "local_assets": 0,
@@ -599,15 +598,15 @@ def check_page(report: Report, data: dict, ffprobe: str | None) -> None:
             counts["out_of_docs_relative"] += 1
         if re.match(r"^(https?:|mailto:|tel:|data:|javascript:)", href, re.I):
             external_links.append(href)
-            fork_match = fork_url_re.match(href)
-            if fork_match:
-                counts["fork_absolute"] += 1
-                rel = fork_match.group(2).split("#", 1)[0].split("?", 1)[0]
+            repo_match = repo_url_re.match(href)
+            if repo_match:
+                counts["repo_absolute"] += 1
+                rel = repo_match.group(2).split("#", 1)[0].split("?", 1)[0]
                 target = REPO_ROOT / rel
                 if target.exists():
-                    counts["fork_verified"] += 1
+                    counts["repo_verified"] += 1
                 else:
-                    missing.append(f"fork path: {href}")
+                    missing.append(f"repository path: {href}")
             elif href.startswith(canonical_repo):
                 counts["canonical_github"] += 1
             else:
@@ -644,7 +643,7 @@ def check_page(report: Report, data: dict, ffprobe: str | None) -> None:
     report.check(counts["out_of_docs_relative"] == 0, f"page still has {counts['out_of_docs_relative']} out-of-docs relative href/src values")
     report.check(not external_assets, f"page has external asset dependencies: {external_assets}")
     report.check(counts["other_external"] == 0, f"page has unexpected external links: {sorted(set(external_links))}")
-    report.check(counts["fork_absolute"] == counts["fork_verified"], "not every fork-branch absolute link resolves to a repository path")
+    report.check(counts["repo_absolute"] == counts["repo_verified"], "not every canonical-main repository link resolves to a repository path")
     for required in (
         "aegis.html",
         "aegis-overview.html",
@@ -652,11 +651,11 @@ def check_page(report: Report, data: dict, ffprobe: str | None) -> None:
         "assets/aegis/attack-range/aegis-attack-range-25.mp4",
         "assets/aegis/attack-range/poster.png",
         "assets/aegis/attack-range/aegis-attack-range-25.gif",
-        f"{fork_repo}/blob/{fork_branch}/README.md",
-        f"{fork_repo}/blob/{fork_branch}/SECURITY.md",
-        f"{fork_repo}/blob/{fork_branch}/labs/aegis-attack-range/README.md",
-        f"{fork_repo}/blob/{fork_branch}/labs/aegis-attack-range/results/attack-range-25.json",
-        f"{fork_repo}/blob/{fork_branch}/labs/aegis-attack-range/results/video-manifest.json",
+        f"{canonical_repo}/blob/{canonical_branch}/README.md",
+        f"{canonical_repo}/blob/{canonical_branch}/SECURITY.md",
+        f"{canonical_repo}/blob/{canonical_branch}/labs/aegis-attack-range/README.md",
+        f"{canonical_repo}/blob/{canonical_branch}/labs/aegis-attack-range/results/attack-range-25.json",
+        f"{canonical_repo}/blob/{canonical_branch}/labs/aegis-attack-range/results/video-manifest.json",
     ):
         report.check(required in parser.hrefs or required in [src for _, src in parser.srcs], f"page is missing required link/asset: {required}")
     report.check("https://github.com/Yousofalali/qat/issues/new?template=red-team-bypass.yml" in parser.hrefs, "page is missing the red-team issue form link")
@@ -702,7 +701,7 @@ def main() -> int:
         print(
             "  page hrefs    : "
             f"{c['href_total']} total = {c['local_hrefs']} local docs links + {c['page_anchors']} in-page anchors + "
-            f"{c['fork_absolute']} fork-branch absolute links ({c['fork_verified']} paths verified) + "
+            f"{c['repo_absolute']} canonical-main repository links ({c['repo_verified']} paths verified) + "
             f"{c['canonical_github']} canonical GitHub links + {c['other_external']} other; "
             f"srcs: {c['local_assets']} local assets, {c['external_assets']} external; "
             f"out-of-docs relative href/src: {c['out_of_docs_relative']}"

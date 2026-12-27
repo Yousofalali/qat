@@ -22,6 +22,11 @@ This guard fails when, compared with a base commit (normally the previous
   receipts there and several documents cite them, so removing them is a
   separate decision. Once a file under ``.state/`` leaves the tree it cannot
   come back. New receipts belong under ``bench/``, ``standards/`` or ``docs/``.
+* a removed private working document (the mailbox reading notes or the
+  visibility audit) is tracked again; or a tracked public-surface text file
+  under ``docs/``, ``research/``, ``scripts/``, ``.github/``, ``claims/`` or
+  ``llms.txt`` contains a private mailbox/account marker that was removed
+  from the public tree on 2026-12-27.
 
 Standard library only. Run from the repository root::
 
@@ -39,12 +44,23 @@ import subprocess
 import sys
 
 CHANGELOG = "CHANGELOG.md"
-FORBIDDEN_FILES = ("RESUME.md",)
+FORBIDDEN_FILES = ("RESUME.md", "docs/EMAIL_FEEDBACK.md", "docs/VISIBILITY_AUDIT.md")
 STATE_PREFIX = ".state/"
 # Internal working material the export step strips; never allowed, even if a
 # base commit somehow carried it.
 FORBIDDEN_STATE_PREFIXES = (".state/orchestrator/",)
 FORBIDDEN_STATE_FILES = (".state/checkpoint-loop.ps1", ".state/checkpoint-loop.log")
+
+# Private mailbox/account markers removed from the public tree on 2026-12-27.
+# Built by concatenation so this guard file does not trip its own scan.
+FORBIDDEN_TEXT = (
+    "usufmalkawi" + "@gmail.com",
+    "gpt.diamondsridge" + "@gmail.com",
+    "gpt" + "diamondsridge",
+)
+TEXT_SCAN_PREFIXES = ("docs/", "research/", "scripts/", ".github/", "claims/")
+TEXT_SCAN_FILES = ("AGENTS.md", "README.md", "llms.txt")
+TEXT_SCAN_SKIP_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".wasm", ".mp4", ".ico")
 
 # Release sections only: `## [Unreleased]` is retired by design at the first release.
 SECTION_RE = re.compile(r"^## \[(\d+\.\d+\.\d+[^\]\s]*)\]")
@@ -164,6 +180,24 @@ def compare_tree(base_files: set[str], head_files: set[str]) -> tuple[list[str],
     return problems, warnings
 
 
+def scan_private_text(head: str) -> list[str]:
+    """Fail if a tracked public-surface text file reintroduces a private marker."""
+    problems: list[str] = []
+    for path in sorted(tracked_files(head)):
+        if path not in TEXT_SCAN_FILES and not path.startswith(TEXT_SCAN_PREFIXES):
+            continue
+        if path.lower().endswith(TEXT_SCAN_SKIP_SUFFIXES):
+            continue
+        text = show(head, path)
+        if text is None:
+            continue
+        lowered = text.lower()
+        for needle in FORBIDDEN_TEXT:
+            if needle in lowered:
+                problems.append(f"{path} contains a removed private account/mailbox marker: {needle!r}")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", required=True, help="base commit/ref (previous main, or the pull request base)")
@@ -184,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     problems = compare_changelog(show(merge_base, CHANGELOG), show(head, CHANGELOG))
     tree_problems, warnings = compare_tree(tracked_files(merge_base), tracked_files(head))
     problems.extend(tree_problems)
+    problems.extend(scan_private_text(head))
 
     print(f"public-tree guard: base {merge_base[:12]} -> head {head[:12]}")
     for warning in warnings:
@@ -193,7 +228,10 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         return 1
-    print("public-tree guard: OK (no CHANGELOG entry removed, no internal file introduced)")
+    print(
+        "public-tree guard: OK (no CHANGELOG entry removed, no internal file introduced, "
+        "no private account/mailbox marker in public text)"
+    )
     return 0
 
 

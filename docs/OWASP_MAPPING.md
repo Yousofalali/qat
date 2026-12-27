@@ -12,7 +12,7 @@ every gap. It exists because "OWASP-mapped" is meaningless without the gap colum
   repository **and** a test or benchmark log supports the claim. Everything else is
   **GAP**.
 - The category titles below follow the project's standards review
-  (`.state/orchestrator/standards/STANDARDS_BENCHMARKS.md`, §S10). Source pages:
+  (internal standards research notes, §S10; not part of the public tree). Source pages:
   [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
   and [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
   Verify titles and versions before quoting them.

@@ -1092,7 +1092,7 @@ All links accessed **2026-12-26**. Release pages and APIs reflect the state on t
 - `.github/workflows/{ci,release,evidence,evidence-verify,bench-evidence,public-tree-guard}.yml`
 - `scripts/{check_public_tree,release_gate,merge-cyclonedx}.py`, `action.yml`
 - `crates/qat-cli/src/{evidence,receipt}.rs`; `crates/qat-scope/src/{target,engine,token,ttl}.rs`; `crates/qat-brain/src/lib.rs`; `crates/qat-ledger/src/{canonical,codec,sijill}.rs`; `crates/qat-quorum/src/lib.rs`
-- `standards/conformance/`, `bench/proofbench/receipts/`, `docs/{QAT_PROOF_SPEC,RELEASE,ROADMAP}.md`, `.state/WAVE_STATE.json`
+- `standards/conformance/`, `bench/proofbench/receipts/`, `docs/{QAT_PROOF_SPEC,RELEASE,ROADMAP}.md`
 
 ### 13.2 Formal verification
 

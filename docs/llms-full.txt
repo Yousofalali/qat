@@ -101,6 +101,7 @@ qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 - [FAQ.md](FAQ.md) — short answers incl. "QAT-20 vs QAT Bench v0", audits, limits.
 - [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) — install and release pipeline.
 - [../CITATION.cff](../CITATION.cff) — software citation metadata; archived DOI for v2.4.0: 10.5281/zenodo.25463794. No paper DOI or arXiv ID exists.
+- [NEXTGEN_TRIAGE.md](NEXTGEN_TRIAGE.md) — [rendered page](https://yousofalali.github.io/qat/nextgen.html): 2027 agent-evidence triage and QAT positioning; shipped vs proposal, scorecard, 30/60/90-day plan with falsifiers.
 
 ## Concepts
 
@@ -157,7 +158,7 @@ Replay `checkout()` does not verify signatures; the CLI also prints integrity fr
 
 ## Evidence (historical build-host logs, 2026-12-20)
 
-Paths are relative to the repository root; logs live under `.state/evidence/` on the build host.
+Historical build-host logs were local and are not tracked in the public tree.
 
 - `wave1-workspace-check.log` — `cargo check --workspace` finished clean (5.51 s).
 - `wave2-workspace-tests.log` — `cargo test --workspace`: **492 passed, 0 failed**.
@@ -171,7 +172,6 @@ Paths are relative to the repository root; logs live under `.state/evidence/` on
 - `cargo-audit.log` — 395 crates scanned; no vulnerability entries; one allowed warning: `chrono` unmaintained (RUSTSEC-2026-0543).
 - `security-upgrade-check.log` — post-upgrade `cargo check` finished (15.49 s).
 - `wave2-pytest-first.log` — `....... [100%]`.
-- `.state/WAVE_STATE.json`, `.state/WAVE_*_HANDOFF.md` — wave handoffs.
 
 Tracked (hashed) benchmark evidence: [recorded run directory](../bench/results/qat-bench-v0/20261220T143619Z__54e4851c__qatt__n5/RESULTS.md)
 (`summary.json`, `SHA256SUMS`, `raw/`, `artifacts/`, `environment/`; 143-file manifest).

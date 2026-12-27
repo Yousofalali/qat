@@ -3,7 +3,7 @@
 **Generated:** 2026-12-20T15:18:32.0693267Z  
 **Source commit:** `b07d5b589b379caac86da6e4a7c0b4a18dbf7dd4` (worktree dirty at manifest: False)  
 **Host:** Microsoft Windows 11 Pro for Workstations Insider Preview · Intel(R) Core(TM) Ultra 9 285H · 31.4 GB RAM  
-**Generated JSON (authoritative):** `.state/FINAL_BUILD_MANIFEST.json`
+**Generated JSON (local build-host manifest, not tracked):** `.state/FINAL_BUILD_MANIFEST.json`
 
 ## Artifacts (exact paths and SHA-256)
 
@@ -61,7 +61,7 @@
 - Repositories mapped: **23 / 23**
 - Integrated (clean-room design or external Apache-2.0 binary): **22**
 - Reference-only, no code: **1** (aegis-core-main, PolyForm-NC)
-- Authoritative: `.state/SOURCE_MAP.json`
+- Source map: local build-host file `.state/SOURCE_MAP.json` (not tracked)
 
 ## Evidence logs
 

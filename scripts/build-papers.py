@@ -145,8 +145,12 @@ def load_renderer():
 
 
 def rewrite_links(fragment: str, base: str) -> str:
-    """Turn relative Markdown links in rendered HTML into absolute GitHub URLs."""
-    base_url = REPO_URL + base
+    """Turn relative Markdown links in rendered HTML into absolute GitHub URLs.
+
+    ``target`` already includes ``base`` (relative paths are resolved against
+    it), so the URL prefix is the repository root, not the base directory.
+    """
+    base_url = REPO_URL
 
     def repl(match: re.Match[str]) -> str:
         href = match.group(1)

@@ -46,7 +46,7 @@ QAT ships one third-party executable:
 `tools/zword.exe --version` reports: "zword 0.2.3 (commit 1d2f55fbc66b,
 x86_64-pc-windows-msvc)". The binary was built from the upstream source
 checkout at the commit above (the build artefact in
-.state/build/zword-target/release/zword.exe has the same SHA-256). It is
+the local build cache (`.state/build/zword-target/release/zword.exe`, not tracked) has the same SHA-256). It is
 distributed unmodified and executed as a separate process; QAT does not
 link zword's code into its own binaries. The upstream checkout has no root
 NOTICE file. The licence and notice texts for zword's own dependencies are

@@ -324,10 +324,9 @@ should be re-run after engine integration is complete.
 - [ ] Confirm the eBPF program stays outside the launch core, or is removed
       from launch artifacts; legal confirmation of the separate-program
       treatment recorded (section 6, LC-04).
-- [ ] Review `.state/triage/` and the `.state/orchestrator/` research
-      notes (27 and 59 tracked files at the final scan; still growing) for
-      upstream excerpts and secrets; exclude them from the public
-      tree/release or obtain review and attribution (LC-08).
+- [x] Excluded `.state/triage/` and `.state/orchestrator/` research notes
+      from the public tree (working state is local-only and untracked);
+      review any excerpt before sharing artifacts (LC-08).
 - [ ] Scan `.state/` and the git history for secrets, tokens and large
       binaries; run a secret scanner before flipping visibility.
 - [ ] `git grep` for `AGPL`, `GPL`, `PolyForm` outside the eBPF carve-out
@@ -373,7 +372,7 @@ should be re-run after engine integration is complete.
 | LC-05 | **DirectML terms** — `DirectML.dll` in the `ort` prebuilt is proprietary Microsoft DirectML, not MIT; no licence text in the downloaded archive | Medium if Windows release ships DirectML; currently no release tree includes the DLL. | Obtain matching Microsoft.AI.DirectML terms/notices, include in bundle and record; or build without `directml`. |
 | LC-06 | **ONNX Runtime third-party notices** — MIT runtime plus third-party components; upstream `ThirdPartyNotices.txt` required | Low–medium; notice not yet bundled. | Include v1.31.0 `ThirdPartyNotices.txt` and the MIT licence in the release bundle. |
 | LC-07 | **zword own third-party notices** — bundled Apache-2.0 binary; its dependency notice is now generated from the pinned source with zword's own script and checked in as `tools/zword.THIRD-PARTY-NOTICES.txt` (hash and inputs in `THIRD_PARTY_NOTICES.md` §2) | Closed for new builds. Windows archives up to v2.4.0 were published without the notice. Build-commit token was fixed. | Decide whether to re-issue or supplement the already published Windows archives; regenerate the notice whenever the binary changes; optionally reproduce the build for independent verification. |
-| LC-08 | **Public research notes** — `.state/triage/` and `.state/orchestrator/` are tracked and quote short excerpts from AGPL/GPL/NC repositories | Medium public-release risk; may also contain secrets or engagement details. | Review and either exclude from the public tree/release or retain only reviewed excerpts with attribution; scan for secrets. Do not block launch on retaining internal notes; blocking only if they ship unreviewed. |
+| LC-08 | **Public research notes** — internal `.state/triage/` and `.state/orchestrator/` notes quoted short excerpts from AGPL/GPL/NC repositories | **Resolved 2026-12-27:** removed from the public tree; `.state/` is local-only and ignored. | Closed. Do not re-add working notes to the public tree. |
 | LC-09 | **"Clean-room" is an engineering declaration, not a formal documented clean room** | Residual risk of paraphrased similarity; hash scan cannot prove independence. | Independent code-similarity review of high-risk modules; consider a documented two-role clean-room process for future high-risk code; counsel review before commercial claims. |
 | LC-10 | **Full notice bundle and automation not built** — `cargo-deny`/`cargo-about` configs absent; metadata review is manual. A CycloneDX 1.5 Rust-workspace SBOM now exists at `sbom/qat-1.0.0.cdx.json` (395 components), but it is not a complete system notice bundle (no Dart/zword/ONNX coverage) | Release-blocking for a compliant binary. | Add `cargo-deny`/`cargo-about` configs and CI; complete the licence text bundle and full-system SBOM; record the run. |
 | LC-11 | **Metadata-based licence review** — all 380 Cargo licences are declared fields; no file-by-file audit; `r-efi` has an LGPL alternative; `AND`/Unicode/CDLA obligations | Medium; standard, usually manageable. | Elect permissive branches in the notice; include full texts; review any new/unusual dependency with counsel. |

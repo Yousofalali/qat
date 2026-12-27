@@ -4,20 +4,15 @@
 app/.flutter-plugins*
 app/windows/flutter/ephemeral/
 *.log
-!.state/evidence/*.log
 *.db
 *.db-wal
 *.db-shm
-.state/smoke/
-
-.state/build/
 node_modules/
 __pycache__/
 .venv/
 crates/qat-sandbox/bpf/vmlinux.h
 
-# Internal session hand-off note; never part of the public tree (see scripts/check_public_tree.py).
+# Internal session hand-off note and working state; never part of the public tree
+# (see scripts/check_public_tree.py). Keep local copies, never track them.
 /RESUME.md
-.state/orchestrator/
-.state/checkpoint-loop.ps1
-.state/checkpoint-loop.log
+.state/

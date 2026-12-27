@@ -2,7 +2,7 @@
 
 **Snapshot:** 2026-12-20 (Asia/Amman). **Scope:** the 23 upstream source
 repositories unpacked under `C:\Users\example\Desktop\QATT\raw`, which were
-triaged into `qat/.state/triage/` and mapped in `qat/.state/SOURCE_MAP.json`.
+triaged into internal working notes (`.state/triage/`, local-only and not tracked) and mapped in a local source map.
 
 QAT's original code is Apache-2.0 (`LICENSE`), except the deliberate
 GPL-2.0-only eBPF carve-out described in `NOTICE` and
@@ -26,7 +26,7 @@ files are:
 
 | Mode | Meaning |
 | --- | --- |
-| **Clean-room concept/interface reimplementation** | QAT code was written anew from the behavioural notes, public interfaces and protocols recorded in `qat/.state/triage/`. No upstream source file, generated asset or binary is copied, vendored or linked. |
+| **Clean-room concept/interface reimplementation** | QAT code was written anew from the behavioural notes, public interfaces and protocols recorded in the internal triage notes (local working state, not tracked). No upstream source file, generated asset or binary is copied, vendored or linked. |
 | **External process call** | The upstream program is executed as a separate executable. Only `zword` is in this mode, and its binary is bundled. |
 | **Triage-only reference** | Read during triage for design understanding only. At this snapshot no QAT implementation derives from it, and no code was copied. |
 | **Excluded** | Not used for QAT code at all because the licence prohibits it or is in unresolved conflict. Reference reading only. |

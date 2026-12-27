@@ -199,9 +199,9 @@ python -m qat_bench claims check
 
 The recorded check result is `claims check: OK (6 claim(s), max level L1)` with the page in the scanned list.
 
-Because GitHub Pages serves `docs/` as its content root, every link on the page that leaves `docs/` is an absolute URL on the fork branch `feat/aegis-omega` (for example `https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/README.md`); links inside `docs/` and all video/poster/GIF assets stay relative. The recorded validation of the page counted 159 hrefs: 20 local docs links, 97 in-page anchors, 35 fork-branch absolute links (all 35 mapped repository paths verified locally), 7 canonical GitHub submission links and 0 other external links, plus 3 local assets and 0 out-of-docs relative href/src values.
+Because GitHub Pages serves `docs/` as its content root, every link on the page that leaves `docs/` is an absolute URL on canonical `main` (for example `https://github.com/Yousofalali/qat/blob/main/README.md`); links inside `docs/` and all video/poster/GIF assets stay relative. The recorded validation of the page counted 159 hrefs: 20 local docs links, 97 in-page anchors, 35 canonical-main repository links (all 35 mapped repository paths verified locally), 7 canonical GitHub submission links and 0 other external links, plus 3 local assets and 0 out-of-docs relative href/src values.
 
-`validate_outputs.py` checks that the markers and note are present, that the page has exactly 25 case rows, that every case's title, case id, changes, exit code and failed check ids appear in its row, that every local link/asset resolves and stays inside `docs/`, that every fork-branch link maps to an existing repository path, that internal anchors exist, that there are no external scripts/styles/CDN references, and that the forbidden claim terms are absent.
+`validate_outputs.py` checks that the markers and note are present, that the page has exactly 25 case rows, that every case's title, case id, changes, exit code and failed check ids appear in its row, that every local link/asset resolves and stays inside `docs/`, that every canonical-main repository link maps to an existing repository path, that internal anchors exist, that there are no external scripts/styles/CDN references, and that the forbidden claim terms are absent.
 
 ## Red-team challenge (summary)
 

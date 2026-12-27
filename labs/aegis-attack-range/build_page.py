@@ -230,15 +230,15 @@ def main() -> int:
         for case in one_check
     )
 
-    fork_repo = "https://github.com/gptdiamondsridge-gif/qat"
-    fork_branch = "feat/aegis-omega"
-    branch_url = f"{fork_repo}/tree/{fork_branch}/labs/aegis-attack-range"
+    repo_url = "https://github.com/Yousofalali/qat"
+    repo_branch = "main"
+    branch_url = f"{repo_url}/tree/{repo_branch}/labs/aegis-attack-range"
     issue_form = "https://github.com/Yousofalali/qat/issues/new?template=red-team-bypass.yml"
     pulls_url = "https://github.com/Yousofalali/qat/pulls"
     advisory_url = "https://github.com/Yousofalali/qat/security/advisories/new"
-    security_url = f"{fork_repo}/blob/{fork_branch}/SECURITY.md"
-    hall_url = f"{fork_repo}/blob/{fork_branch}/docs/HALL_OF_PROOF.md"
-    docs_base = "https://gptdiamondsridge-gif.github.io/qat"
+    security_url = f"{repo_url}/blob/{repo_branch}/SECURITY.md"
+    hall_url = f"{repo_url}/blob/{repo_branch}/docs/HALL_OF_PROOF.md"
+    docs_base = "https://yousofalali.github.io/qat"
 
     CSS = r"""
 :root{
@@ -719,7 +719,7 @@ footer a{color:var(--muted)}
         <div><p class="kicker">07 · Reproduce</p><h2 id="reproduce-title">Two commands and a JSON file.</h2></div>
         <p>The harness needs only the Python standard library and the real <code>qat</code> binary. The optional video rebuild needs Node, Playwright's Chromium and ffmpeg/ffprobe. Every artifact on this page is written by a script in <a href="../labs/aegis-attack-range/README.md">labs/aegis-attack-range/</a>.</p>
       </div>
-      <p class="note">GitHub Pages serves <code>docs/</code> as the site root, so links to lab files, the repository README and <code>SECURITY.md</code> point to the <code>feat/aegis-omega</code> branch on GitHub. Docs-internal links and every video, poster and GIF asset stay relative and local under <code>docs/</code>.</p>
+      <p class="note">GitHub Pages serves <code>docs/</code> as the site root, so links to lab files, the repository README and <code>SECURITY.md</code> point to the <code>main</code> branch on GitHub. Docs-internal links and every video, poster and GIF asset stay relative and local under <code>docs/</code>.</p>
       <div class="steps">
         <div class="step">
           <div class="n">1</div>
@@ -851,8 +851,8 @@ footer a{color:var(--muted)}
 """
 
     # GitHub Pages serves docs/ as its content root. Any link that leaves docs/
-    # must be an absolute GitHub URL on the branch where this lab lives, or it
-    # would 404 on the live site. Docs-internal links and assets stay relative.
+    # must be an absolute GitHub URL on canonical main, or it would 404 on the
+    # live site. Docs-internal links and assets stay relative.
     def rewrite_out_of_docs(document: str) -> str:
         def replace(match: re.Match[str]) -> str:
             attribute, target = match.group(1), match.group(2)
@@ -860,7 +860,7 @@ footer a{color:var(--muted)}
                 return match.group(0)
             relative = target[3:]
             kind = "tree" if relative.endswith("/") else "blob"
-            return f'{attribute}="{fork_repo}/{kind}/{fork_branch}/{relative}"'
+            return f'{attribute}="{repo_url}/{kind}/{repo_branch}/{relative}"'
 
         return re.sub(r'(href|src)="(\.\./[^"]*)"', replace, document)
 
