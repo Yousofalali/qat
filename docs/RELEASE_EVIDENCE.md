@@ -9,11 +9,11 @@ release, and its rendered changelog was **not** merged into the root `CHANGELOG.
 |---|---|
 | Bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/README.md) — self-contained; 5 signed receipts, raw output, input copies, manifest and changelog |
 | Release label / date | `aegis-preview` / `2026-12-26` (UTC) |
-| Generated (UTC) | `2026-12-27T01:32:44.332Z` |
-| Git | `e06127f064cc3f81d2d0f41ea5d1569457fb3387` on `feat/aegis-omega`, **clean** |
-| Source tree | 68 files, LF-normalised digest `sha256:059119a66ac64a3dd0dd6b858a76d7773df62ba78429f0cc7c9d4fc502d73f80` |
-| MANIFEST.json SHA-256 | `7cd3fc2fa0bcc9b81c94bbadfd498abf5e9abf12a391f2d3f8b6f79b8b22dad4` |
-| Signing key | `ed25519-dfb50eb99c85e53c`, origin **`ephemeral-demo`**, **not anchored** |
+| Generated (UTC) | `2026-12-27T01:56:03.252Z` |
+| Git | `26522c8afbfa93a449a196d99e4df2c471fec15c` on `feat/aegis-omega`, **clean** |
+| Source tree | 70 files, LF-normalised digest `sha256:25091d4e4c49dba5f21963330085b39fd4c5c18781fab326eaa67df4277315c9` |
+| MANIFEST.json SHA-256 | `a086e70e710a569804125ffda813f462c5a4f6b5042928b9fd136eb549470d2d` |
+| Signing key | `ed25519-fe1d7a875b9cb910`, origin **`ephemeral-demo`**, **not anchored** |
 | Gate | **PASS** — profile `release`; 5/5 checks passed; 4/4 claims verified; 0 unverified; 0 waived |
 | Host | Windows 11 x64 (`Windows_NT 10.0.26300`), Node `v26.15.1`, cargo/rustc `1.101.0`, qat `2.5.0` |
 
@@ -24,11 +24,11 @@ All five checks executed on this host and their exact stdout/stderr bytes are in
 
 | Check | Command | Receipt | Re-derived result |
 |---|---|---|---|
-| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-EDDEJ9NVBS9STPGFTSNH6HCKM4` | exit 0; **35 tests, 35 passed, 0 failed, 0 ignored** (4 suites; Windows: 21 unit + 14 integration) |
-| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-J6DRQ5JFSDMZ9R5H22XPZNN4WC` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
-| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-7QC58JVNTR51WTNMSS6CJTNVXC` | `ok: true`; 4 records; ledger key not pinned |
-| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-2KPPCKPQ1PB9M8ZDQVPN1C7NNM` | VALID; 14 checks passed, 0 failed; Block (`["write_not_allowed"]`) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
-| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-N606WBFMPWVTYQ3Y99YGW76QD0` | `ok: true`; 7 records; ledger key not pinned |
+| `aegis.tests` | `cargo test -p qat-aegis --locked` | `vr-4H64YZX6HZ042M0PHA3ZDZ5MEG` | exit 0; **46 tests, 46 passed, 0 failed, 0 ignored** (5 suites; Windows: 21 unit + 14 integration + 11 composition) |
+| `aegis.bundle.allowed` | `qat aegis verify --json examples/aegis-demo/allowed.aegis.json` | `vr-Y5GCRRCWZVNE8MZS9H2JPYG8M0` | VALID; 14 checks passed, 0 failed; Allow / Committed; 2 written, 0 deleted; 2 effects; proof 4 records; self-consistent (no key pin) |
+| `aegis.proof.allowed` | `qat proof verify examples/aegis-demo/allowed.qat-proof` | `vr-87YYMWHGBXEJ9ART3NA8KMVG7W` | `ok: true`; 4 records; ledger key not pinned |
+| `aegis.bundle.blocked` | `qat aegis verify --json examples/aegis-demo/blocked.aegis.json` | `vr-2FXHN79Z0SHTNFXP9HWGC5R6B4` | VALID; 14 checks passed, 0 failed; Block (`["write_not_allowed"]`) / RolledBack; 0 written, 0 deleted; 1 effect; proof 7 records; self-consistent |
+| `aegis.proof.blocked` | `qat proof verify examples/aegis-demo/blocked.qat-proof` | `vr-3FX285VZEYWNS52R8EY9985PF4` | `ok: true`; 7 records; ledger key not pinned |
 
 The four demo artifacts are tracked in [`examples/aegis-demo/`](../examples/aegis-demo/) so the checks
 run from a clean clone. They are historical fixtures from the pre-remediation demo; they still verify
@@ -38,7 +38,7 @@ contains 3 records rather than the historical 7.
 
 Claims verified by the gate:
 
-1. **QATREL-2026-12-26-001** — `cargo test -p qat-aegis --locked` ran 35 tests on Windows: 35 passed, 0 failed, 0 ignored.
+1. **QATREL-2026-12-26-001** — `cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.
 2. **QATREL-2026-12-26-002** — allowed bundle verifies as VALID (14/14), Allow/Committed, self-consistent.
 3. **QATREL-2026-12-26-003** — allowed proof verifies unchanged across 4 records, key unpinned.
 4. **QATREL-2026-12-26-004** — blocked bundle verifies as VALID (14/14), Block/RolledBack (blocked before apply; not committed), self-consistent.

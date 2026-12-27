@@ -2,21 +2,21 @@
 
 **Gate: PASS** (profile `release`)
 
-- Release date: `2026-12-26` · bundle generatedAt: `2026-12-27T01:32:44.332Z`
-- Git: `e06127f064cc3f81d2d0f41ea5d1569457fb3387` on `feat/aegis-omega` (dirty: `false`)
+- Release date: `2026-12-26` · bundle generatedAt: `2026-12-27T01:56:03.252Z`
+- Git: `26522c8afbfa93a449a196d99e4df2c471fec15c` on `feat/aegis-omega` (dirty: `false`)
 - Policy: `qat-aegis-preview-policy-2026-12-26` · max claim level `L1` · required checks: `aegis.tests`, `aegis.bundle.allowed`, `aegis.proof.allowed`, `aegis.bundle.blocked`, `aegis.proof.blocked`
-- Signing: `ed25519-dfb50eb99c85e53c` (origin `ephemeral-demo`, anchored `false`)
+- Signing: `ed25519-fe1d7a875b9cb910` (origin `ephemeral-demo`, anchored `false`)
 - Counts: 5/5 checks passed, 0 failed, 0 error; 4 claims verified, 0 unverified, 0 waived.
 
 ## Checks
 
 | Check | Status | Exit | Expected | Duration (ms) | Receipt SHA-256 | Raw stdout |
 |---|---|---|---|---|---|---|
-| `aegis.tests` | pass | 0 | 0 | 25941 | `0eb4a9c0e9c761c8f6bf33a6d9fff7596ba8a14f3f36dc61cd9ff9138daf5850` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
-| `aegis.bundle.allowed` | pass | 0 | 0 | 50 | `defd929d221b382825fa2cd6bdf6a1e99724fb58cb13b8ee2bc22f5e1d7056e7` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
-| `aegis.proof.allowed` | pass | 0 | 0 | 45 | `3f1203cde34c7f8304842e3d96ef1d0742ad83ec0b42c9c5c4e852b6a96b9432` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
-| `aegis.bundle.blocked` | pass | 0 | 0 | 40 | `18f68349eedbd4ca1205a5083f42bf6c925e220c2c13c1167b1d47b83ad8bf2e` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
-| `aegis.proof.blocked` | pass | 0 | 0 | 38 | `d87e74c251119023b701da13bd3f1bb433745bec4f492a6cf374f6ad7a806efc` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
+| `aegis.tests` | pass | 0 | 0 | 55975 | `b60bafd21bd2cff15801265d5e1a6f394453a5083046500180e11798b316ce2b` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
+| `aegis.bundle.allowed` | pass | 0 | 0 | 55 | `d39a8d9f9b30e6751e86a51e4be1a07d6739ba88fe5f6d7bbf3a26be839e0dc4` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
+| `aegis.proof.allowed` | pass | 0 | 0 | 44 | `6c882bb21a0413b9f8233807631427a20b59f63353592ca007007be894256cc8` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
+| `aegis.bundle.blocked` | pass | 0 | 0 | 50 | `8bfb29a9f6acf21f5f6e7069527847bfdb9323679e226e4a8f12795fbc83dc2b` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
+| `aegis.proof.blocked` | pass | 0 | 0 | 47 | `072bf63c254d9f4118f3c104a22827c52bc68b2d1e1440284fd6809cb142d479` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
 
 ### Commands
 
@@ -53,8 +53,8 @@
 
 ### QATREL-2026-12-26-001 · L1 — verified
 
-- `[aegis.tests] result.tests_run equals 35` — actual `35` — holds: **true**
-- `[aegis.tests] result.passed equals 35` — actual `35` — holds: **true**
+- `[aegis.tests] result.tests_run equals 46` — actual `46` — holds: **true**
+- `[aegis.tests] result.passed equals 46` — actual `46` — holds: **true**
 - `[aegis.tests] result.failed equals 0` — actual `0` — holds: **true**
 - `[aegis.tests] result.ignored equals 0` — actual `0` — holds: **true**
 - Verdict: **verified** — all named checks passed and all assertions hold against recomputed raw output.
@@ -103,7 +103,7 @@ No waivers are configured for this bundle. A waiver would be listed here and wou
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-dfb50eb99c85e53c`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-fe1d7a875b9cb910`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.
 
 This report is deterministic: re-rendering it from the verified receipts reproduces the same bytes.

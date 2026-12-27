@@ -7,9 +7,9 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T01:32:44.332Z",
+  "generatedAt": "2026-12-27T01:56:03.252Z",
   "git": {
-    "commit": "e06127f064cc3f81d2d0f41ea5d1569457fb3387",
+    "commit": "26522c8afbfa93a449a196d99e4df2c471fec15c",
     "branch": "feat/aegis-omega",
     "dirty": false
   },
@@ -20,7 +20,7 @@
   },
   "linkPrefix": "docs/release-evidence/aegis-preview/",
   "signing": {
-    "keyId": "ed25519-dfb50eb99c85e53c",
+    "keyId": "ed25519-fe1d7a875b9cb910",
     "origin": "ephemeral-demo",
     "anchored": false,
     "label": "ephemeral demo Ed25519 key generated for this run"
@@ -59,7 +59,7 @@
       "semver": "minor",
       "sourcePath": "changes/unreleased/aegis.json",
       "bundlePath": "config/fragments/aegis.json",
-      "sha256": "5722ce5fbb52c2367a3193b2465f64074e8b41ca923fc58afeff5852dd33bcdf",
+      "sha256": "1b9468e011632210a998e2ba2b73cc065a25638d379ea0647f6865d97cde3f59",
       "not_claimed": [
         "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
         "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
@@ -77,7 +77,7 @@
       "title": "Aegis test suite",
       "level": "L1",
       "status": "verified",
-      "text": "`cargo test -p qat-aegis --locked` ran 35 tests on Windows: 35 passed, 0 failed, 0 ignored.",
+      "text": "`cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.",
       "narrative": false,
       "reviewer": null,
       "checks": [
@@ -91,8 +91,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.tests_run",
-          "value": 35,
-          "actual": 35,
+          "value": 46,
+          "actual": 46,
           "holds": true,
           "found": true
         },
@@ -100,8 +100,8 @@
           "check": "aegis.tests",
           "kind": "equals",
           "path": "result.passed",
-          "value": 35,
-          "actual": 35,
+          "value": 46,
+          "actual": 46,
           "holds": true,
           "found": true
         },
@@ -125,7 +125,7 @@
         }
       ],
       "numericTokens": [
-        "35",
+        "46",
         "0"
       ],
       "uncoveredNumericTokens": [],
@@ -138,7 +138,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "0eb4a9c0e9c761c8f6bf33a6d9fff7596ba8a14f3f36dc61cd9ff9138daf5850"
+          "sha256": "b60bafd21bd2cff15801265d5e1a6f394453a5083046500180e11798b316ce2b"
         }
       ]
     },
@@ -255,7 +255,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "defd929d221b382825fa2cd6bdf6a1e99724fb58cb13b8ee2bc22f5e1d7056e7"
+          "sha256": "d39a8d9f9b30e6751e86a51e4be1a07d6739ba88fe5f6d7bbf3a26be839e0dc4"
         }
       ]
     },
@@ -317,7 +317,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "3f1203cde34c7f8304842e3d96ef1d0742ad83ec0b42c9c5c4e852b6a96b9432"
+          "sha256": "6c882bb21a0413b9f8233807631427a20b59f63353592ca007007be894256cc8"
         }
       ]
     },
@@ -434,7 +434,7 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "18f68349eedbd4ca1205a5083f42bf6c925e220c2c13c1167b1d47b83ad8bf2e"
+          "sha256": "8bfb29a9f6acf21f5f6e7069527847bfdb9323679e226e4a8f12795fbc83dc2b"
         }
       ]
     }
@@ -442,15 +442,15 @@
   "waivers": [],
   "rendered": {
     "CHANGELOG.md": {
-      "sha256": "9bff24a556c7acc149765d065b241bb6192265c216c568248252456ced9639fb",
+      "sha256": "73764cef19b54f98869f7f543dfe3ba127989b263b9fc0821970aa9ce6040cec",
       "size": 2974
     },
     "README.md": {
-      "sha256": "2fc21665657410a4f1a84128927bc509eb690b9960224557179fac9ae7d60927",
+      "sha256": "c62a1a332520cbd5076e9a463ec864fe7432803e5dcfcd5d568cbb8b2bce8c96",
       "size": 10454
     },
     "VERIFICATION.md": {
-      "sha256": "2c1258932642ea705d3d7ca843c779742bd5ff74e42af6a3597723c271702f51",
+      "sha256": "411d9a1d43f4244e8fb3a90e386d9d5569ad767fdb4629913e47314a12a8daf9",
       "size": 8400
     },
     "VERIFY.md": {

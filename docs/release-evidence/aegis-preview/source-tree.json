@@ -15,7 +15,7 @@
     "changes/unreleased/aegis.json",
     "tools/evidence/**"
   ],
-  "fileCount": 68,
+  "fileCount": 70,
   "entries": [
     {
       "path": "Cargo.lock",
@@ -29,7 +29,7 @@
     },
     {
       "path": "changes/unreleased/aegis.json",
-      "sha256": "5722ce5fbb52c2367a3193b2465f64074e8b41ca923fc58afeff5852dd33bcdf",
+      "sha256": "1b9468e011632210a998e2ba2b73cc065a25638d379ea0647f6865d97cde3f59",
       "size": 5764
     },
     {
@@ -41,6 +41,11 @@
       "path": "crates/qat-aegis/src/bin/aegis-fixture.rs",
       "sha256": "5f2aba914ad0a5a86ef492dfb3b7c436a11c863282a50a57bf857b26dd3a10df",
       "size": 3125
+    },
+    {
+      "path": "crates/qat-aegis/src/compose.rs",
+      "sha256": "0819698d6596ab867c8e661d52a0c0aa66561c66a466363dcc1ca0f7098d1eb3",
+      "size": 17686
     },
     {
       "path": "crates/qat-aegis/src/crypto.rs",
@@ -59,8 +64,8 @@
     },
     {
       "path": "crates/qat-aegis/src/lib.rs",
-      "sha256": "466b6d0886959cd074ae5e1721ed941f7c0629328ad89fa680ab79b18bf23049",
-      "size": 4101
+      "sha256": "adc098214a85e64cfcb3e7dfa6aeba6cf8ecb357b8338d036a1d392ba595ec4d",
+      "size": 4322
     },
     {
       "path": "crates/qat-aegis/src/policy.rs",
@@ -88,9 +93,14 @@
       "size": 17031
     },
     {
+      "path": "crates/qat-aegis/tests/compose.rs",
+      "sha256": "aa748e29377a1c51cbc6c49aaf90e35709930321b8a68f7a1eecee9db9276b1c",
+      "size": 7269
+    },
+    {
       "path": "crates/qat-cli/src/aegis.rs",
-      "sha256": "faa55cd6731ea26bad14185e573722c69f8075af39738501ecba5bcb475bdf5d",
-      "size": 19958
+      "sha256": "1600380cd6eb278a84832d082734f9e7183e3d6b2ad0f7882b6ac393bbbd78a1",
+      "size": 24600
     },
     {
       "path": "crates/qat-sandbox/Cargo.toml",
@@ -209,7 +219,7 @@
     },
     {
       "path": "tools/evidence/README.md",
-      "sha256": "510530bb58e706403bdb7757b4fd23c055ecad5d3435068cf3e7f2d7e83fc0cf",
+      "sha256": "33f4e672c624d8b8d956de6267b7ab50a6cc626cbb65515e48824b5b43986541",
       "size": 21382
     },
     {
@@ -358,5 +368,5 @@
       "size": 59
     }
   ],
-  "digest": "059119a66ac64a3dd0dd6b858a76d7773df62ba78429f0cc7c9d4fc502d73f80"
+  "digest": "25091d4e4c49dba5f21963330085b39fd4c5c18781fab326eaa67df4277315c9"
 }

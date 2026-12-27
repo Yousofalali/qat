@@ -1,12 +1,12 @@
 {
   "schema": "qat.ed25519-signature.v1",
   "algorithm": "ed25519",
-  "keyId": "ed25519-dfb50eb99c85e53c",
+  "keyId": "ed25519-fe1d7a875b9cb910",
   "receipt": {
-    "sha256": "18f68349eedbd4ca1205a5083f42bf6c925e220c2c13c1167b1d47b83ad8bf2e",
+    "sha256": "8bfb29a9f6acf21f5f6e7069527847bfdb9323679e226e4a8f12795fbc83dc2b",
     "size": 7669,
     "path": "receipts/aegis.bundle.blocked.json"
   },
-  "signedAt": "2026-12-27T01:32:44.330Z",
-  "signature": "jgCN0qqg45bHUgX4ACFkfS45xZH2x2lHEXwYzPM3moSSbKFHGSzdK5CCs7ESY16_Bs08CNjsr42e1cMjppnnBg"
+  "signedAt": "2026-12-27T01:56:03.249Z",
+  "signature": "kn_0fLpVjqML7AGmYsTrEeDEHBT9rT_VBu95GF8gzwdrel11ZL1OlMJ14NacgxF34zclk2FDfIdFLWmLstelAQ"
 }

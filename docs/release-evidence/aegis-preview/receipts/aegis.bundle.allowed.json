@@ -28,22 +28,22 @@
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "3c426a8ac0b553fe5334715531a975bce47f49b0e85a522c2159d65b75cb21a0"
+        "sha256": "145ceb2b34e9920f88b23dbc7e86b5bf30ac3f0ca832fa0dc5afee93a39c02a8"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-J6DRQ5JFSDMZ9R5H22XPZNN4WC",
-    "issued_at": "2026-12-27T01:32:44.327Z",
+    "receipt_id": "vr-Y5GCRRCWZVNE8MZS9H2JPYG8M0",
+    "issued_at": "2026-12-27T01:56:03.244Z",
     "issuer": {
       "kind": "local",
       "repository": "qat",
-      "commit": "e06127f064cc3f81d2d0f41ea5d1569457fb3387",
+      "commit": "26522c8afbfa93a449a196d99e4df2c471fec15c",
       "branch": "feat/aegis-omega",
       "dirty": false,
-      "tree_sha256": "059119a66ac64a3dd0dd6b858a76d7773df62ba78429f0cc7c9d4fc502d73f80"
+      "tree_sha256": "25091d4e4c49dba5f21963330085b39fd4c5c18781fab326eaa67df4277315c9"
     },
     "subject": [
       {
@@ -73,7 +73,7 @@
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "3c426a8ac0b553fe5334715531a975bce47f49b0e85a522c2159d65b75cb21a0"
+          "sha256": "145ceb2b34e9920f88b23dbc7e86b5bf30ac3f0ca832fa0dc5afee93a39c02a8"
         }
       }
     ],
@@ -93,8 +93,8 @@
           "version": "qat 2.5.0",
           "error": null,
           "digestPath": "target/debug/qat.exe",
-          "binarySha256": "6cc5b4ea6e12a4a022b96bcbba10db4d35af9e46c04a6175b0c854b8fef62f1f",
-          "binarySize": 55256576
+          "binarySha256": "69824b0c9fe2b00e47fa0e849d2f2f5c279ff9700c7fb073b1ac789bff99ef03",
+          "binarySize": 55346688
         },
         {
           "name": "cargo",
@@ -130,9 +130,9 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T01:32:44.141Z",
-      "ended_at": "2026-12-27T01:32:44.191Z",
-      "duration_ms": 50,
+      "started_at": "2026-12-27T01:56:03.024Z",
+      "ended_at": "2026-12-27T01:56:03.079Z",
+      "duration_ms": 55,
       "inputs": [
         {
           "name": "inputs/examples/aegis-demo/allowed.aegis.json",
