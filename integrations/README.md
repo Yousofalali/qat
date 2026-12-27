@@ -29,12 +29,18 @@ in this checkout:
 | Framework wiring (LangGraph, CrewAI, OpenAI Agents SDK, Claude Agent SDK, MCP) | [`python/qat_aegis_frameworks/`](python/qat_aegis_frameworks) | **Sample only**: imports were not executed against the external frameworks because those packages are not installed on the build host |
 | Node client (`verify`, `compose`, guard) | [`../sdks/node/qat-aegis.mjs`](../sdks/node/qat-aegis.mjs) | **Tested**: 8 tests, real `qat aegis verify` / `compose` / `run` |
 | Runnable quickstart + fixtures | [`examples/quickstart.py`](examples/quickstart.py) | **Runnable**: 5 real transactions; passes |
+| Claude Code evidence plugin (root `qat` plugin hooks) | [`claude-code/`](claude-code), [`../scripts/qat_evidence.py`](../scripts/qat_evidence.py), [`../hooks/hooks.json`](../hooks/hooks.json) | **Tested**: 21 tests, real `qat ledger append` / `replay --proof` / `proof verify` / `ledger verify`; hooks are run as subprocesses with a throwaway `QAT_HOME`; not executed inside a live Claude Code session |
 | Python packaging metadata | [`python/pyproject.toml`](python/pyproject.toml) | **Not built or published**; `setuptools` is not installed on the preview host, so no wheel was produced |
 | Node package metadata | [`../sdks/node/package.json`](../sdks/node/package.json) | **Not published**; `"private": true`; working name |
 
 Not part of this work and left unchanged: `sdks/python/`,
 `.github/actions/qat-aegis-verify/`, `packaging/integrations/`, the root
 `action.yml`, and all core crates.
+
+The `claude-code/` directory is a separate, non-Aegis integration: tests for
+the root Claude Code plugin's signed evidence hooks. See
+[`../docs/CLAUDE_CODE_EVIDENCE_PLUGIN.md`](../docs/CLAUDE_CODE_EVIDENCE_PLUGIN.md)
+for the hook formats, deny policy, offline verification and trust limits.
 
 ## Layout
 
@@ -59,6 +65,8 @@ integrations/
     quickstart.py                        runnable five-transaction demo
     fixtures/workspace/                  harmless sample workspace (Python + Node tool scripts)
     policies/observable-env.json         deliberate policy that copies and denies .env
+  claude-code/
+    tests/test_qat_evidence.py           Claude Code evidence hook tests (real qat, throwaway QAT_HOME)
 sdks/node/
   qat-aegis.mjs                          zero-dependency Node client
   test_qat_aegis.mjs                     8 real-binary tests
@@ -150,6 +158,9 @@ python -m unittest discover -s integrations/python/tests -p "test_adapters.py" -
 
 # Node client: 8 tests (real qat.exe)
 node --test sdks/node/test_qat_aegis.mjs
+
+# Claude Code evidence plugin: hook subprocesses through the real qat ledger/proof path
+python -m unittest discover -s integrations/claude-code/tests -v
 
 # Runnable quickstart: 5 real transactions
 python integrations/examples/quickstart.py

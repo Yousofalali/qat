@@ -510,9 +510,51 @@ Or add the marketplace and install manually:
 /plugin install qat@qat
 ```
 
-The plugin bundles the QAT skill, the read-only MCP server and a one-step
-`qat aegis demo` workflow. Validate with `claude plugin validate .`. The
-Claude Agent SDK adapter in §6 is a separate, sample-only pattern.
+The plugin bundles the QAT skill, the read-only MCP server, signed evidence
+hooks (below) and a one-step `qat aegis demo` workflow. Validate with
+`claude plugin validate .`. The Claude Agent SDK adapter in §6 is a separate,
+sample-only pattern.
+
+### Claude Code evidence plugin
+
+**Working now (local checkout validated):** the same root `qat` plugin
+(v2.6.0) installs signed evidence hooks from
+[`hooks/hooks.json`](../hooks/hooks.json), backed by
+[`scripts/qat_evidence.py`](../scripts/qat_evidence.py) (Python 3 stdlib only;
+exec form `python` + args). The hooks cover `SessionStart`, `PreToolUse` (all
+tools), `PostToolUse`, `PostToolUseFailure` and `SessionEnd`, and append
+hash-only `syscall-event` nodes (chained with `--parent`) to the local signed
+ledger through the QAT CLI. `Write`, `Edit`, `MultiEdit` and `NotebookEdit`
+record the target path and SHA-256 before and after the tool runs; other tools
+record `tool_input`/`tool_response` SHA-256, `is_error`, `cwd`, `session_id`
+and `tool_use_id`. At `SessionEnd` the hook appends an end node, exports a
+signed `.qat-proof` to `QAT_HOME/claude-evidence/<session-id>.qat-proof`, and
+checks it with `qat proof verify` and `qat ledger verify` (results go to state
+and a `.proof-status.json` sidecar). The `SessionEnd` hook timeout is 30 s
+because proof export exceeds the 1.5 s default budget.
+
+An optional deterministic deny policy (`QAT_CLAUDE_POLICY` or
+`<cwd>/.qat/claude-evidence-policy.json`) supports `deny_tools`,
+`deny_bash_patterns` (Python regex, `Bash` only) and `deny_paths` (`fnmatch`,
+the four file tools). `PreToolUse` denies through the documented
+`hookSpecificOutput` / `permissionDecision: "deny"` shape. A configured but
+malformed or missing policy fails closed; evidence errors fail open for allowed
+calls and never suppress a deny.
+
+Run the real-binary hook tests with
+`python -m unittest discover -s integrations/claude-code/tests -v` (throwaway
+`QAT_HOME`, real `qat`; skipped when `qat` is unavailable). Full guide, policy
+schema, verification commands and limits:
+[`docs/CLAUDE_CODE_EVIDENCE_PLUGIN.md`](CLAUDE_CODE_EVIDENCE_PLUGIN.md) and the
+[`qat-evidence` skill](../skills/qat-evidence/SKILL.md).
+
+**Trust limits:** hooks run outside Claude Code's sandbox; file hashes cover
+only `Write`/`Edit`/`MultiEdit`/`NotebookEdit` targets; `Bash` effects are not
+observed unless routed through QAT's proxy/Aegis; no raw tool input, response,
+prompt or file content is stored; the local signing key is self-consistent
+unless pinned out of band; hook deny is an extra deterministic control, not a
+replacement for OS sandboxing/permissions; users can disable hooks unless
+managed settings enforce them.
 
 ### Any agent that reads `SKILL.md`
 

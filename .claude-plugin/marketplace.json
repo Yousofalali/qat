@@ -11,8 +11,8 @@
     {
       "name": "qat",
       "source": "./",
-      "description": "Bound an agent's actions, observe the real effects, rule on them, commit or roll back, and prove what happened with an offline-verifiable receipt. Includes the QAT skill, MCP server, Aegis proof-of-effect workflow, QAT Oracle human-escalation protocol, and QAT Probe proof-of-finding engine.",
-      "version": "2.5.0",
+      "description": "Bound an agent's actions, observe the real effects, rule on them, commit or roll back, and prove what happened with an offline-verifiable receipt. Includes the QAT skill, MCP server, signed Claude Code evidence hooks with an optional deterministic deny policy and signed proof export, Aegis proof-of-effect workflow, QAT Oracle human-escalation protocol, and QAT Probe proof-of-finding engine.",
+      "version": "2.6.0",
       "author": {
         "name": "Yousof Almalkawi",
         "url": "https://steadywrk.app/yousof"
