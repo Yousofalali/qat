@@ -1411,7 +1411,7 @@
           h('span', { class: 'compare-state' }, badge(consistent ? 'consistent' : 'INCONSISTENT', consistent ? 'badge-match' : 'badge-mismatch'))
         )
       ),
-      h('p', { class: 'scene-footnote', text: 'Commit is optimistic and best-effort across files, not a crash-atomic filesystem transaction. post_matches_after is the commit stage’s report that the workspace re-rooted to the signed after-tree; this page can only check that the reported root equals the recomputed after-root and that the counts and status are legal.' })
+      h('p', { class: 'scene-footnote', text: 'Commit applies files one by one and is not a crash-atomic filesystem transaction. post_matches_after is the commit stage’s report that the workspace re-rooted to the signed after-tree; this page can only check that the reported root equals the recomputed after-root and that the counts and status are legal.' })
     );
   }
 

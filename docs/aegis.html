@@ -342,7 +342,7 @@
           <li>Previews and command output are <strong>signed display hints</strong>. The ledger authenticates them; the trees cannot recompute them.</li>
           <li>Self-consistent ≠ identified. The embedded key proves internal consistency; pin a key you already trust to prove who signed.</li>
           <li>The receipt proves what the recorder observed and signed, not that the host was honest.</li>
-          <li>Confinement is real only when <code>confinement.enforced</code> is true. Commit is optimistic and best-effort, not crash-atomic.</li>
+          <li>Confinement is real only when <code>confinement.enforced</code> is true. Commit applies files one by one and is not crash-atomic.</li>
           <li>Integers must stay within JavaScript’s safe range (≤ 2<sup>53</sup>−1); this bundle’s timestamps and sizes do.</li>
         </ul>
       </article>
