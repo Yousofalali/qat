@@ -485,6 +485,7 @@ def new_state(ctx: "Context") -> dict:
         "last_node_id": None,
         "nodes": [],
         "pending": {},
+        "handled_tool_events": {},
         "counts": {"start": 0, "pre": 0, "post": 0, "failure": 0, "denied": 0, "end": 0, "errors": 0},
         "errors": [],
         "proof": None,
@@ -517,6 +518,8 @@ def load_state(ctx: "Context") -> dict:
             state["nodes"] = []
         if not isinstance(state.get("pending"), dict):
             state["pending"] = {}
+        if not isinstance(state.get("handled_tool_events"), dict):
+            state["handled_tool_events"] = {}
         if not isinstance(state.get("errors"), list):
             state["errors"] = []
         state["session_id"] = ctx.session_id
@@ -764,6 +767,18 @@ def handle_pre_tool_use(payload: dict, ctx: Context) -> Optional[dict]:
         ctx.state_dir.mkdir(parents=True, exist_ok=True)
         with state_lock(ctx.state_path):
             state = load_state(ctx)
+            # Claude Code may retry a hook for the same tool call (2.1.354+).
+            # The first delivery owns the ledger node and the pending before-state.
+            # A retried PreToolUse still re-evaluates the policy above, so a deny
+            # decision is never weakened by deduplication.
+            handled = state.setdefault("handled_tool_events", {})
+            pre_key = f"pre:{tool_use_id}" if tool_use_id else ""
+            if pre_key and isinstance(handled.get(pre_key), dict):
+                state["counts"]["duplicates"] = int(state["counts"].get("duplicates", 0)) + 1
+                save_state(ctx, state)
+                if denial is not None:
+                    return deny_output(deny_reason(denial))
+                return None
             attrs = common_attrs(ctx, payload, "pre-tool-use")
             attrs["decision"] = "deny" if denial is not None else "allow"
             attrs["tool_input_sha256"] = sha256_json(tool_input)
@@ -787,12 +802,24 @@ def handle_pre_tool_use(payload: dict, ctx: Context) -> Optional[dict]:
                 attrs["decision_reason"] = clip(deny_reason(denial), MAX_FIELD_CHARS)
                 label = f"claude-code:policy-deny:{safe_label_part(tool_name)}"
                 state["counts"]["denied"] = int(state["counts"].get("denied", 0)) + 1
-                record_node(ctx, state, label, attrs, "pre-tool-use-deny")
+                node = record_node(ctx, state, label, attrs, "pre-tool-use-deny")
+                if pre_key:
+                    handled[pre_key] = {
+                        "at_us": now_us(),
+                        "node_id": node["id"] if node else None,
+                        "decision": "deny",
+                    }
                 save_state(ctx, state)
             else:
                 label = f"claude-code:pre-tool-use:{safe_label_part(tool_name)}"
                 state["counts"]["pre"] = int(state["counts"].get("pre", 0)) + 1
                 node = record_node(ctx, state, label, attrs, "pre-tool-use")
+                if pre_key:
+                    handled[pre_key] = {
+                        "at_us": now_us(),
+                        "node_id": node["id"] if node else None,
+                        "decision": "allow",
+                    }
                 if is_file_tool and tool_use_id:
                     b_exists = attrs.get("before_exists")
                     state["pending"][tool_use_id] = {
@@ -834,6 +861,15 @@ def _observe_tool(payload: dict, ctx: Context, event: str, failure: bool) -> Non
     with state_lock(ctx.state_path):
         state = load_state(ctx)
         phase = "post-tool-use-failure" if failure else "post-tool-use"
+        event_key = f"{'failure' if failure else 'post'}:{tool_use_id}" if tool_use_id else ""
+        handled = state.setdefault("handled_tool_events", {})
+        if event_key and isinstance(handled.get(event_key), dict):
+            # A retried terminal observation for the same tool call must not append
+            # a second node or re-read the file after the pending before-state was
+            # consumed (which would falsely report before_known=false).
+            state["counts"]["duplicates"] = int(state["counts"].get("duplicates", 0)) + 1
+            save_state(ctx, state)
+            return
         attrs = common_attrs(ctx, payload, phase)
         attrs["decision"] = "observed"
         attrs["tool_input_sha256"] = sha256_json(tool_input)
@@ -878,7 +914,13 @@ def _observe_tool(payload: dict, ctx: Context, event: str, failure: bool) -> Non
             state["counts"]["failure"] = int(state["counts"].get("failure", 0)) + 1
         else:
             state["counts"]["post"] = int(state["counts"].get("post", 0)) + 1
-        record_node(ctx, state, label, attrs, phase)
+        node = record_node(ctx, state, label, attrs, phase)
+        if event_key:
+            handled[event_key] = {
+                "at_us": now_us(),
+                "node_id": node["id"] if node else None,
+                "decision": "observed",
+            }
         save_state(ctx, state)
 
 
@@ -928,6 +970,7 @@ def handle_session_end(payload: dict, ctx: Context) -> None:
         attrs["counts_denied"] = int(counts.get("denied", 0))
         attrs["counts_end"] = 1
         attrs["counts_errors"] = int(counts.get("errors", 0))
+        attrs["counts_duplicates"] = int(counts.get("duplicates", 0))
         attrs["pending_count"] = len(pending)
         attrs["pending_tools"] = ",".join(pending_tools)
 

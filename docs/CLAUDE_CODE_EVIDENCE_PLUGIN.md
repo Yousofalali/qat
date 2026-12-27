@@ -207,6 +207,16 @@ Read these before using the evidence for a decision:
   the recorded session may be partial or absent because hooks were disabled,
   not because nothing happened. `SessionStart`/`SessionEnd` may also be missing
   on crash or timeout.
+- **Retried hook deliveries are deduplicated only per tool call.** Claude Code
+  may retry a hook (2.1.354+). `PreToolUse`, `PostToolUse` and
+  `PostToolUseFailure` deliveries with the same event and `tool_use_id` are
+  recorded once; later deliveries only increment `counts.duplicates` (reported
+  as `counts_duplicates` on the end node) and add no node. A retried
+  `PreToolUse` still re-evaluates the deny policy, so deduplication never
+  weakens a denial. Events without `tool_use_id`, and `SessionStart` /
+  `SessionEnd`, are not deduplicated. Deduplication is best-effort: a crash
+  between the ledger append and the state save can still leave a duplicate
+  node.
 - **Not audited.** This is a preview integration. It should not be described as
   a complete record of an agent's behaviour, as an independent attestation, or
   as a sandbox.
@@ -224,7 +234,8 @@ claude plugin validate . --json
 
 The suite exercises `SessionStart`/`PreToolUse`/`PostToolUse`/
 `PostToolUseFailure`/`SessionEnd` through the same stdin JSON the hooks
-receive, checks before/after hashes for all four file tools, the deny rules and
+receive, retried hook deliveries with the same `tool_use_id` being recorded
+once without inventing a missing before-state, checks before/after hashes for all four file tools, the deny rules and
 malformed-policy fail-closed behaviour, missing-QAT fail-open and deny
 independence, state-lock serialization, unsafe session ids, and offline proof
 verification. It scans every file under the temporary `QAT_HOME` (including the

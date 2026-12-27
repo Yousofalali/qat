@@ -956,6 +956,99 @@ class EvidenceHooksTest(EvidenceTestBase):
             ["FAILED-WRITE-SECRET", "WRITE-ERROR-SECRET", "COMMAND-ERROR-SECRET"]
         )
 
+    def test_retried_pre_and_post_hooks_are_idempotent_per_tool_use_id(self):
+        # Claude Code 2.1.354+ may retry a hook for the same tool call.
+        target = self.write_file("retry.txt", "ORIGINAL-CONTENT")
+        write_input = {"file_path": str(target), "content": "CHANGED-CONTENT"}
+        self.assert_ok_silent(self.start())
+        self.assert_ok_silent(self.pre("Write", write_input, "t-retry"), "first PreToolUse")
+        self.assert_ok_silent(self.pre("Write", write_input, "t-retry"), "retried PreToolUse")
+        state = self.state()
+        self.assertEqual(state["counts"]["pre"], 1)
+        self.assertEqual(state["counts"]["duplicates"], 1)
+        self.assertIn("t-retry", state["pending"])
+
+        target.write_text("CHANGED-CONTENT", encoding="utf-8", newline="")
+        self.assert_ok_silent(
+            self.post("Write", write_input, {"type": "text", "text": "ok"}, "t-retry"),
+            "first PostToolUse",
+        )
+        self.assert_ok_silent(
+            self.post("Write", write_input, {"type": "text", "text": "ok"}, "t-retry"),
+            "retried PostToolUse",
+        )
+        state = self.state()
+        self.assertEqual(state["counts"]["post"], 1)
+        self.assertEqual(state["counts"]["duplicates"], 2)
+        self.assertEqual(state["pending"], {})
+        self.assert_ok_silent(self.end())
+
+        nodes = self.proof_nodes()
+        self.assertEqual(
+            [node["label"] for node in nodes],
+            [
+                "claude-code:session-start",
+                "claude-code:pre-tool-use:Write",
+                "claude-code:post-tool-use:Write",
+                "claude-code:session-end",
+            ],
+        )
+        post = self.find_node(tool_use_id="t-retry", phase="post-tool-use")["attributes"]
+        self.assertEqual(post["pre_state"], "present")
+        self.assertIs(post["before_known"], True)
+        self.assertEqual(post["before_sha256"], sha256_text("ORIGINAL-CONTENT"))
+        self.assertEqual(post["after_sha256"], sha256_text("CHANGED-CONTENT"))
+        end = self.find_node(phase="session-end")["attributes"]
+        self.assertEqual(end["counts_pre"], 1)
+        self.assertEqual(end["counts_post"], 1)
+        self.assertEqual(end["counts_duplicates"], 2)
+        self.assertTrue(self.state()["proof"]["ok"])
+
+    def test_retried_deny_and_failure_hooks_do_not_duplicate_records(self):
+        self.write_policy({"deny_bash_patterns": [r"curl\s+"]})
+        self.assert_ok_silent(self.start())
+        curl_input = {"command": "curl https://example.invalid"}
+        self.assert_denied(self.pre("Bash", curl_input, "t-deny-retry"), "first denied PreToolUse")
+        self.assert_denied(self.pre("Bash", curl_input, "t-deny-retry"), "retried denied PreToolUse")
+        state = self.state()
+        self.assertEqual(state["counts"]["denied"], 1)
+        self.assertEqual(state["counts"]["duplicates"], 1)
+
+        failing_input = {"command": "false"}
+        self.assert_ok_silent(self.pre("Bash", failing_input, "t-fail-retry"), "first allow PreToolUse")
+        self.assert_ok_silent(self.pre("Bash", failing_input, "t-fail-retry"), "retried allow PreToolUse")
+        self.assert_ok_silent(
+            self.failure("Bash", failing_input, "COMMAND-FAILED", "t-fail-retry"),
+            "first PostToolUseFailure",
+        )
+        self.assert_ok_silent(
+            self.failure("Bash", failing_input, "COMMAND-FAILED", "t-fail-retry"),
+            "retried PostToolUseFailure",
+        )
+        state = self.state()
+        self.assertEqual(state["counts"]["pre"], 1)
+        self.assertEqual(state["counts"]["failure"], 1)
+        self.assertEqual(state["counts"]["duplicates"], 3)
+        self.assert_ok_silent(self.end())
+
+        nodes = self.proof_nodes()
+        self.assertEqual(
+            [node["label"] for node in nodes],
+            [
+                "claude-code:session-start",
+                "claude-code:policy-deny:Bash",
+                "claude-code:pre-tool-use:Bash",
+                "claude-code:post-tool-use-failure:Bash",
+                "claude-code:session-end",
+            ],
+        )
+        deny = self.find_node(tool_use_id="t-deny-retry", phase="pre-tool-use")["attributes"]
+        self.assertEqual(deny["decision"], "deny")
+        failed = self.find_node(tool_use_id="t-fail-retry", phase="post-tool-use-failure")["attributes"]
+        self.assertIs(failed["is_error"], True)
+        self.assertEqual(failed["error_sha256"], sha256_json("COMMAND-FAILED"))
+        self.assertTrue(self.state()["proof"]["ok"])
+
     def test_no_raw_secret_leakage_in_state_ledger_or_proof(self):
         app = self.write_file("app.txt", "before-secret")
         policy = self.write_policy({"deny_bash_patterns": [r"curl\s+"], "deny_paths": ["*.env"]})
