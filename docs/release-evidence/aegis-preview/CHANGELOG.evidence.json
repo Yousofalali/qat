@@ -7,11 +7,11 @@
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },
-  "generatedAt": "2026-12-27T01:29:59.281Z",
+  "generatedAt": "2026-12-27T01:32:44.332Z",
   "git": {
-    "commit": "04b43bb11477d98a35ed198dd0b83b1e0205e2f2",
+    "commit": "e06127f064cc3f81d2d0f41ea5d1569457fb3387",
     "branch": "feat/aegis-omega",
-    "dirty": true
+    "dirty": false
   },
   "policy": {
     "policyId": "qat-aegis-preview-policy-2026-12-26",
@@ -20,7 +20,7 @@
   },
   "linkPrefix": "docs/release-evidence/aegis-preview/",
   "signing": {
-    "keyId": "ed25519-183159f19059d853",
+    "keyId": "ed25519-dfb50eb99c85e53c",
     "origin": "ephemeral-demo",
     "anchored": false,
     "label": "ephemeral demo Ed25519 key generated for this run"
@@ -59,10 +59,10 @@
       "semver": "minor",
       "sourcePath": "changes/unreleased/aegis.json",
       "bundlePath": "config/fragments/aegis.json",
-      "sha256": "d03324af09223e265588e10b3af779d765f3889b302174a2f58e065fd6759440",
+      "sha256": "5722ce5fbb52c2367a3193b2465f64074e8b41ca923fc58afeff5852dd33bcdf",
       "not_claimed": [
         "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
-        "No independent reproduction (L2) is claimed: every check ran once on one Windows host against an uncommitted working tree.",
+        "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
         "The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).",
         "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.",
         "The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour."
@@ -138,7 +138,7 @@
         {
           "check": "aegis.tests",
           "path": "receipts/aegis.tests.json",
-          "sha256": "6a2b0e288f2251c6bfebb7c2bc51313e97c00529bcf89339c065953fb3d274a1"
+          "sha256": "0eb4a9c0e9c761c8f6bf33a6d9fff7596ba8a14f3f36dc61cd9ff9138daf5850"
         }
       ]
     },
@@ -255,7 +255,7 @@
         {
           "check": "aegis.bundle.allowed",
           "path": "receipts/aegis.bundle.allowed.json",
-          "sha256": "9a03440a06f23037e1071879a0f836a593758c683e580999d0800e9f9e11ec82"
+          "sha256": "defd929d221b382825fa2cd6bdf6a1e99724fb58cb13b8ee2bc22f5e1d7056e7"
         }
       ]
     },
@@ -317,7 +317,7 @@
         {
           "check": "aegis.proof.allowed",
           "path": "receipts/aegis.proof.allowed.json",
-          "sha256": "2e2fc4ecf2218a444a68f721071e94affeaff1be36da51948d41029e6e138f7f"
+          "sha256": "3f1203cde34c7f8304842e3d96ef1d0742ad83ec0b42c9c5c4e852b6a96b9432"
         }
       ]
     },
@@ -434,7 +434,7 @@
         {
           "check": "aegis.bundle.blocked",
           "path": "receipts/aegis.bundle.blocked.json",
-          "sha256": "fcca04a0a5444cb5fecce4900cd0c85d1af2f6982460288e293878c0995cbf34"
+          "sha256": "18f68349eedbd4ca1205a5083f42bf6c925e220c2c13c1167b1d47b83ad8bf2e"
         }
       ]
     }
@@ -442,16 +442,16 @@
   "waivers": [],
   "rendered": {
     "CHANGELOG.md": {
-      "sha256": "81507f6c6805adf87930716c1e74186fc8a307e1e1720152af0f83ad27b21c7c",
-      "size": 2970
+      "sha256": "9bff24a556c7acc149765d065b241bb6192265c216c568248252456ced9639fb",
+      "size": 2974
     },
     "README.md": {
-      "sha256": "932a2cd3b191b4307cd17c3a4c41a8eed540e43925bc669643e6590975d8412c",
-      "size": 10496
+      "sha256": "2fc21665657410a4f1a84128927bc509eb690b9960224557179fac9ae7d60927",
+      "size": 10454
     },
     "VERIFICATION.md": {
-      "sha256": "9a22af909627d22316def1b7f890c6466e8167b3a0e0fcf03f61565b345984aa",
-      "size": 8395
+      "sha256": "2c1258932642ea705d3d7ca843c779742bd5ff74e42af6a3597723c271702f51",
+      "size": 8400
     },
     "VERIFY.md": {
       "sha256": "0c8e334e248207d62c852aa077a39f06d3c1b7d7b9dcdfe3b6e0b70caedcd706",

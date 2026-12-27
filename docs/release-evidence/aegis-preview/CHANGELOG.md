@@ -12,9 +12,9 @@
 ### Not claimed in this preview
 
 - No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.
-- No independent reproduction (L2) is claimed: every check ran once on one Windows host against an uncommitted working tree.
+- No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-183159f19059d853`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-dfb50eb99c85e53c`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.

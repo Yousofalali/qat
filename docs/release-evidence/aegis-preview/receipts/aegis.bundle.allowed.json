@@ -28,22 +28,22 @@
     {
       "name": "source-tree.json",
       "digest": {
-        "sha256": "84b63de440625e0c906db1ab644b122ffbe6aaae15ea1ffb83172633aa472980"
+        "sha256": "3c426a8ac0b553fe5334715531a975bce47f49b0e85a522c2159d65b75cb21a0"
       }
     }
   ],
   "predicateType": "https://qat.steadywrk.app/attestations/verification-receipt/v1",
   "predicate": {
     "schema": "qat.verification-receipt.v1",
-    "receipt_id": "vr-D0XJDSFPC3JRTC3FNWDNP3DC8R",
-    "issued_at": "2026-12-27T01:29:59.277Z",
+    "receipt_id": "vr-J6DRQ5JFSDMZ9R5H22XPZNN4WC",
+    "issued_at": "2026-12-27T01:32:44.327Z",
     "issuer": {
       "kind": "local",
       "repository": "qat",
-      "commit": "04b43bb11477d98a35ed198dd0b83b1e0205e2f2",
+      "commit": "e06127f064cc3f81d2d0f41ea5d1569457fb3387",
       "branch": "feat/aegis-omega",
-      "dirty": true,
-      "tree_sha256": "fc451dd73d601f795a8d336bfa6819bf453e3378e152648bb44b63efad07e3f6"
+      "dirty": false,
+      "tree_sha256": "059119a66ac64a3dd0dd6b858a76d7773df62ba78429f0cc7c9d4fc502d73f80"
     },
     "subject": [
       {
@@ -73,7 +73,7 @@
       {
         "name": "source-tree.json",
         "digest": {
-          "sha256": "84b63de440625e0c906db1ab644b122ffbe6aaae15ea1ffb83172633aa472980"
+          "sha256": "3c426a8ac0b553fe5334715531a975bce47f49b0e85a522c2159d65b75cb21a0"
         }
       }
     ],
@@ -130,9 +130,9 @@
       "cwd": ".",
       "expected_exit": 0,
       "exit_code": 0,
-      "started_at": "2026-12-27T01:29:59.087Z",
-      "ended_at": "2026-12-27T01:29:59.135Z",
-      "duration_ms": 48,
+      "started_at": "2026-12-27T01:32:44.141Z",
+      "ended_at": "2026-12-27T01:32:44.191Z",
+      "duration_ms": 50,
       "inputs": [
         {
           "name": "inputs/examples/aegis-demo/allowed.aegis.json",
