@@ -33,7 +33,7 @@
 - No endorsement, partnership or affiliation with Pliny, BT6, Anthropic, CSA, IETF or any lab.
 - No "unbreakable", "best", "#1", "world-class", "production-ready" or "enterprise-ready" claim.
 - No claim that all agent effects are covered, that composition is a signed proof, that a logged action cannot escape an unconfined or compromised host, or that metadata/xattrs are recorded.
-- No claim that emails were read or sent; none were accessed from this session.
+- Emails were read only for QAT feedback on 2026-12-27 in the `usufmalkawi@gmail.com` mailbox (Lekan Dennis and Jon Geater threads); no replies were sent. Findings: [`EMAIL_FEEDBACK.md`](EMAIL_FEEDBACK.md).
 - No claim that upstream `Yousofalali/qat` settings, main branch, release or Pages were changed; only fork surfaces were changed.
 
 ## Where to verify

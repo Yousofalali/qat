@@ -30,6 +30,7 @@ Linux / Ring-0 **UNVERIFIED**. No formal audit.
 
 - [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Browser Lens](aegis.html)
 - [Aegis overview](aegis-overview.html) · [Claim ledger](AEGIS_CLAIMS.md) · [Why QAT matters](WHY_QAT.md) · [Command reconciliation](COMMAND_RECONCILIATION.md) · [Composition](COMPOSITION.md)
+- [White paper](whitepaper.html) — the hundredfold thesis, architecture, security review, falsifiers and roadmap.
 - [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [AI red-team evidence](AI_REDTEAM_EVIDENCE.md) · [Release evidence](RELEASE_EVIDENCE.md)
 - [Pliny the Liberator / Fable 5 research](../research/11-pliny-liberation.md) · [Repositories and market teardown](../research/10-repo-hunt.md)
 

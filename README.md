@@ -20,6 +20,21 @@
   <a href="#english">English</a> · <a href="#العربية">العربية</a>
 </p>
 
+## Quick start
+
+**No install:** [open the live Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — replay the trial, recompute the proof, try to forge it.
+
+**Build the Aegis preview from source:**
+
+```bash
+git clone https://github.com/Yousofalali/qat.git && cd qat
+git fetch https://github.com/gptdiamondsridge-gif/qat.git feat/aegis-omega
+git checkout FETCH_HEAD
+cargo run -p qat-cli -- aegis demo
+```
+
+**First result:** two signed bundles — one allowed request committed, one blocked before apply — with a verification verdict and the browser Lens path. Then open `docs/aegis.html` or the live Lens. Windows preview binaries are on the [releases page](https://github.com/gptdiamondsridge-gif/qat/releases).
+
 ## Proof of effect, not just logs
 
 **New — QAT Aegis:** run an action in a confined trial, observe the real
@@ -33,7 +48,7 @@ qat aegis demo
 
 **Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages.
 
-**Start with the story:** [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
+**Start with the story:** [White paper](docs/whitepaper.html) · [Aegis overview](docs/aegis-overview.html) · [Claim ledger](docs/AEGIS_CLAIMS.md) · [Why this matters](docs/WHY_QAT.md) · [Command reconciliation](docs/COMMAND_RECONCILIATION.md).
 
 The demo runs an allowed transaction and a blocked one, writes two signed
 proofs, and prints the path to the browser Lens. The Lens replays the effects
@@ -72,7 +87,7 @@ yet**; it is the direction the same evidence discipline points to.
 and `qat proxy-http` are in this tree on the Aegis preview branch, not yet in
 the v2.5.0 release asset. Build from source or use the preview artifact.
 
-**Windows x64 preview artifacts:** [v2.5.1-aegis-preview.1](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.1) (zip + `qat.exe`, `qat-probe.exe`, `qat-oracle.exe`, SHA256SUMS).
+**Windows x64 preview artifacts:** [v2.5.1-aegis-preview.2](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.2) (zip with composition + `qat.exe`, `qat-probe.exe`, `qat-oracle.exe`, SHA256SUMS).
 
 **Security preview:** an internal adversarial review found and we fixed four
 critical Windows issues in the first Aegis build (commit ancestor swap, hidden

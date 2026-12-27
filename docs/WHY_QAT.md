@@ -63,6 +63,8 @@ What would make adoption explode is not a louder README. It is a stack of **low-
 9. **Real design partners.** Gateways, harnesses, agent managers and red teams who can test whether the object is useful before a paid product exists.
 10. **A credible economic layer.** Free open core; paid Oracle/Witness/enterprise/insurance integration only after independent review and real testimonials; no token, no custody, no “we’ll insure it” without a licensed insurer.
 
+**Standards route (from list feedback, 2026-12-21):** Jon Geater (SCITT list) confirmed the Sijill/Aegis format is **not SCITT work** and the SCITT list is the wrong venue. The appropriate route for a new security-related draft is **SECDISPATCH/DISPATCH**, or the **Independent Submissions Stream** for an Informational format. The SCITT list is experiencing bot-like/off-topic traffic; do not automate list posts. No IETF submission exists or is claimed. See [`docs/specs/README.md`](specs/README.md).
+
 ## 5. What “going all out” should mean here
 
 A credible plan has three tracks running together, with published evidence at each rung:

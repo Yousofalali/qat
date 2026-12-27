@@ -9,6 +9,10 @@ This directory holds QATT-native wire specifications.
 
 All documents in this directory are drafts. They are not IETF submissions and create no standards-process, IANA, or registration obligation.
 
+## Standards route (list feedback, 2026-12-21)
+
+Jon Geater (SCITT list) advised that the Sijill proof format is **not SCITT work** and that the SCITT list is the wrong venue; the idea was not rejected, but it needs a different route. For new security-related work without a home, the IETF front door is **SECDISPATCH** (or DISPATCH): subscribe, post a short human-authored message describing the problem, who would implement it, related work (COSE, transparency logs, RFC 3161, etc.) and a link to the draft; then ask the chairs for an IETF 128 slot. For an Informational format that does not need IETF consensus, the **Independent Submissions Stream** is an alternative (<https://www.rfc-editor.org/about/independent/>). The SCITT list has been flooded by bot-like/off-topic mail; do not run automated subscription or posting bots against IETF lists. **No IETF submission has been made; this repository does not claim SCITT conformance or endorsement.**
+
 ## Conformance vectors
 
 Conformance vectors are the checked-in fixtures, not a separate corpus. Each draft's conformance section lists its vectors and expected results.

@@ -34,6 +34,7 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 
 - [AEGIS](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS.md): user guide, flags, trust checks and honest limits.
 - [Aegis overview](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis-overview.html): launch surface with the effect-transaction story, three weapons, live Lens, evidence table and honest limits.
+- [White paper](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHITEPAPER.md): the hundredfold thesis — effect transactions, finality, composition, AI red-team claim receipts, adoption, falsifiers and roadmap.
 - [Claim ledger](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_CLAIMS.md) · [Why QAT matters](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHY_QAT.md) · [Command reconciliation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/COMMAND_RECONCILIATION.md)
 - [AEGIS_ARCHITECTURE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_ARCHITECTURE.md): the proof-of-effect stack, finality ladder, pack-hunt composition, claim receipts and Anthropic brief.
 - [Browser Lens](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis.html): standalone Proof Theatre; recomputes effects in WebCrypto + WASM; try to forge the proof in memory.
