@@ -11,6 +11,8 @@ This page is the user guide. The bigger architecture is in
 [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md); the wire format is in
 [the draft specification](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md).
 
+**Live preview:** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) (fork Pages, branch `feat/aegis-omega`). The page serves its sample and WASM locally; nothing is uploaded.
+
 ## 1. See it in one command
 
 ```bash

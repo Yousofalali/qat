@@ -31,6 +31,8 @@ bundle a stranger can recompute.
 qat aegis demo
 ```
 
+**Live preview (no install, nothing uploaded):** [Proof Theatre](https://gptdiamondsridge-gif.github.io/qat/aegis.html) — fork Pages, `ab7a3da`.
+
 The demo runs an allowed transaction and a blocked one, writes two signed
 proofs, and prints the path to the browser Lens. The Lens replays the effects
 scene by scene, verifies the Sijill ledger in WASM and recomputes the roots,
