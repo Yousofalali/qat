@@ -20,7 +20,7 @@ fn fixture_bin() -> &'static str {
 
 fn fixture_target(root: &Path, mode: &str) -> String {
     format!(
-        "{} --mode {} --root {}",
+        "{} --mode {} --root {} --root-is-canonical",
         shell_quote(fixture_bin()),
         mode,
         shell_quote(&root.to_string_lossy())

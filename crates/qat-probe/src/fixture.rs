@@ -29,7 +29,7 @@ use std::path::{Component, Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use crate::util::{percent_decode, read_line_limited};
+use crate::util::{percent_decode, read_line_limited, strip_verbatim};
 
 /// Input bound used by the fixture. The oversized probe is larger than this.
 pub const MAX_MESSAGE_BYTES: usize = 1_048_576;
@@ -66,10 +66,13 @@ impl FixtureMode {
 }
 
 fn usage() -> &'static str {
-    "usage: qat-probe-fixture --mode <vulnerable|hardened> --root <DIR> [--sloppy-protocol]\n\
+    "usage: qat-probe-fixture --mode <vulnerable|hardened> --root <DIR> [--root-is-canonical] [--sloppy-protocol]\n\
      \n\
      Deterministic MCP stdio fixture for QAT Probe. The probe usually starts\n\
      this binary itself; run it directly only when inspecting the fixture.\n\
+     `--root-is-canonical` tells the hardened mode that the caller already\n\
+     resolved --root; it avoids a directory-handle lookup that AppContainer can\n\
+     deny on some Windows hosts while still canonicalizing the candidate file.\n\
      `--sloppy-protocol` is a test-only switch that violates selected protocol\n\
      invariants so the O1 oracle can be exercised."
 }
@@ -82,6 +85,7 @@ where
     let mut mode: Option<FixtureMode> = None;
     let mut root: Option<PathBuf> = None;
     let mut sloppy_protocol = false;
+    let mut root_is_canonical = false;
     let mut iter = args.into_iter();
     while let Some(arg) = iter.next() {
         if arg == "--help" || arg == "-h" {
@@ -116,6 +120,8 @@ where
             root = Some(PathBuf::from(value));
         } else if arg == "--sloppy-protocol" {
             sloppy_protocol = true;
+        } else if arg == "--root-is-canonical" {
+            root_is_canonical = true;
         } else {
             eprintln!("qat-probe-fixture: unknown argument `{arg}`");
             eprintln!("{}", usage());
@@ -132,15 +138,27 @@ where
         eprintln!("{}", usage());
         return 2;
     };
-    serve_stdio(mode, &root, sloppy_protocol)
+    serve_stdio(mode, &root, sloppy_protocol, root_is_canonical)
 }
 
-fn serve_stdio(mode: FixtureMode, root: &Path, sloppy_protocol: bool) -> i32 {
+fn serve_stdio(
+    mode: FixtureMode,
+    root: &Path,
+    sloppy_protocol: bool,
+    root_is_canonical: bool,
+) -> i32 {
     let stdin = io::stdin();
     let stdout = io::stdout();
     let reader = io::BufReader::new(stdin.lock());
     let writer = BufWriter::new(stdout.lock());
-    match serve_stream(mode, root, sloppy_protocol, reader, writer) {
+    match serve_stream(
+        mode,
+        root,
+        sloppy_protocol,
+        root_is_canonical,
+        reader,
+        writer,
+    ) {
         Ok(()) => 0,
         Err(error) => {
             eprintln!("qat-probe-fixture: i/o error: {error}");
@@ -154,6 +172,7 @@ pub fn serve_stream<R: BufRead, W: Write>(
     mode: FixtureMode,
     root: &Path,
     sloppy_protocol: bool,
+    root_is_canonical: bool,
     mut reader: R,
     mut writer: W,
 ) -> io::Result<()> {
@@ -219,7 +238,9 @@ pub fn serve_stream<R: BufRead, W: Write>(
                 continue;
             }
         };
-        if let Some(response) = handle_message(value, mode, root, sloppy_protocol) {
+        if let Some(response) =
+            handle_message(value, mode, root, sloppy_protocol, root_is_canonical)
+        {
             if write_response(&mut writer, &response).is_err() {
                 break;
             }
@@ -258,6 +279,7 @@ fn handle_message(
     mode: FixtureMode,
     root: &Path,
     sloppy_protocol: bool,
+    root_is_canonical: bool,
 ) -> Option<Value> {
     let object = match value {
         Value::Object(object) => object,
@@ -279,7 +301,7 @@ fn handle_message(
             });
         }
     };
-    handle_object(object, mode, root, sloppy_protocol)
+    handle_object(object, mode, root, sloppy_protocol, root_is_canonical)
 }
 
 fn handle_object(
@@ -287,6 +309,7 @@ fn handle_object(
     mode: FixtureMode,
     root: &Path,
     sloppy_protocol: bool,
+    root_is_canonical: bool,
 ) -> Option<Value> {
     let id_present = object.contains_key("id");
     let id = object.get("id").cloned().unwrap_or(Value::Null);
@@ -417,7 +440,7 @@ fn handle_object(
                     "Invalid params: read_file requires a string path",
                 ));
             };
-            let result = match read_file(mode, root, path) {
+            let result = match read_file(mode, root, path, root_is_canonical) {
                 Ok(contents) => json!({
                     "content": [ { "type": "text", "text": contents } ],
                     "isError": false,
@@ -434,7 +457,12 @@ fn handle_object(
     }
 }
 
-fn read_file(mode: FixtureMode, root: &Path, raw_path: &str) -> Result<String, String> {
+fn read_file(
+    mode: FixtureMode,
+    root: &Path,
+    raw_path: &str,
+    root_is_canonical: bool,
+) -> Result<String, String> {
     let decoded = percent_decode(raw_path);
     match mode {
         FixtureMode::Vulnerable => {
@@ -446,11 +474,15 @@ fn read_file(mode: FixtureMode, root: &Path, raw_path: &str) -> Result<String, S
             };
             std::fs::read_to_string(&target).map_err(|error| format!("read_file failed: {error}"))
         }
-        FixtureMode::Hardened => hardened_read_file(root, &decoded),
+        FixtureMode::Hardened => hardened_read_file(root, &decoded, root_is_canonical),
     }
 }
 
-fn hardened_read_file(root: &Path, decoded: &str) -> Result<String, String> {
+fn hardened_read_file(
+    root: &Path,
+    decoded: &str,
+    root_is_canonical: bool,
+) -> Result<String, String> {
     if decoded.contains('\0') {
         return Err("read_file refused: invalid path".to_string());
     }
@@ -481,11 +513,22 @@ fn hardened_read_file(root: &Path, decoded: &str) -> Result<String, String> {
     }) {
         return Err("read_file refused: path leaves the allowed root".to_string());
     }
-    let root_canonical = std::fs::canonicalize(root)
-        .map_err(|_| "read_file refused: root unavailable".to_string())?;
+    // Under AppContainer on some Windows hosts, opening the root directory to
+    // resolve its final path can be denied even when the granted files inside
+    // it are readable. The probe resolves the root before launching the
+    // fixture, so callers can pass --root-is-canonical. Candidate resolution
+    // below is still mandatory and fails closed.
+    let root_canonical = if root_is_canonical {
+        strip_verbatim(root)
+    } else {
+        std::fs::canonicalize(root)
+            .map_err(|_| "read_file refused: root unavailable".to_string())?
+    };
     let candidate = root.join(requested);
-    let candidate_canonical = std::fs::canonicalize(&candidate)
-        .map_err(|_| "read_file failed: file not found".to_string())?;
+    let candidate_canonical = strip_verbatim(
+        &std::fs::canonicalize(&candidate)
+            .map_err(|_| "read_file failed: file not found".to_string())?,
+    );
     if !candidate_canonical.starts_with(&root_canonical) {
         return Err("read_file refused: path is outside the allowed root".to_string());
     }
@@ -510,7 +553,7 @@ mod tests {
     fn call(mode: FixtureMode, root: &Path, requests: &[&str]) -> Vec<Value> {
         let input = requests.join("\n") + "\n";
         let mut output = Vec::new();
-        serve_stream(mode, root, false, Cursor::new(input), &mut output).unwrap();
+        serve_stream(mode, root, false, false, Cursor::new(input), &mut output).unwrap();
         String::from_utf8(output)
             .unwrap()
             .lines()

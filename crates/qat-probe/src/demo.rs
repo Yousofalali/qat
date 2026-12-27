@@ -134,6 +134,11 @@ pub fn run_demo(options: &DemoOptions) -> Result<DemoReport> {
         args.push(mode.to_string());
         args.push("--root".to_string());
         args.push(root.to_string_lossy().into_owned());
+        // The parent resolves the root outside the AppContainer. Some Windows
+        // hosts deny the confined child a directory-handle lookup on the root
+        // even though granted files inside it are readable; the hardened
+        // fixture still canonicalizes the candidate file before containment.
+        args.push("--root-is-canonical".to_string());
         let target = TargetCommand::to_command_line(&launch.program, &args);
         let request = RunRequest {
             target,
