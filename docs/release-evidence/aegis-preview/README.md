@@ -1,10 +1,10 @@
-# QAT release evidence — aegis-preview
+# QAT release evidence — 2.6.0
 
 > **Preview / local evidence — not a release artifact.** This is a prototype demonstration captured from the local working tree. It is not a tagged release, and its rendered changelog has not been merged into `CHANGELOG.md`.
 
-- **Generated:** `2026-12-27T03:06:59.954Z`
-- **Git:** `ea501bde07141dcde16cadd24af417f196d8c5e1` on `feat/aegis-omega` (dirty: `false`) — clean tree at the recorded commit
-- **Source tree digest:** `sha256:425e0dfdf3deeb78ea2c9455d9e55606fef40cd38270e2555b1823b8a2477e3a` over 70 files (LF-normalised text, exact bytes for binaries; see `source-tree.json`)
+- **Generated:** `2026-12-27T04:31:41.545Z`
+- **Git:** `43dbe0ebe9aa7a5e4122a4c69281b1b05c9a54f8` on `main` (dirty: `false`) — clean tree at the recorded commit
+- **Source tree digest:** `sha256:0350296a4c28374f977198d58dbc42ded4caf14b5f06efef479f7c757fc43ccb` over 70 files (LF-normalised text, exact bytes for binaries; see `source-tree.json`)
 - **Verifier:** tools/evidence on Node `v26.15.1`, `win32-x64`
 - **Policy:** `qat-aegis-preview-policy-2026-12-26` (profile `release`), SHA-256 `a3d4137e7f2d51dd5372c82aa09dfb145d652d054166747d8d957b087ee0d80d`
 
@@ -40,7 +40,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Aegis test suite** — `cargo test -p qat-aegis --locked` ran 46 tests on Windows: 46 passed, 0 failed, 0 ignored.
 
 - Checks: `aegis.tests`
-- Receipts: [receipts/aegis.tests.json](receipts/aegis.tests.json) (`sha256:de2d57c7281f2c9465f7f2f32b3b06f9b748ecbdce1c9cbe370a9a486da2f7eb`)
+- Receipts: [receipts/aegis.tests.json](receipts/aegis.tests.json) (`sha256:a1e63ac06b73a20298082f0d7fce97d3f28bdd0ee49c5ed67b9e71fe011dbdbb`)
 - Assertions: 4/4 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Single Windows host, debug test profile, the crate's own tests only. No independent reproduction (L2) is claimed.
 
@@ -50,7 +50,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Allowed transaction verification** — `qat aegis verify` reports the allowed `.aegis.json` bundle VALID after recomputing its proof, tree roots, effect diff, policy verdict and commit state: 14 checks passed, 0 failed, in self-consistent mode (no key pin).
 
 - Checks: `aegis.bundle.allowed`
-- Receipts: [receipts/aegis.bundle.allowed.json](receipts/aegis.bundle.allowed.json) (`sha256:fa5d2e84d37cd1153125da364deb5cb84c5005e69e8a7310f6641e3240e97d1d`)
+- Receipts: [receipts/aegis.bundle.allowed.json](receipts/aegis.bundle.allowed.json) (`sha256:46d86cd351a475ee4df20d620c0a81edf27ba912003dae292620dd22650ab1a5`)
 - Assertions: 9/9 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Self-consistent verification under the bundle's own ledger key on this host; not an external audit and not an identity check.
 
@@ -60,7 +60,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Allowed proof verification** — `qat proof verify` confirms the allowed `.qat-proof` is unchanged since signing across 4 ledger records; the ledger key is not pinned.
 
 - Checks: `aegis.proof.allowed`
-- Receipts: [receipts/aegis.proof.allowed.json](receipts/aegis.proof.allowed.json) (`sha256:7cf9a9fa35cdf8e5780c31f64bdbcbd2a32eb7fdd22eb98c4eaff8bb25b61967`)
+- Receipts: [receipts/aegis.proof.allowed.json](receipts/aegis.proof.allowed.json) (`sha256:dc9a2ccd19cefcda544f3de317b00d601b95cec855b58c85cca3fe04f24d72bb`)
 - Assertions: 3/3 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: No --public-key was supplied; qat's trust note says freshness and completeness are not proven.
 
@@ -70,7 +70,7 @@ Every required check passed and every claim was re-derived from the captured raw
 **Blocked transaction rollback** — `qat aegis verify` reports the blocked `.aegis.json` bundle VALID: 14 checks passed, 0 failed, with outcome Block and commit state RolledBack (blocked before apply; the disallowed write was not committed).
 
 - Checks: `aegis.bundle.blocked`
-- Receipts: [receipts/aegis.bundle.blocked.json](receipts/aegis.bundle.blocked.json) (`sha256:5b92d232789349abacdecc9720d331f2b20a75742ffec1400c4491d499c55cfa`)
+- Receipts: [receipts/aegis.bundle.blocked.json](receipts/aegis.bundle.blocked.json) (`sha256:6b360f5e70785ed93b222bd960f7da0f347395c56b1ea41bf1b8a5ef866c3d0e`)
 - Assertions: 9/9 re-derived true — see [VERIFICATION.md](VERIFICATION.md)
 - Caveats: Recorded demo transaction; the blocked proof was verified offline by the same local qat binary, and the ledger key is not pinned.
 
@@ -81,12 +81,12 @@ Every required check passed and every claim was re-derived from the captured raw
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4493df83b655e0db`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4b510bb60b9ec321`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.
 
 ## How this bundle is signed
 
-- **Key:** `ed25519-4493df83b655e0db` (origin `ephemeral-demo`), anchored: `false`
+- **Key:** `ed25519-4b510bb60b9ec321` (origin `ephemeral-demo`), anchored: `false`
 - **Key label:** ephemeral demo Ed25519 key generated for this run
 - **Warning:** Ephemeral demo key: it is not a CI identity, is not persisted, and is not pinned in verify/keys. A valid signature proves internal consistency since this run, not who produced the evidence. Set QAT_EVIDENCE_SIGNING_KEY and pin its public key in verify/keys for anchored evidence.
 - Each receipt is an in-toto Statement v1 wrapper (predicateType `https://qat.steadywrk.app/attestations/verification-receipt/v1`) with a detached Ed25519 signature file; the manifest is signed over its canonical JSON; `SHA256SUMS` lists every file.
@@ -105,7 +105,7 @@ Every required check passed and every claim was re-derived from the captured raw
 | Tool | Version | Digest |
 |---|---|---|
 | node | v26.15.1 | (process runtime) |
-| qat | qat 2.5.1 | `sha256:b23c3a99cabeb833e82e15d4692037a6e8d09343b2a06a1c427291349c742d50` |
+| qat | qat 2.6.0 | `sha256:dc08f0bd12a5868b1dec53984cdd04e41b45734fd00984484a09d2cd1b4465a9` |
 | cargo | cargo 1.101.0 (6b5fa4792 2026-12-16) | — |
 | rustc | rustc 1.101.0 (4fe83d837 2026-12-22) | — |
 

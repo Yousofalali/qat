@@ -1,6 +1,6 @@
-## [aegis-preview] - 2026-12-26
+## [2.6.0] - 2026-12-27
 
-**Aegis preview evidence (local demo, not a release).** Every number below re-derives from a signed receipt; claims that could not be verified are listed under *Not claimed*.
+**Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit).** Every number below re-derives from a signed receipt; claims that could not be verified are listed under *Not claimed*.
 
 ### Added
 
@@ -16,5 +16,5 @@
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4493df83b655e0db`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4b510bb60b9ec321`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.

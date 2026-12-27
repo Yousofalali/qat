@@ -50,9 +50,12 @@ warning: unused field `description` in `workspace.package`
    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
 help: consider removing the field `workspace.package.description`
 warning: workspace (manifest) generated 7 warnings
-    Finished `test` profile [optimized] target(s) in 0.36s
-     Running unittests src\lib.rs (target\debug\build\qat-aegis/74ded7c1bf760aae\out\qat_aegis-74ded7c1bf760aae.exe)
-     Running unittests src\bin\aegis-fixture.rs (target\debug\build\qat-aegis/e9e102667835a981\out\aegis_fixture-e9e102667835a981.exe)
-     Running tests\aegis_run.rs (target\debug\build\qat-aegis/50694a1309dac814\out\aegis_run-50694a1309dac814.exe)
-     Running tests\compose.rs (target\debug\build\qat-aegis/bde39bd3a3041cf6\out\compose-bde39bd3a3041cf6.exe)
+   Compiling qat-sandbox v2.6.0 (D:\scout\qat-260\crates\qat-sandbox)
+   Compiling qat-ledger v2.6.0 (D:\scout\qat-260\crates\qat-ledger)
+   Compiling qat-aegis v2.6.0 (D:\scout\qat-260\crates\qat-aegis)
+    Finished `test` profile [optimized] target(s) in 3.28s
+     Running unittests src\lib.rs (target\debug\build\qat-aegis/cf1e93b80418c772\out\qat_aegis-cf1e93b80418c772.exe)
+     Running unittests src\bin\aegis-fixture.rs (target\debug\build\qat-aegis/7c29a3c3c4008186\out\aegis_fixture-7c29a3c3c4008186.exe)
+     Running tests\aegis_run.rs (target\debug\build\qat-aegis/4607a0ace23b93cd\out\aegis_run-4607a0ace23b93cd.exe)
+     Running tests\compose.rs (target\debug\build\qat-aegis/0e505a6d99faaa2d\out\compose-0e505a6d99faaa2d.exe)
    Doc-tests qat_aegis

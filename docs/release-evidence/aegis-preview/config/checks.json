@@ -1,9 +1,9 @@
 {
   "schema": "qat.evidence-checks.v1",
   "release": {
-    "version": "aegis-preview",
-    "date": "2026-12-26",
-    "headline": "Aegis preview evidence (local demo, not a release).",
+    "version": "2.6.0",
+    "date": "2026-12-27",
+    "headline": "Aegis proof-of-effect evidence for QAT v2.6.0 (local self-measurement; not an audit).",
     "linkPrefix": "docs/release-evidence/aegis-preview/",
     "preview": true
   },

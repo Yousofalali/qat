@@ -1,22 +1,22 @@
-# Verification report — aegis-preview
+# Verification report — 2.6.0
 
 **Gate: PASS** (profile `release`)
 
-- Release date: `2026-12-26` · bundle generatedAt: `2026-12-27T03:06:59.954Z`
-- Git: `ea501bde07141dcde16cadd24af417f196d8c5e1` on `feat/aegis-omega` (dirty: `false`)
+- Release date: `2026-12-27` · bundle generatedAt: `2026-12-27T04:31:41.545Z`
+- Git: `43dbe0ebe9aa7a5e4122a4c69281b1b05c9a54f8` on `main` (dirty: `false`)
 - Policy: `qat-aegis-preview-policy-2026-12-26` · max claim level `L1` · required checks: `aegis.tests`, `aegis.bundle.allowed`, `aegis.proof.allowed`, `aegis.bundle.blocked`, `aegis.proof.blocked`
-- Signing: `ed25519-4493df83b655e0db` (origin `ephemeral-demo`, anchored `false`)
+- Signing: `ed25519-4b510bb60b9ec321` (origin `ephemeral-demo`, anchored `false`)
 - Counts: 5/5 checks passed, 0 failed, 0 error; 4 claims verified, 0 unverified, 0 waived.
 
 ## Checks
 
 | Check | Status | Exit | Expected | Duration (ms) | Receipt SHA-256 | Raw stdout |
 |---|---|---|---|---|---|---|
-| `aegis.tests` | pass | 0 | 0 | 71665 | `de2d57c7281f2c9465f7f2f32b3b06f9b748ecbdce1c9cbe370a9a486da2f7eb` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
-| `aegis.bundle.allowed` | pass | 0 | 0 | 43 | `fa5d2e84d37cd1153125da364deb5cb84c5005e69e8a7310f6641e3240e97d1d` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
-| `aegis.proof.allowed` | pass | 0 | 0 | 36 | `7cf9a9fa35cdf8e5780c31f64bdbcbd2a32eb7fdd22eb98c4eaff8bb25b61967` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
-| `aegis.bundle.blocked` | pass | 0 | 0 | 38 | `5b92d232789349abacdecc9720d331f2b20a75742ffec1400c4491d499c55cfa` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
-| `aegis.proof.blocked` | pass | 0 | 0 | 42 | `e67f16a68ea61ba3be008c591a4546d05c27b690a819054298dd65c546e00541` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
+| `aegis.tests` | pass | 0 | 0 | 34775 | `a1e63ac06b73a20298082f0d7fce97d3f28bdd0ee49c5ed67b9e71fe011dbdbb` | [raw/aegis.tests.stdout.txt](raw/aegis.tests.stdout.txt) |
+| `aegis.bundle.allowed` | pass | 0 | 0 | 41 | `46d86cd351a475ee4df20d620c0a81edf27ba912003dae292620dd22650ab1a5` | [raw/aegis.bundle.allowed.stdout.txt](raw/aegis.bundle.allowed.stdout.txt) |
+| `aegis.proof.allowed` | pass | 0 | 0 | 37 | `dc9a2ccd19cefcda544f3de317b00d601b95cec855b58c85cca3fe04f24d72bb` | [raw/aegis.proof.allowed.stdout.txt](raw/aegis.proof.allowed.stdout.txt) |
+| `aegis.bundle.blocked` | pass | 0 | 0 | 39 | `6b360f5e70785ed93b222bd960f7da0f347395c56b1ea41bf1b8a5ef866c3d0e` | [raw/aegis.bundle.blocked.stdout.txt](raw/aegis.bundle.blocked.stdout.txt) |
+| `aegis.proof.blocked` | pass | 0 | 0 | 40 | `fae17563d0cab7210fb2bda95c2254a93d42f5b5fc4018fe7a9953a8485978f7` | [raw/aegis.proof.blocked.stdout.txt](raw/aegis.proof.blocked.stdout.txt) |
 
 ### Commands
 
@@ -103,7 +103,7 @@ No waivers are configured for this bundle. A waiver would be listed here and wou
 - The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).
 - No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite.
 - The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour.
-- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4493df83b655e0db`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
+- Generated: this bundle is signed with ephemeral demo Ed25519 key generated for this run (`ed25519-4b510bb60b9ec321`, origin `ephemeral-demo`); the public key is not pinned in verify/keys, so signatures prove internal consistency since generation, not who produced the evidence.
 - Generated: no GitHub/Sigstore attestation, transparency-log entry, independent reproduction (L2), formal proof (L3/L4), or SLSA build level is established by this bundle.
 
 This report is deterministic: re-rendering it from the verified receipts reproduces the same bytes.
