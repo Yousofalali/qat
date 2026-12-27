@@ -161,13 +161,13 @@ function renderReadme(model) {
   out.push(`# QAT release evidence — ${release.version}`, '');
   if (release.preview) {
     out.push(
-      '> **Preview / local evidence — not a release artifact.** This is a prototype demonstration captured from an uncommitted working tree. It is not a tagged release, and its rendered changelog has not been merged into `CHANGELOG.md`.',
+    '> **Preview / local evidence — not a release artifact.** This is a prototype demonstration captured from the local working tree. It is not a tagged release, and its rendered changelog has not been merged into `CHANGELOG.md`.',
       '',
     );
   }
   out.push(
     `- **Generated:** ${code(model.generatedAt)}`,
-    `- **Git:** ${code(git.commit)} on ${code(git.branch)} (dirty: ${code(String(git.dirty))}) — the commit is provenance only; the tested tree included uncommitted changes`,
+    `- **Git:** ${code(git.commit)} on ${code(git.branch)} (dirty: ${code(String(git.dirty))})${git.dirty ? ' — the commit is provenance only; the tested tree included uncommitted changes' : ' — clean tree at the recorded commit'}`,
     `- **Source tree digest:** ${code(`sha256:${sourceTree.digest}`)} over ${sourceTree.fileCount} files (LF-normalised text, exact bytes for binaries; see \`source-tree.json\`)`,
     `- **Verifier:** tools/evidence on Node ${code(environment.node)}, ${code(environment.platform)}`,
     `- **Policy:** ${code(policy.policyId)} (profile ${code(policy.profile)}), SHA-256 ${code(model.policySha256)}`,
