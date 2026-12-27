@@ -68,7 +68,7 @@ qat-aegis = { path = "crates/qat-aegis" }
 qat-provenance = { path = "crates/qat-provenance" }
 anyhow = "1.0"
 async-trait = "0.1"
-base64 = "0.22"
+base64 = "0.23"
 blake3 = "1.8"
 bytes = "1.10"
 chrono = { version = "0.4", features = ["serde"] }

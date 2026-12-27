@@ -2120,7 +2120,7 @@ dependencies = [
 name = "qat-aat-verify"
 version = "2.7.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "ed25519-dalek",
  "hex",
  "p256",
@@ -2160,7 +2160,7 @@ name = "qat-cli"
 version = "2.7.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
+ "base64 0.23.1",
  "blake3",
  "chrono",
  "clap",
@@ -2219,7 +2219,7 @@ dependencies = [
 name = "qat-evidence-verify"
 version = "2.7.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "hex",
  "qat-aat-verify",
  "qat-scitt-air-verify",
@@ -2594,7 +2594,7 @@ dependencies = [
 name = "qat-witness"
 version = "2.7.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "ed25519-dalek",
  "hex",
  "serde_json",
