@@ -313,6 +313,11 @@ Treat these as **blocking checklist items** before flipping the repo public / pu
    `generated_plugins.cmake` in the checkout. The v2.6.0 Windows manifest therefore records
    `source_dirty: true` with exactly those three files in `source_changes`; the recorded
    `source_commit` is the tag commit (`0839ff8`) and the shipped `qat.exe` reports `qat 2.6.0`.
+   The v2.7.0 Windows manifest likewise records `source_dirty: true`, with two regenerated
+   files in `source_changes` (`app/windows/flutter/generated_plugin_registrant.cc` and
+   `app/windows/flutter/generated_plugins.cmake`; the `.h` was unchanged in that build),
+   `source_commit` `6e86edc24268432025fe23c52eef6faa43a71563`, and the shipped `qat.exe`
+   reports `qat 2.7.0`.
 7. **Untested installer execution.** `qat.iss` compiled with ISCC 6.7.4 (0 errors) but was not
    executed silently on this host because its `[Code]` writes the real user PATH; the PATH
    add/remove logic is compile-checked only. `install.ps1` was executed end-to-end in a temp
