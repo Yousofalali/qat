@@ -1,0 +1,73 @@
+{
+  "schema": "qat-aegis.registry/1",
+  "repository": "Yousofalali/qat",
+  "version_source": "Cargo.toml [workspace.package].version",
+  "environment": "aegis-publish",
+  "workflow": ".github/workflows/aegis-publish.yml",
+  "targets": {
+    "python": {
+      "name": "qat-proof",
+      "import_name": "qat_proof",
+      "cli": "qat-proof",
+      "registry": "PyPI",
+      "registry_url": "https://pypi.org/project/qat-proof/",
+      "directory": "packaging/aegis/python",
+      "manifest": "packaging/aegis/python/pyproject.toml",
+      "publish_input": "publish_pypi",
+      "credential": "PYPI_API_TOKEN or PyPI Trusted Publishing (OIDC)"
+    },
+    "npm": {
+      "name": "@steadywrk/qat",
+      "bin": "qat-aegis",
+      "registry": "npmjs",
+      "registry_url": "https://www.npmjs.com/package/@steadywrk/qat",
+      "directory": "packaging/aegis/node",
+      "manifest": "packaging/aegis/node/package.json",
+      "publish_input": "publish_npm",
+      "credential": "NPM_TOKEN or npm Trusted Publishing (OIDC)",
+      "scope_note": "The @steadywrk scope must exist as an npm org (or user) owned by the publisher. @yousofalali/qat was also unclaimed at check time and is the documented fallback."
+    },
+    "crates": {
+      "name": "qat-verify",
+      "registry": "crates.io",
+      "registry_url": "https://crates.io/crates/qat-verify",
+      "directory": "packaging/aegis/crates/qat-verify",
+      "manifest": "packaging/aegis/crates/qat-verify/Cargo.toml",
+      "publish_input": "publish_crates",
+      "credential": "CARGO_REGISTRY_TOKEN or crates.io Trusted Publishing (OIDC, after the crate exists)",
+      "note": "Template only: not a workspace member. This is a thin wrapper around the official qat binary, not an independent verifier."
+    },
+    "ghcr": {
+      "image": "ghcr.io/yousofalali/qat",
+      "tags": [
+        "aegis-<version>",
+        "aegis"
+      ],
+      "platform": "linux/amd64",
+      "registry_url": "https://github.com/yousofalali/qat/pkgs/container/qat",
+      "directory": "packaging/aegis/docker",
+      "dockerfile": "packaging/aegis/docker/Dockerfile",
+      "source_dockerfile": "packaging/aegis/docker/Dockerfile.source",
+      "publish_input": "publish_ghcr",
+      "credential": "GITHUB_TOKEN with packages: write; only from repository Yousofalali/qat",
+      "upstream_repository": "Yousofalali/qat"
+    },
+    "mcp": {
+      "name": "io.github.yousofalali/qat",
+      "registry": "Official MCP Registry",
+      "manifest": "server.json",
+      "publish_input": "publish_mcp",
+      "credential": "GitHub OIDC (id-token: write) from repository Yousofalali/qat; mcp-publisher login github-oidc",
+      "upstream_repository": "Yousofalali/qat",
+      "existing_workflow": ".github/workflows/publish-mcp-registry.yml",
+      "publisher_version": "v1.8.43"
+    },
+    "action": {
+      "name": "QAT Aegis Verify",
+      "path": ".github/actions/qat-aegis-verify/action.yml",
+      "marketplace": false,
+      "plan_directory": "packaging/aegis/action"
+    }
+  }
+}
+

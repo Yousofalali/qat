@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "fixture": {
+      "type": "stdio",
+      "command": "<local path>",
+      "args": [
+        "proxy",
+        "--auto-scope",
+        "--workspace",
+        "<local path>",
+        "--home",
+        "<local path>",
+        "--proof-out",
+        "<local path>",
+        "--",
+        "<local path>",
+        "<local path>",
+        "--root",
+        "<local path>",
+        "--log",
+        "<local path>"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}

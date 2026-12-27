@@ -21,6 +21,7 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 
 ## Start here
 
+- [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): for AI agents and reviewers — proof surfaces, exact verification commands, evidence boundaries and claim rules.
 - [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is real in v1.0.0, what is not claimed.
 - [QUICKSTART](https://github.com/Yousofalali/qat/blob/main/docs/QUICKSTART.md): zero → signed evidence chain → `qat replay` → `.qat-proof` → tamper fails at the exact record.
 - [INSTALL](https://github.com/Yousofalali/qat/blob/main/docs/INSTALL.md): Windows installer, portable zip, source build.
@@ -50,7 +51,12 @@ Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF progr
 - [Integrations](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/INTEGRATIONS.md): tested Python and Node guards plus sample-only framework patterns; not published to PyPI/npm and no framework was installed.
 - [Frontier stack and gap register](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/FRONTIER_STACK.md) + [Sijill draft -01](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/specs/draft-almalkawi-qat-sijill-01.md): proposed post-execution receipt binding to a WAG token hash or Agent Passport digest, DPoP/causal chains, TEE/zkVM, taint, schema pinning and PQC; not shipped.
 - [Big-corp battlefield triage](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/BATTLEFIELD.md): what major vendors shipped vs preview vs announced as of 2026-12-27, with primary sources.
+- [Drop-any-agent-receipt verifier](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/verify-receipt.html): browser-native offline verification of `.qat-proof` and `qat.redacted-proof/1` with live salted-BLAKE3 opening toggles; reads local files only and reports measured timings, not sub-millisecond claims.
+- [Agent-native distribution](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AGENT_NATIVE_DISTRIBUTION.md) and [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): how agents locate, verify and bound QAT claims.
+- [Publishing map](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PUBLISHING.md): gated npm/PyPI/crates.io/GHCR/MCP-registry packaging plan; nothing published; stable upstream release and credentials are blockers.
 - [Launch mechanics](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/LAUNCH_MECHANICS.md), [Show HN](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/SHOW_HN.md), [X thread](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/X_THREAD.md), [enterprise wedge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/ENTERPRISE_WEDGE.md): drafts; not posted and no outreach sent.
+- [WAG + Passport challenge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/WAG_PASSPORT_CHALLENGE.md) and [Untouchable 2027 synthesis](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/UNTOUCHABLE_2027.md): open challenge and 2027 defensibility plan; binding/PQC/TEE proposals are not shipped and no vendor endorsement or customer is claimed.
+- [Claude Code live proof](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/CLAUDE_CODE_LIVE_PROOF.md): a constrained Claude Code run where a prompt-injected tool result led it to attempt a fake canary read; QAT denied the call, the canary stayed unchanged, and a signed proof was written. A separately labelled fallback covers the blocked writes.
 
 ## Benchmarks and data
 

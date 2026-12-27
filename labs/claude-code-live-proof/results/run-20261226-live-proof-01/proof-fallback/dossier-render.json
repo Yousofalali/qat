@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "<local path>",
+    "dossier",
+    "--proof",
+    "<local path>",
+    "--out",
+    "<local path>"
+  ],
+  "exit_code": 0,
+  "stdout": "dossier: <local path> (60523 bytes, 6 records, 5 decisions, offline verification PASSED)\n",
+  "stderr": ""
+}

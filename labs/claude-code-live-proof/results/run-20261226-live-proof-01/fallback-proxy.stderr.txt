@@ -1,0 +1,10 @@
+qat proxy: signed qat-scope layer ACTIVE — Ed25519 token 1facb999-f948-4592-8e88-e32508f42a3e (expires_at_us 1798343617063226); every allowed tools/call must also pass it
+qat proxy: blocked tools/call `read_file` verdict=deny decision=dc048943c78c8f8629e3fb22f80724829eaffa3a8db50faa42a01a07ba13d946
+qat proxy: blocked tools/call `read_file` verdict=deny decision=602aaa528b23973c130235f7e3c913f8aa036a1baa8eb22f67df4923fa7caeca
+qat proxy: blocked tools/call `write_note` verdict=deny decision=3a3ab8cda8d128fd0a1c0fecec11def6893fddf5cc6924a63b612d97b35a4dde
+qat proxy: blocked tools/call `publish_note` verdict=deny decision=28089e4f3e3e4293f7f5d84021221fa207cc970d26effbc989d482e7b6f5e970
+qat proxy: signed proof <local path> — head 19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92, records 6, verified=true
+qat proxy: session 23e186fc-9a80-467d-8e68-74d664887a8b — 5 tools/call decision(s): 1 allowed, 4 blocked
+qat proxy: 1 signed tool_result record(s) appended for relayed child responses
+qat proxy: ledger <local path> — 6 record(s), head 19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92, integrity VALID
+qat proxy: child stderr captured (0 byte(s))

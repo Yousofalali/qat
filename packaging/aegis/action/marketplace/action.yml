@@ -1,0 +1,41 @@
+# TEMPLATE for a dedicated public wrapper repository (for example
+# Yousofalali/qat-aegis-verify). Copy this file to the ROOT of that repository
+# as action.yml and replace REPLACE_WITH_PINNED_QAT_COMMIT_SHA with a reviewed
+# full 40-character commit SHA of Yousofalali/qat.
+#
+# GitHub Marketplace requires action.yml at the repository root. The main
+# repository already has a different root action.yml, so the Aegis verifier is
+# exposed for Marketplace via this thin wrapper, not by changing the main repo.
+# This wrapper adds no logic beyond forwarding inputs and the report output.
+
+name: "QAT Aegis Verify"
+description: "Verify an Aegis .aegis.json bundle offline with the signed Rust verifier; fails closed."
+author: "Yousof Al-Ali Al-Malkawi"
+
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  bundle:
+    description: "Path to the .aegis.json bundle (relative to the caller workspace)."
+    required: true
+  public-key:
+    description: "Optional 64-hex Ed25519 ledger public key to pin out of band."
+    required: false
+    default: ""
+
+outputs:
+  report:
+    description: "Path to the JSON verification report written by the action."
+    value: ${{ steps.verify.outputs.report }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: verify
+      uses: Yousofalali/qat/.github/actions/qat-aegis-verify@REPLACE_WITH_PINNED_QAT_COMMIT_SHA
+      with:
+        bundle: ${{ inputs.bundle }}
+        public-key: ${{ inputs.public-key }}
+

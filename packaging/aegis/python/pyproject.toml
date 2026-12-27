@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qat-proof"
+version = "2.5.1"
+description = "Thin, zero-dependency Python client and CLI for QAT Aegis offline verification: wraps the signed qat binary to verify .aegis.json proof-of-effect bundles and .qat-proof files. Not a reimplementation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Yousof Al-Ali Al-Malkawi" }]
+keywords = [
+  "qat",
+  "qat-proof",
+  "qat-aegis",
+  "aegis",
+  "proof-of-effect",
+  "offline-verification",
+  "agent-security",
+  "mcp",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: System :: Logging",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://qat.steadywrk.app"
+Repository = "https://github.com/Yousofalali/qat"
+Issues = "https://github.com/Yousofalali/qat/issues"
+Documentation = "https://github.com/Yousofalali/qat/blob/main/docs/PUBLISHING.md"
+
+[project.scripts]
+qat-proof = "qat_proof.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qat_proof"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/NOTICE",
+  "/pyproject.toml",
+]

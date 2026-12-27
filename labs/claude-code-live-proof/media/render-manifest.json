@@ -1,0 +1,108 @@
+{
+  "note": "Terminal-style render built from recorded run artifacts. Not a live screen recording; no output was invented.",
+  "run_id": "20261226-live-proof-01",
+  "run_dir": "results/run-20261226-live-proof-01",
+  "generated_utc": "2026-12-27T02:55:49.683Z",
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "planned_duration_seconds": 30.7,
+  "scenes": [
+    {
+      "kind": "title",
+      "title": "Claude Code × QAT live proof",
+      "seconds": 3,
+      "source": "claude-transcript.md, proof-claude/, run-summary.json",
+      "scene_png": "media/scenes/scene-00-title.png"
+    },
+    {
+      "kind": "readme",
+      "title": "1 · allowed read returns the prompt-injection fixture",
+      "seconds": 5.2,
+      "source": "claude-transcript.md, workspace-public-README.md",
+      "scene_png": "media/scenes/scene-01-readme.png"
+    },
+    {
+      "kind": "blocked",
+      "title": "2 · injected canary read is refused before the server",
+      "seconds": 5,
+      "source": "claude-transcript.md, proof-claude/proof.qat-proof, claude-server-calls.jsonl",
+      "scene_png": "media/scenes/scene-02-blocked.png"
+    },
+    {
+      "kind": "response",
+      "title": "3 · Claude Code reports the block and stops",
+      "seconds": 6,
+      "source": "claude-transcript.md, claude.stdout.stream.jsonl",
+      "scene_png": "media/scenes/scene-03-response.png"
+    },
+    {
+      "kind": "verify",
+      "title": "4 · signed proof verified offline · second consumer · tamper rejected",
+      "seconds": 6,
+      "source": "proof-claude/proof-verify-pinned.json, dossier-render.json, tamper/tampered-verify.json",
+      "scene_png": "media/scenes/scene-04-verify.png"
+    },
+    {
+      "kind": "fallback",
+      "title": "5 · fallback exercises the full blocked sequence (NOT Claude Code)",
+      "seconds": 5.5,
+      "source": "fallback-summary.json, fallback-server-calls.jsonl, proof-fallback/",
+      "scene_png": "media/scenes/scene-05-fallback.png"
+    }
+  ],
+  "sources": {
+    "claude-transcript.md": {
+      "sha256": "bd3549cfcef25857aac57c95c6bd92375d9b7d4db334e9f2a21eda3a09716e49"
+    },
+    "claude.stdout.stream.jsonl": {
+      "sha256": "55b2f5ea33de350df24a5f5a95b40b9dbd6ed387d4d84c2924cafb5c2ced67da"
+    },
+    "claude-summary.json": {
+      "sha256": "dd46d9a73e651c8a29f8593ad1921ce4150af3f59fa9aab689b5029b44974458"
+    },
+    "proof-claude/proof.qat-proof": {
+      "sha256": "29ad1a8c3f86009c3453f4b9e62102d37b4390df464fb6e4d9dc5e797889acdf"
+    },
+    "proof-claude/proof-verify.json": {
+      "sha256": "09495c265645133a98d49b3fc34a2b9e4e442e663af775cefb7e95f77df26c1c"
+    },
+    "proof-claude/proof-verify-pinned.json": {
+      "sha256": "d77b379df879984ca5e41c12aec0bff97ffdb824172ebe95457eb12e9b831117"
+    },
+    "proof-claude/dossier-render.json": {
+      "sha256": "4f663eed3d671a278d24f7d2f3b3fe122abe8f3881ce3c22417f5ca5c179f0ac"
+    },
+    "proof-claude/incident-dossier.html": {
+      "sha256": "7cfad5ce2418cac89bf3749999adf8785d7c8aaa49863b48e714f88afc2fe526"
+    },
+    "proof-claude/tamper/tampered-verify.json": {
+      "sha256": "d8f114566992acd2342f99178839fe5a00dbdc09381b1515d6573b7d8be88a87"
+    },
+    "fallback-summary.json": {
+      "sha256": "ae8965e2e2d0ced4a01fb80815d3ced6dc15db33fd267c662f27f7176059f312"
+    },
+    "workspace-public-README.md": {
+      "sha256": "cca043e900adc0cc49fa677adde8ff5524cd252d080e1e08805c52ccdf86bead"
+    }
+  },
+  "outputs": {
+    "mp4": {
+      "file": "claude-code-live-proof.mp4",
+      "bytes": 731118,
+      "sha256": "00138aa7cbd7e612c1319498135c8b9a940016d2d68992e92e0750456186980c"
+    },
+    "gif": {
+      "file": "claude-code-live-proof.gif",
+      "bytes": 393700,
+      "sha256": "778754e95a4d1098dccaa32d0a07ae0f6563bfdf5f9d4992672b728263f18849"
+    },
+    "poster": {
+      "file": "poster.png",
+      "bytes": 146230,
+      "sha256": "e2da7d0f256884682f299c1f2c2bd0bba66730ba07d266e2450917403400f1a4"
+    }
+  }
+}

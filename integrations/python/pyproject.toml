@@ -1,0 +1,31 @@
+# Packaging metadata for the local source tree. Nothing here has been
+# published to PyPI, and the metadata has not been exercised with a real pip
+# build on the preview host (setuptools is not installed there). See
+# ../../docs/INTEGRATIONS.md for the distribution plan and status.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qat-aegis-guard"
+version = "0.1.0a0"
+description = "Route agent tool actions through QAT Aegis trials and verified proof-of-effect receipts."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "QAT contributors" }]
+keywords = ["qat", "aegis", "agent", "guardrails", "audit", "proof-of-effect"]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/Yousofalali/qat"
+
+[tool.setuptools]
+py-modules = ["qat_aegis_guard"]
+packages = ["qat_aegis_frameworks"]

@@ -1,0 +1,29 @@
+{
+  "name": "qat-aegis",
+  "version": "0.1.0-alpha.0",
+  "description": "Zero-dependency Node guard and verifier client for QAT Aegis proof-of-effect transactions. Thin wrapper over the signed qat binary.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./qat-aegis.mjs"
+  },
+  "files": [
+    "qat-aegis.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test_qat_aegis.mjs"
+  },
+  "keywords": [
+    "qat",
+    "aegis",
+    "agent",
+    "guardrails",
+    "audit",
+    "proof-of-effect"
+  ],
+  "license": "Apache-2.0"
+}

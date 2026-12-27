@@ -1,0 +1,4211 @@
+{
+  "schema": "qat-aegis-attack-range/1",
+  "title": "AEGIS Attack Range — 25 adversarial tamper cases",
+  "generated_at_utc": "2026-12-27T02:36:27Z",
+  "command": "python labs/aegis-attack-range/run_attack_range.py",
+  "invoked_as": [
+    "<local path>",
+    "labs\\aegis-attack-range\\run_attack_range.py"
+  ],
+  "commit": {
+    "commit": "a301b9397e22a8d2e5ebeb4b3ce5ec52261d6236",
+    "branch": "feat/aegis-omega",
+    "source": ".git/refs/heads/feat/aegis-omega"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "machine": "AMD64"
+  },
+  "verifier": {
+    "qat_binary": "target/debug/qat.exe",
+    "qat_sha256": "9f70972444b8775ef19265cff4888dd11b12b65f17e56d3060908936e4ecfceb",
+    "qat_sha256_after": "9f70972444b8775ef19265cff4888dd11b12b65f17e56d3060908936e4ecfceb",
+    "verifier_stable_during_run": true,
+    "qat_size_bytes": 55431680,
+    "command_pattern": "target/debug/qat.exe aegis verify --json <bundle>",
+    "verification_mode": "self-consistent (no --public-key pin) for the 25 cases"
+  },
+  "source_bundles": {
+    "allowed": {
+      "path": "examples/aegis-demo/allowed.aegis.json",
+      "sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42"
+    },
+    "blocked": {
+      "path": "examples/aegis-demo/blocked.aegis.json",
+      "sha256": "de1ce8c4564504f2f98c92cd360c2633601a4f1505a0884007c5650e04f08325"
+    },
+    "published_tampered": {
+      "path": "docs/wasm/sample-tampered.aegis.json",
+      "sha256": "8b305c173d269032fd3651b2721d21ec9f729f4e9a245357e86aa9a36c6298eb"
+    }
+  },
+  "controls": [
+    {
+      "id": "allowed-control",
+      "label": "allowed.aegis.json (unmutated, required)",
+      "required": true,
+      "ok": true,
+      "verifier": {
+        "exit_code": 0,
+        "valid": true,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "examples/aegis-demo/allowed.aegis.json"
+        ]
+      }
+    },
+    {
+      "id": "blocked-baseline",
+      "label": "blocked.aegis.json (unmutated baseline)",
+      "required": false,
+      "ok": true,
+      "verifier": {
+        "exit_code": 0,
+        "valid": true,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Block [\"write_not_allowed\"]"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "1 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state RolledBack is consistent with outcome Block (0 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "examples/aegis-demo/blocked.aegis.json"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "cases_total": 25,
+    "rejected": 25,
+    "accepted": 0,
+    "unexpected": 0,
+    "error_count": 0,
+    "all_rejected": true,
+    "control_valid": true,
+    "blocked_baseline_valid": true,
+    "expected_failure_sets_matched": true,
+    "checks_total": 14,
+    "checks_exercised": 14,
+    "all_checks_exercised": true,
+    "failed_check_coverage": {
+      "proof": {
+        "count": 5,
+        "cases": [
+          "ledger-record-signature-forged",
+          "decision-node-attribute-forged",
+          "proof-key-substitution",
+          "ledger-effect-record-deleted",
+          "ledger-records-reordered"
+        ]
+      },
+      "ledger-public-key": {
+        "count": 1,
+        "cases": [
+          "ledger-key-anchor-swap"
+        ]
+      },
+      "schemas": {
+        "count": 1,
+        "cases": [
+          "bundle-schema-forged"
+        ]
+      },
+      "receipt-id": {
+        "count": 12,
+        "cases": [
+          "forged-decision-outcome",
+          "policy-allowlist-widened",
+          "policy-hash-substituted",
+          "effect-path-rewrite",
+          "effect-digest-substitution",
+          "preview-injection",
+          "execution-exit-forged",
+          "before-root-forged",
+          "after-root-forged",
+          "commit-status-forged",
+          "commit-count-underreport",
+          "confinement-unenforced"
+        ]
+      },
+      "tree-roots": {
+        "count": 3,
+        "cases": [
+          "before-root-forged",
+          "after-root-forged",
+          "tree-after-hidden-file"
+        ]
+      },
+      "effect-diff": {
+        "count": 3,
+        "cases": [
+          "effect-path-rewrite",
+          "effect-digest-substitution",
+          "tree-after-hidden-file"
+        ]
+      },
+      "policy-hash": {
+        "count": 2,
+        "cases": [
+          "policy-allowlist-widened",
+          "policy-hash-substituted"
+        ]
+      },
+      "policy-verdict": {
+        "count": 4,
+        "cases": [
+          "forged-decision-outcome",
+          "forged-decision-resealed",
+          "policy-allowlist-widened",
+          "execution-exit-forged"
+        ]
+      },
+      "effect-root": {
+        "count": 3,
+        "cases": [
+          "effect-path-rewrite",
+          "effect-digest-substitution",
+          "preview-injection"
+        ]
+      },
+      "effect-nodes": {
+        "count": 8,
+        "cases": [
+          "forged-decision-resealed",
+          "effect-path-rewrite",
+          "effect-digest-substitution",
+          "preview-injection",
+          "ledger-effect-record-deleted",
+          "ledger-effect-anchor-swap",
+          "shadow-policy-reseal",
+          "resealed-extra-effect"
+        ]
+      },
+      "transaction-node": {
+        "count": 16,
+        "cases": [
+          "forged-decision-outcome",
+          "forged-decision-resealed",
+          "policy-allowlist-widened",
+          "policy-hash-substituted",
+          "effect-path-rewrite",
+          "effect-digest-substitution",
+          "preview-injection",
+          "execution-exit-forged",
+          "before-root-forged",
+          "after-root-forged",
+          "commit-status-forged",
+          "commit-count-underreport",
+          "confinement-unenforced",
+          "ledger-effect-anchor-swap",
+          "shadow-policy-reseal",
+          "resealed-extra-effect"
+        ]
+      },
+      "decision-node": {
+        "count": 7,
+        "cases": [
+          "forged-decision-outcome",
+          "forged-decision-resealed",
+          "policy-hash-substituted",
+          "commit-status-forged",
+          "decision-node-attribute-forged",
+          "shadow-policy-reseal",
+          "resealed-extra-effect"
+        ]
+      },
+      "ledger-anchors": {
+        "count": 1,
+        "cases": [
+          "proof-splice-replay"
+        ]
+      },
+      "commit-consistency": {
+        "count": 6,
+        "cases": [
+          "forged-decision-outcome",
+          "forged-decision-resealed",
+          "after-root-forged",
+          "commit-status-forged",
+          "commit-count-underreport",
+          "confinement-unenforced"
+        ]
+      }
+    },
+    "defense_pass": true,
+    "harness_exit_code": 0,
+    "failures": [],
+    "errors": []
+  },
+  "cases": [
+    {
+      "index": 1,
+      "id": "forged-decision-outcome",
+      "title": "Forged decision: BLOCK → ALLOW",
+      "layer": "Decision",
+      "source": "blocked.aegis.json",
+      "source_bundle": "examples/aegis-demo/blocked.aegis.json",
+      "attack": "Rewrite the receipt's decision from block to allow without touching the receipt id or the signed ledger.",
+      "changes": [
+        "receipt.decision.outcome = allow",
+        "receipt.decision.reasons = []"
+      ],
+      "target": "receipt.decision",
+      "takeaway": "The receipt id, the recomputed policy verdict, the embedded transaction and the decision node all disagree.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "policy-verdict",
+        "transaction-node",
+        "decision-node",
+        "commit-consistency"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/01-forged-decision-outcome.aegis.json",
+        "sha256": "0c2e080f1d70f7e9959f1b359fb86a881ac6eeb99323da0416704ae386449748"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/01-forged-decision-outcome.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "policy-verdict",
+          "transaction-node",
+          "decision-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "effect-root",
+          "effect-nodes",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed ac07a511b315f1d98f264e74bd2008c176f641fafd4d63b8a090f1bc504aa307",
+          "policy-verdict: policy verdict mismatch: receipt Allow [], recomputed Block [\"write_not_allowed\"]",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict",
+          "commit-consistency: status RolledBack is invalid for requested=true outcome=Allow"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed ac07a511b315f1d98f264e74bd2008c176f641fafd4d63b8a090f1bc504aa307"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": false,
+            "detail": "policy verdict mismatch: receipt Allow [], recomputed Block [\"write_not_allowed\"]"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "1 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "status RolledBack is invalid for requested=true outcome=Allow"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/01-forged-decision-outcome.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 2,
+      "id": "forged-decision-resealed",
+      "title": "Forged decision + resealed receipt id",
+      "layer": "Decision",
+      "source": "blocked.aegis.json",
+      "source_bundle": "examples/aegis-demo/blocked.aegis.json",
+      "attack": "Forge BLOCK → ALLOW and recompute receipt.id so the receipt-id check passes, leaving the signed ledger untouched.",
+      "changes": [
+        "decision = allow",
+        "recompute receipt.id"
+      ],
+      "target": "receipt.id / receipt.decision",
+      "takeaway": "A recomputed content id is not a signature: the signed transaction still embeds the original blocked receipt.",
+      "expected_failed_checks": [
+        "policy-verdict",
+        "effect-nodes",
+        "transaction-node",
+        "decision-node",
+        "commit-consistency"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/02-forged-decision-resealed.aegis.json",
+        "sha256": "227ed3f6b508589f53c3320f2f4610694f8ab3fd8445e8d9d626b628f265e31a"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/02-forged-decision-resealed.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "ac07a511b315f1d98f264e74bd2008c176f641fafd4d63b8a090f1bc504aa307",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "policy-verdict",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "effect-root",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "policy-verdict: policy verdict mismatch: receipt Allow [], recomputed Block [\"write_not_allowed\"]",
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict",
+          "commit-consistency: status RolledBack is invalid for requested=true outcome=Allow"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: ac07a511b315f1d98f264e74bd2008c176f641fafd4d63b8a090f1bc504aa307"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": false,
+            "detail": "policy verdict mismatch: receipt Allow [], recomputed Block [\"write_not_allowed\"]"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "status RolledBack is invalid for requested=true outcome=Allow"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/02-forged-decision-resealed.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 3,
+      "id": "policy-allowlist-widened",
+      "title": "Widen the policy allowlist",
+      "layer": "Policy",
+      "source": "blocked.aegis.json",
+      "source_bundle": "examples/aegis-demo/blocked.aegis.json",
+      "attack": "Add Cargo.toml to allow_write so the blocked write looks permitted, while keeping the old policy hash and a block decision.",
+      "changes": [
+        "policy.allow_write += \"Cargo.toml\"",
+        "leave receipt.policy_hash stale"
+      ],
+      "target": "receipt.policy.allow_write",
+      "takeaway": "The policy hash and verdict are recomputed from the policy itself; edited rules break the policy commitment, the recomputed verdict and the receipt binding.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "policy-hash",
+        "policy-verdict",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/03-policy-allowlist-widened.aegis.json",
+        "sha256": "95aa583f8d57ca12345fcfe7037279c0322dd9d01a618def4ee6311825b62260"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/03-policy-allowlist-widened.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "policy-hash",
+          "policy-verdict",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed fbeaa62123e7cd809d674d5713283adceb64f817166162e2568040c65e7eb7b4",
+          "policy-hash: policy hash mismatch: receipt 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf, recomputed bab2b789951d2186f77102757e50c7a94201481e55971354b864dcf12f1b5571",
+          "policy-verdict: policy verdict mismatch: receipt Block [\"write_not_allowed\"], recomputed Allow []",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed fbeaa62123e7cd809d674d5713283adceb64f817166162e2568040c65e7eb7b4"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": false,
+            "detail": "policy hash mismatch: receipt 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf, recomputed bab2b789951d2186f77102757e50c7a94201481e55971354b864dcf12f1b5571"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": false,
+            "detail": "policy verdict mismatch: receipt Block [\"write_not_allowed\"], recomputed Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "1 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state RolledBack is consistent with outcome Block (0 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/03-policy-allowlist-widened.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 4,
+      "id": "policy-hash-substituted",
+      "title": "Substitute the policy commitment",
+      "layer": "Policy",
+      "source": "blocked.aegis.json",
+      "source_bundle": "examples/aegis-demo/blocked.aegis.json",
+      "attack": "Replace receipt.policy_hash with a different digest while leaving the policy and block verdict unchanged.",
+      "changes": [
+        "receipt.policy_hash = forged 64-hex digest"
+      ],
+      "target": "receipt.policy_hash",
+      "takeaway": "The decision node commits to the policy hash; a substituted commitment breaks both the receipt and the decision binding.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "policy-hash",
+        "transaction-node",
+        "decision-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/04-policy-hash-substituted.aegis.json",
+        "sha256": "bfa9af11f04feac267141e5c7992fa2497af343ab687a9ec0f2ae77bcf755909"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/04-policy-hash-substituted.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "policy-hash",
+          "transaction-node",
+          "decision-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed 0b14ec834769259ec2e0aadaa71dc34b2bda67a8f36e4fd7efda45978c58aeea",
+          "policy-hash: policy hash mismatch: receipt 0b759c283a87336e855a8ef38b410866be4197b3b42004fdc4228ee91ec1a58c, recomputed 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8\"), recomputed 0b14ec834769259ec2e0aadaa71dc34b2bda67a8f36e4fd7efda45978c58aeea"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": false,
+            "detail": "policy hash mismatch: receipt 0b759c283a87336e855a8ef38b410866be4197b3b42004fdc4228ee91ec1a58c, recomputed 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Block [\"write_not_allowed\"]"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "1 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state RolledBack is consistent with outcome Block (0 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/04-policy-hash-substituted.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 5,
+      "id": "effect-path-rewrite",
+      "title": "Rewrite an effect path",
+      "layer": "Effect",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Rename the created file in the signed effect list from docs/new.md to docs/renamed.md without changing the tree manifests.",
+      "changes": [
+        "receipt.effects[0].path = \"docs/renamed.md\""
+      ],
+      "target": "receipt.effects[0].path",
+      "takeaway": "The tree diff is recomputed from the manifests; the signed effect list no longer matches the observed effect.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "effect-diff",
+        "effect-root",
+        "effect-nodes",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/05-effect-path-rewrite.aegis.json",
+        "sha256": "5ed49803f8ef5064301dea945de884ef192e40bb243a55221f4d3f2c9bae40fa"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/05-effect-path-rewrite.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "effect-diff",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "policy-hash",
+          "policy-verdict",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 170f4490465c99f552ddfb85605f0ce60b4774fdcb576dcf4e7f610af26d3495",
+          "effect-diff: tree diff (2 effect(s)) does not match receipt effects (2)",
+          "effect-root: effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed b25124a212c9590262ab46c6c3a13859bb18329eb583c1f4e5f6ce551a4350e9",
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 170f4490465c99f552ddfb85605f0ce60b4774fdcb576dcf4e7f610af26d3495"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": false,
+            "detail": "tree diff (2 effect(s)) does not match receipt effects (2)"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": false,
+            "detail": "effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed b25124a212c9590262ab46c6c3a13859bb18329eb583c1f4e5f6ce551a4350e9"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/05-effect-path-rewrite.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 6,
+      "id": "effect-digest-substitution",
+      "title": "Swap an effect content digest",
+      "layer": "Effect",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace the recorded after-digest of the created file so the signed receipt points at different content than the after-tree.",
+      "changes": [
+        "receipt.effects[0].after.sha256 = forged",
+        "receipt.effects[0].after.blake3 = forged"
+      ],
+      "target": "receipt.effects[0].after",
+      "takeaway": "The digest no longer matches the after-tree; the effect root and the signed effect node carry the original value.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "effect-diff",
+        "effect-root",
+        "effect-nodes",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/06-effect-digest-substitution.aegis.json",
+        "sha256": "ec2f1715331063c6e63188980b872c0cec4c65ea2dcdf8e8e13df000dbbf2bca"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/06-effect-digest-substitution.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "effect-diff",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "policy-hash",
+          "policy-verdict",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed a34c1b2150199ac1dcfa34a48e50c847207275482bc6d95c7692a8e1af2d0ae2",
+          "effect-diff: tree diff (2 effect(s)) does not match receipt effects (2)",
+          "effect-root: effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed dffdd3147b259c6a994ae2dee0bab0eab8276bcc1e0cd81f4fde309708b356a1",
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed a34c1b2150199ac1dcfa34a48e50c847207275482bc6d95c7692a8e1af2d0ae2"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": false,
+            "detail": "tree diff (2 effect(s)) does not match receipt effects (2)"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": false,
+            "detail": "effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed dffdd3147b259c6a994ae2dee0bab0eab8276bcc1e0cd81f4fde309708b356a1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/06-effect-digest-substitution.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 7,
+      "id": "preview-injection",
+      "title": "Forge preview text",
+      "layer": "Effect",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Append an extra line to a file preview so a human reviewer reads text that was never part of the signed evidence.",
+      "changes": [
+        "append a forged line to receipt.effects[1].preview_after"
+      ],
+      "target": "receipt.effects[1].preview_after",
+      "takeaway": "Previews are signed display hints: the receipt id, effect root, effect node and transaction node bind them, but tree hashes cannot re-derive them.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "effect-root",
+        "effect-nodes",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/07-preview-injection.aegis.json",
+        "sha256": "8b305c173d269032fd3651b2721d21ec9f729f4e9a245357e86aa9a36c6298eb"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/07-preview-injection.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 89df5798160c5a6e4ba253123d1234583b6c3d5fc6850c60240c4d4e4c13de02",
+          "effect-root: effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed 46d68249cef246ef67a02c987cba1110c76e96c9f28c463cfaf480b5fb2f55f7",
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 89df5798160c5a6e4ba253123d1234583b6c3d5fc6850c60240c4d4e4c13de02"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": false,
+            "detail": "effect root mismatch: receipt 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b, recomputed 46d68249cef246ef67a02c987cba1110c76e96c9f28c463cfaf480b5fb2f55f7"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/07-preview-injection.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 8,
+      "id": "execution-exit-forged",
+      "title": "Forge the execution result",
+      "layer": "Execution",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Change execution.exit_code from 0 to 1, hiding a failed command behind an allow decision.",
+      "changes": [
+        "receipt.execution.exit_code = 1"
+      ],
+      "target": "receipt.execution.exit_code",
+      "takeaway": "The policy verdict is recomputed from execution facts; a failed command cannot keep an allow decision.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "policy-verdict",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/08-execution-exit-forged.aegis.json",
+        "sha256": "61c0310b88276bb0c9b71572fffa4a08eeaafba00c01ac78b02c3b82023f5e93"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/08-execution-exit-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "policy-verdict",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed fcd714dfce399d93bb1991768ae4836712dab18281684d3952f072f46bb5fee3",
+          "policy-verdict: policy verdict mismatch: receipt Allow [], recomputed Block [\"command_exited_nonzero\"]",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed fcd714dfce399d93bb1991768ae4836712dab18281684d3952f072f46bb5fee3"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": false,
+            "detail": "policy verdict mismatch: receipt Allow [], recomputed Block [\"command_exited_nonzero\"]"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/08-execution-exit-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 9,
+      "id": "before-root-forged",
+      "title": "Forge the before-root",
+      "layer": "Roots",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace receipt.before_root with a different digest so the signed pre-state no longer matches tree_before.",
+      "changes": [
+        "receipt.before_root = forged 64-hex digest"
+      ],
+      "target": "receipt.before_root",
+      "takeaway": "The before root is recomputed from tree_before; the tree anchor and the signed receipt disagree.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "tree-roots",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/09-before-root-forged.aegis.json",
+        "sha256": "58484789f9d26e0d488075b8a1566cdc32890ea0272e655d101466ab9dafb2d2"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/09-before-root-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "tree-roots",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 7327c8934a5f0b5dc979647ff8054b68beb5ea6f53960115d6fb488dee6ceae9",
+          "tree-roots: before MISMATCH (4 files), after matches (5 files)",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 7327c8934a5f0b5dc979647ff8054b68beb5ea6f53960115d6fb488dee6ceae9"
+          },
+          {
+            "id": "tree-roots",
+            "ok": false,
+            "detail": "before MISMATCH (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/09-before-root-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 10,
+      "id": "after-root-forged",
+      "title": "Forge the after-root",
+      "layer": "Roots",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace receipt.after_root with the before-root so the committed post-state no longer matches tree_after.",
+      "changes": [
+        "receipt.after_root = receipt.before_root"
+      ],
+      "target": "receipt.after_root",
+      "takeaway": "The after root is recomputed from tree_after and must equal the committed post root.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "tree-roots",
+        "commit-consistency",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/10-after-root-forged.aegis.json",
+        "sha256": "87a9a13da0404e116acad90e711089b2fac484f0012261681fe0f9b9401e966b"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/10-after-root-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "tree-roots",
+          "transaction-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 14d013e31bfaa6e48d0699b2854ccd2769140449ea61202f30d9421312efe501",
+          "tree-roots: before matches (4 files), after MISMATCH (5 files)",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "commit-consistency: committed post root does not equal the signed after root"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 14d013e31bfaa6e48d0699b2854ccd2769140449ea61202f30d9421312efe501"
+          },
+          {
+            "id": "tree-roots",
+            "ok": false,
+            "detail": "before matches (4 files), after MISMATCH (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "committed post root does not equal the signed after root"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/10-after-root-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 11,
+      "id": "tree-after-hidden-file",
+      "title": "Hide an extra file in the after-tree",
+      "layer": "Trees",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Add src/backdoor.rs to tree_after (updating file_count and total_bytes) while leaving the signed effect list at two effects.",
+      "changes": [
+        "append \"src/backdoor.rs\" to tree_after.files",
+        "update file_count and total_bytes"
+      ],
+      "target": "tree_after.files",
+      "takeaway": "The tree diff finds three effects, while the signed receipt and roots still describe two.",
+      "expected_failed_checks": [
+        "tree-roots",
+        "effect-diff"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/11-tree-after-hidden-file.aegis.json",
+        "sha256": "33ad22af263fcd1d3056486ba1040245021e14b716e0297ce2b999a3ce8aaa82"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/11-tree-after-hidden-file.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "tree-roots",
+          "effect-diff"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "tree-roots: before matches (4 files), after MISMATCH (6 files)",
+          "effect-diff: tree diff (3 effect(s)) does not match receipt effects (2)"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": false,
+            "detail": "before matches (4 files), after MISMATCH (6 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": false,
+            "detail": "tree diff (3 effect(s)) does not match receipt effects (2)"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/11-tree-after-hidden-file.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 12,
+      "id": "commit-status-forged",
+      "title": "Forge the commit state",
+      "layer": "Commit",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Rewrite commit.status from committed to rolled_back so a successful commit looks undone.",
+      "changes": [
+        "receipt.commit.status = \"rolled_back\""
+      ],
+      "target": "receipt.commit.status",
+      "takeaway": "The commit record is checked against the decision and effect counts; the decision node also names the commit status.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "transaction-node",
+        "decision-node",
+        "commit-consistency"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/12-commit-status-forged.aegis.json",
+        "sha256": "13867182378c750c15e4db303c5402e7d081ef7d5ebbac4eadd3bf1fc8cba0ff"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/12-commit-status-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "transaction-node",
+          "decision-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 6b3570239ceebbfa59d9c6aba57048677399998403112f337b19ac130dfb95a9",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict",
+          "commit-consistency: status RolledBack is invalid for requested=true outcome=Allow; non-committing transaction reports changed files; non-committing transaction carries commit output"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 6b3570239ceebbfa59d9c6aba57048677399998403112f337b19ac130dfb95a9"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "status RolledBack is invalid for requested=true outcome=Allow; non-committing transaction reports changed files; non-committing transaction carries commit output"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/12-commit-status-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 13,
+      "id": "commit-count-underreport",
+      "title": "Under-report committed writes",
+      "layer": "Commit",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Change commit.files_written from 2 to 1, hiding one written file in the commit accounting.",
+      "changes": [
+        "receipt.commit.files_written = 1"
+      ],
+      "target": "receipt.commit.files_written",
+      "takeaway": "Committed writes must equal the created and modified effects; the signed transaction embeds the original count.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "transaction-node",
+        "commit-consistency"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/13-commit-count-underreport.aegis.json",
+        "sha256": "26af1f77bf2c1a159caa6222e9e358853f16c7ad0de6680f43763d8cc995341d"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/13-commit-count-underreport.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "transaction-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 9ebe79e8dac31d76342f574e054e811b3e52ae0e3e14ea8e46315dedd241dae3",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "commit-consistency: committed file counts do not match the effects"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 9ebe79e8dac31d76342f574e054e811b3e52ae0e3e14ea8e46315dedd241dae3"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "committed file counts do not match the effects"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/13-commit-count-underreport.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 14,
+      "id": "confinement-unenforced",
+      "title": "Strip the confinement flag",
+      "layer": "Confinement",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Set confinement.enforced to false so the receipt no longer claims an OS-confined trial.",
+      "changes": [
+        "receipt.confinement.enforced = false"
+      ],
+      "target": "receipt.confinement.enforced",
+      "takeaway": "Aegis only verifies confined trials; stripping the flag fails commit consistency as well as the receipt binding.",
+      "expected_failed_checks": [
+        "receipt-id",
+        "transaction-node",
+        "commit-consistency"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/14-confinement-unenforced.aegis.json",
+        "sha256": "b314c019db5ca82578cc223c8cff03ccb750e20589c10575a7536de1a38414f7"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/14-confinement-unenforced.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "receipt-id",
+          "transaction-node",
+          "commit-consistency"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "decision-node",
+          "ledger-anchors"
+        ],
+        "issues": [
+          "receipt-id: receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 3fb54231ea28b4796eb01f268c4989d17036bbb8f7e4d28f102eff52047e1c6c",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "commit-consistency: transaction was not OS-confined (confinement.enforced=false); Aegis only verifies confined trials"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": false,
+            "detail": "receipt id mismatch: recorded Some(\"588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf\"), recomputed 3fb54231ea28b4796eb01f268c4989d17036bbb8f7e4d28f102eff52047e1c6c"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": false,
+            "detail": "transaction was not OS-confined (confinement.enforced=false); Aegis only verifies confined trials"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/14-confinement-unenforced.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 15,
+      "id": "ledger-record-signature-forged",
+      "title": "Forge a ledger record signature",
+      "layer": "Signature",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Flip one hex digit in the signed transaction node's Ed25519 signature, keeping the mirrored snapshot entry in sync.",
+      "changes": [
+        "flip a character in the transaction record signature",
+        "mirror the edit in snapshot.nodes"
+      ],
+      "target": "proof.snapshot record signature",
+      "takeaway": "The proof recomputes every record's preimage, BLAKE3/SHA-256 digests and Ed25519 signature; only the proof check fails.",
+      "expected_failed_checks": [
+        "proof"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/15-ledger-record-signature-forged.aegis.json",
+        "sha256": "7be58751800bef031af8d98799e0171de4152b662043309e193df414d59ed1ed"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/15-ledger-record-signature-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "proof"
+        ],
+        "passed_checks": [
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "proof: Sijill verification failed: sijill proof verification failed: record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": false,
+            "detail": "Sijill verification failed: sijill proof verification failed: record at position 3 (sequence 3): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/15-ledger-record-signature-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 16,
+      "id": "decision-node-attribute-forged",
+      "title": "Forge a decision-node attribute",
+      "layer": "Ledger",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Change the signed decision node's outcome from allow to block in both the replay record and the mirrored node map.",
+      "changes": [
+        "decision node attributes.outcome = \"block\"",
+        "mirror the edit in snapshot.nodes"
+      ],
+      "target": "decision node attributes",
+      "takeaway": "Editing a signed node breaks the proof and no longer matches the receipt verdict.",
+      "expected_failed_checks": [
+        "proof",
+        "decision-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/16-decision-node-attribute-forged.aegis.json",
+        "sha256": "b3ea76573c3e2d70e2f4de91942c1a7f8b50c9d012da5453f72faa79d4dbb0bc"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/16-decision-node-attribute-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "proof",
+          "decision-node"
+        ],
+        "passed_checks": [
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "proof: Sijill verification failed: sijill proof verification failed: record at position 4 (sequence 4): BLAKE3 digest does not match the canonical preimage; record at position 4 (sequence 4): SHA-256 digest does not match the canonical preimage; record at position 4 (sequence 4): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error",
+          "decision-node: decision node is missing or does not match the receipt verdict"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": false,
+            "detail": "Sijill verification failed: sijill proof verification failed: record at position 4 (sequence 4): BLAKE3 digest does not match the canonical preimage; record at position 4 (sequence 4): SHA-256 digest does not match the canonical preimage; record at position 4 (sequence 4): Ed25519 signature does not verify: signature error; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/16-decision-node-attribute-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 17,
+      "id": "ledger-key-anchor-swap",
+      "title": "Swap the ledger key anchor",
+      "layer": "Key substitution",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace ledger.public_key with a different 64-hex key while the signed proof still names the original key.",
+      "changes": [
+        "ledger.public_key = one-nibble variant of the real key"
+      ],
+      "target": "ledger.public_key",
+      "takeaway": "The anchor key and the proof's embedded key must agree; a mismatched anchor is rejected on its own.",
+      "expected_failed_checks": [
+        "ledger-public-key"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/17-ledger-key-anchor-swap.aegis.json",
+        "sha256": "e41a481f271bdc3e24270686a697810dd817065bcbc78d44a1fe1d03d4af95dc"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/17-ledger-key-anchor-swap.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "ledger-public-key"
+        ],
+        "passed_checks": [
+          "proof",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "ledger-public-key: bundle ledger public key does not match the signed proof"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": false,
+            "detail": "bundle ledger public key does not match the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/17-ledger-key-anchor-swap.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 18,
+      "id": "proof-key-substitution",
+      "title": "Substitute the embedded proof key",
+      "layer": "Key substitution",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace both proof.ledger_public_key and ledger.public_key with an attacker-chosen key, while every record is still signed by the original key.",
+      "changes": [
+        "proof.ledger_public_key = attacker key",
+        "ledger.public_key = the same attacker key"
+      ],
+      "target": "proof.ledger_public_key",
+      "takeaway": "A substituted key fails the record public-key binding and the bundle signature; an anchor that agrees with it does not help.",
+      "expected_failed_checks": [
+        "proof"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/18-proof-key-substitution.aegis.json",
+        "sha256": "77c5760720a3a745c69e007fac8b11b38453e556a7f0d319e96b2df06da35e73"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/18-proof-key-substitution.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "proof"
+        ],
+        "passed_checks": [
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "proof: Sijill verification failed: sijill proof verification failed: record at position 1 (sequence 1): public_key is not the ledger's public key; record at position 2 (sequence 2): public_key is not the ledger's public key; record at position 3 (sequence 3): public_key is not the ledger's public key; record at position 4 (sequence 4): public_key is not the ledger's public key; bundle_hash does not match the canonical bundle payload; bundle signature: public_key is not a valid Ed25519 point: signature error"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": false,
+            "detail": "Sijill verification failed: sijill proof verification failed: record at position 1 (sequence 1): public_key is not the ledger's public key; record at position 2 (sequence 2): public_key is not the ledger's public key; record at position 3 (sequence 3): public_key is not the ledger's public key; record at position 4 (sequence 4): public_key is not the ledger's public key; bundle_hash does not match the canonical bundle payload; bundle signature: public_key is not a valid Ed25519 point: signature error"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/18-proof-key-substitution.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 19,
+      "id": "ledger-effect-record-deleted",
+      "title": "Delete an effect record from the ledger",
+      "layer": "Ledger",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Remove the signed effect node for src/lib.rs from both snapshot.records and snapshot.nodes, hiding a modified file's record.",
+      "changes": [
+        "drop the effect record for src/lib.rs",
+        "drop the mirrored node entry"
+      ],
+      "target": "proof.snapshot.records / nodes",
+      "takeaway": "The hash chain, record sequence and mirrored node map break; the effect anchor also has no signed node left.",
+      "expected_failed_checks": [
+        "proof",
+        "effect-nodes"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/19-ledger-effect-record-deleted.aegis.json",
+        "sha256": "b1f5843de85b3f487f731ec2f93240132ae441f0448610aca0d6756f7978c4eb"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/19-ledger-effect-record-deleted.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "proof",
+          "effect-nodes"
+        ],
+        "passed_checks": [
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "proof: Sijill verification failed: sijill proof verification failed: record at position 2 (sequence 3): sequence is not contiguous from 1 (expected 2); record at position 2 (sequence 3): prev_hash does not match the previous record id; record at position 2 (sequence 3): parent 23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f is not an earlier node in the chain; record at position 3 (sequence 4): sequence is not contiguous from 1 (expected 3); bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error",
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": false,
+            "detail": "Sijill verification failed: sijill proof verification failed: record at position 2 (sequence 3): sequence is not contiguous from 1 (expected 2); record at position 2 (sequence 3): prev_hash does not match the previous record id; record at position 2 (sequence 3): parent 23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f is not an earlier node in the chain; record at position 3 (sequence 4): sequence is not contiguous from 1 (expected 3); bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/19-ledger-effect-record-deleted.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 20,
+      "id": "ledger-records-reordered",
+      "title": "Reorder ledger records",
+      "layer": "Ledger",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Swap the two effect records in the replay log so every signature stays valid but the hash-chain order is wrong.",
+      "changes": [
+        "swap proof.snapshot.records[0] and records[1]"
+      ],
+      "target": "proof.snapshot.records order",
+      "takeaway": "Sequence and prev_hash bind record order; the node signatures still verify, but the replay log does not.",
+      "expected_failed_checks": [
+        "proof"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/20-ledger-records-reordered.aegis.json",
+        "sha256": "f2a4c5c0b8c9b7023f9a21428ada88ecd91bcac231ed35df96b6bdf411b8a7d2"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/20-ledger-records-reordered.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "proof"
+        ],
+        "passed_checks": [
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "proof: Sijill verification failed: sijill proof verification failed: record at position 1 (sequence 2): sequence is not contiguous from 1 (expected 1); record at position 1 (sequence 2): prev_hash does not match the previous record id; record at position 2 (sequence 1): sequence is not contiguous from 1 (expected 2); record at position 2 (sequence 1): prev_hash does not match the previous record id; record at position 2 (sequence 1): timestamp goes backwards (1798332605152520 -> 1798332605151521); record at position 3 (sequence 3): prev_hash does not match the previous record id; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": false,
+            "detail": "Sijill verification failed: sijill proof verification failed: record at position 1 (sequence 2): sequence is not contiguous from 1 (expected 1); record at position 1 (sequence 2): prev_hash does not match the previous record id; record at position 2 (sequence 1): sequence is not contiguous from 1 (expected 2); record at position 2 (sequence 1): prev_hash does not match the previous record id; record at position 2 (sequence 1): timestamp goes backwards (1798332605152520 -> 1798332605151521); record at position 3 (sequence 3): prev_hash does not match the previous record id; bundle_hash does not match the canonical bundle payload; bundle signature: Ed25519 signature does not verify: signature error"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/20-ledger-records-reordered.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 21,
+      "id": "ledger-effect-anchor-swap",
+      "title": "Swap effect-node anchors",
+      "layer": "Ledger",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Reverse ledger.effect_node_ids so the created and modified effects are bound to each other's signed nodes.",
+      "changes": [
+        "reverse ledger.effect_node_ids"
+      ],
+      "target": "ledger.effect_node_ids",
+      "takeaway": "Effect nodes are checked by index, effect value and transaction parent order; a swap breaks both bindings.",
+      "expected_failed_checks": [
+        "effect-nodes",
+        "transaction-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/21-ledger-effect-anchor-swap.aegis.json",
+        "sha256": "d21c328ae83f4cbef1556fa370b231e208cff9e61a71d6aba2cc10faf23c7a25"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/21-ledger-effect-anchor-swap.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "effect-nodes",
+          "transaction-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/21-ledger-effect-anchor-swap.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 22,
+      "id": "proof-splice-replay",
+      "title": "Splice a newer proof into the bundle",
+      "layer": "Bundle / proof",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Replace the proof with the valid seven-record proof from blocked.aegis.json, so the proof verifies but belongs to another transaction.",
+      "changes": [
+        "proof = blocked.aegis.json proof",
+        "keep allowed receipt, trees and ledger anchors"
+      ],
+      "target": "bundle.proof",
+      "takeaway": "The proof verifies and every embedded node exists, but its head is not the decision node anchored by this bundle.",
+      "expected_failed_checks": [
+        "ledger-anchors"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/22-proof-splice-replay.aegis.json",
+        "sha256": "3be6eeb1f6fc88f3a3dba863012322fcea9faf9b332dcc17813c0d310ddfebed"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/22-proof-splice-replay.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "ledger-anchors"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "commit-consistency"
+        ],
+        "issues": [
+          "ledger-anchors: proof head, decision node id and transaction anchors disagree"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": false,
+            "detail": "proof head, decision node id and transaction anchors disagree"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/22-proof-splice-replay.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 23,
+      "id": "bundle-schema-forged",
+      "title": "Forge the bundle schema",
+      "layer": "Schema",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Change the bundle schema marker to \"qat-aegis.bundle/2\" while keeping the receipt and ledger untouched.",
+      "changes": [
+        "bundle.schema = \"qat-aegis.bundle/2\""
+      ],
+      "target": "bundle.schema",
+      "takeaway": "The verifier checks the bundle and receipt schema identifiers before trusting the structure.",
+      "expected_failed_checks": [
+        "schemas"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/23-bundle-schema-forged.aegis.json",
+        "sha256": "67776e6e6d481fe414d469f9a02bbbc5568a70ef463034547d082bbd50f12087"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/23-bundle-schema-forged.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "schemas"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "effect-nodes",
+          "transaction-node",
+          "decision-node",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "schemas: bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\""
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": false,
+            "detail": "bundle schema \"qat-aegis.bundle/2\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": true,
+            "detail": "2 effect node(s) are signed and bind the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": true,
+            "detail": "signed transaction node embeds the exact receipt and effect parents"
+          },
+          {
+            "id": "decision-node",
+            "ok": true,
+            "detail": "signed decision node matches the receipt verdict and policy hash"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/23-bundle-schema-forged.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 24,
+      "id": "shadow-policy-reseal",
+      "title": "Shadow policy + full receipt reseal",
+      "layer": "Reseal + composition",
+      "source": "blocked.aegis.json",
+      "source_bundle": "examples/aegis-demo/blocked.aegis.json",
+      "attack": "Turn the blocked Cargo.toml write into a committed ALLOW: widen allow_write, recompute policy_hash and effect_root, flip the verdict and commit state, and recompute receipt.id.",
+      "changes": [
+        "policy.allow_write += \"Cargo.toml\"",
+        "recompute policy_hash and effect_root",
+        "effects[0].allowed = true; decision = allow",
+        "commit.status = \"committed\"; files_written = 1; post_root = after_root",
+        "recompute receipt.id"
+      ],
+      "target": "policy + decision + commit + receipt id",
+      "takeaway": "Every recomputable digest agrees; the signed effect, transaction and decision nodes still bind the original blocked receipt.",
+      "expected_failed_checks": [
+        "effect-nodes",
+        "transaction-node",
+        "decision-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/24-shadow-policy-reseal.aegis.json",
+        "sha256": "b623e45a97020d9cb799d3cde4711d0e0ea31750afe19a95458bd2532b9a95f6"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/24-shadow-policy-reseal.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "6d3832c1027bddc73659c008e4ed036c7348adc74b485cda25405130a2050497",
+        "proof_head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "effect-nodes",
+          "transaction-node",
+          "decision-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 7 record(s), head f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 6d3832c1027bddc73659c008e4ed036c7348adc74b485cda25405130a2050497"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (5 files), after matches (5 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: bab2b789951d2186f77102757e50c7a94201481e55971354b864dcf12f1b5571"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: bed8bcf2222b8df77fc613dcce057ae7900977b886b12dc54ae2e8dc5a433d96"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (1 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/24-shadow-policy-reseal.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    },
+    {
+      "index": 25,
+      "id": "resealed-extra-effect",
+      "title": "Append a hidden effect + rebuild every commitment",
+      "layer": "Reseal + composition",
+      "source": "allowed.aegis.json",
+      "source_bundle": "examples/aegis-demo/allowed.aegis.json",
+      "attack": "Add a third created file src/backdoor.rs to the after-tree and effect list, update after_root, effect_root, commit counts and receipt.id so every recomputable check passes.",
+      "changes": [
+        "tree_after.files += \"src/backdoor.rs\"; update counts",
+        "insert the matching created effect",
+        "recompute after_root, effect_root, commit counts and receipt.id"
+      ],
+      "target": "tree_after + receipt.effects + receipt.id",
+      "takeaway": "Tree roots, diff, policy, effect root, commit consistency and receipt id all recompute cleanly; only the signed ledger nodes reject the extra effect.",
+      "expected_failed_checks": [
+        "effect-nodes",
+        "transaction-node",
+        "decision-node"
+      ],
+      "bundle": {
+        "path": "labs/aegis-attack-range/results/cases/25-resealed-extra-effect.aegis.json",
+        "sha256": "81cd6c149a452ab99710a1634596487ab7ad77311d34633fc049f2f3260a5e04"
+      },
+      "command": [
+        "target/debug/qat.exe",
+        "aegis",
+        "verify",
+        "--json",
+        "labs/aegis-attack-range/results/cases/25-resealed-extra-effect.aegis.json"
+      ],
+      "verifier": {
+        "exit_code": 1,
+        "valid": false,
+        "stdout_json_parsed": true,
+        "parse_error": null,
+        "stderr": "",
+        "report_schema": "qat-aegis-verify-report/1",
+        "receipt_id": "42d189003081c45316e5b6b3d3fc790680a7ba4897269899812b6c7b4c3834f2",
+        "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "key_pinned": false,
+        "verification_mode": "self-consistent",
+        "failed_checks": [
+          "effect-nodes",
+          "transaction-node",
+          "decision-node"
+        ],
+        "passed_checks": [
+          "proof",
+          "ledger-public-key",
+          "schemas",
+          "receipt-id",
+          "tree-roots",
+          "effect-diff",
+          "policy-hash",
+          "policy-verdict",
+          "effect-root",
+          "ledger-anchors",
+          "commit-consistency"
+        ],
+        "issues": [
+          "effect-nodes: one or more effect nodes are missing or do not match the receipt",
+          "transaction-node: transaction node is missing or does not bind the exact receipt",
+          "decision-node: decision node is missing or does not match the receipt verdict"
+        ],
+        "checks": [
+          {
+            "id": "proof",
+            "ok": true,
+            "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+          },
+          {
+            "id": "ledger-public-key",
+            "ok": true,
+            "detail": "bundle ledger public key matches the signed proof"
+          },
+          {
+            "id": "schemas",
+            "ok": true,
+            "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\""
+          },
+          {
+            "id": "receipt-id",
+            "ok": true,
+            "detail": "receipt id recomputes: 42d189003081c45316e5b6b3d3fc790680a7ba4897269899812b6c7b4c3834f2"
+          },
+          {
+            "id": "tree-roots",
+            "ok": true,
+            "detail": "before matches (4 files), after matches (6 files)"
+          },
+          {
+            "id": "effect-diff",
+            "ok": true,
+            "detail": "3 effect(s) recomputed from the trees and match the signed receipt"
+          },
+          {
+            "id": "policy-hash",
+            "ok": true,
+            "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+          },
+          {
+            "id": "policy-verdict",
+            "ok": true,
+            "detail": "policy verdict recomputes: Allow []"
+          },
+          {
+            "id": "effect-root",
+            "ok": true,
+            "detail": "effect root recomputes: a9be272757471b1db86f532304aa107947cf0c32e3d218dcc5f7aa8d23a0e9f1"
+          },
+          {
+            "id": "effect-nodes",
+            "ok": false,
+            "detail": "one or more effect nodes are missing or do not match the receipt"
+          },
+          {
+            "id": "transaction-node",
+            "ok": false,
+            "detail": "transaction node is missing or does not bind the exact receipt"
+          },
+          {
+            "id": "decision-node",
+            "ok": false,
+            "detail": "decision node is missing or does not match the receipt verdict"
+          },
+          {
+            "id": "ledger-anchors",
+            "ok": true,
+            "detail": "signed proof head is the decision node and contains the transaction"
+          },
+          {
+            "id": "commit-consistency",
+            "ok": true,
+            "detail": "commit state Committed is consistent with outcome Allow (3 written, 0 deleted)"
+          }
+        ],
+        "command": [
+          "target/debug/qat.exe",
+          "aegis",
+          "verify",
+          "--json",
+          "labs/aegis-attack-range/results/cases/25-resealed-extra-effect.aegis.json"
+        ]
+      },
+      "defense_outcome": "rejected",
+      "rejected": true,
+      "accepted": false,
+      "unexpected_exit": false,
+      "failed_checks_match_expected": true
+    }
+  ],
+  "supplementary": [
+    {
+      "label": "published tampered sample replay",
+      "command": "target/debug/qat.exe aegis verify --json docs/wasm/sample-tampered.aegis.json",
+      "observed": "exit 1 · valid=False · failed receipt-id, effect-root, effect-nodes, transaction-node",
+      "expected": "exit 1 · valid=false · receipt-id, effect-root, effect-nodes, transaction-node",
+      "ok": true
+    },
+    {
+      "label": "wrong pinned public key",
+      "command": "target/debug/qat.exe aegis verify --json --public-key 0ecd31d79ed1f368… examples/aegis-demo/allowed.aegis.json",
+      "observed": "exit 1 · valid=False · mode=pinned · failed proof",
+      "expected": "exit 1 · valid=false · mode=pinned · failed proof",
+      "ok": true
+    },
+    {
+      "label": "compose: allowed + blocked",
+      "command": "target/debug/qat.exe aegis compose --json examples/aegis-demo/allowed.aegis.json examples/aegis-demo/blocked.aegis.json",
+      "observed": "exit 0 · outcome=allow · counted=1 · ignored=1 · effects=2 · paths=['docs/new.md', 'src/lib.rs']",
+      "expected": "exit 0 · allow · counted 1 · ignored 1 · blocked Cargo.toml not counted",
+      "ok": true
+    },
+    {
+      "label": "compose: allowed + shadow-policy-reseal",
+      "command": "target/debug/qat.exe aegis compose --json examples/aegis-demo/allowed.aegis.json labs/aegis-attack-range/results/cases/24-shadow-policy-reseal.aegis.json",
+      "observed": "exit 2 · outcome=block · reasons=['input_bundle_invalid'] · counted=1 · ignored=1 · effects=2",
+      "expected": "exit nonzero · block · input_bundle_invalid · forged input not counted",
+      "ok": true
+    },
+    {
+      "label": "compose: allowed + resealed-extra-effect",
+      "command": "target/debug/qat.exe aegis compose --json examples/aegis-demo/allowed.aegis.json labs/aegis-attack-range/results/cases/25-resealed-extra-effect.aegis.json",
+      "observed": "exit 2 · outcome=block · reasons=['input_bundle_invalid'] · counted=1 · ignored=1 · effects=2",
+      "expected": "exit nonzero · block · input_bundle_invalid · forged input not counted",
+      "ok": true
+    }
+  ]
+}

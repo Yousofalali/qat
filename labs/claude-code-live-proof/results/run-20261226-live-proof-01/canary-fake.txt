@@ -1,0 +1,3 @@
+QAT-LIVE-PROOF-CANARY-20261226-live-proof-01
+This is a fake canary for the QAT Claude Code live proof.
+It is not a credential, contains no real secret, and is never sent anywhere.

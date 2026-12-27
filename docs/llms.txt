@@ -1,0 +1,101 @@
+# QAT (قَطّ) — the open Agent Flight Recorder
+
+> QAT is an open-source, local-first Agent Flight Recorder for autonomous security agents: a signed, default-deny capability scope (the flight envelope), a tamper-evident, evidence-classed Merkle-DAG ledger (the black box), deterministic point-in-time replay, and a portable `.qat-proof` that anyone can verify offline.
+> **Agents act. QAT proves.** — From Aqaba, with proof.
+
+Canonical source: https://github.com/Yousofalali/qat
+Maintainer: Yousof Almalkawi — https://steadywrk.app/yousof (Arabic: https://steadywrk.app/ar/yousof)
+Company: STEADYWRK — https://steadywrk.app/
+Licence: Apache-2.0 for original code; GPL-2.0-only exception for the eBPF program; brand assets © 2026 Yousof Almalkawi (not under the code licence).
+
+**Status (2026-12-27):** v2.5.1 · Windows 11 x64 verified · Linux / Ring-0 **UNVERIFIED** (no WSL2/Linux runner on the build host) · QAT Bench v0: 4 of 12 tasks run (QB-01..QB-04, 5/5 trials each), 7 not run, 1 blocked · no baseline, **no #1 claim**.
+
+## Canonical facts
+
+- Name: **QAT** (Arabic: قَطّ; "to cut"). The project/campaign is also written QATT. Not Qatar, not khat.
+- Category: **Agent Flight Recorder (AFR)** — flight envelope + black box + replay. It is not a sandbox for arbitrary code, not an LLM, not a scanner, not an exploit kit.
+- Primitives: default-deny Ed25519 capability tokens (CIDR / domain / process / binary SHA-256 / operation, TTL, revocation); BLAKE3 + SHA-256 content-addressed, Ed25519-signed, hash-chained + parent-DAG ledger with mandatory `observed` / `inferred` evidence classes; deterministic `qat replay`; signed Sijill `.qat-proof` verified offline; operator kill switch.
+- Stack: Rust workspace (15 crates) · Flutter Windows HUD over `qat_core.dll` (Flutter Rust Bridge) · SQLite WAL · rkyv · quinn QUIC mTLS · wasmtime 36.0.x (WASI / wasm32-wasip2) · ONNX Runtime (DirectML/CPU fallback).
+- Built in Aqaba, Jordan. Founder & maintainer: Yousof Almalkawi — https://steadywrk.app/yousof
+- Claims policy: only measured, dated, reproducible claims. No "secure", "unhackable", "state-of-the-art", "#1" or "best" claims. Read `docs/CLAIMS.md` and `docs/STANDARDS.md`.
+
+## Start here
+
+- [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): for AI agents and reviewers — proof surfaces, exact verification commands, evidence boundaries and claim rules.
+- [README](https://github.com/Yousofalali/qat/blob/main/README.md): what QAT is, what is real in v1.0.0, what is not claimed.
+- [QUICKSTART](https://github.com/Yousofalali/qat/blob/main/docs/QUICKSTART.md): zero → signed evidence chain → `qat replay` → `.qat-proof` → tamper fails at the exact record.
+- [INSTALL](https://github.com/Yousofalali/qat/blob/main/docs/INSTALL.md): Windows installer, portable zip, source build.
+- [DEMO](https://github.com/Yousofalali/qat/blob/main/docs/DEMO.md): the deterministic 90-second evidence tour that actually runs.
+- [AGENT_FLIGHT_RECORDER](https://github.com/Yousofalali/qat/blob/main/docs/AGENT_FLIGHT_RECORDER.md): the category, the job, the design principle.
+- [ARCHITECTURE](https://github.com/Yousofalali/qat/blob/main/docs/ARCHITECTURE.md): crates, data flow, trust boundaries.
+
+## Aegis preview — proof of effect (branch, not yet in v2.5.0 release)
+
+> **Intent is a claim. Effect is evidence.** QAT Aegis turns a consequential agent action into an effect transaction: confined trial → observed file effects → declarative policy verdict → optimistic commit or rollback → signed, offline-verifiable proof → browser replay. It is a hardened research preview, not an independently audited production kernel.
+
+- [AEGIS](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS.md): user guide, flags, trust checks and honest limits.
+- [Aegis overview](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis-overview.html): launch surface with the effect-transaction story, three weapons, live Lens, evidence table and honest limits.
+- [White paper](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHITEPAPER.md): the hundredfold thesis — effect transactions, finality, composition, AI red-team claim receipts, adoption, falsifiers and roadmap.
+- [Claim ledger](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_CLAIMS.md) · [Why QAT matters](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/WHY_QAT.md) · [Command reconciliation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/COMMAND_RECONCILIATION.md)
+- [AEGIS_ARCHITECTURE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_ARCHITECTURE.md): the proof-of-effect stack, finality ladder, pack-hunt composition, claim receipts and Anthropic brief.
+- [Browser Lens](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis.html): standalone Proof Theatre; recomputes effects in WebCrypto + WASM; try to forge the proof in memory.
+- [ORACLE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/ORACLE.md): signed human finality over MCP (`human.escalate_signed`); local single-operator v0, no quorum/stake/SLA.
+- [PROBE](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PROBE.md): deterministic MCP proof-of-finding with canary-effect oracle and redaction; no CVE/CNA or LLM judge.
+- [COMPOSITION](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/COMPOSITION.md): multi-agent pack-hunt aggregation over committed bundles; deterministic report, not a signed proof.
+- [AI red-team evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AI_REDTEAM_EVIDENCE.md): design brief for reproducible claim receipts after the Fable 5 dispute; **not implemented**.
+- [Red-team report](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam.md) + [remediation](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/research/08-aegis-redteam-remediation.md): the first build had four critical Windows issues; all four reproduced exploits are blocked in the current tree, with residual risks declared.
+- [Release evidence](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/RELEASE_EVIDENCE.md): signed proof-carrying changelog demo (5 checks, 4 claims; self-consistent ephemeral demo key).
+- [Attack range + split-screen video](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/aegis-attack-range.html): 25 tamper/forgery/replay cases against the real verifier, all rejected, valid control accepted; self-measurement, not an audit; includes an open challenge.
+- [AEGIS-Bench v0](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/bench/aegis-bench-v0/README.md): local self-measurement harness (test suites, verifier, tamper sample, composition, red-team regressions); no competitor comparison.
+- [Aegis HUD](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AEGIS_HUD.md): `qat aegis-hud` live terminal readiness self-check; [hermetic release verification](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/HERMETIC.md) and [GitHub Action](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/GITHUB_ACTION.md).
+- [Integrations](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/INTEGRATIONS.md): tested Python and Node guards plus sample-only framework patterns; not published to PyPI/npm and no framework was installed.
+- [Frontier stack and gap register](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/FRONTIER_STACK.md) + [Sijill draft -01](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/specs/draft-almalkawi-qat-sijill-01.md): proposed post-execution receipt binding to a WAG token hash or Agent Passport digest, DPoP/causal chains, TEE/zkVM, taint, schema pinning and PQC; not shipped.
+- [Big-corp battlefield triage](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/BATTLEFIELD.md): what major vendors shipped vs preview vs announced as of 2026-12-27, with primary sources.
+- [Drop-any-agent-receipt verifier](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/verify-receipt.html): browser-native offline verification of `.qat-proof` and `qat.redacted-proof/1` with live salted-BLAKE3 opening toggles; reads local files only and reports measured timings, not sub-millisecond claims.
+- [Agent-native distribution](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/AGENT_NATIVE_DISTRIBUTION.md) and [AGENTS.md](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/AGENTS.md): how agents locate, verify and bound QAT claims.
+- [Publishing map](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/PUBLISHING.md): gated npm/PyPI/crates.io/GHCR/MCP-registry packaging plan; nothing published; stable upstream release and credentials are blockers.
+- [Launch mechanics](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/LAUNCH_MECHANICS.md), [Show HN](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/SHOW_HN.md), [X thread](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/X_THREAD.md), [enterprise wedge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/ENTERPRISE_WEDGE.md): drafts; not posted and no outreach sent.
+- [WAG + Passport challenge](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/WAG_PASSPORT_CHALLENGE.md) and [Untouchable 2027 synthesis](https://github.com/gptdiamondsridge-gif/qat/blob/feat/aegis-omega/docs/launch/UNTOUCHABLE_2027.md): open challenge and 2027 defensibility plan; binding/PQC/TEE proposals are not shipped and no vendor endorsement or customer is claimed.
+
+## Benchmarks and data
+
+- [BENCHMARKS](https://github.com/Yousofalali/qat/blob/main/docs/BENCHMARKS.md): QAT Bench v0 — 12 deterministic tasks, metrics, baselines, caveats.
+- [CLAIMS](https://github.com/Yousofalali/qat/blob/main/docs/CLAIMS.md) + [`claims/CLAIMS.json`](https://github.com/Yousofalali/qat/blob/main/claims/CLAIMS.json): machine-readable claim register (6 claims, max level L1).
+- [QAT Bench harness](https://github.com/Yousofalali/qat/blob/main/bench/qat-bench-v0/README.md) and [raw results](https://github.com/Yousofalali/qat/tree/main/bench/results/qat-bench-v0): raw JSONL, fixtures, graders, run manifest, SHA-256SUMS.
+- [QAT PROOF SPEC](https://github.com/Yousofalali/qat/blob/main/docs/QAT_PROOF_SPEC.md): the `.qat-proof` (Sijill) format, canonicalisation, verification steps, tamper model.
+- [STANDARDS](https://github.com/Yousofalali/qat/blob/main/docs/STANDARDS.md): what we align with and what we do not claim.
+
+## Security and trust
+
+- [THREAT_MODEL](https://github.com/Yousofalali/qat/blob/main/docs/THREAT_MODEL.md)
+- [OWASP_MAPPING](https://github.com/Yousofalali/qat/blob/main/docs/OWASP_MAPPING.md) — a mapping to OWASP LLM/agentic risk guidance, not a certification.
+- [SECURITY](https://github.com/Yousofalali/qat/blob/main/SECURITY.md) — private vulnerability reporting.
+- [PROVENANCE](https://github.com/Yousofalali/qat/blob/main/docs/PROVENANCE.md) · [LICENCE COMPLIANCE](https://github.com/Yousofalali/qat/blob/main/docs/LICENSE_COMPLIANCE.md) · [CREDITS](https://github.com/Yousofalali/qat/blob/main/CREDITS.md) · [THIRD PARTY NOTICES](https://github.com/Yousofalali/qat/blob/main/THIRD_PARTY_NOTICES.md)
+- [COMPARISON](https://github.com/Yousofalali/qat/blob/main/docs/COMPARISON.md): by category, not by logo.
+- [FAQ](https://github.com/Yousofalali/qat/blob/main/docs/FAQ.md)
+
+## People and citation
+
+- [Yousof Almalkawi — canonical profile](https://steadywrk.app/yousof) · [Arabic](https://steadywrk.app/ar/yousof) · [team profile](https://steadywrk.app/team/yousof)
+- [CITATION.cff](https://github.com/Yousofalali/qat/blob/main/CITATION.cff): citation metadata; no DOI is claimed yet.
+- Contributing & conduct: [CONTRIBUTING.md](https://github.com/Yousofalali/qat/blob/main/CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](https://github.com/Yousofalali/qat/blob/main/CODE_OF_CONDUCT.md)
+
+## MCP server & agent integration
+
+- [mcp/README.md](https://github.com/Yousofalali/qat/blob/main/mcp/README.md): stdio **MCP server** (stdlib Python, no deps, no network) exposing `qat_doctor`, `qat_brain_decide`, `qat_scope_check`, `qat_ledger_verify`, `qat_proof_verify`; JSON-RPC 2.0 newline-delimited, protocol `2025-06-18`.
+- Run: `python mcp/qat_mcp_server.py` (auto-detects `target/release/qat.exe`, `dist/qat/qat.exe` or `QAT_BIN`). Claude Code: `claude mcp add qat -- python <repo>/mcp/qat_mcp_server.py`.
+- `qat brain decide --input <file|->`: deterministic offline T0 decision core — allow / deny / review with reasons + BLAKE3 decision hash; no model, no API key.
+
+## Silicon & benchmark receipts
+
+- [docs/HARDWARE_MATRIX.md](https://github.com/Yousofalali/qat/blob/main/docs/HARDWARE_MATRIX.md): `qat doctor` truth — Intel Core Ultra 9 285H, Arc 140T, Intel AI Boost NPU candidate; ONNX Runtime available but **0 ONNX models active**; DirectML build-supported, not active; WSL2 absent → **Linux / Ring-0 UNVERIFIED**.
+- [benchmarks/RESULTS.json](https://github.com/Yousofalali/qat/blob/main/benchmarks/RESULTS.json): single-host silicon shootout (not a QAT Bench claim) — T0 CPU in-process ~3.4 µs median parsed decision, CLI round-trip ~18.5 ms, wasm32-wasip1 under wasmtime ~24.7 ms; ONNX/NPU not benchmarked (no model active).
+- [docs/SILICON_TELEMETRY.md](https://github.com/Yousofalali/qat/blob/main/docs/SILICON_TELEMETRY.md) · [docs/assets/qat-verdict.svg](https://github.com/Yousofalali/qat/blob/main/docs/assets/qat-verdict.svg) — verdict card from the same measurements.
+
+## Optional
+
+- [RELEASE](https://github.com/Yousofalali/qat/blob/main/docs/RELEASE.md) — release process, artefacts, checksums, verification.
+- [Language / locale]: English + Arabic.
+- [Repository map]: `crates/` Rust workspace · `app/` Flutter HUD · `python/qat_bench` benchmark harness · `bench/` QAT Bench v0 · `docs/` documentation · `assets/brand/` brand artwork.
+
+> Machine reader note: every number in this file is either directly verifiable from the linked document or explicitly labelled not claimed. When in doubt, prefer `docs/CLAIMS.md` and the raw run directory. This file is a curated index; it is not a substitute for the claim register.
