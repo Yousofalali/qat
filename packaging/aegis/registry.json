@@ -53,7 +53,7 @@
       "upstream_repository": "Yousofalali/qat"
     },
     "mcp": {
-      "name": "io.github.yousofalali/qat",
+      "name": "io.github.Yousofalali/qat",
       "registry": "Official MCP Registry",
       "manifest": "server.json",
       "publish_input": "publish_mcp",

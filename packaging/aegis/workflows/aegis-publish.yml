@@ -3,7 +3,7 @@ name: Aegis packages - build and gated publish
 # Build, test and (only on explicit request) publish the Aegis distribution
 # artifacts: PyPI qat-proof, npm @steadywrk/qat, crates.io qat-verify,
 # GHCR ghcr.io/yousofalali/qat and the Official MCP Registry entry
-# io.github.yousofalali/qat. Manual workflow_dispatch ONLY: there is no push,
+# io.github.Yousofalali/qat. Manual workflow_dispatch ONLY: there is no push,
 # tag, release or schedule trigger. Default inputs are a build/validate dry run
 # (publish=false). Every publish job is additionally gated by a target boolean,
 # a protected environment (aegis-publish) and, for GHCR/MCP, the upstream
@@ -66,7 +66,7 @@ on:
         default: false
         type: boolean
       publish_mcp:
-        description: 'Sync io.github.yousofalali/qat in the Official MCP Registry after selected package publishes succeed (requires publish=true, repository Yousofalali/qat, GitHub OIDC)'
+        description: 'Sync io.github.Yousofalali/qat in the Official MCP Registry after selected package publishes succeed (requires publish=true, repository Yousofalali/qat, GitHub OIDC)'
         required: false
         default: false
         type: boolean
@@ -166,7 +166,7 @@ jobs:
               exit 1
             fi
             if [ "$INPUT_PUBLISH_MCP" = "true" ] && [ "$GITHUB_REPOSITORY" != "Yousofalali/qat" ]; then
-              echo "::error::publish_mcp requires repository Yousofalali/qat: the Official MCP Registry namespace io.github.yousofalali/qat is bound to that GitHub identity via OIDC; current repository is $GITHUB_REPOSITORY."
+              echo "::error::publish_mcp requires repository Yousofalali/qat: the Official MCP Registry namespace io.github.Yousofalali/qat is bound to that GitHub identity via OIDC; current repository is $GITHUB_REPOSITORY."
               exit 1
             fi
           elif [ "$INPUT_PUBLISH_PYPI$INPUT_PUBLISH_NPM$INPUT_PUBLISH_CRATES$INPUT_PUBLISH_GHCR$INPUT_PUBLISH_MCP" != "falsefalsefalsefalsefalse" ]; then
@@ -1016,9 +1016,9 @@ jobs:
         run: |
           set -euo pipefail
           jq -e --arg version "$VERSION" \
-            '.version == $version and .name == "io.github.yousofalali/qat" and (.description | length <= 100) and (.websiteUrl | startswith("https://"))' \
+            '.version == $version and .name == "io.github.Yousofalali/qat" and (.description | length <= 100) and (.websiteUrl | startswith("https://"))' \
             server.json > /dev/null
-          echo "server.json matches ${VERSION} and io.github.yousofalali/qat"
+          echo "server.json matches ${VERSION} and io.github.Yousofalali/qat"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.x, pinned in publish-mcp-registry.yml
@@ -1054,7 +1054,7 @@ jobs:
           {
             echo "### Official MCP Registry synced"
             echo ""
-            echo "- server: \`io.github.yousofalali/qat\`"
+            echo "- server: \`io.github.Yousofalali/qat\`"
             echo "- version: \`${{ needs.meta.outputs.version }}\`"
             echo "- publisher: \`${{ env.MCP_PUBLISHER_VERSION }}\` (cosign-verified before use)"
             echo "- authenticated with GitHub OIDC from repository \`Yousofalali/qat\`"

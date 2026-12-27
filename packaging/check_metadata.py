@@ -65,7 +65,7 @@ def main() -> None:
     registry = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     if registry.get("version") != version:
         raise SystemExit(f"server.json version {registry.get('version')} != {version}")
-    if registry.get("name") != "io.github.yousofalali/qat":
+    if registry.get("name") != "io.github.Yousofalali/qat":
         raise SystemExit("server.json official MCP Registry namespace mismatch")
     if len(registry.get("description", "")) > 100:
         raise SystemExit("server.json description exceeds the MCP Registry 100-character limit")

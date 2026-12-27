@@ -26,7 +26,7 @@ the Aegis branch:
 | Node client + CLI | npm `@steadywrk/qat` (bin `qat-aegis`) | `packaging/aegis/node` | `publish_npm` |
 | Rust thin client | crates.io `qat-verify` (template, not a workspace member) | `packaging/aegis/crates/qat-verify` | `publish_crates` |
 | Container | `ghcr.io/yousofalali/qat:aegis-<version>`, `:aegis` | `packaging/aegis/docker` | `publish_ghcr` |
-| Official MCP Registry | `io.github.yousofalali/qat` | root `server.json` | `publish_mcp` |
+| Official MCP Registry | `io.github.Yousofalali/qat` | root `server.json` | `publish_mcp` |
 | GitHub Action | `.github/actions/qat-aegis-verify` (in tree) | Marketplace plan under `packaging/aegis/action` | manual, not in workflow |
 
 All three language packages are **thin clients**: the wrappers build argv,
@@ -109,7 +109,7 @@ Useful companions:
 | Provenance preconditions | npm provenance and npm OIDC trusted publishing require a public repository; GitHub artifact attestations are skipped when the repository is private; npm's `repository.url` must match the publishing repository; PyPI attestations need trusted publishing. | Repository owner (visibility) and release operator. |
 | `@steadywrk` scope | npm scoped package names require ownership of the `@steadywrk` org/scope. `@yousofalali/qat` was unclaimed at check time and is the fallback (rename requires editing `package.json`, `registry.json`, workflow envs, validators, and READMEs). | npm account/org owner. |
 | Marketplace | The Aegis action is a subdirectory action; the main repo root already has a different `action.yml`. A separate public wrapper repo is required for a Marketplace listing; it does not exist yet. | Owner (manual steps in `packaging/aegis/action/README.md`). |
-| MCP metadata version | `server.json` is `io.github.yousofalali/qat` at `2.6.0`, aligned with the workspace and the v2.6.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: check the MCP Registry publish run for v2.6.0, or re-run the workflow. |
+| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.6.0`, aligned with the workspace and the v2.6.0 release. The MCP entry describes the local stdio MCP server, not the wrapper packages; publishing wrappers does not update it. The existing `publish-mcp-registry.yml` workflow runs on a published GitHub Release. | Owner: check the MCP Registry publish run for v2.6.0, or re-run the workflow. |
 
 ## Registry name checks (snapshot)
 
@@ -169,7 +169,7 @@ input.
 | `publish_npm` | `false` | Publish `@steadywrk/qat` to npmjs. |
 | `publish_crates` | `false` | Publish `qat-verify` to crates.io. |
 | `publish_ghcr` | `false` | Push the verifier image to GHCR. Requires repository `Yousofalali/qat`. |
-| `publish_mcp` | `false` | Sync `io.github.yousofalali/qat` after selected package publishes succeed. Requires repository `Yousofalali/qat`. |
+| `publish_mcp` | `false` | Sync `io.github.Yousofalali/qat` after selected package publishes succeed. Requires repository `Yousofalali/qat`. |
 | `build_source_image` | `false` | Also build/smoke-test `Dockerfile.source` from source (slow, never pushes). |
 | `directory_packet` | `false` | Generate a draft directory-submission packet artifact (no PRs/outreach). |
 
@@ -404,7 +404,7 @@ curl -fsS https://pypi.org/pypi/qat-proof/X.Y.Z/json | jq '.info.version, .info.
 npm view @steadywrk/qat@X.Y.Z version dist.integrity dist.attestations
 curl -fsS -A 'qat-release-check/1.0' https://crates.io/api/v1/crates/qat-verify/X.Y.Z | jq '.version.num'
 docker buildx imagetools inspect ghcr.io/yousofalali/qat:aegis-X.Y.Z
-curl -fsS 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.yousofalali/qat' | head -c 2000
+curl -fsS 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Yousofalali/qat' | head -c 2000
 ```
 
 The last URL is a convenience check; confirm the current Official MCP Registry
@@ -414,7 +414,7 @@ query format in its documentation.
 
 - **Namespace constraint:** GitHub OIDC authentication binds the server name to
   the GitHub identity that runs the publisher. The entry is
-  `io.github.yousofalali/qat`; it can only be published from repository
+  `io.github.Yousofalali/qat`; it can only be published from repository
   **`Yousofalali/qat`** (owner `Yousofalali`) with `id-token: write`. A fork,
   including `Yousofalali/qat`, cannot publish this namespace. Both the
   existing `publish-mcp-registry.yml` and this workflow's `publish-mcp` job
@@ -423,7 +423,7 @@ query format in its documentation.
   (`mcp/qat_mcp_server.py`) and currently has no `packages` array. Publishing
   the PyPI/npm/crates wrappers does not change the registry entry. Sync only
   after `server.json`'s `version` is bumped with the release; the job requires
-  `server.json.version == version`, the `io.github.yousofalali/qat` name, a
+  `server.json.version == version`, the `io.github.Yousofalali/qat` name, a
   description <= 100 chars and an HTTPS website, and it checks out the release
   tag.
 - **Existing upstream workflow:** `.github/workflows/publish-mcp-registry.yml`

@@ -14,7 +14,7 @@ credentials, owner actions, blockers and rollback; see
 | Node client/CLI | npm `@steadywrk/qat` (bin `qat-aegis`) | tarball built and tested; **not published**; `@steadywrk` scope ownership required |
 | Rust thin client | crates.io `qat-verify` (template, not a workspace member) | tests + `cargo package` + `cargo publish --dry-run` passed; **not published**; owner must approve claiming the name |
 | Container | `ghcr.io/yousofalali/qat:aegis-<version>` and `:aegis` | Dockerfiles + smoke script + static checks; **not built locally (no Docker daemon)**; upstream repository only |
-| MCP Registry | `io.github.yousofalali/qat` | gated manual-sync job + existing upstream workflow; **not synced by this work**; GitHub OIDC from `Yousofalali/qat` only |
+| MCP Registry | `io.github.Yousofalali/qat` | gated manual-sync job + existing upstream workflow; **not synced by this work**; GitHub OIDC from `Yousofalali/qat` only |
 | GitHub Action | `.github/actions/qat-aegis-verify` | in tree; **not on Marketplace**; wrapper-repo template provided |
 | Directory submissions | - | draft packet generator + policy only; **no PRs/issues/outreach** |
 

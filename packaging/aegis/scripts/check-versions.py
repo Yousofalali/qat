@@ -98,8 +98,8 @@ def main() -> int:
     check(str(server.get("websiteUrl", "")).startswith("https://"), "server.json websiteUrl is https")
     upstream_owner, upstream_repo = mcp["upstream_repository"].split("/", 1)
     check(
-        server.get("name") == f"io.github.{upstream_owner.lower()}/{upstream_repo.lower()}",
-        "server.json name matches the GitHub OIDC namespace of the upstream repository",
+        server.get("name") == f"io.github.{upstream_owner}/{upstream_repo}",
+        "server.json name matches the GitHub OIDC namespace (exact login case) of the upstream repository",
     )
     check(
         server.get("repository", {}).get("url") == f"https://github.com/{mcp['upstream_repository']}",
