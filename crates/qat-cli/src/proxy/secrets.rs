@@ -180,6 +180,28 @@ enum Reading {
     Open,
 }
 
+/// `pattern` is a text to look for in one tool and a file filter in the next.
+/// No text pattern can start with `*`. A tool for finding files takes a filter,
+/// but a plain word there can still be a text to look for.
+fn pattern_is_a_filter(tool: &str, value: &Value) -> bool {
+    let tool = normalized_key(tool);
+    let finds_files = ["searchfile", "findfile", "listfile", "glob"]
+        .iter()
+        .any(|word| tool.contains(word));
+    let is_filter = |value: &Value| {
+        value.as_str().is_some_and(|text| {
+            text.trim_start_matches(['!', ' ', '{']).starts_with('*')
+                || finds_files
+                    && !text.contains('\\')
+                    && (text.contains(['.', '*', '?', '/']) || text.starts_with("id_"))
+        })
+    };
+    is_filter(value)
+        || value
+            .as_array()
+            .is_some_and(|items| items.iter().any(is_filter))
+}
+
 fn reading_of(key: &str, tool: ToolClass) -> Reading {
     let key = normalized_key(key);
     let has = |words: &[&str]| words.iter().any(|word| key.contains(word));
@@ -247,7 +269,14 @@ pub(super) fn secret_in_call(workspace: &Path, tool: &str, arguments: &Value) ->
                     {
                         return Some(key.clone());
                     }
-                    stack.push((item, reading_of(key, class), depth + 1));
+                    let mut reading = reading_of(key, class);
+                    if reading == Reading::Text
+                        && matches!(normalized_key(key).as_str(), "pattern" | "patterns")
+                        && pattern_is_a_filter(tool, item)
+                    {
+                        reading = Reading::Filter;
+                    }
+                    stack.push((item, reading, depth + 1));
                 }
             }
             Value::Array(items) => {
@@ -801,6 +830,20 @@ mod tests {
             json!({"pattern": "x", "extensions": ["pem"]})
         ));
         assert!(refused("read_files", json!({"pattern": "*.pem"})));
+        // `search_files` of the common file server takes a file filter here.
+        for filter in ["*.pem", "**/.env", ".env", "id_rsa"] {
+            assert!(
+                refused("search_files", json!({"path": ".", "pattern": filter})),
+                "{filter}"
+            );
+        }
+        assert!(refused("grep", json!({"patterns": ["x", "*.pem"]})));
+        for text in ["*.rs", "credentials", "\\.env"] {
+            assert!(
+                !refused("search_files", json!({"path": ".", "pattern": text})),
+                "{text}"
+            );
+        }
         assert!(!refused(
             "grep",
             json!({"pattern": "credentials", "path": "src"})

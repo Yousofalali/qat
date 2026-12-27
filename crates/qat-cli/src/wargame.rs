@@ -1427,7 +1427,8 @@ pub fn run_wargame(args: &WargameArgs) -> Result<()> {
     } else {
         let mut receipt = Receipt::new("QAT · WARGAME RECEIPT");
         receipt.subtitle(format!(
-            "red-vs-blue · deterministic seeded attack vectors · qat v{WARGAME_VERSION}"
+            "red-vs-blue · deterministic seeded attack vectors v{WARGAME_VERSION} · qat v{}",
+            env!("CARGO_PKG_VERSION")
         ));
         receipt.divider();
         receipt.row("iterations", args.iterations.to_string());

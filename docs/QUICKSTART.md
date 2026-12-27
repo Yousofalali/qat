@@ -1,6 +1,6 @@
 # Quickstart — from zero to a verified `.qat-proof`
 
-**QAT v2.5.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
+**QAT v2.5.1 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
 
 This walkthrough uses only commands that exist in the `qat` binary. It proves one
 thing end to end: a small signed evidence chain, a deterministic replay, a portable
@@ -13,7 +13,7 @@ a target — that is the point; the evidence path works on its own.
 ## 0. Get `qat`
 
 **Install (Windows):** follow [INSTALL.md](INSTALL.md) — one of
-`qat-v2.5.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
+`qat-v2.5.1-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
 The install adds the CLI and the HUD. Verify the download against `SHA256SUMS.txt`
 first ([INSTALL.md §Verify a download by hand](INSTALL.md#verify-a-download-by-hand)).
 
@@ -107,8 +107,7 @@ qat ledger append --kind vulnerability --label "hypothesis: auth bypass" `
 ```
 
 The first command appends an `observed` node. The last appends an **inference** — the
-class is part of the record and cannot be omitted (the CLI defaults to `observed`, so
-be explicit). `--parent` accepts a full id or a unique prefix; the parent DAG is
+class is part of the record and cannot be omitted; without `--evidence` nothing is written. `--parent` accepts a full id or a unique prefix; the parent DAG is
 checked by verification.
 
 Check the chain:

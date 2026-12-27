@@ -527,6 +527,7 @@ try {
 
         $sourceCommit = $null
         $sourceDirty = $true
+        $sourceChanges = @()
         try {
             # Do not pipe a native command into Select-Object -First: stopping the
             # pipeline early can leave $LASTEXITCODE = -1 in Windows PowerShell 5.1.
@@ -537,7 +538,9 @@ try {
                 if ($candidateCommit -match '^[0-9a-f]{40}$') {
                     $sourceCommit = $candidateCommit
                     $statusLines = @(& git -C $RepoRoot status --porcelain 2>$null)
-                    $sourceDirty = (@($statusLines | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0)
+                    $sourceChanges = @($statusLines | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { ([string]$_).Trim() })
+                    $sourceDirty = ($sourceChanges.Count -gt 0)
+                    foreach ($change in $sourceChanges) { Write-Host "source differs from the commit: $change" }
                 }
             }
         } catch { Write-Verbose "git metadata unavailable: $($_.Exception.Message)" }
@@ -562,6 +565,7 @@ try {
             built_utc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
             source_commit = $sourceCommit
             source_dirty = [bool]$sourceDirty
+            source_changes = [string[]]$sourceChanges
             zword = $zwordInfo
             files = $fileRecords
             notice_gaps = $noticeGaps

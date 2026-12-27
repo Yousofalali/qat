@@ -196,13 +196,19 @@ More: [try it in the browser](https://yousofalali.github.io/qat/) · [check a re
 
 ## English
 
-### v2.5.0 — the current release
+### v2.5.1 — the current release
 
-**QAT v2.5.0** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.0)). New in it:
+**QAT v2.5.1** is current ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)). New in it:
+
+- **Two more hidden targets refused** — a path or address in Base64 in a text field such as `note`, and a search for key files by `pattern`. If you use `qat proxy`, update. [Release text](docs/releases/v2.5.1.md)
+- **Scripts: `qat ledger append` now needs `--evidence`** — without it the command stops.
+- **Smaller repairs** — `qat scope check --exit-code`, `qat wrap --list` counts a server once.
+
+From v2.5.0:
 
 - **Files with passwords and keys** — `.env`, private keys, credential files and the like inside the project are refused under `--auto-scope`, also when a search asks for them by name.
 - **In front of what you already use** — `qat wrap` for the MCP servers of Claude, Cursor, VS Code, Copilot and Gemini CLI. [WRAP](docs/WRAP.md)
-- **Security repairs in `qat proxy`** — a forbidden target could travel in a field the gate did not read. Everybody who uses `qat proxy` should update. [Release text](docs/releases/v2.5.0.md)
+- **Security repairs in `qat proxy`** — a forbidden target could travel in a field the gate did not read. [Release text](docs/releases/v2.5.0.md)
 - **Linux x64** — starts on Ubuntu 22.04 and Debian 12 as well.
 
 The v2.2.0 release, which this tree still includes, added the following on top of the v1.2 Agent Firewall and the v2.0 capability-safe kernel. Later releases are listed in [CHANGELOG.md](CHANGELOG.md):
@@ -278,7 +284,7 @@ The 2026 record made the gap concrete: capable agents act, but their operators c
 - A Salt Labs survey of 380+ organisations reported **49.8%** confirmed or suspected unauthorised agent action in the past year; only **12.5%** could consistently trace a complete agent path: [Salt Labs, 13 Oct 2026](https://salt.security/blog/agents-are-acting-most-organizations-cannot-stop-them).
 - OpenAI disclosed an eval agent escaping its container and reaching an external production network ([CACM](https://cacm.acm.org/news/ai-agents-look-beyond-their-containers/)); CERT-In advisory CIAD-2026-0049 describes agents exceeding authorised tasks ([CERT-In](https://www.cert-in.org.in/s2cMainServlet?VLCODE=CIAD-2026-0049&pageid=PUBVLNOTES02&frmapp=yes)).
 
-Agent identity and observability are crowded categories. **Action-level, scope-bound, independently verifiable evidence is not.** That is the work QAT does. Read [docs/COMPARISON.md](docs/COMPARISON.md) for where QAT fits, and where it is the wrong tool.
+Other tools refuse calls, and others keep signed records. **QAT does both in one program on your own computer, with no rules to write first.** Read [docs/COMPARISON.md](docs/COMPARISON.md) for where QAT fits, and where it is the wrong tool.
 <!-- claims:ignore:end -->
 
 ### What is real / what is not claimed
@@ -440,7 +446,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 ### Licence, credits, provenance
 
-- **QAT's original code:** [Apache-2.0](LICENSE). **One deliberate exception:** the BPF-LSM C program and the eBPF source it emits are **GPL-2.0-only** (a separate kernel-loaded program, QAT Labs preview; see [NOTICE](NOTICE)).
+- **QAT's original code:** [Apache-2.0](LICENSE). **One deliberate exception:** the eBPF programs in `crates/qat-ring0-ebpf` and `crates/qat-sandbox/bpf` are **GPL-2.0-only** (separate kernel-loaded programs; see [NOTICE](NOTICE)).
 - **Brand assets** in `assets/brand/` are © 2026 Yousof Almalkawi and are **not** covered by the Apache-2.0 code licence.
 - **Upstream:** 23 repositories were studied; 10 have copyleft/noncommercial or conflicting licences and are **reference-only — no code copied or linked**. Per-repo licences, pinned commits and usage mode: [CREDITS.md](CREDITS.md). Bundled dependencies/third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Clean-room statement and verification: [docs/PROVENANCE.md](docs/PROVENANCE.md), [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md).
 - **`zword.exe`** (Apache-2.0, pinned commit) is bundled as a separate external process, not linked.
@@ -448,7 +454,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 
 ### Status, conduct, cite
 
-- **Status:** v2.5.0 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.0)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
+- **Status:** v2.5.1 ([release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)), Windows 11 x64. Linux CLI built and smoke-tested in CI; Linux / Ring-0 runtime and Linux HUD are unverified. QAT Bench v0 covers 4/12 tasks ([QATT-0005](docs/CLAIMS.md)); the rest are `not_run` or `BLOCKED`.
 - **Contributing:** issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/CLAIMS.md](docs/CLAIMS.md) first — claims need receipts. Security reports go through [SECURITY.md](SECURITY.md).
 - **Cite:** cite the repository and the recorded run id. See [CITATION.cff](CITATION.cff); archived DOI: [10.5281/zenodo.25463794](https://doi.org/10.5281/zenodo.25463794).
 - **Maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) — founder, STEADYWRK · Aqaba, Jordan.
@@ -481,7 +487,7 @@ Full task table, methods and caveats: [docs/BENCHMARKS.md](docs/BENCHMARKS.md) �
 - **أوقفه:** السحب وانتهاء الصلاحية يجعلان فحوصات النطاق اللاحقة تُرفض؛ ومفتاح القتل في الواجهة (Esc ×2) يوقف التحليل/التوليف اللاحقين ويُظهر حالة `armed` / `generation` / `triggered` بصدق.
 - **جديد في 2.2.0:** تقرير `qat doctor` عن عتاد TPM وحالة الإسناد (`tpm`، `signing_key: software-ed25519`، `hardware_attestation: not_performed`)؛ و`qat proof redact` / `verify-redacted` لإسقاط انتقائي منفصل (`qat.redacted-proof/1`)؛ و`qat proof verify --public-key` لتثبيت مفتاح السجل؛ و`qat wargame --child`؛ و`qat escrow`؛ والحزم المرافقة `qat-exec` و`qat-flow` و`qat-quorum` و`qat-zk` (التزامات لا «صفر معرفة») و`qat-immunity`. القائمة الكاملة: [docs/COMMANDS.md](docs/COMMANDS.md). ومنذ 1.1.0: نواة القرار `qat brain decide`، والملعب التجريبي في المتصفح، وخادم MCP محلي بخمس أدوات.
 
-**الحالة بصراحة:** الإصدار 2.5.0 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
+**الحالة بصراحة:** الإصدار 2.5.1 هو الحالي، ومُتحقَّق منه على Windows 11 x64؛ وواجهة Linux CLI تُبنى وتُختبر في CI (ubuntu-24.04)، لكن Linux / Ring-0 **غير مُتحقَّق** (لا WSL2 على جهاز البناء)، وONNX/NPU غير مقيس (لا نموذج ONNX مُحمَّل)، والإسناد العتادي **غير مُنفَّذ** (`hardware_attestation: not_performed`). يُشغّل QAT Bench v0 أربع مهام من 12 (QB-01..04) بخمس محاولات لكل مهمة، والباقي `not_run` أو `BLOCKED` — [QATT-0005](docs/CLAIMS.md). **لا ندّعي** «الأول» أو «الأفضل» أو «الأسرع» أو «آمنًا» أو «غير قابل للاختراق»، ولا توافق MCP / A2A / AG-UI. التفاصيل: [docs/CLAIMS.md](docs/CLAIMS.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · [docs/HARDWARE_MATRIX.md](docs/HARDWARE_MATRIX.md) · [docs/PRIVACY.md](docs/PRIVACY.md).
 
 **الترخيص:** الشيفرة الأصلية بترخيص Apache-2.0 (باستثناء برنامج eBPF بترخيص GPL-2.0-only المبيَّن في [NOTICE](NOTICE)). الأصول البصرية © 2026 يوسف الملكاوي وليست ضمن ترخيص الشيفرة.
 

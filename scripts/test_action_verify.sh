@@ -11,7 +11,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 export QAT_HOME="$tmp/home"
 mkdir -p "$QAT_HOME"
-"$qat" ledger append --kind skill-artifact --label action-test --json >/dev/null
+"$qat" ledger append --kind skill-artifact --label action-test --evidence observed --json >/dev/null
 "$qat" replay --proof "$tmp/session.qat-proof" >/dev/null
 key="$("$qat" proof verify "$tmp/session.qat-proof" | python3 -c 'import json,sys; print(json.load(sys.stdin)["ledger_public_key"])')"
 "$qat" proof verify "$tmp/session.qat-proof" --public-key "$key" >/dev/null
@@ -21,7 +21,7 @@ if "$qat" proof verify "$tmp/session.qat-proof" --public-key "$(printf '0%.0s' {
 fi
 grep -q 'public-key' "$root/action.yml"
 grep -q 'public-key is blank' "$root/action.yml"
-grep -q 'v2.5.0' "$root/action.yml"
+grep -q 'v2.5.1' "$root/action.yml"
 grep -q 'receipt-path' "$root/action.yml"
 grep -q 'Yousof Al-Ali Al-Malkawi' "$root/action.yml"
 blank="$(printf '   ' | tr -d '[:space:]')"

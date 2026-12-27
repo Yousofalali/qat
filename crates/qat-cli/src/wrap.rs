@@ -1362,13 +1362,29 @@ fn strip_trailing_commas(input: &str) -> String {
     String::from_utf8(out).expect("strip_trailing_commas copies UTF-8 bytes")
 }
 
+/// Two clients can read the same settings file; its servers count once.
+fn server_count(servers: &[FoundServer]) -> String {
+    let distinct = servers
+        .iter()
+        .map(|server| (&server.path, &server.scope, &server.name))
+        .collect::<std::collections::BTreeSet<_>>()
+        .len();
+    if distinct == servers.len() {
+        return format!("{distinct} MCP server(s)");
+    }
+    format!(
+        "{distinct} MCP server(s), listed {} times because several clients read the same file",
+        servers.len()
+    )
+}
+
 fn print_report(report: &WrapReport) {
     match report.action.as_str() {
         "list" => {
             if report.servers.is_empty() {
                 println!("qat wrap: no MCP servers found in the known client configuration files.");
             } else {
-                println!("qat wrap: {} MCP server(s)", report.servers.len());
+                println!("qat wrap: {}", server_count(&report.servers));
                 for server in &report.servers {
                     let detail = server
                         .command
@@ -2023,6 +2039,13 @@ mod tests {
         let report = execute_wrap(&args).expect("list");
         assert_eq!(report.action, "list");
         assert_eq!(report.servers.len(), 1);
+        assert_eq!(server_count(&report.servers), "1 MCP server(s)");
+        let mut twice = report.servers.clone();
+        twice.push(FoundServer {
+            client: "another".to_string(),
+            ..twice[0].clone()
+        });
+        assert!(server_count(&twice).starts_with("1 MCP server(s), listed 2 times"));
         assert_eq!(fs::read_to_string(&desktop).unwrap(), original);
         let _ = fs::remove_dir_all(&root);
     }

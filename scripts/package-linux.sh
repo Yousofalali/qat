@@ -216,6 +216,13 @@ if [ -n "$COMMIT" ] && [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/nul
 else
     SOURCE_DIRTY_JSON="false"
 fi
+SOURCE_CHANGES=()
+if [ "$SOURCE_DIRTY_JSON" = "true" ]; then
+    while IFS= read -r change; do
+        SOURCE_CHANGES+=("$change")
+        printf 'source differs from the commit: %s\n' "$change"
+    done < <(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)
+fi
 
 if [ "$ZWORD_BUNDLED" -eq 1 ]; then
     ZWORD_JSON="{\"bundled\": true, \"binary\": \"tools/zword\", \"license\": \"Apache-2.0\", \"license_file\": \"tools/zword.LICENSE\", \"version\": \"$(json_escape "$ZW_VERSION")\", \"tag\": \"$(json_escape "$ZW_TAG")\", \"tag_commit\": \"$(json_escape "$ZW_TAG_COMMIT")\", \"archive_sha256\": \"$(json_escape "$ZW_ARCHIVE_SHA")\"}"
@@ -240,6 +247,7 @@ MANIFEST_TMP="$STAGE/.manifest.json.tmp"
     printf '  "built_utc": "%s",\n' "$BUILT_UTC"
     printf '  "source_commit": %s,\n' "$SOURCE_COMMIT_JSON"
     printf '  "source_dirty": %s,\n' "$SOURCE_DIRTY_JSON"
+    printf '  "source_changes": %s,\n' "$(json_string_array "${SOURCE_CHANGES[@]+"${SOURCE_CHANGES[@]}"}")"
     printf '  "zword": %s,\n' "$ZWORD_JSON"
     printf '  "files": [\n'
     FIRST=1

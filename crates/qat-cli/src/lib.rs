@@ -301,6 +301,9 @@ pub enum ScopeCommands {
         /// Emit machine-readable JSON.
         #[arg(long)]
         json: bool,
+        /// End with code 3 on DENY, for scripts. Without it a denial ends with 0.
+        #[arg(long)]
+        exit_code: bool,
     },
 }
 
@@ -369,8 +372,8 @@ pub enum LedgerCommands {
         /// Human-readable node label.
         #[arg(long)]
         label: String,
-        /// Evidence class: observed or inferred.
-        #[arg(long, default_value = "observed")]
+        /// Evidence class: observed or inferred. Must be named; nothing is assumed.
+        #[arg(long)]
         evidence: String,
         /// Attribute in key=value form; value is parsed as JSON when valid. Repeatable.
         #[arg(long = "attribute")]
@@ -1388,6 +1391,7 @@ pub fn run(cli: Cli) -> Result<()> {
                     operation,
                     target,
                     json,
+                    exit_code,
                 } => {
                     let parsed =
                         parse_scope_target(&target).map_err(|error| anyhow!(error.to_string()))?;
@@ -1410,6 +1414,11 @@ pub fn run(cli: Cli) -> Result<()> {
                             "DENY  {}",
                             report["denied"]["reason"].as_str().unwrap_or("denied")
                         );
+                    }
+                    if exit_code && report["allowed"] != true {
+                        use std::io::Write as _;
+                        std::io::stdout().flush()?;
+                        std::process::exit(3);
                     }
                 }
             }

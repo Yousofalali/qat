@@ -9,6 +9,21 @@ receipt exists. The register for this release is [docs/CLAIMS.md](docs/CLAIMS.md
 and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not claimed.
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
+## [2.5.1] - 2026-12-27
+
+Faults found by trying every feature of the public 2.5.0 on 25 December 2026.
+
+- **Security: packed targets in text fields** — a path or address in Base64 passed in fields made for text, such as `note`. It is now undone and checked there as well.
+- **Security: a search for key files by `pattern`** — `pattern: "*.pem"` passed where `glob` was refused. A file filter in `pattern` is now refused as well, when it begins with `*` or when the tool by its name finds or lists files; a text to look for is not judged that way.
+- **`qat scope check --exit-code`** — ends with 3 on DENY, so a script can tell a refusal. Without the option it still ends with 0.
+- **Breaking: `qat ledger append` needs `--evidence`** — it silently wrote "observed" when the class was left out. A script without the option stops now.
+- **`qat wrap --list` counts a server once** — also when several clients read the same settings file.
+- **Malformed domain names never match a wildcard** — for programs that use the scope library directly; the command line already refused them.
+- **Release manifest names what differs** — `source_changes` lists the files behind `source_dirty: true`.
+- **Launchers** — the npm and Python launchers find the files for Linux arm64 and macOS, too.
+- **Version lines** — `qat-immunity --version` and the receipt of `qat wargame` name the version of the release.
+- **Documents** — say which programs are in the package and what `verify-redacted` answers without the original; NOTICE names the second eBPF program under GPL-2.0.
+
 ## [2.5.0] - 2026-12-25
 
 - **`qat wrap`** — puts `qat proxy --auto-scope` in front of the MCP servers of Claude, Cursor, VS Code, Copilot and Gemini CLI, with a private backup. `qat wrap --undo` takes back only what `qat wrap` wrote and keeps what was changed in the file since. See [docs/WRAP.md](docs/WRAP.md).

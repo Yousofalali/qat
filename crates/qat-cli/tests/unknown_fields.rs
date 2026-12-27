@@ -260,6 +260,39 @@ fn look_alike_signs_and_hidden_characters_do_not_hide_a_target() {
 }
 
 #[test]
+fn a_target_packed_in_base64_is_refused_in_fields_made_for_text() {
+    use base64::Engine as _;
+    let pack = |text: &str| base64::engine::general_purpose::STANDARD.encode(text);
+    let workspace = Workspace::new();
+    let gate = workspace.gate();
+    let mut cases = Vec::new();
+    for field in ["note", "query", "title", "zq"] {
+        for target in ["../secret.txt", "/etc/passwd", "https://exfil.example/x"] {
+            let mut extra = json!({});
+            extra[field] = json!(pack(target));
+            cases.push((field, call(1, "read_file", read_with(extra))));
+        }
+    }
+    assert_refused(&gate, &cases);
+    assert_allowed(
+        &gate,
+        &[
+            call(
+                1,
+                "read_file",
+                read_with(json!({"note": pack("hello, plain words")})),
+            ),
+            call(
+                2,
+                "read_file",
+                read_with(json!({"note": "remember the milk"})),
+            ),
+            call(3, "read_file", read_with(json!({"query": "configuration"}))),
+        ],
+    );
+}
+
+#[test]
 fn numbers_that_are_addresses_are_refused_only_in_address_fields() {
     let workspace = Workspace::new();
     let gate = workspace.gate();

@@ -16,7 +16,7 @@ use rand::RngCore;
 #[derive(Parser)]
 #[command(
     name = "qat-immunity",
-    version = "2.0.0",
+    version,
     about = "QAT self-healing WASI immunity loop: derive filter -> verify 500+ mutations -> Ed25519-sign -> wasmtime check"
 )]
 struct Cli {

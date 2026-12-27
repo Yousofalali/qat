@@ -1,6 +1,6 @@
 # Canonical Dockerfile lives at the repository root so `docker build .` works.
 # This copy stays here for the documented packaging path:
-#   docker build --platform linux/amd64 -f packaging/docker/Dockerfile -t qat:2.5.0 .
+#   docker build --platform linux/amd64 -f packaging/docker/Dockerfile -t qat:2.5.1 .
 #
 # Keep this file identical to ../../Dockerfile.
 
@@ -8,12 +8,12 @@
 # checks SHA-256 against CHECKSUMS.txt (or SHA256SUMS.txt) from the same release.
 #
 # Build from the repository root:
-#   docker build -t qat:2.5.0 .
-#   docker build --platform linux/amd64 -t qat:2.5.0 .
-#   docker build --platform linux/arm64 -t qat:2.5.0 .
+#   docker build -t qat:2.5.1 .
+#   docker build --platform linux/amd64 -t qat:2.5.1 .
+#   docker build --platform linux/arm64 -t qat:2.5.1 .
 #
 # Local tarball (no GitHub download):
-#   docker build --build-arg QAT_LOCAL_ARCHIVE=dist/qat-v2.5.0-linux-x64.tar.gz -t qat:local .
+#   docker build --build-arg QAT_LOCAL_ARCHIVE=dist/qat-v2.5.1-linux-x64.tar.gz -t qat:local .
 #
 # This image is the CLI only. It does not include the Flutter HUD.
 # The published Linux binary currently requires glibc 2.39+, so the runtime
@@ -21,8 +21,8 @@
 
 FROM ubuntu:24.04
 
-ARG QAT_VERSION=2.5.0
-ARG QAT_SHA256=c189febd632225640b96784480042c8e6f873b62b7355c907547c51762f0adf3
+ARG QAT_VERSION=2.5.1
+ARG QAT_SHA256=67c650239abf3fc97415cf712d3de375256a7760c9d923fe839ef63e2496b339
 ARG QAT_LOCAL_ARCHIVE=
 ARG TARGETARCH
 
