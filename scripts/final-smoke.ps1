@@ -94,8 +94,8 @@ try {
     Record-Step "scope" $true ("default-deny -> mint {0} -> allow localhost -> deny outside" -f $token.id)
 
     # 3. Signed ledger + verify ----------------------------------------------
-    $n1 = (Invoke-Capture "03-ledger-host" @("ledger", "append", "--kind", "host", "--label", "final-smoke host", "--attribute", "os=windows", "--attribute", "smoke=true", "--json")).Stdout | ConvertFrom-Json
-    $n2 = (Invoke-Capture "03-ledger-service" @("ledger", "append", "--kind", "service", "--label", "final-smoke loopback", "--attribute", "port=8443", "--parent", $n1.id, "--json")).Stdout | ConvertFrom-Json
+    $n1 = (Invoke-Capture "03-ledger-host" @("ledger", "append", "--kind", "host", "--label", "final-smoke host", "--evidence", "observed", "--attribute", "os=windows", "--attribute", "smoke=true", "--json")).Stdout | ConvertFrom-Json
+    $n2 = (Invoke-Capture "03-ledger-service" @("ledger", "append", "--kind", "service", "--label", "final-smoke loopback", "--evidence", "observed", "--attribute", "port=8443", "--parent", $n1.id, "--json")).Stdout | ConvertFrom-Json
     $n3 = (Invoke-Capture "03-ledger-inferred" @("ledger", "append", "--kind", "operator-decision", "--label", "approve recon", "--evidence", "observed", "--attribute", "decision=approve", "--json")).Stdout | ConvertFrom-Json
     $verify = (Invoke-Capture "03-ledger-verify" @("ledger", "verify", "--json")).Stdout | ConvertFrom-Json
     if (-not $verify.valid -or $verify.records -ne 3) { throw "ledger verify did not return 3 valid records" }

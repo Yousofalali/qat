@@ -1,6 +1,6 @@
 # Threat model
 
-**QAT v2.2.0 · 2026-12-20 · a self-assessment, not an audit** (core written for the v1.0.0 launch; v2.x rows updated where marked)
+**QAT v2.2.0 · 2026-12-20 · a self-assessment, not an audit** (core written for the v1.0.0 launch; v2.x rows updated where marked; not yet gone through again for 2.5)
 
 This document states what QAT is trying to protect, what it assumes, what it does
 about each threat, what was actually tested, and what remains open. It is written by

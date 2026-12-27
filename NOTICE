@@ -16,10 +16,11 @@ The Apache License 2.0 applies to QAT's original contributions. It does not
 relicense any third-party component. Third-party licences and attributions
 are recorded in THIRD_PARTY_NOTICES.md and CREDITS.md.
 
-ONE DELIBERATE EXCEPTION TO APACHE-2.0: the BPF-LSM C program at
-crates/qat-ring0-ebpf/bpf/qat_lsm.bpf.c and the eBPF source emitted by
-crates/qat-ring0-ebpf/src/codegen.rs are licensed GPL-2.0-only. That eBPF
-program is a separate kernel-loaded program, is not linked into the
+ONE DELIBERATE EXCEPTION TO APACHE-2.0, THE eBPF PROGRAMS: the BPF-LSM C
+program at crates/qat-ring0-ebpf/bpf/qat_lsm.bpf.c, the eBPF source emitted by
+crates/qat-ring0-ebpf/src/codegen.rs, and the sandbox programs at
+crates/qat-sandbox/bpf/qat_sandbox.bpf.c are licensed GPL-2.0-only. That
+ring-0 program is a separate kernel-loaded program, is not linked into the
 Apache-2.0 Rust host or the user-space QAT binaries, and is a QAT Labs
 preview rather than part of the launch core. The Rust host and compiler
 (`qat-ring0-ebpf` Rust sources) remain Apache-2.0. The GPL-2.0-only text

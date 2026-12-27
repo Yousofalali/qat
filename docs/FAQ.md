@@ -277,7 +277,7 @@ replaced by salted BLAKE3 commitments with optional openings. The original stays
 untouched and its Ed25519 signature covers the original only — the projection itself
 is not signed, and low-entropy hidden values can still be guessed because salts and
 commitments are public. Verify it with `qat proof verify-redacted <projection>
---original <proof>`; without the original the result is only `self-consistent-only`.
+--original <proof>`; without the original and `--public-key` the answer is `rejected`.
 There is no automatic redaction, DLP, retention or encryption. See
 [PRIVACY.md](PRIVACY.md) for the exact guarantees and non-guarantees.
 

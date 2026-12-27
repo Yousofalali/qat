@@ -1,12 +1,12 @@
 # Release engineering — QAT 1.0.0
 
-> **v2.5.0 note (2026-12-25):** This page records the **v1.0.0** release-engineering
-> baseline (build host, hashes, sizes, pipeline). The current release is **v2.5.0**;
+> **v2.5.1 note (2026-12-27):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v2.5.1**;
 > its assets are published on the
-> [v2.5.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.5.0)
-> (`qat-v2.5.0-windows-x64-setup.exe`, `qat-v2.5.0-windows-x64.zip`,
-> `qat-v2.5.0-linux-x64.tar.gz`, `qat-v2.5.0-linux-x64.AppImage`,
-> `qat_2.5.0_amd64.deb`, `qat-2.5.0.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
+> [v2.5.1 release](https://github.com/Yousofalali/qat/releases/tag/v2.5.1)
+> (`qat-v2.5.1-windows-x64-setup.exe`, `qat-v2.5.1-windows-x64.zip`,
+> `qat-v2.5.1-linux-x64.tar.gz`, `qat-v2.5.1-linux-x64.AppImage`,
+> `qat_2.5.1_amd64.deb`, `qat-2.5.1.cdx.json`, `SHA256SUMS.txt`). Treat the v1.0.0
 > hashes and sizes below as that recorded build only, not as current downloads.
 
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)

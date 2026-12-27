@@ -685,7 +685,8 @@ impl Walker<'_> {
         if let Some(text) = without_entities(text) {
             self.wrapped(label, &text)?;
         }
-        if matches!(role, Role::Open | Role::Target { .. }) {
+        // Fields made for text (`note`, `query`) can carry a packed target too.
+        if role != Role::Outer {
             if let Some(text) = from_base64(text.trim()) {
                 self.wrapped(label, &text)?;
             }
