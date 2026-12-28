@@ -1,6 +1,8 @@
 name: wasm Linux artifact
 
 on:
+  push:
+    branches: [feat/ati]
   workflow_dispatch:
 
 permissions:
