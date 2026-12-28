@@ -1,6 +1,8 @@
 # Exact-call approval binding (draft profile)
 
-> **DESIGN DRAFT — NOT SHIPPED.** Nothing in this document is implemented, exposed by a CLI flag, or verified in code. It is a v3.1 design proposal for the roadmap item “Exact-call approvals and idempotency” (`ROADMAP.md`, P1, status *Planned · not claimed*). No compatibility, conformance, audit, or hardware-attestation claim is made.
+> **DESIGN DRAFT — NOT SHIPPED.** Nothing in this document is exposed by a CLI flag or wired into a receipt. It is a v3.1 design proposal for the roadmap item “Exact-call approvals and idempotency” (`ROADMAP.md`, P1, status *Planned · not claimed*). No compatibility, conformance, audit, or hardware-attestation claim is made.
+>
+> **Experimental companion prototype (not this wire profile).** [`crates/qat-approval/`](../crates/qat-approval/README.md) is a compile-tested library that exercises the same threat model (canonical action envelope, domain-separated digest, signed single-use ticket, expiry, nonce, replay registry). It deliberately uses its own `qat-approval.*` schemas and length-prefixed binary canonical grammar; it is **not** a JCS/WebAuthn implementation of this draft and is not wire-compatible with `qat-exact-call.*`. It is not integrated into the CLI, gateway, ledger or release receipts. This document remains the target profile for any future shipped claim.
 
 **Working schema names (proposed):** `qat-exact-call.envelope/1`, `qat-exact-call.approval/1`, `qat-exact-call.binding/1`.
 **Baseline inspected:** commit `033dcba`, `docs/AUTH_BINDING.md`, `docs/ATTESTATION_BINDING.md`, `docs/EAT_ATTESTATION.md`, `docs/ORACLE.md`, and the current `qat-oracle`, `qat-scope`, `qat-attest`, and `qat-aegis` sources.

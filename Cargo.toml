@@ -36,6 +36,7 @@ members = [
     "crates/qat-provenance",
     "crates/qat-attest",
     "crates/qat-passport",
+    "crates/qat-approval",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
