@@ -30,6 +30,15 @@ server; both blocked calls receive JSON-RPC `-32001` before reaching the child;
 stdio policy-gate path and signed ledger, not approval-evidence dispatch inside
 the proxy (the approval bridge remains a separate Aegis path).
 
+`mcp_manifest_pin.py` is an experimental MCP stdio middleware for tool-manifest
+pinning / rug-pull detection. It hashes the server's `tools/list` array in a
+canonical form, optionally pins it on first use (TOFU), and verifies every
+later list against that pin. A changed manifest is blocked before reaching the
+client with JSON-RPC `-32010` and expected/observed SHA-256 + tool names;
+`tools/call` is refused until a manifest has been verified in that session.
+Pin file and JSONL log are local files; this does not defend against a local
+process that can modify the pin file, and it is not a general MCP gateway.
+
 ```powershell
 python tools\qat-gateway\approval_dispatch.py `
   --qat-bin .\target\debug\qat.exe `
@@ -47,8 +56,10 @@ Properties:
 - No browser registration ceremony, live target-state observation, network/remote-effect adapter, rollback for remote effects, or production hardening. Experimental; not independently audited.
 - The remote-effect bridge accepts only adapter-local settled evidence; its observer independence is still simulated in-process by the loopback mock, storage is local, and the Aegis receipt covers a local no-op binding transaction, not the remote effect itself.
 - Post-seal timestamping is optional and separate; unanchored receipts remain valid-but-unanchored, and the narrow verifier still lacks revocation, general RFC 5280 validation and independent clock/transparency-witness semantics.
+- Manifest pinning is TOFU by default and local-file pinned; it detects manifest drift between runs, not compromised local storage or malicious in-process code.
 
 Tests: `python -m unittest discover -s tools\qat-gateway\tests -v`
-(16 tests: 4 approval dispatch + 6 remote-effect binding + 5 post-seal
-timestamp + 1 real stdio MCP proxy integration test; the compiled `qat`
-binary is required for the MCP test and is auto-skipped when absent).
+(19 tests: 4 approval dispatch + 6 remote-effect binding + 5 post-seal
+timestamp + 1 real stdio MCP proxy integration + 3 manifest-pin/rug-pull
+tests; the compiled `qat` binary is required for the proxy test and is
+auto-skipped when absent).
