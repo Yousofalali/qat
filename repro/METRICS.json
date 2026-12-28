@@ -1,6 +1,6 @@
 {
   "schema": "qat-repro.scorecard/1",
-  "generated_at_utc": "2026-12-28T05:54:29Z",
+  "generated_at_utc": "2026-12-28T06:07:51Z",
   "sources": {
     "results": "repro\\RESULTS.json",
     "checked_in_ati_ship_report": "tools\\qat-ati\\SHIP_REPORT.json",
@@ -12,94 +12,65 @@
       "baseline": "feat/ati base commit 5a4f039 before repro/ kit",
       "python_independent_checks": 0,
       "python_tamper_rejections": 0,
-      "first_party_ati_assertions_checked_in": 169,
+      "first_party_ati_assertions_checked_in": 392,
       "first_party_ati_adversarial_attacks_checked_in": 192,
       "first_party_ati_attacks_escaped_checked_in": 0,
       "recorded_cargo_test_evidence_passed": 65
     },
     "after": {
       "results_verdict": "PASS",
-      "checks_total": 86,
-      "passed": 83,
+      "checks_total": 170,
+      "passed": 166,
       "failed": 0,
-      "skipped": 3,
-      "independent_checks_total": 86,
-      "independent_checks_executed": 83,
+      "skipped": 4,
+      "independent_checks_total": 170,
+      "independent_checks_executed": 166,
       "tamper_rejections": 17,
       "tamper_total": 17,
       "verifier_self_tests_passed": 30,
       "first_party_rust_crosscheck_agreed": 2,
       "first_party_rust_crosscheck_total": 2,
-      "first_party_ati_assertions_fresh_run": 164,
+      "first_party_ati_assertions_fresh_run": 392,
       "first_party_ati_adversarial_attacks_fresh_run": 192,
       "first_party_ati_suites_failing_fresh_run": 0,
-      "pending_optional_fixture_sections": [
-        {
-          "section": "eat_cwt_fixtures_independent",
-          "reason": "SKIPPED: no EAT/CWT fixture found under repro/fixtures/eat/ or crates/qat-attest/ (awaiting feat/ati-eat merge or fixtures)"
-        },
-        {
-          "section": "passport_fixtures_independent",
-          "reason": "SKIPPED: no passport/disclosure/presentation fixture found under repro/fixtures/passport/ or crates/qat-passport/ (awaiting feat/ati-zk merge or fixtures)"
-        },
-        {
-          "section": "vm_receipts_independent",
-          "reason": "SKIPPED: no qat-vm receipt found under tools/qat-vm/evidence/ or repro/fixtures/vm/ (awaiting feat/ati-vm merge or fixtures)"
-        }
-      ]
+      "pending_optional_fixture_sections": []
     },
     "next": {
-      "pending_fixture_sections": [
-        {
-          "section": "eat_cwt_fixtures_independent",
-          "reason": "SKIPPED: no EAT/CWT fixture found under repro/fixtures/eat/ or crates/qat-attest/ (awaiting feat/ati-eat merge or fixtures)"
-        },
-        {
-          "section": "passport_fixtures_independent",
-          "reason": "SKIPPED: no passport/disclosure/presentation fixture found under repro/fixtures/passport/ or crates/qat-passport/ (awaiting feat/ati-zk merge or fixtures)"
-        },
-        {
-          "section": "vm_receipts_independent",
-          "reason": "SKIPPED: no qat-vm receipt found under tools/qat-vm/evidence/ or repro/fixtures/vm/ (awaiting feat/ati-vm merge or fixtures)"
-        }
-      ],
+      "pending_fixture_sections": [],
       "integration_steps": [
-        "Lead merges EAT/Passport/VM branches and places small public fixtures under repro/fixtures/eat/, repro/fixtures/passport/, and repro/fixtures/vm/ (or leaves tools/qat-vm/evidence/ in the tree).",
-        "For EAT: provide a qat-attestation-binding/1 JSON (`*.binding.json`) or a manifest/policy.json with pinned trust_key and algorithm next to a token.cbor.",
-        "For Passport: provide full passport or disclosure/presentation JSON plus policy.json with now_unix and optional pins; do not expect Python to verify Bulletproofs.",
-        "For VM: copy receipt.json, adjacent qat-vm-public.pem, and the referenced serial summary file into the same fixture directory.",
-        "Re-run `python repro/verify.py --all` and `python repro/scorecard.py`; require the three SKIPPED sections to turn PASS without any failed checks."
+        "EAT, Passport and VM fixtures are integrated: 24/24 EAT checks, 39/43 Passport checks (4 Bulletproof ZK subchecks remain browser/WASM-only), and 20/20 VM checks passed.",
+        "Run `node tools/qat-ati/test13.mjs` and open docs/passport-zk.html for the independent WASM/Bulletproofs verification path; Python intentionally does not reimplement Ristretto/Bulletproofs.",
+        "Run `python repro/verify.py --all` and `python repro/scorecard.py` after any evidence or fixture change; require zero failed checks.",
+        "Remaining external blockers are non-code: independent human audit/reproduction, hardware TEE quote/endorsement verification, and registry credentials controlled by account owners."
       ],
-      "reconciliation_needed": [
-        "Reconcile tools/qat-ati/SHIP_REPORT.json and README assertion counts with the live run (test2: 29 checked-in vs 24 fresh)."
-      ],
+      "reconciliation_needed": [],
       "no_speedup_claim": true
     }
   },
   "deltas": {
-    "python_independent_checks_added": 86,
-    "python_independent_checks_executed": 83,
+    "python_independent_checks_added": 170,
+    "python_independent_checks_executed": 166,
     "tamper_rejections_added": 17,
     "first_party_rust_crosscheck_agreed": 2,
-    "fresh_minus_checked_in_ati_assertions": -5,
-    "checked_in_plus_fresh_ati_assertions_sum": 333,
+    "fresh_minus_checked_in_ati_assertions": 0,
+    "checked_in_plus_fresh_ati_assertions_sum": 784,
     "note": "No benchmark latency/throughput/speedup metric is computed; counts measure verification coverage and first-party test execution only."
   },
   "first_party_ati": {
     "checked_in": {
       "file": "tools\\qat-ati\\SHIP_REPORT.json",
-      "timestamp": "2026-12-28T05:10:28.976Z",
-      "total_assertions": 169,
+      "timestamp": "2026-12-28T05:58:10.887Z",
+      "total_assertions": 392,
       "adversarial_attacks": 192,
       "suites_failing": 0,
-      "verdict": "ALL GREEN — SHIPPABLE"
+      "verdict": "ALL GREEN — first-party suites passed"
     },
     "fresh_run": {
-      "timestamp": "2026-12-28T05:54:29.486Z",
-      "total_assertions": 164,
+      "timestamp": "2026-12-28T06:07:51.370Z",
+      "total_assertions": 392,
       "adversarial_attacks": 192,
       "suites_failing": 0,
-      "verdict": "ALL GREEN — SHIPPABLE",
+      "verdict": "ALL GREEN — first-party suites passed",
       "exit_code": 0,
       "source_dir": null,
       "isolated_copy": null,
@@ -147,10 +118,18 @@
         "fresh_exit": 0
       },
       {
+        "suite": "test13",
+        "checked_in_assertions": 228,
+        "fresh_assertions": 228,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
         "suite": "test2",
-        "checked_in_assertions": 29,
+        "checked_in_assertions": 24,
         "fresh_assertions": 24,
-        "delta": -5,
+        "delta": 0,
         "checked_in_exit": 0,
         "fresh_exit": 0
       },
@@ -211,27 +190,9 @@
         "fresh_exit": 0
       }
     ],
-    "suite_mismatches": [
-      {
-        "suite": "test2",
-        "checked_in_assertions": 29,
-        "fresh_assertions": 24,
-        "delta": -5,
-        "checked_in_exit": 0,
-        "fresh_exit": 0
-      }
-    ],
+    "suite_mismatches": [],
     "test2_source_assert_calls": 24,
-    "discrepancies": [
-      {
-        "metric": "first_party_ati_total_assertions",
-        "checked_in_value": 169,
-        "fresh_run_value": 164,
-        "delta": -5,
-        "detail": "Fresh isolated run of tools/qat-ati/run-all.mjs reports a different total than the checked-in SHIP_REPORT.json. Per-suite mismatches: test2 checked-in=29 fresh=24. Source assertion-call count for test2.mjs = 24.",
-        "handling": "Both values are reported; neither is silently reconciled or used to claim an improvement."
-      }
-    ]
+    "discrepancies": []
   },
   "independent_breakdown": {
     "aegis_fresh_independent": {
@@ -290,37 +251,37 @@
     },
     "ati_node_first_party": {
       "status": "PASS",
-      "checks_total": 14,
-      "passed": 14,
+      "checks_total": 15,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "independent": false,
       "counted_in_totals": false
     },
     "eat_cwt_fixtures_independent": {
-      "status": "SKIPPED",
-      "checks_total": 1,
-      "passed": 0,
+      "status": "PASS",
+      "checks_total": 24,
+      "passed": 24,
       "failed": 0,
-      "skipped": 1,
+      "skipped": 0,
       "independent": true,
       "counted_in_totals": true
     },
     "passport_fixtures_independent": {
-      "status": "SKIPPED",
-      "checks_total": 1,
-      "passed": 0,
+      "status": "PASS",
+      "checks_total": 43,
+      "passed": 39,
       "failed": 0,
-      "skipped": 1,
+      "skipped": 4,
       "independent": true,
       "counted_in_totals": true
     },
     "vm_receipts_independent": {
-      "status": "SKIPPED",
-      "checks_total": 1,
-      "passed": 0,
+      "status": "PASS",
+      "checks_total": 20,
+      "passed": 20,
       "failed": 0,
-      "skipped": 1,
+      "skipped": 0,
       "independent": true,
       "counted_in_totals": true
     },

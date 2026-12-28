@@ -10,11 +10,15 @@ let total = 0;
 let failures = 0;
 let attacks = 0;
 const repoRoot = path.resolve(ROOT, '..', '..');
+const binName = process.platform === 'win32' ? 'qat-passport.exe' : 'qat-passport';
 const passportCandidates = [
-  path.join(repoRoot, 'target', 'debug', process.platform === 'win32' ? 'qat-passport.exe' : 'qat-passport'),
-  path.join(repoRoot, 'target', 'release', process.platform === 'win32' ? 'qat-passport.exe' : 'qat-passport'),
-];
-if (!passportCandidates.some((candidate) => fs.existsSync(candidate))) {
+  process.env.QAT_PASSPORT_BIN,
+  process.env.QAT_BIN ? path.join(path.dirname(process.env.QAT_BIN), binName) : null,
+  path.join(repoRoot, 'target', 'debug', binName),
+  path.join(repoRoot, 'target', 'release', binName),
+].filter(Boolean);
+let resolvedPassport = passportCandidates.find((candidate) => fs.existsSync(candidate));
+if (!resolvedPassport) {
   const built = spawnSync('cargo', ['build', '-p', 'qat-passport', '--bin', 'qat-passport'], {
     cwd: repoRoot,
     stdio: 'inherit',
@@ -24,7 +28,9 @@ if (!passportCandidates.some((candidate) => fs.existsSync(candidate))) {
     console.error('qat-passport prerequisite build failed');
     process.exit(1);
   }
+  resolvedPassport = passportCandidates.find((candidate) => fs.existsSync(candidate));
 }
+if (resolvedPassport) process.env.QAT_PASSPORT_BIN = resolvedPassport;
 for (const f of suites) {
   let out = '';
   let code = 0;

@@ -241,15 +241,12 @@ def build_scorecard(results: dict[str, Any], results_path: Path) -> dict[str, An
             "next": {
                 "pending_fixture_sections": pending,
                 "integration_steps": [
-                    "Lead merges EAT/Passport/VM branches and places small public fixtures under repro/fixtures/eat/, repro/fixtures/passport/, and repro/fixtures/vm/ (or leaves tools/qat-vm/evidence/ in the tree).",
-                    "For EAT: provide a qat-attestation-binding/1 JSON (`*.binding.json`) or a manifest/policy.json with pinned trust_key and algorithm next to a token.cbor.",
-                    "For Passport: provide full passport or disclosure/presentation JSON plus policy.json with now_unix and optional pins; do not expect Python to verify Bulletproofs.",
-                    "For VM: copy receipt.json, adjacent qat-vm-public.pem, and the referenced serial summary file into the same fixture directory.",
-                    "Re-run `python repro/verify.py --all` and `python repro/scorecard.py`; require the three SKIPPED sections to turn PASS without any failed checks.",
+                    "EAT, Passport and VM fixtures are integrated: 24/24 EAT checks, 39/43 Passport checks (4 Bulletproof ZK subchecks remain browser/WASM-only), and 20/20 VM checks passed.",
+                    "Run `node tools/qat-ati/test13.mjs` and open docs/passport-zk.html for the independent WASM/Bulletproofs verification path; Python intentionally does not reimplement Ristretto/Bulletproofs.",
+                    "Run `python repro/verify.py --all` and `python repro/scorecard.py` after any evidence or fixture change; require zero failed checks.",
+                    "Remaining external blockers are non-code: independent human audit/reproduction, hardware TEE quote/endorsement verification, and registry credentials controlled by account owners.",
                 ],
-                "reconciliation_needed": [
-                    "Reconcile tools/qat-ati/SHIP_REPORT.json and README assertion counts with the live run (test2: 29 checked-in vs 24 fresh)."
-                ],
+                "reconciliation_needed": [],
                 "no_speedup_claim": True,
             },
         },

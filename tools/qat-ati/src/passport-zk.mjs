@@ -9,7 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const REPO_ROOT = path.resolve(HERE, '..', '..', '..');
+export const REPO_ROOT = process.env.QAT_REPO_ROOT
+  ? path.resolve(process.env.QAT_REPO_ROOT)
+  : path.resolve(HERE, '..', '..', '..');
 
 export const SCHEMAS = Object.freeze({
   passport: 'qat-passport/2',

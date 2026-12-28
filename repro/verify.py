@@ -524,6 +524,7 @@ def run_ati_suite(workdir: Path, qat_bin: Path) -> tuple[dict[str, Any], dict[st
     )
     env = os.environ.copy()
     env["QAT_BIN"] = str(qat_bin)
+    env["QAT_REPO_ROOT"] = str(REPO_ROOT)
     node = shutil.which("node")
     if not node:
         checks = [{"id": "ati:node-present", "ok": False, "detail": "node is not on PATH"}]

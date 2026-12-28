@@ -1,22 +1,22 @@
 # QAT Independent Reproduction Kit — Results
 
-- Generated (UTC): `2026-12-28T05:54:29Z`
+- Generated (UTC): `2026-12-28T06:07:51Z`
 - Verdict: **PASS**
-- Duration: `123649 ms`
+- Duration: `125281 ms`
 - Work directory (outside git): `<local path>`
-- QAT binary: `<local path>` (`qat 2.7.0`, sha256 `10bd92940bb4de9fbdd4901acc87fd218c91d5bca4e617010f33dc04cd6336c9`)
+- QAT binary: `<local path>` (`qat 2.7.0`, sha256 `dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455`)
 
 ## Machine-readable counts
 
 | Metric | Value |
 |---|---:|
-| checks_total | 86 |
-| passed | 83 |
+| checks_total | 170 |
+| passed | 166 |
 | failed | 0 |
-| skipped | 3 |
+| skipped | 4 |
 | tamper_rejections | 17 / 17 |
-| independent_checks_total | 86 |
-| duration_ms | 123649 |
+| independent_checks_total | 170 |
+| duration_ms | 125281 |
 
 `checks_total = passed + failed + skipped` covers independent Python checks, tamper-rejection controls, and optional fixture checks (skipped when fixtures are absent). First-party cross-checks (Rust verifier, Node ATI suite, verifier self-tests) are reported below and excluded from these totals.
 
@@ -30,10 +30,10 @@
 | `aegis_tamper_independent` | True | True | **PASS** | 14 | 14 | 0 | 0 | 14/14 tampered Aegis bundles rejected |
 | `sijill_tamper_independent` | True | True | **PASS** | 3 | 3 | 0 | 0 | 3/3 tampered proofs rejected |
 | `rust_first_party_crosscheck` | False | False | **PASS** | 2 | 2 | 0 | 0 | Rust first-party verifier agrees with independent Python on fresh bundles; excluded from counts |
-| `ati_node_first_party` | False | False | **PASS** | 14 | 14 | 0 | 0 | 164 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted as independent); NOTE checked-in tools/qat-ati/SHIP_REPORT.json says 169 assertions (fresh vs checked-in delta -5); discrepancy recorded in METRICS.json |
-| `eat_cwt_fixtures_independent` | True | True | **SKIPPED** | 1 | 0 | 0 | 1 | SKIPPED: no EAT/CWT fixture found under repro/fixtures/eat/ or crates/qat-attest/ (awaiting feat/ati-eat merge or fixtures) |
-| `passport_fixtures_independent` | True | True | **SKIPPED** | 1 | 0 | 0 | 1 | SKIPPED: no passport/disclosure/presentation fixture found under repro/fixtures/passport/ or crates/qat-passport/ (awaiting feat/ati-zk merge or fixtures) |
-| `vm_receipts_independent` | True | True | **SKIPPED** | 1 | 0 | 0 | 1 | SKIPPED: no qat-vm receipt found under tools/qat-vm/evidence/ or repro/fixtures/vm/ (awaiting feat/ati-vm merge or fixtures) |
+| `ati_node_first_party` | False | False | **PASS** | 15 | 15 | 0 | 0 | 392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted as independent) |
+| `eat_cwt_fixtures_independent` | True | True | **PASS** | 24 | 24 | 0 | 0 | 1 EAT/CWT fixture(s) processed; ES256/EdDSA COSE signatures and CWT claims checked in Python |
+| `passport_fixtures_independent` | True | True | **PASS** | 43 | 39 | 0 | 4 | 4 passport fixture(s) processed; issuer Ed25519 + Merkle inclusion checked in Python; Bulletproofs remain browser/WASM-only |
+| `vm_receipts_independent` | True | True | **PASS** | 20 | 20 | 0 | 0 | 2 qat-vm receipt(s) processed; canonical payload SHA-256 and Ed25519 signature checked in Python |
 | `verifier_self_tests` | False | False | **PASS** | 1 | 1 | 0 | 0 | unittest ran 30 test(s), exit=0 |
 
 ## Fresh Aegis demo evidence
@@ -43,8 +43,8 @@
 
 | Bundle | Valid (Python) | Checks | Measured confinement | Receipt id / proof head |
 |---|---|---:|---|---|
-| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `3344b5f6ccb91b99e6e32ca75217081e4cbd78f602a9fcc98d799ca78182f0ac`; head `a0f039453715aff67bb70301549a6f5843f027e9237a2d06f230f852df321e5e` |
-| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `59d4d024184eb4b14f0dfeadacd04ba5e3ed39c1ab2fdbc7420b59ef6c80b37d`; head `62491f5e9ff32909ca94ae1d55d568cb7b145de065cd53a5c36c6f67410d8d3f` |
+| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `4d0cc64460ffae7e2a971e339f48ddcff39ac7e724deeec4fc2da519a4d6da81`; head `85c8e49aef6ed621f95fdb06f93953fafead6226eba18107c0663c91674acfe3` |
+| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `84f17bbeb047f5a74ceb951ba106c780551183a364136a488e55fae5898a4387`; head `f9230f2aa5fa74feb803c7d2d6340eb3dabc1d3dc896e6cfaca2c5cd3f42686e` |
 
 ## Tamper rejection controls
 
@@ -75,7 +75,7 @@
 | `allowed.aegis.json` | True | True | 14 common | True |
 | `blocked.aegis.json` | True | True | 14 common | True |
 
-- **Node ATI suite** (isolated copy): exit `0`, assertions passed `164`, adversarial attacks `192`, failing suites `0`, verdict `ALL GREEN — SHIPPABLE`. This is first-party test execution, not an independent verification claim.
+- **Node ATI suite** (isolated copy): exit `0`, assertions passed `392`, adversarial attacks `192`, failing suites `0`, verdict `ALL GREEN — first-party suites passed`. This is first-party test execution, not an independent verification claim.
 
 | ATI suite | Assertions passed | Exit |
 |---|---:|---:|
@@ -91,15 +91,16 @@
 | `test10` | 9 | 0 |
 | `test11` | 9 | 0 |
 | `test12` | 7 | 0 |
+| `test13` | 228 | 0 |
 | `attack-loop` | 0 | 0 |
 
 - **Verifier self-tests**: `Ran 30 tests`, exit `0`, ok `True`.
 
 ## Optional fixtures
 
-- `eat_cwt_fixtures_independent`: **SKIPPED** — SKIPPED: no EAT/CWT fixture found under repro/fixtures/eat/ or crates/qat-attest/ (awaiting feat/ati-eat merge or fixtures)
-- `passport_fixtures_independent`: **SKIPPED** — SKIPPED: no passport/disclosure/presentation fixture found under repro/fixtures/passport/ or crates/qat-passport/ (awaiting feat/ati-zk merge or fixtures)
-- `vm_receipts_independent`: **SKIPPED** — SKIPPED: no qat-vm receipt found under tools/qat-vm/evidence/ or repro/fixtures/vm/ (awaiting feat/ati-vm merge or fixtures)
+- `eat_cwt_fixtures_independent`: **PASS** — 1 EAT/CWT fixture(s) processed; ES256/EdDSA COSE signatures and CWT claims checked in Python
+- `passport_fixtures_independent`: **PASS** — 4 passport fixture(s) processed; issuer Ed25519 + Merkle inclusion checked in Python; Bulletproofs remain browser/WASM-only
+- `vm_receipts_independent`: **PASS** — 2 qat-vm receipt(s) processed; canonical payload SHA-256 and Ed25519 signature checked in Python
 
 Passport Bulletproofs limitation: the browser/WASM verifier remains the independent verifier for Bulletproofs range proofs. Python only checks the issuer Ed25519 signature and Merkle paths.
 
@@ -107,12 +108,12 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
 
 | Artifact | Path | Bytes | SHA-256 |
 |---|---|---:|---|
-| fresh Aegis bundle (allowed) | `<local path>` | 34860 | `c75d33d836bbde9ef74f4b372ce708ab6965be8fc7fb79a9cdb7f4836dc37f0c` |
-| fresh Sijill proof (allowed) | `<local path>` | 25657 | `1eabcc4f7c9765d12c0d5de13420978ed8f2fff736a57daaea1f010773edde43` |
-| fresh Aegis bundle (blocked) | `<local path>` | 30065 | `d504d14de4959839e70399e9d61f6e329ce354c27ac8df571c4d9894b2100024` |
-| fresh Sijill proof (blocked) | `<local path>` | 21339 | `c223b6a62295146252add0deb4035dd56fc1543323284fefc12c0ad24397a830` |
-| captured Aegis fixture (allowed.aegis.json) | `<local path>` | 34863 | `d5d547b5295412dedb2c0734db364bd3c829130d924090e7a2f1d5638590d996` |
-| captured Aegis fixture (blocked.aegis.json) | `<local path>` | 30059 | `5d29dae1c07f967fe862c7daee0f0a4848b97e66ca2e62ac3bdbcb61a303a934` |
+| fresh Aegis bundle (allowed) | `<local path>` | 34866 | `59f432b59b0b7b879bf591c85d56b2a7121ecc5bd1490453331b443bb4dbab63` |
+| fresh Sijill proof (allowed) | `<local path>` | 25661 | `7a5bf9f5180e9be8ed207f8ca2387c1661738d5c0dd6d550b57ca8d9be964c28` |
+| fresh Aegis bundle (blocked) | `<local path>` | 30062 | `58f8446702a81fbe7d34ff3085e7b15d9ba52675861ab46c9a6185ae6376d05c` |
+| fresh Sijill proof (blocked) | `<local path>` | 21337 | `1e7fb009659b3410e7b71dd50f0db5f7f107c63c634826ae0c28cf9ff4d1fa66` |
+| captured Aegis fixture (allowed.aegis.json) | `<local path>` | 35631 | `820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122` |
+| captured Aegis fixture (blocked.aegis.json) | `<local path>` | 30732 | `12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1` |
 
 ## Environment
 
@@ -150,16 +151,29 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
   },
   "qat_binary": {
     "path": "<local path>",
-    "sha256": "10bd92940bb4de9fbdd4901acc87fd218c91d5bca4e617010f33dc04cd6336c9",
-    "bytes": 56153088,
+    "sha256": "dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455",
+    "bytes": 56808960,
     "version": "qat 2.7.0"
   },
   "git": {
-    "head": "5a4f03987902d329469a004f3f1dd0e5f129134f",
-    "branch": "feat/ati-repro",
+    "head": "53f5b36790472db0d14e708944c6b4870ee98528",
+    "branch": "feat/ati",
     "dirty": true,
     "status_porcelain": [
-      "?? repro/"
+      "M repro/METRICS.json",
+      " M repro/README.md",
+      " M repro/RESULTS.json",
+      " M repro/RESULTS.md",
+      " M repro/scorecard.py",
+      " M repro/verify.py",
+      " M tools/qat-ati/ATTACK_REPORT.json",
+      " M tools/qat-ati/SHIP_REPORT.json",
+      " M tools/qat-ati/run-all.mjs",
+      " M tools/qat-ati/src/passport-zk.mjs",
+      "?? crates/qat-attest/examples/",
+      "?? repro/fixtures/eat/",
+      "?? repro/fixtures/passport/",
+      "?? tools/qat-ati/cases/"
     ]
   }
 }

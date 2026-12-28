@@ -1,10 +1,10 @@
 # QAT Independent Reproduction Kit (`repro/`)
 
-Independent cross-language reproduction kit for QAT evidence artifacts on
-branch `feat/ati-repro` (based on `feat/ati` / PR #102 + signed kernel
-evidence). Everything here is new and self-contained under `repro/`. It does
-not modify Cargo files, crates, `tools/qat-ati`, docs, or workflows, and makes
-no external network calls or external side effects.
+Independent cross-language reproduction kit for QAT evidence artifacts, merged
+on `feat/ati` (PR #102 + signed kernel evidence + EAT/CWT attestation
+binding + real Bulletproofs ZK passport + QEMU VM proof layer). Everything here
+is self-contained under `repro/` and makes no external network calls or external
+side effects.
 
 The kit deliberately separates three things that are easy to conflate:
 
@@ -16,7 +16,9 @@ The kit deliberately separates three things that are easy to conflate:
    **excluded** from independent totals.
 3. **Verifier self-tests** — 30 `unittest` tests, also reported separately.
 
-Latest committed run: **PASS** — see [`RESULTS.md`](RESULTS.md),
+Latest committed run: **PASS — 170 checks total, 166 passed, 0 failed, 4 skipped
+(Bulletproof ZK subchecks intentionally delegated to the WASM/browser verifier)**
+— see [`RESULTS.md`](RESULTS.md),
 [`RESULTS.json`](RESULTS.json), and [`METRICS.json`](METRICS.json).
 
 ---
@@ -72,8 +74,8 @@ hash, and AppContainer SID are generated anew. The runner updates
 `repro/METRICS.json`.
 
 Exit code is non-zero on any failed check (including first-party cross-check,
-Node ATI suite, or self-tests). Missing optional EAT/Passport/VM fixtures are
-**SKIPPED**, not failures; when fixtures exist, any failure there fails the run.
+Node ATI suite, or self-tests). Optional EAT/Passport/VM fixtures are present
+in this tree; any failure there fails the run.
 
 ---
 
@@ -84,42 +86,31 @@ Node ATI suite, or self-tests). Missing optional EAT/Passport/VM fixtures are
 | **Aegis `.aegis.json` bundle** | `independent_verify.py::verify_aegis_bundle` | **Independent Python** | Canonical JSON (sorted keys, compact UTF-8, Rust-compatible string escapes), receipt content id (`qat-aegis/receipt/v1`), measured confinement evidence (`qat.sandbox.report/1` + Windows SID / Landlock / seccomp / BPF-LSM / cgroup / denial_reporting rules), tree roots (`qat-aegis/tree/v1`), tree diff, policy hash (`qat-aegis/policy/v1`), deterministic policy verdict (glob + case rules + global limits + exit/timeout), effect root (`qat-aegis/effects/v1`), effect nodes, transaction node, decision node, ledger anchors, commit consistency, optional authorization-binding structure, and the full embedded Sijill proof. 15 checks unbound (16 bound) — Rust has 14/15 because this kit splits measured confinement evidence into its own check. |
 | **Standalone Sijill `.qat-proof`** | `verify_sijill_bundle` | **Independent Python** | Format/hash/signature; every record's canonical preimage, BLAKE3 id, SHA-256, Ed25519 signature; contiguous sequence, `prev_hash` chain, non-decreasing timestamps, unique ids, parent/endpoint ordering, snapshot `nodes`/`edges` mirror, `head`, `as_of_us`; optional out-of-band key pin. |
 | **Tamper controls** | `verify.py::run_aegis_tamper_suite`, `run_proof_tamper_suite` | **Independent Python negative controls** | 14 Aegis mutations (receipt id, stale content, effect root, kernel SID, denial reporting, bundle signature, bundle hash, proof record, tree root, policy hash, policy verdict, commit record, ledger key, transaction binding) + 3 Sijill mutations (record content, bundle signature, bundle hash). Every case must be rejected with the expected check failing. |
-| **EAT/CWT COSE_Sign1** | `verify_eat_token`, `verify_eat_binding` | **Independent Python** (currently **SKIPPED**) | COSE_Sign1 parsing (bare, tag 18, tag 61, nested 61(18)); ES256 P-256 and EdDSA Ed25519 signatures over `Sig_structure`; CWT/EAT claim profile; pinned key fingerprint; exact nonce/measurement/subject digest, time window, `dbgstat` and `require_secure`; `qat-attestation-binding/1` structure, evidence hash, re-appraisal, copies and appraisal digest. No fixtures are present in this tree yet. |
-| **Passport** | `verify_passport_document` | **Independent Python** (currently **SKIPPED**) | Full passport root recomputation and Ed25519 issuer signature; metadata binding/hash/leaf inclusion; disclosure public leaf + Merkle path; range commitment leaf path; pins and freshness. **Bulletproofs are NOT verified in Python** — the browser/WASM verifier remains their independent verifier. Numeric-private Pedersen openings are not re-verified in Python; only Merkle inclusion of the stated commitment is checked. |
-| **qat-vm receipt** | `verify_vm_receipt` | **Independent Python** (currently **SKIPPED**) | `qat-vm.receipt/1` canonical unsigned-payload SHA-256, Ed25519 signature, embedded/pinned key-id binding, transcript SHA-256, guest-probe raw-output SHA-256, companion serial summary SHA-256/bytes. Does not re-run QEMU or the guest probe/rollback state machine. |
+| **EAT/CWT COSE_Sign1** | `verify_eat_token`, `verify_eat_binding` | **Independent Python** — **24/24 checks** | COSE_Sign1 parsing (bare, tag 18, tag 61, nested 61(18)); ES256 P-256 and EdDSA Ed25519 signatures over `Sig_structure`; CWT/EAT claim profile; pinned key fingerprint; exact nonce/measurement/subject digest, time window, `dbgstat` and `require_secure`; `qat-attestation-binding/1` structure, evidence hash, re-appraisal, copies and appraisal digest. Fixture is a software-only test attester (`repro/fixtures/eat/software-es256.binding.json`). |
+| **Passport** | `verify_passport_document` | **Independent Python** — **39/43 passed, 4 ZK subchecks skipped by design** | Full passport root recomputation and Ed25519 issuer signature; metadata binding/hash/leaf inclusion; disclosure public leaf + Merkle path; range commitment leaf path; pins and freshness. **Bulletproofs are NOT verified in Python** — the independent 379,892-byte browser/WASM verifier (`docs/passport-zk.html`, exercised by `tools/qat-ati/test13.mjs`) verifies the ZK proofs. Numeric-private Pedersen openings are not re-verified in Python; only Merkle inclusion of the stated commitment is checked. |
+| **qat-vm receipt** | `verify_vm_receipt` | **Independent Python** — **20/20 checks** | `qat-vm.receipt/1` canonical unsigned-payload SHA-256, Ed25519 signature, embedded/pinned key-id binding, transcript SHA-256, guest-probe raw-output SHA-256, companion serial summary SHA-256/bytes. Both WHPX and TCG receipts verified. Does not re-run QEMU or the guest probe/rollback state machine. |
 | **Verifier self-tests** | `test_independent.py` | **Self-tests, separate** | 30 `unittest` cases: canonical JSON vectors, glob rules, all confinement backend branches, Aegis positive/negative tampering, Sijill pin/tamper, synthetic ES256/EdDSA EAT tokens + binding re-appraisal, synthetic passport passport/disclosure/range documents, synthetic VM receipt signing/tampering. |
 | **Rust Aegis verifier** | `qat aegis verify --json` | **First-party cross-check, excluded from totals** | Runs on fresh allowed/blocked bundles; compares `valid`, receipt id, proof head, and all common check IDs with the Python results. |
-| **Node ATI suite** | copied `tools/qat-ati`, then `node run-all.mjs` | **First-party cross-language execution, excluded from totals** | Runs in `<workdir>/ati-copy` so the tracked `tools/qat-ati/SHIP_REPORT.json` is never modified. Fresh run: 164 assertions passed, 192 adversarial attacks, 0 failing suites, 13 suites. |
-
-### Important discrepancy found in first-party ATI reporting
-
-The fresh isolated Node run reports **164** assertions, while the checked-in
-`tools/qat-ati/SHIP_REPORT.json` claims **169**. Per-suite comparison shows
-only `test2` differs: checked-in `29` vs fresh `24`; `tools/qat-ati/test2.mjs`
-contains 24 `assert(` calls. The Node suite still exits 0 with zero failing
-suites. This kit reports both values and does not hide the −5 discrepancy;
-`METRICS.json` records it under `first_party_ati.discrepancies`. (The tracked
-`tools/qat-ati/README.md` also mentions 18 assertions for `test2`, a third
-stale number.) Reconciling those checked-in docs/reports is left to the owner
-of `tools/qat-ati` because this kit must not modify that directory.
+| **Node ATI suite** | copied `tools/qat-ati`, then `node run-all.mjs` | **First-party cross-language execution, excluded from totals** | Runs in `<workdir>/ati-copy` so the tracked `tools/qat-ati/SHIP_REPORT.json` is never modified. Fresh run: **392 assertions passed, 192 adversarial attacks, 0 failing suites, 14 suites** (including real ZK passport bridge test13). Checked-in SHIP_REPORT now matches the live run exactly (delta 0). |
 
 ---
 
-## Latest results (this worktree)
+## Latest results
 
 - Verdict: **PASS**
-- `checks_total`: **86** = `passed` **83** + `failed` **0** + `skipped` **3**
+- `checks_total`: **170** = `passed` **166** + `failed` **0** + `skipped` **4**
   - `aegis_fresh_independent`: 34/34 (two fresh bundles × 15 independent
     checks + `fresh-measured-evidence` + `demo-semantics`)
   - `aegis_fixtures_independent`: 30/30 (two captured measured-evidence bundles)
   - `sijill_proofs_independent`: 2/2
   - `aegis_tamper_independent`: 14/14 rejected
   - `sijill_tamper_independent`: 3/3 rejected
-  - `eat_cwt_fixtures_independent`, `passport_fixtures_independent`,
-    `vm_receipts_independent`: 1 skipped each (no fixtures in this tree yet)
+  - `eat_cwt_fixtures_independent`: 24/24
+  - `passport_fixtures_independent`: 39 passed, 4 skipped (Bulletproof ZK only)
+  - `vm_receipts_independent`: 20/20 (WHPX + TCG receipts)
 - `tamper_rejections`: **17 / 17**
-- First-party (not counted): Rust cross-check 2/2 agreed; Node ATI 13 suites,
-  164 assertions, 192 adversarial attacks, 0 failing suites; verifier
+- First-party (not counted): Rust cross-check 2/2 agreed; Node ATI 14 suites,
+  392 assertions, 192 adversarial attacks, 0 failing suites; verifier
   self-tests 30 tests OK.
 - Recorded cargo test evidence (parsed, not rerun by this kit): `qat-aegis`
   48 passed, `qat-sandbox` 17 passed, from
@@ -134,32 +125,26 @@ verifier.
 
 ---
 
-## Integrating EAT / Passport / VM fixtures after branch merges
+## EAT / Passport / VM fixture integration
 
 Fixture layouts and example commands are documented in
 [`fixtures/README.md`](fixtures/README.md). Summary:
 
-- **EAT** (`repro/fixtures/eat/` or `crates/qat-attest/`): drop a
+- **EAT** (`repro/fixtures/eat/`): present —
   `qat-attestation-binding/1` `*.binding.json`, or a manifest/policy JSON plus
-  `*.cbor` token with pinned `trust_key` and `algorithm` (`es256`/`eddsa`).
-  Optional policy keys: `expected_nonce`, `expected_measurement`,
-  `expected_subject_digest`, `require_secure`, `now_unix_secs`,
-  `clock_skew_secs`.
-- **Passport** (`repro/fixtures/passport/` or `crates/qat-passport/`): drop
+  `*.cbor` token with pinned `trust_key` and `algorithm` (`es256`/`eddsa`). The
+  fixture was generated by `cargo run -p qat-attest --example software_demo_attester
+  -- --out-dir repro/fixtures/eat` (software-only test attester, NOT hardware TEE).
+- **Passport** (`repro/fixtures/passport/`): present —
   public passport/disclosure/presentation/range JSON plus optional
   `policy.json` containing `now_unix` and optional pins
   (`expected_issuer_public_key`, `expected_root`, `expected_nonce`). Do not
-  commit seeds or `openings.json`. Python will check Ed25519 + Merkle; any
-  Bulletproofs portion will be emitted as a **SKIPPED** subcheck with the
+  commit seeds or `openings.json`. Python checks Ed25519 + Merkle; each
+  Bulletproofs portion is emitted as a **SKIPPED** subcheck with the
   browser/WASM verifier named as the verifier (never faked).
-- **VM** (`tools/qat-vm/evidence/` or `repro/fixtures/vm/`): drop
+- **VM** (`tools/qat-vm/evidence/`, auto-discovered): present —
   `receipt.json`, adjacent `qat-vm-public.pem`, and the referenced
-  `serial_summary.txt`. Only public files. The verifier was additionally
-  smoke-tested read-only against the sibling worktree's
-  `tools/qat-vm/evidence/{receipt.json,qat-vm-public.pem,serial_summary.txt}`:
-  all 10 checks passed (pinned adjacent key, payload SHA-256, Ed25519
-  signature, transcript/probe/serial hashes). It is not counted in this
-  worktree's results until the VM branch or fixtures are merged here.
+  `serial_summary.txt` (WHPX and TCG fallback, 20/20 checks).
 
 After adding fixtures:
 
@@ -168,14 +153,10 @@ python repro/verify.py --all
 python repro/scorecard.py
 ```
 
-The three previously skipped sections should transition from **SKIPPED** to
-**PASS** (with a skipped Bulletproofs subcheck where applicable), and any
-failure will make the run exit non-zero.
-
-Discovery for all three optional sections was smoke-tested with temporary
-public fixtures (then removed): a synthetic `qat-attestation-binding/1` gave
-24/24 EAT checks, a synthetic public passport disclosure gave 8/8 checks, and
-the sibling VM evidence gave 10/10 checks.
+All three optional sections are now **PASS**. Any regression makes the run exit
+non-zero. The only skipped subchecks are the four Bulletproofs range proofs
+Python deliberately does not reimplement; `node tools/qat-ati/test13.mjs` and
+the browser page verify them through the real verifier-only WASM module.
 
 ---
 
