@@ -47,8 +47,8 @@ fn main() {
     let claims = FixtureClaims::valid(now, &nonce, &measurement, &subject_digest);
     let token = attester.sign_token(&claims, TokenTag::Tag61);
     let trust_key = attester.trust_key();
-    let policy = AppraisalPolicy::new(&nonce, &measurement, &subject_digest, now)
-        .with_require_secure(true);
+    let policy =
+        AppraisalPolicy::new(&nonce, &measurement, &subject_digest, now).with_require_secure(true);
     let appraisal = appraise(&token, &trust_key, &policy);
     assert!(
         appraisal.is_appraised(),
@@ -68,8 +68,11 @@ fn main() {
         format!("{}\n", attester.public_key_hex()),
     )
     .expect("write trust-key.hex");
-    fs::write(out_dir.join("nonce.hex"), format!("{}\n", hex::encode(&nonce)))
-        .expect("write nonce.hex");
+    fs::write(
+        out_dir.join("nonce.hex"),
+        format!("{}\n", hex::encode(&nonce)),
+    )
+    .expect("write nonce.hex");
     fs::write(
         out_dir.join("measurement.hex"),
         format!("{}\n", hex::encode(&measurement)),
