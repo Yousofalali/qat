@@ -1,5 +1,17 @@
 # Remote-effect evidence — v3.1 design draft
 
+> **Implementation status note (2026-12-28):** a narrow experimental bridge now
+> exists in `tools/qat-gateway/remote_effect_binding.py`. It accepts only settled
+> loopback-mock observations from `tools/qat-remote-effect`, writes canonical
+> allow-listed evidence with `source_label="remote-effect-evidence"`, and binds
+> its SHA-256 digest into a signed Aegis receipt through the existing
+> `authorization` field with `kind="remote-effect-evidence"` and issuer
+> `remote-effect-evidence:qat-remote-effect-adapter`. This is a hash binding to
+> adapter evidence only — Aegis did not observe network or remote effects. The
+> full C1–C15 profile, independent observer registry, signed observer
+> observations, production surface adapters, and combined verifier are **not**
+> implemented by this bridge; the draft below remains a design document.
+
 **Status: DESIGN DRAFT — NOT SHIPPED.** At commit `033dcba`, QAT has no remote-effect adapter, schema, command, verifier check, or conformance result described here. This document proposes a profile for v3.1 discussion only. It adds no API, changes no receipt format, and must not be cited as a shipped capability.
 
 **Roadmap parents:** P0 Evidence completeness and terminal outcomes; P1 Computer-use evidence adapter; P1 Exact-call approvals and idempotency (all **Planned · not claimed** in `ROADMAP.md`).
