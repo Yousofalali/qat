@@ -31,6 +31,7 @@ from typing import Any
 SCHEMA_REPORT = "qat-run-coverage.report/1"
 PROFILE = "qat-run-coverage/1"
 TERMINAL_OUTCOMES = ("done", "refused", "failed", "unknown")
+MAX_ENUMERATED_GAPS = 1000
 
 
 def _is_int(value: Any) -> bool:
@@ -67,6 +68,7 @@ def verify_run_coverage(
     outcome_counts = {name: 0 for name in TERMINAL_OUTCOMES}
     missing_terminal_seqs: list[int] = []
     seq_gaps: list[int] = []
+    seq_gap_count = 0
     seq_duplicates: list[int] = []
     declared_complete = bool(isinstance(coverage, dict) and coverage.get("claimed_complete") is True)
     surfaces_observed: list[str] = []
@@ -147,23 +149,34 @@ def verify_run_coverage(
             issues.error("coverage.seq_order", f"intent seq {seq} appears after seq {previous_seq}; WAL order must be strictly increasing")
         previous_seq = max(previous_seq, seq)
 
+    def note_gap_range(start: int, end: int) -> None:
+        """Count a missing-seq range without ever materializing an unbounded range."""
+        nonlocal seq_gap_count
+        if end < start:
+            return
+        seq_gap_count += end - start + 1
+        room = MAX_ENUMERATED_GAPS - len(seq_gaps)
+        if room > 0:
+            seq_gaps.extend(range(start, min(end, start + room - 1) + 1))
+
     ordered_seqs = sorted(intents_by_seq)
     if ordered_seqs:
         if ordered_seqs[0] != 1:
-            seq_gaps.extend(range(1, ordered_seqs[0]))
+            note_gap_range(1, ordered_seqs[0] - 1)
         for left, right in zip(ordered_seqs, ordered_seqs[1:]):
             if right > left + 1:
-                seq_gaps.extend(range(left + 1, right))
-        if seq_gaps:
-            issues.error("coverage.seq_gap", f"intent sequence has gaps at: {seq_gaps}")
+                note_gap_range(left + 1, right - 1)
+        if seq_gap_count:
+            shown = "" if seq_gap_count <= len(seq_gaps) else f" (showing first {len(seq_gaps)})"
+            issues.error("coverage.seq_gap", f"intent sequence has {seq_gap_count} missing seq value(s): {seq_gaps}{shown}")
         expected_count = ordered_seqs[-1]
         if declared_count is not None and declared_count != expected_count:
             issues.error(
                 "coverage.declared_count_mismatch",
                 f"coverage.declared_count={declared_count} but highest intent seq is {expected_count}",
             )
-        if declared_count is not None and expected_count < declared_count and not seq_gaps:
-            seq_gaps.extend(range(expected_count + 1, declared_count + 1))
+        if declared_count is not None and expected_count < declared_count and seq_gap_count == 0:
+            note_gap_range(expected_count + 1, declared_count)
             issues.error("coverage.truncated_tail", f"declared_count={declared_count} but log ends at seq {expected_count}")
     elif declared_count:
         issues.error("coverage.truncated_tail", f"declared_count={declared_count} but the gate log is empty")
@@ -298,6 +311,7 @@ def verify_run_coverage(
         "declared_count": declared_count,
         "highest_seq": ordered_seqs[-1] if ordered_seqs else None,
         "seq_gaps": seq_gaps,
+        "seq_gap_count": seq_gap_count,
         "seq_duplicates": seq_duplicates,
         "missing_terminal_seqs": missing_terminal_seqs,
         "scope": {"surfaces_observed": surfaces_observed, "surfaces_unobserved": surfaces_unobserved},
