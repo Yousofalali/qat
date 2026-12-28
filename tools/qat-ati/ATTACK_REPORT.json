@@ -1,0 +1,10 @@
+{
+  "schema": "qat-attack-loop.report/v0.1",
+  "ts": "2026-12-28T05:10:28.968Z",
+  "rounds": 12,
+  "attack_types": 16,
+  "total_attacks": 192,
+  "escaped": 0,
+  "verdict": "NO KNOWN ESCAPES",
+  "escaped_by": {}
+}

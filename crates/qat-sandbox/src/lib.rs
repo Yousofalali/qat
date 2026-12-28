@@ -119,11 +119,13 @@ impl Backend {
     }
 
     /// True when this backend reports each denied operation back to the parent.
+    ///
+    /// Windows AppContainer Job enforces denials but does not record them per
+    /// operation, so it must not claim per-denial reporting. The Linux
+    /// Landlock+seccomp backend may report denials when a supervisor is
+    /// attached; callers must check the emitted `denial_reporting` flag.
     pub const fn reports_denials(self) -> bool {
-        matches!(
-            self,
-            Backend::LinuxLandlockSeccompBpfLsm | Backend::WindowsAppContainerJob
-        )
+        matches!(self, Backend::LinuxLandlockSeccompBpfLsm)
     }
 }
 

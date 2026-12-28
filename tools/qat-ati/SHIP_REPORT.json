@@ -1,0 +1,76 @@
+{
+  "ship_report": "QAT ATI",
+  "ts": "2026-12-28T05:10:28.976Z",
+  "suites": [
+    {
+      "suite": "test",
+      "passed": 27,
+      "exit": 0
+    },
+    {
+      "suite": "test2",
+      "passed": 29,
+      "exit": 0
+    },
+    {
+      "suite": "test3",
+      "passed": 8,
+      "exit": 0
+    },
+    {
+      "suite": "test4",
+      "passed": 19,
+      "exit": 0
+    },
+    {
+      "suite": "test5",
+      "passed": 21,
+      "exit": 0
+    },
+    {
+      "suite": "test6",
+      "passed": 6,
+      "exit": 0
+    },
+    {
+      "suite": "test7",
+      "passed": 16,
+      "exit": 0
+    },
+    {
+      "suite": "test8",
+      "passed": 11,
+      "exit": 0
+    },
+    {
+      "suite": "test9",
+      "passed": 7,
+      "exit": 0
+    },
+    {
+      "suite": "test10",
+      "passed": 9,
+      "exit": 0
+    },
+    {
+      "suite": "test11",
+      "passed": 9,
+      "exit": 0
+    },
+    {
+      "suite": "test12",
+      "passed": 7,
+      "exit": 0
+    },
+    {
+      "suite": "attack-loop",
+      "passed": 0,
+      "exit": 0
+    }
+  ],
+  "total_assertions": 169,
+  "adversarial_attacks": 192,
+  "suites_failing": 0,
+  "pr": "https://github.com/Yousofalali/qat/pull/102",
+  "verdict": "ALL GREEN — SHIPPABLE"
+}
