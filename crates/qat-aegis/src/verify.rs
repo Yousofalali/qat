@@ -17,12 +17,33 @@ use qat_ledger::NodeKind;
 use serde_json::Value;
 
 use crate::crypto::canonical_json;
+use crate::engine::attestation_subject_digest;
 use crate::receipt::{
     effect_root, evaluate_effects_with_case, AegisVerifyReport, AuthorizationExpectation,
     CommitStatus, DecisionOutcome, EffectBundle, VerifyCheck, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA,
     EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
 };
 use crate::snapshot::{diff, EffectKind};
+
+/// Verifier requirements for an optional EAT/CWT attestation binding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AttestationExpectation {
+    /// Fail if the receipt carries no attestation binding.
+    pub require: bool,
+    /// Re-appraise the embedded token at this Unix time in addition to the
+    /// deterministic historical appraisal. `None` uses the embedded evaluation
+    /// time (the same semantics as `qat-attest verify-binding`).
+    pub recheck_at_unix: Option<i64>,
+}
+
+impl AttestationExpectation {
+    pub fn new(require: bool, recheck_at_unix: Option<i64>) -> Self {
+        Self {
+            require,
+            recheck_at_unix,
+        }
+    }
+}
 
 /// Verify a self-contained effect bundle.
 ///
@@ -33,7 +54,7 @@ pub fn verify_bundle(
     bundle: &EffectBundle,
     expected_public_key: Option<&str>,
 ) -> AegisVerifyReport {
-    verify_bundle_with_auth(bundle, expected_public_key, None)
+    verify_bundle_with_bindings(bundle, expected_public_key, None, None)
 }
 
 /// Verify a self-contained effect bundle with optional authorization-binding
@@ -54,6 +75,19 @@ pub fn verify_bundle_with_auth(
     bundle: &EffectBundle,
     expected_public_key: Option<&str>,
     auth: Option<&AuthorizationExpectation>,
+) -> AegisVerifyReport {
+    verify_bundle_with_bindings(bundle, expected_public_key, auth, None)
+}
+
+/// Verify a bundle with optional authorization-binding and EAT/CWT
+/// attestation-binding expectations. Adding an attestation binding to a
+/// receipt adds one `attestation-binding` check; requiring one fails a bundle
+/// that carries none.
+pub fn verify_bundle_with_bindings(
+    bundle: &EffectBundle,
+    expected_public_key: Option<&str>,
+    auth: Option<&AuthorizationExpectation>,
+    attestation: Option<AttestationExpectation>,
 ) -> AegisVerifyReport {
     let mut checks: Vec<VerifyCheck> = Vec::new();
     let mut issues: Vec<String> = Vec::new();
@@ -383,6 +417,20 @@ pub fn verify_bundle_with_auth(
         );
     }
 
+    let attestation_required = attestation
+        .map(|expectation| expectation.require)
+        .unwrap_or(false);
+    if bundle.receipt.attestation.is_some() || attestation_required {
+        let (attestation_ok, attestation_detail) = verify_attestation_binding(bundle, attestation);
+        push(
+            &mut checks,
+            &mut issues,
+            "attestation-binding",
+            attestation_ok,
+            attestation_detail,
+        );
+    }
+
     let valid = checks.iter().all(|check| check.ok);
     AegisVerifyReport {
         schema: VERIFY_REPORT_SCHEMA.to_string(),
@@ -483,6 +531,85 @@ fn verify_authorization_binding(
         detail.push_str(&format!(" issuer={issuer:?}"));
     }
     (true, detail)
+}
+
+/// Re-appraise an embedded EAT/CWT attestation binding offline, optionally at
+/// a fresh time, and verify that its `subject_digest` binds this receipt's
+/// pre-execution context.
+fn verify_attestation_binding(
+    bundle: &EffectBundle,
+    expectation: Option<AttestationExpectation>,
+) -> (bool, String) {
+    let Some(binding) = bundle.receipt.attestation.as_ref() else {
+        return (
+            false,
+            "an attestation binding is required but the receipt carries none".to_string(),
+        );
+    };
+    let appraisal = match expectation.and_then(|value| value.recheck_at_unix) {
+        Some(now) => binding.reappraise_at(now),
+        None => binding.verify(),
+    };
+    let appraisal = match appraisal {
+        Ok(appraisal) => appraisal,
+        Err(error) => {
+            return (
+                false,
+                format!("embedded EAT/CWT attestation binding rejected: {error}"),
+            )
+        }
+    };
+    let expected_subject = match attestation_subject_digest(
+        &bundle.receipt.before_root,
+        &bundle.receipt.policy_hash,
+        &bundle.receipt.operation,
+        &bundle.receipt.workspace,
+    ) {
+        Ok(value) => value,
+        Err(error) => {
+            return (
+                false,
+                format!("could not recompute attestation subject digest: {error}"),
+            )
+        }
+    };
+    let subject_matches = hex::encode(binding.subject_digest.as_bytes()) == expected_subject;
+    let flags_ok = binding.appraised.all_true() && appraisal.is_appraised();
+    if !flags_ok {
+        return (
+            false,
+            format!(
+                "embedded EAT/CWT appraisal is not an approved appraisal (verdict={}, issues={})",
+                appraisal.verdict.as_str(),
+                appraisal.issues.len()
+            ),
+        );
+    }
+    if !subject_matches {
+        return (
+            false,
+            format!(
+                "attestation subject_digest {} does not bind this receipt context {}",
+                hex::encode(binding.subject_digest.as_bytes()),
+                expected_subject
+            ),
+        );
+    }
+    let time_note = match expectation.and_then(|value| value.recheck_at_unix) {
+        Some(now) => format!("re-appraised at unix {now}"),
+        None => format!(
+            "verified at embedded evaluation time {}",
+            appraisal.evaluated_at_unix_secs
+        ),
+    };
+    (
+        true,
+        format!(
+            "embedded {} EAT/CWT appraised ({time_note}); signature_valid=true, nonce/measurement/subject-digest/time/debug checks passed; subject_digest binds receipt context {}",
+            binding.alg.as_str(),
+            expected_subject
+        ),
+    )
 }
 
 fn verify_effect_nodes(

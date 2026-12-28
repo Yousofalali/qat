@@ -2187,7 +2187,12 @@ name = "qat-aegis"
 version = "2.7.0"
 dependencies = [
  "blake3",
+ "ciborium",
+ "coset",
+ "ed25519-dalek",
  "hex",
+ "p256",
+ "qat-attest",
  "qat-ledger",
  "qat-sandbox",
  "serde",

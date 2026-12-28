@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use clap::{Args, Subcommand, ValueEnum};
 use qat_aegis::{
-    compose_now, verify_bundle, verify_bundle_with_auth, AegisPolicy, AuthorizationBinding,
-    AuthorizationExpectation, CommitStatus, ComposePolicy, ConfineMode, DecisionOutcome,
-    EffectBundle, EffectKind, RunOutcome, RunRequest,
+    attestation_challenge, compose_now, verify_bundle, verify_bundle_with_bindings, AegisPolicy,
+    AttestationExpectation, AuthorizationBinding, AuthorizationExpectation, CommitStatus,
+    ComposePolicy, ConfineMode, DecisionOutcome, EffectBundle, EffectKind, RunOutcome, RunRequest,
 };
 use serde_json::json;
 
@@ -27,6 +27,8 @@ pub enum AegisCommands {
     Run(AegisRunArgs),
     /// Verify an `.aegis.json` bundle offline, checking signatures, roots, diff, policy, commit state and any optional authorization binding.
     Verify(AegisVerifyArgs),
+    /// Print the pre-execution subject digest a TEE/EAT attestation must place in its subject_digest claim for this workspace, command and policy.
+    AttestationChallenge(AegisChallengeArgs),
     /// Compose several `.aegis.json` bundles and apply one policy to the union of committed effects.
     Compose(AegisComposeArgs),
     /// Run a zero-setup two-transaction demonstration (one allowed commit, one blocked attempt).
@@ -111,6 +113,9 @@ pub struct AegisRunArgs {
     /// Optional issuer label recorded with the binding (metadata only, 1-256 characters). Requires --auth-kind and --auth-digest.
     #[arg(long, value_name = "TEXT")]
     pub auth_issuer: Option<String>,
+    /// Optional self-contained `qat-attestation-binding/1` JSON produced by `qat-attest bind`. Its subject_digest must equal the challenge for this workspace, command and policy; verified before the child runs.
+    #[arg(long, value_name = "FILE")]
+    pub attestation_binding: Option<PathBuf>,
     /// QAT home for the default output directory; must be outside the workspace. Aegis uses a fresh in-memory ledger per transaction so prior previews cannot leak into new bundles.
     #[arg(long, value_name = "DIR")]
     pub home: Option<PathBuf>,
@@ -145,9 +150,35 @@ pub struct AegisVerifyArgs {
     /// Require the receipt's authorization binding to have this SHA-256 digest (64 hex characters). Implies --require-auth-binding.
     #[arg(long, value_name = "64-HEX")]
     pub expect_auth_digest: Option<String>,
+    /// Require a valid embedded EAT/CWT attestation binding.
+    #[arg(long)]
+    pub require_attestation: bool,
+    /// Re-appraise the embedded attestation token at the current system time instead of its embedded evaluation time. Implies --require-attestation.
+    #[arg(long)]
+    pub attestation_fresh: bool,
+    /// Re-appraise the embedded attestation token at this Unix time (seconds). Implies --require-attestation.
+    #[arg(long, value_name = "UNIX")]
+    pub attestation_at: Option<i64>,
     /// Emit machine-readable JSON.
     #[arg(long)]
     pub json: bool,
+}
+
+/// Arguments for `qat aegis attestation-challenge`.
+#[derive(Debug, Args)]
+pub struct AegisChallengeArgs {
+    /// Workspace that will be snapshotted for the Aegis run.
+    #[arg(long, value_name = "DIR")]
+    pub workspace: PathBuf,
+    /// Effect policy JSON (default: qat-aegis/default).
+    #[arg(long, value_name = "FILE")]
+    pub policy: Option<PathBuf>,
+    /// Emit machine-readable JSON.
+    #[arg(long)]
+    pub json: bool,
+    /// Command that will be run; everything after `--` is passed through.
+    #[arg(last = true, required = true, num_args = 1.., value_name = "COMMAND")]
+    pub command: Vec<OsString>,
 }
 
 /// Arguments for `qat aegis compose`.
@@ -186,6 +217,7 @@ pub fn run_aegis(args: AegisArgs) -> Result<()> {
     match args.command {
         AegisCommands::Run(args) => run_transaction(args),
         AegisCommands::Verify(args) => run_verify(args),
+        AegisCommands::AttestationChallenge(args) => run_attestation_challenge(args),
         AegisCommands::Compose(args) => run_compose(args),
         AegisCommands::Demo(args) => run_demo(args),
     }
@@ -243,6 +275,21 @@ fn run_transaction(args: AegisRunArgs) -> Result<()> {
         .map_err(|error| anyhow!(error.to_string()))?;
         request.authorization = Some(binding);
     }
+    if let Some(path) = &args.attestation_binding {
+        let text = fs::read_to_string(path)
+            .with_context(|| format!("reading attestation binding {}", path.display()))?;
+        let binding: qat_aegis::qat_attest::AttestationBinding = serde_json::from_str(&text)
+            .map_err(|error| {
+                anyhow!(
+                    "{} is not a qat-attestation-binding/1: {error}",
+                    path.display()
+                )
+            })?;
+        binding
+            .verify()
+            .map_err(|error| anyhow!("attestation binding {} rejected: {error}", path.display()))?;
+        request.attestation = Some(binding);
+    }
     let outcome = qat_aegis::run(&request).map_err(|error| anyhow!(error.to_string()))?;
     // The command must not report success merely because the run produced a
     // bundle. Re-verify the produced artifact with the bundle's own ledger key
@@ -293,7 +340,28 @@ fn run_verify(args: AegisVerifyArgs) -> Result<()> {
     } else {
         None
     };
-    let report = verify_bundle_with_auth(&bundle, args.public_key.as_deref(), expectation.as_ref());
+    let attestation_expectation =
+        if args.require_attestation || args.attestation_fresh || args.attestation_at.is_some() {
+            let recheck_at_unix = if args.attestation_fresh {
+                Some(
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|duration| duration.as_secs() as i64)
+                        .unwrap_or(0),
+                )
+            } else {
+                args.attestation_at
+            };
+            Some(AttestationExpectation::new(true, recheck_at_unix))
+        } else {
+            None
+        };
+    let report = verify_bundle_with_bindings(
+        &bundle,
+        args.public_key.as_deref(),
+        expectation.as_ref(),
+        attestation_expectation,
+    );
     if args.json {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
@@ -333,6 +401,28 @@ fn run_verify(args: AegisVerifyArgs) -> Result<()> {
     }
     if !report.valid {
         std::process::exit(1);
+    }
+    Ok(())
+}
+
+fn run_attestation_challenge(args: AegisChallengeArgs) -> Result<()> {
+    let policy = match &args.policy {
+        Some(path) => AegisPolicy::load(path)
+            .with_context(|| format!("loading Aegis policy {}", path.display()))?,
+        None => AegisPolicy::default(),
+    };
+    let digest = attestation_challenge(&args.workspace, &args.command, &policy)
+        .map_err(|error| anyhow!(error.to_string()))?;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({
+                "schema": "qat-aegis.attestation-subject/1",
+                "subject_digest": digest,
+            }))?
+        );
+    } else {
+        println!("{digest}");
     }
     Ok(())
 }

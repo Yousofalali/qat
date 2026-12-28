@@ -16,6 +16,7 @@ path = "src/lib.rs"
 [dependencies]
 qat-ledger = { workspace = true }
 qat-sandbox = { workspace = true }
+qat-attest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
@@ -23,3 +24,9 @@ blake3 = { workspace = true }
 hex = { workspace = true }
 thiserror = { workspace = true }
 tempfile = { workspace = true }
+
+[dev-dependencies]
+ciborium = { workspace = true }
+coset = { workspace = true }
+ed25519-dalek = { workspace = true }
+p256 = { workspace = true }

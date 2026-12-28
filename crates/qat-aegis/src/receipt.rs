@@ -489,7 +489,7 @@ impl ConfinementSummary {
 }
 
 /// The complete proof-of-effect receipt. `id` is omitted while hashing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EffectReceipt {
     /// Set only after the rest of the receipt is fixed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -513,6 +513,10 @@ pub struct EffectReceipt {
     /// the signed transaction node and the ledger proof.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authorization: Option<AuthorizationBinding>,
+    /// Optional self-contained EAT/CWT attestation appraisal binding. Covered
+    /// by `compute_id`, the signed transaction node and the ledger proof.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attestation: Option<qat_attest::AttestationBinding>,
 }
 
 impl EffectReceipt {
@@ -812,6 +816,7 @@ mod tests {
                 error: None,
             },
             authorization: None,
+            attestation: None,
         };
         let first = receipt.compute_id().unwrap();
         let mut altered = receipt.clone();
@@ -1062,6 +1067,7 @@ mod tests {
                 error: None,
             },
             authorization: None,
+            attestation: None,
         };
         let first = receipt.compute_id().unwrap();
         let mut altered = receipt.clone();
