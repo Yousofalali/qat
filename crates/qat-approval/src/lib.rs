@@ -1,34 +1,54 @@
-//! # qat-approval — exact-call approval binding (experimental prototype)
+//! # qat-approval — experimental approval digest / ticket binding primitive
 //!
-//! **Status: experimental prototype.** This crate is not wired into the QAT
-//! CLI, gateway, policy engine, or release receipts, and it is not part of the
-//! v3.0.0 release. Its `qat-approval.*` schema labels are its own and are not
-//! wire-compatible with the `qat-exact-call.*` design draft in
-//! `docs/EXACT_CALL_APPROVAL.md`. No conformance, audit, or production claim
-//! is made.
+//! **Status: experimental primitive — not shipped, and not the v3.1 wire
+//! profile.** This crate binds an Ed25519 approval ticket to a canonical
+//! [`ActionEnvelope`] digest and verifies that binding. It is a narrow,
+//! testable core of the exact-call idea, not an end-to-end gate:
 //!
-//! ## The gap it addresses
+//! * It verifies **digests and tickets** over envelope values and JSON inputs
+//!   that the caller supplies.
+//! * It does **not** observe the target or its live state, does **not** see,
+//!   canonicalize, or constrain the bytes actually dispatched, does **not**
+//!   cross-check `recipient` / `limits` / `expected_postcondition` against
+//!   `arguments_digest`, and does **not** enforce policy per
+//!   [`SideEffectClass`].
+//! * It does **not** implement the `qat-exact-call.*` wire profile drafted in
+//!   `docs/EXACT_CALL_APPROVAL.md` (RFC 8785 JCS, typed recipient/amount/
+//!   target, WebAuthn/EAT ceremonies, idempotency keys, dispatch boundary).
+//!   Its `qat-approval.*` schemas and binary encoding are its own.
+//! * It is not wired into the QAT CLI, gateway, policy engine, ledger, or
+//!   release receipts, and it is not part of the v3.0.0 release. No
+//!   conformance, audit, or production claim is made.
 //!
-//! A signed approval that names only a request id or a human-readable summary
-//! can be *signed but wrong*: the call that finally executes may carry
-//! different arguments, a different target state, a different recipient, a
-//! higher limit, or arrive after the approval has expired or already been
-//! used once. This crate binds an approval to **one exact call**:
+//! The gap it does address is narrow: a signed approval that names only a
+//! request id or a human-readable summary can be *signed but wrong* — replayed
+//! against changed arguments, a different target state, a different recipient,
+//! a higher limit, after expiry, or a second time. Given an envelope built
+//! from the exact call, this crate makes any change to any envelope field
+//! produce a different approval digest, so the old ticket fails with
+//! [`ApprovalError::DigestMismatch`].
 //!
-//! 1. Build an [`ActionEnvelope`] from the normalized call — server, tool,
-//!    operation, argument digest ([`digest_arguments`]), target-state digest
-//!    ([`digest_target_state`]), side-effect class, recipient, limits,
-//!    expected postcondition, policy digest, single-use id, and validity
-//!    window.
-//! 2. Compute its deterministic, domain-separated [`ActionEnvelope::approval_digest`].
+//! ## Flow (inside a gate that this crate does not provide)
+//!
+//! 1. The gate normalizes the call once and builds an [`ActionEnvelope`] from
+//!    the exact canonical form: server, tool, operation, argument digest
+//!    ([`digest_arguments_json`] over strict raw JSON, or [`digest_arguments`]
+//!    for an already-parsed value), target-state digest
+//!    ([`digest_target_state_json`] / [`digest_target_state`]), side-effect
+//!    class, recipient, limits, expected postcondition, policy digest,
+//!    single-use id, and validity window. The digests are **opaque
+//!    commitments**: this crate never sees the raw arguments or target
+//!    observation behind them.
+//! 2. Compute the deterministic, domain-separated [`ActionEnvelope::approval_digest`].
 //! 3. The approver signs an [`ApprovalTicket`] binding that digest, an
 //!    approval-instance `nonce`, and a ticket expiry (never later than the
 //!    envelope expiry) with Ed25519 ([`ApprovalTicket::sign`]).
-//! 4. At dispatch, [`verify_and_consume`] re-validates the presented envelope
-//!    and ticket, recomputes the digest, checks signature, binding, nonce, and
-//!    time window, and atomically claims the single-use id in a
-//!    [`SingleUseRegistry`] (with [`InMemoryRegistry`] as the prototype
-//!    implementation).
+//! 4. Immediately before dispatch, the gate must itself recompute the digests
+//!    from the actual outbound payload and freshly observed target state,
+//!    dispatch exactly those canonical bytes, and call [`verify_and_consume`]
+//!    to re-validate both artifacts, recompute the digest, check signature,
+//!    binding, nonce, and time window, and atomically claim the single-use id
+//!    in a [`SingleUseRegistry`] ([`InMemoryRegistry`] is process-local only).
 //!
 //! Any change to any envelope field produces a different digest, so the old
 //! ticket fails with [`ApprovalError::DigestMismatch`]. Expired tickets fail
@@ -36,13 +56,33 @@
 //! reused tickets fail with [`ApprovalError::TicketReplayed`]; wrong domains
 //! or schemas fail signature or schema checks.
 //!
+//! ## Strict input rules — no silent rewriting
+//!
+//! The crate never normalizes or rewrites text: an approval over a normalized
+//! spelling would not bind the bytes a gate might dispatch.
+//!
+//! * Non-NFC strings and object keys are rejected, never normalized
+//!   ([`ApprovalError::NonCanonicalUnicode`] for JSON values,
+//!   [`ApprovalError::MalformedField`] for top-level text fields). Normalize
+//!   once at the adapter boundary and dispatch exactly that form.
+//! * Raw JSON entry points ([`digest_arguments_json`],
+//!   [`digest_target_state_json`], [`canonical_encode_json`],
+//!   [`ActionEnvelope::from_json`], [`ApprovalTicket::from_json`]) reject
+//!   duplicate object keys at any depth ([`ApprovalError::DuplicateJsonKey`]),
+//!   including duplicates spelled with different JSON escapes.
+//! * Numbers must be integers in the signed 64-bit range; fractions,
+//!   exponents, `-0`, and out-of-range integers are rejected, never rounded.
+//! * The `&Value` helpers cannot detect duplicate keys already collapsed by
+//!   `serde_json`; gates consuming wire JSON must use the raw JSON entry
+//!   points.
+//!
 //! ## Quick start
 //!
 //! ```
 //! use qat_approval::{
-//!     digest_arguments, digest_target_state, generate_nonce, generate_single_use_id,
-//!     verify_and_consume, ActionEnvelope, ApprovalError, ApprovalTicket, Digest,
-//!     InMemoryRegistry, SideEffectClass, ACTION_ENVELOPE_SCHEMA,
+//!     digest_arguments_json, digest_target_state_json, generate_nonce,
+//!     generate_single_use_id, verify_and_consume, ActionEnvelope, ApprovalError,
+//!     ApprovalTicket, Digest, InMemoryRegistry, SideEffectClass, ACTION_ENVELOPE_SCHEMA,
 //! };
 //! use qat_approval::SigningKey;
 //! use serde_json::json;
@@ -56,10 +96,15 @@
 //!     server: "mcp://files.example".to_string(),
 //!     tool: "write_file".to_string(),
 //!     operation: "fs.write".to_string(),
-//!     arguments_digest: digest_arguments(&json!({"path": "/tmp/report.txt", "content": "hello"}))
-//!         .unwrap(),
-//!     target_state_digest: digest_target_state("file:///tmp/report.txt", &json!({"sha256": "00"}))
-//!         .unwrap(),
+//!     arguments_digest: digest_arguments_json(
+//!         r#"{"path":"/tmp/report.txt","content":"hello"}"#,
+//!     )
+//!     .unwrap(),
+//!     target_state_digest: digest_target_state_json(
+//!         "file:///tmp/report.txt",
+//!         r#"{"sha256":"00"}"#,
+//!     )
+//!     .unwrap(),
 //!     side_effect_class: SideEffectClass::Reversible,
 //!     recipient: None,
 //!     limits: Some(json!({"max_bytes": 5})),
@@ -102,26 +147,36 @@
 //! The approval digest is **not** computed over JSON text. Values are encoded
 //! with a typed, length-prefixed binary grammar (canonical value encoding v1,
 //! documented in [`canonical`] and in the crate README), then hashed as
-//! `SHA-256(ASCII(domain) || 0x0A || canonical_bytes)`. JSON strings and keys
-//! are NFC-normalized; numbers must be integers in the signed 64-bit range
-//! (floats are rejected, never rounded); object keys are sorted by their NFC
-//! UTF-8 bytes and must be unique. All protocol labels are constants in this
-//! module: [`ACTION_ENVELOPE_SCHEMA`], [`APPROVAL_TICKET_SCHEMA`],
+//! `SHA-256(ASCII(domain) || 0x0A || canonical_bytes)`. Strings and object
+//! keys must already be Unicode NFC (non-NFC input is rejected); numbers must
+//! be integers in the signed 64-bit range (floats are rejected, never
+//! rounded); object keys are sorted by their UTF-8 bytes and must be unique.
+//! All protocol labels are constants in this module:
+//! [`ACTION_ENVELOPE_SCHEMA`], [`APPROVAL_TICKET_SCHEMA`],
 //! [`ARGUMENTS_DIGEST_DOMAIN`], [`TARGET_STATE_DIGEST_DOMAIN`],
 //! [`APPROVAL_DIGEST_DOMAIN`], and [`TICKET_SIGNATURE_DOMAIN`].
 //!
 //! ## What this prototype does not do
 //!
-//! * It is not integrated into the CLI, gateway, receipts, ledger, or verifier.
+//! * It is not integrated into the CLI, gateway, receipts, ledger, or verifier,
+//!   and it is not the v3.1 wire profile.
+//! * It does not observe the target or the dispatch: [`verify_ticket`] and
+//!   [`verify_and_consume`] never see raw arguments, target observations,
+//!   policy state, or outbound bytes. A buggy or malicious gate can verify an
+//!   approved envelope and dispatch different bytes, or sign an envelope whose
+//!   `recipient` text disagrees with `arguments_digest`; the digests are
+//!   opaque commitments and this crate cannot detect that.
 //! * It does not enforce policy per [`SideEffectClass`], evaluate
-//!   `expected_postcondition`, or re-observe the target state. The caller must
-//!   recompute arguments and target-state digests from the actual outbound
-//!   payload immediately before calling [`verify_and_consume`].
+//!   `expected_postcondition`, or cross-check `recipient` / `limits` against
+//!   arguments. The caller must normalize once, compute digests from the
+//!   actual outbound payload and freshly observed target state, dispatch
+//!   exactly those bytes, and call [`verify_and_consume`].
 //! * [`InMemoryRegistry`] is process-local and does not survive restart, so it
 //!   cannot by itself prevent replay across restarts or hosts; durable
 //!   registries implement [`SingleUseRegistry`].
-//! * It does not manage keys, revocation, approver authorization, or
-//!   hardware-backed signing. The verifying key is pinned by the caller.
+//! * It does not manage keys, revocation, approver identity/role/audience
+//!   authorization, or hardware-backed signing. The verifying key is pinned by
+//!   the caller; a ticket carries no approver id, role, or audience.
 //! * It is not proof of the approver's intent or comprehension, and it cannot
 //!   protect against a compromised gate, OS, RNG, or clock.
 //! * It does not provide RFC 8785 JCS, WebAuthn assertions, EAT/CWT binding,
@@ -137,15 +192,17 @@ pub mod envelope;
 pub mod error;
 pub mod limits;
 pub mod registry;
+mod strict;
 pub mod ticket;
 mod validate;
 pub mod verify;
 
-pub use canonical::{canonical_encode, domain_digest, domain_message};
+pub use canonical::{canonical_encode, canonical_encode_json, domain_digest, domain_message};
 pub use digest::Digest;
 pub use ed25519_dalek::{SigningKey, VerifyingKey};
 pub use envelope::{
-    digest_arguments, digest_target_state, generate_single_use_id, ActionEnvelope, SideEffectClass,
+    digest_arguments, digest_arguments_json, digest_target_state, digest_target_state_json,
+    generate_single_use_id, ActionEnvelope, SideEffectClass,
 };
 pub use error::ApprovalError;
 pub use limits::*;

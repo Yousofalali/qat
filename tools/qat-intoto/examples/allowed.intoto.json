@@ -8,13 +8,19 @@
       }
     }
   ],
-  "predicateType": "https://qat.steadywrk.app/attestation/aegis-receipt/v1",
+  "predicateType": "https://qat.steadywrk.app/attestation/aegis-receipt/v2",
   "predicate": {
-    "schema": "qat.aegis-receipt-predicate.v1",
-    "receipt_digest": {
-      "sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42"
+    "schema": "qat.aegis-receipt-predicate.v2",
+    "document": {
+      "kind": "unsigned_statement_shaped_evidence_mapping",
+      "signed": false,
+      "official_in_toto_attestation": false
     },
-    "receipt_size": 34336,
+    "input_raw_sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42",
+    "input_raw_size": 34336,
+    "verified_object_sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42",
+    "verified_object_size": 34336,
+    "verified_object_encoding": "raw_input_file_bytes",
     "extraction": {
       "bundle_schema": "qat-aegis.bundle/1",
       "json_pointer": "",
@@ -168,12 +174,43 @@
       }
     },
     "verification": {
-      "status": "verified",
+      "status": "self_consistent_local_verifier",
+      "scope": "local_verifier_report_not_independent_audit",
+      "signed": false,
+      "independent_audit": false,
       "method": "qat aegis verify --json",
       "report_schema": "qat-aegis-verify-report/1",
-      "valid": true,
+      "verifier_report_valid": true,
       "verification_mode": "self-consistent",
       "key_pinned": false,
+      "verifier_pinned": false,
+      "verifier": {
+        "resolved_path": "target/debug/qat.exe",
+        "path_scope": "repo-relative",
+        "resolved_absolute_path_sha256": "9a626b90a8327821ddd62200201afa8d200bd144d767c8b14ca9b60f48287d07",
+        "selection": "repo:target/debug/qat.exe",
+        "binary_sha256": "97d0fbc48875fba1ff5b6da5120f6b0cdf088a90ccedcc40d164629da686660b",
+        "version": "qat 3.0.0",
+        "pinned": false,
+        "version_source": "qat --version"
+      },
+      "checks_exact_match": true,
+      "mandatory_checks": [
+        "proof",
+        "ledger-public-key",
+        "schemas",
+        "receipt-id",
+        "tree-roots",
+        "effect-diff",
+        "policy-hash",
+        "policy-verdict",
+        "effect-root",
+        "effect-nodes",
+        "transaction-node",
+        "decision-node",
+        "ledger-anchors",
+        "commit-consistency"
+      ],
       "basic_checks": [
         "bundle-schema",
         "receipt-schema",
@@ -258,14 +295,16 @@
       ]
     },
     "evidence_boundary": {
-      "summary": "Statement-shaped mapping of a QAT Aegis effect bundle. It is NOT an official in-toto attestation, is unsigned (no DSSE/Sigstore), and makes no conformance claim.",
+      "summary": "This unsigned Statement-shaped evidence mapping covers a local QAT Aegis bundle; it is NOT an official in-toto attestation, not artifact provenance, and not an independent audit. verification.status is a scoped local tool state (self_consistent_local_verifier or pinned_local_verifier) or not_run, never a signed verified claim.",
       "limitations": [
-        "This is a Statement-shaped JSON mapping, NOT an official in-toto attestation; it has not been validated with upstream in-toto, SLSA, or Sigstore tooling, and no conformance or upstream interoperability is claimed.",
-        "The statement is unsigned: it contains no DSSE envelope, Sigstore bundle, Rekor/transparency-log entry, or trusted timestamp. Signing is a separate step.",
-        "The verifier trusts the recorder: a compromised host or recorder can produce self-consistent evidence that does not reflect actual effects. Sandbox confinement is reported by the sandbox, not hardware-attested.",
-        "Aegis v0 covers file-content effects only. File metadata, alternate data streams, network, process, messages, payments, and computer-use effects are outside the covered effect set; previews and raw stdout/stderr are omitted from this predicate.",
+        "This is an unsigned Statement-shaped JSON mapping, NOT an official in-toto attestation and NOT artifact provenance; it has not been validated with upstream in-toto, SLSA, or Sigstore tooling, and no conformance or upstream interoperability is claimed.",
+        "The JSON output is unsigned and can be edited after emission: it contains no DSSE envelope, Sigstore bundle, Rekor/transparency-log entry, or trusted timestamp. predicate.verification is a local tool report recorded at conversion time, not a signed statement or independent audit; signing is a separate step.",
+        "input_raw_sha256 commits the entire raw input file bytes (for nested inputs this includes unverified wrapper siblings). verified_object_sha256 commits only the exact bundle bytes passed to the QAT verifier: the raw input file for a top-level bundle, or canonical extracted bundle JSON (UTF-8, sorted keys, compact separators, trailing LF) for a nested bundle.",
+        "The verifier and recorder are trusted components: a compromised host, recorder, or verifier can produce passing reports that do not reflect actual effects. Sandbox confinement is reported by the sandbox, not hardware-attested.",
+        "Aegis v0 covers file-content effects only. File metadata, alternate data streams, network, process, messages, payments, and computer-use effects are outside the covered effect set; previews, raw stdout/stderr, and confinement notes are omitted from this predicate.",
         "Timestamps such as created_at_us are producer-reported receipt fields, not trusted time.",
-        "Verification is self-consistent only (no out-of-band public-key pin): the ledger signature was checked against the public key embedded in the bundle; signer identity and external witnessing are not established."
+        "The verifier executable came from an unpinned local lookup and no ledger public-key pin was supplied: its provenance is recorded after the fact, but a poisoned local verifier could forge the passing report and the embedded ledger key is not identity-pinned. This is a self-consistent local-tool result, not cryptographic verification or an independent audit.",
+        "Top-level input: input_raw_sha256 and verified_object_sha256 are identical; verification covers only the bundle bytes, not unrelated data outside it."
       ]
     }
   }

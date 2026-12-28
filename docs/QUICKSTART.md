@@ -1,6 +1,6 @@
 # Quickstart — from zero to a verified `.qat-proof`
 
-**QAT v2.7.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
+**QAT v3.0.0 · Windows 11 x64 (verified) · Linux CLI (built + smoke-tested in CI; Ring-0 runtime UNVERIFIED) · ~5 minutes**
 
 This walkthrough uses only commands that exist in the `qat` binary. It proves one
 thing end to end: a small signed evidence chain, a deterministic replay, a portable
@@ -13,7 +13,7 @@ a target — that is the point; the evidence path works on its own.
 ## 0. Get `qat`
 
 **Install (Windows):** follow [INSTALL.md](INSTALL.md) — one of
-`qat-v2.7.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
+`qat-v3.0.0-windows-x64-setup.exe`, the PowerShell installer, or the portable zip.
 The install adds the CLI and the HUD. Verify the download against `SHA256SUMS.txt`
 first ([INSTALL.md §Verify a download by hand](INSTALL.md#verify-a-download-by-hand)).
 
@@ -28,7 +28,7 @@ cd app; flutter build windows --release; cd ..
 ```
 
 The debug binary works too (`target\debug\qat.exe`). If you use it, add
-`target\debug` to `PATH` or call it by path. `qat --version` prints `qat 1.0.0`.
+`target\debug` to `PATH` or call it by path. `qat --version` prints `qat 3.0.0`.
 
 **Prerequisites note:** `qat doctor` requires the local ledger to verify. The Rust
 `wasm32-wasip2` target is reported for the preview Wasm tool builder and is not

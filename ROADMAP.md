@@ -22,7 +22,7 @@ QAT is a local, offline-verifiable evidence system for mediated agent actions. I
 | **Decide** | May this action run? | Default-deny `qat-scope`, MCP stdio firewall (`qat proxy`), `qat-brain` T0 policy, `qat wargame` adversarial corpus, signed scope tokens |
 | **Contain & observe** | What was allowed to happen, under what confinement? | Windows AppContainer + Job Object with memory ceilings; Linux Landlock + seccomp + cgroup-scoped BPF-LSM; measured confinement fields signed inside Aegis receipts; QEMU guest + network namespace + qcow2 overlay proof layer |
 | **Prove** | What changed, and can a stranger check it? | Aegis proof-of-effect transactions (real-effect diff, commit/rollback, signed receipt), `.qat-proof`, EAT/CWT appraiser and execution binding, Bulletproofs ZK numeric-range passports, verifier-only WASM |
-| **Reproduce** | Does an independent implementation agree? | Python reproduction kit (`repro/`) re-implementing Aegis/Sijill/EAT/Passport-Merkle/VM receipt checks; tamper suite; verifier self-tests |
+| **Reproduce** | Does a separate-language project implementation agree? | Cross-language reproduction kit (project-run, `repro/`) re-implementing Aegis/Sijill/EAT/Passport-Merkle/VM receipt checks; tamper suite; verifier self-tests |
 
 ### What v3.0.0 added (shipped, with evidence)
 
@@ -33,7 +33,7 @@ QAT is a local, offline-verifiable evidence system for mediated agent actions. I
 | EAT/CWT appraisal and Aegis binding | **Shipped** | `qat-attest`: COSE_Sign1 ES256/EdDSA, RFC 8392/9711 claims, pinned-key appraisal, `dbgstat`, nonce/measurement/subject-digest/time checks, pre-run challenge binding, offline re-appraisal; [docs/EAT_ATTESTATION.md](docs/EAT_ATTESTATION.md), [docs/ATTESTATION_BINDING.md](docs/ATTESTATION_BINDING.md) |
 | Real Bulletproofs ZK passport predicates | **Shipped** | `qat-passport`: two-sided Bulletproofs 5.0 range proofs over Ristretto, fixed Merkle sibling disclosure, verifier-only WASM, offline browser verifier; 19 Rust tests, 228 Node assertions; [docs/PASSPORT_ZK.md](docs/PASSPORT_ZK.md) |
 | QEMU guest, netns and overlay proof layer | **Shipped** | `tools/qat-vm`: pinned Alpine 3.20.9, QEMU 11.2 WHPX/TCG, `unshare -n` isolation, external TCP/DNS blocked inside ns while root ns reaches internet, overlay rollback, Ed25519 `qat-vm.receipt/1`; 25/25 self-test, 43 tests; [tools/qat-vm/README.md](tools/qat-vm/README.md) |
-| Independent cross-language reproduction kit | **Shipped** | `repro/`: **170 checks, 166 passed, 0 failed, 4 skipped** (Bulletproof-only checks delegated to browser/WASM), **17/17** tamper rejections, 30 verifier self-tests; [repro/RESULTS.md](repro/RESULTS.md) |
+| Cross-language reproduction kit (project-run) | **Shipped** | Clean `v3.0.0` rerun at `bc5663b4`: **170 checks, 166 passed, 0 failed, 4 skipped** (Bulletproof-only checks delegated to browser/WASM), **17/17** tamper rejections, 30 verifier self-tests; [repro/RESULTS.md](repro/RESULTS.md) |
 | ATI adversarial suite | **Shipped** | **14 suites, 392 assertions, 192 adversarial attacks, 0 failures**; `node tools/qat-ati/run-all.mjs` |
 | Supply-chain hardening | **Shipped** | `curve25519-dalek 4.1.4` forced to serial backend, closing the AVX-512 path of RUSTSEC-2026-0620; narrow documented exception; local `cargo audit` passes with two unmaintained warnings |
 | v3 technical report | **Shipped** | [docs/paper/qat-ati-2027.md](docs/paper/qat-ati-2027.md) · [HTML](docs/papers/qat-ati-2027.html) · [PDF](docs/papers/qat-ati-2027.pdf) · BibTeX |

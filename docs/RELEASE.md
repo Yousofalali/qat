@@ -1,15 +1,15 @@
 # Release engineering — QAT 1.0.0
 
-> **v2.7.0 note (2026-12-27):** This page records the **v1.0.0** release-engineering
-> baseline (build host, hashes, sizes, pipeline). The current release is **v2.7.0**;
+> **v3.0.0 note (2026-12-28):** This page records the **v1.0.0** release-engineering
+> baseline (build host, hashes, sizes, pipeline). The current release is **v3.0.0**;
 > its assets are published on the
-> [v2.7.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.7.0)
-> (`qat-v2.7.0-windows-x64-setup.exe`, `qat-v2.7.0-windows-x64.zip`,
-> `qat-v2.7.0-linux-x64.tar.gz`, `qat-v2.7.0-linux-x64.AppImage`,
-> `qat_2.7.0_amd64.deb`, Linux arm64 and macOS tarballs, `qat-2.7.0.cdx.json`,
+> [v3.0.0 release](https://github.com/Yousofalali/qat/releases/tag/v3.0.0)
+> (`qat-v3.0.0-windows-x64-setup.exe`, `qat-v3.0.0-windows-x64.zip`,
+> `qat-v3.0.0-linux-x64.tar.gz`, `qat-v3.0.0-linux-x64.AppImage`,
+> `qat_3.0.0_amd64.deb`, Linux arm64 and macOS tarballs, `qat-3.0.0.cdx.json`,
 > `CHECKSUMS.txt`, `SHA256SUMS.txt`). Treat the v1.0.0 hashes and sizes below as
-> that recorded build only, not as current downloads. The v2.7.0 release was built
-> by `.github/workflows/release.yml` from the `v2.7.0` tag; verify the published
+> that recorded build only, not as current downloads. The v3.0.0 release was built
+> by `.github/workflows/release.yml` from the `v3.0.0` tag; verify the published
 > `CHECKSUMS.txt` rather than the historical hashes in this file.
 
 **Files:** [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) · [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) · [../LICENSE](../LICENSE)

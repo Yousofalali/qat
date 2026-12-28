@@ -10,9 +10,7 @@ fn main() {
     let verifying_key = approver.verifying_key();
     let now = 1_800_000_000i64;
 
-    let arguments = json!({"path": "/srv/reports/q4.txt", "content": "hello, world"});
     let target = "file:///srv/reports/q4.txt";
-    let target_state = json!({"exists": false});
 
     let envelope = ActionEnvelope {
         schema: ACTION_ENVELOPE_SCHEMA.to_string(),
@@ -20,8 +18,12 @@ fn main() {
         server: "mcp://files.example".to_string(),
         tool: "write_file".to_string(),
         operation: "fs.write".to_string(),
-        arguments_digest: digest_arguments(&arguments).unwrap(),
-        target_state_digest: digest_target_state(target, &target_state).unwrap(),
+        // Strict raw-JSON entry points: duplicate keys and non-NFC text are rejected.
+        arguments_digest: digest_arguments_json(
+            r#"{"path":"/srv/reports/q4.txt","content":"hello, world"}"#,
+        )
+        .unwrap(),
+        target_state_digest: digest_target_state_json(target, r#"{"exists":false}"#).unwrap(),
         side_effect_class: SideEffectClass::Reversible,
         recipient: Some("owner:ops".to_string()),
         limits: Some(json!({"max_bytes": 4096})),
@@ -69,7 +71,7 @@ fn main() {
     // 3. Changed argument: the recomputed envelope no longer matches the ticket.
     let mut changed = envelope.clone();
     changed.arguments_digest =
-        digest_arguments(&json!({"path": "/srv/reports/q4.txt", "content": "hello, WORLD"}))
+        digest_arguments_json(r#"{"path":"/srv/reports/q4.txt","content":"hello, WORLD"}"#)
             .unwrap();
     let tamper = verify_ticket(&changed, &ticket, &verifying_key, &nonce, now + 10).unwrap_err();
     println!("[tamper]  {}", tamper.code());

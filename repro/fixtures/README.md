@@ -1,4 +1,4 @@
-# Fixture layout for the independent reproduction kit
+# Fixture layout for the cross-language reproduction kit (project-run)
 
 `repro/verify.py --all` discovers fixtures in these locations. Missing optional
 sections are reported as **SKIPPED** rather than failed. Never commit private
@@ -69,7 +69,7 @@ Discovered JSON schemas:
 - `qat-passport.presentation/1` — disclosures and/or range statements.
 - `qat-passport.range/1` — range statement: issuer signature, metadata and
   commitment-leaf Merkle inclusion. **Bulletproofs are not verified in
-  Python**; the browser/WASM verifier remains their independent verifier.
+  Python**; the same-project browser/WASM verifier remains the verifier for Bulletproofs.
 
 Optional `policy.json` in `repro/fixtures/passport/` (or next to a fixture):
 

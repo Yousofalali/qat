@@ -34,9 +34,18 @@ pub const MAX_TARGET_BYTES: usize = 1024;
 pub const MAX_LIMITS_CANONICAL_BYTES: usize = 4096;
 
 /// Maximum canonical-encoding size in bytes of tool arguments passed to
-/// [`digest_arguments`](crate::digest_arguments) or
+/// [`digest_arguments`](crate::digest_arguments),
+/// [`digest_arguments_json`](crate::digest_arguments_json), or
 /// [`canonical_encode`](crate::canonical_encode).
 pub const MAX_ARGUMENT_CANONICAL_BYTES: usize = 65_536;
+
+/// Maximum size in bytes of the raw JSON text accepted by
+/// [`digest_arguments_json`](crate::digest_arguments_json), checked before parsing.
+pub const MAX_ARGUMENT_JSON_BYTES: usize = 256 * 1024;
+
+/// Maximum size in bytes of the raw JSON text accepted for the target state by
+/// [`digest_target_state_json`](crate::digest_target_state_json), checked before parsing.
+pub const MAX_TARGET_STATE_JSON_BYTES: usize = 256 * 1024;
 
 /// Maximum canonical-encoding size in bytes of the target-state value passed to
 /// [`digest_target_state`](crate::digest_target_state).

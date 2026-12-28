@@ -3,6 +3,14 @@
 //! [`verify_ticket`] performs every stateless check. [`verify_and_consume`]
 //! additionally claims the envelope's single-use id in a
 //! [`SingleUseRegistry`] and is the function dispatch paths must call.
+//!
+//! **Scope.** This module verifies digests and the ticket only. It never sees
+//! raw arguments, target observations, policy state, or the bytes that are
+//! actually dispatched: `arguments_digest`, `target_state_digest`, and
+//! `policy_digest` are opaque commitments supplied in the envelope. The
+//! caller must recompute them from the exact outbound payload and freshly
+//! observed target state, dispatch exactly those canonical bytes, and must
+//! not treat a successful verification as proof that any of that happened.
 
 use ed25519_dalek::VerifyingKey;
 

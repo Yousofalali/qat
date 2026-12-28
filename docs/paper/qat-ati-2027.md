@@ -9,7 +9,7 @@
 
 ## Abstract
 
-Autonomous agents increasingly act through tools that change files, call services, spend money and operate computers. Existing traces usually record what an agent *said* it would do, or what a vendor platform *reported* afterwards. QAT's thesis is narrower: bind an authorization context and an isolated execution to a signed, offline-verifiable **effect receipt**, and make the verifier recompute what it can instead of trusting a log. This report describes the ATI upgrade to QAT's proof-of-effect system: measured OS-confinement fields signed into the Aegis receipt, Linux Landlock/seccomp and cgroup-scoped BPF-LSM runtime evidence, pinned-key appraisal of COSE_Sign1 EAT/CWT attestation tokens with a challenge binding to the pre-execution context, real Bulletproofs zero-knowledge range predicates for an issuer-signed passport, a QEMU microVM + guest network-namespace + overlay-rollback proof layer, and an independent cross-language reproduction kit. We report exact test counts, raw evidence hashes and falsifiers, and separate what is cryptographically verified from what remains a trusted-key or trusted-host claim. The result is a research-preview evidence stack, not an audit or a production security boundary.
+Autonomous agents increasingly act through tools that change files, call services, spend money and operate computers. Existing traces usually record what an agent *said* it would do, or what a vendor platform *reported* afterwards. QAT's thesis is narrower: bind an authorization context and an isolated execution to a signed, offline-verifiable **effect receipt**, and make the verifier recompute what it can instead of trusting a log. This report describes the ATI upgrade to QAT's proof-of-effect system: measured OS-confinement fields signed into the Aegis receipt, Linux Landlock/seccomp and cgroup-scoped BPF-LSM runtime evidence, pinned-key appraisal of COSE_Sign1 EAT/CWT attestation tokens with a challenge binding to the pre-execution context, real Bulletproofs zero-knowledge range predicates for an issuer-signed passport, a QEMU microVM + guest network-namespace + overlay-rollback proof layer, and a cross-language reproduction kit (project-run). We report exact test counts, raw evidence hashes and falsifiers, and separate what is cryptographically verified from what remains a trusted-key or trusted-host claim. The result is a research-preview evidence stack, not an audit or a production security boundary.
 
 ---
 
@@ -45,7 +45,7 @@ The ATI upgrade closes each gap with code, runtime evidence and stated limits. I
                         └────────────────────────────┬────────────────────────────┘
                                                      │ no network / no vendor
                         ┌────────────────────────────▼────────────────────────────┐
-                        │ Independent verifiers: Rust CLI, Python repro, browser  │
+                        │ Separate-language verifiers: Rust, Python repro, WASM │
                         │ WASM, relying party with pinned keys/reference values   │
                         └─────────────────────────────────────────────────────────┘
 ```
@@ -167,9 +167,9 @@ Each proof uses a domain-separated transcript label binding `issuer_root`, `path
 | ZK passport | Rust + WASM + JS | `crates/qat-passport`, `tools/qat-ati/src/passport-zk.mjs`, `docs/passport-zk.html` | 19 Rust tests + 228 Node bridge assertions; WASM/native parity 7 cases |
 | QEMU VM layer | Python + JS + shell | `tools/qat-vm` | 25/25 self-test, 43 unit/integration tests, WHPX + TCG receipts verified |
 | ATI prototypes | Node ESM | `tools/qat-ati` | 14 suites, 392 assertions, 192 adversarial attacks, 0 failures |
-| Independent reproduction | Python + Node | `repro/` | 170 checks: 166 passed, 0 failed, 4 ZK-only Python skips; 17/17 tamper rejections; 30 verifier self-tests |
+| Cross-language reproduction kit (project-run) | Python + Node | `repro/` | Clean v3.0.0 rerun: 170 checks: 166 passed, 0 failed, 4 ZK-only Python skips; 17/17 tamper rejections; 30 verifier self-tests |
 
-The Python reproduction kit does not call the Rust verifier for its independent checks: it re-implements canonical JSON, receipt hashing, policy/effect/tree roots, Ed25519 signature and hash-chain verification, COSE_Sign1 ES256/EdDSA verification with `cryptography` and `cbor2`, passport Merkle/issuer signature checks, and VM receipt hashing/signature checks. Bulletproofs are intentionally not reimplemented in Python; the browser/WASM verifier is the independent path for those proofs and the four skipped subchecks are reported as skipped, never as passed.
+The project-run Python kit does not call the Rust verifier for its separate-language checks: it re-implements canonical JSON, receipt hashing, policy/effect/tree roots, Ed25519 signature and hash-chain verification, COSE_Sign1 ES256/EdDSA verification with `cryptography` and `cbor2`, passport Merkle/issuer signature checks, and VM receipt hashing/signature checks. Bulletproofs are intentionally not reimplemented in Python; the browser/WASM verifier is the project's verifier for those proofs and the four skipped subchecks are reported as skipped, never as passed. The Python, Node, Rust and WASM implementations are same-project, not third-party validation.
 
 ### 4.1 Measured checks and tamper controls
 
@@ -193,7 +193,7 @@ These are self-run tests and adversarial fixtures, not a claim of exhaustive cov
 | Mutate base VM disk | Base hash checked; overlay discarded; second boot sees baseline | Not a host snapshot; no hardware root for VM receipt |
 | Vendor claims or "trust us" logs | Offline verifiers, raw evidence + hashes, 17 tamper rejections, explicit skipped checks | No external audit, peer review, customer or standards adoption |
 
-**Key open blocker:** there is no independent human audit or external reproduction. The Python kit is an independent implementation *by the project*, not a third party. Hardware attestation requires a platform with a real TEE quote and vendor collateral, which this host does not exercise. Registry credentials (Zenodo/arXiv) are account-owner controlled and were not available on the host.
+**Key open blocker:** there is no independent human audit or external reproduction. The Python kit is a separate-language implementation *by the project*, not a third party. Hardware attestation requires a platform with a real TEE quote and vendor collateral, which this host does not exercise. Registry credentials (Zenodo/arXiv) are account-owner controlled and were not available on the host.
 
 ---
 
@@ -219,7 +219,7 @@ cargo test -p qat-passport --locked
 # ATI prototype suite (auto-builds qat-passport when missing)
 node tools/qat-ati/run-all.mjs
 
-# Independent Python reproduction (create a venv and install repro/requirements.txt)
+# Project-run Python cross-language reproduction (create a venv and install repro/requirements.txt)
 python repro/verify.py --all
 python repro/scorecard.py
 

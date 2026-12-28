@@ -193,14 +193,14 @@ TEMPLATE = """<!doctype html>
 <meta property="og:type" content="article" />
 <meta property="og:title" content="{title}" />
 <meta property="og:description" content="The 100× thesis: from vendor assertions to recomputable evidence for machine actions, safety claims and human exceptions." />
-<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png" />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="640" />
 <meta property="og:url" content="https://yousofalali.github.io/qat/whitepaper.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{title}" />
 <meta name="twitter:description" content="Intent is a claim. Effect is evidence. A white paper on proof-of-effect, finality, composition and AI red-team claim receipts." />
-<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png" />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
 <script type="application/ld+json">
 {{
   "@context": "https://schema.org",
@@ -209,7 +209,7 @@ TEMPLATE = """<!doctype html>
   "datePublished": "2026-12-27",
   "author": {{ "@type": "Person", "name": "Yousof Almalkawi", "affiliation": {{ "@type": "Organization", "name": "STEADYWORK" }} }},
   "publisher": {{ "@type": "Organization", "name": "STEADYWORK", "url": "https://steadywrk.app/" }},
-  "image": "https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png",
+  "image": "https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png",
   "mainEntityOfPage": "https://yousofalali.github.io/qat/whitepaper.html"
 }}
 </script>

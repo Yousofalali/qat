@@ -3,8 +3,12 @@
 
 This is a local, unsigned, Statement-shaped mapping prototype. It is not an
 official in-toto attestation, does not emit a DSSE or Sigstore envelope, and
-makes no conformance claim. The QAT verifier is run before a verified mapping
-is emitted; malformed JSON or a rejected bundle exits nonzero.
+makes no conformance claim. When the existing QAT CLI is run, the emitted
+status is scoped as a local verifier report (never a bare "verified" claim):
+self-consistent local output unless both the verifier binary SHA-256 and the
+ledger public key were explicitly pinned by the caller. Malformed JSON, a
+rejected bundle, incomplete or unexpected verifier checks, or a verifier hash
+pin mismatch exit nonzero.
 
 Python 3 standard library only. The optional external verifier is the existing
 QAT CLI (`qat aegis verify --json`).
@@ -16,6 +20,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,11 +29,37 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
-PREDICATE_TYPE = "https://qat.steadywrk.app/attestation/aegis-receipt/v1"
-PREDICATE_SCHEMA = "qat.aegis-receipt-predicate.v1"
+PREDICATE_TYPE = "https://qat.steadywrk.app/attestation/aegis-receipt/v2"
+PREDICATE_SCHEMA = "qat.aegis-receipt-predicate.v2"
 BUNDLE_SCHEMA = "qat-aegis.bundle/1"
 RECEIPT_SCHEMA = "qat-aegis.receipt/1"
 VERIFY_REPORT_SCHEMA = "qat-aegis-verify-report/1"
+
+STATUS_SELF_CONSISTENT = "self_consistent_local_verifier"
+STATUS_PINNED = "pinned_local_verifier"
+STATUS_NOT_RUN = "not_run"
+VERIFICATION_SCOPE = "local_verifier_report_not_independent_audit"
+SKIPPED_SCOPE = "python_preflight_only_not_verified"
+
+# Exact check IDs emitted by QAT 3.0.0 `qat aegis verify --json` for a base
+# bundle. Optional authorization/attestation checks are appended only when the
+# receipt actually carries those bindings; see expected_verify_check_ids().
+QAT_MANDATORY_VERIFY_CHECKS = (
+    "proof",
+    "ledger-public-key",
+    "schemas",
+    "receipt-id",
+    "tree-roots",
+    "effect-diff",
+    "policy-hash",
+    "policy-verdict",
+    "effect-root",
+    "effect-nodes",
+    "transaction-node",
+    "decision-node",
+    "ledger-anchors",
+    "commit-consistency",
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -435,21 +466,69 @@ def _resolve_executable(value: str) -> Path | None:
     return None
 
 
-def find_qat_bin(explicit: str | None = None, repo_root: Path = REPO_ROOT) -> Path:
-    """Resolve the local QAT verifier; explicit/environment values are strict."""
+def expected_verify_check_ids(receipt: dict[str, Any]) -> list[str]:
+    """Exact verifier check IDs required for the current QAT report schema."""
+
+    check_ids = list(QAT_MANDATORY_VERIFY_CHECKS)
+    if isinstance(receipt.get("authorization"), dict):
+        check_ids.append("authorization-binding")
+    if isinstance(receipt.get("attestation"), dict):
+        check_ids.append("attestation-binding")
+    return check_ids
+
+
+def normalize_sha256_hex(value: str, label: str) -> str:
+    if not isinstance(value, str):
+        raise BridgeError(f"{label} must be a 64-character hex SHA-256 string")
+    normalized = value.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", normalized):
+        raise BridgeError(
+            f"{label} must be 64 hexadecimal characters, got {value!r}"
+        )
+    return normalized
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as exc:
+        raise BridgeError(f"could not read verifier binary {path}: {exc}") from exc
+    return digest.hexdigest()
+
+
+def serialize_extracted_bundle(bundle: dict[str, Any]) -> bytes:
+    """Deterministic bytes written to a private temp file for nested verification."""
+
+    text = json.dumps(
+        bundle,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    return (text + "\n").encode("utf-8")
+
+
+def find_qat_bin(
+    explicit: str | None = None, repo_root: Path = REPO_ROOT
+) -> tuple[Path, str]:
+    """Resolve the local QAT verifier and return (resolved path, selection label)."""
 
     if explicit:
         resolved = _resolve_executable(explicit)
         if resolved is None:
             raise BridgeError(f"--qat-bin {explicit!r} was not found or is not executable")
-        return resolved
+        return resolved, "explicit --qat-bin"
 
     env_value = os.environ.get("QAT_BIN")
     if env_value:
         resolved = _resolve_executable(env_value)
         if resolved is None:
             raise BridgeError(f"QAT_BIN={env_value!r} was not found or is not executable")
-        return resolved
+        return resolved, "env:QAT_BIN"
 
     for relative in (
         "target/debug/qat.exe",
@@ -459,17 +538,94 @@ def find_qat_bin(explicit: str | None = None, repo_root: Path = REPO_ROOT) -> Pa
     ):
         candidate = repo_root / relative
         if candidate.is_file():
-            return candidate.resolve()
+            return candidate.resolve(), f"repo:{relative}"
 
     which = shutil.which("qat")
     if which:
-        return Path(which).resolve()
+        return Path(which).resolve(), "PATH"
 
     raise BridgeError(
         "no local QAT verifier found (looked for target/{debug,release}/qat[.exe] "
         "and `qat` on PATH). Build the existing verifier, pass --qat-bin PATH, "
         "or explicitly pass --no-verify to emit a statement marked verification.status=not_run"
     )
+
+
+def _read_verifier_version(qat_bin: Path) -> tuple[str | None, str | None]:
+    """Return (version string, error) from `<qat> --version` when available."""
+
+    try:
+        completed = subprocess.run(
+            [str(qat_bin), "--version"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=False,
+        )
+    except OSError as exc:
+        return None, _short_text(f"could not execute --version: {exc}", 200)
+    except subprocess.TimeoutExpired:
+        return None, "--version timed out after 15 seconds"
+
+    if completed.returncode != 0:
+        detail = _short_text(
+            (completed.stderr or completed.stdout or "<empty output>").strip(), 160
+        )
+        return None, f"--version exited {completed.returncode}: {detail}"
+
+    output = (completed.stdout or "").strip()
+    if not output:
+        return None, "--version produced no output"
+    first_line = next(
+        (line.strip() for line in output.splitlines() if line.strip()), ""
+    )
+    if not first_line:
+        return None, "--version produced no usable output"
+    return _short_text(first_line, 160), None
+
+
+def build_verifier_provenance(
+    qat_bin: Path,
+    repo_root: Path,
+    selection: str,
+    binary_sha256: str,
+    version: str | None,
+    version_error: str | None,
+    pin_sha256: str | None,
+) -> dict[str, Any]:
+    """Record verifier identity without leaking a repo workstation root."""
+
+    qat_bin = qat_bin.resolve()
+    try:
+        relative = qat_bin.relative_to(repo_root.resolve())
+    except ValueError:
+        path_scope = "absolute"
+        resolved_path = str(qat_bin)
+    else:
+        path_scope = "repo-relative"
+        resolved_path = relative.as_posix()
+
+    provenance: dict[str, Any] = {
+        "resolved_path": resolved_path,
+        "path_scope": path_scope,
+        "resolved_absolute_path_sha256": hashlib.sha256(
+            str(qat_bin).encode("utf-8")
+        ).hexdigest(),
+        "selection": selection,
+        "binary_sha256": binary_sha256,
+        "version": version,
+        "pinned": pin_sha256 is not None,
+    }
+    if version is not None:
+        provenance["version_source"] = "qat --version"
+    else:
+        provenance["version_error"] = version_error or "version unavailable"
+    if pin_sha256 is not None:
+        provenance["pin_sha256"] = pin_sha256
+    return provenance
 
 
 def _short_text(text: str, limit: int = 1200) -> str:
@@ -504,8 +660,13 @@ def _describe_verify_failure(stdout: str, stderr: str) -> str:
 
 
 def validate_verifier_report(
-    report: Any, expected_receipt_id: str, expected_proof_head: str, key_pinned: bool
-) -> None:
+    report: Any, bundle: dict[str, Any], key_pinned: bool
+) -> list[str]:
+    receipt = bundle["receipt"]
+    expected_receipt_id = receipt["id"]
+    expected_proof_head = bundle["proof"]["snapshot"]["head"]
+    expected_check_ids = expected_verify_check_ids(receipt)
+
     if not isinstance(report, dict):
         raise BridgeError("qat verifier returned a non-object JSON verification report")
     if report.get("schema") != VERIFY_REPORT_SCHEMA:
@@ -520,15 +681,43 @@ def validate_verifier_report(
     checks = report.get("checks")
     if not isinstance(checks, list) or not checks:
         raise BridgeError("qat verifier report has no checks array")
+    actual_check_ids: list[str] = []
     for index, check in enumerate(checks):
         if not isinstance(check, dict):
             raise BridgeError(f"qat verifier check[{index}] is not an object")
-        if not isinstance(check.get("id"), str) or not check["id"]:
+        check_id = check.get("id")
+        if not isinstance(check_id, str) or not check_id:
             raise BridgeError(f"qat verifier check[{index}].id is missing")
+        actual_check_ids.append(check_id)
         if check.get("ok") is not True:
-            raise BridgeError(f"qat verifier check {check['id']!r} did not pass")
-        if not isinstance(check.get("detail"), str):
-            raise BridgeError(f"qat verifier check {check['id']!r} has no string detail")
+            raise BridgeError(f"qat verifier check {check_id!r} did not pass")
+        detail = check.get("detail")
+        if not isinstance(detail, str) or not detail.strip():
+            raise BridgeError(
+                f"qat verifier check {check_id!r} has no non-empty string detail"
+            )
+
+    duplicates = sorted(
+        {check_id for check_id in actual_check_ids if actual_check_ids.count(check_id) > 1}
+    )
+    if duplicates:
+        raise BridgeError(
+            "qat verifier report has duplicate check IDs: " + ", ".join(duplicates)
+        )
+    missing = [check_id for check_id in expected_check_ids if check_id not in actual_check_ids]
+    unexpected = [check_id for check_id in actual_check_ids if check_id not in expected_check_ids]
+    if missing or unexpected or len(actual_check_ids) != len(expected_check_ids):
+        details: list[str] = []
+        if missing:
+            details.append("missing: " + ", ".join(missing))
+        if unexpected:
+            details.append("unexpected: " + ", ".join(unexpected))
+        raise BridgeError(
+            "qat verifier report check IDs do not exactly match the mandatory "
+            "check set and count"
+            + (f" ({'; '.join(details)})" if details else "")
+        )
+
     if report.get("receipt_id") != expected_receipt_id:
         raise BridgeError(
             "qat verifier report receipt_id does not match the receipt being mapped"
@@ -545,6 +734,7 @@ def validate_verifier_report(
             "qat verifier report verification_mode does not match request "
             f"(expected {expected_mode!r}, got {report.get('verification_mode')!r})"
         )
+    return expected_check_ids
 
 
 def run_qat_verifier(
@@ -553,6 +743,7 @@ def run_qat_verifier(
     bundle: dict[str, Any],
     pointer: str,
     public_key: str | None,
+    extracted_bytes: bytes | None = None,
 ) -> dict[str, Any]:
     """Run the existing QAT verifier, fail closed, and return its parsed report.
 
@@ -565,9 +756,12 @@ def run_qat_verifier(
         if pointer == "":
             verify_target = input_path
         else:
+            if extracted_bytes is None:
+                raise BridgeError(
+                    "internal error: nested bundle bytes were not prepared for verification"
+                )
             verify_target = Path(temp_dir) / "extracted.aegis.json"
-            extracted_text = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
-            verify_target.write_bytes((extracted_text + "\n").encode("utf-8"))
+            verify_target.write_bytes(extracted_bytes)
 
         command = [str(qat_bin), "aegis", "verify", "--json"]
         if public_key is not None:
@@ -606,21 +800,39 @@ def run_qat_verifier(
 
     validate_verifier_report(
         report,
-        expected_receipt_id=bundle["receipt"]["id"],
-        expected_proof_head=bundle["proof"]["snapshot"]["head"],
+        bundle,
         key_pinned=public_key is not None,
     )
     return report
 
 
-def _verified_summary(report: dict[str, Any], basic_checks: list[str]) -> dict[str, Any]:
+def _local_verifier_summary(
+    report: dict[str, Any],
+    basic_checks: list[str],
+    expected_checks: list[str],
+    provenance: dict[str, Any],
+) -> dict[str, Any]:
+    verifier_pinned = provenance["pinned"] is True
+    key_pinned = report["key_pinned"] is True
+    status = (
+        STATUS_PINNED
+        if verifier_pinned and key_pinned
+        else STATUS_SELF_CONSISTENT
+    )
     return {
-        "status": "verified",
+        "status": status,
+        "scope": VERIFICATION_SCOPE,
+        "signed": False,
+        "independent_audit": False,
         "method": "qat aegis verify --json",
         "report_schema": report["schema"],
-        "valid": report["valid"],
+        "verifier_report_valid": True,
         "verification_mode": report["verification_mode"],
-        "key_pinned": report["key_pinned"],
+        "key_pinned": key_pinned,
+        "verifier_pinned": verifier_pinned,
+        "verifier": provenance,
+        "checks_exact_match": True,
+        "mandatory_checks": list(expected_checks),
         "basic_checks": basic_checks,
         "checks": [
             {"id": check["id"], "ok": check["ok"], "detail": check["detail"]}
@@ -631,8 +843,11 @@ def _verified_summary(report: dict[str, Any], basic_checks: list[str]) -> dict[s
 
 def _skipped_summary(basic_checks: list[str]) -> dict[str, Any]:
     return {
-        "status": "not_run",
-        "method": "structural_checks_only",
+        "status": STATUS_NOT_RUN,
+        "scope": SKIPPED_SCOPE,
+        "signed": False,
+        "independent_audit": False,
+        "method": "python_structural_checks_only",
         "basic_checks": basic_checks,
     }
 
@@ -780,30 +995,41 @@ def extract_bundle_anchors(bundle: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_evidence_boundary(
-    receipt: dict[str, Any], verification: dict[str, Any]
+    receipt: dict[str, Any], verification: dict[str, Any], nested: bool
 ) -> dict[str, Any]:
     limitations = [
         (
-            "This is a Statement-shaped JSON mapping, NOT an official in-toto "
-            "attestation; it has not been validated with upstream in-toto, SLSA, "
-            "or Sigstore tooling, and no conformance or upstream interoperability "
-            "is claimed."
+            "This is an unsigned Statement-shaped JSON mapping, NOT an official "
+            "in-toto attestation and NOT artifact provenance; it has not been "
+            "validated with upstream in-toto, SLSA, or Sigstore tooling, and no "
+            "conformance or upstream interoperability is claimed."
         ),
         (
-            "The statement is unsigned: it contains no DSSE envelope, Sigstore "
-            "bundle, Rekor/transparency-log entry, or trusted timestamp. Signing "
-            "is a separate step."
+            "The JSON output is unsigned and can be edited after emission: it "
+            "contains no DSSE envelope, Sigstore bundle, Rekor/transparency-log "
+            "entry, or trusted timestamp. predicate.verification is a local tool "
+            "report recorded at conversion time, not a signed statement or "
+            "independent audit; signing is a separate step."
         ),
         (
-            "The verifier trusts the recorder: a compromised host or recorder can "
-            "produce self-consistent evidence that does not reflect actual effects. "
-            "Sandbox confinement is reported by the sandbox, not hardware-attested."
+            "input_raw_sha256 commits the entire raw input file bytes (for nested "
+            "inputs this includes unverified wrapper siblings). "
+            "verified_object_sha256 commits only the exact bundle bytes passed to "
+            "the QAT verifier: the raw input file for a top-level bundle, or "
+            "canonical extracted bundle JSON (UTF-8, sorted keys, compact "
+            "separators, trailing LF) for a nested bundle."
+        ),
+        (
+            "The verifier and recorder are trusted components: a compromised host, "
+            "recorder, or verifier can produce passing reports that do not reflect "
+            "actual effects. Sandbox confinement is reported by the sandbox, not "
+            "hardware-attested."
         ),
         (
             "Aegis v0 covers file-content effects only. File metadata, alternate "
             "data streams, network, process, messages, payments, and computer-use "
-            "effects are outside the covered effect set; previews and raw "
-            "stdout/stderr are omitted from this predicate."
+            "effects are outside the covered effect set; previews, raw "
+            "stdout/stderr, and confinement notes are omitted from this predicate."
         ),
         (
             "Timestamps such as created_at_us are producer-reported receipt fields, "
@@ -812,26 +1038,65 @@ def build_evidence_boundary(
     ]
 
     status = verification.get("status")
-    if status == "verified":
-        if verification.get("key_pinned") is True:
+    if status == STATUS_NOT_RUN:
+        limitations.append(
+            "External QAT verification was skipped (--no-verify): no verifier "
+            "report was produced and no cryptographic verification was performed. Python "
+            "structural/hash checks are a non-authoritative preflight mirror, not "
+            "the QAT verifier's canonicalizer; ledger signatures, tree diff, "
+            "policy verdict, effect-node bindings, and commit consistency were "
+            "NOT checked."
+        )
+    else:
+        verifier_pinned = verification.get("verifier_pinned") is True
+        key_pinned = verification.get("key_pinned") is True
+        if verifier_pinned and key_pinned:
             limitations.append(
-                "Verification used the caller-supplied ledger public-key pin; this "
-                "checks possession of the pinned key, not the real-world identity "
-                "or honesty of the signer."
+                "Explicit pins matched: the verifier executable SHA-256 and the "
+                "ledger public key were both supplied and pinned by the caller. "
+                "This records a local tool pass under those caller-supplied pins; "
+                "it is not an independent audit, hardware attestation, or evidence "
+                "of the signer's real-world identity, and the JSON output remains "
+                "unsigned."
+            )
+        elif verifier_pinned and not key_pinned:
+            limitations.append(
+                "The verifier executable SHA-256 matched the caller-supplied pin, "
+                "but no out-of-band ledger public-key pin was supplied: the ledger "
+                "proof is self-consistent against the embedded key, not "
+                "identity-pinned; signer identity and external witnessing are not "
+                "established."
+            )
+        elif key_pinned and not verifier_pinned:
+            limitations.append(
+                "A ledger public-key pin was supplied, but the verifier executable "
+                "was not content-pinned (its path, SHA-256, and version are "
+                "recorded only as provenance): a poisoned local verifier could "
+                "forge the report despite the ledger key pin; this is not "
+                "cryptographic verification or an independent audit."
             )
         else:
             limitations.append(
-                "Verification is self-consistent only (no out-of-band public-key "
-                "pin): the ledger signature was checked against the public key "
-                "embedded in the bundle; signer identity and external witnessing "
-                "are not established."
+                "The verifier executable came from an unpinned local lookup and no "
+                "ledger public-key pin was supplied: its provenance is recorded after "
+                "the fact, but a poisoned local verifier could forge the passing "
+                "report and the embedded ledger key is not identity-pinned. This is a "
+                "self-consistent local-tool result, not cryptographic verification or "
+                "an independent audit."
             )
+
+    if nested:
+        limitations.append(
+            "Nested input: verification covered only the canonical extracted "
+            "bundle committed by verified_object_sha256 / subject[1]; wrapper "
+            "siblings are covered only by input_raw_sha256 / subject[0] and are "
+            "NOT verified."
+        )
     else:
         limitations.append(
-            "External QAT verification was skipped (--no-verify): ledger "
-            "signatures, tree diff, policy verdict, effect-node bindings, and "
-            "commit consistency were NOT checked; only structural and "
-            "hash-consistency checks ran."
+            "Top-level input: input_raw_sha256 and verified_object_sha256 are "
+            "identical; verification covers only the bundle bytes, not unrelated "
+            "data outside it."
         )
 
     if isinstance(receipt.get("authorization"), dict):
@@ -850,9 +1115,11 @@ def build_evidence_boundary(
 
     return {
         "summary": (
-            "Statement-shaped mapping of a QAT Aegis effect bundle. It is NOT an "
-            "official in-toto attestation, is unsigned (no DSSE/Sigstore), and "
-            "makes no conformance claim."
+            "This unsigned Statement-shaped evidence mapping covers a local QAT "
+            "Aegis bundle; it is NOT an official in-toto attestation, not artifact "
+            "provenance, and not an independent audit. verification.status is a scoped local "
+            "tool state (self_consistent_local_verifier or pinned_local_verifier) "
+            "or not_run, never a signed verified claim."
         ),
         "limitations": limitations,
     }
@@ -860,6 +1127,8 @@ def build_evidence_boundary(
 
 def build_statement(
     raw: bytes,
+    verified_bytes: bytes,
+    verified_encoding: str,
     bundle: dict[str, Any],
     pointer: str,
     subject_name: str,
@@ -869,25 +1138,43 @@ def build_statement(
         raise BridgeError("subject name must be a non-empty string")
     receipt = _require_mapping_for_extract(bundle.get("receipt"), "bundle.receipt")
     raw_digest = hashlib.sha256(raw).hexdigest()
+    verified_digest = hashlib.sha256(verified_bytes).hexdigest()
+    nested = pointer != ""
+    subjects = [{"name": subject_name, "digest": {"sha256": raw_digest}}]
+    if nested:
+        subjects.append(
+            {
+                "name": f"{subject_name}#{pointer}",
+                "digest": {"sha256": verified_digest},
+            }
+        )
 
     predicate = {
         "schema": PREDICATE_SCHEMA,
-        "receipt_digest": {"sha256": raw_digest},
-        "receipt_size": len(raw),
+        "document": {
+            "kind": "unsigned_statement_shaped_evidence_mapping",
+            "signed": False,
+            "official_in_toto_attestation": False,
+        },
+        "input_raw_sha256": raw_digest,
+        "input_raw_size": len(raw),
+        "verified_object_sha256": verified_digest,
+        "verified_object_size": len(verified_bytes),
+        "verified_object_encoding": verified_encoding,
         "extraction": {
             "bundle_schema": bundle["schema"],
             "json_pointer": pointer,
-            "nested": pointer != "",
+            "nested": nested,
         },
         "receipt": extract_receipt(receipt, bundle),
         "bundle": extract_bundle_anchors(bundle),
         "verification": verification,
-        "evidence_boundary": build_evidence_boundary(receipt, verification),
+        "evidence_boundary": build_evidence_boundary(receipt, verification, nested),
     }
 
     return {
         "_type": STATEMENT_TYPE,
-        "subject": [{"name": subject_name, "digest": {"sha256": raw_digest}}],
+        "subject": subjects,
         "predicateType": PREDICATE_TYPE,
         "predicate": predicate,
     }
@@ -903,6 +1190,7 @@ def convert_file(
     input_path: Path,
     *,
     qat_bin: str | None = None,
+    verifier_sha256: str | None = None,
     public_key: str | None = None,
     no_verify: bool = False,
     subject_name: str | None = None,
@@ -919,20 +1207,75 @@ def convert_file(
     pointer, bundle = locate_bundle(document)
     basic_checks = basic_integrity_checks(bundle)
 
+    if pointer == "":
+        verified_bytes = raw
+        verified_encoding = "raw_input_file_bytes"
+    else:
+        verified_bytes = serialize_extracted_bundle(bundle)
+        verified_encoding = "canonical_json_utf8_lf"
+
+    expected_verifier_sha = (
+        normalize_sha256_hex(verifier_sha256, "--verifier-sha256")
+        if verifier_sha256 is not None
+        else None
+    )
+
     if no_verify:
         if public_key is not None:
             raise BridgeError("--public-key cannot be combined with --no-verify")
+        if expected_verifier_sha is not None:
+            raise BridgeError(
+                "--verifier-sha256 cannot be combined with --no-verify"
+            )
         verification = _skipped_summary(basic_checks)
     else:
-        verifier = find_qat_bin(qat_bin, repo_root=repo_root)
+        verifier, selection = find_qat_bin(qat_bin, repo_root=repo_root)
+        sha_before = file_sha256(verifier)
+        if expected_verifier_sha is not None and sha_before != expected_verifier_sha:
+            raise BridgeError(
+                "verifier binary SHA-256 mismatch: --verifier-sha256 expected "
+                f"{expected_verifier_sha}, actual {sha_before}; refusing to run verifier"
+            )
         report = run_qat_verifier(
-            verifier, input_abs, bundle, pointer, public_key=public_key
+            verifier,
+            input_abs,
+            bundle,
+            pointer,
+            public_key=public_key,
+            extracted_bytes=verified_bytes if pointer != "" else None,
         )
-        verification = _verified_summary(report, basic_checks)
+        version, version_error = _read_verifier_version(verifier)
+        sha_after = file_sha256(verifier)
+        if sha_after != sha_before:
+            raise BridgeError(
+                "verifier binary changed during execution; refusing verifier result"
+            )
+        provenance = build_verifier_provenance(
+            qat_bin=verifier,
+            repo_root=repo_root,
+            selection=selection,
+            binary_sha256=sha_before,
+            version=version,
+            version_error=version_error,
+            pin_sha256=expected_verifier_sha,
+        )
+        expected_checks = expected_verify_check_ids(bundle["receipt"])
+        verification = _local_verifier_summary(
+            report, basic_checks, expected_checks, provenance
+        )
+
+    try:
+        raw_after = input_abs.read_bytes()
+    except OSError as exc:
+        raise BridgeError(f"could not re-read receipt {input_path}: {exc}") from exc
+    if raw_after != raw:
+        raise BridgeError("input file changed during conversion; refusing output")
 
     name = subject_name if subject_name is not None else input_path.name
     statement = build_statement(
         raw=raw,
+        verified_bytes=verified_bytes,
+        verified_encoding=verified_encoding,
         bundle=bundle,
         pointer=pointer,
         subject_name=name,
@@ -950,13 +1293,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Map a QAT Aegis evidence bundle to an in-toto Statement v1-shaped "
-            "JSON document (local, unsigned prototype; no conformance claim)."
+            "JSON document (local, unsigned prototype; scoped local-verifier "
+            "status; no conformance or independent-audit claim)."
         ),
         epilog=(
             "By default the existing local `qat aegis verify --json` verifier must "
-            "accept the bundle before any output is emitted. A bundle nested in a "
-            "wrapper object/array is located by schema and verified via a temporary "
-            "extracted copy. The subject and receipt digest cover the raw input bytes."
+            "accept the bundle with the exact mandatory check IDs before output is "
+            "emitted. The status is self_consistent_local_verifier unless both the "
+            "verifier binary SHA-256 and ledger public key are explicitly pinned. "
+            "For nested wrappers, input_raw_sha256 covers the whole file while "
+            "verified_object_sha256 covers the canonical extracted bundle passed to "
+            "the verifier."
         ),
     )
     parser.add_argument("receipt", type=Path, help="Path to a QAT Aegis JSON bundle")
@@ -980,13 +1327,29 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help=(
             "Path or name of the QAT CLI used for verification (default: QAT_BIN, "
-            "repo target/{debug,release}/qat[.exe], then qat on PATH)"
+            "repo target/{debug,release}/qat[.exe], then qat on PATH). Selecting a "
+            "path does not pin executable content; use --verifier-sha256 for that."
+        ),
+    )
+    parser.add_argument(
+        "--verifier-sha256",
+        "--qat-sha256",
+        dest="verifier_sha256",
+        metavar="HEX",
+        help=(
+            "Pin the expected 64-hex SHA-256 of the verifier executable. A mismatch "
+            "refuses conversion before running the verifier; a match is recorded in "
+            "verification.verifier and enables pinned_local_verifier only when the "
+            "ledger public key is also pinned."
         ),
     )
     parser.add_argument(
         "--public-key",
         metavar="HEX",
-        help="Pin the expected 64-hex ledger public key when running qat aegis verify",
+        help=(
+            "Pin the expected 64-hex ledger public key when running qat aegis verify. "
+            "This pins the ledger key, not the verifier executable."
+        ),
     )
     parser.add_argument(
         "--subject-name",
@@ -998,7 +1361,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "Skip the external QAT verifier; emit verification.status=not_run "
-            "after structural/hash checks only (explicit, non-default downgrade)"
+            "after Python structural/hash preflight checks only (explicit, "
+            "non-default downgrade; not cryptographic verification)"
         ),
     )
     return parser
@@ -1026,6 +1390,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _statement, rendered = convert_file(
             args.receipt,
             qat_bin=args.qat_bin,
+            verifier_sha256=args.verifier_sha256,
             public_key=args.public_key,
             no_verify=args.no_verify,
             subject_name=args.subject_name,

@@ -1,10 +1,11 @@
-# QAT Independent Reproduction Kit — Results
+# QAT Cross-language reproduction kit (project-run) — Results
 
-- Generated (UTC): `2026-12-28T06:24:07Z`
+- Generated (UTC): `2026-12-28T08:17:46Z`
 - Verdict: **PASS**
-- Duration: `123961 ms`
+- Duration: `125039 ms`
 - Work directory (outside git): `<workdir>`
-- QAT binary: `<repo>\target\debug\qat.exe` (`qat 2.7.0`, sha256 `dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455`)
+- QAT binary: `<repo>\target\debug\qat.exe` (`qat 3.0.0`, sha256 `97d0fbc48875fba1ff5b6da5120f6b0cdf088a90ccedcc40d164629da686660b`)
+- Git provenance: `bc5663b4d35e18f9827061be8c389a83d27c1adc` (`dirty=False`, status `[]`)
 
 ## Machine-readable counts
 
@@ -16,21 +17,21 @@
 | skipped | 4 |
 | tamper_rejections | 17 / 17 |
 | independent_checks_total | 170 |
-| duration_ms | 123961 |
+| duration_ms | 125039 |
 
-`checks_total = passed + failed + skipped` covers independent Python checks, tamper-rejection controls, and optional fixture checks (skipped when fixtures are absent). First-party cross-checks (Rust verifier, Node ATI suite, verifier self-tests) are reported below and excluded from these totals.
+`checks_total = passed + failed + skipped` covers project-run Python checks, tamper-rejection controls, and optional fixture checks (skipped when fixtures are absent). First-party cross-checks (Rust verifier, Node ATI suite, verifier self-tests) are reported below and excluded from these totals.
 
 ## Sections
 
-| Section | Independent | In totals | Status | Total | Passed | Failed | Skipped | Summary |
+| Section | Project-run Python | In totals | Status | Total | Passed | Failed | Skipped | Summary |
 |---|---|---|---|---:|---:|---:|---:|---|
 | `aegis_fresh_independent` | True | True | **PASS** | 34 | 34 | 0 | 0 | two fresh bundles verified; measured confinement evidence + policy/commit semantics checked |
 | `aegis_fixtures_independent` | True | True | **PASS** | 30 | 30 | 0 | 0 | 2 captured fixture(s) verified offline |
-| `sijill_proofs_independent` | True | True | **PASS** | 2 | 2 | 0 | 0 | fresh demo .qat-proof files verified independently |
+| `sijill_proofs_independent` | True | True | **PASS** | 2 | 2 | 0 | 0 | fresh demo .qat-proof files verified by the project-run Python implementation |
 | `aegis_tamper_independent` | True | True | **PASS** | 14 | 14 | 0 | 0 | 14/14 tampered Aegis bundles rejected |
 | `sijill_tamper_independent` | True | True | **PASS** | 3 | 3 | 0 | 0 | 3/3 tampered proofs rejected |
-| `rust_first_party_crosscheck` | False | False | **PASS** | 2 | 2 | 0 | 0 | Rust first-party verifier agrees with independent Python on fresh bundles; excluded from counts |
-| `ati_node_first_party` | False | False | **PASS** | 15 | 15 | 0 | 0 | 392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted as independent) |
+| `rust_first_party_crosscheck` | False | False | **PASS** | 2 | 2 | 0 | 0 | Rust first-party verifier agrees with project-run Python on fresh bundles; excluded from counts |
+| `ati_node_first_party` | False | False | **PASS** | 15 | 15 | 0 | 0 | 392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted in project-run Python totals) |
 | `eat_cwt_fixtures_independent` | True | True | **PASS** | 24 | 24 | 0 | 0 | 1 EAT/CWT fixture(s) processed; ES256/EdDSA COSE signatures and CWT claims checked in Python |
 | `passport_fixtures_independent` | True | True | **PASS** | 43 | 39 | 0 | 4 | 4 passport fixture(s) processed; issuer Ed25519 + Merkle inclusion checked in Python; Bulletproofs remain browser/WASM-only |
 | `vm_receipts_independent` | True | True | **PASS** | 20 | 20 | 0 | 0 | 2 qat-vm receipt(s) processed; canonical payload SHA-256 and Ed25519 signature checked in Python |
@@ -43,8 +44,8 @@
 
 | Bundle | Valid (Python) | Checks | Measured confinement | Receipt id / proof head |
 |---|---|---:|---|---|
-| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4`; head `86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907` |
-| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480`; head `3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2` |
+| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `79b71c9e056341191a55ff61a9a630ab6d249270ba622fac7112319eaff1321a`; head `edf5dd0efd57b71d1804a9a4e7f1b064489b2fd9527de8694c6f5383cddd55ed` |
+| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `b6fa9b3a837a3068899c5f78c9f30bf7b3ac656e8fc6c2b4f538b31a53ae3132`; head `7449ec43b911b89faf4a5eab0bcd006cb73ac1a334302229b9ef7d34a808c408` |
 
 ## Tamper rejection controls
 
@@ -68,14 +69,14 @@
 | `sijill-tamper:proof-bundle-signature` | True | rejected; issues=['bundle signature: Ed25519 signature verification failed'] |
 | `sijill-tamper:proof-bundle-hash` | True | rejected; issues=['bundle_hash does not match the canonical bundle payload'] |
 
-## First-party cross-checks (not counted as independent)
+## First-party cross-checks (not counted in project-run Python totals)
 
 | Bundle | Rust valid | Python valid | Common checks | Agreed |
 |---|---|---|---:|---|
 | `allowed.aegis.json` | True | True | 14 common | True |
 | `blocked.aegis.json` | True | True | 14 common | True |
 
-- **Node ATI suite** (isolated copy): exit `0`, assertions passed `392`, adversarial attacks `192`, failing suites `0`, verdict `ALL GREEN — first-party suites passed`. This is first-party test execution, not an independent verification claim.
+- **Node ATI suite** (isolated copy): exit `0`, assertions passed `392`, adversarial attacks `192`, failing suites `0`, verdict `ALL GREEN — first-party suites passed`. This is first-party test execution, not third-party verification.
 
 | ATI suite | Assertions passed | Exit |
 |---|---:|---:|
@@ -108,10 +109,10 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
 
 | Artifact | Path | Bytes | SHA-256 |
 |---|---|---:|---|
-| fresh Aegis bundle (allowed) | `<workdir>\aegis-fresh\allowed.aegis.json` | 34863 | `62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513` |
-| fresh Sijill proof (allowed) | `<workdir>\aegis-fresh\allowed.qat-proof` | 25659 | `54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9` |
-| fresh Aegis bundle (blocked) | `<workdir>\aegis-fresh\blocked.aegis.json` | 30062 | `c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438` |
-| fresh Sijill proof (blocked) | `<workdir>\aegis-fresh\blocked.qat-proof` | 21337 | `7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399` |
+| fresh Aegis bundle (allowed) | `<workdir>\aegis-fresh\allowed.aegis.json` | 34863 | `dce67006bb8a258bac3cd928d6c363d3a3223d5f229f83c84461225834224986` |
+| fresh Sijill proof (allowed) | `<workdir>\aegis-fresh\allowed.qat-proof` | 25659 | `ccf4a97706edec9406cc090b12266c948df0d311b4a227b9e139e52c1b60c204` |
+| fresh Aegis bundle (blocked) | `<workdir>\aegis-fresh\blocked.aegis.json` | 30062 | `ec75cb5010db1451eb7ead5d5bf1dd2c9c95a83b64a2c6b0080966c88e634edc` |
+| fresh Sijill proof (blocked) | `<workdir>\aegis-fresh\blocked.qat-proof` | 21337 | `dd854f6f30c941cee4840ac9bf6529cf3a3c08b50021cf45e230ec083f7fed48` |
 | captured Aegis fixture (allowed.aegis.json) | `<repo>\repro\fixtures\aegis\allowed.aegis.json` | 35631 | `820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122` |
 | captured Aegis fixture (blocked.aegis.json) | `<repo>\repro\fixtures\aegis\blocked.aegis.json` | 30732 | `12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1` |
 
@@ -124,10 +125,10 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
   "release": "11",
   "machine": "AMD64",
   "python_version": "3.12.10",
-  "python_executable": "<local path>",
+  "python_executable": "<python>",
   "os_name": "nt",
-  "workdir": "<local path>",
-  "repo_root": "<local path>",
+  "workdir": "<workdir>",
+  "repo_root": "<repo>",
   "packages": {
     "cryptography": "51.0.1",
     "cbor2": "6.3.0",
@@ -150,29 +151,27 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
     }
   },
   "qat_binary": {
-    "path": "<local path>",
-    "sha256": "dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455",
-    "bytes": 56808960,
-    "version": "qat 2.7.0"
+    "path": "<repo>\\target\\debug\\qat.exe",
+    "sha256": "97d0fbc48875fba1ff5b6da5120f6b0cdf088a90ccedcc40d164629da686660b",
+    "bytes": 56788992,
+    "version": "qat 3.0.0"
   },
   "git": {
-    "head": "e5a94841162636825e80ce8383893f8eab3e29ef",
-    "branch": "feat/ati",
-    "dirty": true,
-    "status_porcelain": [
-      "M repro/fixtures/eat/software-es256.binding.json"
-    ]
+    "head": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
+    "branch": "HEAD",
+    "dirty": false,
+    "status_porcelain": []
   }
 }
 ```
 
 ## Honest limits
 
-- Independent Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.
+- Project-run Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.
 - Sijill/Aegis proofs are self-consistent unless a ledger public key is pinned out of band; the demo bundles use per-run keys.
 - Aegis verification checks regular-file effects in a trial copy; it is not an OS-sandbox escape proof or complete sandbox audit.
 - Aegis previews are signed display hints and are not re-derived from tree hashes (matching the reference verifier).
-- The Node ATI suite is first-party test execution, not independent verification, and is excluded from checks_total.
+- The Node ATI suite is first-party test execution, not third-party verification, and is excluded from checks_total.
 - The Rust aegis verifier cross-check is first-party and is excluded from checks_total.
 - Bulletproofs range proofs are not verified in Python; the browser/WASM verifier remains the verifier for Bulletproofs.
 - Passport numeric_private disclosures are checked for Merkle inclusion using the stated commitment; Pedersen openings are not independently re-verified in Python.

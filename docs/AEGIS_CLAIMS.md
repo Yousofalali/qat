@@ -1,8 +1,10 @@
-# QAT Aegis — claim ledger
+# QAT Aegis — claim ledger (historical v2.7.0-era snapshot)
+
+> **Historical record.** This ledger reflects the v2.7.0-era Aegis preview (2026-12-27). The current release is **v3.0.0**; current status and claims are in [docs/CLAIMS.md](CLAIMS.md), [docs/releases/v3.0.0.md](releases/v3.0.0.md), [docs/status.json](status.json), and the repository [README](../README.md). Do not cite this snapshot as a current-release claim.
 
 **What this page is:** a deliberately short register of claims the preview can support today, the exact evidence behind each, and claims it does **not** make. It is a source for launch copy, press, reviews and design-partner conversations. If a statement is not on this page or in `docs/CLAIMS.md` / `changes/unreleased/aegis.json`, do not put it in a headline.
 
-**As of:** 2026-12-27 · v2.7.0 · `main` (merged PRs #83, #84, #85, #86, #87) · Lens at <https://yousofalali.github.io/qat/aegis.html> · release assets on `Yousofalali/qat` · optional authorization binding is an **implemented preview** from PR #84, included in v2.7.0 · Windows kernel memory ceiling and `sandbox.tests` evidence check from PR #85 · Claude Code signed evidence hooks (PR #87) are a separate integration documented in [CLAUDE_CODE_EVIDENCE_PLUGIN.md](CLAUDE_CODE_EVIDENCE_PLUGIN.md)
+**As of (historical snapshot):** 2026-12-27 · v2.7.0 · `main` (merged PRs #83, #84, #85, #86, #87) · Lens at <https://yousofalali.github.io/qat/aegis.html> · release assets on `Yousofalali/qat` · optional authorization binding is an **implemented preview** from PR #84, included in v2.7.0 · Windows kernel memory ceiling and `sandbox.tests` evidence check from PR #85 · Claude Code signed evidence hooks (PR #87) are a separate integration documented in [CLAUDE_CODE_EVIDENCE_PLUGIN.md](CLAUDE_CODE_EVIDENCE_PLUGIN.md)
 
 ## Claims that are supported
 
@@ -27,7 +29,7 @@
 | **QAT Probe finds a real canary leak in a vulnerable fixture and zero in a hardened fixture, with signed PoF.** | Implemented, tested | `cargo test -p qat-probe` 36 passed; `docs/PROBE.md`; sample finding | Local authorized fixtures; 18-case corpus; not a CVE/CNA, not a full scanner, no LLM judge, no proof of absence |
 | **QAT Oracle provides signed human escalation over MCP.** | Implemented, tested; local single-operator | `cargo test -p qat-oracle` 47 checks; `human.escalate_signed`; separate keys; expiry; offline verify | No quorum, stake, SLA, trusted time, hardware attestation or competence proof; private keys share OS user by default |
 | **Proof-carrying changelog gate passes on a clean-tree preview bundle.** | Verified, self-consistent | `docs/release-evidence/aegis-preview/`: 7/7 checks, 6/6 claims, gate PASS, including strict verification of the bound sample and the Windows sandbox confinement/memory-ceiling suite; `verify --check-source` exit 0. Exact commit, manifest hash and receipt IDs are in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). | Signing key and anchoring status are recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md); no L2/L3/L4; `aegis.tests` and `sandbox.tests` are the crates' own suites |
-| **The preview is publicly inspectable.** | Live | v2.6.0 release on `Yousofalali/qat`; Lens and docs on the canonical Pages site; research reports in the repository | Aegis is merged and released; it is still not independently audited |
+| **The preview is publicly inspectable.** | Live | v3.0.0 release on `Yousofalali/qat` (v2.6.0 when this snapshot was written); Lens and docs on the canonical Pages site; research reports in the repository | Aegis is merged and released; it is still not independently audited |
 | **No evidence of deliberate Claude sabotage was found in the QAT audit.** | Finding | `research/07-sandbagging-audit.md` | The audit cannot prove a negative; it distinguishes over-caution and two real public overclaims from deliberate deception |
 
 ## What is not claimed

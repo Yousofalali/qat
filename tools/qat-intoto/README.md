@@ -1,68 +1,77 @@
-# QAT Aegis → in-toto Statement-shaped bridge (prototype)
+# QAT Aegis → in-toto Statement-shaped bridge (hardened prototype)
 
-A small, Python 3 standard-library CLI that maps an existing QAT Aegis evidence
-bundle (`qat-aegis.bundle/1`) to an **in-toto Statement v1-shaped JSON
-document** with a custom QAT predicate type.
+A small Python 3 standard-library CLI that maps an existing QAT Aegis evidence
+bundle (`qat-aegis.bundle/1`) to an **unsigned, in-toto Statement v1-shaped
+JSON document** with a custom, local QAT predicate.
 
 ## Scope and non-claims
 
-**Read this first.**
-
-- This is a **Statement-shaped JSON mapping**, **NOT an official in-toto
-  attestation**. It has not been validated with upstream in-toto, SLSA or
-  Sigstore tooling. No conformance or upstream interoperability is claimed.
-- The output is **unsigned**. It is not a DSSE envelope, not a Sigstore bundle,
-  not a Rekor/transparency-log entry, and contains no trusted timestamp.
-  Signing the serialized statement is a separate, unimplemented step.
-- The Aegis verifier trusts the recorder. A compromised host or recorder can
-  produce self-consistent evidence that does not reflect actual effects.
-  Verification without an out-of-band public-key pin (`verification_mode:
-  "self-consistent"`) checks the ledger signature against the key embedded in
-  the same bundle; it does not establish signer identity or external witness.
+- This is an **unsigned Statement-shaped JSON mapping**, **NOT an official
+  in-toto attestation**, **NOT artifact provenance**, and **NOT an independent
+  audit**. It has not been validated with upstream in-toto, SLSA or Sigstore
+  tooling. No conformance or upstream interoperability is claimed.
+- The output is **unsigned JSON**: anyone can edit `verification.status`,
+  `checks`, receipt fields, or evidence boundaries after emission. It is not a
+  DSSE envelope, Sigstore bundle, Rekor/transparency-log entry, or trusted
+  timestamp. Signing is a separate, unimplemented step.
+- There is **no bare `"verified"` status**. Statuses are scoped:
+  `self_consistent_local_verifier`, `pinned_local_verifier`, or `not_run`.
+  `pinned_local_verifier` only means a local verifier run whose executable
+  SHA-256 and ledger public key were both explicitly pinned by the caller; it
+  is not an audit and does not prove the signer's real-world identity.
+- Without a `--verifier-sha256` pin, the local verifier lookup can be poisoned
+  (for example `QAT_BIN` or `target/debug/qat`). Provenance is recorded after
+  the fact for inspection, but the result is only a self-consistent local-tool
+  result, **not cryptographic verification or an independent audit**.
+- Without a `--public-key` pin, the ledger key is taken from the bundle; the
+  proof is self-consistent, not identity-pinned.
 - Aegis v0 covers file-content effects only. Metadata, alternate data streams,
-  network, process, message, payment and computer-use effects are outside the
-  covered effect set. This mapping omits display previews and raw command
-  output on purpose; the raw input bytes remain committed by digest.
-- The predicate type URI
-  `https://qat.steadywrk.app/attestation/aegis-receipt/v1` and predicate schema
-  `qat.aegis-receipt-predicate.v1` identify this prototype mapping only. They
-  are not registered standards.
+  network, process, messages, payments and computer-use effects are outside the
+  covered effect set. Previews, raw stdout/stderr and free-text confinement
+  notes are omitted from this predicate. The raw input digest still commits
+  the full source bytes.
 
-These boundaries are repeated inside every emitted document under
-`predicate.evidence_boundary`, with conditional limitations added when an
-optional field such as `authorization`, `attestation`, a pinned key, or a
-skipped verifier applies.
+All limitations are repeated inside `predicate.evidence_boundary`, with
+conditional text for pinned/unpinned verifier, pinned/unpinned ledger key,
+skipped verification, nested wrappers, and optional authorization/attestation
+bindings.
 
 ## Files
 
-- `aegis_to_intoto.py` — the converter CLI (stdlib only).
+- `aegis_to_intoto.py` — converter CLI (stdlib only).
 - `tests/test_aegis_to_intoto.py` — `unittest` suite using real tracked Aegis
-  fixtures and the existing built QAT verifier when present.
-- `examples/allowed.intoto.json` — verified example output for
+  fixtures, the existing QAT verifier, and throwaway fake verifiers for
+  negative report-gating tests.
+- `examples/allowed.intoto.json` — regenerated hardened sample for
   `examples/aegis-demo/allowed.aegis.json`.
 
-Inspected repository context: `docs/AEGIS_ARCHITECTURE.md`,
-`docs/AEGIS_CLAIMS.md`, `docs/AEGIS.md`, `docs/ATTESTATION_BINDING.md`, the
-Aegis receipt/verifier code in `crates/qat-aegis`, and tracked bundle fixtures
-in `examples/aegis-demo/` and `docs/wasm/`.
+The predicate type is
+`https://qat.steadywrk.app/attestation/aegis-receipt/v2` and the mapping schema
+is `qat.aegis-receipt-predicate.v2` (revised because digest, status and
+verifier-provenance semantics changed). These identifiers are local prototype
+labels, not registered standards.
 
 ## Usage
 
-Run from the repository root (PowerShell or bash):
-
 ```powershell
-# verify with the existing local verifier, print Statement-shaped JSON to stdout
+# default local verifier; emit self_consistent_local_verifier (never bare "verified")
 python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json
 
 # write to a file (positional OUTPUT or -o/--output; stdout stays empty)
 python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json `
   --output tools/qat-intoto/examples/allowed.intoto.json
 
-# pin the ledger public key for an identity-pinned self-consistency check
+# explicit pins: verifier binary SHA-256 only (ledger key still embedded)
+$qatSha = (Get-FileHash target/debug/qat.exe -Algorithm SHA256).Hash.ToLower()
 python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json `
+  --verifier-sha256 $qatSha
+
+# both explicit pins -> scoped pinned_local_verifier (still unsigned/local, not an audit)
+python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json `
+  --verifier-sha256 $qatSha `
   --public-key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373
 
-# explicit non-default downgrade: no external QAT verifier, marked not_run
+# explicit non-default downgrade: no external verifier, status=not_run
 python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json --no-verify
 ```
 
@@ -70,97 +79,157 @@ Options:
 
 | Option | Meaning |
 |---|---|
-| `RECEIPT` | Input `.aegis.json` file (or a JSON wrapper containing one). |
-| `[OUTPUT]`, `-o/--output PATH` | Optional output path. Default is stdout. Refuses to overwrite the input path. Creates parent directories only after a successful conversion. |
-| `--qat-bin PATH` | QAT CLI to run. Otherwise uses `QAT_BIN`, then repo `target/{debug,release}/qat[.exe]`, then `qat` on `PATH`. An explicitly supplied missing verifier is an error. |
-| `--public-key HEX` | Passes a ledger public-key pin to `qat aegis verify`; reflected as `pinned` / `key_pinned: true`. Cannot be combined with `--no-verify`. |
-| `--subject-name NAME` | Override the in-toto subject name. Default is the input file's basename. |
-| `--no-verify` | Skip the external QAT verifier and emit `verification.status: "not_run"`. Structural/hash checks still run, and the evidence boundary states that signatures, verdict and commit consistency were not checked. |
+| `RECEIPT` | Input `.aegis.json` bundle or a JSON wrapper containing one. |
+| `[OUTPUT]`, `-o/--output PATH` | Optional output path; default stdout. Refuses to overwrite the input path. Parent directories are created only after successful conversion. |
+| `--qat-bin PATH` | Verifier path or name. Otherwise `QAT_BIN`, repo `target/{debug,release}/qat[.exe]`, then `PATH`. Selecting a path does **not** pin executable content. |
+| `--verifier-sha256 HEX` (alias `--qat-sha256`) | Expected 64-hex SHA-256 of the verifier executable. A mismatch refuses conversion before executing it. Enables `pinned_local_verifier` only when `--public-key` is also supplied and qat reports the ledger key pinned. |
+| `--public-key HEX` | Ledger public-key pin passed to `qat aegis verify`. Pins the ledger key, not the verifier executable. |
+| `--subject-name NAME` | Override the raw-input subject name (default: input file basename). |
+| `--no-verify` | Skip the external verifier; emit `status=not_run` after Python preflight checks only. Cannot be combined with either pin. |
 
 Exit status is `0` only after successful validation, verification (unless
-`--no-verify`), and output. Malformed JSON, unsupported/missing bundle schema,
-inconsistent derived hashes, verifier failure, and output errors exit nonzero
-with a diagnostic on stderr and no Statement written to stdout or the output
-path. No network access is performed.
+`--no-verify`) and output. Malformed JSON, unsupported/missing bundle schema,
+inconsistent derived hashes, any verifier rejection, missing/extra/duplicate
+check IDs, verifier hash-pin mismatch, binary change during execution, or an
+input change during conversion exit nonzero with a diagnostic on stderr and no
+output. No network access is performed.
 
-## Input, nested bundles, and raw-byte digest
+## Verification gate and provenance
 
-The converter expects a complete `qat-aegis.bundle/1` object (receipt, before
-and after tree manifests, Sijill proof, ledger anchors). A bare receipt without
-the evidence bundle is not enough for verification and is refused.
+### Mandatory verifier check IDs
 
-An Aegis bundle may be top-level or nested inside wrapper objects/arrays. The
-converter recursively locates objects with `schema == "qat-aegis.bundle/1"` and
-a `receipt` object, stops descending at a candidate, and reports its JSON
-Pointer (for example `/evidence/1/aegis`). Multiple candidates are rejected as
-ambiguous. A top-level bundle is verified directly from the input file; a
-nested bundle is serialized to a private temporary file for verification and
-that temporary directory is removed immediately afterward. Wrapper siblings
-are not interpreted.
+Inspection of real QAT 3.0.0 `qat aegis verify --json` reports shows 14 base
+check IDs (plus optional binding checks). A local-verifier status is allowed
+only if the report has schema `qat-aegis-verify-report/1`, `valid: true`, empty
+`issues`, all checks `ok: true` with non-empty detail, matching `receipt_id`
+and `proof_head`, and the **exact mandatory set and count** (no missing, extra
+or duplicate IDs):
 
-`sha256` is computed over the **entire raw input file bytes**, so for a nested
-bundle it also commits wrapper metadata and formatting. Both
-`subject[0].digest.sha256` and `predicate.receipt_digest.sha256` carry this
-value. The Aegis receipt content id is a different value, carried separately at
-`predicate.receipt.id`. The subject `name` is informational metadata, not an
-identity proof; the digest is the binding.
+```
+proof, ledger-public-key, schemas, receipt-id, tree-roots, effect-diff,
+policy-hash, policy-verdict, effect-root, effect-nodes, transaction-node,
+decision-node, ledger-anchors, commit-consistency
+```
 
-## Verification performed
+`authorization-binding` is additionally required when `receipt.authorization`
+is present; `attestation-binding` is additionally required when
+`receipt.attestation` is present. Tests show a fake report with one arbitrary
+`ok` check, a missing `proof`/`commit-consistency`, an unknown check, or a
+duplicate check is rejected. A poisoned verifier could still fabricate a full
+passing report when unpinned; that is why unpinned runs never get a bare
+verified claim.
 
-1. **Strict JSON and structure (Python):** UTF-8 decoding, duplicate-key and
-   `NaN`/`Infinity` rejection, required bundle/receipt members and types,
-   optional `authorization`/`attestation` type if present.
-2. **Basic derived-hash checks (Python):**
-   - `bundle-schema` and `receipt-schema`;
-   - `receipt-id`: `sha256("qat-aegis/receipt/v1\n" + canonical_json(receipt without id))`;
-   - `policy-hash`: domain `qat-aegis/policy/v1`;
-   - `effect-root`: domain `qat-aegis/effects/v1`;
-   - `tree-roots`: domain `qat-aegis/tree/v1` for both manifests;
-   - `ledger-anchor-consistency`: ledger key equals proof key, proof head equals
-     snapshot head and decision node id.
-3. **Existing QAT verifier (default):** runs
-   `<qat> aegis verify --json [--public-key HEX] <input-or-temp-bundle>` and
-   requires exit 0, a parsed `qat-aegis-verify-report/1` report, `valid: true`,
-   empty `issues`, all checks `ok: true`, and report `receipt_id`/`proof_head`
-   equal to the bundle fields. Its check list is copied into the predicate under
-   `predicate.verification.checks`; command paths and verifier binary metadata
-   are not copied.
+### Verifier provenance
 
-With no key pin, QAT reports `verification_mode: "self-consistent"`; the
-statement repeats that limitation. With `--public-key`, it reports `"pinned"`.
-`--no-verify` omits `valid` and verifier checks and records
-`verification.status: "not_run"`; it is intended only for environments where
-the compiled QAT verifier is unavailable, not as a normal evidence path.
+Every local-verifier run records under `predicate.verification.verifier`:
 
-## Output shape
+- `resolved_path` and `path_scope`: repo-relative path when the executable is
+  inside this repository (avoids leaking the workstation's checkout root into
+  public output), otherwise the resolved absolute path;
+- `resolved_absolute_path_sha256`: SHA-256 of the canonical absolute path;
+- `selection`: `explicit --qat-bin`, `env:QAT_BIN`, `repo:target/...`, or
+  `PATH`;
+- `binary_sha256`: SHA-256 of the executable; hashed before execution (pin
+  check) and re-hashed after verification/version calls; a change fails closed;
+- `version` from `qat --version` when available, plus `version_source`; if
+  unavailable, `version: null` and `version_error`;
+- `pinned` and, only when explicitly pinned, `pin_sha256`.
 
-Top-level keys are always `_type`, `subject`, `predicateType`, `predicate`:
+`resolved_path` is informational provenance, not a trust anchor. The content
+pin is `binary_sha256`.
+
+### Status scope
+
+| `verification.status` | When | What it does and does not mean |
+|---|---|---|
+| `self_consistent_local_verifier` | Local verifier report passed the exact gate, but verifier executable and/or ledger key were not both explicitly pinned | Scoped local-tool result. If verifier unpinned, a poisoned local verifier could forge it; if ledger key unpinned, self-consistent only. Not cryptographic verification without pins; not an independent audit. |
+| `pinned_local_verifier` | Exact gate passed, `--verifier-sha256` matched `binary_sha256`, and `--public-key` yielded qat `key_pinned: true` | A local tool pass under caller-supplied verifier and ledger-key pins. Still unsigned output, not an independent audit, hardware attestation, or proof of real-world signer identity. |
+| `not_run` | `--no-verify` | No verifier report and no cryptographic verification. Python structural/hash checks are a non-authoritative preflight mirror, not the QAT verifier's canonicalizer. |
+
+Both local statuses set `scope: "local_verifier_report_not_independent_audit"`,
+`signed: false`, `independent_audit: false`. The report field from qat is
+renamed `verifier_report_valid` (there is no overall `valid` field claiming the
+statement is valid). `key_pinned` / `verification_mode` refer to the ledger key
+pin only; `verifier_pinned` and `verifier.pinned` refer to the executable hash
+pin.
+
+## Input, nested wrappers, and digest semantics
+
+`sha256` commitments are kept distinct and never overloaded as a "receipt
+digest" (the Aegis content id is `predicate.receipt.id`):
+
+- `input_raw_sha256` / `input_raw_size`: SHA-256 and size of the **entire raw
+  input file**. `subject[0]` carries this name and digest. For nested wrappers
+  it commits unverified wrapper siblings too.
+- `verified_object_sha256` / `verified_object_size` / `verified_object_encoding`:
+  SHA-256, size and encoding of the **exact bundle bytes passed to the QAT
+  verifier**. For a top-level bundle this is the raw input file bytes
+  (`raw_input_file_bytes`). For a nested bundle this is deterministic canonical
+  JSON of the located bundle (`canonical_json_utf8_lf`: UTF-8, sorted keys,
+  compact separators, trailing LF), written to a private temporary file and
+  removed afterward.
+- For nested inputs, `subject[1]` is added with name `<subject>#<json_pointer>`
+  and digest `verified_object_sha256`, binding the verified extracted object.
+  Wrapper siblings are not verified. Changing only a wrapper sibling changes
+  `input_raw_sha256`/`subject[0]` but not `verified_object_sha256`/`subject[1]`,
+  the receipt id, or the local verifier result.
+- `extraction` records `bundle_schema`, `json_pointer`, and `nested`.
+- `verified_object_sha256` for top-level includes any formatting/whitespace in
+  the raw file; for nested it is the canonical extracted serialization, not a
+  byte-range slice of the raw wrapper.
+
+Only a complete `qat-aegis.bundle/1` object (receipt, trees, proof, ledger
+anchors) is accepted. `locate_bundle` recursively searches wrapper objects and
+arrays, stops at the first candidate per branch, reports the JSON Pointer, and
+rejects multiple candidates as ambiguous.
+
+## Output shape (abridged)
 
 ```json
 {
   "_type": "https://in-toto.io/Statement/v1",
   "subject": [
-    { "name": "allowed.aegis.json", "digest": { "sha256": "<raw input SHA-256>" } }
+    { "name": "allowed.aegis.json", "digest": { "sha256": "<input_raw_sha256>" } }
   ],
-  "predicateType": "https://qat.steadywrk.app/attestation/aegis-receipt/v1",
+  "predicateType": "https://qat.steadywrk.app/attestation/aegis-receipt/v2",
   "predicate": {
-    "schema": "qat.aegis-receipt-predicate.v1",
-    "receipt_digest": { "sha256": "<raw input SHA-256>" },
-    "receipt_size": 34336,
-    "extraction": {
-      "bundle_schema": "qat-aegis.bundle/1",
-      "json_pointer": "",
-      "nested": false
+    "schema": "qat.aegis-receipt-predicate.v2",
+    "document": {
+      "kind": "unsigned_statement_shaped_evidence_mapping",
+      "signed": false,
+      "official_in_toto_attestation": false
     },
-    "receipt": { "...fields actually present and covered by verification..." : "..." },
-    "bundle": { "proof": { "...selected proof fields..." : "..." }, "ledger": { "...": "..." } },
+    "input_raw_sha256": "...",
+    "input_raw_size": 34336,
+    "verified_object_sha256": "...",
+    "verified_object_size": 34336,
+    "verified_object_encoding": "raw_input_file_bytes",
+    "extraction": { "bundle_schema": "qat-aegis.bundle/1", "json_pointer": "", "nested": false },
+    "receipt": { "...fields present in the receipt..." : "..." },
+    "bundle": { "proof": { "...selected fields..." : "..." }, "ledger": { "...": "..." } },
     "verification": {
-      "status": "verified",
+      "status": "self_consistent_local_verifier",
+      "scope": "local_verifier_report_not_independent_audit",
+      "signed": false,
+      "independent_audit": false,
       "method": "qat aegis verify --json",
       "report_schema": "qat-aegis-verify-report/1",
-      "valid": true,
+      "verifier_report_valid": true,
       "verification_mode": "self-consistent",
       "key_pinned": false,
+      "verifier_pinned": false,
+      "verifier": {
+        "resolved_path": "target/debug/qat.exe",
+        "path_scope": "repo-relative",
+        "resolved_absolute_path_sha256": "...",
+        "selection": "repo:target/debug/qat.exe",
+        "binary_sha256": "...",
+        "version": "qat 3.0.0",
+        "version_source": "qat --version",
+        "pinned": false
+      },
+      "checks_exact_match": true,
+      "mandatory_checks": ["..."],
       "basic_checks": ["..."],
       "checks": [{ "id": "proof", "ok": true, "detail": "..." }]
     },
@@ -169,67 +238,58 @@ Top-level keys are always `_type`, `subject`, `predicateType`, `predicate`:
 }
 ```
 
-Extraction rules (see `extract_receipt`):
+## Extraction rules
 
-- Copied receipt fields: `schema`, `id`, `created_at_us`, `actor`, `operation`,
-  `workspace`, `policy` (known policy fields), `policy_hash`, `confinement`
-  (structured fields only; see below), `before_root`, `after_root`, `effects`,
-  `effect_root`, `execution`, `decision`, `commit`.
-- `confinement`: copies only structured fields — `backend`, `enforced`,
-  `policy_id`, `denial_reporting`, and measured-evidence fields `report_schema`,
-  `landlock_abi`, `seccomp`, `bpf_lsm`, `cgroup`, `appcontainer_sid` when
-  present. Free-text `notes` are **never** copied to public statement output
-  because QAT's `notes` can contain local workstation paths or user names.
-- `effects[]`: copies `kind`, `path`, `before`, `after`, `bytes_changed`,
-  `allowed`, `reasons`; `before`/`after` retain `sha256`, `blake3`, `bytes`
-  (and keep explicit `null` for created/deleted sides). Preview strings are
+- Receipt: `schema`, `id`, `created_at_us`, `actor`, `operation`, `workspace`,
+  `policy` (known fields), `policy_hash`, `confinement` (structured fields
+  only), `before_root`, `after_root`, `effects`, `effect_root`, `execution`,
+  `decision`, `commit`, plus optional `authorization` and `attestation`
+  summaries only when present.
+- `confinement`: only `backend`, `enforced`, `policy_id`, `denial_reporting`,
+  and optional measured fields `report_schema`, `landlock_abi`, `seccomp`,
+  `bpf_lsm`, `cgroup`, `appcontainer_sid`. Free-text `notes` are never copied
+  because they can include local workstation paths or user names.
+- `effects[]`: `kind`, `path`, `before`, `after`, `bytes_changed`, `allowed`,
+  `reasons`; `before`/`after` keep `sha256`, `blake3`, `bytes` and explicit
+  nulls. Preview strings are omitted.
+- `execution`: exit/timed_out/duration, stdout/stderr digests and byte counts,
+  `sandbox_denials`; previews omitted.
+- `commit`: `requested`, `status`, `files_written`, `files_deleted`, plus
+  optional `post_root`, `post_matches_after`, `error` only when present.
+- `authorization`: hash commitment only; no token/passport validation.
+- `attestation`: selected metadata/appraisal summary; raw token and claims are
   omitted.
-- `execution`: copies `exit_code`, `timed_out`, `duration_ms`, stdout/stderr
-  digests and byte counts, and `sandbox_denials`; preview fields are omitted.
-- `commit`: copies `requested`, `status`, `files_written`, `files_deleted`, and
-  optional `post_root`, `post_matches_after`, `error` **only when present**.
-- `authorization`: included only if present, with schema/kind/algorithm/digest
-  and optional `action_id`/`issuer` when present. A hash commitment only; no
-  token or passport validation is claimed.
-- `attestation`: included only if present, as a selected metadata/appraisal
-  summary. The raw token (`evidence_base64`) and decoded `claims` are omitted.
-- `bundle.proof`: selected `format`, `issued_at_us`, `ledger_public_key`,
-  `snapshot_head`, `bundle_hash` when present. `bundle.ledger`: selected
-  `public_key`, node ids, `effect_node_ids`, `proof_head` when present.
-- No absent optional field is synthesized as `null`, empty, or `false`.
+- `bundle.proof` / `bundle.ledger`: selected proof/ledger anchor fields when
+  present. No absent optional field is synthesized.
 
-The mapping is deterministic for the same input, verifier result, and subject
-name: fixed key order, two-space indented UTF-8 JSON, one trailing LF, no
-timestamps or absolute paths generated at conversion time, no free-text
-confinement notes, and no temporary names. Because verifier check details are
-included, changing the QAT verifier build could change the emitted bytes even
-for the same bundle.
+Rendering is deterministic for the same input, verifier, flags, and subject
+name: fixed key order, two-space indented UTF-8 JSON, one trailing LF. Because
+verifier provenance and check details are included, rebuilding or changing the
+verifier changes emitted bytes.
 
 ## Fixture and example evidence
 
-Tracked fixture used for the primary example:
-`examples/aegis-demo/allowed.aegis.json` (34,336 bytes)
+Tracked fixture: `examples/aegis-demo/allowed.aegis.json` (34,336 bytes),
+SHA-256 `56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42`,
+receipt id `588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf`.
 
-- raw SHA-256: `56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42`
-- Aegis receipt id: `588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf`
-- ledger public key: `cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373`
-- existing verifier result: `valid=true`, 14 checks, `self-consistent` mode
-  (4 Sijill records, proof head
-  `706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89`)
-
-Committed example output: `examples/allowed.intoto.json` (10,260 bytes,
-SHA-256 `5a3a8a2d9fe352207ce1362873b8470119363d14c7958d62137c6cedc82bd081`),
-produced with:
+Regenerated sample: `examples/allowed.intoto.json` (12,721 bytes, SHA-256
+`52ae8cb4582818a35ac69f13d19100f6d863c12c51d1d6eba72c45adf9373253`) using
+the default local lookup:
 
 ```powershell
 python tools/qat-intoto/aegis_to_intoto.py examples/aegis-demo/allowed.aegis.json `
   --output tools/qat-intoto/examples/allowed.intoto.json
 ```
 
-Other real tracked fixtures exercised by tests: `examples/aegis-demo/blocked.aegis.json`,
-`docs/wasm/sample-bound.aegis.json` (authorization binding), and
-`docs/wasm/sample-tampered.aegis.json` (must be refused). Tests also wrap a
-real fixture in a nested object/array and mutate copies in temporary files.
+The sample records `status: self_consistent_local_verifier`, unpinned verifier
+provenance with repo-relative resolved path, binary SHA-256 and `qat 3.0.0`,
+no confinement notes, and no private workstation paths. It is not signed and
+does not claim validation.
+
+Other tracked fixtures exercised: `examples/aegis-demo/blocked.aegis.json`,
+`docs/wasm/sample-bound.aegis.json` (15 checks including
+`authorization-binding`), `docs/wasm/sample-tampered.aegis.json` (refused).
 
 ## Tests
 
@@ -237,36 +297,21 @@ real fixture in a nested object/array and mutate copies in temporary files.
 python -m unittest discover -s tools\qat-intoto\tests -v
 ```
 
-Result when authored against the session-start commit `033dcba` on Windows 11,
-Python 3.12.10, with `target/debug/qat.exe` present: **18 tests, OK (1.775s)**.
-Coverage includes:
-
-- mapping the real allowed fixture end-to-end with `qat aegis verify`;
-- exact byte determinism across working directories, positional output and
-  `--output`, with LF-only output and no host paths;
-- malformed JSON/empty/duplicate-key/`NaN` refusal with nonzero exit and no
-  output file;
-- rejection of the tracked tampered fixture and of a signature-flipped copy
-  that passes Python checks but fails the real QAT verifier;
-- raw-byte tamper sensitivity (trailing whitespace changes subject/receipt
-  digest while the bundle still verifies), showing why the raw-byte digest is
-  distinct from the semantic Aegis receipt id;
-- nested bundle extraction from an object/array wrapper, raw wrapper digest,
-  and refusal of a tampered nested receipt;
-- absent optional fields omitted on the real blocked fixture, present
-  authorization binding carried on the real bound fixture, no invented
-  preview/attestation fields, and free-text confinement `notes` omitted even
-  when they contain local paths; the committed example is also checked to be
-  sanitized and to contain only structured confinement fields;
-- public-key pin mode and wrong-pin failure, auto-detection, explicit
-  `--no-verify` honest status, missing-verifier fail-closed behavior, output
-  overwrite refusal, subject-name override, and unit checks for extraction and
-  ambiguous nested candidates.
+Result: **21 tests, OK (4.624s)**. Coverage includes exact mandatory check-ID
+gate (missing/unknown/duplicate rejected; authorization-binding required when
+present), throwaway fake verifier minimal-report rejection and scoped unpinned
+provenance, verifier SHA-256 pin mismatch refusal, real verifier dual-pin
+status `pinned_local_verifier`, raw vs verified digests for top-level and
+nested wrappers (including wrapper-sibling-only mutation), deterministic
+output across cwd/output modes, malformed JSON refusal, tracked tampered and
+signature-flipped bundle refusal, privacy-safe confinement extraction,
+`--no-verify` scoped status, wrong ledger pin rejection, output overwrite
+refusal and ambiguous nested candidates.
 
 ## Signing is a separate step
 
-This tool stops at canonical, deterministic serialization of the Statement-
-shaped JSON. It does **not** sign, wrap in DSSE, create a Sigstore bundle, or
-submit to a transparency log. Any future signing step should operate on the
-exact emitted statement bytes and define its own payload type, trust root and
-verification policy; none of that is implemented or externally tested here.
+This tool stops at deterministic, unsigned serialization of the
+Statement-shaped JSON. It does not sign, wrap in DSSE, create Sigstore
+bundles, or submit to a transparency log. A real consumer must not trust
+mutable unsigned fields or unverified wrapper siblings; it should fetch the
+raw bundle, obtain verifier and ledger-key pins out of band, and re-verify.

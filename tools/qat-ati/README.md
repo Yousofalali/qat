@@ -22,7 +22,7 @@ cargo test -p qat-passport --locked # 19 tests (real Bulletproofs ZK + WASM pari
 | **Real ZK passport predicates** | `crates/qat-passport` — `qat-passport/2` signed Merkle commitments, corrected sibling-path disclosure verifier, real Bulletproofs 5.0 two-sided range proofs (PDFS, no setup), offline WASM verifier page | 19 Rust tests + 228 Node bridge assertions; 379,892-byte verifier WASM; `docs/passport-zk.html`; actual ZK applies to numeric range predicates; disclosures are explicitly plaintext |
 | **OS + network virtualization** | `tools/qat-vm` — QEMU 11.2 WHPX/TCG boot of Alpine 3.20.9, guest `unshare -n` netns isolation, qcow2 overlay rollback, Ed25519-signed `qat-vm.receipt/1` | 25/25 self-test + 43 tests; real WHPX and TCG receipts in `tools/qat-vm/evidence/`; network isolation is inside guest, not host-wide; no hardware attestation |
 | **Escrow, transparency, seals, gates, underwriting, MCP guard** | Node prototypes in `src/` (unchanged from PR #102) | 164 previous assertions still pass; first-party prototypes, not independent audit |
-| **Independent reproduction** | `repro/` Python cross-language verifier + `repro/RESULTS.json` | See `repro/README.md`; independent Python recomputes receipts, signatures, Merkle paths and COSE tokens without invoking the Rust verifier |
+| **Cross-language reproduction kit (project-run)** | `repro/` Python cross-language verifier + `repro/RESULTS.json` | See `repro/README.md`; the separate-language Python implementation (same project) recomputes receipts, signatures, Merkle paths and COSE tokens without invoking the Rust verifier |
 
 ## Honest status
 

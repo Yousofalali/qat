@@ -61,9 +61,14 @@ pub struct ApprovalTicket {
 impl ApprovalTicket {
     /// Parse a ticket from its JSON transport form and validate it.
     ///
-    /// Rejects input larger than [`MAX_TICKET_JSON_BYTES`], unknown or missing
-    /// fields, malformed digests, and any field that fails
-    /// [`ApprovalTicket::validate`].
+    /// The raw JSON text is scanned strictly first: duplicate object keys at
+    /// any depth are rejected with [`ApprovalError::DuplicateJsonKey`],
+    /// non-NFC strings or keys with [`ApprovalError::NonCanonicalUnicode`],
+    /// and trailing data or syntax errors with
+    /// [`ApprovalError::MalformedJson`]. Input larger than
+    /// [`MAX_TICKET_JSON_BYTES`], unknown or missing fields, malformed
+    /// digests, and any field that fails [`ApprovalTicket::validate`] are
+    /// also rejected.
     pub fn from_json(json: &str) -> Result<Self, ApprovalError> {
         if json.len() > MAX_TICKET_JSON_BYTES {
             return Err(ApprovalError::FieldTooLarge {
@@ -72,6 +77,7 @@ impl ApprovalTicket {
                 limit: MAX_TICKET_JSON_BYTES,
             });
         }
+        crate::strict::scan_strict_json("approval-ticket", json)?;
         let ticket: Self =
             serde_json::from_str(json).map_err(|error| ApprovalError::MalformedJson {
                 artifact: "approval-ticket",

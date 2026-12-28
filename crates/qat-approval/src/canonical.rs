@@ -14,31 +14,42 @@
 //! false  := 0x01
 //! true   := 0x02
 //! int    := 0x03 || i64_be                       ; 8 bytes, two's complement, big-endian
-//! string := 0x04 || u64_be(n) || utf8(n bytes)    ; NFC-normalized
+//! string := 0x04 || u64_be(n) || utf8(n bytes)    ; must already be Unicode NFC
 //! array  := 0x05 || u64_be(count) || value*count  ; order preserved
 //! object := 0x06 || u64_be(count) || entry*count
-//! entry  := u64_be(k) || utf8(k bytes) || value   ; keys NFC, unique, ascending by key bytes
+//! entry  := u64_be(k) || utf8(k bytes) || value   ; keys must already be NFC, unique, ascending by key bytes
 //! ```
 //!
 //! All lengths and counts are unsigned 64-bit big-endian integers. Type tags
 //! make the grammar unambiguous, object keys are sorted by the bytewise
-//! lexicographic order of their NFC-normalized UTF-8 encoding (the same as
-//! Unicode code point order), and duplicate keys are rejected, so distinct
-//! canonical values always produce distinct encodings.
+//! lexicographic order of their UTF-8 encoding (the same as Unicode code point
+//! order), and duplicate keys are rejected, so distinct canonical values always
+//! produce distinct encodings.
 //!
-//! # Converting JSON values
+//! # Strict text and JSON rules (no silent rewriting)
 //!
-//! [`canonical_encode`] converts a [`serde_json::Value`] before encoding:
+//! This crate never rewrites text. It does **not** NFC-normalize input: an
+//! approval over a normalized form would not bind the raw bytes a gate might
+//! dispatch. Instead:
 //!
-//! * strings and object keys are normalized to Unicode NFC, so `"é"` (U+00E9)
-//!   and `"e\u{0301}"` (U+0065 U+0301) encode identically;
-//! * object keys that become equal after NFC normalization are rejected rather
-//!   than merged;
+//! * every string and object key must already be Unicode NFC; non-NFC text is
+//!   rejected with [`ApprovalError::NonCanonicalUnicode`] (`&Value` inputs) or
+//!   [`ApprovalError::MalformedField`] (top-level text fields);
+//! * raw JSON text entry points ([`canonical_encode_json`],
+//!   [`crate::digest_arguments_json`], [`crate::digest_target_state_json`],
+//!   [`crate::ActionEnvelope::from_json`], [`crate::ApprovalTicket::from_json`])
+//!   additionally reject duplicate object keys at any depth with
+//!   [`ApprovalError::DuplicateJsonKey`];
 //! * numbers must be JSON integers in the signed 64-bit range. Any number with
 //!   a fraction or exponent (`1.0`, `1e2`, `0.5`) or outside `i64` is rejected
-//!   instead of being rounded or reformatted;
+//!   instead of being rounded or reformatted (`-0` is rejected as well);
 //! * nesting deeper than [`MAX_JSON_DEPTH`](crate::MAX_JSON_DEPTH) levels is
 //!   rejected.
+//!
+//! The `&Value` helpers ([`canonical_encode`]) cannot see duplicate keys that
+//! `serde_json` already collapsed while building the `Value`; gates that
+//! consume wire JSON must use the raw JSON entry points, and must dispatch the
+//! exact canonical bytes they parsed and bound.
 //!
 //! # Domain separation
 //!
@@ -50,7 +61,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::is_nfc;
 
 use crate::digest::Digest;
 use crate::error::ApprovalError;
@@ -64,13 +75,8 @@ const TAG_STRING: u8 = 0x04;
 const TAG_ARRAY: u8 = 0x05;
 const TAG_OBJECT: u8 = 0x06;
 
-/// Normalize text to Unicode NFC.
-pub(crate) fn nfc(text: &str) -> String {
-    text.nfc().collect()
-}
-
 /// A value that satisfies the canonical-encoding invariants: strings and keys
-/// are NFC-normalized, object keys are unique, and integers fit in `i64`.
+/// are already Unicode NFC, object keys are unique, and integers fit in `i64`.
 ///
 /// The inner representation is private on purpose so the invariants cannot be
 /// broken from outside this module.
@@ -85,15 +91,24 @@ pub(crate) enum CValue {
 }
 
 impl CValue {
-    /// Build a string value, normalizing to NFC.
+    /// Build a string value from text that is already Unicode NFC.
+    ///
+    /// The NFC precondition is a debug assertion here; every external input
+    /// path (`from_json`, the strict raw-JSON parser, and the field validators)
+    /// rejects non-NFC text with an error before constructing a `CValue`.
     pub(crate) fn text(text: &str) -> Self {
-        Self::Str(nfc(text))
+        debug_assert!(is_nfc(text), "CValue::text requires pre-validated NFC text");
+        Self::Str(text.to_string())
     }
 
-    /// Convert a JSON value into canonical form.
+    /// Convert an already-parsed JSON value into canonical form.
     ///
     /// `field` names the caller's field for diagnostics. Errors carry the
     /// JSON path of the offending value (for example `$["items"][2]`).
+    /// Non-NFC strings and keys are rejected with
+    /// [`ApprovalError::NonCanonicalUnicode`]. Duplicate object keys cannot be
+    /// detected here because a `serde_json::Value` has already collapsed them;
+    /// parse untrusted JSON text with the strict raw-JSON entry points instead.
     pub(crate) fn from_json(field: &'static str, value: &Value) -> Result<Self, ApprovalError> {
         let mut path: Vec<String> = Vec::new();
         walk(field, value, &mut path, 0)
@@ -129,7 +144,7 @@ impl CValue {
             }
             Self::Object(map) => {
                 // BTreeMap iterates keys in ascending byte order of the UTF-8
-                // key, and its keys are NFC-normalized and unique by construction.
+                // key; its keys were checked to be NFC and unique on insertion.
                 out.push(TAG_OBJECT);
                 out.extend_from_slice(&(map.len() as u64).to_be_bytes());
                 for (key, item) in map {
@@ -142,7 +157,7 @@ impl CValue {
     }
 }
 
-fn render_path(segments: &[String]) -> String {
+pub(crate) fn render_path(segments: &[String]) -> String {
     let mut out = String::from("$");
     for segment in segments {
         out.push_str(segment);
@@ -186,7 +201,16 @@ fn walk(
                 })
             }
         }
-        Value::String(text) => Ok(CValue::Str(nfc(text))),
+        Value::String(text) => {
+            if is_nfc(text) {
+                Ok(CValue::Str(text.clone()))
+            } else {
+                Err(ApprovalError::NonCanonicalUnicode {
+                    field,
+                    path: render_path(path),
+                })
+            }
+        }
         Value::Array(items) => {
             let mut converted = Vec::with_capacity(items.len());
             for (index, item) in items.iter().enumerate() {
@@ -200,15 +224,20 @@ fn walk(
         Value::Object(map) => {
             let mut converted = BTreeMap::new();
             for (key, item) in map {
-                let normalized_key = nfc(key);
-                path.push(format!("[{normalized_key:?}]"));
+                if !is_nfc(key) {
+                    return Err(ApprovalError::NonCanonicalUnicode {
+                        field,
+                        path: format!("{}[{key:?}]", render_path(path)),
+                    });
+                }
+                path.push(format!("[{key:?}]"));
                 let child = walk(field, item, path, depth + 1);
                 path.pop();
-                if converted.insert(normalized_key, child?).is_some() {
+                if converted.insert(key.clone(), child?).is_some() {
                     return Err(ApprovalError::InvalidValue {
                         field,
                         path: render_path(path),
-                        reason: "two object keys are identical after NFC normalization".to_string(),
+                        reason: format!("duplicate object key {key:?}"),
                     });
                 }
             }
@@ -222,13 +251,52 @@ fn walk(
 ///
 /// `field` is only used in error messages. If the encoded form is larger than
 /// `max_bytes`, [`ApprovalError::FieldTooLarge`] is returned; the encoded form
-/// is never truncated.
+/// is never truncated. Strings and keys must already be Unicode NFC; non-NFC
+/// text is rejected with [`ApprovalError::NonCanonicalUnicode`].
+///
+/// This helper takes an already-parsed [`serde_json::Value`], which may have
+/// lost duplicate object keys during parsing. Use [`canonical_encode_json`]
+/// for raw JSON text received over a wire.
 pub fn canonical_encode(
     field: &'static str,
     value: &Value,
     max_bytes: usize,
 ) -> Result<Vec<u8>, ApprovalError> {
     let encoded = CValue::from_json(field, value)?.encode();
+    if encoded.len() > max_bytes {
+        return Err(ApprovalError::FieldTooLarge {
+            field,
+            actual: encoded.len(),
+            limit: max_bytes,
+        });
+    }
+    Ok(encoded)
+}
+
+/// Strictly parse raw JSON text and encode it with the canonical value
+/// encoding v1 described in the [module documentation](self).
+///
+/// In addition to the rules of [`canonical_encode`], strict parsing rejects:
+///
+/// * duplicate object keys at any depth ([`ApprovalError::DuplicateJsonKey`]),
+///   including duplicates spelled with different JSON escapes;
+/// * non-NFC strings and object keys ([`ApprovalError::NonCanonicalUnicode`]);
+/// * floating-point numbers, exponents, and `-0`
+///   ([`ApprovalError::NonIntegerNumber`]);
+/// * trailing data after the JSON value and any other syntax error
+///   ([`ApprovalError::MalformedJson`]).
+///
+/// `field` is used in error messages. If the encoded form is larger than
+/// `max_bytes`, [`ApprovalError::FieldTooLarge`] is returned; the encoded form
+/// is never truncated. Callers should bound the length of `json_text` before
+/// calling this function.
+pub fn canonical_encode_json(
+    field: &'static str,
+    json_text: &str,
+    max_bytes: usize,
+) -> Result<Vec<u8>, ApprovalError> {
+    let value = crate::strict::parse_canonical_json(field, json_text)?;
+    let encoded = value.encode();
     if encoded.len() > max_bytes {
         return Err(ApprovalError::FieldTooLarge {
             field,
@@ -323,16 +391,33 @@ mod tests {
     }
 
     #[test]
-    fn unicode_is_nfc_normalized_for_keys_and_values() {
+    fn non_nfc_strings_and_keys_are_rejected_not_normalized() {
         let composed = json!({"caf\u{00e9}": "n\u{00e5}"});
-        let decomposed = json!({"cafe\u{0301}": "na\u{030a}"});
-        assert_eq!(
-            canonical_encode("f", &composed, 1024).unwrap(),
-            canonical_encode("f", &decomposed, 1024).unwrap()
-        );
-        assert_eq!(nfc("e\u{0301}"), "\u{00e9}");
+        assert!(canonical_encode("f", &composed, 1024).is_ok());
 
-        // Case is preserved: NFC does not case-fold.
+        let decomposed_value = json!({"who": "Jose\u{0301}"});
+        let error = canonical_encode("arguments", &decomposed_value, 1024).unwrap_err();
+        assert_eq!(
+            error,
+            ApprovalError::NonCanonicalUnicode {
+                field: "arguments",
+                path: "$[\"who\"]".to_string(),
+            }
+        );
+
+        let decomposed_key = json!({"cafe\u{0301}": 1});
+        let error = canonical_encode("arguments", &decomposed_key, 1024).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                ApprovalError::NonCanonicalUnicode { field: "arguments", ref path }
+                    if path.starts_with("$[\"cafe")
+            ),
+            "unexpected error: {error:?}"
+        );
+
+        // NFC equivalence is never assumed silently: the decomposed spelling is
+        // rejected, while the composed spelling is accepted and case-sensitive.
         assert_ne!(
             canonical_encode("f", &json!({"who": "Café"}), 1024).unwrap(),
             canonical_encode("f", &json!({"who": "café"}), 1024).unwrap()
@@ -340,24 +425,22 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_keys_after_nfc_are_rejected() {
+    fn nfc_key_collisions_in_an_already_parsed_map_are_rejected_as_non_nfc() {
         let mut map = serde_json::Map::new();
         map.insert("caf\u{00e9}".to_string(), json!(1));
         map.insert("cafe\u{0301}".to_string(), json!(2));
         let value = Value::Object(map);
         let error = canonical_encode("arguments", &value, 1024).unwrap_err();
-        match error {
-            ApprovalError::InvalidValue {
-                field,
-                path,
-                reason,
-            } => {
-                assert_eq!(field, "arguments");
-                assert!(path.starts_with('$'), "path was {path}");
-                assert!(reason.contains("NFC"), "reason was {reason}");
-            }
-            other => panic!("unexpected error: {other:?}"),
-        }
+        // The decomposed key is rejected outright; nothing is merged and no
+        // silently normalized digest is ever produced.
+        assert!(
+            matches!(
+                error,
+                ApprovalError::NonCanonicalUnicode { field: "arguments", ref path }
+                    if path.starts_with("$[\"cafe")
+            ),
+            "unexpected error: {error:?}"
+        );
     }
 
     #[test]

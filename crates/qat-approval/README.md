@@ -1,45 +1,95 @@
-# qat-approval — exact-call approval binding (experimental prototype)
+# qat-approval — experimental approval digest / ticket binding primitive
 
-> **STATUS: EXPERIMENTAL PROTOTYPE — NOT SHIPPED.**
-> This crate is **not** wired into the QAT CLI, gateway, policy engine, ledger,
-> or release receipts, and it is **not** part of the v3.0.0 release. It is a
-> standalone, compile-tested library prototype on the v3.1 development line.
-> Its `qat-approval.*` schema labels are its own: they are **not**
-> wire-compatible with the `qat-exact-call.*` design draft in
-> `docs/EXACT_CALL_APPROVAL.md`, and it does not implement that profile. No
-> conformance, audit, or production claim is made.
+> ## STATUS: EXPERIMENTAL PRIMITIVE — NOT SHIPPED, NOT THE v3.1 WIRE PROFILE
+>
+> - **Not shipped.** Not wired into the QAT CLI, gateway, policy engine, ledger,
+>   release receipts, or verifier, and **not part of v3.0.0**. Package version
+>   `0.1.0`, `publish = false`.
+> - **Not the v3.1 wire profile.** It is **not** the `qat-exact-call.*` profile
+>   drafted in `docs/EXACT_CALL_APPROVAL.md` (no RFC 8785 JCS, no typed
+>   recipient/amount/target cross-checks, no WebAuthn/EAT ceremonies, no
+>   approval view, no idempotency keys). Its `qat-approval.*` schemas and
+>   binary encoding are its own. No conformance, audit, or production claim is
+>   made.
+> - **What it does:** verifies **digests and Ed25519 tickets** over envelope
+>   values and JSON inputs supplied by the caller.
+> - **What it does NOT do:** it does **not** observe the target or its live
+>   state, does **not** see, canonicalize, or constrain the bytes actually
+>   dispatched, and does **not** check that `recipient` / `limits` /
+>   `expected_postcondition` agree with `arguments_digest`. `arguments_digest`,
+>   `target_state_digest`, and `policy_digest` are **opaque caller-supplied
+>   commitments**. A buggy or malicious gate can verify an approved envelope
+>   and dispatch different bytes, or sign an envelope whose `recipient` says
+>   Alice while `arguments_digest` commits to Mallory; this crate cannot
+>   detect either.
+> - **For a red-team round-1 review, treat the 79 green tests as prototype
+>   tests for this narrow digest/ticket primitive only — not as draft validation
+>   or v3.1 evidence.**
 
-## What this is
+## What this primitive covers
 
-The answer to the *signed-but-wrong* gap: an approval that is signed but not
-bound to the exact call can be replayed against changed arguments, a different
-target state, a larger limit, a later time, or a second execution. This crate
-binds an approval to **one exact call**:
+An approval that names only a request id or a human-readable summary can be
+*signed but wrong*: it can be replayed against changed arguments, a different
+target state, a different recipient, a higher limit, after expiry, or a second
+time. Given an envelope built by the caller from the exact call, this crate:
 
-1. Build an `ActionEnvelope` from the fully normalized call. Raw arguments are
-   represented by `arguments_digest` (`digest_arguments`), the target and its
-   observed state by `target_state_digest` (`digest_target_state`).
-2. Compute the deterministic, domain-separated `approval_digest()` of the
-   envelope.
-3. The approver signs an `ApprovalTicket` binding that digest, an
-   approval-instance `nonce`, and a ticket expiry (never later than the
-   envelope expiry) with Ed25519.
-4. At dispatch, `verify_and_consume` re-validates both artifacts, recomputes
-   the digest, checks signature, binding, nonce, expiry, and atomically claims
-   the single-use id in a `SingleUseRegistry` (`InMemoryRegistry` is the
-   prototype backend).
+1. Hashes an `ActionEnvelope` (14 fields, all bound) with a deterministic,
+   domain-separated approval digest.
+2. Lets an approver sign an `ApprovalTicket` binding that digest, a
+   single-use id, an approval-instance `nonce`, and a ticket expiry (never
+   later than the envelope expiry) with Ed25519.
+3. Verifies at "dispatch" — `verify_ticket` stateless, `verify_and_consume`
+   with a single-use registry claim — and rejects any changed envelope field
+   (`DigestMismatch`), changed single-use id (`SingleUseIdMismatch`), wrong
+   nonce (`NonceMismatch`), wrong key/signature/domain (`InvalidSignature`),
+   wrong schema (`UnsupportedSchema`), expired/not-yet-valid windows
+   (`TicketExpired`, `EnvelopeExpired`, ...), replayed ids (`TicketReplayed`),
+   malformed/oversized fields, duplicate JSON keys (`DuplicateJsonKey`), and
+   non-NFC text (`NonCanonicalUnicode`).
 
-Any change to any envelope field yields a different digest, so the old ticket
-fails with `DigestMismatch`. Expired tickets fail with `TicketExpired` or
-`EnvelopeExpired`. Reused tickets fail with `TicketReplayed`. Wrong keys,
-domains, schemas, malformed fields, and oversized fields have their own
-explicit errors.
+**Everything about the real call is the caller's job.** The gate must normalize
+arguments once, compute the digests from exactly the canonical form it will
+dispatch, freshly re-observe the target state, cross-check typed fields and
+limits against the arguments itself, enforce policy per side-effect class,
+and dispatch exactly those canonical bytes. This crate never sees any of that.
 
-What it is **not**: it does not prove the approver understood the call, was
-uncompromised, or that the gate displayed the truth; it does not evaluate
-`expected_postcondition`, re-read the target, enforce policy per side-effect
-class, manage keys/revocation, or provide idempotent dispatch. See
-[Limits and non-goals](#limits-and-non-goals).
+## Strict input rules — no silent rewriting
+
+The crate **never normalizes or rewrites text**. Approving a normalized
+spelling while a gate dispatches the raw spelling is exactly the ambiguity an
+approval binding must not create, so:
+
+| Rule | Raw JSON entry points (`*_json`, `from_json`, `canonical_encode_json`) | `&serde_json::Value` helpers (`canonical_encode`, `digest_arguments`, `digest_target_state`) |
+|---|---|---|
+| Duplicate object keys at any depth (compared after JSON unescaping) | **Rejected** — `DuplicateJsonKey { field, path, key }` | Cannot be detected: `serde_json::Value` has already collapsed them. Documented limitation; do not feed wire JSON through a `Value` first. |
+| Strings / object keys not already Unicode NFC | **Rejected** — `NonCanonicalUnicode { field, path }` | **Rejected** — `NonCanonicalUnicode { field, path }` |
+| Top-level text fields (`recipient`, `expected_postcondition`, `target`) not NFC | Rejected — `MalformedField` (or `NonCanonicalUnicode` during the transport scan) | Rejected — `MalformedField` |
+| Floats, exponents, `-0` | **Rejected** — `NonIntegerNumber` (serde_json reports `-0` and every non-integer token as `f64`) | Rejected — `NonIntegerNumber` |
+| Integers outside `i64` | Rejected — `InvalidValue` | Rejected — `InvalidValue` |
+| Nesting deeper than 32 levels | Rejected — `InvalidValue` | Rejected — `InvalidValue` |
+| Trailing data / syntax errors / lone surrogates | Rejected — `MalformedJson` | n/a |
+
+Consequences:
+
+* **NFC and NFD spellings never verify interchangeably.** `"José"` (U+00E9) is
+  accepted; `"Jose\u{0301}"` (U+0065 U+0301) is rejected with an error telling
+  the adapter to normalize at the boundary. Because non-NFC input never
+  reaches the encoder, size limits apply to the exact NFC bytes that are bound
+  (no pre-NFC/NFC expansion mismatch).
+* **Duplicate keys never reach the hasher.** `{"amount":1,"amount":2}`,
+  `{"a":1,"\u0061":2}`, nested duplicates, duplicates inside `limits`,
+  envelope JSON duplicates, and ticket JSON duplicates are all rejected before
+  any value is hashed or any signature is checked.
+* **`from_json` is strict by default** for both `ActionEnvelope` and
+  `ApprovalTicket` (and `digest_arguments_json` / `digest_target_state_json` /
+  `canonical_encode_json` for raw arguments and target state). There is no
+  permissive mode.
+* **The gate must dispatch the canonical bytes it bound.** Rejecting
+  non-canonical input removes silent normalization, but this crate still never
+  sees the outbound payload; dispatching different bytes after verification is
+  outside its reach.
+* Escaped NFC (for example `"Jos\u00e9"` in JSON text) decodes to the same NFC
+  string as the literal spelling and is accepted, as RFC 8259 requires.
 
 ## Public API
 
@@ -49,48 +99,55 @@ pub struct ActionEnvelope { /* 14 fields, all bound into the digest */ }
 pub struct ApprovalTicket { /* schema, single_use_id, approval_digest, nonce,
                                issued_at_unix, expires_at_unix, signature */ }
 pub struct Digest(String);          // canonical "sha256:" + 64 lowercase hex
-pub enum SideEffectClass { ReadOnly, Reversible, Irreversible }
+pub enum SideEffectClass { ReadOnly, Reversible, Irreversible }   // bound only, not enforced
 pub struct VerifiedApproval { single_use_id, approval_digest, nonce,
                               ticket_expires_at_unix, verified_at_unix }
 
-// Construction / digests
+// Digests / canonical encoding (Value inputs: no duplicate-key detection possible)
+digest_arguments(&serde_json::Value) -> Result<Digest, ApprovalError>
+digest_target_state(target: &str, &serde_json::Value) -> Result<Digest, ApprovalError>
+canonical_encode(field, &Value, max_bytes) -> Result<Vec<u8>, ApprovalError>
+
+// Strict raw-JSON entry points (recommended for wire input)
+digest_arguments_json(arguments_json: &str) -> Result<Digest, ApprovalError>
+digest_target_state_json(target: &str, state_json: &str) -> Result<Digest, ApprovalError>
+canonical_encode_json(field, json_text: &str, max_bytes) -> Result<Vec<u8>, ApprovalError>
+ActionEnvelope::from_json(&str) -> Result<ActionEnvelope, ApprovalError>   // strict scan + validate
+ApprovalTicket::from_json(&str) -> Result<ApprovalTicket, ApprovalError>   // strict scan + validate
+
+// Envelope
 ActionEnvelope::validate(&self) -> Result<(), ApprovalError>
 ActionEnvelope::approval_digest(&self) -> Result<Digest, ApprovalError>
 ActionEnvelope::approval_digest_preimage(&self) -> Result<Vec<u8>, ApprovalError>
 ActionEnvelope::canonical_body_bytes(&self) -> Result<Vec<u8>, ApprovalError>
-ActionEnvelope::from_json(&str) -> Result<ActionEnvelope, ApprovalError>
-digest_arguments(&serde_json::Value) -> Result<Digest, ApprovalError>
-digest_target_state(target: &str, &serde_json::Value) -> Result<Digest, ApprovalError>
-generate_single_use_id() -> String          // "ec-" + 32 hex (128 random bits)
-generate_nonce() -> String                  // 32 hex (128 random bits)
-canonical_encode(field, &Value, max_bytes) -> Result<Vec<u8>, ApprovalError>
-domain_message(domain, payload) -> Vec<u8>
-domain_digest(domain, payload) -> Digest
 
-// Tickets
+// Tickets and helpers
 ApprovalTicket::sign(&SigningKey, &ActionEnvelope, nonce, issued, expires)
     -> Result<ApprovalTicket, ApprovalError>
 ApprovalTicket::verify_signature(&self, &VerifyingKey) -> Result<(), ApprovalError>
 ApprovalTicket::signing_payload(&self) -> Result<Vec<u8>, ApprovalError>
 ApprovalTicket::signing_bytes(&self) -> Result<Vec<u8>, ApprovalError>
 ApprovalTicket::validate(&self) -> Result<(), ApprovalError>
-ApprovalTicket::from_json(&str) -> Result<ApprovalTicket, ApprovalError>
+generate_single_use_id() -> String          // "ec-" + 32 hex (128 random bits)
+generate_nonce() -> String                  // 32 hex (128 random bits)
 verifying_key_hex(&VerifyingKey) -> String
 parse_verifying_key_hex(&str) -> Result<VerifyingKey, ApprovalError>
+domain_message(domain, payload) -> Vec<u8>
+domain_digest(domain, payload) -> Digest
 
-// Verification
+// Verification (digest + ticket only; no target/dispatch observation)
 verify_ticket(&ActionEnvelope, &ApprovalTicket, &VerifyingKey,
               expected_nonce: &str, now_unix: i64) -> Result<VerifiedApproval, ApprovalError>
 verify_and_consume(&ActionEnvelope, &ApprovalTicket, &VerifyingKey,
                    expected_nonce: &str, now_unix: i64,
                    &impl SingleUseRegistry) -> Result<VerifiedApproval, ApprovalError>
 
-// Single-use registry (pluggable)
+// Single-use registry (pluggable; in-memory is process-local only)
 pub trait SingleUseRegistry {
     fn claim(&self, single_use_id: &str) -> Result<Claim, RegistryError>;   // Fresh | Replay
     fn is_used(&self, single_use_id: &str) -> Result<bool, RegistryError>;
 }
-pub struct InMemoryRegistry { /* Mutex<BTreeSet<String>>, process-local only */ }
+pub struct InMemoryRegistry { /* Mutex<BTreeSet<String>>, lost on restart */ }
 
 // Constants
 ACTION_ENVELOPE_SCHEMA = "qat-approval.action-envelope/1"
@@ -101,7 +158,7 @@ APPROVAL_DIGEST_DOMAIN = "qat-approval.approval-digest/1"
 TICKET_SIGNATURE_DOMAIN = "qat-approval.ticket-signature/1"
 ```
 
-Run the compiled demo (it prints each acceptance and rejection):
+Run the compiled demo:
 
 ```sh
 cargo run -p qat-approval --example approval_flow
@@ -112,29 +169,25 @@ cargo run -p qat-approval --example approval_flow
 | Field | Type | Constraint |
 |---|---|---|
 | `schema` | string | exactly `qat-approval.action-envelope/1` |
-| `single_use_id` | string | 8..=64 ASCII bytes, starts alphanumeric, then `[A-Za-z0-9._:-]`; claimed in the registry |
+| `single_use_id` | string | 8..=64 ASCII bytes, starts alphanumeric, then `[A-Za-z0-9._:-]`; caller-chosen, claimed in the registry |
 | `server` | string | 1..=128 ASCII bytes from `[A-Za-z0-9._:/-@+]` (tool-server identity) |
 | `tool` | string | same alphabet as `server` |
 | `operation` | string | same alphabet as `server` (no wildcards) |
-| `arguments_digest` | `Digest` | `digest_arguments(&Value)` |
-| `target_state_digest` | `Digest` | `digest_target_state(target, &state)` |
-| `side_effect_class` | enum | `read_only` \| `reversible` \| `irreversible` |
-| `recipient` | `Option<String>` | 1..=512 bytes UTF-8, not whitespace-only, no control or bidi controls |
-| `limits` | `Option<Value>` | JSON **object**, canonical encoding ≤ 4096 bytes, integer-only numbers |
-| `expected_postcondition` | string | 1..=2048 bytes UTF-8, not whitespace-only; `\n` `\r` `\t` allowed, other controls and bidi controls rejected |
-| `policy_digest` | `Digest` | digest of the policy snapshot the approval was evaluated under |
+| `arguments_digest` | `Digest` | opaque commitment; `digest_arguments_json` (strict) or `digest_arguments` |
+| `target_state_digest` | `Digest` | opaque commitment; `digest_target_state_json` (strict) or `digest_target_state` |
+| `side_effect_class` | enum | `read_only` \| `reversible` \| `irreversible`; **bound only, not enforced** |
+| `recipient` | `Option<String>` | 1..=512 bytes UTF-8, not whitespace-only, already Unicode NFC, no control or bidi controls |
+| `limits` | `Option<Value>` | JSON **object**, canonical encoding ≤ 4096 bytes, integer-only numbers, NFC strings/keys |
+| `expected_postcondition` | string | 1..=2048 bytes UTF-8, not whitespace-only, already Unicode NFC; `\n` `\r` `\t` allowed, other controls and bidi controls rejected |
+| `policy_digest` | `Digest` | opaque commitment to the policy snapshot |
 | `issued_at_unix` | `i64` | ≥ 0 |
-| `expires_at_unix` | `i64` | `issued_at_unix < expires_at_unix`, lifetime ≤ 86400 s (`MAX_ENVELOPE_TTL_SECS`) |
+| `expires_at_unix` | `i64` | `issued_at_unix < expires_at_unix`, lifetime ≤ 86400 s for **every** side-effect class |
 
-`recipient`, `limits`, and `expected_postcondition` are optional/required per
-the struct; `recipient` and `limits` use `null` when absent. `expected_postcondition`
-is required and must be non-empty. JSON transport form uses `deny_unknown_fields`;
-`ActionEnvelope::from_json` caps input at 16 KiB.
+`recipient` and `limits` use `null` when absent; `expected_postcondition` is
+required. JSON transport uses `deny_unknown_fields`; `from_json` caps input at
+16 KiB and runs the strict duplicate-key / NFC scan first.
 
 ### Approval digest preimage
-
-The digest is computed over a **canonical binary encoding**, never over JSON
-text:
 
 ```
 approval_preimage = ASCII("qat-approval.approval-digest/1") || 0x0A || canonical_encode(envelope_body)
@@ -142,30 +195,16 @@ approval_digest   = "sha256:" || lowercase_hex( SHA-256(approval_preimage) )
 ```
 
 `envelope_body` is an object with exactly these fourteen keys (keys sorted by
-the encoder; strings NFC-normalized):
+the encoder; all text must already be NFC):
 
-| Key | Encoded value |
-|---|---|
-| `arguments_digest` | `sha256:...` text |
-| `expected_postcondition` | text (NFC) |
-| `expires_at_unix` | integer |
-| `issued_at_unix` | integer |
-| `limits` | canonical object, or `null` |
-| `operation` | text |
-| `policy_digest` | `sha256:...` text |
-| `recipient` | text (NFC), or `null` |
-| `schema` | `qat-approval.action-envelope/1` |
-| `server` | text |
-| `side_effect_class` | `read_only` \| `reversible` \| `irreversible` |
-| `single_use_id` | text |
-| `target_state_digest` | `sha256:...` text |
-| `tool` | text |
+`arguments_digest`, `expected_postcondition`, `expires_at_unix`,
+`issued_at_unix`, `limits` (canonical object or `null`), `operation`,
+`policy_digest`, `recipient` (text or `null`), `schema`, `server`,
+`side_effect_class`, `single_use_id`, `target_state_digest`, `tool`.
 
 ## Canonical value encoding v1
 
-This is the exact byte grammar implemented in `src/canonical.rs` and pinned by
-unit tests and golden vectors. It exists so the digest preimage has one and
-only one byte string per value:
+Exact byte grammar implemented in `src/canonical.rs` and pinned by tests:
 
 ```text
 value  := null | false | true | int | string | array | object
@@ -173,35 +212,30 @@ null   := 0x00
 false  := 0x01
 true   := 0x02
 int    := 0x03 || i64_be                        ; 8 bytes, two's complement, big-endian
-string := 0x04 || u64_be(n) || utf8(n bytes)     ; NFC-normalized UTF-8
+string := 0x04 || u64_be(n) || utf8(n bytes)     ; input must already be Unicode NFC
 array  := 0x05 || u64_be(count) || value*count   ; order preserved
 object := 0x06 || u64_be(count) || entry*count
-entry  := u64_be(k) || utf8(k bytes) || value    ; keys NFC, unique, ascending by key bytes
+entry  := u64_be(k) || utf8(k bytes) || value    ; keys must already be NFC, unique, ascending by key bytes
 ```
 
-Rules for converting a `serde_json::Value`:
-
-* **Strings / keys**: normalized to Unicode NFC (`"é"` U+00E9 == `"e\u{0301}"`);
-  no case folding, no trimming.
-* **Keys**: sorted by the bytewise lexicographic order of the NFC key's UTF-8
-  encoding; two keys that become equal after NFC are rejected
-  (`InvalidValue`), never merged.
-* **Numbers**: must be JSON integers in signed 64-bit range. Any number with a
-  fraction or exponent (`1.0`, `1e2`, `0.5`) is rejected with
-  `NonIntegerNumber` (never rounded or reformatted); integers outside `i64`
-  are rejected (`InvalidValue`). Represent fractional quantities as integer
-  minor units or strings.
-* **Depth**: at most 32 nested containers (`MAX_JSON_DEPTH`); deeper input is
-  rejected.
+* **Strings / keys**: must already be NFC; non-NFC input is rejected, never
+  normalized. No case folding, no trimming.
+* **Keys**: sorted by bytewise lexicographic order of their UTF-8 bytes;
+  duplicate keys rejected (strict parser) and never merged.
+* **Numbers**: JSON integers in signed 64-bit range only. Fractions, exponents,
+  and `-0` are rejected (`NonIntegerNumber`); integers outside `i64` are
+  rejected (`InvalidValue`). Fractions must be represented as scaled integers
+  or strings by the adapter.
+* **Depth**: at most 32 nested containers (`MAX_JSON_DEPTH`).
 * **Size**: `arguments` ≤ 65536 canonical bytes, `target_state` ≤ 65536,
-  `limits` ≤ 4096, `target` text ≤ 1024 bytes.
+  `limits` ≤ 4096, `target` text ≤ 1024 bytes, raw JSON arguments/target-state
+  text ≤ 256 KiB (`MAX_ARGUMENT_JSON_BYTES`, `MAX_TARGET_STATE_JSON_BYTES`).
 * **Type tags** keep `true`, `1`, and `"1"` distinct; lengths are u64
-  big-endian so the encoding is unambiguous.
+  big-endian, so the encoding is unambiguous.
 
 ### Domain separation
 
-Every digest preimage is `ASCII(domain) || 0x0A || payload`, where `domain` is
-one of these fixed constants:
+Every digest preimage is `ASCII(domain) || 0x0A || payload` with fixed labels:
 
 | Constant | Label | Payload |
 |---|---|---|
@@ -228,19 +262,17 @@ signing_bytes = ASCII("qat-approval.ticket-signature/1") || 0x0A || ticket_body
 signature     = lowercase_hex( Ed25519(signing_key, signing_bytes) )   // 128 chars
 ```
 
-Verification uses `ed25519_dalek::VerifyingKey::verify_strict`; non-canonical
-or malleable signatures are rejected. The ticket does not carry the approver's
-public key: the verifier pins it out of band. `ApprovalTicket::from_json` caps
-input at 4 KiB and rejects unknown fields. Tickets are Ed25519-only; there is
-no algorithm field to downgrade.
+Verification uses `ed25519_dalek::VerifyingKey::verify_strict`. The ticket
+carries no approver id, role, audience, or public key; the verifier pins one
+key out of band. `ApprovalTicket::from_json` caps input at 4 KiB, runs the
+strict duplicate-key / NFC scan, and rejects unknown fields.
 
 ## Verification algorithm
 
-`verify_ticket` runs these checks in this exact order and returns the first
-failure:
+`verify_ticket` runs these checks in order and returns the first failure:
 
 1. `envelope.validate()` — schema, single-use id, server, tool, operation,
-   recipient, limits, postcondition, window/TTL.
+   recipient, limits, postcondition, window/TTL. (Non-NFC text fails here.)
 2. `ticket.validate()` — schema, single-use id, nonce, window, signature format.
 3. `expected_nonce` format.
 4. Ed25519 signature over `ticket.signing_bytes()` with the pinned key.
@@ -255,7 +287,7 @@ failure:
    `now >= ticket.issued_at_unix` (`TicketNotYetValid`),
    `now < ticket.expires_at_unix` (`TicketExpired`).
 
-`verify_ticket` is **stateless**: it cannot detect replay. `verify_and_consume`
+`verify_ticket` is **stateless** (no replay detection). `verify_and_consume`
 calls it and then claims `single_use_id` in the registry:
 
 * `Claim::Fresh` → `Ok(VerifiedApproval)`
@@ -264,19 +296,20 @@ calls it and then claims `single_use_id` in the registry:
 
 The registry is consulted only after every stateless check passes, so forged,
 expired, or mismatched attempts cannot burn a legitimate approval. A claim
-that succeeds and then crashes **does** burn the approval by design; issue a
-new approval instead of retrying with the old one.
+that succeeds and then crashes **does** burn the approval by design.
 
 ## Error taxonomy (`ApprovalError`)
 
 | Variant | `code()` | Trigger |
 |---|---|---|
 | `UnsupportedSchema` | `unsupported_schema` | `schema` is not the exact required string |
-| `MalformedField` | `malformed_field` | empty/whitespace text, bad byte, control/bidi char, short id/nonce, bad signature hex |
-| `FieldTooLarge` | `field_too_large` | any field, JSON transport, or canonical payload over its limit |
-| `MalformedJson` | `malformed_json` | transport JSON fails to parse, unknown/missing field, bad digest string, wrong type |
-| `NonIntegerNumber` | `non_integer_number` | float/exponent number inside `arguments`, `limits`, `target_state` (with JSON path) |
-| `InvalidValue` | `invalid_value` | integer outside i64, depth > 32, duplicate keys after NFC (with JSON path) |
+| `MalformedField` | `malformed_field` | empty/whitespace text, non-NFC top-level text, bad byte, control/bidi char, short id/nonce, bad signature hex |
+| `FieldTooLarge` | `field_too_large` | any field, JSON transport, raw JSON input, or canonical payload over its limit |
+| `MalformedJson` | `malformed_json` | transport/raw JSON fails to parse, trailing data, lone surrogate, unknown/missing field, bad digest string, wrong type |
+| `NonIntegerNumber` | `non_integer_number` | float, exponent, or `-0` inside `arguments`, `limits`, `target_state` (with JSON path) |
+| `InvalidValue` | `invalid_value` | integer outside i64, depth > 32, duplicate key in an already-parsed map (with JSON path) |
+| `DuplicateJsonKey` | `duplicate_json_key` | raw JSON repeats an object key at any depth; `field` names the input, `path` the object, `key` the repeated key |
+| `NonCanonicalUnicode` | `non_canonical_unicode` | raw JSON / `Value` contains a non-NFC string or key; `field` names the input, `path` the location |
 | `InvalidEnvelopeWindow` | `invalid_envelope_window` | `expires_at_unix <= issued_at_unix` |
 | `EnvelopeTtlTooLong` | `envelope_ttl_too_long` | lifetime > 86400 s |
 | `InvalidTicketWindow` | `invalid_ticket_window` | ticket `expires_at_unix <= issued_at_unix` |
@@ -291,7 +324,7 @@ new approval instead of retrying with the old one.
 | `TicketReplayed` | `ticket_replayed` | single-use id already claimed |
 | `Registry` | `registry_error` | registry backend failure (fail closed) |
 
-## Limits (all enforced constants in `src/limits.rs`)
+## Limits (`src/limits.rs`)
 
 | Constant | Value |
 |---|---|
@@ -303,6 +336,7 @@ new approval instead of retrying with the old one.
 | `MAX_TARGET_BYTES` | 1024 |
 | `MAX_LIMITS_CANONICAL_BYTES` | 4096 |
 | `MAX_ARGUMENT_CANONICAL_BYTES` | 65536 |
+| `MAX_ARGUMENT_JSON_BYTES` / `MAX_TARGET_STATE_JSON_BYTES` | 262144 / 262144 |
 | `MAX_TARGET_STATE_CANONICAL_BYTES` | 65536 |
 | `MAX_JSON_DEPTH` | 32 |
 | `MAX_ENVELOPE_TTL_SECS` | 86400 |
@@ -311,7 +345,8 @@ new approval instead of retrying with the old one.
 
 ## Golden vectors
 
-Pinned in `tests/approval.rs`. Fixture inputs:
+Pinned in `tests/approval.rs` (fixture is ASCII/NFC; unchanged by the strict
+mode). Fixture inputs:
 
 * arguments: `{"content":"hello, world","overwrite":true,"path":"/srv/reports/q4.txt","retention_days":30,"tags":["q4","final"]}`
 * target: `file:///srv/reports/q4.txt`
@@ -331,11 +366,9 @@ Pinned in `tests/approval.rs`. Fixture inputs:
 | `digest_target_state(target, target state)` | `sha256:36d659e653f692fbbacd5f7d39354019519964411f2cf883dddc03d5c1b32d09` |
 | `approval_digest()` | `sha256:256e078d334e06273ed2f064fe59490fd88c5281c59ca5c4d23c21ae4f5571bc` |
 
-These three values were also reproduced by an independent Python
-implementation of the grammar and domain labels above (Python's
-`unicodedata.normalize("NFC", ...)`, `struct.pack(">Q"/">q", ...)`, and
-`hashlib.sha256`), so the documented wire format is sufficient to recompute
-them without this crate.
+The same digests were reproduced during development by an independent Python
+implementation of the grammar and domain labels. The raw JSON helpers produce
+the identical digest for this ASCII/NFC fixture.
 
 ## Tests
 
@@ -343,49 +376,55 @@ them without this crate.
 cargo test -p qat-approval
 ```
 
-* `src/*.rs` unit tests — canonical encoding pinned bytes, NFC keys/values,
-  duplicate-key rejection, depth and number rules, golden domain message,
-  field-length boundaries, ticket format, signing/verification, registry.
-* `tests/approval.rs` — golden vectors, every-field tamper rejection with
-  specific error codes, recomputed-digest "signed-but-wrong" scenarios, expiry
-  boundary (`now == expires_at` rejected), ticket outliving envelope, nonce
-  binding/mismatch, wrong key/signature, cross-domain signature and digest
-  separation, wrong schema, single-use replay, pluggable registry (recording
-  and failing backends), concurrent redemption (exactly one winner), malformed
-  and oversized fields, JSON transport round trips and limits.
-* Doc test in `src/lib.rs` — the end-to-end quick-start flow.
+* `src/*.rs` unit tests — pinned canonical bytes, strict JSON visitor
+  (duplicate keys at root/nested/array/escaped, non-NFC rejection, depth,
+  floats/`-0`, trailing data), field-length boundaries, non-NFC text fields,
+  ticket format, signing/verification, registry.
+* `tests/approval.rs` — golden vectors; every-field tamper rejection with
+  specific error codes; recomputed-digest "signed-but-wrong" scenarios; expiry
+  boundaries (`now == expires_at` rejected); ticket outliving envelope; nonce
+  binding/mismatch; wrong key/signature; cross-domain signature and digest
+  separation; wrong schema; single-use replay; pluggable registry (recording,
+  failing, concurrent 8 threads → one winner); malformed and oversized fields;
+  JSON transport limits; **raw JSON duplicate-key rejection at any depth**
+  (arguments, nested objects, arrays, escape-spelled duplicates, envelope
+  `limits`, ticket JSON); **non-NFC rejection** (raw JSON values/keys, target
+  identifiers, target state, envelope `recipient`/`expected_postcondition`,
+  `limits` text, transport JSON); **raw number rules** (floats, exponents,
+  `-0`, out-of-range integers, trailing data, raw-size limit).
+* Doc test in `src/lib.rs` — end-to-end quick-start using the strict raw-JSON
+  helpers.
 
 ## Limits and non-goals
 
-* **Not integrated.** No CLI command, gateway hook, receipt field, ledger
-  entry, or verifier flag uses this crate; nothing here ships in v3.0.0.
-* **Not the design-draft profile.** `docs/EXACT_CALL_APPROVAL.md` proposes a
-  different, larger profile (`qat-exact-call.*`, RFC 8785 JCS, WebAuthn/EAT
-  ceremonies, typed recipient/amount, idempotency keys, approval views). This
-  crate shares the goal but not the schemas, encoding, or feature set.
+* **Not integrated, not v3.1 wire profile.** No CLI, gateway, receipt, ledger,
+  or verifier uses this crate; it is not part of v3.0.0; it does not implement
+  `docs/EXACT_CALL_APPROVAL.md` (`qat-exact-call.*`, JCS, typed
+  recipient/amount/target, view manifests, WebAuthn/EAT, idempotency).
+* **Opaque digests, no live boundary.** Verification sees only the envelope
+  and ticket. It never sees raw arguments, the target observation, policy
+  state, or the dispatched bytes, and it does not cross-check `recipient`,
+  `limits`, or `expected_postcondition` against `arguments_digest`. A gate can
+  verify one envelope and dispatch another; that is outside this primitive.
+* **No dispatch control.** Strict parsing rejects non-canonical input instead
+  of normalizing it, but the gate must still dispatch exactly the canonical
+  bytes it hashed. The crate cannot observe what is sent.
 * **In-memory single-use state only (prototype).** `InMemoryRegistry` is
-  process-local and lost on restart. Durable single-use enforcement needs a
-  `SingleUseRegistry` backend with atomic compare-and-set in durable storage;
-  until then, replay across restarts or hosts is not prevented.
-* **No target re-observation.** The caller must compute `arguments_digest`
-  and `target_state_digest` from the actual outbound payload and freshly read
-  target state immediately before `verify_and_consume`; this crate compares
-  bytes and digests, it does not observe the world.
-* **No policy evaluation.** `side_effect_class`, `policy_digest`, `limits`,
-  and `expected_postcondition` are bound into the digest but not interpreted
-  here; there is no per-class TTL or ceremony enforcement.
-* **No key management or approver authorization.** Keys are caller-supplied
-  Ed25519 keys; there is no revocation, rotation, quorum, WebAuthn, or
-  hardware-rooted signing. "Pinned key signed this ticket" is the only
-  authenticity statement.
-* **Number restriction.** Only integer JSON numbers in `i64` are supported;
-  fractional or very large numbers must be represented by the adapter as
-  scaled integers or strings before digesting.
-* **Unicode.** NFC normalization and control/bidi rejection are applied;
-  mixed-script confusables and homoglyphs are not detected or folded.
-* **No exactly-once effect guarantee.** Approvals are single-use, but a crash
-  after the registry claim burns the approval, and a lost response after
-  dispatch is ambiguous; reconciliation/idempotency are out of scope.
+  process-local and lost on restart; replay across restarts/hosts needs a
+  durable `SingleUseRegistry` backend with atomic CAS. The registry key is the
+  caller-chosen `single_use_id` only (not `(single_use_id, approval_digest)`).
+* **No approver context.** Tickets carry no approver id, role, or audience; a
+  single pinned key is the only authority. No key management, revocation,
+  quorum, WebAuthn, or hardware-backed signing.
+* **No per-class policy.** `side_effect_class` is bound into the digest only;
+  `Irreversible` still gets the same 24 h maximum TTL as `ReadOnly`, and
+  `expected_postcondition` / `limits` are not evaluated.
+* **Number restriction.** Only integer JSON numbers in `i64`; fractions must
+  be represented as scaled integers or strings before digesting.
+* **Unicode.** NFC is required and non-NFC rejected; mixed-script confusables
+  and homoglyphs are not detected or folded.
+* **No exactly-once effect guarantee.** A crash after the registry claim burns
+  the approval; a lost response after dispatch is ambiguous.
 * **Not proof of intent.** A valid signature proves a key holder signed this
   exact digest at this time, not that they understood or were uncoerced.
 
@@ -394,17 +433,18 @@ cargo test -p qat-approval
 ```
 crates/qat-approval/
   Cargo.toml            # package qat-approval 0.1.0, publish = false
-  README.md             # this file (encoding spec + golden vectors)
+  README.md             # this file
   examples/approval_flow.rs
   src/lib.rs            # crate docs, schema/domain constants, re-exports
-  src/canonical.rs      # canonical value encoding v1 + domain helpers
+  src/canonical.rs      # canonical value encoding v1 + domain helpers (strict NFC)
+  src/strict.rs         # strict JSON visitor: duplicate keys, NFC, numbers, depth
   src/digest.rs         # Digest newtype, strict parsing/deserialization
-  src/envelope.rs       # ActionEnvelope, SideEffectClass, digest helpers
+  src/envelope.rs       # ActionEnvelope, SideEffectClass, digest helpers (+ raw JSON)
   src/ticket.rs         # ApprovalTicket sign/verify, nonce/key helpers
   src/registry.rs       # SingleUseRegistry trait, InMemoryRegistry
   src/verify.rs         # verify_ticket, verify_and_consume, VerifiedApproval
-  src/validate.rs       # field validators (identifier/id/nonce/text)
+  src/validate.rs       # field validators (identifier/id/nonce/text, NFC)
   src/error.rs          # ApprovalError taxonomy + stable codes
   src/limits.rs         # enforced size/time constants
-  tests/approval.rs     # end-to-end public-API tests + golden vectors
+  tests/approval.rs     # public-API tests + golden vectors + strict-parse tests
 ```

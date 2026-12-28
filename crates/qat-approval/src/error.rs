@@ -62,8 +62,41 @@ pub enum ApprovalError {
         field: &'static str,
         /// Location of the value, e.g. `$["items"][0]`.
         path: String,
-        /// Why the value was rejected (out-of-range integer, depth limit, key collision).
+        /// Why the value was rejected (out-of-range integer, depth limit, duplicate key).
         reason: String,
+    },
+
+    /// A JSON object repeats a key at the reported path.
+    ///
+    /// Detected only by the strict raw-JSON entry points
+    /// ([`ActionEnvelope::from_json`](crate::ActionEnvelope::from_json),
+    /// [`ApprovalTicket::from_json`](crate::ApprovalTicket::from_json),
+    /// [`digest_arguments_json`](crate::digest_arguments_json),
+    /// [`digest_target_state_json`](crate::digest_target_state_json),
+    /// [`canonical_encode_json`](crate::canonical_encode_json)). A
+    /// `serde_json::Value` passed to the `&Value` helpers may already have lost
+    /// earlier duplicates during parsing, which is why raw wire JSON must go
+    /// through the strict entry points.
+    #[error("duplicate JSON object key {key:?} at {path} in `{field}`")]
+    DuplicateJsonKey {
+        /// Which input was parsed (`arguments`, `target_state`, `limits`, `action-envelope`, `approval-ticket`).
+        field: &'static str,
+        /// JSON path of the object that contains the repeated key, e.g. `$["limits"]`.
+        path: String,
+        /// The repeated key, after JSON unescaping.
+        key: String,
+    },
+
+    /// A JSON string or object key is not in Unicode NFC.
+    ///
+    /// The crate never rewrites text: normalize to NFC at the adapter boundary
+    /// and bind the exact canonical bytes that will be dispatched.
+    #[error("non-NFC text at {path} in `{field}`: normalize to Unicode NFC at the adapter boundary; the crate never rewrites text")]
+    NonCanonicalUnicode {
+        /// Which input was parsed (`arguments`, `target_state`, `limits`, `action-envelope`, `approval-ticket`).
+        field: &'static str,
+        /// JSON path of the offending string or key.
+        path: String,
     },
 
     /// Envelope validity window is inverted (`expires_at_unix <= issued_at_unix`).
@@ -192,6 +225,8 @@ impl ApprovalError {
             Self::MalformedJson { .. } => "malformed_json",
             Self::NonIntegerNumber { .. } => "non_integer_number",
             Self::InvalidValue { .. } => "invalid_value",
+            Self::DuplicateJsonKey { .. } => "duplicate_json_key",
+            Self::NonCanonicalUnicode { .. } => "non_canonical_unicode",
             Self::InvalidEnvelopeWindow { .. } => "invalid_envelope_window",
             Self::EnvelopeTtlTooLong { .. } => "envelope_ttl_too_long",
             Self::InvalidTicketWindow { .. } => "invalid_ticket_window",

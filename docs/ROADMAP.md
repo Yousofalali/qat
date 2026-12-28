@@ -1,16 +1,17 @@
-# QAT roadmap — after v1.0.0 (historical; current release v2.7.0)
+# QAT roadmap — after v1.0.0 (historical planning record; current release v3.0.0)
 
 **Public plan (v2.5 → v3.0):** [ROADMAP.md](../ROADMAP.md)
 
 **As of:** 2026-12-20 · **Release:** v1.0.0 · **Verified host:** Windows 11 x64
 
-> **Current state (v2.7.0):** This page is kept as the post-v1.0.0 planning record. Since
+> **Historical state (v2.7.0-era):** This page is kept as the post-v1.0.0 planning record. Since
 > it was written, `qat brain`, `qat proxy`, `qat demo`, `qat wargame`, `qat dossier`,
 > `qat capsule`, `qat escrow`, `qat proof redact` / `verify-redacted` and
 > `qat proof verify --public-key` shipped, along with the `qat-exec`, `qat-flow`,
 > `qat-quorum`, `qat-zk` and `qat-immunity` companion binaries. See
 > [COMMANDS.md](COMMANDS.md) and [CHANGELOG.md](../CHANGELOG.md). Items below still
-> marked **NOT BUILT** remain unbuilt.
+> marked **NOT BUILT** remain unbuilt. The current v3.0.0 plan and state are in
+> [ROADMAP.md](../ROADMAP.md) and [v3.0.0 release notes](releases/v3.0.0.md).
 
 > **Post-v1.0.0 `main` (unreleased, not in the v1.0.0 tag/binaries):** `crates/qat-brain`
 > **T0** is now built and tested (18 unit + 2 golden integration + 6 CLI tests; 15/15

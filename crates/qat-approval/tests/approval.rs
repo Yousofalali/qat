@@ -526,16 +526,18 @@ fn ticket_bound_to_one_envelope_cannot_be_presented_with_another() {
 }
 
 // ---------------------------------------------------------------------------
-// Unicode and number canonicalization
+// Strict Unicode and number canonicalization (no silent normalization)
 // ---------------------------------------------------------------------------
 
 #[test]
-fn arguments_digest_normalizes_unicode_to_nfc() {
+fn non_nfc_arguments_are_rejected_not_normalized() {
     let composed = json!({
         "to": "Jos\u{00e9}",
         "memo": "na\u{00ef}ve",
         "caf\u{00e9}": 1,
     });
+    digest_arguments(&composed).unwrap();
+
     let decomposed = json!({
         "to": "Jose\u{0301}",
         "memo": "nai\u{0308}ve",
@@ -543,24 +545,42 @@ fn arguments_digest_normalizes_unicode_to_nfc() {
     });
     assert_ne!(
         composed, decomposed,
-        "raw JSON values differ before normalization"
+        "raw JSON values differ before the NFC check"
     );
+    let error = digest_arguments(&decomposed).unwrap_err();
+    match &error {
+        ApprovalError::NonCanonicalUnicode { field, path } => {
+            assert_eq!(*field, "arguments");
+            assert!(path.starts_with("$["), "path was {path}");
+            assert_eq!(error.code(), "non_canonical_unicode");
+        }
+        other => panic!("unexpected error: {other:?}"),
+    }
+
+    // A decomposed value is reported at the value's path.
     assert_eq!(
-        digest_arguments(&composed).unwrap(),
-        digest_arguments(&decomposed).unwrap()
+        digest_arguments(&json!({"to": "Jose\u{0301}"})).unwrap_err(),
+        ApprovalError::NonCanonicalUnicode {
+            field: "arguments",
+            path: "$[\"to\"]".to_string(),
+        }
+    );
+    // A decomposed key is reported at the key's path.
+    let error = digest_arguments(&json!({"cafe\u{0301}": 1})).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::NonCanonicalUnicode { field: "arguments", ref path } if path.starts_with("$[\"cafe")),
+        "unexpected error: {error:?}"
     );
 
-    // NFC does not case-fold.
+    // No case folding, no trimming, and a single changed code point changes the digest.
     assert_ne!(
         digest_arguments(&json!({"to": "JOS\u{00c9}"})).unwrap(),
         digest_arguments(&json!({"to": "jos\u{00e9}"})).unwrap()
     );
-    // NFC does not trim or otherwise rewrite strings.
     assert_ne!(
         digest_arguments(&json!({"to": "jose"})).unwrap(),
         digest_arguments(&json!({"to": " jose "})).unwrap()
     );
-    // A single changed code point changes the digest.
     assert_ne!(
         digest_arguments(&json!({"content": "hello, world"})).unwrap(),
         digest_arguments(&json!({"content": "hello, WORLD"})).unwrap()
@@ -588,7 +608,7 @@ fn arguments_digest_distinguishes_types_order_and_presence() {
 }
 
 #[test]
-fn arguments_with_floats_or_duplicate_nfc_keys_are_rejected() {
+fn arguments_with_floats_or_non_nfc_keys_are_rejected() {
     let float_error = digest_arguments(&json!({"temperature": 0.7})).unwrap_err();
     assert_eq!(
         float_error,
@@ -612,65 +632,403 @@ fn arguments_with_floats_or_duplicate_nfc_keys_are_rejected() {
     map.insert("caf\u{00e9}".to_string(), json!(1));
     map.insert("cafe\u{0301}".to_string(), json!(2));
     let error = digest_arguments(&Value::Object(map)).unwrap_err();
-    match error {
-        ApprovalError::InvalidValue {
-            field,
-            path,
-            reason,
-        } => {
-            assert_eq!(field, "arguments");
-            assert!(path.starts_with('$'), "path was {path}");
-            assert!(reason.contains("NFC"), "reason was {reason}");
-        }
-        other => panic!("unexpected error: {other:?}"),
-    }
+    // The decomposed key is rejected outright; nothing is merged or normalized.
+    assert!(
+        matches!(error, ApprovalError::NonCanonicalUnicode { field: "arguments", ref path } if path.starts_with("$[\"cafe")),
+        "unexpected error: {error:?}"
+    );
 }
 
 #[test]
-fn target_state_and_envelope_text_fields_normalize_unicode() {
-    // Target state: NFC/NFD forms of the target and state bind identically.
-    let composed_target = digest_target_state(
+fn non_nfc_target_state_and_envelope_text_are_rejected() {
+    // NFC target and state are accepted and bind their exact values.
+    let nfc_target = digest_target_state(
         "file:///srv/caf\u{00e9}.txt",
         &json!({"owner": "Jos\u{00e9}"}),
     )
     .unwrap();
-    let decomposed_target = digest_target_state(
-        "file:///srv/cafe\u{0301}.txt",
-        &json!({"owner": "Jose\u{0301}"}),
-    )
-    .unwrap();
-    assert_eq!(composed_target, decomposed_target);
-
-    // Any target or state change yields a different digest.
     assert_ne!(
-        composed_target,
+        nfc_target,
         digest_target_state("file:///srv/caf\u{00e9}.txt", &json!({"owner": "Jose"})).unwrap()
     );
     assert_ne!(
-        composed_target,
+        nfc_target,
         digest_target_state("file:///srv/other.txt", &json!({"owner": "Jos\u{00e9}"})).unwrap()
     );
 
-    // Envelope free-text fields are bound in NFC form.
+    // A decomposed target identifier is rejected, never normalized.
+    let error =
+        digest_target_state("file:///srv/cafe\u{0301}.txt", &json!({"owner": "Jose"})).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::MalformedField { field: "target", ref reason } if reason.contains("NFC")),
+        "unexpected error: {error:?}"
+    );
+
+    // A decomposed value inside the state object is rejected with its path.
+    let error =
+        digest_target_state("file:///srv/x", &json!({"owner": "Jose\u{0301}"})).unwrap_err();
+    assert_eq!(
+        error,
+        ApprovalError::NonCanonicalUnicode {
+            field: "target_state",
+            path: "$[\"owner\"]".to_string(),
+        }
+    );
+
+    // Envelope free-text fields: NFC is accepted; NFD is rejected with its field.
     let mut composed = envelope();
     composed.recipient = Some("Jos\u{00e9} <jose@example.org>".to_string());
     composed.expected_postcondition = "receipt for caf\u{00e9} exists".to_string();
-    let mut decomposed = composed.clone();
-    decomposed.recipient = Some("Jose\u{0301} <jose@example.org>".to_string());
-    decomposed.expected_postcondition = "receipt for cafe\u{0301} exists".to_string();
-    assert_ne!(composed.recipient, decomposed.recipient);
-    assert_eq!(
-        composed.approval_digest().unwrap(),
-        decomposed.approval_digest().unwrap()
+    let composed_digest = composed.approval_digest().unwrap();
+
+    let mut decomposed_recipient = composed.clone();
+    decomposed_recipient.recipient = Some("Jose\u{0301} <jose@example.org>".to_string());
+    let error = decomposed_recipient.approval_digest().unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::MalformedField { field: "recipient", ref reason } if reason.contains("NFC")),
+        "unexpected error: {error:?}"
+    );
+
+    let mut decomposed_postcondition = composed.clone();
+    decomposed_postcondition.expected_postcondition = "receipt for cafe\u{0301} exists".to_string();
+    let error = decomposed_postcondition.approval_digest().unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::MalformedField { field: "expected_postcondition", ref reason } if reason.contains("NFC")),
+        "unexpected error: {error:?}"
+    );
+
+    // Verification rejects a non-NFC envelope before any signature check.
+    let mut decomposed_envelope = composed.clone();
+    decomposed_envelope.recipient = Some("Jose\u{0301}".to_string());
+    let f = fixture();
+    let error = verify_ticket(
+        &decomposed_envelope,
+        &f.ticket,
+        &f.key.verifying_key(),
+        &f.nonce,
+        NOW + 10,
+    )
+    .unwrap_err();
+    assert!(
+        matches!(
+            error,
+            ApprovalError::MalformedField {
+                field: "recipient",
+                ..
+            }
+        ),
+        "unexpected error: {error:?}"
     );
 
     // Case differences remain distinct.
     let mut upper = composed.clone();
     upper.recipient = Some("JOS\u{00c9} <jose@example.org>".to_string());
-    assert_ne!(
-        composed.approval_digest().unwrap(),
-        upper.approval_digest().unwrap()
+    assert_ne!(composed_digest, upper.approval_digest().unwrap());
+}
+
+#[test]
+fn raw_json_arguments_reject_duplicate_keys_at_any_depth() {
+    let error = digest_arguments_json(r#"{"to":"alice","amount":1,"amount":2}"#).unwrap_err();
+    assert_eq!(
+        error,
+        ApprovalError::DuplicateJsonKey {
+            field: "arguments",
+            path: "$".to_string(),
+            key: "amount".to_string(),
+        }
     );
+    assert_eq!(error.code(), "duplicate_json_key");
+
+    let error = digest_arguments_json(r#"{"transfer":{"amount":1,"amount":2}}"#).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::DuplicateJsonKey { field: "arguments", ref path, ref key } if path == "$[\"transfer\"]" && key == "amount"),
+        "unexpected error: {error:?}"
+    );
+
+    let error = digest_arguments_json(r#"[0,{"k":1,"k":2}]"#).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::DuplicateJsonKey { ref path, ref key, .. } if path == "$[1]" && key == "k"),
+        "unexpected error: {error:?}"
+    );
+
+    // Duplicate spelled through a JSON escape: keys are compared after unescaping.
+    let error = digest_arguments_json(r#"{"a":1,"\u0061":2}"#).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::DuplicateJsonKey { ref key, .. } if key == "a"),
+        "unexpected error: {error:?}"
+    );
+
+    // A single key still works and matches the Value-based helper.
+    assert!(digest_arguments_json(r#"{"amount":1}"#).is_ok());
+    assert_eq!(
+        digest_arguments_json(r#"{"b":[true,null],"a":1}"#).unwrap(),
+        digest_arguments(&json!({"a": 1, "b": [true, null]})).unwrap()
+    );
+}
+
+#[test]
+fn raw_json_arguments_reject_non_nfc_strings_and_keys() {
+    assert_eq!(
+        digest_arguments_json("{\"to\":\"Jose\u{0301}\"}").unwrap_err(),
+        ApprovalError::NonCanonicalUnicode {
+            field: "arguments",
+            path: "$[\"to\"]".to_string(),
+        }
+    );
+
+    let error = digest_arguments_json("{\"cafe\u{0301}\":1}").unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::NonCanonicalUnicode { field: "arguments", ref path } if path.starts_with("$[\"cafe")),
+        "unexpected error: {error:?}"
+    );
+
+    // NFC text (literal or \u-escaped) is accepted; escaped NFC equals literal NFC.
+    let literal_nfc = "{\"to\":\"Jos\u{00e9}\",\"caf\u{00e9}\":1}";
+    let escaped_nfc = r#"{"to":"Jos\u00e9","caf\u00e9":1}"#;
+    assert_eq!(
+        digest_arguments_json(literal_nfc).unwrap(),
+        digest_arguments_json(escaped_nfc).unwrap()
+    );
+    assert_eq!(
+        digest_arguments_json(literal_nfc).unwrap(),
+        digest_arguments(&json!({"to": "Jos\u{00e9}", "caf\u{00e9}": 1})).unwrap()
+    );
+    // Raw and Value entry points produce identical canonical bytes for the same value.
+    assert_eq!(
+        canonical_encode_json("arguments", literal_nfc, 1024).unwrap(),
+        canonical_encode(
+            "arguments",
+            &json!({"to": "Jos\u{00e9}", "caf\u{00e9}": 1}),
+            1024
+        )
+        .unwrap()
+    );
+
+    // Non-NFC target state text and non-NFC target identifiers are rejected too.
+    assert_eq!(
+        digest_target_state_json("file:///x", "{\"owner\":\"Jose\u{0301}\"}").unwrap_err(),
+        ApprovalError::NonCanonicalUnicode {
+            field: "target_state",
+            path: "$[\"owner\"]".to_string(),
+        }
+    );
+    let error = digest_target_state_json("file:///cafe\u{0301}", "{}").unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::MalformedField { field: "target", ref reason } if reason.contains("NFC")),
+        "unexpected error: {error:?}"
+    );
+    assert_eq!(
+        digest_target_state_json("file:///srv/caf\u{00e9}.txt", "{\"owner\":\"Jos\u{00e9}\"}")
+            .unwrap(),
+        digest_target_state(
+            "file:///srv/caf\u{00e9}.txt",
+            &json!({"owner": "Jos\u{00e9}"})
+        )
+        .unwrap()
+    );
+}
+
+#[test]
+fn raw_json_numbers_must_be_signed_64_bit_integers() {
+    for (text, want_path) in [
+        ("{\"amount\":1.0}", "$[\"amount\"]"),
+        ("{\"amount\":-0}", "$[\"amount\"]"),
+        ("{\"amount\":1e2}", "$[\"amount\"]"),
+        ("[0.5]", "$[0]"),
+    ] {
+        let error = digest_arguments_json(text).unwrap_err();
+        assert!(
+            matches!(error, ApprovalError::NonIntegerNumber { field: "arguments", ref path } if path == want_path),
+            "input {text} produced {error:?}"
+        );
+    }
+
+    // 2^63 parses as u64 but does not fit i64: out of range, not rounded.
+    let error = digest_arguments_json(r#"{"n":9223372036854775808}"#).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::InvalidValue { field: "arguments", ref path, ref reason } if path == "$[\"n\"]" && reason.contains("signed 64-bit")),
+        "unexpected error: {error:?}"
+    );
+
+    // Integer bounds and plain zero are accepted; -0 is rejected, not read as 0.
+    for ok in [
+        r#"{"n":0}"#,
+        r#"{"n":9223372036854775807}"#,
+        r#"{"n":-9223372036854775808}"#,
+    ] {
+        digest_arguments_json(ok).unwrap();
+    }
+    assert!(matches!(
+        digest_arguments_json(r#"{"n":-0}"#),
+        Err(ApprovalError::NonIntegerNumber { .. })
+    ));
+
+    // Trailing data and malformed syntax are rejected as MalformedJson.
+    for bad in [
+        r#"{"a":1} {"b":2}"#,
+        r#"{"a":1} trailing"#,
+        "{",
+        "",
+        "  ",
+        r#"{"a":1,}"#,
+    ] {
+        let error = digest_arguments_json(bad).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                ApprovalError::MalformedJson {
+                    artifact: "arguments",
+                    ..
+                }
+            ),
+            "input {bad:?} produced {error:?}"
+        );
+    }
+
+    // Nesting depth limit for raw JSON arguments.
+    let deep = format!(
+        "{}null{}",
+        "[".repeat(MAX_JSON_DEPTH + 1),
+        "]".repeat(MAX_JSON_DEPTH + 1)
+    );
+    assert!(matches!(
+        digest_arguments_json(&deep).unwrap_err(),
+        ApprovalError::InvalidValue {
+            field: "arguments",
+            ..
+        }
+    ));
+
+    // Raw size limit is enforced before parsing.
+    let huge = format!("{{\"pad\":\"{}\"}}", "x".repeat(MAX_ARGUMENT_JSON_BYTES));
+    let error = digest_arguments_json(&huge).unwrap_err();
+    assert!(
+        matches!(
+            error,
+            ApprovalError::FieldTooLarge {
+                field: "arguments_json",
+                ..
+            }
+        ),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn envelope_and_ticket_from_json_reject_duplicate_keys_and_non_nfc_text() {
+    let envelope_json = serde_json::to_string(&envelope()).unwrap();
+
+    // Duplicate key nested inside limits, at the root of a nested object.
+    let dup_limits = envelope_json.replacen(
+        "\"limits\":{\"max_bytes\":4096,\"max_calls\":1}",
+        "\"limits\":{\"max_bytes\":4096,\"max_bytes\":4097}",
+        1,
+    );
+    assert_ne!(
+        dup_limits, envelope_json,
+        "fixture text must contain the expected limits object"
+    );
+    let error = ActionEnvelope::from_json(&dup_limits).unwrap_err();
+    assert_eq!(
+        error,
+        ApprovalError::DuplicateJsonKey {
+            field: "action-envelope",
+            path: "$[\"limits\"]".to_string(),
+            key: "max_bytes".to_string(),
+        }
+    );
+
+    // Duplicate top-level key.
+    let dup_top = envelope_json.replacen(
+        "\"server\":\"mcp://files.example\",",
+        "\"server\":\"mcp://files.example\",\"server\":\"mcp://evil.example\",",
+        1,
+    );
+    assert_ne!(dup_top, envelope_json);
+    let error = ActionEnvelope::from_json(&dup_top).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::DuplicateJsonKey { field: "action-envelope", ref path, ref key } if path == "$" && key == "server"),
+        "unexpected error: {error:?}"
+    );
+
+    // Duplicate key in ticket JSON, including an escape-spelled duplicate.
+    let dup_ticket = r#"{"schema":"qat-approval.ticket/1","schema":"qat-approval.ticket/1"}"#;
+    let error = ApprovalTicket::from_json(dup_ticket).unwrap_err();
+    assert!(
+        matches!(
+            error,
+            ApprovalError::DuplicateJsonKey {
+                field: "approval-ticket",
+                ..
+            }
+        ),
+        "unexpected error: {error:?}"
+    );
+
+    // Non-NFC recipient, limits key, and limits value in envelope transport JSON.
+    let mut value = serde_json::to_value(envelope()).unwrap();
+    value["recipient"] = json!("Jose\u{0301}");
+    let error = ActionEnvelope::from_json(&serde_json::to_string(&value).unwrap()).unwrap_err();
+    assert_eq!(
+        error,
+        ApprovalError::NonCanonicalUnicode {
+            field: "action-envelope",
+            path: "$[\"recipient\"]".to_string(),
+        }
+    );
+
+    let mut value = serde_json::to_value(envelope()).unwrap();
+    value["limits"] = json!({"cafe\u{0301}": 1});
+    let error = ActionEnvelope::from_json(&serde_json::to_string(&value).unwrap()).unwrap_err();
+    assert!(
+        matches!(error, ApprovalError::NonCanonicalUnicode { field: "action-envelope", ref path } if path.starts_with("$[\"limits\"]")),
+        "unexpected error: {error:?}"
+    );
+
+    let mut value = serde_json::to_value(envelope()).unwrap();
+    value["limits"] = json!({"label": "na\u{0308}ive"});
+    let error = ActionEnvelope::from_json(&serde_json::to_string(&value).unwrap()).unwrap_err();
+    assert_eq!(
+        error,
+        ApprovalError::NonCanonicalUnicode {
+            field: "action-envelope",
+            path: "$[\"limits\"][\"label\"]".to_string(),
+        }
+    );
+
+    // Unknown and missing fields still produce MalformedJson.
+    let mut value = serde_json::to_value(envelope()).unwrap();
+    value
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".to_string(), json!(true));
+    assert!(matches!(
+        ActionEnvelope::from_json(&serde_json::to_string(&value).unwrap()).unwrap_err(),
+        ApprovalError::MalformedJson {
+            artifact: "action-envelope",
+            ..
+        }
+    ));
+
+    // NFC transport JSON still parses and verifies.
+    let f = fixture();
+    let parsed = ActionEnvelope::from_json(&serde_json::to_string(&f.envelope).unwrap()).unwrap();
+    assert_eq!(
+        parsed.approval_digest().unwrap(),
+        f.envelope.approval_digest().unwrap()
+    );
+    let parsed_ticket =
+        ApprovalTicket::from_json(&serde_json::to_string(&f.ticket).unwrap()).unwrap();
+    let registry = InMemoryRegistry::new();
+    verify_and_consume(
+        &parsed,
+        &parsed_ticket,
+        &f.key.verifying_key(),
+        &f.nonce,
+        NOW + 10,
+        &registry,
+    )
+    .unwrap();
 }
 
 // ---------------------------------------------------------------------------

@@ -1,15 +1,15 @@
 # Install QAT
 
-**Release:** 2.7.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
+**Release:** 3.0.0 · **Platforms:** Windows 10 (1903+) / Windows 11 x64, Linux x86-64 CLI
 **Canonical site:** [https://qat.steadywrk.app](https://qat.steadywrk.app)
 **Files:** [RELEASE.md](RELEASE.md) (pipeline, layout, signing/SBOM plan) · [INSTALL.md](INSTALL.md)
 
-> **v2.7.0 note (2026-12-27):** The current published release is **v2.7.0**. Its assets are
-> `qat-v2.7.0-windows-x64-setup.exe`, `qat-v2.7.0-windows-x64.zip`,
-> `qat-v2.7.0-linux-x64.tar.gz`, `qat-v2.7.0-linux-x64.AppImage`,
-> `qat_2.7.0_amd64.deb`, CLI tarballs for Linux arm64 and macOS, `qat-2.7.0.cdx.json`
+> **v3.0.0 note (2026-12-28):** The current published release is **v3.0.0**. Its assets are
+> `qat-v3.0.0-windows-x64-setup.exe`, `qat-v3.0.0-windows-x64.zip`,
+> `qat-v3.0.0-linux-x64.tar.gz`, `qat-v3.0.0-linux-x64.AppImage`,
+> `qat_3.0.0_amd64.deb`, CLI tarballs for Linux arm64 and macOS, `qat-3.0.0.cdx.json`
 > and `SHA256SUMS.txt` (the same list as `CHECKSUMS.txt`) on the
-> [v2.7.0 release](https://github.com/Yousofalali/qat/releases/tag/v2.7.0). Take
+> [v3.0.0 release](https://github.com/Yousofalali/qat/releases/tag/v3.0.0). Take
 > digests from that release's `SHA256SUMS.txt`.
 
 QAT ships as a **Windows x64 desktop bundle** (CLI + Flutter HUD) and a **Linux x64 CLI**.
@@ -34,13 +34,13 @@ irm https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 | iex
 
 ```bash
 # Docker (CLI image, non-root)
-docker build -t qat:2.5.0 https://github.com/Yousofalali/qat.git
-docker run --rm qat:2.5.0 --version
+docker build -t qat:3.0.0 https://github.com/Yousofalali/qat.git
+docker run --rm qat:3.0.0 --version
 ```
 
 ```yaml
 # GitHub Actions
-- uses: Yousofalali/qat@v2.7.0
+- uses: Yousofalali/qat@v3.0.0
   with:
     proof: dist/session.qat-proof
     receipt-out: dist/qat-verify-receipt.json
@@ -50,19 +50,19 @@ docker run --rm qat:2.5.0 --version
 
 ### Windows — Inno Setup installer (recommended)
 
-1. Download `qat-v2.7.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
+1. Download `qat-v3.0.0-windows-x64-setup.exe` and `SHA256SUMS.txt` from
    [Releases](https://github.com/Yousofalali/qat/releases/latest).
 2. Verify the checksum (PowerShell):
 
    ```powershell
-   (Get-FileHash .\qat-v2.7.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\qat-v3.0.0-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower()
    Select-String -Path .\SHA256SUMS.txt -Pattern 'windows-x64-setup\.exe$'
    ```
 
    Both values must match. Optional provenance check:
 
    ```powershell
-   gh attestation verify .\qat-v2.7.0-windows-x64-setup.exe --repo Yousofalali/qat
+   gh attestation verify .\qat-v3.0.0-windows-x64-setup.exe --repo Yousofalali/qat
    ```
 
    That command asks the GitHub API for the attestation and exits 4 when `gh` is not logged in. The public bundle verifies without a login; see [Verify a download by hand](#verify-a-download-by-hand).
@@ -90,7 +90,7 @@ atomically replaces `%LOCALAPPDATA%\QAT`, updates the user PATH, and runs `qat d
 Invoke-WebRequest -UseBasicParsing `
   https://raw.githubusercontent.com/Yousofalali/qat/main/install.ps1 -OutFile .\install.ps1
 notepad .\install.ps1        # optional review
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 2.7.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Version 3.0.0
 ```
 
 To pin the script itself, compare its SHA-256 with the value published in the release notes.
@@ -101,10 +101,10 @@ To pin the script itself, compare its SHA-256 with the value published in the re
 # Download, review, then run. The script does not pipe downloaded content into a shell.
 curl -fsSLO https://raw.githubusercontent.com/Yousofalali/qat/main/install.sh
 less install.sh
-bash install.sh --version 2.7.0
+bash install.sh --version 3.0.0
 ```
 
-What it does: downloads `qat-v2.7.0-linux-x64.tar.gz` and `CHECKSUMS.txt` or `SHA256SUMS.txt`, verifies the
+What it does: downloads `qat-v3.0.0-linux-x64.tar.gz` and `CHECKSUMS.txt` or `SHA256SUMS.txt`, verifies the
 archive SHA-256 and the in-archive `SHA256SUMS.txt`, installs to `~/.local/qat`, links
 `~/.local/bin/qat`, prints PATH guidance if `~/.local/bin` is not on PATH, and runs
 `qat doctor`. Pass `--add-path` to append a managed block to `~/.profile`, or `--prefix /opt/qat`
@@ -229,20 +229,20 @@ Release-level files (Windows zip, setup exe, Linux tar.gz, .deb, AppImage, SBOM)
 
 ```powershell
 # Windows: extract only the lines you need, then compare with Get-FileHash
-(Get-FileHash .\qat-v1.0.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\qat-v3.0.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
 (Select-String -Path .\SHA256SUMS.txt -Pattern 'windows-x64\.zip$').Line
 ```
 
 ```bash
 # Linux
 sha256sum -c SHA256SUMS.txt
-gh attestation verify qat-v1.0.0-linux-x64.tar.gz --repo Yousofalali/qat
+gh attestation verify qat-v3.0.0-linux-x64.tar.gz --repo Yousofalali/qat
 ```
 
 `gh attestation verify <asset> --repo Yousofalali/qat` and `gh attestation download` both call the GitHub API. With no GitHub login they exit 4 (`please run: gh auth login`). The attestation bundles themselves are public. Fetch them by digest, write each `bundle` object as one JSON line, and verify that file:
 
 ```bash
-asset=qat-v2.7.0-windows-x64.zip
+asset=qat-v3.0.0-windows-x64.zip
 digest=$(sha256sum "$asset" | awk '{print $1}')
 curl -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:${digest}" \
   | python3 -c 'import json,sys; [print(json.dumps(a["bundle"], separators=(",", ":"))) for a in json.load(sys.stdin)["attestations"]]' \
@@ -251,7 +251,7 @@ gh attestation verify "$asset" --repo Yousofalali/qat --bundle "sha256-${digest}
 ```
 
 ```powershell
-$asset = '.\qat-v2.7.0-windows-x64.zip'
+$asset = '.\qat-v3.0.0-windows-x64.zip'
 $digest = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
 curl.exe -fsSL "https://api.github.com/repos/Yousofalali/qat/attestations/sha256:$digest" -o attestations.json
 python -c "import json; doc=json.load(open('attestations.json', encoding='utf-8')); open(r'sha256-$digest.jsonl','w', encoding='utf-8', newline='\n').write(''.join(json.dumps(item['bundle'], separators=(',', ':')) + chr(10) for item in doc['attestations']))"

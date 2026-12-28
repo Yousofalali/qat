@@ -1,6 +1,6 @@
 {
   "schema": "qat-repro.scorecard/1",
-  "generated_at_utc": "2026-12-28T06:24:07Z",
+  "generated_at_utc": "2026-12-28T08:20:07Z",
   "sources": {
     "results": "repro\\RESULTS.json",
     "checked_in_ati_ship_report": "tools\\qat-ati\\SHIP_REPORT.json",
@@ -66,7 +66,7 @@
       "verdict": "ALL GREEN — first-party suites passed"
     },
     "fresh_run": {
-      "timestamp": "2026-12-28T06:24:07.265Z",
+      "timestamp": "2026-12-28T08:17:46.506Z",
       "total_assertions": 392,
       "adversarial_attacks": 192,
       "suites_failing": 0,
@@ -323,10 +323,10 @@
   },
   "honesty": [
     "All 'after' numbers are read from the run-generated repro/RESULTS.json; skipped optional sections are not counted as passed.",
-    "The first-party ATI suite and Rust verifier cross-check are excluded from independent check totals.",
-    "The fresh ATI assertion count (164) is lower than the checked-in SHIP_REPORT.json total (169); this is disclosed as a discrepancy, not converted into a gain.",
+    "The first-party ATI suite and Rust verifier cross-check are excluded from the project-run Python check totals.",
+    "Fresh and checked-in ATI assertion counts are compared in first_party_ati.suite_comparison; any discrepancy is disclosed, not converted into a gain.",
     "Cargo test counts are parsed from recorded signed release evidence and were not re-run by this kit.",
     "No speedup, throughput, latency, revenue, customer, audit, or production-readiness claim is made.",
-    "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier."
+    "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier. These are same-project implementations, not third-party validation."
   ]
 }

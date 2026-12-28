@@ -6,6 +6,8 @@
 //! fields (recipient, postcondition, target) are UTF-8 with control and
 //! bidirectional-override characters rejected.
 
+use unicode_normalization::is_nfc;
+
 use crate::error::ApprovalError;
 use crate::limits::{
     MAX_IDENTIFIER_BYTES, MAX_NONCE_BYTES, MAX_SINGLE_USE_ID_BYTES, MIN_NONCE_BYTES,
@@ -138,8 +140,12 @@ fn is_bidi_control(ch: char) -> bool {
 /// Validate a bounded free-text field.
 ///
 /// Rejects values larger than `max_bytes`, values that are empty or
-/// whitespace-only, Unicode control characters (except `\n`, `\r`, `\t` when
+/// whitespace-only, values that are not already Unicode NFC (the crate never
+/// rewrites text), Unicode control characters (except `\n`, `\r`, `\t` when
 /// `allow_newlines` is true), and bidirectional formatting controls.
+///
+/// Because non-NFC input is rejected rather than normalized, the byte length
+/// checked here is the byte length of the exact canonical text that is bound.
 pub(crate) fn validate_text(
     field: &'static str,
     value: &str,
@@ -157,6 +163,12 @@ pub(crate) fn validate_text(
         return Err(ApprovalError::MalformedField {
             field,
             reason: "must not be empty or whitespace-only".to_string(),
+        });
+    }
+    if !is_nfc(value) {
+        return Err(ApprovalError::MalformedField {
+            field,
+            reason: "must already be Unicode NFC; normalize at the adapter boundary (the crate never rewrites text)".to_string(),
         });
     }
     for ch in value.chars() {
@@ -274,7 +286,13 @@ mod tests {
     fn free_text_rejects_controls_and_bidi_overrides() {
         assert!(validate_text("recipient", "acct:GB29NWBK60161331926819", 64, false).is_ok());
         assert!(validate_text("expected_postcondition", "line one\nline two\t!", 64, true).is_ok());
-        assert!(validate_text("recipient", "café", 64, false).is_ok());
+        assert!(validate_text("recipient", "caf\u{00e9}", 64, false).is_ok());
+        // Non-NFC text is rejected, never normalized.
+        let error = validate_text("recipient", "cafe\u{0301}", 64, false).unwrap_err();
+        assert!(
+            matches!(error, ApprovalError::MalformedField { field: "recipient", ref reason } if reason.contains("NFC")),
+            "unexpected error: {error:?}"
+        );
 
         assert!(matches!(
             validate_text("recipient", "   ", 64, false).unwrap_err(),

@@ -1,7 +1,8 @@
-# Publishing QAT Aegis packages
+# Publishing QAT Aegis packages (historical v2.7.0-era runbook)
 
-> **Status (2026-12-27): v2.7.0 is the current release from `main`; the Aegis wrapper
-> packages are still unpublished.** The main QAT release (`qat-v2.7.0-*` assets,
+> **Historical status (2026-12-27, v2.7.0-era; superseded by v3.0.0):** This runbook records the
+> packaging snapshot from that date. The current release is **v3.0.0**. At snapshot time,
+> the Aegis wrapper packages were still unpublished. The main QAT release (`qat-v2.7.0-*` assets,
 > SBOM, checksums) is public. The PyPI `qat-proof`, npm `@steadywrk/qat`,
 > crates.io `qat-verify` and GHCR image described on this page have not been
 > published. The metadata-only QAT entry in the Official MCP Registry was published
@@ -93,9 +94,9 @@ Useful companions:
   does not reserve a name.
 - **npm scope ownership, PyPI/crates.io account ownership, upstream repository
   write access** cannot be verified without credentials and were not tested.
-- The stable `v2.7.0` release is the current release from `main` and contains Aegis.
-  The workspace, `server.json` and these package manifests are aligned on
-  **`2.7.0`**. Publishing the wrapper packages is still blocked: the workflow
+- At the time of this historical snapshot, the stable `v2.7.0` release was current on `main`
+  and contained Aegis (superseded by `v3.0.0`). The workspace, `server.json` and these package
+  manifests were then aligned on **`2.7.0`**. Publishing the wrapper packages is still blocked: the workflow
   template is not installed, the registry credentials and protected environment
   are not configured, and its release preflight expects the flat preview zip
   layout rather than the standard `qat-v2.7.0-windows-x64.zip` tree.
@@ -112,7 +113,7 @@ Useful companions:
 | Provenance preconditions | npm provenance and npm OIDC trusted publishing require a public repository; GitHub artifact attestations are skipped when the repository is private; npm's `repository.url` must match the publishing repository; PyPI attestations need trusted publishing. | Repository owner (visibility) and release operator. |
 | `@steadywrk` scope | npm scoped package names require ownership of the `@steadywrk` org/scope. `@yousofalali/qat` was unclaimed at check time and is the fallback (rename requires editing `package.json`, `registry.json`, workflow envs, validators, and READMEs). | npm account/org owner. |
 | Marketplace | The Aegis action is a subdirectory action; the main repo root already has a different `action.yml`. A separate public wrapper repo is required for a Marketplace listing; it does not exist yet. | Owner (manual steps in `packaging/aegis/action/README.md`). |
-| MCP metadata version | `server.json` is `io.github.Yousofalali/qat` at `2.7.0`, aligned with the workspace and v2.7.0 release. Its metadata-only entry was published through the existing GitHub Actions OIDC workflow ([run](https://github.com/Yousofalali/qat/actions/runs/52126758121)). The entry describes the local stdio server; it does not publish the wrapper packages or provide a hosted endpoint. | No current blocker for this metadata entry. Future versions still require a matching release and maintainer-authorized workflow run. |
+| MCP metadata version (historical) | At snapshot time `server.json` was `io.github.Yousofalali/qat` at `2.7.0`, aligned with the workspace and v2.7.0 release. Its metadata-only entry was published through the existing GitHub Actions OIDC workflow ([run](https://github.com/Yousofalali/qat/actions/runs/52126758121)). The entry describes the local stdio server; it does not publish the wrapper packages or provide a hosted endpoint. | No current blocker for this metadata entry. Future versions still require a matching release and maintainer-authorized workflow run. |
 
 ## Registry name checks (snapshot)
 
@@ -322,9 +323,10 @@ publish from the preview branch/tag. For a release candidate `X.Y.Z`:
    `qat-aegis-preview-win64.zip`) and `SHA256SUMS.txt`/`CHECKSUMS.txt`. If the
    release uses a different zip layout, update `scripts/verify-release.ps1` and
    the input before expecting the publish gate to pass.
-   > The stable `v2.7.0` release now exists and the tree declares `2.7.0`, so the
-   > version/tag gate is satisfied. The remaining preflight mismatch is the zip
-   > layout described in [Current blockers](#current-blockers).
+   > Historical note: at snapshot time the stable `v2.7.0` release existed and the tree
+   > declared `2.7.0`, so the version/tag gate was satisfied. This is superseded by
+   > v3.0.0; the remaining preflight mismatch was the zip layout described in
+   > [Current blockers](#current-blockers).
 
 ### 2. Dry run (no credentials needed, no publishing)
 
