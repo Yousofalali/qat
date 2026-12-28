@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: Yousofalali.QAT
-PackageVersion: 2.7.0
+PackageVersion: 3.0.0
 InstallerType: zip
 NestedInstallerType: portable
 Dependencies:
@@ -11,7 +11,7 @@ NestedInstallerFiles:
     PortableCommandAlias: qat
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Yousofalali/qat/releases/download/v2.7.0/qat-v2.7.0-windows-x64.zip
-    InstallerSha256: 703B4F0F8E5248E6B167F0879B80E257E12C5F90F370DAC664D19961FF488B9C
+    InstallerUrl: https://github.com/Yousofalali/qat/releases/download/v3.0.0/qat-v3.0.0-windows-x64.zip
+    InstallerSha256: F8943A19491CD6487AB0B8517280F76FF75072974F67EEA4CE09F68AA17C8D1A
 ManifestType: installer
 ManifestVersion: 1.6.0

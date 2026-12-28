@@ -1,9 +1,9 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-28T06:25:00Z",
+  "updated_at_utc": "2026-12-28T07:19:09Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
-    "author": "Yousof Almalkawi, STEADYWORK, Aqaba, Jordan",
+    "author": "Yousof Almalkawi, STEADYWRK, Aqaba, Jordan",
     "repository": "https://github.com/Yousofalali/qat",
     "canonical_site": "https://yousofalali.github.io/qat/",
     "license": "Apache-2.0 with documented GPL-2.0-only eBPF carve-out and third-party notices",
@@ -15,17 +15,21 @@
     "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, independent cross-language reproduction kit. Research preview, not externally audited.",
     "latest_tagged_release": "v3.0.0",
     "aegis_in_latest_tag": true,
-    "commit": "f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a",
-    "source_tree_sha256": "1bef26786884733655f8938d0eebedc50c54e3dacbc073787c2cf81d3e678a79"
+    "commit": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
+    "tag_url": "https://github.com/Yousofalali/qat/releases/tag/v3.0.0",
+    "published_at_utc": "2026-12-28T07:17:36Z",
+    "assets": 11,
+    "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52243598180"
   },
   "verification": {
     "aegis_tests": {
-      "total": 48,
-      "unit": 22,
+      "total": 57,
+      "unit": 27,
       "integration": 15,
       "composition": 11,
-      "passed": 48,
-      "failed": 0
+      "passed": 57,
+      "failed": 0,
+      "attestation_binding": 4
     },
     "browser_lens_checks": 40,
     "receipt_verifier_tests": 22,
@@ -98,12 +102,12 @@
     "papers_published": 9,
     "mcp_registry": {
       "name": "io.github.Yousofalali/qat",
-      "version": "2.7.0",
-      "published_at_utc": "2026-12-27T15:00:59Z",
+      "version": "3.0.0",
+      "published_at_utc": "2026-12-28T07:18:37Z",
       "metadata_only": true,
       "hosted_endpoint": false,
       "packages_included": false,
-      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52126758121"
+      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52246625242"
     },
     "formats": [
       "html",
@@ -114,7 +118,14 @@
     "paper_doi": null,
     "arxiv_id": null,
     "peer_reviewed": false,
-    "notes": "Nine working papers, drafts and reports published for public review; paper DOI and arXiv ID are null. The software DOI archives QAT v2.4.0, not any paper."
+    "notes": "Nine working papers, drafts and reports published for public review; paper DOI and arXiv ID are null. The software DOI archives QAT v2.4.0, not any paper.",
+    "github_packages_npm": {
+      "package": "@yousofalali/qat-proxy",
+      "registry": "https://npm.pkg.github.com",
+      "version": "3.0.0",
+      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52243598167",
+      "note": "Published by the tag workflow using GITHUB_TOKEN. Installation requires a GitHub token; public npmjs publication is not yet done."
+    }
   },
   "accreditation": {
     "external_audit": false,
@@ -123,12 +134,13 @@
     "standards_adoption": false,
     "independent_reproduction": false,
     "formal_verification": false,
-    "slsa_or_sigstore_attestation": false,
+    "slsa_or_sigstore_attestation": true,
     "customers": false,
     "revenue": false,
     "institutional_endorsements": false,
     "evidence_level": "L1 (single-host, author-run, signed receipts)",
-    "register": "https://yousofalali.github.io/qat/accreditation.html"
+    "register": "https://yousofalali.github.io/qat/accreditation.html",
+    "attestation_note": "GitHub build provenance and SBOM attestations succeeded for the v3.0.0 Windows, Linux x64, Linux arm64 and macOS artifacts in release run 52243598180; verify with gh attestation verify <asset> --repo Yousofalali/qat. This is build provenance for QAT artifacts, not an audit of the product."
   },
   "updates": {
     "feed": "https://yousofalali.github.io/qat/feed.xml",
