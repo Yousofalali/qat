@@ -324,7 +324,7 @@ a load error — do not present that as a pass.
 ## 6. Tests
 
 ```powershell
-$env:PLAYWRIGHT_MODULE='<local path>'
+$env:PLAYWRIGHT_MODULE='<path-to-node_modules>\playwright-core'
 node tests\verify_receipt_browser.mjs
 
 # core/Node checks only:

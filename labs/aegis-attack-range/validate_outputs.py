@@ -318,7 +318,6 @@ def find_ffprobe(explicit: str | None) -> str | None:
     candidates = [
         explicit,
         os.environ.get("FFPROBE"),
-        r"<local path>",
         shutil.which("ffprobe"),
     ]
     for candidate in candidates:

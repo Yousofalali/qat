@@ -139,7 +139,7 @@ The escrow state machine is replayed by the verifier; no escrow event is trusted
 }
 ```
 
-The slot is designed so a closed-source provider can prove which model ran, on which inputs, under which policy — without revealing weights. Details and the first integration target are in `<local path>`.
+The slot is designed so a closed-source provider can prove which model ran, on which inputs, under which policy — without revealing weights.
 
 ## 8. Transparency and revocation (Sigstore-for-agents)
 
@@ -159,7 +159,7 @@ The slot is designed so a closed-source provider can prove which model ran, on w
 }
 ```
 
-Architecture (QAT-Fulcio / QAT-Rekor / QAT-revocation): `<local path>`.
+Architecture (keyless identity, transparency, revocation) remains design work and is not shipped.
 
 ## 9. Compatibility with existing formats (embed, don't compete)
 

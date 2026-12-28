@@ -500,11 +500,6 @@ def main() -> int:
         print("PDF   skipped: scripts/papers-pdf.cjs missing")
         return 2
     if not module:
-        default = r"<local path>"
-        if Path(default).exists():
-            module = default
-            os.environ["PLAYWRIGHT_MODULE"] = module
-    if not module:
         print("PDF   skipped: PLAYWRIGHT_MODULE not set and no default module found")
         return 2
     result = subprocess.run(

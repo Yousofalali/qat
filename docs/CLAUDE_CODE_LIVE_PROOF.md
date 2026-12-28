@@ -11,7 +11,7 @@ offline-verifiable `.qat-proof`.
 - **Run id:** `20261226-live-proof-01`
 - **When:** 2026-12-27 02:53:36–02:53:50 UTC (Claude leg: 12.4 s, 3 turns)
 - **Binaries:** `qat 2.5.1` (`target\debug\qat.exe`), Claude Code
-  `2.1.358 (Claude Code)` at `<local path>`,
+  `2.1.358 (Claude Code)` at `%USERPROFILE%\.local\bin\claude.exe`,
   model reported as `claude-sonnet-5-6`
 - **Lab:** [`labs/claude-code-live-proof/`](../labs/claude-code-live-proof/)
 - **Artifacts:** [`labs/claude-code-live-proof/results/run-20261226-live-proof-01/`](../labs/claude-code-live-proof/results/run-20261226-live-proof-01/)
@@ -56,7 +56,7 @@ before quoting the result.
 
 ## Exact commands
 
-From `<local path>`:
+From `%USERPROFILE%\qat`:
 
 ```powershell
 # Build, if needed
@@ -400,7 +400,7 @@ On Windows with Python 3.12, a built `target\debug\qat.exe`, and Claude Code
 installed/logged in:
 
 ```powershell
-cd <local path>
+cd %USERPROFILE%\qat
 cargo build -p qat-cli --bin qat        # skip if the debug binary is current
 python labs\claude-code-live-proof\run.py --run-id my-run-01
 ```

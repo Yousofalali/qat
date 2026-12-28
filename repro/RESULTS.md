@@ -3,8 +3,8 @@
 - Generated (UTC): `2026-12-28T06:24:07Z`
 - Verdict: **PASS**
 - Duration: `123961 ms`
-- Work directory (outside git): `<local path>`
-- QAT binary: `<local path>` (`qat 2.7.0`, sha256 `dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455`)
+- Work directory (outside git): `<workdir>`
+- QAT binary: `<repo>\target\debug\qat.exe` (`qat 2.7.0`, sha256 `dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455`)
 
 ## Machine-readable counts
 
@@ -38,8 +38,8 @@
 
 ## Fresh Aegis demo evidence
 
-- Command: `<local path> aegis demo --out <local path> --json`
-- Fresh directory: `<local path>`
+- Command: `<repo>\target\debug\qat.exe aegis demo --out <workdir>\aegis-fresh --json`
+- Fresh directory: `<workdir>\aegis-fresh`
 
 | Bundle | Valid (Python) | Checks | Measured confinement | Receipt id / proof head |
 |---|---|---:|---|---|
@@ -108,12 +108,12 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
 
 | Artifact | Path | Bytes | SHA-256 |
 |---|---|---:|---|
-| fresh Aegis bundle (allowed) | `<local path>` | 34863 | `62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513` |
-| fresh Sijill proof (allowed) | `<local path>` | 25659 | `54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9` |
-| fresh Aegis bundle (blocked) | `<local path>` | 30062 | `c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438` |
-| fresh Sijill proof (blocked) | `<local path>` | 21337 | `7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399` |
-| captured Aegis fixture (allowed.aegis.json) | `<local path>` | 35631 | `820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122` |
-| captured Aegis fixture (blocked.aegis.json) | `<local path>` | 30732 | `12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1` |
+| fresh Aegis bundle (allowed) | `<workdir>\aegis-fresh\allowed.aegis.json` | 34863 | `62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513` |
+| fresh Sijill proof (allowed) | `<workdir>\aegis-fresh\allowed.qat-proof` | 25659 | `54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9` |
+| fresh Aegis bundle (blocked) | `<workdir>\aegis-fresh\blocked.aegis.json` | 30062 | `c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438` |
+| fresh Sijill proof (blocked) | `<workdir>\aegis-fresh\blocked.qat-proof` | 21337 | `7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399` |
+| captured Aegis fixture (allowed.aegis.json) | `<repo>\repro\fixtures\aegis\allowed.aegis.json` | 35631 | `820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122` |
+| captured Aegis fixture (blocked.aegis.json) | `<repo>\repro\fixtures\aegis\blocked.aegis.json` | 30732 | `12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1` |
 
 ## Environment
 

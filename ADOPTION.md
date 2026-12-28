@@ -22,7 +22,7 @@ qat wrap --list
 
 - [Quick start](docs/QUICKSTART.md) · [Install](docs/INSTALL.md) · [Commands](docs/COMMANDS.md)
 - No install: [browser Proof Theatre](https://yousofalali.github.io/qat/aegis.html) · [drop-any-receipt verifier](https://yousofalali.github.io/qat/verify-receipt.html) · [passport ZK verifier](https://yousofalali.github.io/qat/passport-zk.html)
-- Read what is *not* proven first: [research preview boundaries](README.md#measured-results-and-what-is-not-proven) · [Aegis claim ledger](docs/AEGIS_CLAIMS.md)
+- Read what is *not* proven first: [research preview boundaries](README.md#what-qat-does-not-prove) · [Aegis claim ledger](docs/AEGIS_CLAIMS.md)
 
 ## 2. Choose your adoption path
 

@@ -10,7 +10,7 @@ keys, seeds, opening files, or unrelated host data here.
   demo bundles with measured Windows AppContainer evidence (public keys only;
   no private keys are stored in these bundles). They are verified on every run
   as an offline regression fixture, in addition to the fresh demo generated in
-  `<local path>` (or `$TMPDIR/qat-repro-work`).
+  `<workdir>\aegis-fresh` (or `$TMPDIR/qat-repro-work`).
 
 ## EAT/CWT fixtures (`eat/` or `attest/`)
 
@@ -90,16 +90,16 @@ After merging `feat/ati-zk`:
 
 ```bash
 cargo build -p qat-passport --bin qat-passport
-# Generate the seed/opening files in <local path> never in git.
+# Generate the seed/opening files in <workdir>, never in git.
 qat-passport issue --spec crates/qat-passport/examples/spec.standard.json \
-  --issuer-key <SEED_HEX_OR_FILE> --out-dir D:/SteadyWrk/qat-repro-work/passport --issued-at <UNIX>
+  --issuer-key <SEED_HEX_OR_FILE> --out-dir <workdir>/passport --issued-at <UNIX>
 qat-passport prove-disclosure \
-  --passport D:/SteadyWrk/qat-repro-work/passport/passport.json \
+  --passport <workdir>/passport/passport.json \
   --path jurisdiction --nonce demo-nonce \
   --out repro/fixtures/passport/disclosure.json
 qat-passport prove \
-  --passport D:/SteadyWrk/qat-repro-work/passport/passport.json \
-  --openings D:/SteadyWrk/qat-repro-work/passport/openings.json \
+  --passport <workdir>/passport/passport.json \
+  --openings <workdir>/passport/openings.json \
   --request crates/qat-passport/examples/request.combined.json --nonce demo-nonce \
   --out repro/fixtures/passport/presentation.json
 # Copy only public artifacts (passport/disclosure/presentation/range + policy.json).

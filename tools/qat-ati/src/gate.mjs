@@ -3,7 +3,7 @@ import { scanServer } from './mcp-scanner.mjs';
 import { rulesJudge, judgeIntent } from './intent-gate.mjs';
 import { scanText, channelVerdict } from './channelguard.mjs';
 
-const QAT = process.env.QAT_BIN || 'C:/Users/khaled/AppData/Local/QAT/qat.exe';
+const QAT = process.env.QAT_BIN || (process.platform === 'win32' ? 'qat.exe' : 'qat');
 
 function toolToCommand(toolCall) {
   if (toolCall.name === 'write_file') {

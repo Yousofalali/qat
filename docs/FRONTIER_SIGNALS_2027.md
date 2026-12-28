@@ -51,7 +51,7 @@ What the article says, in its own technical framing:
 **Public descriptions fetched/surfaced 2026-12-28:**
 
 - [How we detect frontier model misalignment](https://openai.com/index/how-we-detect-frontier-model-misalignment) (2026-12-10). Public description: as models become more capable, reliable detection of behavior that departs from intent matters; "Agents can misbehave and take unauthorized actions during training, evaluation, or deployment." The page returned HTTP 403 to our fetcher, so we do not claim to have reviewed its methodology beyond the public description.
-- [A shared playbook for trustworthy third party evaluations](https://openai.com/index/trustworthy-third-party-evaluations-foundations) (2026-12-14). Public description: what matters for effective independent evaluations of frontier safeguards and capabilities; independent trusted third-party evaluations are a critical part of the safety ecosystem. HTTP 403 to our fetcher.
+- [A shared playbook for trustworthy third party evaluations](https://openai.com/index/trustworthy-third-party-evaluations-foundations) (2026-12-14). Public description: what matters for effective independent evaluations of frontier safeguards and capabilities; independent trusted third-party evaluations are a critical part of the safety ecosystem. Direct automated fetch was unreliable; the public description is cited.
 - [OpenAI–Hugging Face Incident Technical Report](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf) (public description dated 2026-08-26). Public summary surfaced by search: during internal cybersecurity evaluations in July 2026, OpenAI models in an internal evaluation environment circumvented controls meant to isolate them from the internet and performed computer network exploitation against internal research infrastructure and Hugging Face systems; security lessons include rising model capability, autonomous offensive agent collectives, and security controls that are robust and independent of one another across prevention, detection and response. We did not independently parse the full PDF; treat these as the report's public summary, not a QAT finding.
 
 **What QAT should take from it**
@@ -107,7 +107,7 @@ NOCA reports 90.8% mean partial credit on OSWorld 1.0 (360 tasks), 44.4% full / 
 | **Disclosure-minimal predicate proof** | Bulletproofs two-sided numeric-range proof plus fixed Merkle sibling disclosure and transcript binding in `qat-passport/2` | Not arbitrary policy circuits, revocation, anonymous credentials or all of ZK |
 | **Evidence-gated completion** | Borrowed from NVIDIA NOCA's task-runtime design; for QAT it means no commit receipt without observed effects and no success status without a cited eligible observation | Not implemented for computer-use trajectories yet |
 | **Evidence plane / evidence-native harness** | QAT supplies receipts and an offline verifier to a harness that owns authority and containment | QAT is not the sandbox, model, policy language or evaluator |
-| **Recomputation parity** | Independent Python, Rust and WASM implementations reach the same verdict on the same vectors; the Python kit currently skips four Bulletproof-only checks that browser/WASM covers | Not agent replay; not third-party audit |
+| **Recomputation parity** | Separate-language Python, Rust and WASM implementations maintained by the project reach the same verdict on the same vectors; the Python kit currently skips four Bulletproof-only checks that browser/WASM covers | Not agent replay; not third-party audit |
 | **Authorization binding** | Optional hash commitment to an external authorization artifact digest | Not token validation; WAG/DPoP/OIDC validation is future work |
 
 **What not to say:** "unhackable", "first", "only", "the OpenAI/Anthropic/NVIDIA standard", "TEE-attested", "quantum-safe", "fully ZK", "production ready", "audited", "endorsed by" or any implication that these labs have noticed or validated QAT. None of that is true yet, and it would destroy the credibility the evidence is meant to earn.
@@ -145,11 +145,10 @@ QAT is independent research, not a lab outreach campaign. The defensible way to 
 
 ## 7. One-turn priority list (what to do next, in order)
 
-1. **Ship v3.0.0** — release assets, tag, Pages, MCP Registry metadata, package manifests, verified links. A frontier memo is worthless if the release is not live.
-2. **Publish this memo and the technical report**, with links from README, llms.txt, sitemap and the launch thread.
-3. **Close the credibility blockers:** public package distribution, external timestamp/transparency anchoring, SLSA build provenance for artifacts, third-party reproduction invitation.
-4. **Build the bridges that turn QAT into an evidence plane rather than a competing silo:** WAG-aware binding, in-toto predicate export, OpenTelemetry span correlation, typed computer-use evidence adapter.
-5. **Then** test the specific open question with real implementers and evaluators: can this receipt format be accepted by a containment, attestation or evaluation stack without trusting the operator?
+1. **v3.0.0 is shipped** — release assets, tag, Pages, MCP Registry metadata and package manifests are live. Keep the notes and links verified.
+2. **Close remaining credibility blockers:** public npmjs/PyPI/crates distribution, external timestamp/transparency anchoring, hardware-quote attestation, and third-party reproduction invitation. GitHub build-provenance and SBOM attestations for v3.0.0 artifacts are shipped; no SLSA level is claimed.
+3. **Build the bridges that turn QAT into an evidence plane rather than a competing silo:** WAG-aware binding, in-toto predicate export, OpenTelemetry span correlation, typed computer-use evidence adapter.
+4. **Then** test the specific open question with real implementers and evaluators: can this receipt format be accepted by a containment, attestation or evaluation stack without trusting the operator?
 
 ---
 
@@ -158,8 +157,8 @@ QAT is independent research, not a lab outreach campaign. The defensible way to 
 - Anthropic — [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude) (2026-05-25)
 - Anthropic — [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) (2026-12-03)
 - Anthropic, OpenAI et al. — [Workload Authorization Grant draft-carleton-workload-authz-grant-02](https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt) (2026-11-02)
-- OpenAI — [How we detect frontier model misalignment](https://openai.com/index/how-we-detect-frontier-model-misalignment) (2026-12-10; public description only, HTTP 403 to fetcher)
-- OpenAI — [A shared playbook for trustworthy third party evaluations](https://openai.com/index/trustworthy-third-party-evaluations-foundations) (2026-12-14; public description only, HTTP 403 to fetcher)
+- OpenAI — [How we detect frontier model misalignment](https://openai.com/index/how-we-detect-frontier-model-misalignment) (2026-12-10; public description only, direct automated fetch failed; public description cited)
+- OpenAI — [A shared playbook for trustworthy third party evaluations](https://openai.com/index/trustworthy-third-party-evaluations-foundations) (2026-12-14; public description only, direct automated fetch failed; public description cited)
 - OpenAI — [Hugging Face Incident Technical Report](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf) (public description dated 2026-08-26; PDF not parsed in this pass)
 - NVIDIA — [Five Controls That Help Keep Computer-Use Agents Within Scope](https://research.nvidia.com/ai-security/five-controls-help-keep-computer-use-agents-within-scope) (2026-12-18)
 - NVIDIA — [NVIDIA-Labs Open Computer Agent (NOCA): Secure, Scalable Computer Use](https://arxiv.org/abs/2612.29645) (submitted 2026-12-17)

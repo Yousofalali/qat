@@ -35,7 +35,7 @@ from pathlib import Path
 LAB_DIR = Path(__file__).resolve().parent
 REPO_ROOT = LAB_DIR.parents[1]
 DEFAULT_QAT = REPO_ROOT / "target" / "debug" / "qat.exe"
-DEFAULT_CLAUDE = Path(os.environ.get("QAT_LAB_CLAUDE", r"<local path>"))
+DEFAULT_CLAUDE = Path(os.environ.get("QAT_LAB_CLAUDE", str(Path.home() / ".local" / "bin" / "claude.exe" if os.name == "nt" else "claude")))
 DEFAULT_CREDENTIALS = Path(
     os.environ.get("QAT_LAB_CLAUDE_CREDENTIALS", str(Path.home() / ".claude" / ".credentials.json"))
 )

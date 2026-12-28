@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
-$DefaultVenv = '<local path>'
+$DefaultVenv = Join-Path $env:USERPROFILE 'qat-repro-venv\Scripts\python.exe'
 if ($env:QAT_REPRO_PYTHON) {
     $Py = $env:QAT_REPRO_PYTHON
 } elseif (Test-Path $DefaultVenv) {

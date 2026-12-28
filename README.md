@@ -119,7 +119,7 @@ All results below are **first-party, self-run** on recorded hosts with public co
 | ProofBench reference baseline | **128/128** seeded attacks contained · **6/6** benign controls allowed · **0** escapes — deterministic policy baseline, not a frontier model | [bench/proofbench](bench/proofbench/README.md) |
 | QAT Bench v0 | 4/12 tasks run, 5/5 trials each · 7 not run · 1 blocked · no baseline | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) |
 
-The Aegis browser Lens and receipt verifier add 40 and 22 checks; the evidence engine adds 56 tests; the signed evidence bundle passes 7/7 checks and 6/6 claims. See [docs/accreditation.html](docs/accreditation.html) for the full register and [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md) for signing/anchor status.
+The Aegis browser Lens and receipt verifier add 40 and 22 checks; the evidence engine adds 56 tests; the historical v2.7.0 signed evidence bundle passes 7/7 checks and 6/6 claims. See [docs/accreditation.html](docs/accreditation.html) for the full register and [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md) for signing/anchor status.
 
 ## What QAT does not prove
 

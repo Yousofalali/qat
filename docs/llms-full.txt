@@ -6,7 +6,7 @@
 > introduced in v2.6.0; v3.0.0 is the ATI evidence upgrade: signed measured kernel
 > confinement, real Linux confinement runs, EAT/CWT execution binding, real
 > Bulletproofs ZK range predicates, a QEMU guest/netns proof layer and an
-> independent cross-language reproduction kit.
+> project-run cross-language reproduction kit.
 
 **Version:** 3.0.0 · **Released:** 2026-12-28 · **Canonical repo:** https://github.com/Yousofalali/qat
 **This file:** extended index for AI readers. Root [../llms.txt](../llms.txt) is the short index.
@@ -25,7 +25,7 @@ External audit, certification, peer review, standards adoption and independent r
 - EAT/CWT appraisal and Aegis binding: docs/EAT_ATTESTATION.md, docs/ATTESTATION_BINDING.md.
 - Real Bulletproofs ZK passport and offline browser verifier: docs/PASSPORT_ZK.md, docs/passport-zk.html.
 - QEMU guest/netns/overlay proof layer: tools/qat-vm/README.md, tools/qat-vm/evidence/.
-- Independent cross-language reproduction: repro/README.md, repro/RESULTS.md, repro/METRICS.json (170 checks, 166 passed, 0 failed, 4 Bulletproof-only Python skips, 17/17 tamper rejections).
+- Cross-language reproduction kit (project-run): repro/README.md, repro/RESULTS.md, repro/METRICS.json (170 checks, 166 passed, 0 failed, 4 Bulletproof-only Python skips, 17/17 tamper rejections).
 - Limits: EAT appraisal is pinned-key claims only, not hardware quote verification; ZK covers numeric range predicates; VM netns is guest-side; no external audit, paper DOI or arXiv ID exists.
 
 ## Aegis — proof-of-effect transactions (in v2.6.0+; research preview; optional binding from PR #84 is in v2.7.0)
@@ -84,34 +84,30 @@ qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 - **Hermetic verification:** `scripts/verify-release.ps1` checks a downloaded preview zip and verifies its example bundles, compose and demo offline; the composite `qat-aegis-verify` GitHub Action is in tree, not on the Marketplace. See `docs/HERMETIC.md` and `docs/GITHUB_ACTION.md`.
 - **Verification and accreditation register:** `docs/accreditation.html` maps claims to runnable checks/signed artifacts, lists evidence-backed badges and explicitly records what is not held (external audit, certification, peer review, standards adoption, independent reproduction). `docs/papers.html` publishes nine papers/reports as HTML, PDF, source and BibTeX; `docs/status.json` and `docs/feed.xml` are static pull surfaces (no push/email/webhook service).
 - **Browser receipt verifier:** `docs/verify-receipt.html` accepts `.qat-proof` and `qat.redacted-proof/1` files, verifies the signed original through `qat_verify.wasm`, recomputes salted BLAKE3 commitments/openings in pure JS, and lets openings be hidden or revealed view-only. It has 22 tests, including BLAKE3 official vectors and Rust-CLI differential checks. The redacted projection is unsigned and is not encryption.
-- **Publishing map:** `docs/PUBLISHING.md` and `packaging/aegis/workflows/aegis-publish.yml` prepare credential-gated npm/PyPI/crates.io/GHCR builds for the Aegis wrappers. They are not published; the workflow is not installed under `.github/workflows/` and was not dispatched. The `v2.7.0` release is the current release from `main`. The MCP Registry metadata-only entry is published through the separate OIDC workflow; no package or hosted endpoint is provided by that listing.
+- **Publishing map:** `docs/PUBLISHING.md` and `packaging/aegis/workflows/aegis-publish.yml` prepare credential-gated npm/PyPI/crates.io/GHCR builds for the Aegis wrappers. The v3.0.0 tag is the current release from `main`. The tag workflow publishes the thin npm launcher `@yousofalali/qat-proxy` to GitHub Packages (installation requires a GitHub token); public npmjs, PyPI and crates.io publication still requires registry credentials. The metadata-only MCP Registry entry `io.github.Yousofalali/qat` is active at version 3.0.0; it provides no package or hosted endpoint.
 - **Agent-native distribution:** `AGENTS.md` and `docs/AGENT_NATIVE_DISTRIBUTION.md` give agents exact commands, JSON surfaces, claim boundaries and anti-spam rules. `docs/agent-trust-card.json` is the compact machine-readable summary.
-- **Drafts:** launch and narrative drafts remain under `docs/launch/`. They are not part of the v2.7.0 product docs and were not posted.
+- **Drafts:** launch and narrative drafts remain under `docs/launch/`. They are not part of the current product documentation.
 
 ## Canonical facts
 
 - **Name:** QAT (قَطّ); CLI `qat`; crates `qat-*`. Not Qatar, not khat.
-- **Category:** Agent Flight Recorder — an independent record of mediated agent actions, the authority under which they ran, and the observed outcome, verifiable offline. It is a gate for routed tool calls, not a sandbox for arbitrary code.
-- **Primitives:** signed default-deny capability scope; tamper-evident ledger; deterministic replay; signed portable Sijill proof; Aegis effect transactions (v2.6.0+ research preview), optional authorization binding and the Windows kernel memory ceiling (v2.7.0).
+- **Category:** Agent Flight Recorder — a portable record of mediated agent actions, the authority under which they ran, and the observed outcome, verifiable offline. It is a gate for routed tool calls, not a sandbox for arbitrary code.
+- **Primitives:** signed default-deny capability scope; tamper-evident ledger; deterministic replay; signed portable Sijill proof; Aegis effect transactions (research preview) with signed measured confinement fields; optional authorization binding; optional EAT/CWT execution binding; Bulletproofs ZK passport predicates; QEMU guest/netns/overlay proof layer; project-run cross-language reproduction kit.
 - **Evidence classes:** `observed` (recorded at a boundary) vs `inferred` (hypothesis,
   derivation, static analysis, model claim). Required on every node/edge. Writer-declared;
   not a truth oracle. Model reasoning must be `inferred`.
 - **Ledger:** SQLite WAL + rkyv bodies; canonical JSON preimage; BLAKE3-256 id + SHA-256;
   Ed25519 per record; `prev_hash` chain + parent DAG; 11 node kinds incl. `operator_decision`.
-- **Stack:** Rust workspace 32 crates; Flutter 3.50.3 Windows HUD over `qat_core.dll`
+- **Stack:** Rust workspace; Flutter 3.50.3 Windows HUD over `qat_core.dll`
   (flutter_rust_bridge 2.13.0); quinn QUIC mTLS; wasmtime; optional ONNX Runtime.
 - **Platforms:** Windows 11 x64 is the verified host. The Linux x64 CLI is built and
   smoke-tested in CI; Linux arm64 and macOS tarballs are built and smoke-tested on GitHub
-  runners. Linux / Ring-0 runtime is **UNVERIFIED**; no Linux HUD is built.
-- **Shipped in v2.7.0:** the gate (`qat proxy` / `qat wrap`), ledger, scope, replay,
+  runners. Linux Landlock/seccomp/cgroup-scoped BPF-LSM tests passed on Ubuntu 24.04 kernel 7.0 (self-run logs in docs/LINUX_SANDBOX_EVIDENCE.md). The `qat-ring0` host crate is type-checked only; no Linux HUD is built.
+- **Shipped in v3.0.0:** signed kernel confinement evidence in fresh Aegis receipts; Linux confinement runtime evidence; EAT/CWT appraisal and Aegis binding; Bulletproofs ZK passport with verifier WASM; QEMU proof layer; project-run Python reproduction kit; plus the gate (`qat proxy` / `qat wrap`), ledger, scope, replay,
   proof verify, the local MCP server, redaction and public-key pin, Aegis (including the
   optional hash-only authorization binding and the Windows kernel memory ceiling), Probe,
   Oracle, the browser Lens and the evidence engine. Aegis/Probe/Oracle are research previews.
-- **Not shipped or not published:** `qat-probe`/`qat-oracle` release assets (build from
-  source), Aegis wrapper packages (PyPI/npm/crates.io/GHCR), a Marketplace action, an
-  independent verifier, external timestamp/witness anchors, hardware attestation, TEE,
-  post-quantum or validated/mandatory token-digest binding (PR #84 adds an optional
-  preview hash commitment, included in v2.7.0), published install packages, and a Linux HUD.
+- **Not shipped or not published:** `qat-probe`/`qat-oracle` release assets (build from source); public npmjs/PyPI/crates.io packages (GitHub Packages npm launcher is published; PyPI/npmjs/crates still pending); a Marketplace action; a third-party independent verifier; external timestamp/transparency/witness anchors; hardware TEE quote and endorsement-chain verification; post-quantum signatures; validated/mandatory token-digest binding (authorization binding remains an optional hash commitment); and a Linux HUD.
 - **Built in Aqaba, Jordan.** Copyright 2026 QAT Project Contributors. Mission: make agent
   evidence open, local and independently checkable; publish raw logs, failures and gaps
   with the claims.
@@ -204,8 +200,8 @@ in `sbom/`, `sbom/SHA256SUMS.txt` (Rust crates only).
 ## Security and limits — do not misread QAT
 
 - **Not a sandbox.** Scope checks bind only QAT-mediated paths; unmediated shells and sockets bypass them. `qat wrap` covers configured MCP clients only. Use a VM or container for isolation.
-- **No kernel enforcement on Windows.** `qat-ring0` reports `enforced=false`, `backend="advisory"`.
-- **Linux eBPF is UNVERIFIED.** WSL2 not installed; loader cfg-gated and type-checked only; no BPF object built/loaded/attached; QB-07 BLOCKED.
+- **qat-ring0 remains advisory.** Windows confinement evidence comes from `qat-sandbox` AppContainer + Job Object tests, not from the Ring-0 crate.
+- **Ring-0 host runtime is not exercised.** The `qat-ring0` host crate is type-checked only. The v3.0.0 Linux evidence covers Landlock + seccomp and a cgroup-scoped BPF-LSM test, not the Ring-0 crate or every kernel/backend.
 - **Boundary evidence, not total coverage.** No coverage field; unrecorded actions cannot be disproved.
 - **Verifier trusts the embedded ledger key** unless pinned. No timestamp/transparency/witness/revocation/freshness.
 - **Tamper-evident, not tamper-proof.** Whoever holds `$QAT_HOME/keys` can rewrite and re-sign history. The operator is trusted; the agent should not be able to read the keys.

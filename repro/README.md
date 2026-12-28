@@ -1,6 +1,6 @@
 # QAT Independent Reproduction Kit (`repro/`)
 
-Independent cross-language reproduction kit for QAT evidence artifacts, merged
+Cross-language reproduction kit (project-run) for QAT evidence artifacts, merged
 on `feat/ati` (PR #102 + signed kernel evidence + EAT/CWT attestation
 binding + real Bulletproofs ZK passport + QEMU VM proof layer). Everything here
 is self-contained under `repro/` and makes no external network calls or external
@@ -28,13 +28,13 @@ Latest committed run: **PASS — 170 checks total, 166 passed, 0 failed, 4 skipp
 ### Windows (PowerShell)
 
 ```powershell
-# One-time environment (already created at <local path> on this workstation)
-py -3.12 -m venv <local path>
-<local path> -m pip install -r repro\requirements.txt
+# One-time environment (any path outside git works)
+py -3.12 -m venv .venv-repro
+.venv-repro\Scripts\python.exe -m pip install -r repro\requirements.txt
 
 # From the repository root (the runner invokes `cargo build -p qat-cli --bin qat` if the binary is missing)
-<local path> repro\verify.py --all
-<local path> repro\scorecard.py
+.venv-repro\Scripts\python.exe repro\verify.py --all
+.venv-repro\Scripts\python.exe repro\scorecard.py
 
 # Or the wrapper (runs verify + scorecard):
 pwsh -File repro\run.ps1
@@ -58,7 +58,7 @@ python repro/scorecard.py
 first build, and Node.js for the first-party ATI suite. It writes the fresh
 demo and isolated Node copy outside git:
 
-- Windows: `<local path>`
+- Windows: `<workdir>` (override with `--workdir`, or set `QAT_REPRO_WORK`)
 - Linux/macOS: `$TMPDIR/qat-repro-work` (override with `--workdir`)
 
 It generates a **fresh** Aegis demo with:

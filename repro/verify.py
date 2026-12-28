@@ -38,10 +38,8 @@ import independent_verify as iv  # noqa: E402
 
 RESULTS_JSON = REPRO_DIR / "RESULTS.json"
 RESULTS_MD = REPRO_DIR / "RESULTS.md"
-DEFAULT_WORKDIR = (
-    Path(r"<local path>")
-    if os.name == "nt"
-    else Path(tempfile.gettempdir()) / "qat-repro-work"
+DEFAULT_WORKDIR = Path(
+    os.environ.get("QAT_REPRO_WORK", str(Path(tempfile.gettempdir()) / "qat-repro-work"))
 )
 
 

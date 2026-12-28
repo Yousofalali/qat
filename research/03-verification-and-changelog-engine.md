@@ -3,7 +3,7 @@
 ### A continuously proving repo for QAT — and a changelog that cannot outrun its evidence
 
 **Research date / link access date:** 2026-12-26 (America/Chicago)  
-**Branch:** `feat/aegis-omega` · **Working tree:** `<local path>`  
+**Branch:** `feat/aegis-omega` · **Working tree:** `%USERPROFILE%\qat`  
 **Task:** `task-3` — verification and changelog acceleration research  
 **Author:** `verify-scout` (research subagent)  
 **Status:** research memo and architecture proposal. **No code was modified.** This is the only file written.

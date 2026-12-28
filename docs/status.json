@@ -12,7 +12,7 @@
     "software_concept_doi": "10.5281/zenodo.25463793"
   },
   "release": {
-    "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, independent cross-language reproduction kit. Research preview, not externally audited.",
+    "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, project-run cross-language reproduction kit. Research preview, not externally audited.",
     "latest_tagged_release": "v3.0.0",
     "aegis_in_latest_tag": true,
     "commit": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
@@ -56,7 +56,6 @@
       "claims": 6,
       "manifest_sha256": "e16f548a803cb8e97dfdd28be04ce90a6ed5a21fff2e70dd55ad4f36c677311c",
       "key_id": "ed25519-beb2eae4d5a531ce",
-      "anchored": true,
       "receipt_ids": [
         "vr-MVD2QHXE3TGXYHWX4CE9MC91Z0",
         "vr-VMEN7GWW98PBSN7HPWFWF1R77W",
@@ -67,7 +66,11 @@
         "vr-P0DPB0T29PFS8KDYS6C7WC35V4"
       ],
       "gate": "PASS",
-      "anchored_by": "qat-release-2027.pub"
+      "key_pinned": true,
+      "pinned_by": "qat-release-2027.pub",
+      "external_anchor": false,
+      "historical_release": "v2.7.0",
+      "note": "Self-measured evidence bundle rebuilt at v2.7.0; retained as historical evidence, not a v3.0.0 audit."
     }
   },
   "authorization_binding": {
@@ -134,13 +137,14 @@
     "standards_adoption": false,
     "independent_reproduction": false,
     "formal_verification": false,
-    "slsa_or_sigstore_attestation": true,
     "customers": false,
     "revenue": false,
     "institutional_endorsements": false,
     "evidence_level": "L1 (single-host, author-run, signed receipts)",
     "register": "https://yousofalali.github.io/qat/accreditation.html",
-    "attestation_note": "GitHub build provenance and SBOM attestations succeeded for the v3.0.0 Windows, Linux x64, Linux arm64 and macOS artifacts in release run 52243598180; verify with gh attestation verify <asset> --repo Yousofalali/qat. This is build provenance for QAT artifacts, not an audit of the product."
+    "attestation_note": "GitHub build-provenance and SBOM attestations succeeded for v3.0.0 release artifacts (run 52243598180); verify with gh attestation verify <asset> --repo Yousofalali/qat. This is artifact provenance, not a product audit or an SLSA level claim.",
+    "github_artifact_attestations": true,
+    "slsa_level_claimed": null
   },
   "updates": {
     "feed": "https://yousofalali.github.io/qat/feed.xml",
@@ -194,7 +198,11 @@
       "receipt_schema": "qat-vm.receipt/1",
       "limits": "guest-side netns only; QEMU usermode SLIRP; no remote attestation or hostile-guest hardening claim"
     },
-    "independent_reproduction": {
+    "technical_report": "https://yousofalali.github.io/qat/papers/qat-ati-2027.html",
+    "paper_doi": null,
+    "arxiv_id": null,
+    "peer_reviewed": false,
+    "cross_language_reproduction": {
       "kit": "repro/",
       "verdict": "PASS",
       "checks_total": 170,
@@ -206,11 +214,8 @@
       "verifier_self_tests": 30,
       "ati_assertions": 392,
       "ati_adversarial_attacks": 192,
-      "note": "separate-language implementation maintained by the same project, not a third-party audit"
-    },
-    "technical_report": "https://yousofalali.github.io/qat/papers/qat-ati-2027.html",
-    "paper_doi": null,
-    "arxiv_id": null,
-    "peer_reviewed": false
+      "note": "separate-language implementation maintained by the same project, not a third-party audit",
+      "mode": "project-run separate-language implementation; not third-party audit"
+    }
   }
 }
