@@ -1,0 +1,46 @@
+[package]
+name = "qat-passport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Signed passport commitments with Bulletproofs range predicates and selective disclosure"
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "qat_passport"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "qat-passport"
+path = "src/main.rs"
+required-features = ["native"]
+
+[features]
+default = ["native"]
+native = ["bulletproofs/std", "dep:rand", "dep:clap"]
+
+[dependencies]
+bulletproofs = { version = "=5.0.0", default-features = false }
+clap = { workspace = true, optional = true }
+curve25519-dalek = "4.1"
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+merlin = { version = "3.0", default-features = false }
+rand = { workspace = true, optional = true }
+rand_core = { version = "0.6", default-features = false, features = ["alloc"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# bulletproofs 5.0 pulls clear_on_drop 0.2, whose default build script invokes
+# a C compiler for stack scrubbing. The `no_cc` feature keeps the pure-Rust
+# fallback so the verifier can be compiled to wasm32-unknown-unknown.
+clear_on_drop = { version = "0.2.5", features = ["no_cc"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
