@@ -1,0 +1,247 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "qat.aegis.resource.service",
+            "value": {
+              "stringValue": "qat-aegis"
+            }
+          },
+          {
+            "key": "qat.aegis.bridge.name",
+            "value": {
+              "stringValue": "qat-otel"
+            }
+          },
+          {
+            "key": "qat.aegis.bridge.version",
+            "value": {
+              "stringValue": "0.1.0"
+            }
+          },
+          {
+            "key": "qat.aegis.bridge.experimental",
+            "value": {
+              "boolValue": true
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "qat-otel",
+            "version": "0.1.0"
+          },
+          "spans": [
+            {
+              "traceId": "c123aa932512a98b4e33a087c86e42ed",
+              "spanId": "3739372574a8503c",
+              "name": "qat.aegis.effect",
+              "kind": 1,
+              "attributes": [
+                {
+                  "key": "qat.aegis.schema",
+                  "value": {
+                    "stringValue": "qat-aegis.bundle/1"
+                  }
+                },
+                {
+                  "key": "qat.aegis.receipt.schema",
+                  "value": {
+                    "stringValue": "qat-aegis.receipt/1"
+                  }
+                },
+                {
+                  "key": "qat.aegis.receipt.id",
+                  "value": {
+                    "stringValue": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8"
+                  }
+                },
+                {
+                  "key": "qat.aegis.receipt.digest.sha256",
+                  "value": {
+                    "stringValue": "de1ce8c4564504f2f98c92cd360c2633601a4f1505a0884007c5650e04f08325"
+                  }
+                },
+                {
+                  "key": "qat.aegis.receipt.digest.bytes",
+                  "value": {
+                    "intValue": "55303"
+                  }
+                },
+                {
+                  "key": "qat.aegis.policy.digest.sha256",
+                  "value": {
+                    "stringValue": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+                  }
+                },
+                {
+                  "key": "qat.aegis.effect.root.sha256",
+                  "value": {
+                    "stringValue": "45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+                  }
+                },
+                {
+                  "key": "qat.aegis.tree.before.root.sha256",
+                  "value": {
+                    "stringValue": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b"
+                  }
+                },
+                {
+                  "key": "qat.aegis.tree.after.root.sha256",
+                  "value": {
+                    "stringValue": "c9d2b7220ccb71aa65a5c087f500a26c42713aa624cb7d011418f814b4613186"
+                  }
+                },
+                {
+                  "key": "qat.aegis.decision.outcome",
+                  "value": {
+                    "stringValue": "block"
+                  }
+                },
+                {
+                  "key": "qat.aegis.commit.status",
+                  "value": {
+                    "stringValue": "rolled_back"
+                  }
+                },
+                {
+                  "key": "qat.aegis.commit.requested",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "qat.aegis.commit.files_written",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "qat.aegis.commit.files_deleted",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "qat.aegis.execution.exit_code",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "qat.aegis.execution.timed_out",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "qat.aegis.execution.duration_ms",
+                  "value": {
+                    "intValue": "40"
+                  }
+                },
+                {
+                  "key": "qat.aegis.confinement.backend",
+                  "value": {
+                    "stringValue": "windows-appcontainer-job"
+                  }
+                },
+                {
+                  "key": "qat.aegis.confinement.enforced",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "qat.aegis.confinement.denial_reporting",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "qat.aegis.receipt.created_at_us",
+                  "value": {
+                    "intValue": "1798332605182142"
+                  }
+                },
+                {
+                  "key": "qat.aegis.bundle.proof_head",
+                  "value": {
+                    "stringValue": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd"
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.status",
+                  "value": {
+                    "stringValue": "verified"
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.method",
+                  "value": {
+                    "stringValue": "qat aegis verify --json"
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.mode",
+                  "value": {
+                    "stringValue": "self-consistent"
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.key_pinned",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.checks_passed",
+                  "value": {
+                    "intValue": "14"
+                  }
+                },
+                {
+                  "key": "qat.aegis.verification.checks_total",
+                  "value": {
+                    "intValue": "14"
+                  }
+                },
+                {
+                  "key": "qat.aegis.tamper.check",
+                  "value": {
+                    "stringValue": "passed"
+                  }
+                },
+                {
+                  "key": "qat.aegis.time.trust",
+                  "value": {
+                    "stringValue": "recorder_reported_not_trusted"
+                  }
+                },
+                {
+                  "key": "qat.aegis.span.timestamps",
+                  "value": {
+                    "stringValue": "omitted"
+                  }
+                },
+                {
+                  "key": "qat.aegis.trace.context",
+                  "value": {
+                    "stringValue": "derived_root"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

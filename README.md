@@ -138,6 +138,7 @@ The Aegis browser Lens and receipt verifier add 40 and 22 checks; the evidence e
 - **Verify it:** [Verification register](docs/accreditation.html) · [Kernel evidence](docs/KERNEL_EVIDENCE.md) · [Linux sandbox evidence](docs/LINUX_SANDBOX_EVIDENCE.md) · [EAT/CWT](docs/EAT_ATTESTATION.md) · [ZK passport](docs/PASSPORT_ZK.md) · [Reproduction kit](repro/README.md) · [Verifier conformance](standards/conformance/CONFORMANCE.md)
 - **Build on it:** [Release notes v3.0.0](docs/releases/v3.0.0.md) · [Roadmap](ROADMAP.md) · [Adversarial review issue #104](https://github.com/Yousofalali/qat/issues/104) · [Critique playbook](docs/CRITIQUE_PLAYBOOK.md) · [v3.1 exact-call draft](docs/EXACT_CALL_APPROVAL.md) · [v3.1 remote-evidence draft](docs/REMOTE_EFFECT_EVIDENCE.md) · [Contributing](CONTRIBUTING.md) · [Sponsors](SPONSORS.md) · [Papers library](docs/papers.html) · [status.json](docs/status.json) · [Atom updates](docs/feed.xml)
 - **Agent-readable:** [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) · [MCP server](mcp/README.md) · [QAT skill](skills/qat/SKILL.md)
+- **Experimental bridges (v3.1-dev):** [in-toto Statement-shaped receipt export](tools/qat-intoto/README.md) · [OTLP/JSON-shaped receipt span export](tools/qat-otel/README.md) · [exact-approval Rust prototype](crates/qat-approval/README.md). Prototype tooling only; not wired into receipts, not a standards-conformance claim.
 
 ---
 
