@@ -44,3 +44,12 @@ cargo test -p qat-sandbox --locked
 ```
 
 The Windows integration test creates a real AppContainer child, then asserts the fresh receipt contains `report_schema = qat.sandbox.report/1` and a measured `S-1-15-2-*` SID; unit tests cover legacy serialization, every backend rule, denial-reporting rejection and receipt-id sensitivity to SID changes. Linux runtime evidence for Landlock, seccomp and BPF-LSM is collected separately by the Linux kernel test workflow / VM harness.
+
+## Linux runtime evidence (2026-12-28)
+
+The `.github/workflows/linux-sandbox.yml` run at commit `5a4f039` executed on Ubuntu 24.04 kernel `7.0.0-1018-aws` with Landlock ABI 8, seccomp and `bpf` in the active LSM list:
+
+- unprivileged Landlock + seccomp suite: **5 passed, 0 failed** (files, processes, TCP without scope, QAT home/proc/UDP, required confinement fail-closed);
+- privileged cgroup-scoped BPF-LSM + cgroup connect test under root: **1 passed, 0 failed** (outside read/connect denied and reported; loopback allowed and reported; host unaffected).
+
+Full logs, kernel/LSM/cgroup facts and sha256 hashes: [`LINUX_SANDBOX_EVIDENCE.md`](LINUX_SANDBOX_EVIDENCE.md) and `docs/release-evidence/linux-sandbox-5a4f039/`.
