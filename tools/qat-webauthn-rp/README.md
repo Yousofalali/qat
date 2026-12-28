@@ -179,9 +179,11 @@ present). Run `demo_cli.py prepare` and produce a fresh assertion first.
 
 - `credential.type == "public-key"`, `id == rawId`, and canonical unpadded
   base64url encoding.
-- `clientDataJSON` is strict JSON containing **exactly** `type`, `challenge`,
-  `origin`, and `crossOrigin`; `type == "webauthn.create"`, challenge matches,
-  origin matches exactly, and `crossOrigin` is `false`.
+- `clientDataJSON` is strict JSON containing the required `type`, `challenge`,
+  `origin`, and `crossOrigin` fields; `type == "webauthn.create"`, challenge matches,
+  origin matches exactly, and `crossOrigin` is `false`. Additional fields emitted
+  by real WebAuthn clients (for example Chrome's `other_keys_can_be_added_here`)
+  are ignored.
 - `attestationObject` is a definite-length CBOR map containing exactly `fmt`,
   `attStmt`, and `authData` (no trailing CBOR bytes).
 - `authenticatorData[0:32] == SHA-256(rp_id)`.
@@ -327,10 +329,11 @@ Content-Security-Policy for the page.
   nesting depth 24; 512 KiB decoded `attestationObject` limit. Duplicate map
   keys and trailing bytes are rejected. Map key order is accepted regardless
   of canonical ordering.
-- **`clientDataJSON` is exact four-field JSON.** It must contain only `type`,
-  `challenge`, `origin`, and `crossOrigin: false`; this matches QAT's strict
-  parser and typical browser output. `topOrigin`/`tokenBinding` or cross-origin
-  frames are rejected.
+- **`clientDataJSON` requires the four core fields, not an exact key set.** It
+  must contain `type`, `challenge`, `origin`, and `crossOrigin: false`; extra
+  fields emitted by standards-compliant browsers are tolerated (QAT's Rust
+  parser likewise ignores them). Cross-origin frames (`crossOrigin: true`) and
+  missing fields are rejected.
 - **Challenge state is in-memory.** A server restart invalidates pending
   registration challenges and assertion intents. The registry and QAT claim
   markers persist. Registration challenges are random and single-use.

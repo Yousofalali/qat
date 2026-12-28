@@ -336,7 +336,7 @@ class COSEAndRegistrationTests(unittest.TestCase):
         credential = self._credential(origin="http://evil.example")
         self.assertCode("origin_mismatch", self._verify, credential)
 
-    def test_registration_rejects_wrong_type_cross_origin_and_extra_fields(self):
+    def test_registration_accepts_extra_client_data_and_rejects_bad_type_or_cross_origin(self):
         wrong_type = self._credential()
         _modify_client_data(wrong_type, lambda data: data.__setitem__("type", "webauthn.get"))
         self.assertCode("client_data_type_mismatch", self._verify, wrong_type)
@@ -350,8 +350,16 @@ class COSEAndRegistrationTests(unittest.TestCase):
         self.assertCode("invalid_client_data_fields", self._verify, missing_cross)
 
         extra_field = self._credential()
-        _modify_client_data(extra_field, lambda data: data.__setitem__("topOrigin", "http://evil.example"))
-        self.assertCode("invalid_client_data_fields", self._verify, extra_field)
+        _modify_client_data(
+            extra_field,
+            lambda data: data.__setitem__(
+                "other_keys_can_be_added_here",
+                "do not compare clientDataJSON against a template",
+            ),
+        )
+        evidence = self._verify(extra_field)
+        self.assertTrue(evidence["origin_verified"])
+        self.assertTrue(evidence["rp_id_hash_verified"])
 
     def test_registration_rejects_credential_id_mismatch(self):
         credential = self._credential()

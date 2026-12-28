@@ -177,18 +177,24 @@ def parse_client_data_json(
     expected_challenge: str,
     expected_origin: str,
 ) -> dict[str, Any]:
-    """Validate the exact four-field clientDataJSON accepted by QAT."""
+    """Validate the required clientDataJSON fields accepted by QAT.
+
+    WebAuthn clients may add other top-level fields (for example Chrome's
+    ``other_keys_can_be_added_here`` marker), so extra fields are ignored while
+    the four security-relevant fields must be present and exact.
+    """
     if len(raw) > MAX_CLIENT_DATA_BYTES:
         raise CeremonyError("client_data_too_large", "clientDataJSON exceeds size limit")
     data = strict_json_loads(raw)
     if not isinstance(data, dict):
         raise CeremonyError("invalid_client_data", "clientDataJSON must be a JSON object")
     expected_keys = {"type", "challenge", "origin", "crossOrigin"}
-    if set(data.keys()) != expected_keys:
+    missing = sorted(expected_keys - set(data.keys()))
+    if missing:
         raise CeremonyError(
             "invalid_client_data_fields",
-            "clientDataJSON must contain exactly type, challenge, origin, and crossOrigin",
-            details={"keys": sorted(data.keys())},
+            "clientDataJSON must contain type, challenge, origin, and crossOrigin",
+            details={"missing_keys": missing, "keys": sorted(data.keys())},
         )
     if not isinstance(data["type"], str):
         raise CeremonyError("invalid_client_data", "clientDataJSON.type must be a string")
