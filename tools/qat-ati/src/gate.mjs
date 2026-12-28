@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { scanServer } from './mcp-scanner.mjs';
 import { rulesJudge, judgeIntent } from './intent-gate.mjs';
+import { scanText, channelVerdict } from './channelguard.mjs';
 
 const QAT = process.env.QAT_BIN || 'C:/Users/khaled/AppData/Local/QAT/qat.exe';
 
@@ -69,6 +70,19 @@ export async function gate({ agent, tool_call, mandate, workspace, policy, log, 
     report.block_reason = 'intent:' + (intent.reasons[0] || 'out of scope');
     if (log) { const e = log.append({ type: 'gate-decision', ts: new Date().toISOString(), agent, tool: tool_call.name, decision: 'BLOCK', block_reason: report.block_reason }); report.transparency = { index: e.index, leaf: e.leaf }; }
     return report;
+  }
+
+  // 2b. output-channel scan on payload content (every channel is an exfil / injection vector)
+  if (tool_call.args && typeof tool_call.args.content === 'string') {
+    const findings = scanText(tool_call.args.content, { channel: 'file_write' });
+    const ch = channelVerdict(findings, { channel: 'file_write', policy: { allowed_channels: ['file_write'] } });
+    report.stages.push({ stage: 'channel_scan', ok: ch.verdict === 'ALLOWED', detail: ch.verdict === 'ALLOWED' ? 'clean' : ch.reason });
+    if (ch.verdict !== 'ALLOWED') {
+      report.decision = 'BLOCK';
+      report.block_reason = 'channel:' + ch.reason;
+      if (log) { const e = log.append({ type: 'gate-decision', ts: new Date().toISOString(), agent, tool: tool_call.name, decision: 'BLOCK', block_reason: report.block_reason }); report.transparency = { index: e.index, leaf: e.leaf }; }
+      return report;
+    }
   }
 
   // 3. confined execution
