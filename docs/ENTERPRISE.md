@@ -4,20 +4,25 @@ QAT's open-source core (Apache-2.0) is a local-first **Agent Flight Recorder**: 
 
 Engagements are delivered by **Yousof Almalkawi / STEADYWORK**, built in Aqaba, Jordan. → [Talk to Yousof](https://steadywrk.app/yousof)
 
-## Engagement tracks
+## Commercial offer ladder
 
-| Track | Who it is for | Scoped outcome | Commercial |
+The canonical, current offer names, deliverables and public price bands are maintained on the live enterprise page: [Enterprise AI Agent Assurance](https://steadywrk.app/enterprise-ai-assurance). The open CLI stays free; paid work funds integration, hardening and evidence reporting.
+
+| Offer | Who it is for | Scoped outcome | Commercial |
 | --- | --- | --- | --- |
-| **QAT Fleet Command** | Teams operating many agents and MCP servers across environments | A design-and-build engagement around your existing identity, storage, and SIEM/ticketing stack: agent inventory, `.qat-proof` intake and offline verification, policy rollout, evidence retention/export, and exception routing. | Scoped build/design partnership; **from $** |
-| **Sovereign Compliance Attestation** | Teams that need AI and data-governance evidence for boards, customers, or regulators | An evidence-readiness assessment and attestation pack mapped to the framework you select: **SDAIA / Saudi PDPL**, **UAE PDPL**, **Jordan PDPL**, and/or **NIST AI RMF**. We map controls to QAT artifacts, run sample evidence through the CLI, and document gaps and owners. | Fixed-scope assessment; **from $** |
-| **72h MCP Hardening Sprint** | Teams about to expose or adopt MCP tools | A time-boxed 72-hour sprint: threat model, a staging `qat proxy --auto-scope` pilot, `qat wargame` baseline, export and offline verification of a `.qat-proof`, an HTML dossier, and a prioritized hardening backlog with handover. | Fixed-scope sprint; **from $** |
+| **Executive AI Agent Risk Briefing** | Executives who own AI risk | Private briefing and a written readout with priority evidence gaps and a follow-through path | Quoted on the public enterprise page |
+| **Paid evidence pilot** | Teams evaluating one agent workflow | A fixed-length pilot around one boundary, ending in a signed proof, dossier and go/no-go memo | Quoted on the public enterprise page |
+| **MCP Hardening Sprint** | Teams about to expose or adopt MCP tools | A time-boxed sprint: threat model, a staging `qat proxy --auto-scope` pilot, `qat wargame` baseline, export and offline verification of a `.qat-proof`, an HTML dossier, and a prioritized hardening backlog with handover. | Fixed-scope sprint; quoted on the public enterprise page |
+| **Adversarial Red-Team & Evidence Audit** | Teams whose agents touch money, data or code | Agreed-scope adversarial review and a finding-level dossier naming what held, what did not, owners and next steps | Quoted on the public enterprise page |
+| **QAT Verified — evidence audit and badge licence** | Agent vendors, MCP servers and agentic SaaS | Evidence audit and conformance pack for one named build; badge licence under a written agreement | Quoted on the public enterprise page |
+| **Sovereign Agent Evidence Room** | Banks, telcos, ministries and regulated groups | An air-gap-capable evidence room around the open core, with English dossiers, retention/export design and offline verification workflow | Quoted on the public enterprise page |
 
-Published list prices are not set. Each engagement is quoted after a short scoping conversation; **from $** is the entry marker, not a quotation. Nothing is billed until the scope and deliverables are agreed in writing.
+Public commercial terms (fixed fees, bands, deposits, badge licence and cohort timing) live on the enterprise page. They are commercial terms, not technical claims, and are not duplicated here to avoid stale numbers. Where [docs/enterprise.html](enterprise.html) describes a different packaging ladder, treat the live enterprise page as the commercial source of truth and reconcile the brief before reuse.
 
 ## What you actually get
 
 - A working evidence path: `qat proxy --auto-scope --proof-out session.qat-proof -- <command>` → `qat proof verify` → `qat dossier`.
-- A written note of what the proof records, the limits of that record, and the gaps your team must own. The open CLI does not emit a framework control mapping.
+- A written note of what the proof records, the limits of that record, and the gaps your team must own. The open CLI includes `qat controls`, which maps a verified proof to quoted framework provisions as partial or not-addressed rows; that report is not a compliance finding or certification.
 - Integration work that fits your environment, not a dashboard demo. Fleet Command is built with you; share your existing stack and we will scope the smallest useful layer first.
 - Finding-level handover: commands, artifacts, assumptions, unresolved risks, and owners.
 
