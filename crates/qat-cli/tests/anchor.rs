@@ -341,3 +341,102 @@ fn anchor_cli_accepts_signed_sijill_proof_as_digest_source() {
     assert_failure(&refused, "anchor checkpoint from tampered Sijill proof");
     assert!(String::from_utf8_lossy(&refused.stderr).contains("Sijill proof failed verification"));
 }
+
+#[test]
+fn anchor_cli_verifies_live_digicert_timestamp_offline_with_pinned_root() {
+    let fixture = workspace_root().join("crates/qat-cli/tests/fixtures/tsa-live-digicert-20261228");
+    let token = fixture.join("digicert-response.tsr");
+    let root = fixture.join("DigiCertTrustedRootG4.crt");
+    let checkpoint = fixture.join("checkpoint.json");
+    let verify = run_qat(&[
+        "anchor",
+        "verify-timestamp",
+        "--token",
+        token.to_str().unwrap(),
+        "--tsa-root",
+        root.to_str().unwrap(),
+        "--checkpoint",
+        checkpoint.to_str().unwrap(),
+        "--nonce",
+        "1798471509212",
+        "--now",
+        "1798471800",
+    ]);
+    assert_success(&verify, "verify live DigiCert RFC3161 fixture");
+    let value = stdout_json(&verify);
+    assert_eq!(value["verified"], true);
+    assert_eq!(value["timestamp"]["verified"], true);
+    assert_eq!(
+        value["timestamp"]["tst_info"]["message_imprint"]["hashed_message"],
+        "991042e98ba0f4b36d02f2eba7c70d4900205940a5dfb47bb1e1216b43c6266d"
+    );
+    assert_eq!(
+        value["timestamp"]["tst_info"]["policy_oid"],
+        "2.16.840.1.114412.7.1"
+    );
+    assert_eq!(value["timestamp"]["tst_info"]["gen_time_unix"], 1798471562);
+    assert_eq!(value["timestamp"]["tst_info"]["nonce"], "01a2bd4164dc");
+    assert_eq!(
+        value["timestamp"]["root_cert_sha256"],
+        "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988"
+    );
+    assert_eq!(
+        value["timestamp"]["signer_subject"],
+        "C=US, O=DigiCert, Inc., CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1"
+    );
+    assert!(value["timestamp"]["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|check| check
+            .as_str()
+            .unwrap()
+            .contains("signer certificate chains to a caller-pinned")));
+
+    // Wrong nonce fails closed even though the token signature and root are valid.
+    let wrong_nonce = run_qat(&[
+        "anchor",
+        "verify-timestamp",
+        "--token",
+        token.to_str().unwrap(),
+        "--tsa-root",
+        root.to_str().unwrap(),
+        "--checkpoint",
+        checkpoint.to_str().unwrap(),
+        "--nonce",
+        "12345",
+        "--now",
+        "1798471800",
+    ]);
+    assert_failure(&wrong_nonce, "verify live timestamp with wrong nonce");
+    assert_eq!(stdout_json(&wrong_nonce)["verified"], false);
+    assert!(String::from_utf8_lossy(&wrong_nonce.stderr).contains("does not match expected nonce"));
+
+    // Any checkpoint byte change breaks the TSA message imprint.
+    let temp = tempdir().unwrap();
+    let tampered = temp.path().join("checkpoint-tampered.json");
+    let mut bytes = fs::read(&checkpoint).unwrap();
+    if let Some(last) = bytes.last_mut() {
+        *last ^= 0x20;
+    }
+    fs::write(&tampered, &bytes).unwrap();
+    let bad_checkpoint = run_qat(&[
+        "anchor",
+        "verify-timestamp",
+        "--token",
+        token.to_str().unwrap(),
+        "--tsa-root",
+        root.to_str().unwrap(),
+        "--checkpoint",
+        tampered.to_str().unwrap(),
+        "--nonce",
+        "1798471509212",
+        "--now",
+        "1798471800",
+    ]);
+    assert_failure(
+        &bad_checkpoint,
+        "verify live timestamp with mutated checkpoint",
+    );
+    assert_eq!(stdout_json(&bad_checkpoint)["verified"], false);
+}

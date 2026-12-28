@@ -6,6 +6,12 @@ timestamp-token parser/verifier. It is not wired into the default proof,
 approval, or ledger paths and does not make QAT externally anchored by itself.
 No network request, TSA submission, private key, or network secret is used.
 
+Two separate experimental bridges make the optional external path testable
+without changing the default: `tools/qat-gateway/post_seal_timestamp.py`
+optionally requests a TSA token over the network after a proof is sealed and
+verifies it offline with caller-pinned roots; unanchored proofs stay explicitly
+`anchored: false`. No receipt/proof is modified by the bridge.
+
 All code is in [`crates/qat-cli/src/anchor.rs`](../crates/qat-cli/src/anchor.rs)
 with CLI wiring in [`crates/qat-cli/src/lib.rs`](../crates/qat-cli/src/lib.rs).
 
@@ -98,7 +104,10 @@ Algorithms accepted/checked by the implementation:
 
 ## What is NOT implemented / trust limits
 
-* No network client, TSA discovery, HTTP, account, API key, or secret storage.
+* `qat anchor` itself has no network client, TSA discovery, account, API key, or
+  secret storage. The optional `tools/qat-gateway/post_seal_timestamp.py`
+  bridge performs an explicit caller-supplied HTTP POST and stores the raw
+  request/response; it does not discover a TSA or change the signed proof.
   `request` only writes a DER request locally.
 * `inspect` is structural only. It prints `verified: false`,
   `verification: "not-performed: structural DER parse only"`, and
@@ -121,6 +130,25 @@ Algorithms accepted/checked by the implementation:
 * No external timestamp is embedded into checkpoints automatically. A caller
   can submit `anchor request` output to a TSA and verify the returned token
   against a checkpoint with `anchor verify-timestamp`.
+
+### Live external TSA fixture (2026-12-28)
+
+`crates/qat-cli/tests/fixtures/tsa-live-digicert-20261228/` records a real
+DigiCert RFC 3161 TimeStampResp for the deterministic checkpoint of
+`examples/aegis-demo/allowed.qat-proof` (tree size 4, imprint
+`991042e98ba0f4b36d02f2eba7c70d4900205940a5dfb47bb1e1216b43c6266d`), captured
+via `http://timestamp.digicert.com` at `2026-12-28T15:26:02Z` with nonce
+`1798471509212` and serial `3f7479f791fd998879870729ef6665a8`. The pinned
+DigiCert Trusted Root G4 certificate was fetched from
+`https://cacerts.digicert.com/DigiCertTrustedRootG4.crt`.
+
+Offline verification passes the CMS signature, certificate-chain-to-pinned-root,
+message imprint, nonce, `id-kp-timeStamping` EKU, and `genTime` checks. The
+integration test `anchor_cli_verifies_live_digicert_timestamp_offline_with_pinned_root`
+also checks wrong-nonce and mutated-checkpoint rejection. The capture proves
+real interoperability with one TSA; it does not add revocation/OCSP/CRL,
+general RFC 5280 validation, independent clock trust, or a transparency witness.
+The default receipt path remains honestly unanchored unless a caller opts in.
 * `qat-witness`, `qat-ledger` Sijill signing, approval/WebAuthn, and existing
   proof verification are unchanged.
 

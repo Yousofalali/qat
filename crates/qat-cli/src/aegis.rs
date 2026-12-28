@@ -68,6 +68,9 @@ pub enum AuthKindArg {
     /// Digest of an experimental local QAT approval-evidence record. Hash binding only; the gateway validates it before dispatch.
     #[value(name = "approval-evidence")]
     ApprovalEvidence,
+    /// Digest of canonical remote-effect adapter evidence. Hash binding only; Aegis did not observe network/remote effects.
+    #[value(name = "remote-effect-evidence")]
+    RemoteEffectEvidence,
 }
 
 impl AuthKindArg {
@@ -77,6 +80,7 @@ impl AuthKindArg {
             AuthKindArg::WagToken => "wag-token",
             AuthKindArg::AgentPassport => "agent-passport",
             AuthKindArg::ApprovalEvidence => "approval-evidence",
+            AuthKindArg::RemoteEffectEvidence => "remote-effect-evidence",
         }
     }
 }

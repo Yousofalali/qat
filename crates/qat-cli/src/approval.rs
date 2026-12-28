@@ -498,7 +498,7 @@ fn registry_lock_path(registry: &Path) -> PathBuf {
 }
 
 fn acquire_registry_lock(registry: &Path) -> Result<RegistryLock> {
-    acquire_registry_lock_with_wait(registry, Duration::from_secs(2))
+    acquire_registry_lock_with_wait(registry, Duration::from_secs(5))
 }
 
 fn acquire_registry_lock_with_wait(registry: &Path, wait: Duration) -> Result<RegistryLock> {
@@ -527,10 +527,17 @@ fn acquire_registry_lock_with_wait(registry: &Path, wait: Duration) -> Result<Re
                 }
                 return Ok(RegistryLock { path: lock_path });
             }
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::AlreadyExists
+                        | std::io::ErrorKind::PermissionDenied
+                        | std::io::ErrorKind::WouldBlock
+                ) =>
+            {
                 if Instant::now() >= deadline {
                     bail!(
-                        "credential registry is locked by another updater ({}); retry after it finishes, and remove the lock file only after confirming no updater is running",
+                        "credential registry is locked by another updater ({}; {error}); retry after it finishes, and remove the lock file only after confirming no updater is running",
                         lock_path.display()
                     );
                 }

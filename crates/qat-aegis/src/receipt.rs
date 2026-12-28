@@ -24,8 +24,13 @@ pub const AUTHORIZATION_BINDING_SCHEMA: &str = "qat-aegis.authorization-binding/
 /// Schema of the measured OS confinement report embedded in a receipt.
 pub const CONFINEMENT_REPORT_SCHEMA: &str = "qat.sandbox.report/1";
 
-/// Authorization artifact kinds accepted by [`AuthorizationBinding`].
-const AUTHORIZATION_KINDS: [&str; 3] = ["wag-token", "agent-passport", "approval-evidence"];
+/// Evidence/authorization artifact kinds accepted by [`AuthorizationBinding`].
+const AUTHORIZATION_KINDS: [&str; 4] = [
+    "wag-token",
+    "agent-passport",
+    "approval-evidence",
+    "remote-effect-evidence",
+];
 /// Digest algorithm recorded by [`AuthorizationBinding`].
 const AUTHORIZATION_DIGEST_ALGORITHM: &str = "sha-256";
 /// Maximum length (in characters) of the optional `action_id` / `issuer` text.
@@ -35,7 +40,8 @@ const MAX_AUTHORIZATION_TEXT_CHARS: usize = 256;
 /// that was used for the action.
 ///
 /// The binding commits to the **SHA-256 digest** of a WAG token, Agent
-/// Passport, or locally produced QAT approval-evidence record and never stores the raw artifact. It is signed as part of
+/// Passport, locally produced QAT approval-evidence record, or canonical
+/// remote-effect adapter evidence and never stores the raw artifact. It is signed as part of
 /// the receipt (content id, transaction node and ledger proof). It is a hash
 /// binding only: Aegis does not validate token or passport signatures, expiry,
 /// issuer, audience or proof-of-possession, and it does not prove that the
@@ -44,7 +50,7 @@ const MAX_AUTHORIZATION_TEXT_CHARS: usize = 256;
 pub struct AuthorizationBinding {
     /// Must be [`AUTHORIZATION_BINDING_SCHEMA`].
     pub schema: String,
-    /// `wag-token`, `agent-passport`, or `approval-evidence` (exact lowercase).
+    /// `wag-token`, `agent-passport`, `approval-evidence`, or `remote-effect-evidence` (exact lowercase).
     pub kind: String,
     /// Must be `sha-256`.
     pub algorithm: String,
@@ -856,6 +862,16 @@ mod tests {
 
         // Invalid binding inputs are rejected.
         let valid_digest = "ab".repeat(32);
+        let remote_effect = AuthorizationBinding::new(
+            "remote-effect-evidence",
+            &valid_digest,
+            Some("remote-action-1"),
+            Some("remote-effect-evidence:adapter"),
+        )
+        .expect("remote-effect kind must be accepted");
+        assert_eq!(remote_effect.kind, "remote-effect-evidence");
+        assert!(remote_effect.validate().is_ok());
+
         for (kind, digest) in [
             ("oauth-token", valid_digest.clone()),
             ("wag_token", valid_digest.clone()),
