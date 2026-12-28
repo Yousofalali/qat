@@ -1,14 +1,30 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const suites = ['test.mjs', 'test2.mjs', 'test3.mjs', 'test4.mjs', 'test5.mjs', 'test6.mjs', 'test7.mjs', 'test8.mjs', 'test9.mjs', 'test10.mjs', 'test11.mjs', 'test12.mjs', 'attack-loop.mjs'];
+const suites = ['test.mjs', 'test2.mjs', 'test3.mjs', 'test4.mjs', 'test5.mjs', 'test6.mjs', 'test7.mjs', 'test8.mjs', 'test9.mjs', 'test10.mjs', 'test11.mjs', 'test12.mjs', 'test13.mjs', 'attack-loop.mjs'];
 const rows = [];
 let total = 0;
 let failures = 0;
 let attacks = 0;
+const repoRoot = path.resolve(ROOT, '..', '..');
+const passportCandidates = [
+  path.join(repoRoot, 'target', 'debug', process.platform === 'win32' ? 'qat-passport.exe' : 'qat-passport'),
+  path.join(repoRoot, 'target', 'release', process.platform === 'win32' ? 'qat-passport.exe' : 'qat-passport'),
+];
+if (!passportCandidates.some((candidate) => fs.existsSync(candidate))) {
+  const built = spawnSync('cargo', ['build', '-p', 'qat-passport', '--bin', 'qat-passport'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    timeout: 300000,
+  });
+  if (built.status !== 0) {
+    console.error('qat-passport prerequisite build failed');
+    process.exit(1);
+  }
+}
 for (const f of suites) {
   let out = '';
   let code = 0;
@@ -34,7 +50,7 @@ const report = {
   adversarial_attacks: attacks,
   suites_failing: failures,
   pr: 'https://github.com/Yousofalali/qat/pull/102',
-  verdict: failures === 0 ? 'ALL GREEN — SHIPPABLE' : 'NOT SHIPPABLE'
+  verdict: failures === 0 ? 'ALL GREEN — first-party suites passed' : 'FAILED'
 };
 console.log(JSON.stringify(report, null, 2));
 fs.writeFileSync(path.join(ROOT, 'SHIP_REPORT.json'), JSON.stringify(report, null, 2) + '\n');
