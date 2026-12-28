@@ -122,10 +122,8 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.setdefault("PYTHONIOENCODING", "utf-8")
-    if not env.get("QAT_BIN"):
-        binary = REPO_ROOT / "target" / "debug" / ("qat.exe" if sys.platform == "win32" else "qat")
-        if binary.is_file():
-            env["QAT_BIN"] = str(binary)
+    # Do not inject QAT_BIN globally: qat-intoto has a test that expects auto
+    # detection from target/debug/qat.exe when the environment override is absent.
 
     summary: dict[str, Any] = {
         "schema": "qat-repro.v31-targeted/1",
