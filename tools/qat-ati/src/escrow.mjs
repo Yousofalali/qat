@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { canonicalize, hashCanonical, deepClone } from '../lib/canonical.mjs';
+import { strictParse, safeMerge } from '../lib/harden.mjs';
 
 export const ESCROW_PROFILE = 'qat-escrow/profile/v0.1';
 export const VERDICT_SCHEMA = 'qat-escrow/verdict/v0.1';
@@ -28,7 +29,7 @@ export function applyEvent(state, event, parties) {
     case 'create': {
       if (s.phase !== 'none') throw new Error('already created');
       if (actor !== 'escrow') throw new Error('create must be signed by escrow');
-      Object.assign(s, {
+      const assigned = safeMerge(s, {
         phase: 'created',
         escrow_id: p.escrow_id,
         payer: p.payer,
@@ -43,6 +44,9 @@ export function applyEvent(state, event, parties) {
         dispute: null,
         outcome: null
       });
+      for (const k of Object.keys(assigned)) {
+        Object.defineProperty(s, k, { value: assigned[k], enumerable: true, writable: true, configurable: true });
+      }
       break;
     }
     case 'fund': {
@@ -132,7 +136,7 @@ export function verifyEventSig(event, partyPubB64) {
 export function verifyEscrow(caseObj) {
   const checks = [];
   const add = (id, ok, detail) => checks.push({ id, ok: Boolean(ok), detail });
-  const out = {
+  let out = {
     schema: VERDICT_SCHEMA,
     escrow_id: null,
     verdict: 'UNKNOWN',
@@ -144,7 +148,24 @@ export function verifyEscrow(caseObj) {
     checks
   };
 
-  if (!caseObj || caseObj.profile !== ESCROW_PROFILE) {
+  let c = caseObj;
+  try {
+    c = strictParse(JSON.stringify(caseObj));
+  } catch (e) {
+    out = {
+      schema: VERDICT_SCHEMA,
+      escrow_id: null,
+      verdict: 'INVALID_PROFILE',
+      final_state: null,
+      signature_valid: false,
+      chain_valid: false,
+      delivery_proof_bound: false,
+      double_spend_rejected: false,
+      checks: [{ id: 'harden', ok: false, detail: e.message }]
+    };
+    return out;
+  }
+  if (!c || c.profile !== ESCROW_PROFILE) {
     out.verdict = 'INVALID_PROFILE';
     add('profile', false, 'missing escrow profile');
     return out;
