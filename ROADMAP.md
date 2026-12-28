@@ -157,7 +157,6 @@ Security reports skip the public roadmap and follow [SECURITY.md](SECURITY.md).
 - [docs/GOOD_FIRST_ISSUES.md](docs/GOOD_FIRST_ISSUES.md)
 - [docs/QUICKSTART.md](docs/QUICKSTART.md)
 - [docs/FRONTIER_STACK.md](docs/FRONTIER_STACK.md)
-- [docs/COMPETITIVE_LANDSCAPE.md](docs/COMPETITIVE_LANDSCAPE.md)
 - [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md) — what Anthropic, OpenAI and NVIDIA are converging on, the vocabulary QAT should own, and the gaps still open
 - [GOVERNANCE.md](GOVERNANCE.md)
 - [docs/papers.html](docs/papers.html)

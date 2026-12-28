@@ -57,7 +57,7 @@ def main() -> int:
     check(len(locs) == len(set(locs)), "sitemap contains duplicate URLs")
     bad = [u for u in locs if not u.startswith("https://yousofalali.github.io/qat/")]
     check(not bad, f"sitemap URLs outside canonical host: {bad[:3]}")
-    for required in ("COMPETITIVE_LANDSCAPE.md", "FRONTIER_SIGNALS_2027.md", "papers/qat-ati-2027.html"):
+    for required in ("FRONTIER_SIGNALS_2027.md", "papers/qat-ati-2027.html"):
         check(any(u.endswith(required) for u in locs), f"sitemap missing {required}")
 
     # Machine-readable manifests must parse.
@@ -74,7 +74,6 @@ def main() -> int:
         "ROADMAP.md",
         "ADOPTION.md",
         "SPONSORS.md",
-        "docs/COMPETITIVE_LANDSCAPE.md",
         "docs/FRONTIER_SIGNALS_2027.md",
         "docs/COMMAND_RECONCILIATION.md",
         "docs/launch/ATI_V3_LAUNCH.md",

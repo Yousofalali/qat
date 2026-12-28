@@ -2,7 +2,7 @@
 
 **QAT v2.2.0 · 2026-12-20 · product-shape comparison, not competitive research** (written at the v1.0.0 launch; v3 update note added 2026-12-28)
 
-> **v3.0.0 update.** This page remains a category-level product-shape comparison. For a dated, source-backed review of specific projects and their public metadata, read [COMPETITIVE_LANDSCAPE.md](COMPETITIVE_LANDSCAPE.md) (snapshot 2026-12-28). Statements below that said Linux kernel enforcement was unverified, that no QAT zero-knowledge work existed, or that EAT/SCITT alignment was future-only have been corrected inline; the historical comparison still deliberately makes no vendor ranking.
+> **v3.0.0 update.** This page remains a category-level product-shape comparison. Statements below that said Linux kernel enforcement was unverified, that no QAT zero-knowledge work existed, or that EAT/SCITT alignment was future-only have been corrected inline; the historical comparison still deliberately makes no vendor ranking.
 
 QAT is an **Agent Flight Recorder**: a local, action-level, scope-enforcing record
 whose proof anyone can verify offline. Adjacent tools solve adjacent problems, and

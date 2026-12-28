@@ -57,7 +57,7 @@ External audit, certification, peer review, standards adoption and independent r
 
 **Start here:**
 
-- [Release notes v3.0.0](https://github.com/Yousofalali/qat/blob/main/docs/releases/v3.0.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/Yousofalali/qat/blob/main/ROADMAP.md) · [Competitive landscape](https://github.com/Yousofalali/qat/blob/main/docs/COMPETITIVE_LANDSCAPE.md) · [Frontier signals 2027](https://github.com/Yousofalali/qat/blob/main/docs/FRONTIER_SIGNALS_2027.md)
+- [Release notes v3.0.0](https://github.com/Yousofalali/qat/blob/main/docs/releases/v3.0.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/Yousofalali/qat/blob/main/ROADMAP.md) · [Frontier signals 2027](https://github.com/Yousofalali/qat/blob/main/docs/FRONTIER_SIGNALS_2027.md)
 - [Papers library](papers.html) · [Verification &amp; accreditation register](accreditation.html) · [Authorization binding (optional preview)](AUTH_BINDING.md) · [status.json](status.json) · [Atom updates](feed.xml)
 - [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Claim ledger](AEGIS_CLAIMS.md) · [Browser Lens](aegis.html) · [Composition](COMPOSITION.md)
 - [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [Aegis HUD](AEGIS_HUD.md) · [Integrations](INTEGRATIONS.md) · [Release evidence](RELEASE_EVIDENCE.md)

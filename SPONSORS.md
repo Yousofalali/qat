@@ -48,6 +48,6 @@ GitHub's **Sponsor** button uses the custom link in [`.github/FUNDING.yml`](.git
 - All claims, failures and blocked tasks are published: [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/CLAIMS.md](docs/CLAIMS.md), [docs/AEGIS_CLAIMS.md](docs/AEGIS_CLAIMS.md), [ROADMAP.md](ROADMAP.md).
 - Code: Apache-2.0 with the documented GPL-2.0-only eBPF exception — [LICENSE](LICENSE), [NOTICE](NOTICE).
 - Sponsor list lives in this file. If listed by mistake, write to [hello@steadywrk.app](mailto:hello@steadywrk.app).
-- Read why the evidence matters and what is still missing: [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md) · [docs/COMPETITIVE_LANDSCAPE.md](docs/COMPETITIVE_LANDSCAPE.md).
+- Read why the evidence matters and what is still missing: [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md).
 
 **Founder & maintainer:** [Yousof Almalkawi](https://steadywrk.app/yousof) · STEADYWRK · Aqaba, Jordan.
