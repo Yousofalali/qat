@@ -61,5 +61,5 @@
     "time_valid": true,
     "debug_disabled": true
   },
-  "appraiser_version": "qat-attest/2.7.0"
+  "appraiser_version": "qat-attest/3.0.0"
 }

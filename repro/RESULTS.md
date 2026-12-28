@@ -1,8 +1,8 @@
 # QAT Independent Reproduction Kit — Results
 
-- Generated (UTC): `2026-12-28T06:07:51Z`
+- Generated (UTC): `2026-12-28T06:24:07Z`
 - Verdict: **PASS**
-- Duration: `125281 ms`
+- Duration: `123961 ms`
 - Work directory (outside git): `<local path>`
 - QAT binary: `<local path>` (`qat 2.7.0`, sha256 `dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455`)
 
@@ -16,7 +16,7 @@
 | skipped | 4 |
 | tamper_rejections | 17 / 17 |
 | independent_checks_total | 170 |
-| duration_ms | 125281 |
+| duration_ms | 123961 |
 
 `checks_total = passed + failed + skipped` covers independent Python checks, tamper-rejection controls, and optional fixture checks (skipped when fixtures are absent). First-party cross-checks (Rust verifier, Node ATI suite, verifier self-tests) are reported below and excluded from these totals.
 
@@ -43,8 +43,8 @@
 
 | Bundle | Valid (Python) | Checks | Measured confinement | Receipt id / proof head |
 |---|---|---:|---|---|
-| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `4d0cc64460ffae7e2a971e339f48ddcff39ac7e724deeec4fc2da519a4d6da81`; head `85c8e49aef6ed621f95fdb06f93953fafead6226eba18107c0663c91674acfe3` |
-| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `84f17bbeb047f5a74ceb951ba106c780551183a364136a488e55fae5898a4387`; head `f9230f2aa5fa74feb803c7d2d6340eb3dabc1d3dc896e6cfaca2c5cd3f42686e` |
+| `allowed.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4`; head `86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907` |
+| `blocked.aegis.json` | True | 15/15 | True (`windows-appcontainer-job`) | receipt `910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480`; head `3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2` |
 
 ## Tamper rejection controls
 
@@ -108,10 +108,10 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
 
 | Artifact | Path | Bytes | SHA-256 |
 |---|---|---:|---|
-| fresh Aegis bundle (allowed) | `<local path>` | 34866 | `59f432b59b0b7b879bf591c85d56b2a7121ecc5bd1490453331b443bb4dbab63` |
-| fresh Sijill proof (allowed) | `<local path>` | 25661 | `7a5bf9f5180e9be8ed207f8ca2387c1661738d5c0dd6d550b57ca8d9be964c28` |
-| fresh Aegis bundle (blocked) | `<local path>` | 30062 | `58f8446702a81fbe7d34ff3085e7b15d9ba52675861ab46c9a6185ae6376d05c` |
-| fresh Sijill proof (blocked) | `<local path>` | 21337 | `1e7fb009659b3410e7b71dd50f0db5f7f107c63c634826ae0c28cf9ff4d1fa66` |
+| fresh Aegis bundle (allowed) | `<local path>` | 34863 | `62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513` |
+| fresh Sijill proof (allowed) | `<local path>` | 25659 | `54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9` |
+| fresh Aegis bundle (blocked) | `<local path>` | 30062 | `c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438` |
+| fresh Sijill proof (blocked) | `<local path>` | 21337 | `7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399` |
 | captured Aegis fixture (allowed.aegis.json) | `<local path>` | 35631 | `820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122` |
 | captured Aegis fixture (blocked.aegis.json) | `<local path>` | 30732 | `12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1` |
 
@@ -156,24 +156,11 @@ Passport Bulletproofs limitation: the browser/WASM verifier remains the independ
     "version": "qat 2.7.0"
   },
   "git": {
-    "head": "53f5b36790472db0d14e708944c6b4870ee98528",
+    "head": "e5a94841162636825e80ce8383893f8eab3e29ef",
     "branch": "feat/ati",
     "dirty": true,
     "status_porcelain": [
-      "M repro/METRICS.json",
-      " M repro/README.md",
-      " M repro/RESULTS.json",
-      " M repro/RESULTS.md",
-      " M repro/scorecard.py",
-      " M repro/verify.py",
-      " M tools/qat-ati/ATTACK_REPORT.json",
-      " M tools/qat-ati/SHIP_REPORT.json",
-      " M tools/qat-ati/run-all.mjs",
-      " M tools/qat-ati/src/passport-zk.mjs",
-      "?? crates/qat-attest/examples/",
-      "?? repro/fixtures/eat/",
-      "?? repro/fixtures/passport/",
-      "?? tools/qat-ati/cases/"
+      "M repro/fixtures/eat/software-es256.binding.json"
     ]
   }
 }
