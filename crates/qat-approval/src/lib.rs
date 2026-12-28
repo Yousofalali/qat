@@ -16,9 +16,11 @@
 //!   `docs/EXACT_CALL_APPROVAL.md` (RFC 8785 JCS, typed recipient/amount/
 //!   target, WebAuthn/EAT ceremonies, idempotency keys, dispatch boundary).
 //!   Its `qat-approval.*` schemas and binary encoding are its own.
-//! * It is not wired into the QAT CLI, gateway, policy engine, ledger, or
-//!   release receipts, and it is not part of the v3.0.0 release. No
-//!   conformance, audit, or production claim is made.
+//! * As of 2026-12-28 an experimental local CLI wrapper (`qat approve`) wires
+//!   this crate to request/sign/verify commands and a durable on-disk
+//!   [`FileRegistry`]. It is still not wired into the gateway, policy engine,
+//!   ledger, release receipts or verifier, and it is not part of the v3.0.0
+//!   release. No conformance, audit, or production claim is made.
 //!
 //! The gap it does address is narrow: a signed approval that names only a
 //! request id or a human-readable summary can be *signed but wrong* — replayed
@@ -158,8 +160,11 @@
 //!
 //! ## What this prototype does not do
 //!
-//! * It is not integrated into the CLI, gateway, receipts, ledger, or verifier,
-//!   and it is not the v3.1 wire profile.
+//! * The crate itself is not integrated into the gateway, receipts, ledger, or
+//!   verifier, and it is not the v3.1 wire profile. The separate experimental
+//!   `qat approve` CLI can compare supplied raw arguments/target state against
+//!   the envelope before calling [`verify_and_consume`], but a caller can
+//!   still invoke this crate directly without those checks.
 //! * It does not observe the target or the dispatch: [`verify_ticket`] and
 //!   [`verify_and_consume`] never see raw arguments, target observations,
 //!   policy state, or outbound bytes. A buggy or malicious gate can verify an
@@ -174,19 +179,25 @@
 //! * [`InMemoryRegistry`] is process-local and does not survive restart, so it
 //!   cannot by itself prevent replay across restarts or hosts; durable
 //!   registries implement [`SingleUseRegistry`].
-//! * It does not manage keys, revocation, approver identity/role/audience
-//!   authorization, or hardware-backed signing. The verifying key is pinned by
-//!   the caller; a ticket carries no approver id, role, or audience.
+//! * Ticket keys are local Ed25519 secrets; there is no hardware-backed
+//!   signing for [`ApprovalTicket`]. The new experimental `webauthn` and
+//!   `credential_registry` modules verify pinned ES256/EdDSA WebAuthn
+//!   assertions and local role/audience/RP/origin/operation allowlists, but
+//!   they are separate building blocks not yet connected to ticket issuance,
+//!   a browser relying-party server, gateway dispatch, or Aegis receipts.
 //! * It is not proof of the approver's intent or comprehension, and it cannot
 //!   protect against a compromised gate, OS, RNG, or clock.
-//! * It does not provide RFC 8785 JCS, WebAuthn assertions, EAT/CWT binding,
-//!   typed money amounts, or idempotent dispatch — those belong to the design
-//!   draft, not this crate.
+//! * It does not provide RFC 8785 JCS, browser registration/attestation
+//!   verification, EAT/CWT binding, typed money amounts, or idempotent
+//!   dispatch — those belong to the design draft, not this crate. The
+//!   `webauthn` module verifies assertions only, and its limits are documented
+//!   there.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
 pub mod canonical;
+pub mod credential_registry;
 pub mod digest;
 pub mod envelope;
 pub mod error;
@@ -196,8 +207,13 @@ mod strict;
 pub mod ticket;
 mod validate;
 pub mod verify;
+pub mod webauthn;
 
 pub use canonical::{canonical_encode, canonical_encode_json, domain_digest, domain_message};
+pub use credential_registry::{
+    ApprovalContext, CredentialEntry, CredentialRegistry, CredentialStatus, PolicyError,
+    CREDENTIAL_REGISTRY_SCHEMA,
+};
 pub use digest::Digest;
 pub use ed25519_dalek::{SigningKey, VerifyingKey};
 pub use envelope::{
@@ -206,9 +222,13 @@ pub use envelope::{
 };
 pub use error::ApprovalError;
 pub use limits::*;
-pub use registry::{Claim, InMemoryRegistry, RegistryError, SingleUseRegistry};
+pub use registry::{Claim, FileRegistry, InMemoryRegistry, RegistryError, SingleUseRegistry};
 pub use ticket::{generate_nonce, parse_verifying_key_hex, verifying_key_hex, ApprovalTicket};
 pub use verify::{verify_and_consume, verify_ticket, VerifiedApproval};
+pub use webauthn::{
+    verify_webauthn_assertion, VerifiedWebAuthnAssertion, WebAuthnAlgorithm, WebAuthnAssertion,
+    WebAuthnError, WebAuthnExpectations,
+};
 
 /// Schema string required in [`ActionEnvelope::schema`].
 pub const ACTION_ENVELOPE_SCHEMA: &str = "qat-approval.action-envelope/1";

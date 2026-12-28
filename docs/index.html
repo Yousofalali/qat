@@ -43,6 +43,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#030406" />
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<link rel="stylesheet" href="assets/qat-live-status.css" />
 <style>
 /* QAT v2.1.0 — Decision Field design system. Inline by design: three pages, no build step. */
 :root {
@@ -474,7 +475,7 @@ body.home .microbar { flex: 0 0 auto; }
   <div class="top-actions">
     <span class="local-pill"><i></i>LOCAL WASM</span>
     <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
-    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/tag/v2.7.0" rel="noopener">Release v2.7.0 ↗</a>
+    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Latest release ↗</a>
     <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
     <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
   </div>
@@ -485,6 +486,9 @@ body.home .microbar { flex: 0 0 auto; }
     <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
     <h1 id="home-title" class="reveal">The gate,<br /><span class="outline">in your browser.</span></h1>
     <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose a tool call and the default-deny policy answers with a verdict, the reasons, and a decision hash you can trace.</p>
+    <div class="qat-live qat-live--compact" id="qat-live-status" data-repo="Yousofalali/qat" data-workflow="ci.yml" data-branch="main" data-compact="true" role="region" aria-label="Live project status from GitHub">
+      <p class="qat-live__note">Live release and CI status load from GitHub when JavaScript is available. <a href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Latest release</a> · <a href="https://github.com/Yousofalali/qat/actions/workflows/ci.yml" rel="noopener">CI runs</a> · <a href="https://github.com/Yousofalali/qat/releases" rel="noopener">All releases &amp; experimental pre-releases</a></p>
+    </div>
     <div class="preset-head">
       <span class="label">Attack presets</span>
       <span class="preset-count">04 vectors <span class="sep">/</span> live</span>
@@ -512,7 +516,7 @@ body.home .microbar { flex: 0 0 auto; }
       </button>
     </div>
     <div class="copy-foot">
-      <span class="micro">No network after boot. No model in the loop.</span>
+      <span class="micro">Local WASM core · no model in the loop.</span>
       <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="req">Edit request <span aria-hidden="true">↗</span></button>
     </div>
   </section>
@@ -569,7 +573,7 @@ body.home .microbar { flex: 0 0 auto; }
     <a href="aegis-overview.html">Aegis overview</a>
     <a href="aegis.html">Aegis Lens</a>
     <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
-    <a href="https://github.com/Yousofalali/qat/releases/tag/v2.7.0" rel="noopener">v2.7.0</a>
+    <a href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Releases</a>
     <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
   </span>
 </nav>
@@ -658,8 +662,8 @@ body.home .microbar { flex: 0 0 auto; }
       <button type="button" class="cmd-item" id="cmd-8" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat" data-keywords="source code github repo">
         <span class="cmd-kind">Link</span><span class="cmd-label">GitHub repository<small>Yousofalali/qat · source</small></span><span class="cmd-go" aria-hidden="true">↵</span>
       </button>
-      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases/tag/v2.7.0" data-keywords="release changelog">
-        <span class="cmd-kind">Link</span><span class="cmd-label">Release v2.7.0<small>Tagged release</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases" data-keywords="release changelog artifacts experimental">
+        <span class="cmd-kind">Link</span><span class="cmd-label">Releases &amp; artifacts<small>Stable releases and experimental pre-releases</small></span><span class="cmd-go" aria-hidden="true">↵</span>
       </button>
       <button type="button" class="cmd-item" id="cmd-10" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://steadywrk.app/yousof" data-keywords="author profile">
         <span class="cmd-kind">Link</span><span class="cmd-label">/yousof<small>steadywrk.app/yousof</small></span><span class="cmd-go" aria-hidden="true">↵</span>
@@ -1619,5 +1623,6 @@ body.home .microbar { flex: 0 0 auto; }
   });
 })();
 </script>
+<script src="assets/qat-live-status.js" defer></script>
 </body>
 </html>

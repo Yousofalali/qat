@@ -1,0 +1,277 @@
+/* QAT live status strip.
+   Shared by the GitHub Pages "Decision Field" home and the qat.steadywrk.app weave home.
+   Values shown by the strip are fetched from the GitHub API at runtime; this file only styles them. */
+.qat-live {
+  --ql-bg: rgba(7, 11, 16, .72);
+  --ql-border: var(--line, rgba(214, 230, 236, .18));
+  --ql-ink: var(--ink, #eef3f2);
+  --ql-muted: var(--muted, #98a4aa);
+  --ql-faint: var(--faint, #7c8990);
+  --ql-accent: var(--cyan, #73f8ff);
+  --ql-good: #58e39a;
+  --ql-bad: #ff5b70;
+  --ql-warn: var(--gold, #e5c158);
+  --ql-font: var(--sans, "Segoe UI", system-ui, -apple-system, sans-serif);
+  --ql-mono: var(--mono, ui-monospace, Consolas, monospace);
+  --ql-radius: 3px;
+  position: relative;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--ql-border);
+  border-radius: var(--ql-radius);
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+  font: 12px/1.45 var(--ql-font);
+  text-align: left;
+  direction: ltr;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.qat-live *, .qat-live *::before, .qat-live *::after { box-sizing: border-box; }
+.qat-live a {
+  color: var(--ql-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  text-decoration-color: rgba(148, 163, 184, .5);
+}
+.qat-live a:hover { color: var(--ql-accent); text-decoration-color: currentColor; }
+.qat-live__inner { min-width: 0; }
+
+.qat-live--weave {
+  --ql-bg: rgba(13, 21, 43, .68);
+  --ql-border: var(--line, #4b5a82);
+  --ql-ink: var(--wool, #f1ebdf);
+  --ql-muted: var(--grey, #c3c8d6);
+  --ql-faint: #aab5d0;
+  --ql-accent: var(--blush, #ffb3a3);
+  --ql-good: #a7e3b6;
+  --ql-bad: #ffb3a3;
+  --ql-warn: #f0cf87;
+  --ql-font: Readex, "Segoe UI", Tahoma, system-ui, sans-serif;
+  --ql-mono: var(--mono, ui-monospace, Consolas, monospace);
+  margin: 0 0 18px;
+  max-width: 38em;
+  padding: 13px 15px;
+}
+
+.qat-live__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.qat-live__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font: 600 9px/1.25 var(--ql-mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--ql-muted);
+}
+.qat-live__pulse {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ql-good);
+  box-shadow: 0 0 0 3px rgba(88, 227, 154, .16);
+}
+.qat-live__refresh {
+  flex: none;
+  appearance: none;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--ql-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 500 9px/1 var(--ql-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.qat-live__refresh:hover { color: var(--ql-ink); border-color: var(--ql-accent); }
+.qat-live__refresh:disabled { opacity: .5; cursor: default; }
+.qat-live__refresh:focus-visible,
+.qat-live a:focus-visible,
+.qat-live summary:focus-visible {
+  outline: 2px solid var(--ql-accent);
+  outline-offset: 2px;
+}
+
+.qat-live__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.qat-live__cell {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--ql-border);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, .16);
+}
+.qat-live__k {
+  display: block;
+  margin-bottom: 4px;
+  font: 500 8.5px/1.25 var(--ql-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ql-faint);
+}
+.qat-live__v {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font: 600 15px/1.2 var(--ql-mono);
+  color: var(--ql-ink);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+a.qat-live__v { text-decoration: none; }
+a.qat-live__v:hover { color: var(--ql-accent); }
+.qat-live__meta {
+  display: block;
+  margin-top: 4px;
+  font: 9.5px/1.4 var(--ql-mono);
+  color: var(--ql-muted);
+  overflow-wrap: anywhere;
+}
+.qat-live__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ql-faint);
+}
+.qat-live__dot.is-pass { background: var(--ql-good); box-shadow: 0 0 8px rgba(88, 227, 154, .5); }
+.qat-live__dot.is-fail { background: var(--ql-bad); box-shadow: 0 0 8px rgba(255, 91, 112, .5); }
+.qat-live__dot.is-run { background: var(--ql-warn); animation: qat-live-pulse 1.4s ease-in-out infinite; }
+.qat-live__dot.is-muted { background: var(--ql-faint); }
+
+@keyframes qat-live-pulse { 50% { opacity: .35; } }
+
+.qat-live__assets {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ql-border);
+}
+.qat-live__assets summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  font: 500 10px/1.4 var(--ql-mono);
+  color: var(--ql-muted);
+  user-select: none;
+}
+.qat-live__assets summary::-webkit-details-marker { display: none; }
+.qat-live__assets summary::before { content: "\25B8"; color: var(--ql-accent); font-size: 10px; }
+.qat-live__assets[open] summary::before { content: "\25BE"; }
+.qat-live__assets summary:hover { color: var(--ql-ink); }
+.qat-live__count { color: var(--ql-faint); }
+.qat-live__assetlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qat-live__assetlist li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  font: 9.5px/1.45 var(--ql-mono);
+}
+.qat-live__assetlist a { min-width: 0; overflow-wrap: anywhere; }
+.qat-live__size { flex: none; color: var(--ql-faint); white-space: nowrap; }
+
+.qat-live__exp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-top: 8px;
+  font: 9.5px/1.5 var(--ql-mono);
+  color: var(--ql-muted);
+}
+.qat-live__tag {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--ql-warn);
+  border-radius: 2px;
+  color: var(--ql-warn);
+  font: 600 8px/1.15 var(--ql-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.qat-live__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  margin-top: 8px;
+  font: 9px/1.5 var(--ql-mono);
+  color: var(--ql-faint);
+}
+.qat-live__foot a { color: var(--ql-muted); }
+.qat-live__note {
+  margin: 0;
+  font: 10.5px/1.55 var(--ql-font);
+  color: var(--ql-muted);
+}
+.qat-live__note a { color: var(--ql-ink); }
+
+/* Compact variant for the fixed-height Decision Field home. */
+.qat-live--compact {
+  margin-top: 13px;
+  padding: 8px 11px 7px;
+  background: rgba(7, 11, 16, .62);
+}
+.qat-live--compact .qat-live__head { margin-bottom: 5px; }
+.qat-live--compact .qat-live__label { font-size: 8px; letter-spacing: .11em; }
+.qat-live--compact .qat-live__refresh {
+  min-height: 21px;
+  padding: 3px 6px;
+  font-size: 8px;
+}
+.qat-live--compact .qat-live__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font: 500 10.5px/1.5 var(--ql-mono);
+  color: var(--ql-muted);
+}
+.qat-live--compact .qat-live__row + .qat-live__row { margin-top: 3px; }
+.qat-live--compact .qat-live__row a { color: var(--ql-ink); }
+.qat-live--compact .qat-live__ci {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+.qat-live--compact .qat-live__tag { font-size: 7px; padding: 1px 4px; }
+.qat-live--compact .qat-live__foot { margin-top: 4px; font-size: 8px; gap: 1px 6px; }
+.qat-live--compact .qat-live__note { font-size: 10px; line-height: 1.45; }
+
+@media (max-width: 520px) {
+  .qat-live--weave .qat-live__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 760px) and (min-width: 961px) {
+  .qat-live--compact .qat-live__foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qat-live__dot.is-run { animation: none; }
+}

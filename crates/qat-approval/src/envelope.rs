@@ -224,6 +224,27 @@ impl ActionEnvelope {
         Ok(())
     }
 
+    /// Validate structural invariants and require `issued_at_unix <= now_unix < expires_at_unix`.
+    ///
+    /// Verification and authorization gates must call this before accepting an
+    /// assertion or consuming an approval. The upper bound is exclusive.
+    pub fn validate_at(&self, now_unix: i64) -> Result<(), ApprovalError> {
+        self.validate()?;
+        if now_unix < self.issued_at_unix {
+            return Err(ApprovalError::EnvelopeNotYetValid {
+                issued_at_unix: self.issued_at_unix,
+                now_unix,
+            });
+        }
+        if now_unix >= self.expires_at_unix {
+            return Err(ApprovalError::EnvelopeExpired {
+                expires_at_unix: self.expires_at_unix,
+                now_unix,
+            });
+        }
+        Ok(())
+    }
+
     /// The canonical envelope body (without domain label), encoded with the
     /// canonical value encoding v1.
     ///
