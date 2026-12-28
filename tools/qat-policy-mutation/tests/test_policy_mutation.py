@@ -81,6 +81,13 @@ class GlobPortTests(unittest.TestCase):
         self.assertFalse(pm.matches_with("src/**", "SRC/lib.rs", False))
         self.assertTrue(pm.matches_with("src/**", "SRC/lib.rs", True))
 
+    def test_non_ascii_filenames_match_utf8_bytes_like_rust(self):
+        # Rust passes UTF-8 byte slices to segment_matches, so `?` counts one
+        # byte: `é` is two bytes and needs `??`.
+        self.assertFalse(pm.matches_with("src/?.rs", "src/é.rs", False))
+        self.assertTrue(pm.matches_with("src/??.rs", "src/é.rs", False))
+        self.assertTrue(pm.matches_with("src/*.rs", "src/é.rs", False))
+
 
 class FixtureParityTests(unittest.TestCase):
     def test_policy_hash_and_decision_match_repo_receipt_fixtures(self):

@@ -214,7 +214,6 @@ def verify_run_coverage(
             issues.warning("coverage.missing_terminal", f"intents without a terminal record (run not marked complete): {missing_terminal_seqs}")
 
     closed = bool(ordered_seqs) and not missing_terminal_seqs and not seq_gaps
-    complete_within_scope = closed and outcome_counts["unknown"] == 0
     if declared_complete:
         if outcome_counts["unknown"] > 0:
             issues.error(
@@ -272,6 +271,17 @@ def verify_run_coverage(
             dual_sided["issues"] = [item["code"] for item in issues.items if item["code"].startswith("coverage.target") or item["code"] == "coverage.unrecorded_target_effect" or item["code"] == "coverage.bad_target_record"]
 
     # ---- report ---------------------------------------------------------- #
+    # Completeness is only asserted after every check has run: a valid
+    # declared scope, no errors (duplicates, mismatches, target disagreements,
+    # gaps, missing terminals), every terminal known and closed.
+    scope_error = any(item["code"] in ("coverage.scope_required", "coverage.scope_invalid", "coverage.declaration_required") for item in issues.items)
+    has_declared_scope = isinstance(coverage, dict) and bool(surfaces_observed) and not scope_error
+    complete_within_scope = (
+        closed
+        and outcome_counts["unknown"] == 0
+        and has_declared_scope
+        and not issues.has_errors()
+    )
     status = "valid" if not issues.has_errors() else "invalid"
     report: dict[str, Any] = {
         "schema": SCHEMA_REPORT,

@@ -59,3 +59,7 @@ Cargo workspace so non-Windows CI does not need TBS).
   error: verification error`).
 - A copy of the signed attestation is committed at
   `fixtures/attestation-allowed.aegis.json`; CI re-verifies it without a TPM.
+- `verify` derives `child_modulus_sha256` from the public key that actually
+  verified the signature and refuses a record whose stored fingerprint differs
+  (the fixture records the matching value; no unvalidated signer identity is
+  echoed back as verified).
