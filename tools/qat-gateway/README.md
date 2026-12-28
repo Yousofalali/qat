@@ -11,6 +11,15 @@ a signed Aegis receipt using `--auth-kind remote-effect-evidence`. Aegis hashes
 the adapter evidence only; it did not observe network or remote effects. The
 bridge verifies the resulting bundle offline with the exact kind and digest.
 
+`post_seal_timestamp.py` is an optional post-seal timestamp bridge. It builds a
+checkpoint from a sealed `.qat-proof` (or takes an existing checkpoint), builds
+an RFC 3161 request, optionally POSTs it to a caller-supplied TSA URL, stores
+the raw response, and verifies it offline with caller-pinned roots. The signed
+proof/bundle is never modified. Without `--tsa-url`, or on network/verification
+failure, it writes `anchored: false` with an explicit reason; `anchored: true`
+only after real offline token verification. A live DigiCert token captured this
+way is committed as a fixture in `crates/qat-cli/tests/fixtures/tsa-live-digicert-20261228/`.
+
 ```powershell
 python tools\qat-gateway\approval_dispatch.py `
   --qat-bin .\target\debug\qat.exe `
@@ -27,8 +36,9 @@ Properties:
 - **Hash binding only:** Aegis does not validate WebAuthn signatures or registry roles itself. The gateway validated them before dispatch; a receipt without the gateway's evidence record is not proof of approval.
 - No browser registration ceremony, live target-state observation, network/remote-effect adapter, rollback for remote effects, or production hardening. Experimental; not independently audited.
 - The remote-effect bridge accepts only adapter-local settled evidence; its observer independence is still simulated in-process by the loopback mock, storage is local, and the Aegis receipt covers a local no-op binding transaction, not the remote effect itself.
+- Post-seal timestamping is optional and separate; unanchored receipts remain valid-but-unanchored, and the narrow verifier still lacks revocation, general RFC 5280 validation and independent clock/transparency-witness semantics.
 
 Tests: `python -m unittest discover -s tools\qat-gateway\tests -v`
-(4 approval-dispatch tests + 6 remote-effect binding tests: settled canonical
-evidence/labels, rejection of unknown/unattributed/stale evidence before any
-QAT call, Aegis/verify failure handling, argument and digest binding).
+(15 tests: 4 approval dispatch + 6 remote-effect binding + 5 post-seal
+timestamp tests covering honest unanchored states, network/verification
+failures, pinned-root requirement, and successful verification).
