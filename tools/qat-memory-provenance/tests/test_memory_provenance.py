@@ -240,6 +240,38 @@ class MemoryProvenanceTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1)
             self.assertFalse(json.loads(proc.stdout)["valid"])
 
+    def test_write_records_require_well_formed_commitment_and_salt(self):
+        record = build_chain()[0]
+        bad = copy.deepcopy(record)
+        bad["content_commitment"] = "not a digest"
+        bad["salt_b64"] = "not base64!"
+        bad["record_digest"] = mp.compute_record_digest(bad)
+        report = mp.verify_memory_chain([bad])
+        self.assertFalse(report["valid"])
+        self.assertIn("memory.content_shape", code_list(report))
+        # valid commitment but a salt that is not canonical base64
+        bad2 = copy.deepcopy(record)
+        bad2["salt_b64"] = "A"
+        bad2["record_digest"] = mp.compute_record_digest(bad2)
+        report = mp.verify_memory_chain([bad2])
+        self.assertFalse(report["valid"])
+        self.assertIn("memory.content_shape", code_list(report))
+        # commitment with uppercase hex is not the documented lowercase format
+        bad3 = copy.deepcopy(record)
+        bad3["content_commitment"] = "sha256:" + "A" * 64
+        bad3["record_digest"] = mp.compute_record_digest(bad3)
+        self.assertIn("memory.content_shape", code_list(mp.verify_memory_chain([bad3])))
+
+    def test_event_memory_id_wrong_type_is_reported_not_raised(self):
+        records = build_chain()
+        events = [
+            {"event_id": "e1", "memory_id": [], "logged": True},
+            {"event_id": "e2", "memory_id": {"x": 1}, "logged": True},
+        ]
+        report = mp.verify_memory_chain(records, retrieval_events=events)
+        self.assertFalse(report["valid"])
+        self.assertEqual(code_list(report).count("memory.bad_event"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

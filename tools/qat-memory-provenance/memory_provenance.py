@@ -25,6 +25,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import secrets
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ SOURCE_CLASSES = (
     "unknown",
 )
 OPERATIONS = ("write", "update", "forget", "rollback")
+_COMMITMENT_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
 def canonical_json(value: Any) -> str:
@@ -84,6 +86,20 @@ def verify_content_opening(record: dict[str, Any], content: bytes) -> bool:
         return content_commitment(content, salt) == commitment
     except Exception:  # noqa: BLE001
         return False
+
+
+def _valid_commitment(value: Any) -> bool:
+    return isinstance(value, str) and bool(_COMMITMENT_RE.match(value))
+
+
+def _valid_salt(value: Any) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except Exception:  # noqa: BLE001
+        return False
+    return len(raw) > 0 and base64.b64encode(raw).decode("ascii") == value
 
 
 def compute_record_digest(record: dict[str, Any]) -> str:
@@ -271,13 +287,15 @@ def verify_memory_chain(
                 if record.get("rollback_pointer") is not None:
                     issue("memory.rollback", f"forget record {rid!r} must not carry a rollback_pointer")
             elif operation in ("write", "update"):
-                if not _non_empty_str(record.get("content_commitment")) or not _non_empty_str(record.get("salt_b64")):
-                    issue("memory.content_shape", f"record {rid!r} operation {operation} requires content_commitment and salt_b64")
+                if not _valid_commitment(record.get("content_commitment")) or not _valid_salt(record.get("salt_b64")):
+                    issue("memory.content_shape", f"record {rid!r} operation {operation} requires a sha256:<64 hex> content_commitment and canonical base64 salt_b64")
                 if not _is_int(record.get("content_bytes")) or record.get("content_bytes", -1) < 0:
                     issue("memory.content_shape", f"record {rid!r} content_bytes must be a non-negative integer")
                 if record.get("rollback_pointer") is not None and operation == "update":
                     issue("memory.rollback", f"update record {rid!r} must not carry a rollback_pointer (use operation rollback)")
             elif operation == "rollback":
+                if not _valid_commitment(record.get("content_commitment")) or not _valid_salt(record.get("salt_b64")):
+                    issue("memory.content_shape", f"rollback record {rid!r} requires a sha256:<64 hex> content_commitment and canonical base64 salt_b64")
                 pointer = record.get("rollback_pointer")
                 target = prev_by_id.get(pointer) if isinstance(pointer, str) else None
                 if target is None:
@@ -322,8 +340,11 @@ def verify_memory_chain(
                     issue("memory.duplicate_event_id", f"event_id {event_id!r} appears more than once")
                     continue
                 seen_event_ids.add(event_id)
-                if event.get("memory_id") not in chains:
-                    issue("memory.event_unknown_memory", f"event {event_id!r} references unknown memory {event.get('memory_id')!r}")
+                event_memory_id = event.get("memory_id")
+                if not _non_empty_str(event_memory_id):
+                    issue("memory.bad_event", f"event {event_id!r} memory_id must be a non-empty string")
+                elif event_memory_id not in chains:
+                    issue("memory.event_unknown_memory", f"event {event_id!r} references unknown memory {event_memory_id!r}")
                 logged = event.get("logged")
                 if not isinstance(logged, bool):
                     issue("memory.bad_event", f"event {event_id!r} logged must be a boolean")

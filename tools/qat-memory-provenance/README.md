@@ -75,7 +75,7 @@ implicit-injection event.
 - report digest `sha256:45ff7c03440de3a2753b94434c317a08787c34fcfed2d8e8432b8d2154ba47ba`
 - raw records/events/report saved in the local evidence dir `memory-evidence/`
 
-## Tests (10, all passing)
+## Tests (12, all passing)
 
 ```powershell
 python -m unittest discover -s tools\qat-memory-provenance\tests -v
@@ -88,6 +88,10 @@ tampered field → `memory.record_digest`, recomputed digest → chain link
 `record_id`; forget shape; rollback pointer/contents; update-with-pointer and
 second `write`; timestamps going backwards; bad source class/taint/observations;
 duplicate event id, unknown memory event, unlogged event flags; CLI exit codes.
+Additional Codex-review regressions: write/update records must carry a
+`sha256:<64 lowercase hex>` commitment and canonical base64 salt;
+retrieval events whose `memory_id` is a list/object are reported as
+`memory.bad_event` instead of raising.
 
 ## Honest limits
 
