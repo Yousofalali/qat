@@ -267,6 +267,8 @@ def _execution_from_receipt(execution: dict[str, Any]) -> dict[str, Any]:
 
 def normalize_transaction(raw: dict[str, Any]) -> dict[str, Any]:
     """Accept a `qat-aegis.transaction/1` object, a receipt, or a full bundle."""
+    if not isinstance(raw, dict):
+        raise ValueError("transaction must be a JSON object")
     if isinstance(raw, dict) and "receipt" in raw and isinstance(raw["receipt"], dict):
         raw = raw["receipt"]
     effects_raw = raw.get("effects")
@@ -459,6 +461,12 @@ def generate_mutation_report(
     base_errors = ([f"unknown fields refused: {', '.join(unknown)}"] if unknown else []) + validate_policy(normalized_policy)
     if base_errors:
         raise ValueError("invalid policy: " + "; ".join(base_errors))
+    if not isinstance(transactions, list):
+        raise ValueError("transactions must be a list")
+    try:
+        transactions = [normalize_transaction(tx) for tx in transactions]
+    except ValueError as exc:
+        raise ValueError(f"invalid transaction: {exc}") from exc
 
     original_decisions = [evaluate(normalized_policy, tx, case_insensitive=case_insensitive) for tx in transactions]
     original_signatures = [_decision_signature(d) for d in original_decisions]

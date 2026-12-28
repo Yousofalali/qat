@@ -109,6 +109,23 @@ class CoverageTests(unittest.TestCase):
         self.assertIn("coverage.seq_gap", codes(report))
         self.assertEqual(report["seq_gaps"], [1])
 
+    def test_huge_seq_is_bounded_and_never_overflows(self):
+        huge = 10**30
+        gate = [{"seq": huge, "intent_id": "intent-huge", "action_id": "act-huge"}]
+        terms = [{"seq": huge, "intent_id": "intent-huge", "action_id": "act-huge", "outcome": "done"}]
+        report = self.verify(gate_log=gate, terminals=terms, coverage=coverage(claimed_complete=False))
+        self.assertFalse(report["valid"])
+        self.assertIn("coverage.seq_gap", codes(report))
+        self.assertEqual(report["seq_gap_count"], huge - 1)
+        self.assertLessEqual(len(report["seq_gaps"]), cov.MAX_ENUMERATED_GAPS)
+        self.assertEqual(report["seq_gaps"][0], 1)
+        # huge declared_count with a small log must not try to enumerate the tail either
+        report = self.verify(coverage=coverage(declared_count=10**30))
+        self.assertFalse(report["valid"])
+        self.assertIn("coverage.truncated_tail", codes(report))
+        self.assertLessEqual(len(report["seq_gaps"]), cov.MAX_ENUMERATED_GAPS)
+        self.assertGreater(report["seq_gap_count"], 10**29)
+
     def test_missing_terminal_is_warning_when_not_claiming_complete_and_error_when_claiming(self):
         open_run = self.verify(terminals=terminals()[:2], coverage=coverage(claimed_complete=False))
         self.assertTrue(open_run["valid"])

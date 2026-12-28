@@ -199,6 +199,17 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pm.normalize_transaction({"effects": [{"kind": "moved", "path": "x"}], "execution": {}})
 
+    def test_generate_report_normalizes_raw_transactions_and_rejects_bad_ones_cleanly(self):
+        policy = base_policy()
+        report = pm.generate_mutation_report(policy, [tx([("modified", "src/a.rs", 1)])])
+        self.assertEqual(report["original"]["outcome"], "allow")
+        with self.assertRaises(ValueError):
+            pm.generate_mutation_report(policy, [{"effects": [{"kind": "modified", "path": {}, "bytes_changed": 1}], "execution": {}}])
+        with self.assertRaises(ValueError):
+            pm.generate_mutation_report(policy, [["not", "a", "transaction"]])
+        with self.assertRaises(ValueError):
+            pm.generate_mutation_report(policy, "not-a-list")
+
 
 class MutationReportTests(unittest.TestCase):
     def setUp(self):
