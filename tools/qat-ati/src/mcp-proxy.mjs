@@ -7,7 +7,7 @@ export const HEADER = 'X-QAT-Sijill-Seal';
  * every inbound call is verified against the gate before execution. This is
  * the drop-in middleware that makes the seal the default for the agentic web.
  */
-export function createMCPProxy({ manifest, gate, signer, allowedTools }) {
+export function createMCPProxy({ manifest, gate, signer, allowedTools, requireSeal = false, sealVerifier }) {
   const toolMap = Object.fromEntries((manifest.tools || []).map((t) => [t.name || t.id, t]));
   async function handleMessage(msg) {
     if (msg.method === 'initialize') {
@@ -20,6 +20,16 @@ export function createMCPProxy({ manifest, gate, signer, allowedTools }) {
     if (msg.method === 'tools/call') {
       const name = msg.params && msg.params.name;
       const args = (msg.params && msg.params.arguments) || {};
+      if (requireSeal) {
+        const inbound = msg.params && msg.params[HEADER];
+        if (!inbound) {
+          return { jsonrpc: '2.0', id: msg.id, error: { code: 511, message: 'unsealed agent refused: no ' + HEADER + ' on inbound call' }, result: { quarantine: unverifiedMarker(name, 'no-inbound-seal') } };
+        }
+        const v = sealVerifier ? sealVerifier(inbound) : { status: 'UNKNOWN' };
+        if (v.status !== 'VERIFIED') {
+          return { jsonrpc: '2.0', id: msg.id, error: { code: v.status === 'REVOKED' ? 410 : 401, message: 'unsealed agent refused: ' + v.status }, result: { quarantine: unverifiedMarker(name, 'inbound-seal-' + v.status) } };
+        }
+      }
       const report = await gate({ agent: manifest.name || 'agent', tool_call: { name, args }, mandate: manifest.mandate, workspace: manifest.workspace, policy: manifest.policy, log: manifest.log });
       const seal = makeSeal({ receipt_id: (report.receipt && report.receipt.id) || ('blocked-' + name), proof_head: (report.receipt && report.receipt.id) || null, verdict: report.decision, policy_hash: manifest.policy_hash || 'unknown', key_id: signer.key_id, privatePem: signer.private, pqPrivate: signer.pqPrivate });
       if (report.decision !== 'ALLOW') {
@@ -30,6 +40,10 @@ export function createMCPProxy({ manifest, gate, signer, allowedTools }) {
     return { jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: 'method not found' } };
   }
   return { handleMessage, header: HEADER, seal: (r) => r && (r.result || {}).structuredContent && r.result.structuredContent[HEADER] };
+}
+
+export function unverifiedMarker(subject, reason) {
+  return { schema: 'qat-well.quarantine/v1', subject, reason, tag: 'UNVERIFIED-AI', ts: new Date().toISOString() };
 }
 
 /** HTTP-side: verify an inbound seal header before honoring the request. */
