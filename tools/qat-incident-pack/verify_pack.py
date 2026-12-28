@@ -200,12 +200,12 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
                     if rel not in listed:
                         unexpected.append(rel)
             check("manifest.no_unexpected_files", not unexpected, "no unlisted files" if not unexpected else "unlisted files: " + ", ".join(unexpected[:8]))
-    elif manifest is not None:
-        check("manifest.schema", False, "manifest.json is not an object")
+    else:
+        check("manifest.schema", False, f"manifest.json must be a JSON object (got {type(manifest).__name__})")
 
     # ---- cover ----------------------------------------------------------- #
     cover = load("cover.json")
-    if cover is not None:
+    if isinstance(cover, dict):
         cover_ok = (
             isinstance(cover, dict)
             and cover.get("schema") == "qat-incident-pack.cover/1"
@@ -217,14 +217,15 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
             and len(cover.get("honest_limits", [])) > 0
         )
         check("cover.schema_and_scope", cover_ok, "cover.json has schema, generated_at, incident_scope and honest_limits" if cover_ok else "cover.json missing required fields")
+    else:
+        check("cover.schema_and_scope", False, "cover.json missing or not a JSON object")
 
     # ---- Aegis bundles --------------------------------------------------- #
     bundle_data: dict[str, dict[str, Any]] = {}
     for label, rel in (("allowed", "evidence/aegis-allowed.json"), ("blocked", "evidence/aegis-blocked.json")):
         bundle = load(rel)
         if not isinstance(bundle, dict) or not isinstance(bundle.get("receipt"), dict):
-            if bundle is not None:
-                check(f"aegis.{label}.shape", False, f"{rel} has no receipt object")
+            check(f"aegis.{label}.shape", False, f"{rel} must be an object with a receipt object")
             continue
         bundle_data[label] = bundle
         receipt = bundle["receipt"]
@@ -248,6 +249,27 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
                 f"aegis.{label}.decision",
                 same,
                 f"recorded={recorded.get('outcome')!r}/{recorded.get('reasons')!r} recomputed={decision['outcome']!r}/{decision['reasons']!r}",
+            )
+            recorded_effects = receipt.get("effects")
+            verdicts_ok = isinstance(recorded_effects, list) and len(recorded_effects) == len(decision["effects"])
+            verdict_detail = ""
+            if verdicts_ok:
+                for index, (rec_effect, comp_effect) in enumerate(zip(recorded_effects, decision["effects"])):
+                    rec_allowed = rec_effect.get("allowed") if isinstance(rec_effect, dict) else None
+                    rec_reasons = rec_effect.get("reasons") if isinstance(rec_effect, dict) else None
+                    if rec_allowed is not comp_effect["allowed"] or rec_reasons != comp_effect["reasons"]:
+                        verdicts_ok = False
+                        verdict_detail = (
+                            f"effect[{index}] recorded={rec_allowed!r}/{rec_reasons!r} "
+                            f"recomputed={comp_effect['allowed']!r}/{comp_effect['reasons']!r}"
+                        )
+                        break
+            else:
+                verdict_detail = "recorded effects array missing or length differs from recomputed effects"
+            check(
+                f"aegis.{label}.effect_verdicts",
+                verdicts_ok,
+                "per-effect allowed/reasons match the recomputed policy verdicts" if verdicts_ok else verdict_detail,
             )
             effect_root = hashlib.sha256(("qat-aegis/effects/v1\n" + pm.canonical_json(receipt.get("effects"))).encode("utf-8")).hexdigest()
             check(f"aegis.{label}.effect_root", effect_root == receipt.get("effect_root"), f"recorded={receipt.get('effect_root')!r} recomputed={effect_root}")
@@ -281,6 +303,8 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
                 check("mutation.recomputed", same and counts_ok, f"stored={stored_digest!r} fresh={fresh.get('report_digest')!r} counts_ok={counts_ok}")
             except Exception as exc:  # noqa: BLE001
                 check("mutation.recomputed", False, f"regeneration error: {exc}")
+    else:
+        check("mutation.report_digest", False, "evidence/policy-mutation-report.json missing or not a JSON object")
 
     # ---- coverage report -------------------------------------------------- #
     cov_report = load("evidence/coverage-report.json")
@@ -303,6 +327,8 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
             check("coverage.recomputed", same and fresh.get("valid") is True and fresh.get("claimed_complete_accepted") is True, f"stored={stored!r} fresh={fresh.get('report_digest')!r} valid={fresh.get('valid')} accepted={fresh.get('claimed_complete_accepted')}")
         except Exception as exc:  # noqa: BLE001
             check("coverage.recomputed", False, f"coverage recomputation error: {exc}")
+    else:
+        check("coverage.report_digest", False, "evidence/coverage-report.json missing or not a JSON object")
 
     # ---- TPM hardware-signature sidecar ----------------------------------- #
     att = load("evidence/tpm-attestation.json")
@@ -325,6 +351,8 @@ def verify_pack(pack_dir: str | Path) -> dict[str, Any]:
             check("tpm.signature", ok and bool(modulus_ok), f"rsa_pkcs1v15_sha256_verify={ok} modulus_binding={modulus_ok}")
         except Exception as exc:  # noqa: BLE001
             check("tpm.signature", False, f"TPM sidecar verification error: {exc}")
+    else:
+        check("tpm.schema_and_limits", False, "evidence/tpm-attestation.json missing or not a JSON object (or allowed bundle missing)")
 
     passed = sum(1 for item in checks if item["ok"])
     failed = [item["id"] for item in checks if not item["ok"]]

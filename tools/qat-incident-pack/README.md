@@ -28,7 +28,7 @@ Pack layout:
 | `verify/` | `verify_pack.py`, `policy_mutation.py`, `coverage.py` (stdlib-only copies) |
 | `verification-report.json` | Report emitted by the copied verifier after manifest creation (not listed in the manifest) |
 
-## What the 19 verifier checks prove (and do not)
+## What the 21 verifier checks prove (and do not)
 
 - **Manifest**: every listed file matches SHA-256/size; unlisted files (including
   `__pycache__` noise excepted) fail `manifest.no_unexpected_files`.
@@ -36,10 +36,12 @@ Pack layout:
   limits.
 - **Aegis bundles (allowed + blocked)**: recomputes `policy_hash`
   (`qat-aegis/policy/v1` domain hash → `81c848d6…13abbf`), the decision
-  (`outcome`, deduped `reasons`, per-effect allowed/reasons) using the recorded
-  confinement backend's case semantics, and `effect_root`
-  (`qat-aegis/effects/v1`). All must equal recorded fields. On the demo fixtures
-  these reproduce `allow []` and `block ["write_not_allowed"]` and both effect
+  (`outcome` + deduped `reasons`) using the recorded confinement backend's case
+  semantics, **per-effect verdicts** (`aegis.{label}.effect_verdicts`: each
+  recorded effect's `allowed` and `reasons` must equal the recomputed verdict),
+  and `effect_root` (`qat-aegis/effects/v1`). All must equal recorded fields.
+  On the demo fixtures these reproduce `allow []` and
+  `block ["write_not_allowed"]`, both per-effect verdict lists and both effect
   roots.
 - **Policy mutation report**: recomputes its digest and **regenerates** the
   report from the bundled policy + transactions; requires identical
@@ -65,18 +67,19 @@ authenticity are **not** verified here.
 Digests below cover the checked-out bytes (line endings included); rebuilding
 twice on the same checkout reproduces them exactly.
 
-- verification: **19/19 checks passed**, `valid: true`
-- `manifest_sha256` = `pack_digest` = `sha256:d74e93571965da27558bde8b85b31dff004998d4c9e2d2a57b15b7e90a108cef`
-- verification report digest `sha256:5824d3b3c3292e039b07cdf3bd001efda0417d5d065c0199cf0a013538020f09`
+- verification: **21/21 checks passed**, `valid: true`; the builder prints
+  `manifest_sha256`/`pack_digest` and `verification_report_digest`, which are
+  reproduced exactly when rebuilding twice on the same checkout with the same
+  `--generated-at` (the digests depend on the checked-out bytes of the copied
+  verifier modules).
 - policy hash `81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf`
 - mutation report digest `sha256:d469054b961903f9c44d0522d58119bd110c57f1a10aacbaf77611a6c466231f`, score 0.2432
-- coverage report digest `sha256:5b04fecd59f64eac21927e12aabcb0a921a9199e65a569af16c9eb51e698d141`
 - TPM child modulus SHA-256 `83ba3c832ee7f760ee1e44e2ea05f81ddced737f9841398173e27e694f94110b`
 
 Building twice with the same `--generated-at` yields identical manifest and
 verification-report digests (tested).
 
-## Tamper tests (13 tests, all passing)
+## Tamper tests (16 tests, all passing)
 
 `python -m unittest discover -s tools\qat-incident-pack\tests -v`
 
@@ -89,6 +92,13 @@ verification-report digests (tested).
 - flipped effect root with rehashed manifest → `aegis.allowed.effect_root` fails.
 - tampered TPM signature with rehashed manifest → `tpm.signature` fails, digest
   check still passes (signature is outside the input digest).
+- per-effect verdict flip in the blocked bundle **with recomputed effect root
+  and rehashed manifest** → `aegis.blocked.effect_verdicts` fails while
+  aggregate decision and effect root still pass.
+- required documents replaced with JSON `null` (`coverage-report`,
+  `policy-mutation-report`, `tpm-attestation`, `aegis-allowed`, `cover`) with
+  rehashed manifest → each fails its named check; a `null` manifest fails
+  `manifest.schema` instead of skipping validation.
 - tampered mutation summary: without digest update `mutation.report_digest`
   fails; with recomputed report digest `mutation.recomputed` fails.
 - tampered coverage report: digest update variants fail `coverage.report_digest`

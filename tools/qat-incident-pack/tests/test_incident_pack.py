@@ -69,7 +69,7 @@ class IncidentPackTests(unittest.TestCase):
 
     def test_build_produces_self_verifying_pack(self):
         self.assertTrue(self.result["ok"])
-        self.assertEqual(self.result["checks"], "19/19")
+        self.assertEqual(self.result["checks"], "21/21")
         self.assertEqual(self.result["pack_digest"], self.result["manifest_sha256"])
         code, report = run_verify(self.pack)
         self.assertEqual(code, 0, report.get("issues"))
@@ -144,6 +144,27 @@ class IncidentPackTests(unittest.TestCase):
         self.assertIn("tpm.signature", report["failed_checks"])
         self.assertNotIn("tpm.input_digest", report["failed_checks"])
         self.assertNotIn("aegis.allowed.decision", report["failed_checks"])
+
+    def test_tampered_per_effect_verdict_with_rehashed_manifest_and_effect_root_is_caught(self):
+        rel = "evidence/aegis-blocked.json"
+        bundle = json.loads((self.pack / rel).read_text(encoding="utf-8"))
+        receipt = bundle["receipt"]
+        # Flip the recorded per-effect verdict to contradict the policy while keeping
+        # aggregate outcome/reasons and recomputing the effect root so only the new
+        # per-effect check can catch it.
+        receipt["effects"][0]["allowed"] = True
+        receipt["effects"][0]["reasons"] = []
+        receipt["effect_root"] = hashlib.sha256(
+            ("qat-aegis/effects/v1\n" + pm.canonical_json(receipt["effects"])).encode("utf-8")
+        ).hexdigest()
+        (self.pack / rel).write_text(json.dumps(bundle, indent=2), encoding="utf-8")
+        rehash_manifest(self.pack, rel)
+        code, report = run_verify(self.pack)
+        self.assertEqual(code, 1)
+        self.assertIn("aegis.blocked.effect_verdicts", report["failed_checks"])
+        checks = {c["id"]: c["ok"] for c in report["checks"]}
+        self.assertTrue(checks["aegis.blocked.decision"])
+        self.assertTrue(checks["aegis.blocked.effect_root"])
 
     def test_tampered_policy_mutation_report_with_rehashed_manifest_is_caught(self):
         rel = "evidence/policy-mutation-report.json"
@@ -224,8 +245,35 @@ class IncidentPackTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         payload = json.loads(proc.stdout)
         self.assertTrue(payload["ok"])
-        self.assertEqual(payload["checks"], "19/19")
+        self.assertEqual(payload["checks"], "21/21")
         self.assertEqual(payload["manifest_sha256"], self.result["manifest_sha256"])
+
+    def test_null_required_documents_with_rehashed_manifest_are_rejected(self):
+        rel = "evidence/coverage-report.json"
+        (self.pack / rel).write_text("null\n", encoding="utf-8")
+        rehash_manifest(self.pack, rel)
+        code, report = run_verify(self.pack)
+        self.assertEqual(code, 1)
+        self.assertIn("coverage.report_digest", report["failed_checks"])
+        # mutation report and TPM sidecar likewise cannot be skipped by replacing them with null
+        for rel, expected in (
+            ("evidence/policy-mutation-report.json", "mutation.report_digest"),
+            ("evidence/tpm-attestation.json", "tpm.schema_and_limits"),
+            ("evidence/aegis-allowed.json", "aegis.allowed.shape"),
+            ("cover.json", "cover.schema_and_scope"),
+        ):
+            (self.pack / rel).write_text("null\n", encoding="utf-8")
+            rehash_manifest(self.pack, rel)
+            code, report = run_verify(self.pack)
+            self.assertEqual(code, 1, rel)
+            self.assertIn(expected, report["failed_checks"], rel)
+
+    def test_null_manifest_is_rejected(self):
+        (self.pack / "manifest.json").write_text("null\n", encoding="utf-8")
+        code, report = run_verify(self.pack)
+        self.assertEqual(code, 1)
+        self.assertIn("manifest.schema", report["failed_checks"])
+        self.assertFalse(report["valid"])
 
 
 if __name__ == "__main__":
