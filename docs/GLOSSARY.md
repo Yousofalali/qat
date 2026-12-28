@@ -38,17 +38,6 @@ canvas is labelled a schematic; the command-line verdict remains the evidence.
 Read: [README — The Windows HUD](../README.md#the-windows-hud) ·
 [HUD captures](assets/hud/).
 
-## QAT Verified
-
-QAT's evidence-audit and certification track: an evidence audit plus a
-conformance pack for an agent or MCP server, a dossier a buyer can re-verify
-offline, and a badge licence tied to the audited build (the published ladder is
-Recorded → Contained → Proof-gated). It is a commercial engagement described on
-the offer ladder — no audit or certification is claimed unless a dated
-deliverable exists, and it is not an independent accreditation.
-Read: [offer ladder](enterprise.html#ladder) ·
-[ENTERPRISE.md](ENTERPRISE.md) · [CHANGELOG](../CHANGELOG.md).
-
 ## Immunity Capsule
 
 An Ed25519-signed deny rule exported from a blocked ledger record

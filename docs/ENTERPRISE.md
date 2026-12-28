@@ -14,10 +14,9 @@ The canonical, current offer names, deliverables and public price bands are main
 | **Paid evidence pilot** | Teams evaluating one agent workflow | A fixed-length pilot around one boundary, ending in a signed proof, dossier and go/no-go memo | Quoted on the public enterprise page |
 | **MCP Hardening Sprint** | Teams about to expose or adopt MCP tools | A time-boxed sprint: threat model, a staging `qat proxy --auto-scope` pilot, `qat wargame` baseline, export and offline verification of a `.qat-proof`, an HTML dossier, and a prioritized hardening backlog with handover. | Fixed-scope sprint; quoted on the public enterprise page |
 | **Adversarial Red-Team & Evidence Audit** | Teams whose agents touch money, data or code | Agreed-scope adversarial review and a finding-level dossier naming what held, what did not, owners and next steps | Quoted on the public enterprise page |
-| **QAT Verified — evidence audit and badge licence** | Agent vendors, MCP servers and agentic SaaS | Evidence audit and conformance pack for one named build; badge licence under a written agreement | Quoted on the public enterprise page |
 | **Sovereign Agent Evidence Room** | Banks, telcos, ministries and regulated groups | An air-gap-capable evidence room around the open core, with English dossiers, retention/export design and offline verification workflow | Quoted on the public enterprise page |
 
-Public commercial terms (fixed fees, bands, deposits, badge licence and cohort timing) live on the enterprise page. They are commercial terms, not technical claims, and are not duplicated here to avoid stale numbers. Where [docs/enterprise.html](enterprise.html) describes a different packaging ladder, treat the live enterprise page as the commercial source of truth and reconcile the brief before reuse.
+Public commercial terms (fixed fees, bands, deposits and cohort timing) live on the enterprise page. They are commercial terms, not technical claims, and are not duplicated here to avoid stale numbers. Where [docs/enterprise.html](enterprise.html) describes a different packaging ladder, treat the live enterprise page as the commercial source of truth and reconcile the brief before reuse.
 
 ## What you actually get
 

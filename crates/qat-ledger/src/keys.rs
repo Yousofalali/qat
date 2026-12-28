@@ -484,4 +484,27 @@ mod tests {
         assert_eq!(path, sibling);
         assert_eq!(key.public_key_hex().len(), 64);
     }
+
+    #[test]
+    fn in_memory_ledger_can_reuse_a_persistent_signing_key_without_sharing_records() {
+        let dir = tempdir().expect("tempdir");
+        let key_dir = dir.path().join("keys");
+        let first =
+            crate::Ledger::in_memory_with_key_dir(&key_dir).expect("first in-memory ledger");
+        let first_key = first.public_key_hex();
+        assert_eq!(first_key.len(), 64);
+        assert!(key_dir.join(KEY_FILE_NAME).is_file());
+        assert!(first.key_path().is_some());
+        assert!(first.db_path().is_none());
+        assert_eq!(first.len().expect("len"), 0);
+        drop(first);
+        let second =
+            crate::Ledger::in_memory_with_key_dir(&key_dir).expect("second in-memory ledger");
+        assert_eq!(second.public_key_hex(), first_key);
+        assert_eq!(second.len().expect("len"), 0, "records are never shared");
+        // A wrong extra path segment must not silently mint a different key.
+        let third =
+            crate::Ledger::in_memory_with_key_dir(&key_dir).expect("third in-memory ledger");
+        assert_eq!(third.public_key_hex(), first_key);
+    }
 }

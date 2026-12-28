@@ -277,10 +277,9 @@ audit?
 - **Producing your own evidence costs nothing beyond the tooling and your time**
   — the CLI, `qat proxy`, ledger, replay, dossier and conformance suite are in
   this repository. `qat dossier` renders the auditor-ready HTML locally.
-- **A paid QAT Verified audit or sprint is bespoke.** The only public cost
-  markers are the "from" entry bands on the [offer ladder](enterprise.html#ladder)
-  — QAT Verified from **$8k** (audit band $8–25k, badge licence from $5k/yr),
-  MCP Hardening Sprint from **$8k** (band $8–15k). [ENTERPRISE.md](ENTERPRISE.md)
+- **A paid hardening sprint is bespoke.** The only public cost marker is the
+  "from" entry band on the [offer ladder](enterprise.html#ladder) — MCP
+  Hardening Sprint from **$8k** (band $8–15k). [ENTERPRISE.md](ENTERPRISE.md)
   states published list prices are not set: each engagement is quoted after a
   short scoping conversation, and "from $" is an entry marker, **not a
   quotation**. QAT itself has **no formal independent audit yet** ([FAQ](FAQ.md)).
