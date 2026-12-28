@@ -131,26 +131,15 @@ NOCA reports 90.8% mean partial credit on OSWorld 1.0 (360 tasks), 44.4% full / 
 
 ---
 
-## 6. How to earn attention organically (without spam)
+## 6. Engagement principles
 
-The lab researchers and security teams who matter do not respond to @-mentions or hype; they respond to **artifacts that engage their actual problems**. The release playbook should therefore be:
+QAT is independent research, not a lab outreach campaign. The defensible way to engage with this work is technical:
 
-1. **Publish the technical report and raw evidence first** (v3.0.0 report, raw kernel logs, reproduction kit, fail-closed limits). Link them in every post.
-2. **Publish this frontier memo as a serious reading of their work**, with accurate citations and explicit "we are not affiliated" language. Ask a precise question: *what would it take for a proof-of-effect receipt to be accepted as evidence in your containment or evaluation stack?*
-3. **Ship interoperability before asking for attention.** A working WAG-aware binding, an in-toto predicate, an OpenTelemetry span correlation, or an evidence adapter for a computer-use harness is more persuasive than a thread.
-4. **Invite falsification, not applause.** The call to action is: "Try to forge a receipt, break the gate, or make the verifier disagree. Here are the exact commands." This is the norm the labs themselves use in red-team and evaluation work.
-5. **Never tag individuals or labs with implied endorsement.** Reference published work in a footnote or paragraph; do not @-mention researchers, do not mass-post, do not ask for upvotes or stars. One well-argued essay and one reproducible artifact beat a hundred engineered mentions.
-6. **Measure responses honestly.** Track GitHub stars, clones, referrers, issues and independent reproductions from available analytics; do not fabricate traction or report attention as validation.
-
-Suggested public framing for the v3.0.0 release thread (280 chars per post, link only to canonical sources):
-
-> Frontier labs now agree: contain at the environment layer, not just the prompt. Anthropic's containment post, OpenAI's monitoring work and NVIDIA's NOCA all point at the same missing proof: what boundary was actually active, and what effect actually happened? QAT v3.0.0 ships signed kernel evidence, EAT/CWT binding, Bulletproofs ZK predicates and an independent Python repro kit. Research preview; not audited. https://yousofalali.github.io/qat/papers/qat-ati-2027.html
-
-And the follow-up invitation:
-
-> If you work on agent containment, workload identity or attestation: QAT is built to be falsified. Forge a receipt, break the verifier, or make the Python, Rust and WASM implementations disagree. Commands and limits: https://github.com/Yousofalali/qat/releases/tag/v3.0.0
-
-No @-mentions, no "Anthropic/OpenAI/NVIDIA approve", no implication that they use or endorse QAT.
+1. **Publish the report and raw evidence first** — v3.0.0 report, kernel logs, reproduction kit and fail-closed limits. Claims should be independently checkable before anyone is asked to trust them.
+2. **Cite primary work accurately** and state clearly that QAT is not affiliated with, endorsed by or speaking for Anthropic, OpenAI or NVIDIA.
+3. **Ship interoperability before asking for adoption.** A working WAG-aware binding, an in-toto predicate, an OpenTelemetry correlation or an evidence adapter for a computer-use harness is more useful than a promotional thread.
+4. **Invite falsification.** Ask reviewers to forge a receipt, break the gate or make verifier implementations disagree, with exact commands and published limits.
+5. **No implied endorsement, spam or fabricated traction.** Do not mass-post, @-mention researchers for attention or treat stars/clones as validation. Report only what is measured.
 
 ---
 
@@ -160,7 +149,7 @@ No @-mentions, no "Anthropic/OpenAI/NVIDIA approve", no implication that they us
 2. **Publish this memo and the technical report**, with links from README, llms.txt, sitemap and the launch thread.
 3. **Close the credibility blockers:** public package distribution, external timestamp/transparency anchoring, SLSA build provenance for artifacts, third-party reproduction invitation.
 4. **Build the bridges that turn QAT into an evidence plane rather than a competing silo:** WAG-aware binding, in-toto predicate export, OpenTelemetry span correlation, typed computer-use evidence adapter.
-5. **Then** pitch the specific open question: can this receipt format be accepted by a containment/attestation/evaluation stack without trusting the operator? That is the organic path to lab engineers discovering the work.
+5. **Then** test the specific open question with real implementers and evaluators: can this receipt format be accepted by a containment, attestation or evaluation stack without trusting the operator?
 
 ---
 

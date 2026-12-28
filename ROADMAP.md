@@ -159,6 +159,5 @@ Security reports skip the public roadmap and follow [SECURITY.md](SECURITY.md).
 - [docs/FRONTIER_STACK.md](docs/FRONTIER_STACK.md)
 - [docs/COMPETITIVE_LANDSCAPE.md](docs/COMPETITIVE_LANDSCAPE.md)
 - [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md) — what Anthropic, OpenAI and NVIDIA are converging on, the vocabulary QAT should own, and the gaps still open
-- [docs/REDDIT_FIELD_INTEL_2026.md](docs/REDDIT_FIELD_INTEL_2026.md) — qualitative practitioner signals and explicit limits, product opportunities, MVP and design-partner questions
 - [GOVERNANCE.md](GOVERNANCE.md)
 - [docs/papers.html](docs/papers.html)
