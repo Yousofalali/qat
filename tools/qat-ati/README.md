@@ -18,6 +18,22 @@ node test2.mjs    # proof-carrying traces, quorum, self-healing loop, MCP scanne
 | `src/mcp-scanner.mjs` | Drop-in toxic MCP scanner: flags dangerous tools, injection sinks, missing allowlists; emits a QAT policy | test2.mjs |
 | `src/hwroot.mjs` | Hardware-rooted identity: binds identity to live TPM 2.0 device info + PCR bank values, signed and offline-verifiable (Windows) | test2.mjs |
 | `spec/wire-format-v3.md` | `qat-ati.receipt/2` wire format proposal with 8 mandatory test vectors | — |
+| `src/gate.mjs` | QAT Gate: scanner → intent → confined Aegis execution → offline verify → transparency; every decision logged | test3.mjs |
+| `src/channelguard.mjs` | Every output channel default-QUARANTINE; injection/exfil/stego scans; confused-deputy grants; constant-time equality; timing outliers | test5.mjs |
+| `src/selftrap.mjs` | Recursive self-improvement trap: quorum, epoch, cooldown, monotonic version, verifier-hash pinning | test5.mjs |
+| `src/underwrite.mjs` | Autonomous-AI insurance underwriting engine: deterministic scoring → tiers A–E + sealed evidence pack (no coverage determination) | test6.mjs |
+| `src/seal.mjs` | Sijill Seal: the HTTPS lock icon for the agentic web (Ed25519 + optional ML-DSA-65, offline-verifiable, revocation-aware) | test7.mjs |
+| `src/mcp-proxy.mjs` | HTTP/MCP middleware: seals on every tool result, verifies inbound `X-QAT-Sijill-Seal` | test7.mjs |
+| `src/computepassport.mjs` | Sovereign AI Compute Passport: jurisdiction/residency/export posture + hardware root + build digests + framework claims + selective disclosure | test7.mjs |
+| `spec/sijill-seal-http-mcp.md` | Sijill Seal over HTTP and MCP — draft standard v0.1 | — |
+
+## One-command demos
+
+```powershell
+node src/gate-demo.mjs          # live QAT block: shell tool refused, out-of-policy write blocked with receipts
+node src/underwrite-demo.mjs    # clean corpus tier A vs breachy corpus tier E
+node src/escrow-demo.mjs        # 8 escrow vectors replayed
+```
 
 ## Honest status
 
