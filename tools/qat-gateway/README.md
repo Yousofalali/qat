@@ -20,6 +20,16 @@ failure, it writes `anchored: false` with an explicit reason; `anchored: true`
 only after real offline token verification. A live DigiCert token captured this
 way is committed as a fixture in `crates/qat-cli/tests/fixtures/tsa-live-digicert-20261228/`.
 
+`tests/test_mcp_proxy_integration.py` proves a real stdio MCP path end to end:
+it runs `qat proxy --auto-scope` in front of `mcp_fixture_server.py` (a tiny
+local MCP server), sends `initialize`, `tools/list`, an allowed `read_file`
+call, a blocked `delete_file` call, and a path-escape `read_file` attempt.
+The allowed call returns the fixture file content through the real child
+server; both blocked calls receive JSON-RPC `-32001` before reaching the child;
+`qat proof verify` validates the signed session proof. This proves the MCP
+stdio policy-gate path and signed ledger, not approval-evidence dispatch inside
+the proxy (the approval bridge remains a separate Aegis path).
+
 ```powershell
 python tools\qat-gateway\approval_dispatch.py `
   --qat-bin .\target\debug\qat.exe `
@@ -39,6 +49,6 @@ Properties:
 - Post-seal timestamping is optional and separate; unanchored receipts remain valid-but-unanchored, and the narrow verifier still lacks revocation, general RFC 5280 validation and independent clock/transparency-witness semantics.
 
 Tests: `python -m unittest discover -s tools\qat-gateway\tests -v`
-(15 tests: 4 approval dispatch + 6 remote-effect binding + 5 post-seal
-timestamp tests covering honest unanchored states, network/verification
-failures, pinned-root requirement, and successful verification).
+(16 tests: 4 approval dispatch + 6 remote-effect binding + 5 post-seal
+timestamp + 1 real stdio MCP proxy integration test; the compiled `qat`
+binary is required for the MCP test and is auto-skipped when absent).
