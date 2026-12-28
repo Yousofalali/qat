@@ -1,0 +1,6 @@
+# Python 3.12 reproduction environment (see README.md)
+cryptography==51.0.1
+cffi==2.1.1
+cbor2==6.3.0
+blake3==1.0.12
+pycparser==3.12
