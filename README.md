@@ -85,6 +85,13 @@ qat wrap              # optional: add signed default-deny scoping in front of th
 qat wrap --undo       # restore the backed-up configs if you change your mind
 ```
 
+`qat aegis verify` reports **UNPINNED** (self-consistent only) unless you pass `--public-key`.
+The maintainer's permanent Aegis ledger public key is published in
+[docs/AEGIS_SIGNING_KEY.md](docs/AEGIS_SIGNING_KEY.md) and [keys/aegis_public_key.json](keys/aegis_public_key.json);
+the pinned fixture [examples/aegis-pinned/allowed.aegis.json](examples/aegis-pinned/allowed.aegis.json)
+verifies against it. `qat aegis run` signs with that persistent key by default
+(override with `--key-dir`, or use `--ephemeral-key` for throwaway runs).
+
 The installers verify downloads against release checksums. These pinned v3.0.0 scripts are shown here; read [install.sh](install.sh) or [install.ps1](install.ps1) first if you prefer, or take an archive and `SHA256SUMS.txt` directly from the [v3.0.0 release](https://github.com/Yousofalali/qat/releases/tag/v3.0.0). Manual installs and platform requirements: [docs/INSTALL.md](docs/INSTALL.md). Full walkthrough: [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
 <p align="center">

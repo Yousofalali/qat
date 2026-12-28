@@ -69,6 +69,9 @@ pub struct RunRequest {
     pub actor: String,
     /// QAT home for the ledger and default outputs.
     pub home: Option<PathBuf>,
+    /// Optional persistent signing-key directory (`<dir>/ledger.ed25519` is
+    /// created on first use). `None` keeps the fresh ephemeral in-memory key.
+    pub signing_key_dir: Option<PathBuf>,
     /// Explicit proof path. Defaults to `<output_dir>/<id>.qat-proof`.
     pub proof_out: Option<PathBuf>,
     /// Explicit bundle path. Defaults to `<output_dir>/<id>.aegis.json`.
@@ -96,6 +99,7 @@ impl RunRequest {
             timeout_ms: 30_000,
             actor: default_actor(),
             home: None,
+            signing_key_dir: None,
             proof_out: None,
             bundle_out: None,
             output_dir: None,
@@ -570,7 +574,10 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
     // which would leak an earlier run's previews to anyone given a new bundle.
     // The exported proof is self-contained; persistent cross-transaction
     // ledger segments and external witnesses are future work.
-    let ledger = Ledger::in_memory()?;
+    let ledger = match &request.signing_key_dir {
+        Some(key_dir) => Ledger::in_memory_with_key_dir(key_dir)?,
+        None => Ledger::in_memory()?,
+    };
     let effect_node_ids = record_effect_nodes(&ledger, &receipt, &receipt_id)?;
     let transaction_node =
         record_transaction_node(&ledger, &receipt, &receipt_id, &effect_node_ids)?;

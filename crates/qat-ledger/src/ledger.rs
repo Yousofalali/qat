@@ -192,6 +192,30 @@ impl Ledger {
         })
     }
 
+    /// Create an in-memory ledger that signs with the persistent Ed25519 key
+    /// stored in `key_dir/ledger.ed25519` (created on first use).
+    ///
+    /// The database is still in memory: no prior records are carried between
+    /// transactions. Only the signing identity persists, which lets separate
+    /// Aegis transactions be checked against one published public key without
+    /// re-exporting earlier ledger history.
+    pub fn in_memory_with_key_dir(key_dir: impl AsRef<Path>) -> Result<Ledger, LedgerError> {
+        let key_dir = key_dir.as_ref();
+        let (key, selected_key_path) = resolve_key(key_dir, None, false)?;
+        let mut conn = Connection::open_in_memory()?;
+        configure_connection(&conn, false)?;
+        init_schema(&mut conn)?;
+        let transaction = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        store::initialise_meta(&transaction, key.public_key_hex(), 0, "")?;
+        transaction.commit()?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+            key,
+            db_path: None,
+            key_path: Some(selected_key_path),
+        })
+    }
+
     /// Lowercase hex of the ledger's Ed25519 public key.
     pub fn public_key_hex(&self) -> String {
         self.key.public_key_hex().to_string()
