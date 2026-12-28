@@ -206,7 +206,7 @@
       "verifier_self_tests": 30,
       "ati_assertions": 392,
       "ati_adversarial_attacks": 192,
-      "note": "project-independent implementation, not a third-party audit"
+      "note": "separate-language implementation maintained by the same project, not a third-party audit"
     },
     "technical_report": "https://yousofalali.github.io/qat/papers/qat-ati-2027.html",
     "paper_doi": null,
