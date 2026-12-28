@@ -269,3 +269,18 @@ cd python && uv run python -m qat_bench verify ../bench/results/qat-bench-v0/rep
 Read the raw artifacts before believing a summary: [repro/RESULTS.md](../repro/RESULTS.md), [bench/proofbench/RESULTS.json](../bench/proofbench/RESULTS.json), [docs/release-evidence/linux-sandbox-5a4f039/](release-evidence/linux-sandbox-5a4f039/), and [docs/status.json](status.json). If a command fails on your host, that is data: report OS, kernel, commit, exact command, and output.
 
 If you can make a forged or mutated receipt verify, escape a confined child, bypass the gate while benign controls still pass, make two verifier implementations disagree on a clean fixture, or get a range proof accepted outside its statement, open an issue with exact bytes, command, and observed versus expected result. That is the strongest contribution to this project. Passing tests here is not a proof of security; it is the current evidence boundary.
+
+## 8. Policy adequacy, value constraints, and surviving mutants (reviewer addition)
+
+Public reviewer **u/Internal-Spread3467** (2026-12-28) sharpened the intent gap into two separate problems: binding a human-approved spec, and the spec being too weak to constrain the change that matters. A path-only rule can accept `timeout=30 → 300` because the file path is allowed and the edit fits the byte budget; the verdict is cryptographically sound and semantically vacuous for that intent.
+
+Current `qat-aegis.policy/1` scope (verified against `docs/AEGIS.md` §4 and `crates/qat-aegis/src/policy.rs`): path allow/deny globs, delete permission, aggregate changed-file and changed-byte ceilings, workspace size/copy exclusions, child-process creation, and commit-on-success/timeout conditions. **It does not parse file contents or enforce field-value ranges.** Presence of opt-in preview bytes is not a policy predicate. Aegis's rollback/diff evidence applies to the local regular-file trial copy; it does not exist for egress such as a sent email or remote API write.
+
+The reviewer proposed measuring policy adequacy by mutation testing: take an admissible change, mutate it, and re-run the policy; a receipt could carry the surviving-mutant report alongside the verdict. This is not shipped. It is a useful falsifiable direction:
+
+1. Define typed action mutants for a bounded task (path-only, field rename, numeric value outside intended range, recipient swap, amount/ceiling change, deletion, encoding variant).
+2. Report `killed / total` and list **surviving mutants** with the policy snapshot digest; never present mutants as a proof of intent.
+3. Treat the 17/17 receipt-tamper checks as integrity/parity evidence only; they say nothing about whether a policy constrains the semantic change. Policy adequacy is a separate axis.
+4. For files, a rule that provably catches the relevant mutants can block before commit. For egress, no trial copy exists; layers outside the model must do more work: exact-call approval, capability-scoped egress credentials, recipient/amount ceilings, provider-side limits, idempotency, independent read-back, and compensating actions. None proves meaning.
+
+**Reviewer acknowledgment.** Thanks to u/Resident-Log-4754 (signed scope vs intended action; plain-language bound approval view), u/nuyioff/Toi (seven failure-mode conformance cases), and u/Internal-Spread3467 (vacuous conformance, surviving mutants, egress-first). Their public critiques improved these drafts; acknowledgment is not an endorsement.

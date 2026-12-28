@@ -102,6 +102,15 @@ Every preimage is `ASCII(domain) || 0x0A || JCS(value)` and every JSON digest fi
 
 Per-class policy (tighter caps win): `read_only` ≤3600 s policy preauth allowed; `local_reversible` ≤600 s policy preauth or WebAuthn UV; `external_visible` ≤300 s WebAuthn UV or COSE; `financial_transfer` ≤180 s WebAuthn UV or COSE plus exact typed recipient/amount/limits, target-state digest, and single use; `destructive`/`privilege_change` ≤120 s WebAuthn UV or COSE, target-state digest, single use, and optional two-approver quorum. Longer TTL or wrong ceremony fails `APPROVER_NOT_AUTHORIZED`/`POLICY_SCOPE_INVALID`.
 
+### 5.1 Human-checkable approval view (public-review addition)
+
+Exact digest equality is not comprehension. Following a proposal by public reviewer **u/Resident-Log-4754** (2026-12-28), the approval presentation has a separate human-factors layer:
+
+- The gate renders the approval view deterministically from the same canonical envelope `E` and normalized arguments it asks the human to approve. The **model does not write this restatement**; renderer/template version is pinned, and `view_digest` commits to the canonical view input.
+- The view spells out in plain language: the exact action; recipient/target identity; amount or ceiling; side-effect class; expected postcondition; expiry; and material non-goals / what will not change. Where a scope would allow a wider set than the specific intent (for example a domain versus one person), the view must say so explicitly.
+- The approval statement covers `view_digest`; the UI shows a short digest/fingerprint prefix so a substituted screen or payload mismatch is at least detectable. A model-written summary is not an approval artifact (conformance cases C12 in the remote-effect draft and TV-04/approval-summary tests here).
+- Limits: this gives a human a fair chance to catch a signed-but-wrong action before dispatch. It does **not** prove semantic understanding or attention; approval fatigue and malicious/compromised UI remain open risks. It remains a design requirement, not implemented UI behavior.
+
 ## 6. Binding flow
 
 1. **Intent recorded before approval.** The gate intercepts the proposed call, normalizes the real arguments, and writes a signed append-only intent record `qat-exact-call.intent/1` (`intent_id`, `gate_id`, caller, tool, operation, `arguments_digest`, `target_state_digest`, `recorded_at`, `gate_key_fingerprint`) before asking for approval or dispatching. `intent_record_digest = H("qat-exact-call.intent/v1", JCS(body))`; `gate_signature` is an Ed25519 signature by the pinned gate key over `ASCII("qat-exact-call.intent-assertion/v1") || 0x0A || raw32(intent_record_digest)`. The record is evidence of prior intent, not authority; model prose is not signed as authority.
