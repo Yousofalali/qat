@@ -87,6 +87,11 @@ qat wrap --undo       # restore the backed-up configs if you change your mind
 
 The installers verify downloads against release checksums. These pinned v3.0.0 scripts are shown here; read [install.sh](install.sh) or [install.ps1](install.ps1) first if you prefer, or take an archive and `SHA256SUMS.txt` directly from the [v3.0.0 release](https://github.com/Yousofalali/qat/releases/tag/v3.0.0). Manual installs and platform requirements: [docs/INSTALL.md](docs/INSTALL.md). Full walkthrough: [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
+<p align="center">
+  <a href="docs/aegis.html"><img src="docs/assets/aegis/aegis-tour.gif" width="760" alt="QAT Aegis Proof Theatre: run a bounded trial, inspect the effect timeline, reject a tampered twin, and try the forgery lab" /></a>
+  <br/><sub><strong>Live Proof Theatre</strong> — replay the evidence in your browser and try to forge it. No install, nothing uploaded.</sub>
+</p>
+
 ## v3.0.0 — the ATI evidence upgrade
 
 v3.0.0 turns the ATI prototypes and core gaps into tested, signed, offline-verifiable evidence. It is a **research preview, not an audit or production boundary**. Full report: [QAT ATI 2027](docs/papers/qat-ati-2027.html) · [PDF](docs/papers/qat-ati-2027.pdf) · [source + BibTeX](docs/papers.html).
