@@ -38,15 +38,25 @@ class DpopReplayCache:
         self._lock = threading.Lock()
         self._seen: dict[str, int] = {}
 
-    def consume(self, jti: str, *, now: int, window: int) -> bool:
-        """Record jti. Return True the first time, False on a replay within the window."""
+    def consume(self, jti: str, *, now: int, window: int | None = None, retain_until: int | None = None) -> bool:
+        """Record jti. Return True the first time, False on a replay.
+
+        `retain_until` is an absolute retention boundary (exclusive end): the
+        entry is kept while `now < retain_until`. If only `window` is given,
+        `retain_until = now + window + 1` so the entry survives the full
+        inclusive window it was recorded for.
+        """
+        if retain_until is None:
+            if window is None:
+                raise ValueError("consume requires window or retain_until")
+            retain_until = now + max(0, int(window)) + 1
         with self._lock:
             expired = [key for key, expiry in self._seen.items() if expiry <= now]
             for key in expired:
                 del self._seen[key]
             if jti in self._seen:
                 return False
-            self._seen[jti] = now + max(0, int(window))
+            self._seen[jti] = int(retain_until)
             return True
 
     def __len__(self) -> int:
@@ -199,7 +209,10 @@ def verify_dpop_request(
     elif "jsonrpc_sha256" in payload:
         raise DpopError("dpop.jsonrpc", "proof carries jsonrpc_sha256 but no parsed JSON-RPC request was supplied for recomputation")
 
-    if not replay_cache.consume(jti, now=now, window=max_skew):
+    # A proof with iat ahead of the server clock stays acceptable until
+    # now == iat + max_skew (inclusive). Retain the jti through that instant
+    # (+1 so the exclusive purge boundary is after the last valid moment).
+    if not replay_cache.consume(jti, now=now, retain_until=iat + max_skew + 1):
         raise DpopError("dpop.replay", "proof jti was already used within the acceptance window")
 
     record: dict[str, Any] = {

@@ -113,21 +113,25 @@ def _fold(value: str, case_insensitive: bool) -> str:
 
 
 def _segment_matches(pattern: str, text: str) -> bool:
-    n, m = len(pattern), len(text)
+    # The Rust matcher operates on UTF-8 bytes, so `?` counts one byte, not
+    # one Unicode code point (e.g. `é` needs `??`).
+    p = pattern.encode("utf-8")
+    t = text.encode("utf-8")
+    n, m = len(p), len(t)
     dp = [[False] * (m + 1) for _ in range(n + 1)]
     dp[0][0] = True
     for i in range(1, n + 1):
-        if pattern[i - 1] == "*":
+        if p[i - 1] == 0x2A:  # '*'
             dp[i][0] = dp[i - 1][0]
     for i in range(1, n + 1):
         for j in range(1, m + 1):
-            ch = pattern[i - 1]
-            if ch == "*":
+            ch = p[i - 1]
+            if ch == 0x2A:  # '*'
                 dp[i][j] = dp[i - 1][j] or dp[i][j - 1]
-            elif ch == "?":
+            elif ch == 0x3F:  # '?'
                 dp[i][j] = dp[i - 1][j - 1]
             else:
-                dp[i][j] = ch == text[j - 1] and dp[i - 1][j - 1]
+                dp[i][j] = ch == t[j - 1] and dp[i - 1][j - 1]
     return dp[n][m]
 
 

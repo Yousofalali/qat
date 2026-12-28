@@ -222,6 +222,29 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1)
             self.assertFalse(json.loads(proc.stdout)["valid"])
 
+    def test_completeness_requires_valid_scope_and_no_errors(self):
+        # baseline closed run with a declared scope is complete
+        self.assertTrue(self.verify()["complete_within_declared_scope"])
+        # no coverage declaration at all -> never complete
+        self.assertFalse(self.verify(coverage=None)["complete_within_declared_scope"])
+        # duplicate terminal error -> not complete even though seq/terminals look closed
+        dup_terms = terminals() + [dict(terminals()[0])]
+        report = self.verify(terminals=dup_terms)
+        self.assertIn("coverage.duplicate_terminal", codes(report))
+        self.assertFalse(report["complete_within_declared_scope"])
+        # missing target-side record is contradictory evidence -> not complete
+        report = self.verify(target_records=[{"action_id": "act-1"}])
+        self.assertIn("coverage.target_record_missing", codes(report))
+        self.assertFalse(report["complete_within_declared_scope"])
+        # extra target-side effect / terminal mismatch -> not complete
+        report = self.verify(target_records=[{"action_id": "act-1"}, {"action_id": "act-2"}, {"action_id": "act-999"}])
+        self.assertIn("coverage.unrecorded_target_effect", codes(report))
+        self.assertFalse(report["complete_within_declared_scope"])
+        # honest non-claiming run on a declared partial scope is complete within that scope
+        honest = self.verify(coverage=coverage(claimed_complete=False, surfaces_unobserved=["network"]))
+        self.assertTrue(honest["valid"])
+        self.assertTrue(honest["complete_within_declared_scope"])
+
 
 if __name__ == "__main__":
     unittest.main()

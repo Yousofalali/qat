@@ -255,6 +255,21 @@ class DpopBodyTests(unittest.TestCase):
         record = self.verify(proof)
         self.assertEqual(record["jti"], "dpop-jti-00000001")
 
+    def test_future_iat_jti_is_retained_for_the_whole_validity_window(self):
+        # Proof issued 300s ahead of the server clock is valid at NOW and stays
+        # valid (same iat, |now-iat| <= 300) through NOW+600. The replay entry
+        # must not expire early just because first use was before iat.
+        proof = make_dpop(iat=NOW + 300, jti="dpop-jti-future-0001")
+        self.verify(proof)
+        for later in (NOW + 1, NOW + 300, NOW + 600):
+            with self.assertRaises(DpopError) as ctx:
+                self.verify(proof, now=later)
+            self.assertEqual(ctx.exception.code, "dpop.replay", f"at now={later}: {ctx.exception}")
+        # One second past the inclusive window the iat check itself rejects it.
+        with self.assertRaises(DpopError) as ctx:
+            self.verify(proof, now=NOW + 601)
+        self.assertEqual(ctx.exception.code, "dpop.iat")
+
     def test_malformed_proof_is_rejected(self):
         self.assertCode("dpop.proof", "not-a-jws")
         self.assertCode("dpop.proof", "a.b")

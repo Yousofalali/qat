@@ -27,6 +27,7 @@ use crumpet::win_dynamic::TbsDyn;
 use rsa::pkcs1v15::{Signature as RsaSignature, VerifyingKey};
 use rsa::pkcs8::DecodePublicKey;
 use rsa::signature::Verifier;
+use rsa::traits::PublicKeyParts;
 use rsa::RsaPublicKey;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -273,6 +274,16 @@ fn cmd_verify(attestation: &Path, input: &Path) -> Result<(), Box<dyn Error>> {
         return Err("input bytes do not match attestation digest/size".into());
     }
     let rsa_pub = RsaPublicKey::from_public_key_pem(&record.child_public_pem)?;
+    // Never echo an unvalidated signer fingerprint: derive it from the key that
+    // actually verifies the signature and require the record to match.
+    let modulus_sha256 = sha256_hex(&rsa_pub.n().to_bytes_be());
+    if record.child_modulus_sha256 != modulus_sha256 {
+        return Err(format!(
+            "recorded child_modulus_sha256 does not match the embedded public key (recorded {}, computed {})",
+            record.child_modulus_sha256, modulus_sha256
+        )
+        .into());
+    }
     let verifying = VerifyingKey::<Sha256>::new(rsa_pub);
     let sig_bytes = B64.decode(&record.signature_b64)?;
     let sig = RsaSignature::try_from(sig_bytes.as_slice())?;
@@ -285,7 +296,7 @@ fn cmd_verify(attestation: &Path, input: &Path) -> Result<(), Box<dyn Error>> {
             "schema": record.schema,
             "input_sha256": record.input_sha256,
             "signature_algorithm": record.signature_algorithm,
-            "child_modulus_sha256": record.child_modulus_sha256,
+            "child_modulus_sha256": modulus_sha256,
             "ek_cert_sha256": record.ek_cert_sha256,
             "limits": record.limits
         })

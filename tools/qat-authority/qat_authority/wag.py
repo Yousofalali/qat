@@ -127,8 +127,7 @@ def validate_wag_assertion(
 
     # WAG assertions are bearer credentials: the gate makes the jti single-use
     # within the assertion's remaining validity window.
-    window = max(1, exp - now)
-    if not replay_cache.consume(f"wag:{iss}\n{jti}", now=now, window=window):
+    if not replay_cache.consume(f"wag:{iss}\n{jti}", now=now, retain_until=exp):
         raise WagError("wag.replay", "assertion jti was already used")
 
     record: dict[str, Any] = {
