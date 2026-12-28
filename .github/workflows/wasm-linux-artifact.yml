@@ -20,7 +20,7 @@ jobs:
           targets: wasm32-wasip1
       - name: Rebuild verifier wasm on Linux
         run: |
-          QAT_RUST_TOOLCHAIN=1.100.1 bash scripts/build_verify_wasm.sh --install
+          QAT_RUST_TOOLCHAIN=1.100.1 bash scripts/build_verify_wasm.sh
           sha256sum docs/wasm/qat_verify.wasm
           wc -c docs/wasm/qat_verify.wasm
       - name: Upload Linux-built verifier wasm
@@ -29,3 +29,4 @@ jobs:
           name: qat-verify-wasm-linux
           path: docs/wasm/qat_verify.wasm
           if-no-files-found: error
+
