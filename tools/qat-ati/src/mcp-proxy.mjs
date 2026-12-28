@@ -11,7 +11,7 @@ export function createMCPProxy({ manifest, gate, signer, allowedTools, requireSe
   const toolMap = Object.fromEntries((manifest.tools || []).map((t) => [t.name || t.id, t]));
   async function handleMessage(msg) {
     if (msg.method === 'initialize') {
-      return { jsonrpc: '2.0', id: msg.id, result: { protocolVersion: '2025-06-18', capabilities: { tools: { seal: true, gate: true } }, serverInfo: { name: 'qat-mcp-proxy', version: '0.1.0' } } };
+      return { jsonrpc: '2.0', id: msg.id, result: { protocolVersion: '2025-06-18', capabilities: { tools: { seal: true, gate: true } }, serverInfo: { name: 'qat-mcp-proxy', version: '0.1.0' }, seal_public_key_pem: signer.publicPem || null } };
     }
     if (msg.method === 'tools/list') {
       const tools = (allowedTools || Object.keys(toolMap)).map((n) => toolMap[n]).filter(Boolean);

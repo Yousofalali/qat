@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const suites = ['test.mjs', 'test2.mjs', 'test3.mjs', 'test4.mjs', 'test5.mjs', 'test6.mjs', 'test7.mjs', 'test8.mjs', 'test9.mjs', 'test10.mjs', 'test11.mjs', 'attack-loop.mjs'];
+const suites = ['test.mjs', 'test2.mjs', 'test3.mjs', 'test4.mjs', 'test5.mjs', 'test6.mjs', 'test7.mjs', 'test8.mjs', 'test9.mjs', 'test10.mjs', 'test11.mjs', 'test12.mjs', 'attack-loop.mjs'];
 const rows = [];
 let total = 0;
 let failures = 0;
