@@ -65,6 +65,9 @@ pub enum AuthKindArg {
     /// Agent Passport artifact digest.
     #[value(name = "agent-passport")]
     AgentPassport,
+    /// Digest of an experimental local QAT approval-evidence record. Hash binding only; the gateway validates it before dispatch.
+    #[value(name = "approval-evidence")]
+    ApprovalEvidence,
 }
 
 impl AuthKindArg {
@@ -73,6 +76,7 @@ impl AuthKindArg {
         match self {
             AuthKindArg::WagToken => "wag-token",
             AuthKindArg::AgentPassport => "agent-passport",
+            AuthKindArg::ApprovalEvidence => "approval-evidence",
         }
     }
 }

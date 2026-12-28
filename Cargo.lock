@@ -2309,8 +2309,10 @@ dependencies = [
 name = "qat-approval"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "ed25519-dalek",
  "hex",
+ "p256",
  "rand 0.8.8",
  "serde",
  "serde_json",
@@ -2360,6 +2362,7 @@ dependencies = [
  "ed25519-dalek",
  "hex",
  "qat-aegis",
+ "qat-approval",
  "qat-brain",
  "qat-core",
  "qat-exec",
@@ -2367,14 +2370,18 @@ dependencies = [
  "qat-immunity",
  "qat-provenance",
  "qat-quorum",
+ "qat-witness",
  "rand 0.8.8",
+ "rcgen",
  "reqwest",
+ "ring",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
  "tokio",
  "uuid",
+ "x509-parser",
 ]
 
 [[package]]

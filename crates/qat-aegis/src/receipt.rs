@@ -25,7 +25,7 @@ pub const AUTHORIZATION_BINDING_SCHEMA: &str = "qat-aegis.authorization-binding/
 pub const CONFINEMENT_REPORT_SCHEMA: &str = "qat.sandbox.report/1";
 
 /// Authorization artifact kinds accepted by [`AuthorizationBinding`].
-const AUTHORIZATION_KINDS: [&str; 2] = ["wag-token", "agent-passport"];
+const AUTHORIZATION_KINDS: [&str; 3] = ["wag-token", "agent-passport", "approval-evidence"];
 /// Digest algorithm recorded by [`AuthorizationBinding`].
 const AUTHORIZATION_DIGEST_ALGORITHM: &str = "sha-256";
 /// Maximum length (in characters) of the optional `action_id` / `issuer` text.
@@ -34,8 +34,8 @@ const MAX_AUTHORIZATION_TEXT_CHARS: usize = 256;
 /// Optional cryptographic binding from a receipt to the authorization artifact
 /// that was used for the action.
 ///
-/// The binding commits to the **SHA-256 digest** of a WAG token or Agent
-/// Passport artifact and never stores the raw artifact. It is signed as part of
+/// The binding commits to the **SHA-256 digest** of a WAG token, Agent
+/// Passport, or locally produced QAT approval-evidence record and never stores the raw artifact. It is signed as part of
 /// the receipt (content id, transaction node and ledger proof). It is a hash
 /// binding only: Aegis does not validate token or passport signatures, expiry,
 /// issuer, audience or proof-of-possession, and it does not prove that the
@@ -44,7 +44,7 @@ const MAX_AUTHORIZATION_TEXT_CHARS: usize = 256;
 pub struct AuthorizationBinding {
     /// Must be [`AUTHORIZATION_BINDING_SCHEMA`].
     pub schema: String,
-    /// `wag-token` or `agent-passport` (exact lowercase).
+    /// `wag-token`, `agent-passport`, or `approval-evidence` (exact lowercase).
     pub kind: String,
     /// Must be `sha-256`.
     pub algorithm: String,

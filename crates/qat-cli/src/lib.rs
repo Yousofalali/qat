@@ -21,6 +21,8 @@ use serde_json::{json, Value};
 
 pub mod aegis;
 pub mod aegis_hud;
+pub mod anchor;
+pub mod approval;
 pub mod attestation;
 pub mod capsule;
 pub mod controls;
@@ -264,6 +266,23 @@ pub enum Commands {
     /// observed and signed.
     #[command(visible_alias = "box", after_help = aegis::AEGIS_ABOUT)]
     Aegis(aegis::AegisArgs),
+    /// Experimental local exact-call approval binding: request, sign, verify and durably consume.
+    ///
+    /// This wires the qat-approval prototype into the CLI for local flows:
+    /// strict raw tool arguments -> canonical action envelope + approval
+    /// digest -> Ed25519 ticket over a challenge nonce -> mandatory comparison
+    /// of the supplied payload and target state -> durable single-use
+    /// consumption. `webauthn-verify` checks pinned-key ES256/EdDSA assertions;
+    /// `registry-verify` enforces a local credential-registry role/scope policy,
+    /// envelope expiry and durable single-use consumption. This is not the
+    /// final qat-exact-call wire profile: incomplete browser registration /
+    /// attestation ceremony, no RFC 8785 JCS, no live remote target observation
+    /// and no distributed registry. A separate experimental gateway wrapper and
+    /// Aegis `approval-evidence` hash binding exist, but a signature never
+    /// proves human intent or comprehension.
+    Approve(approval::ApproveArgs),
+    /// Experimental offline anchoring: deterministic RFC 6962 checkpoints, inclusion/consistency proofs, and a narrow RFC 3161 timestamp-token profile.
+    Anchor(anchor::AnchorArgs),
     /// Live terminal readiness dashboard for the Aegis evidence room.
     ///
     /// Each frame re-runs real local checks: the allowed and blocked demo
@@ -1971,6 +1990,8 @@ pub fn run(cli: Cli) -> Result<()> {
         },
         Some(Commands::Exec(args)) => exec::run_exec(&args),
         Some(Commands::Aegis(args)) => aegis::run_aegis(args),
+        Some(Commands::Approve(args)) => approval::run_approve(args),
+        Some(Commands::Anchor(args)) => anchor::run_anchor(&args),
         Some(Commands::AegisHud(args)) => aegis_hud::run_hud(args),
         Some(Commands::Provenance(args)) => provenance::run_provenance(&args),
     }

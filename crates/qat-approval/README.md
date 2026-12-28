@@ -1,18 +1,24 @@
 # qat-approval — experimental approval digest / ticket binding primitive
 
-> ## STATUS: EXPERIMENTAL PRIMITIVE — NOT SHIPPED, NOT THE v3.1 WIRE PROFILE
+> ## STATUS: EXPERIMENTAL PROTOTYPE — NOT SHIPPED, NOT THE v3.1 WIRE PROFILE
 >
-> - **Not shipped.** Not wired into the QAT CLI, gateway, policy engine, ledger,
->   release receipts, or verifier, and **not part of v3.0.0**. Package version
->   `0.1.0`, `publish = false`.
+> - **Not shipped / still experimental.** An experimental local `qat approve`
+>   CLI wrapper (2026-12-28) exposes request/sign/verify plus narrow
+>   `webauthn-verify` and gated `registry-verify` routes, a durable on-disk
+>   `FileRegistry`, and local WebAuthn assertion and credential-registry
+>   prototypes. This crate is still not wired into the gateway, policy engine,
+>   ledger, release receipts, or verifier, and **is not part of v3.0.0**.
+>   Package version `0.1.0`, `publish = false`.
 > - **Not the v3.1 wire profile.** It is **not** the `qat-exact-call.*` profile
 >   drafted in `docs/EXACT_CALL_APPROVAL.md` (no RFC 8785 JCS, no typed
->   recipient/amount/target cross-checks, no WebAuthn/EAT ceremonies, no
->   approval view, no idempotency keys). Its `qat-approval.*` schemas and
->   binary encoding are its own. No conformance, audit, or production claim is
->   made.
+>   recipient/amount/target cross-checks, no browser WebAuthn registration/
+>   attestation ceremony or EAT, no approval view, no idempotency keys). Its
+>   `qat-approval.*` schemas and binary encoding are its own. No conformance,
+>   audit, or production claim is made.
 > - **What it does:** verifies **digests and Ed25519 tickets** over envelope
->   values and JSON inputs supplied by the caller.
+>   values and JSON inputs supplied by the caller. Separate experimental
+>   modules verify one pinned-key WebAuthn `webauthn.get` assertion (ES256 or
+>   EdDSA) and check a local unsigned credential/role/audience allowlist.
 > - **What it does NOT do:** it does **not** observe the target or its live
 >   state, does **not** see, canonicalize, or constrain the bytes actually
 >   dispatched, and does **not** check that `recipient` / `limits` /
@@ -22,9 +28,8 @@
 >   and dispatch different bytes, or sign an envelope whose `recipient` says
 >   Alice while `arguments_digest` commits to Mallory; this crate cannot
 >   detect either.
-> - **For a red-team round-1 review, treat the 79 green tests as prototype
->   tests for this narrow digest/ticket primitive only — not as draft validation
->   or v3.1 evidence.**
+> - **For review, treat the passing tests as prototype tests for these narrow
+>   building blocks only — not as draft validation or v3.1 evidence.**
 
 ## What this primitive covers
 
@@ -148,6 +153,22 @@ pub trait SingleUseRegistry {
     fn is_used(&self, single_use_id: &str) -> Result<bool, RegistryError>;
 }
 pub struct InMemoryRegistry { /* Mutex<BTreeSet<String>>, lost on restart */ }
+FileRegistry::open(dir) -> Result<FileRegistry, RegistryError>
+    // durable local markers; rejects symlink/junction/reparse components,
+    // canonicalizes and checks directory identity on every operation
+
+// Experimental WebAuthn + local credential registry (separate building blocks)
+pub struct WebAuthnAssertion { credential_id_b64url, client_data_json_b64url,
+                               authenticator_data_b64url, signature_b64url }
+pub struct WebAuthnExpectations<'a> { approval_digest, rp_id, origin,
+                                      credential_id, algorithm, public_key,
+                                      previous_sign_count, require_user_verification }
+verify_webauthn_assertion(&WebAuthnAssertion, &WebAuthnExpectations)
+    -> Result<VerifiedWebAuthnAssertion, WebAuthnError>
+pub struct CredentialRegistry { schema, credentials: Vec<CredentialEntry> } // unsigned JSON
+CredentialRegistry::from_json(&str) -> Result<CredentialRegistry, PolicyError>
+CredentialRegistry::authorize(&self, credential_id, &ApprovalContext)
+    -> Result<&CredentialEntry, PolicyError>
 
 // Constants
 ACTION_ENVELOPE_SCHEMA = "qat-approval.action-envelope/1"
@@ -298,6 +319,86 @@ The registry is consulted only after every stateless check passes, so forged,
 expired, or mismatched attempts cannot burn a legitimate approval. A claim
 that succeeds and then crashes **does** burn the approval by design.
 
+## Experimental WebAuthn, credential registry and durable local storage
+
+These pieces are local building blocks, not a browser relying-party server or
+an authenticated policy system.
+
+* **`webauthn` assertion verifier.** Verifies one pinned-key `webauthn.get`
+  assertion (ES256 DER or EdDSA), exact origin, RP ID hash, UP/UV flags, the
+  raw-digest challenge, and nonzero counter regression. The challenge is
+  `base64url_no_pad(raw32(approval_digest))`; it has no separate audience
+  field. `qat approve webauthn-verify` is a **non-gating** assertion check: it
+  does not consume a single-use id and takes the previous counter from the
+  caller.
+* **`credential_registry` is unsigned local policy metadata.** It pins
+  credential IDs, approver identities/roles, public keys/algorithms, exact
+  audience/RP-ID/origin/operation/side-effect allowlists, validity windows and
+  the last accepted counter. Anyone who can write the JSON can change policy.
+  It has no registration/attestation, revocation service, quorum, signature or
+  transparency log.
+* **Gated `qat approve registry-verify` route.**
+  * Uses the system clock (`now_unix()`); there is no caller `--now` override.
+    It enforces the envelope window via `ActionEnvelope::validate_at(now)`
+    before authorization or state changes.
+  * **Audience binding:** the CLI requires `--audience` to equal the signed
+    `envelope.server` field, and the credential's `allowed_audiences` must
+    contain that value. Because `server` is covered by `approval_digest`,
+    changing the audience/gate input cannot reuse a signature collected for
+    another signed server context. This reuses schema v1's `server` field as
+    the audience identifier instead of changing the signed envelope format.
+  * After all credential/role/scope/assertion checks pass, it claims the
+    envelope's `single_use_id` in `FileRegistry`. `sign_count == 0` is not
+    treated as replay protection.
+  * **`--registry-digest sha256:...`** optionally pins the SHA-256 of the
+    exact registry JSON file bytes. It is checked before parsing,
+    authorization, single-use consumption or updates. The digest must come
+    from a trusted out-of-band source; the registry itself remains unsigned.
+    With `--update-registry`, the post-update file bytes differ from the
+    pre-update pin and must be re-pinned after a controlled update.
+  * **`--update-registry`** acquires a cooperative `<registry>.lock` file
+    with `create_new` before reading the registry, serializes the full
+    read-verify-claim-write sequence across cooperating updaters, writes the
+    updated registry atomically (unique temp + `sync_all` + rename), and
+    removes the lock on success or error. Lock acquisition retries briefly
+    (2 s) and fails closed; a stale lock after a crash must be removed
+    manually only after confirming no updater is running. Non-cooperating
+    writers are not blocked and can still edit the registry.
+* **No-follow atomic artifact writes.** `write_pretty` writes JSON to a
+  uniquely named `create_new` temp file in the destination directory (Unix
+  mode `0600`), flushes and `sync_all`s it, then atomically renames it over
+  the destination. It rejects existing destinations that are symlinks/reparse
+  points, directories or non-regular files, and on Unix rejects existing
+  hardlinks with `nlink > 1`. On Windows, stable `std` (Rust 1.101) does not
+  expose `MetadataExt::number_of_links` (it is unstable under
+  `windows_by_handle`), so hardlink counts cannot be pre-checked without FFI;
+  the atomic rename still replaces the destination directory entry and does
+  not open or truncate the existing inode, leaving other hardlinks' bytes
+  untouched. Unix also fsyncs the parent directory after rename; Windows has
+  no portable std directory-fsync primitive, so directory-entry durability is
+  left to the filesystem.
+* **Hardened `FileRegistry`.**
+  * Rejects `..` components, resolves to an absolute path, walks and creates
+    each component safely, and rejects any existing component that is a
+    symlink/reparse point (Windows checks `FILE_ATTRIBUTE_REPARSE_POINT` in
+    addition to `FileType::is_symlink`). Unix directory components are created
+    `0700`; the final directory must not be group/other-writable.
+  * Canonicalizes the directory and checks its parent canonical path; records
+    directory identity (device/inode on Unix; creation time + file attributes
+    on Windows, since volume serial/file index are unstable in stable std) and
+    re-validates identity, linked components and canonical paths on every
+    `claim`, `is_used` and `claimed_count`. Claims use atomic `create_new`
+    markers (`0600` on Unix); write/flush/sync failures are propagated and on
+    Unix the directory is fsynced.
+  * **Residual limits:** validation and the subsequent open are separate
+    syscalls, so a privileged local writer racing between them can still
+    attempt a TOCTOU swap (the post-create stability check fails closed if it
+    observes the swap but cannot unwrite a marker). A copied, restored or
+    snapshot-rolled-back state directory restores prior claims. Ownership/ACL
+    checks are limited to Unix mode bits (no stable portable owner/ACL API);
+    Windows relies on parent directory ACLs. This is not a distributed or
+    cross-host single-use store.
+
 ## Error taxonomy (`ApprovalError`)
 
 | Variant | `code()` | Trigger |
@@ -397,10 +498,15 @@ cargo test -p qat-approval
 
 ## Limits and non-goals
 
-* **Not integrated, not v3.1 wire profile.** No CLI, gateway, receipt, ledger,
-  or verifier uses this crate; it is not part of v3.0.0; it does not implement
-  `docs/EXACT_CALL_APPROVAL.md` (`qat-exact-call.*`, JCS, typed
-  recipient/amount/target, view manifests, WebAuthn/EAT, idempotency).
+* **Experimental CLI wrapper only; not v3.1 wire profile.** The local
+  `qat approve` command uses this crate for request/sign/verify, required
+  raw-payload/target-state digest comparison before consumption in `verify`,
+  durable file-backed single-use claims, and separate WebAuthn/
+  credential-registry prototype routes. The gateway, ledger, signed release
+  receipts and strict verifier do not use it; it is not part of v3.0.0; it
+  does not implement `docs/EXACT_CALL_APPROVAL.md` (`qat-exact-call.*`, JCS,
+  typed recipient/amount/target, view manifests, browser WebAuthn/EAT
+  ceremonies, idempotency).
 * **Opaque digests, no live boundary.** Verification sees only the envelope
   and ticket. It never sees raw arguments, the target observation, policy
   state, or the dispatched bytes, and it does not cross-check `recipient`,
@@ -409,13 +515,28 @@ cargo test -p qat-approval
 * **No dispatch control.** Strict parsing rejects non-canonical input instead
   of normalizing it, but the gate must still dispatch exactly the canonical
   bytes it hashed. The crate cannot observe what is sent.
-* **In-memory single-use state only (prototype).** `InMemoryRegistry` is
-  process-local and lost on restart; replay across restarts/hosts needs a
-  durable `SingleUseRegistry` backend with atomic CAS. The registry key is the
-  caller-chosen `single_use_id` only (not `(single_use_id, approval_digest)`).
-* **No approver context.** Tickets carry no approver id, role, or audience; a
-  single pinned key is the only authority. No key management, revocation,
-  quorum, WebAuthn, or hardware-backed signing.
+* **Local single-use state, not rollback- or cross-host-resistant.**
+  `InMemoryRegistry` is process-local and lost on restart. `FileRegistry` is
+  durable across restarts on one protected local directory using atomic
+  `create_new` markers, symlink/reparse checks, canonical-path/identity
+  revalidation and error propagation. It cannot prevent snapshot/copy/restore
+  rollback, a local TOCTOU swap by a privileged writer, or cross-host
+  concurrent claims; the registry key is the caller-chosen `single_use_id`
+  only (not `(single_use_id, approval_digest)`). Keep state storage outside
+  an attacker's write/restore control.
+* **Ed25519 tickets have no approver context.** Tickets carry no approver id,
+  role, audience, or public key; the verifier pins one key. The separate
+  experimental `webauthn` + `credential_registry` path adds pinned ES256/EdDSA
+  credentials, role and audience/RP-ID/origin/operation/side-effect
+  allowlists, validity windows and optional counter persistence, but it is a
+  local unsigned policy JSON with no registration/attestation, revocation
+  service, audit, quorum, key management or hardware-backed signing.
+* **Unsigned registry, cooperative locking only.** `--registry-digest` is an
+  optional out-of-band exact-bytes pin, not a registry signature;
+  `<registry>.lock` excludes only cooperating updaters and can be left stale
+  by a crash; there is no transaction spanning the credential registry file
+  and the single-use marker directory (a crash after claim before counter
+  write burns the approval by design).
 * **No per-class policy.** `side_effect_class` is bound into the digest only;
   `Irreversible` still gets the same 24 h maximum TTL as `ReadOnly`, and
   `expected_postcondition` / `limits` are not evaluated.
@@ -441,7 +562,9 @@ crates/qat-approval/
   src/digest.rs         # Digest newtype, strict parsing/deserialization
   src/envelope.rs       # ActionEnvelope, SideEffectClass, digest helpers (+ raw JSON)
   src/ticket.rs         # ApprovalTicket sign/verify, nonce/key helpers
-  src/registry.rs       # SingleUseRegistry trait, InMemoryRegistry
+  src/registry.rs       # SingleUseRegistry trait, InMemoryRegistry, FileRegistry
+  src/credential_registry.rs # unsigned local approver credential/role policy prototype
+  src/webauthn.rs       # narrow ES256/EdDSA WebAuthn assertion verifier
   src/verify.rs         # verify_ticket, verify_and_consume, VerifiedApproval
   src/validate.rs       # field validators (identifier/id/nonce/text, NFC)
   src/error.rs          # ApprovalError taxonomy + stable codes

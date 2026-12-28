@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QAT Local WebAuthn RP (Experimental)</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">QAT-ATI · tools/qat-webauthn-rp</p>
+      <h1>Local WebAuthn RP</h1>
+      <p class="subtitle">Passkey registration ceremony → QAT credential registry → approval assertion</p>
+    </div>
+    <div class="badges">
+      <span class="badge danger">Experimental prototype</span>
+      <span class="badge">ES256 · UV required · residentKey preferred</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="alert" role="note">
+      <strong>Trust boundary:</strong>
+      This page exercises a local WebAuthn registration shape and QAT assertion flow. It is
+      <strong>not WebAuthn-certified</strong>. Attestation statement signatures and trust chains are
+      <strong>NOT verified</strong>: every registration is recorded with
+      <code>attestation_verified: false</code> and <code>attestation_verification: "unsupported"</code>.
+    </section>
+
+    <div class="status-strip">
+      <span id="serverStatus" class="chip muted">Checking server…</span>
+      <span id="secureContext" class="chip muted">Checking secure context…</span>
+      <span id="qatStatus" class="chip muted">Checking qat.exe…</span>
+    </div>
+
+    <div class="layout">
+      <section class="card" id="registration">
+        <div class="card-head">
+          <span class="step">01</span>
+          <div>
+            <h2>Register a passkey</h2>
+            <p>Browser calls <code>navigator.credentials.create</code> through the QAT WebAuthn RP.</p>
+          </div>
+        </div>
+        <ul class="plain-list">
+          <li>Server issues a random, one-time challenge.</li>
+          <li>Parser verifies RP ID hash, UP/UV flags, credential ID, and COSE ES256 key.</li>
+          <li>Writes a <code>qat-approval.credential-registry/1</code> entry plus an evidence sidecar.</li>
+        </ul>
+        <div class="button-row">
+          <button id="registerBtn" class="primary" type="button">Create localhost passkey</button>
+        </div>
+        <p id="registerStatus" class="status" role="status"></p>
+        <div id="attestationNotice" class="notice warn hidden" role="note"></div>
+        <pre id="registerOutput" class="code hidden" aria-label="Registration result"></pre>
+
+        <div class="subhead">
+          <h3>Local credential registry</h3>
+          <button id="refreshRegistryBtn" class="ghost" type="button">Refresh</button>
+        </div>
+        <div id="registryList" class="registry-list" aria-live="polite"></div>
+      </section>
+
+      <section class="card" id="approval">
+        <div class="card-head">
+          <span class="step">02</span>
+          <div>
+            <h2>Produce a QAT approval assertion</h2>
+            <p>Browser calls <code>navigator.credentials.get</code>; output matches the four fields
+              expected by <code>qat approve registry-verify</code>.</p>
+          </div>
+        </div>
+
+        <label for="approvalDigest">QAT approval digest</label>
+        <div class="input-row">
+          <input id="approvalDigest" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="sha256:64 lowercase hex characters">
+          <button id="loadDemoBtn" class="secondary" type="button">Load prepared demo</button>
+        </div>
+        <p id="demoMeta" class="hint">Run <code>python demo_cli.py prepare</code> to create a fresh signed-shape QAT envelope and approval digest.</p>
+
+        <div class="button-row">
+          <button id="assertBtn" class="primary" type="button" disabled>Get approval assertion</button>
+        </div>
+        <p id="assertStatus" class="status" role="status"></p>
+
+        <div class="button-row secondary-row">
+          <button id="downloadAssertionBtn" class="secondary" type="button" disabled>Download assertion.json</button>
+          <button id="verifyBtn" class="secondary" type="button" disabled>Save + verify with qat.exe</button>
+        </div>
+        <pre id="assertionJson" class="code hidden" aria-label="QAT assertion JSON"></pre>
+
+        <div id="qatResult" class="notice hidden" role="status"></div>
+        <pre id="qatOutput" class="code hidden" aria-label="QAT verification output"></pre>
+      </section>
+    </div>
+
+    <section class="limits">
+      <h2>Prototype limits</h2>
+      <div class="limits-grid">
+        <div>
+          <h3>Checked locally</h3>
+          <ul>
+            <li>Random registration challenge, one-time in-memory use.</li>
+            <li><code>clientDataJSON</code> type, challenge, exact origin, <code>crossOrigin: false</code>.</li>
+            <li>RP ID hash, UP and UV flags, attested credential data.</li>
+            <li>COSE EC2 P-256 / ES256 key extraction and on-curve check.</li>
+            <li>Exact QAT registry entry and assertion JSON field shapes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not claimed</h3>
+          <ul>
+            <li>No attestation statement signature, AAGUID policy, or certificate-chain verification.</li>
+            <li>No WebAuthn conformance or production RP hardening.</li>
+            <li>No assertion signature check in Python; QAT CLI performs that step.</li>
+            <li>No EdDSA, non-ES256 algorithms, or CBOR indefinite-length items.</li>
+            <li>No multi-user policy server; this is a loopback local demo.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="hint">The assertion challenge is <code>base64url(raw32(approval_digest))</code>. Freshness for
+        approvals comes from the QAT envelope's single-use id, not a second random RP challenge.</p>
+    </section>
+  </main>
+</body>
+</html>
