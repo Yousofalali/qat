@@ -1,6 +1,8 @@
 # How QAT compares — by category, not by logo
 
-**QAT v2.2.0 · 2026-12-20 · product-shape comparison, not competitive research** (written at the v1.0.0 launch)
+**QAT v2.2.0 · 2026-12-20 · product-shape comparison, not competitive research** (written at the v1.0.0 launch; v3 update note added 2026-12-28)
+
+> **v3.0.0 update.** This page remains a category-level product-shape comparison. For a dated, source-backed review of specific projects and their public metadata, read [COMPETITIVE_LANDSCAPE.md](COMPETITIVE_LANDSCAPE.md) (snapshot 2026-12-28). Statements below that said Linux kernel enforcement was unverified, that no QAT zero-knowledge work existed, or that EAT/SCITT alignment was future-only have been corrected inline; the historical comparison still deliberately makes no vendor ranking.
 
 QAT is an **Agent Flight Recorder**: a local, action-level, scope-enforcing record
 whose proof anyone can verify offline. Adjacent tools solve adjacent problems, and
@@ -40,9 +42,9 @@ Each row is a general category, not a specific vendor.
 | **Cloud agent-governance / identity platforms** | Agent inventory, identity, SSO, lifecycle, posture, central dashboards | Evidence usually stays inside the platform and is not independently verifiable; portability and offline proof are not the core product | QAT is local-first and neutral. It produces a portable proof a governance system, auditor or client can check offline. No SSO/inventory in v1.0.0. |
 | **SIEM / SOAR** | Correlating logs across the estate, detection, response workflows | Not action-level scope enforcement; not an offline-verifiable proof format; depends on log integrity upstream | Complementary. QAT exports a small, signed record that can be referenced from a SIEM. No SIEM connectors are shipped. |
 | **Sandboxes / VMs / containers** | Hard isolation of code and network | Isolation says what *could not* happen; it does not say which authority was granted, what was observed, or produce an offline receipt | Complementary. QAT is a **seatbelt for mediated tools**, not a sandbox. Use both: VM/container for isolation, QAT for the signed record. |
-| **Host/kernel runtime security (eBPF, syscall policy)** | Kernel-visible telemetry and enforcement | Not agent-scope-aware by default; not a portable signed proof; can be platform-specific | QAT's ring-0 work is QAT Labs Preview: Windows is advisory; Linux eBPF is UNVERIFIED. We do not compare it to mature host security products. |
+| **Host/kernel runtime security (eBPF, syscall policy)** | Kernel-visible telemetry and enforcement | Not agent-scope-aware by default; not a portable signed proof; can be platform-specific | QAT measures and signs OS confinement evidence for mediated effects: Windows AppContainer/Job Object fields, and self-run Linux Landlock ABI 8 + seccomp + cgroup-scoped BPF-LSM evidence on Ubuntu 24.04 (v3.0.0). The Ring-0 host crate remains type-checked only. QAT is not a mature host-security product and does not replace one. |
 | **Capability benchmarks / agent-safety evals** | Measuring whether agents can do tasks or whether attacks succeed | They measure capability or susceptibility, not whether a run is contained, recorded, replayable and tamper-evident | **QAT Bench v0** measures the recorder's own properties. It is not a capability benchmark and does not rank agents or vendors. |
-| **Evidence standards (audit-trail drafts, transparency logs, supply-chain attestations)** | Common vocabulary, notice/transparency guarantees, software provenance | A format is not an implementation; none of them enforces agent scope or replays state | QAT is a working implementation with a native format (`qat-sijill/1`). Alignment with in-toto/SLSA/SCITT/timestamping is a plan, not a claim. |
+| **Evidence standards (audit-trail drafts, transparency logs, supply-chain attestations)** | Common vocabulary, notice/transparency guarantees, software provenance | A format is not an implementation; none of them enforces agent scope or replays state | QAT is a working implementation with native formats (`qat-sijill/1`, Aegis receipts, `qat-attestation-binding/1`, `qat-passport/2`). `qat-attest` appraises EAT/CWT tokens under a pinned key (v3.0.0). External timestamping, in-toto/SLSA emission and SCITT transparency publication are not shipped claims. |
 
 ## 3. QAT versus "just write a log"
 
@@ -87,11 +89,11 @@ Choose something else, or pair QAT with something else, if you need:
   legal hold, SSO, RBAC, or fleet dashboard. No coverage guarantee.
 - **A compliance certificate.** OWASP mapping only; no EU AI Act conformity claim.
 - **Independent third-party attestation of identity.** `qat proof verify` trusts the
-  embedded key unless you pin it with `--public-key <64-hex>`; no timestamp authority or transparency log.
+  embedded key unless you pin it with `--public-key <64-hex>`; no external timestamp authority or transparency log is shipped yet (optional RFC 3161/Rekor/SCITT anchoring is planned for v3.1). `qat-attest` appraises EAT/CWT under a pinned key but does not verify hardware quotes or vendor endorsement chains.
 - **Local natural-language reasoning.** No local LLM. Cloud routing needs an endpoint
   and key; the offline fallback is a deterministic brief, not a model.
 - **A hosted service or managed retention.** QAT is local-first by design.
-- **Linux kernel enforcement today.** Not verified on a Linux host; QB-07 is BLOCKED.
+- **A hardened hostile-guest sandbox.** QAT's Linux Landlock/seccomp/BPF-LSM and QEMU netns/overlay runs are self-measured evidence on recorded hosts, not an audit and not a replacement for gVisor, Firecracker or a production VM boundary.
 
 ## 6. How to compare any option — including QAT
 

@@ -3,16 +3,19 @@
 > QAT is an open, local-first gate between an AI agent and its MCP tools: a signed
 > default-deny scope, a tamper-evident evidence-classed ledger, deterministic replay,
 > and a signed Sijill `.qat-proof` that anyone can verify offline. Aegis was
-> introduced in v2.6.0; v2.7.0 adds the optional authorization binding, a Windows
-> kernel memory ceiling, an opsec-scrubbed docs tree and canonical nextgen triage.
+> introduced in v2.6.0; v3.0.0 is the ATI evidence upgrade: signed measured kernel
+> confinement, real Linux confinement runs, EAT/CWT execution binding, real
+> Bulletproofs ZK range predicates, a QEMU guest/netns proof layer and an
+> independent cross-language reproduction kit.
 
-**Version:** 2.7.0 · **Released:** 2026-12-27 · **Canonical repo:** https://github.com/Yousofalali/qat
+**Version:** 3.0.0 · **Released:** 2026-12-28 · **Canonical repo:** https://github.com/Yousofalali/qat
 **This file:** extended index for AI readers. Root [../llms.txt](../llms.txt) is the short index.
 **Licence:** Apache-2.0 for QAT's original code; one GPL-2.0-only eBPF carve-out; zword Apache-2.0
 external binary; Flutter BSD-3-Clause scaffold. See [../LICENSE](../LICENSE), [../NOTICE](../NOTICE),
 [LICENSE_COMPLIANCE.md](LICENSE_COMPLIANCE.md).
-**Status:** v2.7.0 is the current release. Aegis, Probe, Oracle and the evidence engine are research
-previews; no independent audit. Linux / Ring-0 **UNVERIFIED**. QAT Bench v0: 4 of 12 tasks run.
+**Status:** v3.0.0 is the current release. Aegis, Probe, Oracle and the evidence engine are research
+previews; no independent audit. Linux Landlock/seccomp/cgroup-scoped BPF-LSM tests passed on Ubuntu 24.04;
+the Ring-0 host crate is type-checked only and Linux HUD is unverified. QAT Bench v0: 4 of 12 tasks run.
 External audit, certification, peer review, standards adoption and independent reproduction: **none**.
 
 ## v3.0.0 ATI evidence upgrade (2026-12-28)
@@ -32,7 +35,7 @@ External audit, certification, peer review, standards adoption and independent r
 - **Authorization binding (optional preview, PR #84; not in v2.6.0)** — a hash-only `authorization` object on an Aegis receipt (`qat-aegis.authorization-binding/1`: `wag-token` or `agent-passport`, SHA-256 digest, optional unverified `action_id`/`issuer`). Unbound receipts verify with 14 checks; bound receipts add one (15); strict flags can require a match. No token/passport signature, issuer, audience, expiry, revocation, DPoP or issuer-pinning validation; not mandatory; not the full `qat-authorization-binding/1` / receipt-v2 profile.
 - **Windows kernel memory ceiling (PR #85)** — set `QAT_SANDBOX_MAX_MEMORY_MB` to a positive integer MiB (1..=1048576) before the confined child is spawned; the Job Object receives kernel-enforced `PROCESS_MEMORY` and `JOB_MEMORY` limits. A malformed value refuses the spawn. Windows only; memory only; not a CPU, disk, GPU or wall-clock quota.
 - **Signed sandbox evidence check (PR #85)** — the evidence policy adds `sandbox.tests` (`cargo test -p qat-sandbox --locked`); the rebuilt bundle covers 7 checks and 6 claims.
-- **Opsec scrub and canonical nextgen triage (PR #86)** — removed the second-account handle, permission notes and private-repository names from public docs, replaced preview-fork links with canonical URLs, and published `docs/nextgen.html` with sitemap and `llms` discovery links. Git history and PR pages retain earlier content.
+- **Opsec scrub and canonical nextgen triage (PR #86)** — public docs use canonical URLs and omit internal working notes and account/repository references; `docs/nextgen.html` is published with sitemap and `llms` discovery links.
 - **MCP metadata exact case** — `server.json` and `packaging/aegis/registry.json` keep `io.github.Yousofalali/qat` with the exact GitHub namespace case. Its metadata-only listing is published in the Official MCP Registry; it describes a local stdio server, not a package or hosted endpoint.
 
 **One sentence:** QAT Aegis turns a bounded agent action into an effect transaction: a confined trial copy, an observed file-content diff, a declarative policy verdict, an optional commit with optimistic preconditions or rollback, and a signed `.aegis.json` bundle plus `.qat-proof` that a third party can recompute offline.
@@ -50,11 +53,11 @@ External audit, certification, peer review, standards adoption and independent r
 
 **Claude Code live proof:** in a constrained local run with the `qat 2.5.1` debug build, a prompt-injected MCP tool result led Claude Code 2.1.358 to attempt a fake canary read. `qat proxy --auto-scope` denied it before the MCP server received the call; the canary and workspace stayed unchanged and the signed proof verified offline. The fallback script that exercises the writes Claude did not attempt is labelled separately. Wrapped MCP tools only; not the built-in shell.
 
-**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, zero-knowledge, hardware attestation, a competitive benchmark or ranking, completeness of the threat model, or coverage of unproxied actions. The Aegis specification is a personal draft, not an IETF submission.
+**Not claimed:** independent audit, production readiness, IETF standard, CVE/CNA authority, hardware TEE attestation (pinned-key EAT appraisal is not quote or endorsement-chain verification), a competitive benchmark or ranking, completeness of the threat model, or coverage of unproxied actions. The Aegis specification is a personal draft, not an IETF submission. Zero-knowledge range predicates exist for the separate `qat-passport` v2 format (v3.0.0) and are not a claim about the legacy `qat-zk` commitment tool or about arbitrary Aegis statements.
 
 **Start here:**
 
-- [Release notes v2.7.0](https://github.com/Yousofalali/qat/blob/v2.7.0/docs/releases/v2.7.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/v2.7.0/CHANGELOG.md)
+- [Release notes v3.0.0](https://github.com/Yousofalali/qat/blob/main/docs/releases/v3.0.0.md) · [CHANGELOG](https://github.com/Yousofalali/qat/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/Yousofalali/qat/blob/main/ROADMAP.md) · [Competitive landscape](https://github.com/Yousofalali/qat/blob/main/docs/COMPETITIVE_LANDSCAPE.md) · [Frontier signals 2027](https://github.com/Yousofalali/qat/blob/main/docs/FRONTIER_SIGNALS_2027.md)
 - [Papers library](papers.html) · [Verification &amp; accreditation register](accreditation.html) · [Authorization binding (optional preview)](AUTH_BINDING.md) · [status.json](status.json) · [Atom updates](feed.xml)
 - [AEGIS.md](AEGIS.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [Claim ledger](AEGIS_CLAIMS.md) · [Browser Lens](aegis.html) · [Composition](COMPOSITION.md)
 - [ORACLE.md](ORACLE.md) · [PROBE.md](PROBE.md) · [Aegis HUD](AEGIS_HUD.md) · [Integrations](INTEGRATIONS.md) · [Release evidence](RELEASE_EVIDENCE.md)
