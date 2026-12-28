@@ -1,6 +1,6 @@
 {
   "ship_report": "QAT ATI",
-  "ts": "2026-12-28T05:10:28.976Z",
+  "ts": "2026-12-28T05:58:10.887Z",
   "suites": [
     {
       "suite": "test",
@@ -9,7 +9,7 @@
     },
     {
       "suite": "test2",
-      "passed": 29,
+      "passed": 24,
       "exit": 0
     },
     {
@@ -63,14 +63,19 @@
       "exit": 0
     },
     {
+      "suite": "test13",
+      "passed": 228,
+      "exit": 0
+    },
+    {
       "suite": "attack-loop",
       "passed": 0,
       "exit": 0
     }
   ],
-  "total_assertions": 169,
+  "total_assertions": 392,
   "adversarial_attacks": 192,
   "suites_failing": 0,
   "pr": "https://github.com/Yousofalali/qat/pull/102",
-  "verdict": "ALL GREEN — SHIPPABLE"
+  "verdict": "ALL GREEN — first-party suites passed"
 }

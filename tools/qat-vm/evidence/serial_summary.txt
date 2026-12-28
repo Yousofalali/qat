@@ -1,0 +1,170 @@
+QAT VM serial console summary
+run_id: qatvm-20261228T054553Z-036f3c8c
+boot1: variant=whpx-default accelerator=whpx serial_sha256=9626183004bf47482ff09e123e58d46f12d2c1e6af01e53c5dc0cfc7bae0afb0 bytes=2386
+boot2: variant=whpx-default accelerator=whpx serial_sha256=67709f637c7883fe3801bdea876f40e965769107e8ac734d31bd78b4a752ac77 bytes=1199
+--- boot 1 raw serial (bounded, ANSI/CRLF normalized) ---
+
+ISOLINUX 6.04 6.04-pre1  Copyright (C) 1994-2015 H. Peter Anvin et al
+boot: 
+
+
+Welcome to Alpine Linux 3.20
+
+Kernel 6.6.121-0-virt on an x86_64 (/dev/ttyS0)
+
+
+
+localhost login: root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+localhost:~# stty -echo 2>/dev/null || true; export PS1='__QAT_SH__ ' PS2=''; pr
+
+intf '\n__QAT_READY__\n'
+
+__QAT_READY__
+__QAT_SH__ 
+__QATX4c4077001_BEGIN__
+Linux localhost 6.6.121-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-01-27 02:39:54 x86_64 Linux
+
+__QATX4c4077001_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077002_BEGIN__
+3.20.9
+
+__QATX4c4077002_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077003_BEGIN__
+[    0.000000] Hypervisor detected: Microsoft Hyper-V
+
+__QATX4c4077003_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077004_BEGIN__
+model name	: QEMU Virtual CPU version 2.5+
+
+__QATX4c4077004_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077005_BEGIN__
+QAT_UPLOAD_OK
+
+__QATX4c4077005_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077006_BEGIN__
+c89847e314fa25174364d342b80f1f219262446d732503709100f6574b87dfa9  /tmp/qat_netns_probe.sh
+
+__QATX4c4077006_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077007_BEGIN__
+QAT_NETNS_PROBE_BEGIN
+probe_version=1
+probe_ok=1
+probe_error=none
+netns_impl=unshare -n (busybox; ip link set lo up)
+netns_unshare_rc=0
+netns_ifaces=lo
+netns_only_lo=1
+netns_lo_up=1
+netns_routes=none
+netns_local_tcp=1
+netns_loopback_payload=QAT_NETNS_LOOPBACK_OK
+netns_external_tcp_1_1_1_1_443=0
+netns_external_dns_example_com=0
+root_ifaces=eth0,lo
+root_dhcp=ok
+root_external_tcp_1_1_1_1_443=1
+root_external_dns_example_com=1
+root_comparison_available=1
+root_external_connectivity=1
+QAT_NETNS_PROBE_END
+
+__QATX4c4077007_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077008_BEGIN__
+MOUNT_OK
+
+__QATX4c4077008_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077009_BEGIN__
+QAT_VM_BASELINE v1
+state=original
+mutation=none
+
+__QATX4c4077009_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077010_BEGIN__
+MUTATE_OK
+QAT_VM_BASELINE v1
+state=original
+mutation=none
+mutation=boot1-in-guest-overlay
+
+__QATX4c4077010_END__ rc=0
+__QAT_SH__ 
+__QATX4c4077011_BEGIN__
+UMOUNT_OK
+
+__QATX4c4077011_END__ rc=0
+__QAT_SH__ __QAT_SH__ 
+--- boot 2 raw serial (bounded, ANSI/CRLF normalized) ---
+
+ISOLINUX 6.04 6.04-pre1  Copyright (C) 1994-2015 H. Peter Anvin et al
+boot: 
+
+
+Welcome to Alpine Linux 3.20
+
+Kernel 6.6.121-0-virt on an x86_64 (/dev/ttyS0)
+
+
+
+localhost login: root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+localhost:~# stty -echo 2>/dev/null || true; export PS1='__QAT_SH__ ' PS2=''; pr
+
+intf '\n__QAT_READY__\n'
+
+__QAT_READY__
+__QAT_SH__ 
+__QATX9d18d7001_BEGIN__
+Linux localhost 6.6.121-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-01-27 02:39:54 x86_64 Linux
+
+__QATX9d18d7001_END__ rc=0
+__QAT_SH__ 
+__QATX9d18d7002_BEGIN__
+[    0.000000] Hypervisor detected: Microsoft Hyper-V
+
+__QATX9d18d7002_END__ rc=0
+__QAT_SH__ 
+__QATX9d18d7003_BEGIN__
+MOUNT_OK
+
+__QATX9d18d7003_END__ rc=0
+__QAT_SH__ 
+__QATX9d18d7004_BEGIN__
+QAT_VM_BASELINE v1
+state=original
+mutation=none
+
+__QATX9d18d7004_END__ rc=0
+__QAT_SH__ 
+__QATX9d18d7005_BEGIN__
+UMOUNT_OK
+
+__QATX9d18d7005_END__ rc=0
+__QAT_SH__ __QAT_SH__ 

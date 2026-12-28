@@ -1,44 +1,51 @@
-# QAT Agent Trust Infrastructure (ATI) — prototypes
+# QAT Agent Trust Infrastructure (ATI)
 
-Working prototypes for the QAT ATI layer. All Node ≥ 26, zero dependencies outside `node:crypto`/`node:sqlite` and local tooling. No network is required to verify anything.
-
-```
-node test.mjs     # escrow state machine (8 vectors) + transparency log + intent floor — 27 assertions
-node test2.mjs    # proof-carrying traces, quorum, self-healing loop, MCP scanner, TPM hardware root — 18 assertions
-```
-
-| Module | What it is | Entry |
-|---|---|---|
-| `src/escrow.mjs` | Cross-boundary agent-to-agent escrow state machine (`qat-escrow/profile/v0.1`): created→funded→held→released/refunded/disputed, signed hash-chained events, full replay verification | `src/escrow-demo.mjs` |
-| `src/transparency.mjs` | RFC 9162-style Merkle transparency log: 0x00/0x01 hashing, inclusion proofs, Ed25519-signed STH, revocation entries | test.mjs |
-| `src/intent-gate.mjs` | Semantic intent-level interception: local Ollama judgment over a deterministic rules floor (fails closed) | `node src/intent-cli.mjs --live` |
-| `src/proofcarry.mjs` | Proof-carrying computation: a transition is a trace of named laws; the verifier re-executes only registered deterministic rules | test2.mjs |
-| `src/quorum.mjs` | m-of-n quorum governance for STH/verdicts/releases | test2.mjs |
-| `src/selfheal.mjs` | Self-healing capability synthesis: on violation, synthesize a compensating rule, prove it against controls, apply or quarantine | test2.mjs |
-| `src/mcp-scanner.mjs` | Drop-in toxic MCP scanner: flags dangerous tools, injection sinks, missing allowlists; emits a QAT policy | test2.mjs |
-| `src/hwroot.mjs` | Hardware-rooted identity: binds identity to live TPM 2.0 device info + PCR bank values, signed and offline-verifiable (Windows) | test2.mjs |
-| `spec/wire-format-v3.md` | `qat-ati.receipt/2` wire format proposal with 8 mandatory test vectors | — |
-| `src/gate.mjs` | QAT Gate: scanner → intent → confined Aegis execution → offline verify → transparency; every decision logged | test3.mjs |
-| `src/channelguard.mjs` | Every output channel default-QUARANTINE; injection/exfil/stego scans; confused-deputy grants; constant-time equality; timing outliers | test5.mjs |
-| `src/selftrap.mjs` | Recursive self-improvement trap: quorum, epoch, cooldown, monotonic version, verifier-hash pinning | test5.mjs |
-| `src/underwrite.mjs` | Autonomous-AI insurance underwriting engine: deterministic scoring → tiers A–E + sealed evidence pack (no coverage determination) | test6.mjs |
-| `src/seal.mjs` | Sijill Seal: the HTTPS lock icon for the agentic web (Ed25519 + optional ML-DSA-65, offline-verifiable, revocation-aware) | test7.mjs |
-| `src/mcp-proxy.mjs` | HTTP/MCP middleware: seals on every tool result, verifies inbound `X-QAT-Sijill-Seal` | test7.mjs |
-| `src/computepassport.mjs` | Sovereign AI Compute Passport: jurisdiction/residency/export posture + hardware root + build digests + framework claims + selective disclosure | test7.mjs |
-| `spec/sijill-seal-http-mcp.md` | Sijill Seal over HTTP and MCP — draft standard v0.1 | — |
-
-## One-command demos
+Working QAT ATI prototypes plus the upgraded Rust evidence core. Node ≥ 26, Rust workspace, Python 3.12, zero network required at verification time.
 
 ```powershell
-node run-all.mjs                # all 9 suites -> SHIP_REPORT.json
-node src/gate-demo.mjs          # live QAT block: shell tool refused, out-of-policy write blocked with receipts
-node src/underwrite-demo.mjs    # clean corpus tier A vs breachy corpus tier E
-node src/escrow-demo.mjs        # 8 escrow vectors replayed
+# one-command first-party ATI suite (auto-builds qat-passport if needed)
+node tools/qat-ati/run-all.mjs      # 392 assertions + 192 adversarial attacks -> SHIP_REPORT.json
+
+# Rust evidence core
+cargo test -p qat-aegis --locked    # 27 unit + 15 integration + 4 EAT-binding + 11 compose
+cargo test -p qat-attest --locked   # 17 appraisal + 1 CLI
+cargo test -p qat-passport --locked # 19 tests (real Bulletproofs ZK + WASM parity)
 ```
+
+## What is real now
+
+| Surface | Implementation | Evidence / limits |
+|---|---|---|
+| **Measured kernel evidence in signed receipts** | `crates/qat-sandbox` report → `ConfinementSummary` fields (`report_schema`, `landlock_abi`, `seccomp`, `bpf_lsm`, `cgroup`, `appcontainer_sid`) inside `EffectReceipt`; `schemas` validates backend consistency | Rust tests; Linux runtime evidence in `docs/LINUX_SANDBOX_EVIDENCE.md`; see `docs/KERNEL_EVIDENCE.md`. Signed recorder copy, not remote attestation |
+| **Linux Landlock / seccomp / BPF-LSM** | `.github/workflows/linux-sandbox.yml` executes real tests on Ubuntu kernel 7.0 | 5/5 unprivileged Landlock+seccomp; 1/1 privileged cgroup-scoped BPF-LSM under sudo; logs in `docs/release-evidence/linux-sandbox-5a4f039/` |
+| **EAT/CWT TEE attestation ingestion** | `crates/qat-attest` parses COSE_Sign1 EAT/CWT (ES256/EdDSA), pinned-key appraisal, RFC 9711 `dbgstat`, time/nonce/measurement/subject-digest checks, self-contained `qat-attestation-binding/1` | 18 tests; Aegis binds it into receipts and re-appraises offline; `qat aegis run --attestation-binding`, `verify --require-attestation`; see `docs/EAT_ATTESTATION.md` + `docs/ATTESTATION_BINDING.md`. No hardware quote/endorsement chain — pinned-key claim appraisal only |
+| **Real ZK passport predicates** | `crates/qat-passport` — `qat-passport/2` signed Merkle commitments, corrected sibling-path disclosure verifier, real Bulletproofs 5.0 two-sided range proofs (PDFS, no setup), offline WASM verifier page | 19 Rust tests + 228 Node bridge assertions; 379,892-byte verifier WASM; `docs/passport-zk.html`; actual ZK applies to numeric range predicates; disclosures are explicitly plaintext |
+| **OS + network virtualization** | `tools/qat-vm` — QEMU 11.2 WHPX/TCG boot of Alpine 3.20.9, guest `unshare -n` netns isolation, qcow2 overlay rollback, Ed25519-signed `qat-vm.receipt/1` | 25/25 self-test + 43 tests; real WHPX and TCG receipts in `tools/qat-vm/evidence/`; network isolation is inside guest, not host-wide; no hardware attestation |
+| **Escrow, transparency, seals, gates, underwriting, MCP guard** | Node prototypes in `src/` (unchanged from PR #102) | 164 previous assertions still pass; first-party prototypes, not independent audit |
+| **Independent reproduction** | `repro/` Python cross-language verifier + `repro/RESULTS.json` | See `repro/README.md`; independent Python recomputes receipts, signatures, Merkle paths and COSE tokens without invoking the Rust verifier |
 
 ## Honest status
 
-- Escrow, transparency, intent gate, proof-carrying traces, quorum, self-healing and the MCP scanner are **working code with passing tests**.
-- TPM hardware-root binding is **working on this machine** (Intel TPM 2.0, 24 PCR entries, tamper rejected).
-- TEE/ZK attestation is **specified in the wire format**; ingestion of real EAT/CWT evidence is the next integration (see `qat-arsenal/research/A_zk_tee_attestation.md` in the operator workspace).
-- No cloud, no telemetry, no external service is required by any module.
+- These are tested research-preview components built by the project's own agents; **no independent external audit, peer review, customer, revenue or standards adoption exists**.
+- EAT appraisal does **not** verify TDX/SEV-SNP/CCA/Nitro quotes, vendor certificates, endorsement chains or TCB status. `subject_digest` binds the Aegis pre-execution context; trust in the pinned key is supplied out of band.
+- ZK is real for committed numeric range predicates via Bulletproofs; it is **not** a general circuit, zkVM, revocation system or anonymous credential scheme.
+- VM evidence is real QEMU execution, but QEMU user-mode SLIRP and guest-only namespaces are not a hardened hypervisor boundary against a hostile guest/kernel, and no remote attestation is performed.
+- The TPM `hwroot.mjs` binding signs live TPM/PCR readings with a device key; it does not verify a hardware TPM quote/endorsement chain.
+- No cloud, telemetry or external service is required by any verification path.
+
+## Module map
+
+| Module | What it is | Entry |
+|---|---|---|
+| `crates/qat-aegis` | Rust proof-of-effect receipts, signed measured confinement evidence, optional EAT binding | `cargo test -p qat-aegis` |
+| `crates/qat-attest` | Rust COSE_Sign1 EAT/CWT appraiser + binding | `qat-attest verify/bind/verify-binding` |
+| `crates/qat-passport` | Rust `qat-passport/2`, Bulletproofs range proofs, WASM verifier | `qat-passport issue/prove-range/verify` |
+| `tools/qat-vm` | QEMU guest + netns + overlay rollback + signed receipt | `python tools/qat-vm/qat_vm.py run --demo` |
+| `src/escrow.mjs` | Agent escrow state machine, signed event replay | `src/escrow-demo.mjs` |
+| `src/transparency.mjs` | RFC 9162-style Merkle transparency log + signed STH | `test.mjs` |
+| `src/intent-gate.mjs` | Local LLM judgment over deterministic rules floor | `test.mjs` |
+| `src/gate.mjs` | Scanner → intent → confined Aegis → verify → transparency | `test3.mjs` |
+| `src/channelguard.mjs` | Default-quarantine output channel scans | `test5.mjs` |
+| `src/mcp-proxy.mjs` | Sijill Seal middleware for HTTP/MCP | `test7.mjs` |
+| `src/computepassport.mjs` | Legacy Merkle selective-disclosure passport (plaintext, not ZK) | `test7.mjs` → replaced for ZK by `qat-passport` + `src/passport-zk.mjs` |
+| `spec/wire-format-v3.md` | Proposal for generalized receipt envelope | reference only |

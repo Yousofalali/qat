@@ -8,7 +8,7 @@
   "reference_verifier": {
     "name": "qat-verify-wasm",
     "wasm": "docs/wasm/qat_verify.wasm",
-    "wasm_sha256": "41e9e21c442e2a7619575fd89ce9b9ce3845ec83e88596e5ebd896461f1cb182",
+    "wasm_sha256": "2a2d86d5094ef112220e0e02859f7e29e5b4852c9b75cde800dfca1b350a9f3e",
     "wasm_bytes": 407999,
     "shim": "docs/wasm/verify_shim.js",
     "shim_sha256": "2b303711c25c398a7f428007bad1cbc318423c429e8d9142c699c42623b10745",
@@ -289,7 +289,7 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "value": "TAMPERED gateway \u2014 Aqaba"
         }
       ]
     },
@@ -323,12 +323,12 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "value": "TAMPERED gateway \u2014 Aqaba"
         },
         {
           "op": "replace",
           "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
-          "value": "TAMPERED gateway — Aqaba"
+          "value": "TAMPERED gateway \u2014 Aqaba"
         }
       ]
     },

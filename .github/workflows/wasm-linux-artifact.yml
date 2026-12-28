@@ -1,0 +1,32 @@
+name: wasm Linux artifact
+
+on:
+  push:
+    branches: [feat/ati]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.100.1'
+          targets: wasm32-wasip1
+      - name: Rebuild verifier wasm on Linux
+        run: |
+          QAT_RUST_TOOLCHAIN=1.100.1 bash scripts/build_verify_wasm.sh
+          sha256sum docs/wasm/qat_verify.wasm
+          wc -c docs/wasm/qat_verify.wasm
+      - name: Upload Linux-built verifier wasm
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qat-verify-wasm-linux
+          path: docs/wasm/qat_verify.wasm
+          if-no-files-found: error
+

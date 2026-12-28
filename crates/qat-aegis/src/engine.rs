@@ -79,6 +79,9 @@ pub struct RunRequest {
     /// Only the artifact's SHA-256 digest and metadata are recorded; the receipt
     /// is signed with the binding, and verification can demand it explicitly.
     pub authorization: Option<AuthorizationBinding>,
+    /// Optional EAT/CWT attestation binding. Its `subject_digest` must equal
+    /// [`attestation_challenge`] for the same workspace, command and policy.
+    pub attestation: Option<qat_attest::AttestationBinding>,
 }
 
 impl RunRequest {
@@ -97,6 +100,7 @@ impl RunRequest {
             bundle_out: None,
             output_dir: None,
             authorization: None,
+            attestation: None,
         }
     }
 }
@@ -239,6 +243,92 @@ struct RawRun {
     confinement: ConfinementSummary,
 }
 
+fn aegis_operation_and_workspace(
+    workspace: &Path,
+    command: &[OsString],
+) -> Result<(Operation, WorkspaceRef), AegisError> {
+    let program = command
+        .first()
+        .ok_or_else(|| AegisError::Invalid("no command supplied".into()))?;
+    let program_name = Path::new(program)
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| program.to_string_lossy().to_string());
+    let argv: Vec<String> = command
+        .iter()
+        .map(|value| value.to_string_lossy().to_string())
+        .collect();
+    let operation = Operation {
+        program: program_name,
+        argv_sha256: sha256_prefixed("qat-aegis/argv/v1", &canonical_json(&argv)?),
+        argv_count: command.len(),
+    };
+    let workspace_label = workspace
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "workspace".to_string());
+    let workspace_path_sha256 = sha256_hex(workspace.to_string_lossy().as_bytes());
+    Ok((
+        operation,
+        WorkspaceRef {
+            label: workspace_label,
+            path_sha256: workspace_path_sha256,
+        },
+    ))
+}
+
+/// Digest that a TEE/EAT attestation must place in its `subject_digest`
+/// claim to bind this exact pre-execution context: workspace before-tree root,
+/// policy hash, command digest and workspace identity.
+pub fn attestation_subject_digest(
+    before_root: &str,
+    policy_hash: &str,
+    operation: &Operation,
+    workspace: &WorkspaceRef,
+) -> Result<String, AegisError> {
+    let context = serde_json::json!({
+        "schema": "qat-aegis.attestation-subject/1",
+        "before_root": before_root,
+        "policy_hash": policy_hash,
+        "operation": operation,
+        "workspace": workspace,
+    });
+    Ok(sha256_prefixed(
+        "qat-aegis/attestation-subject/v1",
+        &canonical_json(&context)?,
+    ))
+}
+
+/// Compute the challenge digest a TEE attestation must bind before calling
+/// `run`. This snapshots the workspace read-only and does not run the command
+/// or create a ledger entry. The same workspace and command must then be used
+/// for `run`; any change to the covered files changes the challenge.
+pub fn attestation_challenge(
+    workspace: &Path,
+    command: &[OsString],
+    policy: &AegisPolicy,
+) -> Result<String, AegisError> {
+    if command.is_empty() {
+        return Err(AegisError::Invalid("no command supplied".into()));
+    }
+    policy.validate()?;
+    let workspace = fs::canonicalize(workspace).map_err(|error| {
+        AegisError::Snapshot(format!("workspace {}: {error}", workspace.display()))
+    })?;
+    if !workspace.is_dir() {
+        return Err(AegisError::Snapshot(format!(
+            "workspace {} is not a directory",
+            workspace.display()
+        )));
+    }
+    let before = TreeManifest::from_workspace(&workspace, policy)?;
+    let before_root = before.root_hash()?;
+    let policy_hash = policy.hash()?;
+    let (operation, workspace_ref) = aegis_operation_and_workspace(&workspace, command)?;
+    attestation_subject_digest(&before_root, &policy_hash, &operation, &workspace_ref)
+}
+
 /// Execute one Aegis transaction.
 pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
     request.policy.validate()?;
@@ -327,6 +417,21 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
     let hidden_roots = vec![workspace.clone(), home.clone()];
     let policy = &request.policy;
     let before = TreeManifest::from_workspace(&workspace, policy)?;
+    let before_root = before.root_hash()?;
+    let policy_hash = policy.hash()?;
+    let (operation, workspace_ref) = aegis_operation_and_workspace(&workspace, &request.command)?;
+    if let Some(attestation) = &request.attestation {
+        attestation.verify().map_err(|error| {
+            AegisError::Invalid(format!("attestation binding rejected: {error}"))
+        })?;
+        let expected =
+            attestation_subject_digest(&before_root, &policy_hash, &operation, &workspace_ref)?;
+        if hex::encode(attestation.subject_digest.as_bytes()) != expected {
+            return Err(AegisError::Invalid(format!(
+                "attestation subject_digest does not bind this execution context; expected {expected}"
+            )));
+        }
+    }
     let temp = tempfile::Builder::new()
         .prefix("qat-aegis-")
         .tempdir()
@@ -402,7 +507,6 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
         .starts_with("windows");
     let decision = evaluate_effects_with_case(policy, &mut effects, &execution, case_insensitive);
     let effect_root = effect_root(&effects)?;
-    let before_root = before.root_hash()?;
     let after_root = after.root_hash()?;
 
     let mut commit_record = CommitRecord {
@@ -436,39 +540,15 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
         }
     }
 
-    let program_name = Path::new(program)
-        .file_name()
-        .map(|name| name.to_string_lossy().to_string())
-        .unwrap_or_else(|| program.to_string_lossy().to_string());
-    let argv: Vec<String> = request
-        .command
-        .iter()
-        .map(|value| value.to_string_lossy().to_string())
-        .collect();
-    let operation = Operation {
-        program: program_name,
-        argv_sha256: sha256_prefixed("qat-aegis/argv/v1", &canonical_json(&argv)?),
-        argv_count: request.command.len(),
-    };
-    let workspace_label = workspace
-        .file_name()
-        .map(|name| name.to_string_lossy().to_string())
-        .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "workspace".to_string());
-    let workspace_path_sha256 = sha256_hex(workspace.to_string_lossy().as_bytes());
-
     let mut receipt = EffectReceipt {
         id: None,
         schema: RECEIPT_SCHEMA.to_string(),
         created_at_us,
         actor: request.actor.clone(),
         operation,
-        workspace: WorkspaceRef {
-            label: workspace_label,
-            path_sha256: workspace_path_sha256,
-        },
+        workspace: workspace_ref,
         policy: policy.clone(),
-        policy_hash: policy.hash()?,
+        policy_hash,
         confinement: raw.confinement,
         before_root: before_root.clone(),
         after_root: after_root.clone(),
@@ -478,6 +558,7 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
         decision: decision.clone(),
         commit: commit_record,
         authorization: request.authorization.clone(),
+        attestation: request.attestation.clone(),
     };
     let receipt_id = receipt.seal_id()?;
 
@@ -723,6 +804,22 @@ fn execute(
             sandbox_policy.hidden_paths.push(root.clone());
         }
     }
+    // `SandboxPolicy::derive` always inserts the default QAT home. When the
+    // caller supplied a different effective home, that default home is not the
+    // recorder's state and need not be touched: hiding it on Windows adds an
+    // AppContainer deny ACE to an unrelated directory on every run and can
+    // fail on an old profile whose DACL has accumulated many such entries.
+    let default_home = qat_sandbox::policy::qat_home_dir();
+    let default_home_canonical =
+        fs::canonicalize(&default_home).unwrap_or_else(|_| default_home.clone());
+    if !canonical_hidden
+        .iter()
+        .any(|root| root == &default_home || root == &default_home_canonical)
+    {
+        sandbox_policy
+            .hidden_paths
+            .retain(|path| path != &default_home && path != &default_home_canonical);
+    }
     let trial_canonical = fs::canonicalize(trial).unwrap_or_else(|_| trial.to_path_buf());
     sandbox_policy.paths.retain(|rule| {
         let path = &rule.path;
@@ -747,13 +844,7 @@ fn execute(
     let mut child =
         qat_sandbox::spawn(&spec).map_err(|error| AegisError::Sandbox(error.to_string()))?;
     let report = child.report().clone();
-    let confinement = ConfinementSummary {
-        backend: report.backend.as_str().to_string(),
-        enforced: report.enforced,
-        policy_id: report.policy_id.clone(),
-        denial_reporting: report.denial_reporting,
-        notes: report.notes.clone(),
-    };
+    let confinement = ConfinementSummary::from_report(&report);
     let stdout = child
         .take_stdout()
         .ok_or_else(|| AegisError::Execution("sandbox child has no stdout pipe".into()))?;
@@ -890,6 +981,12 @@ fn execute_plain(
                 "confinement explicitly disabled; only the trial copy is bounded, and effects outside it are not observable"
                     .to_string(),
             ],
+            report_schema: Some(crate::receipt::CONFINEMENT_REPORT_SCHEMA.to_string()),
+            landlock_abi: None,
+            seccomp: false,
+            bpf_lsm: false,
+            cgroup: None,
+            appcontainer_sid: None,
         },
     })
 }

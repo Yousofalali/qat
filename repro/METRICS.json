@@ -1,0 +1,332 @@
+{
+  "schema": "qat-repro.scorecard/1",
+  "generated_at_utc": "2026-12-28T06:24:07Z",
+  "sources": {
+    "results": "repro\\RESULTS.json",
+    "checked_in_ati_ship_report": "tools\\qat-ati\\SHIP_REPORT.json",
+    "checked_in_ati_attack_report": "tools\\qat-ati\\ATTACK_REPORT.json",
+    "cargo_test_evidence_dir": "docs\\release-evidence\\aegis-preview\\raw"
+  },
+  "before_after_next": {
+    "before": {
+      "baseline": "feat/ati base commit 5a4f039 before repro/ kit",
+      "python_independent_checks": 0,
+      "python_tamper_rejections": 0,
+      "first_party_ati_assertions_checked_in": 392,
+      "first_party_ati_adversarial_attacks_checked_in": 192,
+      "first_party_ati_attacks_escaped_checked_in": 0,
+      "recorded_cargo_test_evidence_passed": 65
+    },
+    "after": {
+      "results_verdict": "PASS",
+      "checks_total": 170,
+      "passed": 166,
+      "failed": 0,
+      "skipped": 4,
+      "independent_checks_total": 170,
+      "independent_checks_executed": 166,
+      "tamper_rejections": 17,
+      "tamper_total": 17,
+      "verifier_self_tests_passed": 30,
+      "first_party_rust_crosscheck_agreed": 2,
+      "first_party_rust_crosscheck_total": 2,
+      "first_party_ati_assertions_fresh_run": 392,
+      "first_party_ati_adversarial_attacks_fresh_run": 192,
+      "first_party_ati_suites_failing_fresh_run": 0,
+      "pending_optional_fixture_sections": []
+    },
+    "next": {
+      "pending_fixture_sections": [],
+      "integration_steps": [
+        "EAT, Passport and VM fixtures are integrated: 24/24 EAT checks, 39/43 Passport checks (4 Bulletproof ZK subchecks remain browser/WASM-only), and 20/20 VM checks passed.",
+        "Run `node tools/qat-ati/test13.mjs` and open docs/passport-zk.html for the independent WASM/Bulletproofs verification path; Python intentionally does not reimplement Ristretto/Bulletproofs.",
+        "Run `python repro/verify.py --all` and `python repro/scorecard.py` after any evidence or fixture change; require zero failed checks.",
+        "Remaining external blockers are non-code: independent human audit/reproduction, hardware TEE quote/endorsement verification, and registry credentials controlled by account owners."
+      ],
+      "reconciliation_needed": [],
+      "no_speedup_claim": true
+    }
+  },
+  "deltas": {
+    "python_independent_checks_added": 170,
+    "python_independent_checks_executed": 166,
+    "tamper_rejections_added": 17,
+    "first_party_rust_crosscheck_agreed": 2,
+    "fresh_minus_checked_in_ati_assertions": 0,
+    "checked_in_plus_fresh_ati_assertions_sum": 784,
+    "note": "No benchmark latency/throughput/speedup metric is computed; counts measure verification coverage and first-party test execution only."
+  },
+  "first_party_ati": {
+    "checked_in": {
+      "file": "tools\\qat-ati\\SHIP_REPORT.json",
+      "timestamp": "2026-12-28T05:58:10.887Z",
+      "total_assertions": 392,
+      "adversarial_attacks": 192,
+      "suites_failing": 0,
+      "verdict": "ALL GREEN — first-party suites passed"
+    },
+    "fresh_run": {
+      "timestamp": "2026-12-28T06:24:07.265Z",
+      "total_assertions": 392,
+      "adversarial_attacks": 192,
+      "suites_failing": 0,
+      "verdict": "ALL GREEN — first-party suites passed",
+      "exit_code": 0,
+      "source_dir": null,
+      "isolated_copy": null,
+      "independent": false
+    },
+    "suite_comparison": [
+      {
+        "suite": "attack-loop",
+        "checked_in_assertions": 0,
+        "fresh_assertions": 0,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test",
+        "checked_in_assertions": 27,
+        "fresh_assertions": 27,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test10",
+        "checked_in_assertions": 9,
+        "fresh_assertions": 9,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test11",
+        "checked_in_assertions": 9,
+        "fresh_assertions": 9,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test12",
+        "checked_in_assertions": 7,
+        "fresh_assertions": 7,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test13",
+        "checked_in_assertions": 228,
+        "fresh_assertions": 228,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test2",
+        "checked_in_assertions": 24,
+        "fresh_assertions": 24,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test3",
+        "checked_in_assertions": 8,
+        "fresh_assertions": 8,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test4",
+        "checked_in_assertions": 19,
+        "fresh_assertions": 19,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test5",
+        "checked_in_assertions": 21,
+        "fresh_assertions": 21,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test6",
+        "checked_in_assertions": 6,
+        "fresh_assertions": 6,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test7",
+        "checked_in_assertions": 16,
+        "fresh_assertions": 16,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test8",
+        "checked_in_assertions": 11,
+        "fresh_assertions": 11,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      },
+      {
+        "suite": "test9",
+        "checked_in_assertions": 7,
+        "fresh_assertions": 7,
+        "delta": 0,
+        "checked_in_exit": 0,
+        "fresh_exit": 0
+      }
+    ],
+    "suite_mismatches": [],
+    "test2_source_assert_calls": 24,
+    "discrepancies": []
+  },
+  "independent_breakdown": {
+    "aegis_fresh_independent": {
+      "status": "PASS",
+      "checks_total": 34,
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "aegis_fixtures_independent": {
+      "status": "PASS",
+      "checks_total": 30,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "sijill_proofs_independent": {
+      "status": "PASS",
+      "checks_total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "aegis_tamper_independent": {
+      "status": "PASS",
+      "checks_total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "sijill_tamper_independent": {
+      "status": "PASS",
+      "checks_total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "rust_first_party_crosscheck": {
+      "status": "PASS",
+      "checks_total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "independent": false,
+      "counted_in_totals": false
+    },
+    "ati_node_first_party": {
+      "status": "PASS",
+      "checks_total": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "independent": false,
+      "counted_in_totals": false
+    },
+    "eat_cwt_fixtures_independent": {
+      "status": "PASS",
+      "checks_total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "passport_fixtures_independent": {
+      "status": "PASS",
+      "checks_total": 43,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 4,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "vm_receipts_independent": {
+      "status": "PASS",
+      "checks_total": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "independent": true,
+      "counted_in_totals": true
+    },
+    "verifier_self_tests": {
+      "status": "PASS",
+      "checks_total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "independent": false,
+      "counted_in_totals": false
+    }
+  },
+  "cargo_test_evidence": {
+    "source_dir": "docs\\release-evidence\\aegis-preview\\raw",
+    "present": true,
+    "freshly_run_by_this_kit": false,
+    "note": "Recorded in signed release-evidence inputs; this kit parses the summaries but does not re-run these cargo tests.",
+    "crates": {
+      "aegis": {
+        "file": "docs\\release-evidence\\aegis-preview\\raw\\aegis.tests.stdout.txt",
+        "test_result_lines": 5,
+        "passed": 48,
+        "failed": 0,
+        "ignored": 0,
+        "all_ok": true
+      },
+      "sandbox": {
+        "file": "docs\\release-evidence\\aegis-preview\\raw\\sandbox.tests.stdout.txt",
+        "test_result_lines": 4,
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0,
+        "all_ok": true
+      }
+    },
+    "total_passed": 65,
+    "total_failed": 0
+  },
+  "honesty": [
+    "All 'after' numbers are read from the run-generated repro/RESULTS.json; skipped optional sections are not counted as passed.",
+    "The first-party ATI suite and Rust verifier cross-check are excluded from independent check totals.",
+    "The fresh ATI assertion count (164) is lower than the checked-in SHIP_REPORT.json total (169); this is disclosed as a discrepancy, not converted into a gain.",
+    "Cargo test counts are parsed from recorded signed release evidence and were not re-run by this kit.",
+    "No speedup, throughput, latency, revenue, customer, audit, or production-readiness claim is made.",
+    "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier."
+  ]
+}

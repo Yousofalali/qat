@@ -34,11 +34,13 @@ members = [
     "crates/qat-probe",
     "crates/qat-oracle",
     "crates/qat-provenance",
+    "crates/qat-attest",
+    "crates/qat-passport",
 ]
 exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
 
 [workspace.package]
-version = "2.7.0"
+version = "3.0.0"
 edition = "2021"
 rust-version = "1.92"
 license = "Apache-2.0"
@@ -66,13 +68,17 @@ qat-cybernetics = { path = "crates/qat-cybernetics" }
 qat-sandbox = { path = "crates/qat-sandbox" }
 qat-aegis = { path = "crates/qat-aegis" }
 qat-provenance = { path = "crates/qat-provenance" }
+qat-attest = { path = "crates/qat-attest" }
+qat-passport = { path = "crates/qat-passport" }
 anyhow = "1.0"
 async-trait = "0.1"
 base64 = "0.23"
 blake3 = "1.8"
 bytes = "1.10"
+ciborium = "0.2.2"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4.5", features = ["derive", "env"] }
+coset = "0.4.2"
 ed25519-dalek = { version = "3.0", features = ["rand_core"] }
 futures-util = "0.3"
 goblin = "0.10"
@@ -83,6 +89,7 @@ ipnet = { version = "2.11", features = ["serde"] }
 # `[target.'cfg(windows)'.dependencies]` block so Linux builds do not try to
 # link DirectML native libraries.
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-31"] }
+p256 = { version = "0.14", features = ["ecdsa"] }
 petgraph = "0.8"
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
 rand = "0.8"

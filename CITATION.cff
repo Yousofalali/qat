@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
 title: "QAT (قَطّ): The Open Agent Flight Recorder"
 type: software
-version: 2.7.0
-date-released: 2026-12-27
+version: 3.0.0
+date-released: 2026-12-28
 license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
 url: "https://qat.steadywrk.app"
@@ -12,10 +12,12 @@ abstract: >-
   signed default-deny capability scope (flight envelope), a tamper-evident
   evidence-classed ledger with BLAKE3/SHA-256 content addressing and Ed25519
   signatures (black box), deterministic point-in-time replay, and a signed Sijill
-  (.qat-proof) bundle that anyone can verify offline. Version 2.7.0 adds optional
-  hash-only authorization binding for Aegis receipts, an optional kernel-enforced
-  Windows Job Object memory ceiling for confined children, and a signed evidence
-  check for the sandbox suite. Aegis is a research preview introduced in 2.6.0:
+  (.qat-proof) bundle that anyone can verify offline. Version 3.0.0 adds signed
+  measured kernel-confinement evidence in Aegis receipts, real Linux Landlock,
+  seccomp and BPF-LSM runtime evidence, pinned-key EAT/CWT attestation appraisal
+  bound to the pre-execution context, real Bulletproofs zero-knowledge passport
+  range predicates with an offline WASM verifier, a QEMU guest/network-namespace
+  proof layer, and an independent cross-language reproduction kit. Aegis is a research preview:
   a confined trial copy of a workspace, an observed file-content diff, a
   declarative policy verdict, an optional commit or rollback, and a signed bundle
   verifiable offline. Aegis is not independently audited. Released under

@@ -1,0 +1,12 @@
+# Narrow, justified advisory exception for the QAT workspace.
+#
+# RUSTSEC-2026-0620: curve25519-dalek 4.1.x scalar multiplication bug in the
+# AVX-512 backend. The crate is pulled in by Bulletproofs 5.0 (no newer release
+# exists yet with curve25519-dalek 5.1). The workspace forces the serial backend
+# in `.cargo/config.toml` via CARGO_CFG_CURVE25519_DALEK_BACKEND="serial", and
+# the build-script output has been verified to emit
+# `curve25519_dalek_backend="serial"`, so the affected AVX-512 code path is
+# never compiled or selected. Remove this ignore as soon as Bulletproofs
+# publishes a curve25519-dalek >=5.1 release and we upgrade.
+[advisories]
+ignore = ["RUSTSEC-2026-0620"]

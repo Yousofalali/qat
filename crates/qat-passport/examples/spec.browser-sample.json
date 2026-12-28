@@ -1,0 +1,25 @@
+{
+  "subject": "browser-demo-subject",
+  "issuer": "qat-demo-issuer",
+  "expires_in_days": 3650,
+  "attributes": [
+    {
+      "path": "clearance",
+      "kind": "numeric_private",
+      "value": 5,
+      "bits": 8,
+      "range": { "min": 3, "max": 10 }
+    },
+    {
+      "path": "residency_years",
+      "value": 12,
+      "range": { "min": 5, "max": 60 },
+      "bits": 16
+    },
+    {
+      "path": "jurisdiction",
+      "kind": "public",
+      "value": "JO"
+    }
+  ]
+}
