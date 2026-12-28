@@ -104,8 +104,9 @@ pub use receipt::{
     effect_root, evaluate_effects, AegisVerifyReport, AuthorizationBinding,
     AuthorizationExpectation, CommitRecord, CommitStatus, ConfinementSummary, Decision,
     DecisionOutcome, Effect, EffectBundle, EffectReceipt, Execution, LedgerRef, Operation,
-    VerifyCheck, WorkspaceRef, AUTHORIZATION_BINDING_SCHEMA, BUNDLE_SCHEMA, DECISION_NODE_SCHEMA,
-    EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA, TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
+    VerifyCheck, WorkspaceRef, AUTHORIZATION_BINDING_SCHEMA, BUNDLE_SCHEMA,
+    CONFINEMENT_REPORT_SCHEMA, DECISION_NODE_SCHEMA, EFFECT_NODE_SCHEMA, RECEIPT_SCHEMA,
+    TRANSACTION_NODE_SCHEMA, VERIFY_REPORT_SCHEMA,
 };
 pub use snapshot::{
     diff, hash_file, preview_bytes, preview_file, safe_join, DiffEntry, EffectKind, FileDigest,

@@ -747,13 +747,7 @@ fn execute(
     let mut child =
         qat_sandbox::spawn(&spec).map_err(|error| AegisError::Sandbox(error.to_string()))?;
     let report = child.report().clone();
-    let confinement = ConfinementSummary {
-        backend: report.backend.as_str().to_string(),
-        enforced: report.enforced,
-        policy_id: report.policy_id.clone(),
-        denial_reporting: report.denial_reporting,
-        notes: report.notes.clone(),
-    };
+    let confinement = ConfinementSummary::from_report(&report);
     let stdout = child
         .take_stdout()
         .ok_or_else(|| AegisError::Execution("sandbox child has no stdout pipe".into()))?;
@@ -890,6 +884,12 @@ fn execute_plain(
                 "confinement explicitly disabled; only the trial copy is bounded, and effects outside it are not observable"
                     .to_string(),
             ],
+            report_schema: Some(crate::receipt::CONFINEMENT_REPORT_SCHEMA.to_string()),
+            landlock_abi: None,
+            seccomp: false,
+            bpf_lsm: false,
+            cgroup: None,
+            appcontainer_sid: None,
         },
     })
 }

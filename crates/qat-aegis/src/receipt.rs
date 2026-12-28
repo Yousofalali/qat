@@ -21,6 +21,8 @@ pub const DECISION_NODE_SCHEMA: &str = "qat-aegis.decision/1";
 pub const EFFECT_NODE_SCHEMA: &str = "qat-aegis.effect/1";
 /// Schema for the optional post-execution authorization binding in a receipt.
 pub const AUTHORIZATION_BINDING_SCHEMA: &str = "qat-aegis.authorization-binding/1";
+/// Schema of the measured OS confinement report embedded in a receipt.
+pub const CONFINEMENT_REPORT_SCHEMA: &str = "qat.sandbox.report/1";
 
 /// Authorization artifact kinds accepted by [`AuthorizationBinding`].
 const AUTHORIZATION_KINDS: [&str; 2] = ["wag-token", "agent-passport"];
@@ -324,6 +326,166 @@ pub struct ConfinementSummary {
     pub policy_id: String,
     pub denial_reporting: bool,
     pub notes: Vec<String>,
+    /// `qat.sandbox.report/1` when the fields below were copied from the
+    /// confinement backend's live report for this child. Legacy receipts omit
+    /// this marker and serialize byte-identically to the original schema.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub report_schema: Option<String>,
+    /// Landlock ABI negotiated for the child (Linux only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landlock_abi: Option<i32>,
+    /// Whether seccomp was measured active on the child (Linux only).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub seccomp: bool,
+    /// Whether cgroup-scoped BPF-LSM programs were attached (Linux only).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub bpf_lsm: bool,
+    /// Session cgroup path used by the privileged Linux backend.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cgroup: Option<String>,
+    /// AppContainer SID granted to the Windows child, when one was created.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appcontainer_sid: Option<String>,
+}
+
+const fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+impl ConfinementSummary {
+    /// Build the signed summary from the backend's report for this child.
+    pub fn from_report(report: &qat_sandbox::ConfinementReport) -> Self {
+        Self {
+            backend: report.backend.as_str().to_string(),
+            enforced: report.enforced,
+            policy_id: report.policy_id.clone(),
+            denial_reporting: report.denial_reporting,
+            notes: report.notes.clone(),
+            report_schema: Some(report.schema.clone()),
+            landlock_abi: report.landlock_abi,
+            seccomp: report.seccomp,
+            bpf_lsm: report.bpf_lsm,
+            cgroup: report.cgroup.clone(),
+            appcontainer_sid: report.appcontainer_sid.clone(),
+        }
+    }
+
+    /// Whether this summary carries measured kernel/sandbox evidence rather
+    /// than the legacy five-field summary. Any measured field without the
+    /// report-schema marker is treated as evidence and must validate.
+    pub fn carries_measured_evidence(&self) -> bool {
+        self.report_schema.is_some()
+            || self.landlock_abi.is_some()
+            || self.seccomp
+            || self.bpf_lsm
+            || self.cgroup.is_some()
+            || self.appcontainer_sid.is_some()
+    }
+
+    /// Validate that the signed measured fields agree with the named backend.
+    /// Legacy summaries return `Ok(None)` so old receipts keep the original
+    /// 14/15 checks and content ids.
+    pub fn validate_measured_evidence(&self) -> Result<Option<&'static str>, String> {
+        if !self.carries_measured_evidence() {
+            return Ok(None);
+        }
+        if self.report_schema.as_deref() != Some(CONFINEMENT_REPORT_SCHEMA) {
+            return Err(format!(
+                "measured confinement fields require report_schema {CONFINEMENT_REPORT_SCHEMA:?}"
+            ));
+        }
+        match self.backend.as_str() {
+            "unconfined" => {
+                if self.enforced {
+                    return Err("unconfined backend cannot report enforced=true".into());
+                }
+                if self.bpf_lsm || self.cgroup.is_some() || self.appcontainer_sid.is_some() {
+                    return Err("unconfined backend carries privileged or Windows evidence".into());
+                }
+                if self.denial_reporting {
+                    return Err("unconfined backend cannot report denial_reporting=true".into());
+                }
+                Ok(Some("measured confinement evidence: unconfined"))
+            }
+            "windows-appcontainer-job" => {
+                if !self.enforced {
+                    return Err("Windows AppContainer backend must report enforced=true".into());
+                }
+                match self.appcontainer_sid.as_deref() {
+                    Some(sid) if sid.starts_with("S-1-15-2-") && sid.len() > 9 => {}
+                    _ => {
+                        return Err(
+                            "Windows AppContainer backend requires a measured S-1-15-2-* SID"
+                                .into(),
+                        )
+                    }
+                }
+                if self.landlock_abi.is_some()
+                    || self.seccomp
+                    || self.bpf_lsm
+                    || self.cgroup.is_some()
+                {
+                    return Err("Windows AppContainer evidence contains Linux-only fields".into());
+                }
+                if self.denial_reporting {
+                    return Err(
+                        "Windows per-operation denial reporting is not implemented; it must be false"
+                            .into(),
+                    );
+                }
+                Ok(Some(
+                    "measured confinement evidence: Windows AppContainer SID + Job Object",
+                ))
+            }
+            "linux-landlock-seccomp" => {
+                if self.appcontainer_sid.is_some() || self.bpf_lsm || self.cgroup.is_some() {
+                    return Err(
+                        "unprivileged Linux backend carries BPF, cgroup or AppContainer evidence"
+                            .into(),
+                    );
+                }
+                let abi = self
+                    .landlock_abi
+                    .ok_or_else(|| "Linux backend requires a measured landlock_abi".to_string())?;
+                if abi < 1 {
+                    return Err(format!("Landlock ABI must be >= 1, got {abi}"));
+                }
+                if self.enforced && !self.seccomp {
+                    return Err("enforced Linux backend requires seccomp=true".into());
+                }
+                Ok(Some(
+                    "measured confinement evidence: Landlock ABI + seccomp",
+                ))
+            }
+            "linux-landlock-seccomp-bpf-lsm" => {
+                if self.appcontainer_sid.is_some() {
+                    return Err("Linux backend carries a Windows AppContainer SID".into());
+                }
+                let abi = self.landlock_abi.ok_or_else(|| {
+                    "BPF-LSM backend requires a measured landlock_abi".to_string()
+                })?;
+                if abi < 1 {
+                    return Err(format!("Landlock ABI must be >= 1, got {abi}"));
+                }
+                if !self.seccomp || !self.bpf_lsm {
+                    return Err("BPF-LSM backend requires seccomp=true and bpf_lsm=true".into());
+                }
+                if !self.enforced {
+                    return Err("BPF-LSM backend must report enforced=true".into());
+                }
+                match self.cgroup.as_deref() {
+                    Some(path) if !path.trim().is_empty() => {}
+                    _ => return Err("BPF-LSM backend requires a measured cgroup path".into()),
+                }
+                Ok(Some(
+                    "measured confinement evidence: Landlock ABI + seccomp + cgroup-scoped BPF-LSM",
+                ))
+            }
+            other => Err(format!(
+                "unknown confinement backend {other:?} with measured evidence"
+            )),
+        }
+    }
 }
 
 /// The complete proof-of-effect receipt. `id` is omitted while hashing.
@@ -627,6 +789,12 @@ mod tests {
                 policy_id: String::new(),
                 denial_reporting: false,
                 notes: vec![],
+                report_schema: None,
+                landlock_abi: None,
+                seccomp: false,
+                bpf_lsm: false,
+                cgroup: None,
+                appcontainer_sid: None,
             },
             before_root: "b".into(),
             after_root: "a".into(),
@@ -762,5 +930,142 @@ mod tests {
         assert!(AuthorizationExpectation::new(false, Some("oauth-token"), None).is_err());
         assert!(AuthorizationExpectation::new(false, None, Some("not-a-digest")).is_err());
         assert!(AuthorizationExpectation::new(false, None, Some(&"ab".repeat(31))).is_err());
+    }
+
+    fn measured_summary(backend: &str) -> ConfinementSummary {
+        ConfinementSummary {
+            backend: backend.into(),
+            enforced: true,
+            policy_id: "policy".into(),
+            denial_reporting: false,
+            notes: vec![],
+            report_schema: Some(CONFINEMENT_REPORT_SCHEMA.into()),
+            landlock_abi: None,
+            seccomp: false,
+            bpf_lsm: false,
+            cgroup: None,
+            appcontainer_sid: None,
+        }
+    }
+
+    #[test]
+    fn legacy_confinement_summary_serializes_without_measured_fields() {
+        let legacy = ConfinementSummary {
+            backend: "unconfined".into(),
+            enforced: false,
+            policy_id: String::new(),
+            denial_reporting: false,
+            notes: vec![],
+            report_schema: None,
+            landlock_abi: None,
+            seccomp: false,
+            bpf_lsm: false,
+            cgroup: None,
+            appcontainer_sid: None,
+        };
+        let value = serde_json::to_value(&legacy).unwrap();
+        let object = value.as_object().unwrap();
+        assert_eq!(object.len(), 5);
+        assert!(!legacy.carries_measured_evidence());
+        assert_eq!(legacy.validate_measured_evidence().unwrap(), None);
+    }
+
+    #[test]
+    fn measured_windows_evidence_requires_sid_and_rejects_denial_claim() {
+        let mut windows = measured_summary("windows-appcontainer-job");
+        assert!(windows.validate_measured_evidence().is_err());
+        windows.appcontainer_sid = Some("S-1-15-2-100-200-300".into());
+        assert_eq!(
+            windows.validate_measured_evidence().unwrap(),
+            Some("measured confinement evidence: Windows AppContainer SID + Job Object")
+        );
+        let value = serde_json::to_value(&windows).unwrap();
+        assert_eq!(value["report_schema"], CONFINEMENT_REPORT_SCHEMA);
+        assert_eq!(value["appcontainer_sid"], "S-1-15-2-100-200-300");
+        assert!(value.get("landlock_abi").is_none());
+        assert!(value.get("seccomp").is_none());
+        windows.denial_reporting = true;
+        assert!(windows.validate_measured_evidence().is_err());
+    }
+
+    #[test]
+    fn measured_linux_evidence_matches_backend() {
+        let mut landlock = measured_summary("linux-landlock-seccomp");
+        landlock.landlock_abi = Some(5);
+        landlock.seccomp = true;
+        assert!(landlock.validate_measured_evidence().is_ok());
+        landlock.bpf_lsm = true;
+        assert!(landlock.validate_measured_evidence().is_err());
+
+        let mut bpf = measured_summary("linux-landlock-seccomp-bpf-lsm");
+        bpf.landlock_abi = Some(6);
+        bpf.seccomp = true;
+        bpf.bpf_lsm = true;
+        bpf.cgroup = Some("/sys/fs/cgroup/qat/session".into());
+        bpf.denial_reporting = true;
+        assert_eq!(
+            bpf.validate_measured_evidence().unwrap(),
+            Some("measured confinement evidence: Landlock ABI + seccomp + cgroup-scoped BPF-LSM")
+        );
+        bpf.cgroup = None;
+        assert!(bpf.validate_measured_evidence().is_err());
+    }
+
+    #[test]
+    fn measured_fields_without_marker_are_rejected() {
+        let mut summary = measured_summary("windows-appcontainer-job");
+        summary.appcontainer_sid = Some("S-1-15-2-1".into());
+        summary.report_schema = None;
+        assert!(summary.carries_measured_evidence());
+        assert!(summary.validate_measured_evidence().is_err());
+        summary.report_schema = Some("qat.sandbox.report/2".into());
+        assert!(summary.validate_measured_evidence().is_err());
+    }
+
+    #[test]
+    fn changing_measured_kernel_evidence_changes_receipt_id() {
+        let policy = AegisPolicy::default();
+        let mut effects = vec![effect(EffectKind::Modified, "src/lib.rs", 10)];
+        let decision = evaluate_effects(&policy, &mut effects, &execution(Some(0), false));
+        let mut confinement = measured_summary("windows-appcontainer-job");
+        confinement.appcontainer_sid = Some("S-1-15-2-111".into());
+        let receipt = EffectReceipt {
+            id: None,
+            schema: RECEIPT_SCHEMA.into(),
+            created_at_us: 1,
+            actor: "t".into(),
+            operation: Operation {
+                program: "p".into(),
+                argv_sha256: "a".into(),
+                argv_count: 1,
+            },
+            workspace: WorkspaceRef {
+                label: "w".into(),
+                path_sha256: "p".into(),
+            },
+            policy: policy.clone(),
+            policy_hash: policy.hash().unwrap(),
+            confinement: confinement.clone(),
+            before_root: "b".into(),
+            after_root: "a".into(),
+            effects,
+            effect_root: "e".into(),
+            execution: execution(Some(0), false),
+            decision,
+            commit: CommitRecord {
+                requested: false,
+                status: CommitStatus::DryRun,
+                files_written: 0,
+                files_deleted: 0,
+                post_root: None,
+                post_matches_after: None,
+                error: None,
+            },
+            authorization: None,
+        };
+        let first = receipt.compute_id().unwrap();
+        let mut altered = receipt.clone();
+        altered.confinement.appcontainer_sid = Some("S-1-15-2-222".into());
+        assert_ne!(first, altered.compute_id().unwrap());
     }
 }

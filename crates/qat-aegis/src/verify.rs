@@ -102,13 +102,21 @@ pub fn verify_bundle_with_auth(
             }
         },
     };
+    let confinement_detail = match bundle.receipt.confinement.validate_measured_evidence() {
+        Ok(Some(detail)) => format!("; {detail}"),
+        Ok(None) => "; legacy confinement summary (no measured evidence)".to_string(),
+        Err(error) => {
+            schema_ok = false;
+            format!("; confinement evidence invalid: {error}")
+        }
+    };
     push(
         &mut checks,
         &mut issues,
         "schemas",
         schema_ok,
         format!(
-            "bundle schema {:?}, receipt schema {:?}; {binding_detail}",
+            "bundle schema {:?}, receipt schema {:?}; {binding_detail}{confinement_detail}",
             bundle.schema, bundle.receipt.schema,
         ),
     );

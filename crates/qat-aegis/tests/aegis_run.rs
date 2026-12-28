@@ -92,6 +92,37 @@ fn allowed_transaction_commits_and_verifies_offline() {
 
     assert_eq!(outcome.outcome(), DecisionOutcome::Allow);
     assert!(outcome.bundle.receipt.confinement.enforced);
+    let confinement = &outcome.bundle.receipt.confinement;
+    assert_eq!(
+        confinement.report_schema.as_deref(),
+        Some("qat.sandbox.report/1"),
+        "fresh receipts must carry the measured sandbox report marker"
+    );
+    match confinement.backend.as_str() {
+        "windows-appcontainer-job" => {
+            assert!(
+                confinement
+                    .appcontainer_sid
+                    .as_deref()
+                    .is_some_and(|sid| sid.starts_with("S-1-15-2-")),
+                "Windows receipt must sign the measured AppContainer SID"
+            );
+            assert!(!confinement.denial_reporting);
+        }
+        "linux-landlock-seccomp" | "linux-landlock-seccomp-bpf-lsm" => {
+            assert!(confinement.landlock_abi.is_some());
+            assert!(confinement.seccomp);
+        }
+        other => panic!("fresh enforced bundle reported unexpected backend {other}"),
+    }
+    assert!(confinement.validate_measured_evidence().unwrap().is_some());
+    let report = verify_bundle(&outcome.bundle, Some(&outcome.bundle.ledger.public_key));
+    let schemas = report
+        .checks
+        .iter()
+        .find(|check| check.id == "schemas")
+        .expect("schemas check");
+    assert!(schemas.detail.contains("measured confinement evidence"));
     assert_eq!(
         outcome.bundle.receipt.commit.status,
         CommitStatus::Committed
