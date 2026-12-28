@@ -59,6 +59,7 @@ QAT is a local, offline-verifiable evidence system for mediated agent actions. I
 | P0 | Public package distribution | Planned · not claimed | `qat-proxy` launchers published to npmjs and PyPI; crates published where legal; each artifact hash matches a GitHub release and verifies |
 | P0 | External timestamp and transparency anchoring | Planned · not claimed | Optional RFC 3161 timestamp, Sigstore Rekor and/or SCITT receipt attached to ledger checkpoints; offline verifier checks the anchor and fails closed when required |
 | P0 | Witness / checkpoint publishing | Planned · not claimed | Periodic Merkle checkpoint publication; C2SP-style witness cosignatures or an independent witness service; split-view detection documented |
+| P0 | Evidence completeness and terminal outcomes | Planned · not claimed | Monotonic sequence numbers and explicit completeness statement; intent record before execution; terminal outcome enum including `done`, `refused`, `failed` and `unknown` for ambiguous timeouts; optional cross-check against an independent target-system record. A hash chain alone must never be presented as proof the log is complete |
 | P0 | Hardware-rooted attestation | Planned · not claimed | Real TDX / SEV-SNP / TPM 2.0 / NVIDIA quote collection path; vendor endorsement and TCB verification; pinned-policy appraisal; key sealing; recorded evidence on real hardware |
 | P0 | External security review | Planned · not claimed | Named independent reviewers, published scope, raw findings, fixes and residual risks; no "audited" language before this exists |
 | P1 | HTTP / Streamable HTTP MCP gate | Planned · not claimed | Scope-gated proxy with the same receipt semantics as stdio; replay, smuggling and session tests; threat-model update |
@@ -67,12 +68,15 @@ QAT is a local, offline-verifiable evidence system for mediated agent actions. I
 | P1 | Standards bridges | Planned · not claimed | in-toto statement predicate for Aegis receipts; OpenTelemetry GenAI span export with receipt digest correlation; EAT/SCITT profile mapping; no false conformance claims |
 | P1 | WAG-aware authorization binding | Planned · not claimed | Validate `oauth-wag+jwt` against configured issuer JWKS; check `typ`, `iss`, immutable `sub`, `aud`, `exp`, `iat`, `jti`, scope and replay/PoP policy; bind assertion digest and provider context into receipts. Current binding is a hash commitment only; no WAG conformance claim without tests and draft tracking |
 | P1 | Computer-use evidence adapter | Planned · not claimed | Typed observation-bound action receipts for GUI/browser/terminal tooling: observation identity/version, in-flight record before dispatch, uncertain-outcome reconciliation state, exact-call approval binding, and completion only when recorded observations satisfy typed requirements; borrow the problem framing from NVIDIA NOCA, not its code or benchmark |
+| P1 | Exact-call approvals and idempotency | Planned · not claimed | Bind an approval to one exact action, argument digest, target state and expiry; single use; invalidate if target or arguments change. Use stable idempotency keys and read-back/reconciliation for timeouts instead of blind retries; extend `qat-oracle` and document the limits |
+| P1 | Recoverable hook policy profiles | Planned · not claimed | For coding-agent hooks provide warn-once, targeted-block and scoped-exception profiles with clear recovery instructions and versioned plugin bundles, so a guardrail does not silently waste a full agent turn or require hand-editing every settings file |
 | P1 | Reproducible builds and provenance | Planned · not claimed | SLSA build provenance for release artifacts; reproducible-build check on Linux; signed SBOMs attached to every release |
 | P2 | Performance and scale evidence | Planned · not claimed | Published overhead benchmarks for proxy hot path, receipt append/verify, WASM verification, and 10k/100k/1M-receipt logs; methodology and raw data checked in |
 | P2 | Fuzzing and property tests | Planned · not claimed | Continuous fuzzing for parsers (JSON-RPC, CBOR/COSE, canonicalization, Merkle, WASM host); property tests for serialization and verification; crash corpus tracked |
 | P2 | Policy breadth | Planned · not claimed | More deterministic T0 attack classes with false-positive/false-negative measurements; policy versioning and migration tests |
 | P2 | Egress-capability evidence | Planned · not claimed | Bind destination, invoked function and credential identity into egress policy records where a cooperating proxy exposes them; integrate rather than replace egress proxies |
 | P2 | Canary/honeytoken evidence bridge | Planned · not claimed | Let canary trips from `qat-probe` or external honeytokens emit signed `observed` events that can be bound into Aegis receipts; never borrow another project's effectiveness numbers for QAT |
+| P2 | Per-workload coverage statement | Planned · not claimed | Every run report states which effects were mediated, which confinement fields were measured, which channels were open, and which changes were unobserved; include workload-based coverage and cost evidence instead of blanket "sandboxed" claims |
 
 **v3.1 exit criterion:** a stranger can install a published package, produce a receipt on a supported OS, anchor it externally, verify it with two independent implementations offline, and reproduce the claim from the public tree.
 
@@ -155,5 +159,6 @@ Security reports skip the public roadmap and follow [SECURITY.md](SECURITY.md).
 - [docs/FRONTIER_STACK.md](docs/FRONTIER_STACK.md)
 - [docs/COMPETITIVE_LANDSCAPE.md](docs/COMPETITIVE_LANDSCAPE.md)
 - [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md) — what Anthropic, OpenAI and NVIDIA are converging on, the vocabulary QAT should own, and the gaps still open
+- [docs/REDDIT_FIELD_INTEL_2026.md](docs/REDDIT_FIELD_INTEL_2026.md) — qualitative practitioner signals and explicit limits, product opportunities, MVP and design-partner questions
 - [GOVERNANCE.md](GOVERNANCE.md)
 - [docs/papers.html](docs/papers.html)
