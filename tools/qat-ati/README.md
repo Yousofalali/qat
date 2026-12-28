@@ -30,6 +30,7 @@ node test2.mjs    # proof-carrying traces, quorum, self-healing loop, MCP scanne
 ## One-command demos
 
 ```powershell
+node run-all.mjs                # all 9 suites -> SHIP_REPORT.json
 node src/gate-demo.mjs          # live QAT block: shell tool refused, out-of-policy write blocked with receipts
 node src/underwrite-demo.mjs    # clean corpus tier A vs breachy corpus tier E
 node src/escrow-demo.mjs        # 8 escrow vectors replayed
