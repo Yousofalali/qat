@@ -1,0 +1,24 @@
+{
+  "schema": "qat-tpm.hardware-signature/1",
+  "status": "experimental-tpm2-hardware-signature",
+  "created_unix": 1798476783,
+  "input_sha256": "56bcb003be3602aeb8bec66f97ab792d427f9a633725ff6121f8583c1577ca42",
+  "input_bytes": 34336,
+  "signature_algorithm": "RSASSA-PKCS1-v1_5-SHA256",
+  "signature_b64": "MbKNSi46uN1FTew41sPbKmJq41zoKYZc+A9UgDOO6WC3a+yuh6+yKMKlaaAQU/gZAHeAAXLYwRpamiRlcTJ0YRz8gdwMHj82BVF2vLtULpwcS2im8/Mo8i7hhcq89FvsiYCpdfvh1lFSvSm7tmqtWGDMuzMN5ujLc80Tsx4fMAbzc7dC7RhaaI37bQva2++P4XJ29iLyfIXiASAIsxv00iA48upYMCy43QBB2hTHirHc/h7lE39B2qr4SZ2NEdbFmcmOpOULtSjnzj/N0YsWJCqw9zFNrv89rCIBDRKsiJgmQDmtMbcPAwXZKMqLOaZ8/cNX2GnrWtxeZNntJBS33w==",
+  "child_public_pem": "-----BEGIN PUBLIC KEY-----\r\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwkRFQF2jWVAglgNp2VKh\r\nEkUOVtzYSJUQ0S6f4XLE2kjwIcc3ptAYMedbmjEmUtMHHmrghS2OqftHN2WcnonS\r\n/kAW6eh38iFKch93DIOXacaxs0hAKq23K/Bo1S4KLvrgrK5lOp8GlIQZNFvksm/K\r\npjXWgKzCR3Egkfdl69lDMV7KCZo/OZjKVy77eeD8iB4o93EYKl3U+jCY6m2+BHi1\r\n3xhgeMoE49HOuT5BK/OQpAn+5NAsEUtTqxn9I6ZAbIzC8ngCW65iBjykNEwka0gW\r\nyDGDvtHbMuC/mtXnO91pdY4+wQSRYt/C7g+0cATS/TZ9YnUYittwY50ial+eTBJM\r\n4QIDAQAB\r\n-----END PUBLIC KEY-----\r\n",
+  "child_modulus_sha256": "83ba3c832ee7f760ee1e44e2ea05f81ddced737f9841398173e27e694f94110b",
+  "ek_public_pem": "-----BEGIN PUBLIC KEY-----\r\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqa5bmMcIRQ53IbuV1KDc\r\nuB6pZWS0pOEkALa1du1EOaVb9MDZ9CPgaD4RXs0BIoIkoBYSfEIJ10cw6bd8y+FJ\r\nPuUfdOk8zrn/Cno1xa3YLivkC4eK4vdOTjGsZz0/TMJF3K/wjo8WncaPfsBjHsjz\r\nrekt/3Q68UgcCNSNtdzUVc0ZjHk4FPu4D5hg6F4NEy4EQg46/PXh8hNoSY2TNLta\r\nq4PJJZY88RanxKYY+PG4AN3DsTkHGidp6fXyp/cunS4oF1jnezvauArCPUGBYoww\r\n5twX9IyyQwTVo2Oyrr0JR3uCdMpVKfF20MaZpT6W845TWlMrt9ZjbzVVg5EFeB+K\r\noQIDAQAB\r\n-----END PUBLIC KEY-----\r\n",
+  "ek_modulus_sha256": "160c4364e04a37657f19de4895a809a6a3de3a2ce7ad22b48ebf45adcdf61909",
+  "ek_cert_sha256": "3db17a840022d04ca9490eaae22f979172180c619a3a717ca7dbdb5159703970",
+  "key_origin": "TPM2_Create child under RSA EK (fixedTPM, fixedParent, sensitiveDataOrigin)",
+  "tpm_key_attributes": {
+    "fixed_tpm": true,
+    "fixed_parent": true,
+    "sensitive_data_origin": true,
+    "user_with_auth": true,
+    "sign_encrypt": true
+  },
+  "claim": "Signature was produced by a TPM-resident RSA-2048 child signing key created under the Endorsement Key via Windows TBS; private key material was not exported as plaintext.",
+  "limits": "Hardware-resident signing only. No TPM quote/PCR freshness, AK credential, vendor endorsement-chain appraisal, anti-replay nonce, or remote attestation is included by this tool."
+}
