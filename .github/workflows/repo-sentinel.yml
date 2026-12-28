@@ -1,0 +1,51 @@
+name: Repo sentinel (free maintenance bot)
+
+# Weekly, zero-LLM-cost repository hygiene bot.
+# Runs only in GitHub Actions on the canonical repo. On failure it opens or
+# updates ONE maintenance issue with the failing run link; on success it stays quiet.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: qat-repo-sentinel
+  cancel-in-progress: true
+
+jobs:
+  sentinel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run free sentinel checks
+        run: |
+          set -euo pipefail
+          python3 scripts/repo_sentinel.py
+          python3 packaging/check_metadata.py
+          python3 packaging/test_install_manifests.py
+          cd python
+          python3 -m qat_bench claims check
+          python3 -m qat_bench lock check
+
+      - name: Open or update one maintenance issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="Repo sentinel: maintenance check failed"
+          body="The weekly repo sentinel failed on \`${GITHUB_SHA}\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          num="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" --label bug
+          fi
