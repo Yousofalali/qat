@@ -10,6 +10,14 @@ and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not cla
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 
+## Unreleased
+
+<!-- claims:ignore:start -->
+- **A recorded result was edited** — On 30 December 2026 a user name in six command lines of `bench/aegis-bench-v0/results/aegis-bench-v0-local-2026-12-27.json` was replaced by "example". Nothing else was changed. SHA-256 before: `6140f1f984f8dbe8d84e69588eadd756bb26e2af2d022eac2492cd0ba72ab1ab`, after: `c820cf2beac8976834b247206127de3c82acab5fc56cef7d0ceb38ec11a851eb`. The pull request that did it (#123) did not say so; [the note beside the file](bench/aegis-bench-v0/results/aegis-bench-v0-local-2026-12-27.NOTE.md) does.
+- **Files were deleted** — The same pull request removed 41 files without naming them: 24 from `docs/launch`, 7 from `research`, 5 from `docs`, 2 from `scripts`, and one each from `scripts/github`, `standards` and `tools/qat-ati/spec`. They were plans, launch texts and working notes, one page (`docs/nextgen.html`) and three maintenance scripts; no recorded result and no part of the program. They stay in the history.
+- **Two more recorded files changed in it** — In `repro/METRICS.json` the sentence on what is not claimed lost the words "revenue, customer"; no number changed. The changelog inside `docs/release-evidence/aegis-preview`, which had been edited after sealing, is back to its sealed text and matches the manifest again (SHA-256 `de52ea2f6a30651382e7a04778acf0f27a24e572297035d28fcf3177a3d7240f`).
+<!-- claims:ignore:end -->
+
 ## [3.0.0] - 2026-12-28
 
 ATI evidence upgrade. Research preview; not independently audited. Technical report: `docs/papers/qat-ati-2027.html`.
