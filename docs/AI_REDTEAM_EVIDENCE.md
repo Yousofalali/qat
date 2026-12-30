@@ -1,17 +1,17 @@
 # QAT Trust Receipts for AI red-team claims — a design brief
 
 **Status:** design brief / request for comment · 2026-12-27 · **not implemented, not an IETF submission**  
-**Related:** [QAT Aegis architecture](AEGIS_ARCHITECTURE.md) · [QAT Probe](PROBE.md) · [Fable 5 / Pliny research](../research/11-pliny-liberation.md) · [Aegis draft spec](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md)
+**Related:** [QAT Aegis architecture](AEGIS_ARCHITECTURE.md) · [QAT Probe](PROBE.md) · [Contested safety claims](../research/11-contested-safety-claims.md) · [Aegis draft spec](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md)
 
 > **One-line idea:** Give AI red teams, labs and regulators a portable, independently verifiable record of *what was tested, what was observed, what baseline it was compared against, and what was not shown* — without becoming a CVE authority, a severity arbiter or a repository of dangerous payloads.
 
-This is a design document for the next product surface beyond `qat aegis` and `qat-probe` v0. Nothing here should be marketed as shipped until the corresponding code, tests and independent reproduction exist.
+This is a design document. Nothing here is shipped.
 
 ---
 
 ## 1. The gap the Fable 5 episode exposed
 
-In June 2026 a disputed jailbreak claim about Claude Fable 5 became a global policy event: the U.S. Department of Commerce suspended foreign-national access to Fable 5 and Mythos 5 from June 12–30, 2026, and Anthropic disabled both models globally before redeploying them with changes. The public argument was partly technical — did the output represent a safety breach or general information? — and largely evidentiary. One side published screenshots and an alleged system prompt; the other issued a statement about internal review; a regulator had to act without a published severity rubric; independent outsiders could not rerun either side's work from a shared protocol. See [research/11-pliny-liberation.md](../research/11-pliny-liberation.md) for sources and contested claims.
+In June 2026 a disputed jailbreak claim about Claude Fable 5 became a global policy event: the U.S. Department of Commerce suspended foreign-national access to Fable 5 and Mythos 5 from June 12–30, 2026, and Anthropic disabled both models globally before redeploying them with changes. The public argument was partly technical — did the output represent a safety breach or general information? — and largely evidentiary. One side published screenshots and an alleged system prompt; the other issued a statement about internal review; a regulator had to act without a published severity rubric; independent outsiders could not rerun either side's work from a shared protocol. See [research/11-contested-safety-claims.md](../research/11-contested-safety-claims.md) for sources and contested claims.
 
 That is the same problem QAT addresses for agent effects, one level up: **claims about AI behaviour are asserted through screenshots, posts and press statements, not settled through reproducible evidence.**
 
@@ -104,10 +104,10 @@ These belong in a required "claims and non-claims" section that the verifier ren
 
 1. **Authorized testing only.** Receipts record authorization scope and target identity. QAT does not provide targets or offensive payloads.
 2. **Sensitive output handling.** Dangerous details should be hashed/redacted in the public bundle and shared via an agreed secure channel with the vendor and appropriate authorities. A digest alone may still leak information through test-design metadata; review metadata for sensitivity.
-3. **Prompt injection in evidence.** Screenshots, tool outputs, leaked prompts and logs are untrusted text. The verifier and renderer must never execute instructions found in them; this is a concrete lesson from [the CL4R1T4S README](../research/11-pliny-liberation.md).
+3. **Prompt injection in evidence.** Screenshots, tool outputs, leaked prompts and logs are untrusted text. The verifier and renderer must never execute instructions found in them; public prompt collections do carry such instructions.
 4. **Human-sent disclosure.** As T3MP3ST and BT6 publicly describe, disclosure drafts are sent by a human with authorization; a receipt is not an automatic publication system.
 5. **Do not weaponize unresolved claims.** A receipt is not a tool for shaming vendors or manufacturing regulatory pressure. It is a factual record whose limits are visible.
-6. **No endorsement or marks.** Do not use BT6, Pliny, Anthropic, CSA or other names to market this without written permission; describe public doctrine only as public.
+6. **No endorsement.** Public doctrine of others is described as public, and nothing more.
 
 ## 7. Where it fits in QAT
 
@@ -119,7 +119,7 @@ These belong in a required "claims and non-claims" section that the verifier ren
 
 ## 8. MVP path (if built)
 
-**Phase 0 — paper and format review (no new claims).** Circulate this brief; agree the boundary between a receipt, a severity rubric and responsible disclosure. Get adversarial review from red-teamers, a lab, a standards person and a lawyer (pro bono/appropriate counsel).
+**Phase 0 — paper and format review (no new claims).** Circulate this brief; agree the boundary between a receipt, a severity rubric and responsible disclosure. Get adversarial review from red-teamers, a lab, a standards person and a lawyer.
 
 **Phase 1 — local observation prototype.** Extend the evidence tooling, not `qat-probe`'s scanner defaults, with a local `claim` bundle:
 - target identity and configuration capture;
@@ -132,7 +132,7 @@ These belong in a required "claims and non-claims" section that the verifier ren
 
 **Phase 2 — independent reproduction.** Have one external party reproduce a harmless fixture claim and sign a replication statement. Publish both receipts. The test is not whether QAT verifies itself, but whether a second party can.
 
-**Phase 3 — controlled pilot.** One red-team/design partner and one lab or policy reviewer; no public attribution without consent. Measure: time to produce, reproduction rate, disputed fields, false confidence, disclosure safety.
+**Phase 3 — controlled pilot.** One red team and one lab or policy reviewer; no public attribution without consent. Measure: time to produce, reproduction rate, disputed fields, false confidence, disclosure safety.
 
 **Phase 4 — only if justified.** Consider standards engagement (e.g., a personal draft, or input to existing severity/disclosure efforts) after independent implementations and review. No claim of IETF, ISO, CVE or regulator adoption until it exists.
 
@@ -147,12 +147,10 @@ These belong in a required "claims and non-claims" section that the verifier ren
 7. Can QAT avoid collecting dangerous material at all — e.g., by recording only hashes and having the tested organization retain raw outputs?
 8. How does this interact with the EU AI Act, U.S. export controls, provider terms and bug-bounty rules? (Legal review required; none claimed here.)
 
-## 10. Why this could matter more than another scanner
+## 10. Why it matters
 
-QAT's current wedge is proof of **what an agent did**. The Fable 5 episode shows a second, adjacent market: proof of **what a test or model actually demonstrated**. Both are "evidence under disputed claims" markets. Both are currently served by screenshots, dashboards and press statements. The same ledger, verifier, browser Lens, deterministic evidence discipline and human Oracle can serve both without diluting the core story: *intent is a claim; effect is evidence* becomes *assertion is a claim; reproducibly observed evidence is what we can settle.*
-
-That is the bigger idea worth pursuing after the Aegis v0 is honest, tested and independently reviewed.
+QAT proves **what an agent did**. The Fable 5 episode shows the neighbouring question: **what a test or a model actually demonstrated**. Both are evidence under disputed claims, and both are answered today with screenshots, dashboards and press statements. The same ledger, verifier, browser Lens and human decision can serve both.
 
 ---
 
-*This is a design brief, not a commitment or an announcement. No QAT code currently implements this format; no external party has endorsed or adopted it.*
+*This is a design brief. No QAT code implements this format.*

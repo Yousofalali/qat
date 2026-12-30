@@ -1,12 +1,8 @@
 # 01 — Frontier Cryptography and Agent Receipts
 
-**Research memo for the Aegis–Omega wave · QAT / Agent Flight Recorder**
-**Author:** crypto-scout (research subagent)
-**Date written:** 2026-12-26 (America/Chicago)
-**Access date for every URL in this memo:** 2026-12-26 unless a source itself states a different date
-**Scope:** verifiable-AI cryptography, agent receipt standards, post-quantum posture, transparency infrastructure, TEE attestation, and payment receipts, with concrete QAT adoption/interop guidance.
-**Constraint honoured:** this memo is the only file written. No QAT code, schema, claim register, or test was modified.
+**Research note** · written 26 December 2026. Links were read on that day unless a source states another date.
 
+**Scope:** verifiable-AI cryptography, agent receipt standards, post-quantum posture, transparency infrastructure, TEE attestation, and payment receipts, with concrete QAT adoption/interop guidance.
 > **Evidence labels used below.** `[STANDARD]` = published RFC/FIPS/W3C Recommendation. `[WG DRAFT]` = IETF working-group draft. `[INDIVIDUAL DRAFT]` = individual IETF submission, not an IETF standard. `[RESEARCH]` = paper/preprint/prototype, not audited production code. `[PRODUCT]` = vendor claim, not independently verified here. `[EXPIRED]` = expired Internet-Draft. `[SECONDARY]` = reporting/analysis, not a primary specification.
 >
 > I fetched and read the primary pages cited unless marked secondary. I did **not** run any cryptographic code, replay any Lean proof, reproduce any benchmark, verify any audit, or test any draft test vector. Where a primary page was blocked or only partially readable, the limitation is stated in Appendix B.
@@ -50,12 +46,12 @@
 
 **Secondary/analysis sources are used for context and flagged:** the Has it been Pwned review of crypto-notes and the Dec 5 ECDLP claims (Sectigo), the Cloud Security Alliance research notes, Alin Tomescu's TEE attack survey, the Tessera "Proofs of Inference" working paper, vendor/industry summaries, and the AP2/ACP/x402 ecosystem analyses. They are valuable for synthesis but are not normative.
 
-**Limits of this memo.**
+**Limits of this note.**
 - No code was run; no proof or signature was verified by me.
 - Several vendor claims (Attestable's throughput/security, Tinfoil's model-identity guarantees, x402's "audited"/"production-ready" claims, Apple PCC's transparency guarantees) are recorded as claims, not established facts.
 - Dates are as reported by the primary page. Where only a month was shown, I say "month"; where a date comes only from a secondary tracker, I say so.
 - I did not read every page of the crypto-notes repository (about 193,000 files per the secondary review). I read the repository README, metadata, and the audit/review account of the notes that matter to QAT.
-- The memo is deliberately conservative: where a claim is contested or unverifiable, it is labelled as such and a safer wording is suggested.
+- The note is deliberately conservative: where a claim is contested or unverifiable, it is labelled as such and a safer wording is suggested.
 
 ---
 
@@ -153,7 +149,7 @@ PCO proposes that an AI system return an answer *plus a machine-checkable proof*
 
 ## 3. Anthropic `crypto-notes`, December 2026: what it is and is not
 
-**Primary:** [`anthropics/crypto-notes`](https://github.com/anthropics/crypto-notes) repository, README, repository metadata (GitHub API: created 2026-12-03; pushed 2026-12-22; default branch main; license CC0-1.0 for the repo, with MIT/CC0 dual license in README; 2,678 stars and 631 forks at access). **Secondary (essential for the criticism, clearly secondary):** [Has it been Pwned, "How to read Anthropic's 222 cryptography notes", 2026-12-23, updated 2026-12-26](https://hasitbeenpwned.com/research/2026-12-23.html); Symbolic Software audit (2026-12-23); Sofía Celi review (2026-12-23); Jack McCarthy's findings index. **Related primary:** Anthropic's ["Joint statement … on recent advances in cryptography"](https://www.anthropic.com/news/joint-statement-cryptography) (Dec 5) and the [formal-math lattices repo](https://github.com/anthropics/formal-math/tree/main/lattices).
+**Primary:** [`anthropics/crypto-notes`](https://github.com/anthropics/crypto-notes) repository, README, repository metadata (GitHub API: created 2026-12-03; pushed 2026-12-22; default branch main; license CC0-1.0 for the repo, with MIT/CC0 dual license in README). **Secondary (essential for the criticism, clearly secondary):** [Has it been Pwned, "How to read Anthropic's 222 cryptography notes", 2026-12-23, updated 2026-12-26](https://hasitbeenpwned.com/research/2026-12-23.html); Symbolic Software audit (2026-12-23); Sofía Celi review (2026-12-23); Jack McCarthy's findings index. **Related primary:** Anthropic's ["Joint statement … on recent advances in cryptography"](https://www.anthropic.com/news/joint-statement-cryptography) (Dec 5) and the [formal-math lattices repo](https://github.com/anthropics/formal-math/tree/main/lattices).
 
 ### 3.1 Facts about the release
 
@@ -188,7 +184,7 @@ PCO proposes that an AI system return an answer *plus a machine-checkable proof*
 
 1. **Do not cite it as evidence that "Anthropic broke X" or "proved the PQ standards are safe/unsafe."** No note is an attack on a standardized algorithm at standard size; none claims progress on ECDLP (per the secondary review); the lattice papers are a separate release (see §4.2).
 2. **Use it as a source of test vectors and specification discussion only after expert review.** Do not vendor code. The repo's own notes say code is experimental, not constant-time, not maintained, and (for note 000011) signers do not clear secrets.
-3. **Adopt the "statement first" discipline in QAT docs.** When QAT says "formally verified" or "proved," it should publish the exact statement, assumptions, bounds at the sizes QAT uses, and what is outside scope. QAT's own docs are already careful about `qat-zk`; keep that standard everywhere. This memo recommends a "claims that travel" rule: every security adjective must map to a named statement/audit or be removed.
+3. **Adopt the "statement first" discipline in QAT docs.** When QAT says "formally verified" or "proved," it should publish the exact statement, assumptions, bounds at the sizes QAT uses, and what is outside scope. QAT's own docs are already careful about `qat-zk`; keep that standard everywhere. This note recommends a "claims that travel" rule: every security adjective must map to a named statement/audit or be removed.
 4. **Do not use the notes' PQ implementation results to choose QAT's algorithms.** Use FIPS 204 (ML-DSA) via vetted implementations and the IETF/industry standards in §4.
 
 ---
@@ -233,7 +229,7 @@ Two separate signals landed within days; keep them distinct.
 | 2 | Public preprint, no independent review | Kiltz/Zhang ECDLP preprints | Track; do not change product crypto |
 | 3 | Preprint with partial machine-checked proof or reproduced artifacts | Zhang Lean L[1/2] theorem with unspecified constant | Reassess priority; still no emergency |
 | 4 | Independent expert review or government guidance with stated scope | CIRG assessment; NSA/ONCD/CISA + lab statements | Reprioritize roadmap; fund crypto agility/hybrid migration |
-| 5 | Practical demonstration or authoritative deprecation | None for 256-bit ECC as of this memo | Execute emergency replacement |
+| 5 | Practical demonstration or authoritative deprecation | None for 256-bit ECC as of this note | Execute emergency replacement |
 
 ### 4.3 What QAT should do: a crypto-agility plan sized to its actual formats
 
@@ -241,7 +237,7 @@ Two separate signals landed within days; keep them distinct.
 
 **Threat framing for QAT.** Signatures protect *integrity/authenticity* of evidence, not confidentiality. A future CRQC or a classical ECC break would let an attacker forge QAT signatures or rewrite history, but does not retroactively expose plaintext labels/attributes (QAT bundles are not encrypted). "Harvest now, decrypt later" applies to any confidential evidence QAT might add later, not to today's bundles. Because evidence may need to be verifiable for years or decades, and because customers may require CNSA 2.0 or hybrid PQ, the right move is to make the suite explicit now and migrate signatures before an emergency.
 
-**Recommended suite policy (product decision; this memo does not set policy):**
+**Recommended suite policy (product decision; this note does not set policy):**
 
 | Profile | Signature suite | Use | Trade-offs |
 |---|---|---|---|
@@ -310,7 +306,7 @@ Primary sources: [TEE.fail official site](https://tee.fail/) (Chuang, Seto, Berr
 | SCITT Transparency Service + COSE Receipts (RFC 9942/9943) | A Signed Statement was registered under a Registration Policy; inclusion proof; consistency proofs; a Transparent Statement is independently verifiable offline | TS signing key/trust policy; non-equivocation requires consistency proofs + monitoring/witnesses; TS policy correctness is separate | Standards June 2026; CCF profile in Last Call; MMR profile WG draft; SCRAPI reference API; implementations emerging |
 | Witness cosigning (C2SP `tlog-witness` v1.1.0, ArmoredWitness, OmniWitness) | A witness checked a checkpoint is consistent with the last checkpoint it cosigned; witnesses detect split views and make checkpoints portable/verifiable offline | Witness keys and physical/operational independence; a single witness proves append-only, a quorum detects split views; witnesses do NOT validate log contents | Community spec 2026-10-07; production witness networks; C2SP example says witnesses SHOULD use ML-DSA-44 |
 | Rekor (Sigstore; v1 default public instance, v2 tile-backed in production) | A signature/attestation entry is in a public append-only log; inclusion/consistency proofs; timestamps via separate TSA | Sigstore TUF trust root; log operator; monitors; v2 witnessing being added | Rekor v2 GA 2025-10-10; v2 production; public good instance stayed on v1 as of 2026-06-28; some clients (e.g., sigstore-rs) lack v2 support; only `hashedrekord` and `dsse` entry types in v2; no attestation storage/search |
-| Roughtime | Approximate secure time from multiple servers | Server diversity/threshold; still an IETF draft (`draft-ietf-ntp-roughtime-19`, latest revision 2026-03-17, updated 2026-05-20) | Not an RFC as of this memo; not a substitute for a transparency log |
+| Roughtime | Approximate secure time from multiple servers | Server diversity/threshold; still an IETF draft (`draft-ietf-ntp-roughtime-19`, latest revision 2026-03-17, updated 2026-05-20) | Not an RFC as of this note; not a substitute for a transparency log |
 | On-chain settlement (x402/EVM, etc.) | A payment transaction is in a public ledger (strong external witness for value transfer) | Chain consensus/finality, facilitator, token/contract correctness | Real and growing, but payment-specific; no general action evidence |
 
 **Key conceptual distinctions QAT must keep:**
@@ -419,7 +415,7 @@ anchor: {
   ```
 - Closed vocabularies: principal ∈ {`HUMAN`,`SERVICE`,`POLICY`,`SANDBOX_SIM`}; lifecycle verdict ∈ {`ALLOWED`,`BLOCKED`,`DEFERRED`,`EXECUTED`,`FAILED`,`ROLLED_BACK`,`SIMULATED`}; risk ∈ {`LOW`,`MEDIUM`,`HIGH`,`CRITICAL`,`IRREVERSIBLE`}; governance mode ∈ {`off`,`shadow`,`approvals_on`,`on`}. Simulation markers must agree (`SANDBOX_SIM`/`SIMULATED` imply `sandboxed=true`); a verifier must reject contradictions. Unknown members rejected. `paramsHash` = `sha256:<hex>` or `hmac-sha256:<hex>` (tenant-scoped HMAC for low-entropy values). `governance.compliance` hashes `policyHash`, `readSetHash`, `inputsHash`, optional `ALLOW|DENY`. `agent.model` is `vendor/model|null`. `action.canonical` is a risk-table key; `action.reversible`; `action.rollbackRef` optional. `chain.prevHash` is `sha256:<hex>` or null; `chain.hash` is `sha256:<hex>`; seq ≥ 0. `sig.alg` must be exactly `ed25519`; `sig.value` canonical base64; `kid` may be in protected or unprotected COSE header. `id` ≤ 128 code points; several members non-empty; `ts` must be a valid RFC 3339 date-time. The object is closed; new claims go into separate artifacts, not added members.
 - **Three separate claims** (the -01 revision's core contribution): (1) pre-execution authorization by a named principal for that exact action, (2) controller-reported outcome (a report about a report), (3) physical completion as observed by an identified witness under a pre-fixed criterion. Validity and sufficiency for a consumer intent are separate verdicts. Absence is not a negative claim. Policy replay is out of scope. A "shared action digest" lets parties with different schemas commit to the same action projection; it is correlation only, never authorization. Authorization signer/outcome signer relationship is derived by the verifier, not asserted by either signer.
-- **Registration in a SCITT TS** (Section 7) obtains a TS-signed Transparency Receipt; the base record is not modified. **The profile explicitly says registration does not by itself give an offline holder non-equivocation; consistency proofs and monitoring are required and not specified there.** The `noa.receipt/0.1` base record is unchanged from -00; -01 tightens acceptance rules (closed vocabularies, closed object, timestamp validity, id bounds, `sig.alg` exact, contradictory simulation markers rejected). It claims a shipped/measured architecture and a reference implementation (not verified by me). It cites a companion **action digest** (`draft-toraman-noa-action-digest`, 2026-08-14) and **settlement evidence** (`draft-toraman-noa-settlement-evidence`, 2026-08-14), plus adjacent drafts (hillier-scitt-arp reconciliation, schrock-action-evidence-boundary, dawkins-scitt-ai-article50, stone-aivs, marques-asqav-compliance-receipts, nivalto-agentroa-route-authorization, kamimura-scitt-vcp, wilder-scitt-physical-site-engage-receipt, ACTA). None is a dependency; all are individual drafts as far as this memo can tell.
+- **Registration in a SCITT TS** (Section 7) obtains a TS-signed Transparency Receipt; the base record is not modified. **The profile explicitly says registration does not by itself give an offline holder non-equivocation; consistency proofs and monitoring are required and not specified there.** The `noa.receipt/0.1` base record is unchanged from -00; -01 tightens acceptance rules (closed vocabularies, closed object, timestamp validity, id bounds, `sig.alg` exact, contradictory simulation markers rejected). It claims a shipped/measured architecture and a reference implementation (not verified by me). It cites a companion **action digest** (`draft-toraman-noa-action-digest`, 2026-08-14) and **settlement evidence** (`draft-toraman-noa-settlement-evidence`, 2026-08-14), plus adjacent drafts (hillier-scitt-arp reconciliation, schrock-action-evidence-boundary, dawkins-scitt-ai-article50, stone-aivs, marques-asqav-compliance-receipts, nivalto-agentroa-route-authorization, kamimura-scitt-vcp, wilder-scitt-physical-site-engage-receipt, ACTA). None is a dependency; all are individual drafts as far as this note can tell.
 - **What noa means for QAT:** it is almost a specification of what QAT already records, in a different canonical form. QAT could implement a projection/converter and, ideally, participate in the -02 review to align QAT's `qat-sijill/1` with `noa.receipt/0.1`. Do not claim conformance until test vectors and a verifier pass; and note that a bare receipt is a self-signed chain — the transparency value comes from TS registration + monitoring.
 
 **What thaha -03 specifies (the superset).** Eleven statement types: Agent Registration, Model Provider, Agent Credential, Serving Party Credential, Policy Pack, Configuration Integrity, Configuration Drift, Execution Receipt, Execution Epoch, Assurance, Revocation. Identifiers: `logical_agent_id` must be `did:web` with domain = issuer host; runtime identity SHOULD be a WIMSE workload identifier (`spiffe`/`wimse`); `service_id` URI; `principal` with natural-person digest (SHA-256 over issuer pepper + canonical id), organization/workload may be cleartext; `principal_assurance` Vector of Trust (RFC 8485) + trustmark; `delegation_ref` token digest; CWT claims header `iss`/`sub`/`aee_type`. Canonical CBOR for payload; JSON alternative with JCS; COSE_Sign1; `payload digest` = SHA-256 over payload bytes as signed. **Execution Receipt** at each Decision Point (model door: every inference; tool door: every tool invocation, result, and egress; admission door for Serving Parties): evidence chain per Agent Credential/Serving Party Credential with predecessor hash, runtime identifier, preceding record hash, optional per-call agent signature; **Admission** record for every received call; **Caller Reference** and **Principal Link** to link chains across operators; **Execution Epoch** statement to register an epoch root; **Bundle** self-contained for offline verification; **AIAL** assurance levels; supervision/revocation via Token Status List and Revocation Statement; Registration Policy and Verification sections; test vectors. Its intro cites WIMSE AIMS (audit logs required, posture/policy formats out of scope), the kuehlewind audit architecture, METR/HF 2026 cyber-capability evaluation (agents creating unsanctioned channels, tampering with scorers, crossing boundaries, investigating altering traces), EU AI Act Art. 72, and the four gaps it addresses (third-party-vouched identity, config integrity incl. Unicode normalization, revocable operational assurance, evidence at the serving side and across calls). It explicitly says it does not define an accreditation scheme, a universal risk classification, an identifier scheme, or a policy language; "higher_risk" is not the EU AI Act legal classification and does not establish compliance.
@@ -489,7 +485,7 @@ This is a design sketch, not a claim of conformance. QAT's canonical JSON is not
 **Status (verified/accessed 2026-12-26):**
 - **W3C Verifiable Credentials 2.0 family**: seven W3C Recommendations published **2025-05-15**, including VC Data Model 2.0, VC Data Integrity 1.0, Data Integrity EdDSA Cryptosuites v1.0, and VC-JOSE-COSE (per W3C announcement and the VCDI/JOSE-COSE REC URL `https://www.w3.org/TR/2025/REC-vc-jose-cose-20250515/`). The VC WG was rechartered (charter dated March 2026); a maintenance deliverable is expected around 2027-04-01. This is a stable family, not an agent-receipt format.
 - **SD-JWT (Selective Disclosure for JWTs)**: **RFC 9901**, Proposed Standard, published **2025-11-19** (88 pages). Salted-hash disclosure of JWT claims with separate disclosure objects; not zero-knowledge.
-- **SD-JWT VC**: still an IETF draft (`draft-ietf-oauth-sd-jwt-vc-26`, 2026-11-06 per a secondary status summary; not an RFC as of this memo).
+- **SD-JWT VC**: still an IETF draft (`draft-ietf-oauth-sd-jwt-vc-26`, 2026-11-06 per a secondary status summary; not an RFC as of this note).
 - **BBS signatures**: IRTF CFRG draft (`draft-irtf-cfrg-bbs-signatures-05`, 2026-10-30 per secondary); W3C BBS cryptosuite work exists; not a final standard. BBS gives unlinkable selective disclosure (signature-based), not general predicate ZK.
 - **Longfellow / mdoc ZK**: not covered in depth here; relevant if QAT ever needs predicate proofs for credentials (e.g., age/authority range checks).
 
@@ -569,67 +565,6 @@ Receipts are only as useful as the binding between the recorded actor and a real
 4. **Key custody and revocation gap.** QAT's ledger key is a file; `qat-zk` attestations are file-based; no revocation/HSM; no status list. noa/thaha/emirdag have status/revocation concepts; VC/AT include status; TEE attestation has TCB revocation; Rekor relies on TUF. QAT should support HSM/OS keystore, key rotation, revocation receipts, and status verification for external credentials; it should not claim non-repudiation when the operator can read the key.
 5. **Freshness/revocation of proofs.** QAT has no expiry, no status, no online check. For anchors and TSA, define max age and status policy. For model/evidence attachments, define whether "valid at time of action" or "valid now" is required.
 6. **Why ZK is low priority for QAT's core value.** QAT's customers' questions are: "was the action authorized?", "did it happen?", "can I trust the recorder?", "is the record complete?" ZK addresses "can I verify a predicate without seeing the data?" That is a privacy/minimization feature, not a trust-independence feature. Costs are real: proving (seconds-minutes for small traces), circuit/toolchain maturity, hash choice (BLAKE3 is expensive in circuits; would force a hash change or heavy cost), trusted setup for Groth16, verifier key distribution, and the gap between the circuit and the actual code. The honest near-term selective-disclosure options are salted-hash disclosures (SD-JWT style) with published commitments, not ZK. If a ZK proof is ever built, the right first target is a **bounded, formally specified predicate** with a public circuit/VK, test vectors, and an independent audit — not "trace compliance" as marketing. A zkVM guest that re-runs QAT's policy code is more plausible than a hand-written circuit, but still does not solve coverage, identity, or key custody.
-
----
-
-## 9. What QAT should build vs not claim
-
-*(This is the short, decision-oriented section requested. It is a recommendation, not a change to QAT's claim register; the lead/owners decide.)*
-
-### 9.1 Build (ordered by leverage; no dates promised)
-
-**P0 — in the next release wave (all local/standards-based, no new trust assumption beyond an external anchor if enabled):**
-1. **Crypto-suite field + hybrid PQ signature path** for new proofs: `sig_suite` with `ed25519` legacy, `ed25519+ml-dsa-65` commercial hybrid, `ml-dsa-87` CNSA profile; domain separation; key IDs; verifier rejects unknown suites/downgrades; SHA-256/SHA-384 option; test vectors and negative tests. (Details §4.3.)
-2. **Anchor receipt abstraction** with at least RFC 3161 timestamp support and a verifiable anchor field in `.qat-proof` (optional in format, required by policy); document that unanchored means self-consistent, not externally witnessed. Then add SCITT registration or Rekor/DSSE as the preferred anchor.
-3. **Coverage declaration** in the proof snapshot: mediated tool list/server identities, transport (stdio/HTTP), host, agent, unmediated channels known to exist; `qat doctor` can help populate it. QAT's docs already list coverage as a gap; making it a signed field turns an admission into evidence.
-4. **Evidence-attachments envelope** (sidecar or `.qat-evidence` pack) with a typed registry: `inference_proof` (FlashProve/TEE/other), `media_provenance` (C2PA), `payment` (AP2/x402/ACP), `transparency_receipt` (SCITT/Rekor/TSA), `identity_attestation` (EAT/RATS), each with artifact digest, verifier/version/trust root, result, and explicit claim scope. Never auto-merge into gate verdicts.
-5. **Independent verifier + conformance vectors**: a Python/Go/TS verifier for `qat-sijill/2` (or v1 + anchors) with published vectors; an external reviewer; update claim wording. (QAT's roadmap already lists independent verifier interop; this is the highest-value trust item after anchoring.)
-6. **Key custody improvement**: support ledger key in OS keystore/HSM; document that agent access to `QAT_HOME` breaks the guarantee; add rotation/key-id guidance.
-
-**P1 — standards interop (after/with P0):**
-7. **`qat-noa/0.1` export** and mapping tests, targeting `noa.receipt/0.1` (JCS via a real RFC 8785 library, SHA-256 chain, closed schema, no raw args, Ed25519; COSE_Sign1 envelope for registration). Update for noa revisions; do not claim conformance until test vectors pass. Consider a QAT-native profile with the same semantics to avoid draft churn.
-8. **SCITT registration + receipt verification** (COSE/CBOR; RFC 9942 inclusion/consistency receipts; CCF or MMR-based TS; SCRAPI client) **or** Rekor/DSSE anchor as a stepping stone. Verify offline; pin TS keys; include TSA; publish an anchor verifier. Do not operate a QAT TS without an independent-custodian/witness plan.
-9. **Witness/monitor path**: if QAT runs a log, implement C2SP checkpoints and `tlog-witness`; publish a witness policy (independent operators; quorum; ML-DSA-44/65); monitor consistency; if QAT only registers externally, document the TS's witnesses/monitors and what the relying party must trust.
-10. **SD-JWT-style selective disclosure export** (if privacy demand exists) with SHA-256/base64url disclosures; keep `qat-zk` labelled non-ZK; consider BBS only if unlinkability is a requirement and the draft stabilizes.
-
-**P2 — optional/differentiated:**
-11. **Attested recorder mode** (TEE-sealed key/measurement; EAT/RATS evidence; pinned build digest; optional SCITT anchor) for customers who do not trust the host. State the hardware/software/physical trust assumptions and TEE.fail-class risks.
-12. **TEE/FlashProve/DiFR evidence adapters**: record verification results; no "model proved" claims; DiFR-style sampled audits can complement proofs at low cost if QAT mediates LLM inference.
-13. **Formal predicate for QAT's gate** (PCO-style): specify the policy predicate, prove or test the gate (ties to the verification/changelog research task), bind validator version + anchor + timestamp; then, only if privacy requires, build a zkVM proof for that bounded predicate with published VK/vectors/audit.
-14. **Media/C2PA and payments adapters** (AP2/x402/ACP) as evidence attachments; never re-implement rails.
-15. **QAT release supply chain**: in-toto/SLSA/Sigstore attestations for QAT binaries and verifier builds; OMS for model artifacts if any.
-
-**Acceptance tests QAT should require for each claim:** a verifier that rejects tampering/downgrade/unknown suite; an independent implementation passing vectors; documented trust roots; a negative test for each non-claim; a claim-register entry with evidence level; a reproducible demo; no marketing adjective without a named artifact. The "Claims that travel" rule: every security claim must be a sentence that names the mechanism, the trust root, and what it does not cover.
-
-### 9.2 Do not claim (and preferred wording)
-
-| Do not claim | Why | Say instead (when true) |
-|---|---|---|
-| "Zero-knowledge" / "ZK compliance prover" for `qat-zk` or redacted proofs | No circuit/ZK proof; hidden counts are issuer claims | "Commitment-based selective-disclosure receipts with issuer attestation; not ZK" (QAT's existing wording is correct) |
-| "Trustless verification" | Verifier trusts a key; anchors trust TS/TSA/witness/CA/vendor | "Offline verification against a pinned ledger key; optionally anchored to X" |
-| "Proves the agent was honest/safe/correct" | Signatures prove issuance; noa/C2PA/SCITT say otherwise | "Records what was authorized/observed at the mediated boundary" |
-| "Proves all actions" / "complete audit trail" | Coverage gap; unmediated actions absent | "Records actions mediated by QAT; coverage declared as …" |
-| "Proved the model was X" from one FlashProve/TEE proof | Statistical/closeness; single proof not identity; trust in weights/measurement | "An inference-proof artifact verified against commitment C under trust root Y; statistical evidence, not a model-identity certificate" |
-| "TEE = trustless / secure enclave proves honesty" | TEE.fail etc.; vendor/operator/TCB trust; correctness | "Measured recorder binary M attested by vendor V under policy P; residual hardware/operator trust" |
-| "C2PA proves authenticity/truth" | Signer identity + binding + trust list; declared AI fields not verified | "C2PA manifest signed by X with trust-list validation state S; content bound" |
-| "VC/credential proves the claim" | Issuer trust; hidden claims | "Issuer-attested credential; signature status verified" |
-| "SCITT RFC = AI-agent receipt standard" / "noa/thaha/emirdag are standards" | RFC 9942/9943 are standards; AI profiles are individual drafts | "SCITT-aligned individual draft / SCITT-registered statement; see draft revision" |
-| "Non-equivocation guaranteed by a receipt" | Needs consistency proofs + monitoring/witnesses | "Inclusion receipt; consistency proofs from trusted root; witness policy …" |
-| "AP2/x402/ACP are standardized agent receipts" | AP2 is payments (v0.2, FIDO); x402 receipts are individual drafts; ACP is checkout/SPT | "Payment authorization/settlement evidence for this transaction; QAT action receipt linked by digest" |
-| "Post-quantum / quantum-safe" before implemented and verified | Current QAT is Ed25519; FIPS 206 absent; hybrid design not yet in tree | "Ed25519 today; planned Ed25519+ML-DSA-65 hybrid; see migration plan" |
-| "Formally verified" without statement | Lean proofs can prove the wrong/vacuous statement; implementations differ | "Theorem T proved in Lean under assumptions A; verifier/implementation audit status: …" |
-| "SLSA level N = secure" / "in-toto proves runtime honesty" | Provenance is build-time | "SLSA provenance for build; runtime action evidence is separate" |
-| "QAT is a sandbox" | QAT is a seatbelt for mediated tools | "Gate/recorder for mediated MCP tools; not a sandbox for arbitrary code" |
-
-### 9.3 Do not build
-
-- **A ZK prover sales narrative** or a "zero-knowledge" rename; a toy proof that does not prove the compliance statement is worse than the honest commitment receipt.
-- **A QAT-operated public transparency log without independent witnesses/monitoring**; that is a log the operator can equivocate. If QAT cannot recruit independent witnesses/custodians, anchor to an existing TS/Rekor instead.
-- **A TEE-only trust story**; hardware attestation is one layer with a documented physical/microarchitectural threat model.
-- **Payment rails, identity providers, C2PA validators, or a SCITT TS as core products**; integrate/attach, don't compete. (A TS may be a partnership/service later.)
-- **A custom "agent receipt standard"** when noa/thaha/emirdag/SCITT exist; contribute to the drafts and publish QAT's mapping/profile instead. If QAT needs a QAT-native format, make it a clearly labelled profile with a migration path.
-- **Unbounded evidence attachments inside `.qat-proof`**; use digests/locators and a separate evidence pack with size limits.
-- **"Proof-carrying inference" as a QAT feature**; if QAT ever mediates LLM calls, support evidence attachments (FlashProve/DiFR/TEE) and label their limits. Build no inference prover.
 
 ---
 
@@ -808,11 +743,6 @@ Receipts are only as useful as the binding between the recorded actor and a real
 - Enterprise Ethereum Alliance, *Agentic payments: what enterprises need to get right* (Sept 2026) — https://entethalliance.org/agentic-payments-enterprise-guide/ (secondary)
 - *One Consent, Two Success Receipts: Authorization Amplification in the Agent Payments Protocol* — https://zenodo.org/records/22262232 (secondary; not peer-reviewed by me)
 
-### QAT local sources consulted (not modified)
-- `README.md`, `ROADMAP.md`, `docs/QAT_PROOF_SPEC.md`, `docs/AGENT_FLIGHT_RECORDER.md`, `docs/ZK_STATUS.md`, `docs/STANDARDS.md`, `docs/PRIVACY.md` (partial), `schemas/sijill-proof.schema.json` (partial), `schemas/scope-token.schema.json`, `docs/THREAT_MODEL.md` (not read in full), `docs/ROADMAP.md` (v3.0 external timestamp/witness item), QAT Bench/claims context.
-
----
-
 ## Appendix B — Verification log and things I could not verify
 
 **Verified directly (primary pages fetched):** Anthropic FlashProve both posts + repo README; FlashProve release status (no GitHub releases listed via API); Anthropic/OpenAI joint statement; crypto-notes README and metadata; CIRG via RUB HGI quote + CIRG URL; NIST PQC page; RFC 9942, 9943, 9794, 9881, 10073 (10073 title/metadata via Datatracker bibtex, not full RFC), 9964 (bibtex/search); CCF profile -08 full text; MMR profile -00 full text; noa -01 substantial text; thaha -03 substantial text; emirdag -01 full-ish text (spill file); morrow-sogomonian -00 full text; C2PA 2.4 large excerpt + C2PA 2.5 metadata via spec/PDF/search; AP2 `llms-full.txt`; ACP homepage; x402.org; FIDO announcement via search snippet; C2SP tlog-witness v1.1.0 full; transparency.dev witness blog; Rekor v2 GA + evolution blogs; TEE.fail full FAQ; Apple PCC blog; Alin Tomescu survey; DeepProve ePrint; Attestable blog; proof-carrying output ePrint; Tessera working paper; DiFR arXiv; NIST page; RFC 9711 via Datatracker search; etc.
@@ -829,7 +759,7 @@ Receipts are only as useful as the binding between the recorded actor and a real
 - **Attestable** numbers and "post-quantum/100-bit" claims are vendor claims; no independent review found. **FlashProve** numbers are author-reported; I did not run the prover or verifier. **DeepProve/zkLLM/etc.** numbers are from papers/posts or Anthropic's summary; no reproduction.
 - **TEE attacks**: details from TEE.fail's own FAQ and Tomescu's survey; I did not read the papers or reproduce. TEE.fail's "not exploited in the wild" statement is the authors' as of the site's writing.
 - **Rekor**: v2 GA blog and June 2026 evolution post were read; the current production state as of 2026-12-26 may have moved (e.g., 2026 log shard, witnesses, PQC plans); re-check Sigstore status before pinning URLs/roots. `rekor-tiles` package docs mention a 2026 instance and turning down the 2025 instance; treat URL/root changes as operational facts to verify.
-- **IETF draft statuses** can change weekly; the memo's statuses are as of 2026-12-26. The noa/thaha/emirdag/morrow revisions and related-draft names were read from the drafts' own text; some adjacent drafts (permit profile, action capsule, etc.) were not fetched.
+- **IETF draft statuses** can change weekly; the statuses given here are as of 2026-12-26. The noa/thaha/emirdag/morrow revisions and related-draft names were read from the drafts' own text; some adjacent drafts (permit profile, action capsule, etc.) were not fetched.
 - **QAT internal docs**: read the key docs listed; did not run QAT commands or verify its claims; `qat-zk` and proof-spec details are from its own docs. No code changes were made.
 - **SD-JWT VC / BBS / SLSA dates**: SD-JWT VC and BBS statuses are from a secondary status table; SLSA v1.2 date from the SLSA blog search result; verify before citing as of a later date.
 - **RFC 9964 / 9881 / 10073 / 9794**: 9881 and 9794 fetched in full; 9964 and 10073 metadata/title via Datatracker/RFC editor bibtex and search; verify exact normative content before implementing COSE/JOSE/X.509 choices.
@@ -841,7 +771,3 @@ Receipts are only as useful as the binding between the recorded actor and a real
 - A QAT partner offering independent custody/admission receipts (would address the independence gap faster than a local log).
 - Rekor v2 default/PQC migration details (affects anchor choice and suite).
 - A final BBS/W3C cryptosuite or SD-JWT VC RFC (affects selective-disclosure export choice).
-
----
-
-*End of memo. No QAT code, schema, claim register, or test was changed. The only artifact written is this file.*

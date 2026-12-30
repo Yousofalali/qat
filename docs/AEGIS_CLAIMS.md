@@ -2,7 +2,7 @@
 
 > **Historical record.** This ledger reflects the v2.7.0-era Aegis preview (2026-12-27). The current release is **v3.0.0**; current status and claims are in [docs/CLAIMS.md](CLAIMS.md), [docs/releases/v3.0.0.md](releases/v3.0.0.md), [docs/status.json](status.json), and the repository [README](../README.md). Do not cite this snapshot as a current-release claim.
 
-**What this page is:** a deliberately short register of claims the preview can support today, the exact evidence behind each, and claims it does **not** make. It is a source for launch copy, press, reviews and design-partner conversations. If a statement is not on this page or in `docs/CLAIMS.md` / `changes/unreleased/aegis.json`, do not put it in a headline.
+**What this page is:** a deliberately short register of claims the preview can support today, the exact evidence behind each, and claims it does **not** make. If a statement is not on this page or in `docs/CLAIMS.md` / `changes/unreleased/aegis.json`, QAT does not claim it.
 
 **As of (historical snapshot):** 2026-12-27 · v2.7.0 · `main` (merged PRs #83, #84, #85, #86, #87) · Lens at <https://yousofalali.github.io/qat/aegis.html> · release assets on `Yousofalali/qat` · optional authorization binding is an **implemented preview** from PR #84, included in v2.7.0 · Windows kernel memory ceiling and `sandbox.tests` evidence check from PR #85 · Claude Code signed evidence hooks (PR #87) are a separate integration documented in [CLAUDE_CODE_EVIDENCE_PLUGIN.md](CLAUDE_CODE_EVIDENCE_PLUGIN.md)
 
@@ -28,9 +28,8 @@
 | **A composite GitHub Action and offline release verifier are in tree.** | In tree; release verifier passed on the preview `.2` zip; Action not exercised in hosted CI | `.github/actions/qat-aegis-verify/action.yml`; `docs/GITHUB_ACTION.md`; `scripts/verify-release.ps1`; `docs/HERMETIC.md` | Action not on the Marketplace; builds from source; no supply-chain attestation or bit-for-bit reproducible binary claim |
 | **QAT Probe finds a real canary leak in a vulnerable fixture and zero in a hardened fixture, with signed PoF.** | Implemented, tested | `cargo test -p qat-probe` 36 passed; `docs/PROBE.md`; sample finding | Local authorized fixtures; 18-case corpus; not a CVE/CNA, not a full scanner, no LLM judge, no proof of absence |
 | **QAT Oracle provides signed human escalation over MCP.** | Implemented, tested; local single-operator | `cargo test -p qat-oracle` 47 checks; `human.escalate_signed`; separate keys; expiry; offline verify | No quorum, stake, SLA, trusted time, hardware attestation or competence proof; private keys share OS user by default |
-| **Proof-carrying changelog gate passes on a clean-tree preview bundle.** | Verified, self-consistent | `docs/release-evidence/aegis-preview/`: 7/7 checks, 6/6 claims, gate PASS, including strict verification of the bound sample and the Windows sandbox confinement/memory-ceiling suite; `verify --check-source` exit 0. Exact commit, manifest hash and receipt IDs are in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). | Signing key and anchoring status are recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md); no L2/L3/L4; `aegis.tests` and `sandbox.tests` are the crates' own suites |
+| **Proof-carrying changelog gate passes on a clean-tree preview bundle.** | Verified, self-consistent | `docs/release-evidence/aegis-preview/`: 7/7 checks, 6/6 claims, gate PASS, including strict verification of the bound sample and the Windows sandbox confinement/memory-ceiling suite; `verify --check-source` exit 0 at tag `v2.7.0`. Exact commit, manifest hash and receipt IDs are in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). | Signing key and anchoring status are recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md); no L2/L3/L4; `aegis.tests` and `sandbox.tests` are the crates' own suites |
 | **The preview is publicly inspectable.** | Live | v3.0.0 release on `Yousofalali/qat` (v2.6.0 when this snapshot was written); Lens and docs on the canonical Pages site; research reports in the repository | Aegis is merged and released; it is still not independently audited |
-| **No evidence of deliberate Claude sabotage was found in the QAT audit.** | Finding | `research/07-sandbagging-audit.md` | The audit cannot prove a negative; it distinguishes over-caution and two real public overclaims from deliberate deception |
 
 ## Experimental v3.1-dev prototype claims (not v3.0.0; not audited)
 
@@ -46,10 +45,10 @@ These items live on `main` under `tools/` and are labelled experimental. They ar
 ## What is not claimed
 
 - Not independently audited, not production-ready, not a certified security boundary.
-- Not an IETF standard or SCITT-conformant; the Aegis spec is a personal draft with post-red-team errata. No IANA action requested.
+- Not an IETF standard and not SCITT-conformant. The `.qat-proof` format is an individual Internet-Draft; the Aegis spec is a working draft in this repository. No IANA action requested.
 - Not a CVE/CNA/severity authority; Probe PoF is not a vulnerability disclosure.
 - Not zero-knowledge, not hardware-attested, not TEE-backed, not quantum-resistant.
-- Not insured, not legal finality, no revenue/customers/SLA/design partners yet.
+- Not insured, and no legal finality.
 - No endorsement, partnership or affiliation with any lab, vendor or standards body.
 - No "unbreakable", "best", "#1", "world-class", "production-ready" or "enterprise-ready" claim.
 - No claim that all agent effects are covered, that composition is a signed proof, that a logged action cannot escape an unconfined or compromised host, or that metadata/xattrs are recorded.
@@ -71,8 +70,8 @@ target/debug/qat.exe aegis-hud --json       # live evidence-room self-check (one
 python labs/aegis-attack-range/run_attack_range.py   # 25-case evidence-tamper range (requires built qat)
 python -m unittest sdks/python/test_qat_aegis.py   # 7 thin-client tests
 python bench/aegis-bench-v0/run.py --include-redteam --label local
-node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source
+node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview
 target/debug/qat.exe aegis compose examples/aegis-demo/allowed.aegis.json examples/aegis-demo/allowed.aegis.json
 ```
 
-Live: <https://yousofalali.github.io/qat/aegis.html> · PR: <https://github.com/Yousofalali/qat/pull/83> · preview assets: <https://github.com/Yousofalali/qat/releases>
+Live: <https://yousofalali.github.io/qat/aegis.html> · releases: <https://github.com/Yousofalali/qat/releases>

@@ -1,14 +1,13 @@
 # Aegis Authorization Binding (optional preview)
 
-**Status:** implemented as an **optional** preview feature in `qat-aegis` and `qat aegis`
-(branch `feat/aegis-auth-binding`). It is not mandatory, not a standard, not independently
+**Status:** implemented as an **optional** preview feature in `qat-aegis` and `qat aegis`. It is not mandatory, not a standard, not independently
 audited, and not required for existing bundles. No DPoP, OAuth, WAG token issuance or Agent
 Passport issuance is implemented. The full profile proposed in
-[`launch/WAG_PASSPORT_CHALLENGE.md`](launch/WAG_PASSPORT_CHALLENGE.md)
+[`WAG_PASSPORT_CHALLENGE.md`](WAG_PASSPORT_CHALLENGE.md)
 (`qat-authorization-binding/1` / receipt v2 with nonce, expiry, DPoP and cross-call chains)
 is **not** what this page describes; this is a deliberately small hash commitment.
 
-**See also:** [AEGIS.md](AEGIS.md) · [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md) · [FRONTIER_STACK.md](FRONTIER_STACK.md) · [WAG + Agent Passport challenge](launch/WAG_PASSPORT_CHALLENGE.md). **Evidence:** `qat-aegis` 48 tests passed (22 unit + 15 integration + 11 composition) plus CLI smoke; existing unbound bundles still verify with 14 checks.
+**See also:** [AEGIS.md](AEGIS.md) · [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md) · [FRONTIER_STACK.md](FRONTIER_STACK.md) · [WAG + Agent Passport challenge](WAG_PASSPORT_CHALLENGE.md). **Evidence:** `qat-aegis` 48 tests passed (22 unit + 15 integration + 11 composition) plus CLI smoke; existing unbound bundles still verify with 14 checks.
 
 ## What the binding records
 
@@ -129,7 +128,7 @@ Without a pin the report says `self-consistent`.
 
 ## Relation to the WAG / Agent Passport challenge
 
-[`launch/WAG_PASSPORT_CHALLENGE.md`](launch/WAG_PASSPORT_CHALLENGE.md) proposes a fuller
+[`WAG_PASSPORT_CHALLENGE.md`](WAG_PASSPORT_CHALLENGE.md) proposes a fuller
 post-execution receipt binding (C1). This implementation is the minimal optional preview:
 kind + SHA-256 digest + optional metadata, signed into the existing receipt, with strict
 verifier flags. It does not implement the draft `qat-authorization-binding/1` profile or the

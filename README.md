@@ -40,7 +40,7 @@ qat aegis verify .\examples\aegis-pinned\allowed.aegis.json `
 - Self-published technical report: [QAT ATI 2027](docs/papers/qat-ati-2027.html). It is not peer-reviewed and not an audit.
 - Aegis v0 covers regular-file content effects in a trial copy only. It does not type network, process, payment, message or computer-use effects; the recorder/host is trusted; no persistent Aegis ledger, witness or external anchor is claimed.
 - Pinned-key verification proves possession of the signing key. Without an out-of-band key pin, a bundle is only self-consistent.
-- No independent security audit, external reproduction, customer, revenue, certification or compliance attestation exists yet.
+- An independent security audit and an outside reproduction have not happened yet. No certification or compliance attestation is claimed.
 
 ## Repository map
 

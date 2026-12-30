@@ -26,7 +26,7 @@ cargo test -p qat-passport --locked # 19 tests (real Bulletproofs ZK + WASM pari
 
 ## Honest status
 
-- These are tested research-preview components built by the project's own agents; **no independent external audit, peer review, customer, revenue or standards adoption exists**.
+- These are tested research-preview components. There has been **no independent audit or peer review**, and no standards body has adopted them.
 - EAT appraisal does **not** verify TDX/SEV-SNP/CCA/Nitro quotes, vendor certificates, endorsement chains or TCB status. `subject_digest` binds the Aegis pre-execution context; trust in the pinned key is supplied out of band.
 - ZK is real for committed numeric range predicates via Bulletproofs; it is **not** a general circuit, zkVM, revocation system or anonymous credential scheme.
 - VM evidence is real QEMU execution, but QEMU user-mode SLIRP and guest-only namespaces are not a hardened hypervisor boundary against a hostile guest/kernel, and no remote attestation is performed.

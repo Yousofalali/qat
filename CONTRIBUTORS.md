@@ -5,12 +5,8 @@ the open. This file is the canonical list of people whose contributions have
 been **accepted** into the repository — vectors, tests, docs, translations, and
 code.
 
-> **Contributors listed: none yet.**
->
-> There are no external contributors on record as of v2.3.0 (2026-12-20). This
-> empty state is deliberate: we do not list placeholder names, early
-> "interested" names, or people whose work has not been merged. The first
-> accepted contribution gets the first row.
+> The list begins with the first merged contribution from outside the project.
+> Only merged work is listed.
 
 ## How to be listed
 

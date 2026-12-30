@@ -34,13 +34,13 @@ const DEFAULTS = {
   manifest: path.join(REPO_ROOT, 'labs', 'aegis-attack-range', 'results', 'video-manifest.json'),
   ffmpeg:
     process.env.FFMPEG ||
-    '<local path>',
+    'ffmpeg',
   ffprobe:
     process.env.FFPROBE ||
-    '<local path>',
+    'ffprobe',
   playwright:
     process.env.PLAYWRIGHT_MODULE ||
-    '<local path>',
+    'playwright-core',
 };
 
 const { values: args } = parseArgs({

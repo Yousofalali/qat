@@ -16,7 +16,7 @@ The consumer-facing promise is deliberately narrow:
 > **Run the action in a bound trial. Observe the real effects. Rule on them. Commit or roll back. Let a stranger recompute the verdict.**
 
 Everything else in this document is the stack that makes that promise survive
-contact with gateways, harnesses, adversaries, regulators and money.
+contact with gateways, harnesses, adversaries and regulators.
 
 ---
 
@@ -154,7 +154,7 @@ Not all evidence carries the same weight. QAT names five rungs:
 
 F2 is the technical core. F3 makes it non-equivocal. F4 makes it useful when
 the answer is "no" or "this needs a person". A product that sells only F1 or
-only F4 is easy to dismiss; the ladder is the moat.
+only F4 is easy to dismiss.
 
 ---
 
@@ -502,84 +502,7 @@ the command line.
 
 ---
 
-## 7. What makes this defensible
-
-The code can be copied. The compounding assets are harder:
-
-1. **The receipt format + independent verifiers + conformance vectors.** A
-   format is only real when a second implementation accepts and rejects the
-   same vectors. QAT should fund independent verifiers before it funds a
-   badge.
-2. **The adversarial corpus and immune loop.** Every confirmed finding becomes
-   a signed regression vector; the corpus grows with every engagement and is
-   useful to everyone who adopts the format.
-3. **The human-finality network.** Named, bilingual operators with role-bound
-   keys, SLAs, escalation and insurance data are not a weekend clone.
-4. **Loss data.** Anonymised effect/refusal/incident data across customers can
-   make QAT evidence the language insurers and auditors request. That is data
-   network effect, not model weights.
-5. **Gateway/harness distribution.** Being the default proof layer inside
-   Busbar/Bifrost/ECC/Agent-Reach/Pane/T3/Claude/Codex workflows beats being
-   another dashboard.
-6. **Standards and neutrality.** Aqaba-based custody and human review, open
-   protocol, no token, no custody of funds, no selling of verdicts.
-
-The wrong moat: "more features than Busbar", "more agents than ECC", "more
-exploits than Decepticon". Those are losing races.
-
----
-
-## 8. Delivery model and money
-
-**Free forever:** the protocol, kernel, verifier, browser Lens, basic ledger,
-proof export, conformance vectors and skill/plugin.
-
-**Paid, tied to liability and time:**
-
-- **Oracle SLA** — Bench OS shift coverage, risk-tiered response, bilingual
-  operator network, escalation and audit;
-- **Witness / anchoring** — independent F3 witnesses, retention, transparency
-  inclusion, availability;
-- **Enterprise control plane** — policy inheritance, SSO/SCIM, retention,
-  SIEM/SOAR, private deployment, evidence-room retention;
-- **Insurance/compliance evidence** — evidence packs and loss data for
-  insurers, brokers, auditors and regulated buyers; never a certification
-  sold by the vendor;
-- **Settlement/escrow orchestration** — release conditions for agent payments
-  (x402/AP2/ACP), never holding customer funds or acting as an escrow agent
-  without licensed partners;
-- **Integration/support** — gateway/harness adapters, custom effect surfaces,
-  incident response.
-
-The commercial wedge is **recourse-grade evidence**: the first customer is not
-buying a scanner; they are buying the ability to say, with a straight face and
-a portable proof, "this agent changed exactly these things, under this
-authority, and a named human approved the exception."
-
-Do not promise revenue. The internal 2027 target from the strategy memo is
-8–12 paying customers and $150k–$300k ARR + services, gated on 2 design
-partners, 1 gateway integration, 2 independent verifiers and 1 insurer live
-use. Treat it as a falsifiable plan, not a forecast.
-
----
-
-## 9. 12-month sequence (from 2027-01)
-
-| Window | Must ship | Proof it worked |
-|---|---|---|
-| **Now → Jan 2027** | Aegis v0 verified + Lens; Oracle v0; Probe v0; Continuum prototype; QAT skill/plugin; 2.5.1 security release; Busbar-sidecar/remote-MCP design; public spec | Fresh-clone tests; browser verification; plugin install; no overclaims |
-| **Q1 2027** | Remote MCP proxy; Busbar/Bifrost evidence hook; ECC/Agent-Reach/Pane/T3 integration recipes; hosted Oracle queue pilot; independent verifier #1 | 2 design partners; 10 operator decisions; 1 external reproduction |
-| **Q2 2027** | Network/message/payment/computer-use effect adapters; gVisor/microVM worker; SCITT/RFC 3161 anchor; witness pilot; AEGIS-Bench v0 | 5 design partners; 1 insurer/broker MOU; public benchmark results |
-| **Q3 2027** | Quorum/role-bound Oracle + appeal; SLSA/in-toto release evidence; Kani/proptest/differential CI; crypto agility (ML-DSA hybrid); independent verifier #2 | 10 paying customers; 2 independent verifiers; 1 external audit scoped |
-| **Q4 2027** | Hosted control plane; Aqaba evidence custody pilot; loss-data index; selective-disclosure/SD-JWT profile; ZK research prototype (not a product claim) | ≥ $150k ARR; insurer live use; public correction log and review |
-
-Each gate has a kill criterion: if design partners do not convert, if no
-insurer will touch the evidence, if operators cannot meet SLA, or if a
-gateway bundles proof for free, re-scope rather than add features.
-
----
-
-## 10. Research agenda (what would earn frontier attention)
+## 7. Research agenda
 
 1. **Formal semantics of effect transactions.** TLA+/Alloy model of
    begin/speculate/commit/rollback with concurrent external writers and
@@ -613,7 +536,7 @@ analysis, benchmark, related work (SCITT, FlashProve, effect systems, AI
 control, capability security, durable execution), limitations. The contribution
 is the primitive and its evaluation, not a new blockchain.
 
-### 10.1 Prior-art honesty and the narrower delta
+### 7.1 Prior-art honesty and the narrower delta
 
 The 2026 literature contains close neighbours, and a serious reviewer will find
 them. We name them rather than pretend otherwise:
@@ -657,10 +580,9 @@ The same honesty applies to language:
   delete may be irreversible. The honest word is *compensation*, and some
   residue can remain.
 - **No new chain/consensus/token.** Interoperate with SCITT, RFC 3161,
-  transparency logs and witnesses; the moat is evidence and recourse, not a
-  ledger network.
+  transparency logs and witnesses.
 
-### 10.2 The strongest fusions beyond v0
+### 7.2 The strongest fusions beyond v0
 
 1. **Evidence-Carrying Effect Transactions (ETX) + AgentJepsen.** Add a formal
    settlement anomaly taxonomy (stale-effect commit, partial commit, duplicate
@@ -680,9 +602,7 @@ The same honesty applies to language:
    the rest is simulated and labelled; every action, monitor decision and
    human escalation is receipted and replayable. Redwood's Simulated Control
    Evaluations explicitly leave untrusted simulators, multi-agent exploit
-   chains and hybrid real/simulated environments open. This needs a partner
-   (Redwood, UK AISI, academic lab) and should be framed as a collaboration,
-   not a solo safety result.
+   chains and hybrid real/simulated environments open.
 4. **Effect-Mined Capabilities (EMC).** Use a trial's observed effect set to
    synthesize the narrowest reusable capability, show a human-readable consent
    diff, verify child ⊆ parent attenuation, and measure authority reduction
@@ -698,7 +618,7 @@ The same honesty applies to language:
    re-execution to Wasm guests or controlled Linux checkpoints; never promise
    bit-identical replay for arbitrary native Windows/macOS or model sampling.
 
-### 10.3 Pack-hunt and multi-agent composition
+### 7.3 Pack-hunt and multi-agent composition
 
 Adversarial research and public “pack hunt” reporting in 2026 point at a
 threat per-call gates cannot see: several agents/tools each perform a small,
@@ -714,8 +634,7 @@ single-transaction and single-workspace. The architecture needs:
 - Probe scenarios that split a canary attack across agents/tools, and
   AEGIS-Bench tasks that test composition.
 
-This is a concrete roadmap item driven by the adversarial literature, not a
-rebrand. A first **composition report** is now in tree: `qat aegis compose`
+A first **composition report** is now in tree: `qat aegis compose`
 verifies a set of bundles, counts only committed transactions, aggregates
 effects, and applies cumulative path/byte/file/transaction/actor/duplicate
 policy to their union (`docs/COMPOSITION.md`, 11 tests). It is a deterministic
@@ -723,23 +642,18 @@ report, not yet a signed proof or a live pre-action gate; lineage, signed
 composition receipts, live aggregate budgets and Oracle escalation remain the
 next steps.
 
-BT6 — the independent frontier red-team collective associated with Pliny the
-Liberator — states the same quality bar in its public doctrine: "Prove the
-effect. Separate what the model said, what it attempted and what happened.
-Check the receiving system." That is not an endorsement of QAT, and QAT has no
-partnership with BT6; it is evidence that serious offensive researchers
-already demand effect-level, reproducible evidence. QAT should be the neutral,
-machine-verifiable layer that standard implies. See
-[research/11-pliny-liberation.md](../research/11-pliny-liberation.md) for the
-primary interviews, the June 2026 Fable 5 dispute and the evidence gaps.
+BT6, an independent red-team collective, puts the same bar in its public
+doctrine: “Prove the effect.” That is not an endorsement of QAT. The June 2026
+Fable 5 dispute shows the same gap one layer up; see
+[research/11-contested-safety-claims.md](../research/11-contested-safety-claims.md).
 
-### 10.4 From evidence of effects to evidence of claims
+### 7.4 From evidence of effects to evidence of claims
 
 The June 2026 Fable 5 episode showed a second gap next to agent effects: a
 disputed jailbreak claim became a public-policy event, while neither the
 researcher's screenshots nor the vendor's internal review were reproducible
-from a shared protocol and no neutral severity rubric existed. QAT's next
-product surface can be **Trust Receipts for AI red-team claims** — a scoped,
+from a shared protocol and no neutral severity rubric existed. A design for it
+is **Trust Receipts for AI red-team claims** — a scoped,
 signed bundle recording target configuration, protocol, negative controls, raw
 observation digests, baseline comparison, severity *inputs* (not verdicts),
 replication status and non-claims. This would not be an attack generator, CVE
@@ -752,54 +666,14 @@ deterministic MCP proof-of-finding, not model-capability or jailbreak claims.
 
 ---
 
-## 11. Anthropic-specific brief (why this is worth their attention)
-
-Anthropic's own 2026 work points at the same gap from two directions:
-
-- **FlashProve** makes inference more accountable by committing to a model and
-  proving properties of its output. It does not produce an effect receipt for
-  the tool call the model chose.
-- **SCITT/agent-receipt work** makes evidence portable, but a receipt is only
-  as good as the observation it encodes. Agent-receipt drafts explicitly do
-  not claim the agent was correct.
-
-An agent that can take consequential actions needs the composition:
-committed model/inference (optional), bounded authority, isolated trial,
-observed effects, recomputable proof, and human finality. QAT Aegis is an
-open, testable implementation of that missing middle. It is complementary to
-FlashProve, not competitive with it.
-
-The public dispute around the June 2026 Fable 5 jailbreak claim is a concrete
-illustration of the same evidence gap at the model/safety layer: a claim and a
-vendor denial were argued through screenshots and press statements, external
-observers could not reproduce either side, and there was no shared protocol for
-capability gain, breadth, weaponization difficulty or discoverability. QAT
-would welcome a review of both the effect-receipt model and the separate
-[AI red-team claim-receipt design](AI_REDTEAM_EVIDENCE.md), including its
-limits and failure modes.
-
-The specific ask is not funding or endorsement:
-
-- a **technical review** of the effect-receipt model and its security claims;
-- a **pilot** wrapping a Claude Code / Agent SDK workflow with a QAT Aegis
-  boundary and measuring safe-completion vs containment escape;
-- **joint evaluation** on AEGIS-Bench and honest publication of failures;
-- guidance on **inference-attestation composition** and policy semantics.
-
-The bar is simple: if the primitive is useful, it should survive hostile
-review and become a standard; if it is not, the proofs and benchmark should
-show that quickly.
-
----
-
-## 12. What QAT will not claim
+## 8. What QAT will not claim
 
 - "Unbreakable", "zero vulnerabilities", "fully secure", "audited" without a
   named reviewer and public report.
 - "Zero-knowledge" while `qat-zk` is commitment-based selective disclosure.
 - "Hardware-attested" while the receipt says software Ed25519.
-- "IETF standard" or "SCITT conformant" before an actual submission,
-  independent implementation and review.
+- "IETF standard" or "SCITT conformant". The `.qat-proof` format is an
+  individual Internet-Draft, which is a working document.
 - "Sandbox" for a gate that only parses text.
 - "Compliant", "certified", or "insured" without a licensed/authorized third
   party and counsel.
@@ -808,16 +682,13 @@ show that quickly.
 - "Proves a jailbreak/safety breach", "assigns a CVE/CVSS/severity", or
   "independently audits a model" — QAT can record and verify a claim's evidence
   envelope, not adjudicate the claim's truth, novelty or harm.
-- "Revenue", "users", "market leader", "$X ARR" before receipts from paying
-  customers exist.
 
-The honest limits are not a weakness in the pitch. In a market where every
-agent product says "trust us", a proof that states exactly what it proves and
-what it does not is the differentiator.
+A proof that states exactly what it proves and what it does not is worth more
+than one that asks to be trusted.
 
 ---
 
-## 13. References and deeper reading
+## 9. References and deeper reading
 
 - `research/01-frontier-cryptography-and-receipts.md` — FlashProve, SCITT,
   agent-receipt drafts, AP2/x402, PQ, TEEs.
@@ -827,19 +698,11 @@ what it does not is the differentiator.
   Kani, mutation, differential, release evidence.
 - `research/04-agent-security-and-mcp-fuzzing.md` — MCP 2026-07-28, probe
   corpus, oracle hierarchy, disclosure and non-claims.
-- `research/05-local-shiny-hunt.md` — unmerged local work and stale PRs.
-- `research/06-strategy-and-moat.md` — recourse-grade evidence, market,
-  insurance, Aqaba, pricing, falsifiers.
-- `research/07-sandbagging-audit.md` — evidence audit; no deliberate sabotage
-  found; real overclaims and over-caution documented.
 - `research/08-aegis-redteam.md` — adversarial findings against v0.
 - `research/08-aegis-redteam-remediation.md` — what was fixed, with rerun
   evidence and residual risks.
-- `research/09-time-skipping-techniques.md` — cross-domain fusions.
-- `research/10-repo-hunt.md` — Busbar, ECC, Decepticon, Agent-Reach, RAE,
-  Pane, T3 Code, bloodshot, LiteLoaderCC, build-your-own-x.
-- `research/11-pliny-liberation.md` — Pliny the Liberator, BT6/BASI, the Fable 5
-  dispute, academic validation and QAT product implications.
+- `research/11-contested-safety-claims.md` — the June 2026 Fable 5 dispute and
+  the evidence it lacked.
 - `docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md` — wire format.
 - `docs/AEGIS.md` — user guide; `docs/ORACLE.md`; `docs/PROBE.md`;
   `docs/AI_REDTEAM_EVIDENCE.md`; `docs/INTEGRATIONS.md`.

@@ -1,6 +1,6 @@
 # Security policy
 
-**QAT v2.7.0** · Maintainer: Yousof Al-Ali Al-Malkawi · STEADYWRK · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
+**QAT v3.0.0** · Maintainer: Yousof Almalkawi · STEADYWRK · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
 
 QAT is an evidence and constraint layer for autonomous agents. Report problems in QAT itself privately. Test only systems you own or are authorised to test.
 

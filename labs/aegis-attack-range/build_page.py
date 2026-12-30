@@ -831,7 +831,7 @@ footer a{color:var(--muted)}
 
 <footer>
   <div class="wrap foot-grid">
-    <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWORK</div>
+    <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWRK</div>
     <div>
       <a href="../README.md">Repo README</a> ·
       <a href="aegis.html">Proof Theatre</a> ·

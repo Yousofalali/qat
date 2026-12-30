@@ -66,8 +66,7 @@ These boundaries are also reflected in the emitted attributes
 Inspected context: `ROADMAP.md` (v3.1 P1 standards bridges), tracked Aegis
 fixtures in `examples/aegis-demo/`, `docs/specs/README.md`,
 `crates/qat-aegis/src/receipt.rs`, `crates/qat-sandbox/src/lib.rs`,
-`tools/qat-intoto/` (the existing in-toto bridge pattern), and the observability
-notes in `research/09-time-skipping-techniques.md` §3.5.
+`tools/qat-intoto/` (the existing in-toto bridge pattern).
 
 ## Usage
 

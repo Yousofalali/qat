@@ -5,7 +5,7 @@ crates.io, GHCR and the Official MCP Registry, plus the GitHub Action
 Marketplace plan and the manual directory-submission kit. Nothing here ships
 or downloads a `qat` binary: every wrapper delegates verification to the signed
 Rust `qat` binary. See [`docs/PUBLISHING.md`](../../docs/PUBLISHING.md) for
-credentials, owner actions, blockers and rollback; see
+building, checking and withdrawing; see
 [`VALIDATION.md`](VALIDATION.md) for exact local test evidence.
 
 | Artifact | Coordinate | Status |
@@ -16,7 +16,7 @@ credentials, owner actions, blockers and rollback; see
 | Container | `ghcr.io/yousofalali/qat:aegis-<version>` and `:aegis` | Dockerfiles + smoke script + static checks; **not built locally (no Docker daemon)**; upstream repository only |
 | MCP Registry | `io.github.Yousofalali/qat` | gated manual-sync job + existing upstream workflow; **not synced by this work**; GitHub OIDC from `Yousofalali/qat` only |
 | GitHub Action | `.github/actions/qat-aegis-verify` | in tree; **not on Marketplace**; wrapper-repo template provided |
-| Directory submissions | - | draft packet generator + policy only; **no PRs/issues/outreach** |
+| Directory submissions | - | draft packet generator and policy; submitted by hand |
 
 ## Layout
 

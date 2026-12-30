@@ -4,7 +4,7 @@ This directory makes `qat aegis run` usable from real agent code: a tested
 zero-dependency Python guard, framework adaptation patterns, runnable examples
 and packaging metadata. The signed `qat` binary remains the only component
 that snapshots, confines, rules, commits, signs or verifies. Nothing here is
-published to PyPI/npm and no upstream PRs have been opened.
+published to PyPI or npm yet.
 
 > **Honest boundary.** The guard is process-level interception for actions you
 > route through it. It is not syscall interception and it does not instrument
@@ -14,8 +14,7 @@ published to PyPI/npm and no upstream PRs have been opened.
 
 See [`../docs/INTEGRATIONS.md`](../docs/INTEGRATIONS.md) for architecture,
 quick starts, API, proof model, limits, threat model and distribution next
-steps. Upstream PR candidates and rules are in
-[`../docs/launch/INTEGRATION_PRS.md`](../docs/launch/INTEGRATION_PRS.md).
+steps.
 
 ## What is genuinely tested
 

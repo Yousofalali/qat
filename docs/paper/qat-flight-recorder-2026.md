@@ -1,7 +1,7 @@
 # QAT: Offline-Verifiable Receipts for Autonomous Agent Actions
 
 **Yousof Almalkawi**  
-STEADYWORK, Aqaba, Jordan  
+STEADYWRK, Aqaba, Jordan  
 20 December 2026 · Draft v0.1 · Not peer reviewed; not submitted
 
 > **Author's note.** The author maintains QAT. All QAT-specific measurements in §5 are first-party, not independently reproduced. This is a claim-scoped draft, not an independent evaluation.
@@ -122,7 +122,7 @@ QAT makes a narrow promise: for an action that passed through a QAT-mediated bou
 
 [1] Y. Almalkawi, "Sijill Proof Wire Format — `qat-sijill/1`," draft-00, 20 December 2026. https://github.com/Yousofalali/qat/blob/main/docs/specs/draft-almalkawi-qat-sijill-00.md
 
-[2] Y. Almalkawi, "QAT — the open Agent Flight Recorder, v2.2.0," STEADYWORK, 2026. https://github.com/Yousofalali/qat • release: https://github.com/Yousofalali/qat/releases/tag/v2.2.0
+[2] Y. Almalkawi, "QAT — the open Agent Flight Recorder, v2.2.0," STEADYWRK, 2026. https://github.com/Yousofalali/qat • release: https://github.com/Yousofalali/qat/releases/tag/v2.2.0
 
 [3] H. Birkholz, A. Delignat-Lavaud, C. Fournet, Y. Deshpande, and S. Lasker, "An Architecture for Trustworthy and Transparent Digital Supply Chains," RFC 9943, June 2026. https://www.rfc-editor.org/rfc/rfc9943.html
 

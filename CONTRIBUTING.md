@@ -1,7 +1,7 @@
 # Contributing to QAT
 
 **QAT · Agent Flight Recorder · v2.7.0**  
-Maintainer: [Yousof Al-Ali Al-Malkawi](https://qat.steadywrk.app) · [STEADYWRK](https://steadywrk.app) · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
+Maintainer: [Yousof Almalkawi](https://steadywrk.app/yousof) · [STEADYWRK](https://steadywrk.app) · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
 
 Ship a meaningful first pull request fast. Pick one track, run the commands, open the PR. Claims still need receipts.
 

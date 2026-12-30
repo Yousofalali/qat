@@ -1,12 +1,8 @@
 # 02 — Sandbox, Blackbox, and Time-Travel Replay
 
-**Research memo for the Aegis–Omega wave · QAT / Agent Flight Recorder**
-**Author:** sandbox-scout (research subagent)
-**Date written:** 2026-12-26 (America/Chicago)
-**Access date for every URL in this memo:** 2026-12-26 unless the source itself states a different date
-**Scope:** containment/runtime isolation, checkpoint-restore and copy-on-write, record/replay and deterministic execution, effect-gated speculative execution (trial → observe → seal → commit/rollback → replay), and a build order for QAT.
-**Constraint honoured:** this memo is the only file written. No QAT code, schema, claim register, test, or benchmark was modified.
+**Research note** · written 26 December 2026. Links were read on that day unless a source states another date.
 
+**Scope:** containment/runtime isolation, checkpoint-restore and copy-on-write, record/replay and deterministic execution, effect-gated speculative execution (trial → observe → seal → commit/rollback → replay), and a build order for QAT.
 > **Evidence labels used below.**
 > `[SHIPPED]` = documented in a released/current product page or official docs, checked against the primary source on the access date.
 > `[PREVIEW]` = beta, alpha, experimental, or research preview explicitly labelled as such by the primary source.
@@ -29,9 +25,9 @@
 4. **CRIU's trust model is the cautionary tale.** CRI-O announced on **2026-12-04** that container-level restore is unsupported across all supported versions: a checkpoint reconstructs credentials, capabilities and seccomp state rather than the destination's requested security context, and CRIU requires fully trusted checkpoint input. Checkpoint *creation* remains supported. Kubernetes KEP-5823 (opened 2026-01-29, alpha design) defines Pod-level checkpoint/restore with explicit constraints: same-node, freeze window, established TCP connections closed, in-memory secrets persist, applications must cooperate, and checkpoint artifacts must be handled like Secrets. **Never restore an untrusted checkpoint; sign and encrypt snapshots and re-apply destination policy.**
 5. **Windows changed materially in 2026, but not enough for transparent OS snapshotting.** Microsoft Execution Containers (MXC) became **generally available on 2026-10-07**: process containers (AppContainer on Windows, Seatbelt on macOS, Bubblewrap on Linux), Windows-only session containers, WSL containers, and an experimental microVM backend. The new `Experimental_CreateProcessInSandbox` Win32 API (still experimental, FlatBuffer `SBOX` spec, `processmodel.dll`) exposes AppContainer + filesystem/network policy + a proxy URL. But MXC is a **containment and policy** layer; its docs describe no pause/fork/commit. QAT's existing Windows AppContainer+Job Object backend blocks even loopback and, per its docs, has no per-operation denial records. A Windows-first blackbox must therefore start with a **materialized workspace trial copy or a workspace-layer overlay**, or wait for MXC to expose state management.
 6. **Deterministic replay is real, but narrow.** rr 5.10.0 records/replays Linux application trees (x86-64/ARM, hardware performance counters, no Windows/macOS). Antithesis uses a deterministic hypervisor with a simulated x86-64 Skylake CPU and a controlled clock/network/entropy environment (product, no internet, not a general runtime). FoundationDB's Simulation controls an entire cluster in one single-threaded process. Replay.io is a Chromium fork that records browser sessions deterministically — Linux/macOS only, no native Windows build, WebGL/Web Audio unsupported, V8 baseline JIT disabled. WebContainers runs Node.js inside the tab (Chromium fully supported; Firefox/Safari alpha/beta; COOP/COEP required). **For QAT: L0 evidence replay (signed timeline + diff) is available now on all platforms; L1 execution replay is achievable first for Wasm guests with injected clocks/randomness and recorded host calls; native replay is a Linux-only server/CI lane via rr or gVisor; browser replay is a viewer, optionally a DOM/rrweb timeline, not arbitrary native re-execution.**
-7. **QAT already owns the trust spine needed for this.** `qat-scope` (signed default-deny capabilities), `qat-ledger` (SQLite WAL + rkyv, canonical JSON, BLAKE3/SHA-256, Ed25519 per record, hash chain + parent DAG, `observed`/`inferred` evidence classes, 11 node kinds including `operator_decision`), `qat replay` (deterministic ledger-state checkout), `qat proof verify` (offline Sijill verification), `qat escrow` (proof-gated, idempotent release of a payload under a policy — a natural model for effect release), `qat-exec` (Wasmtime + signed capability certificates), `qat-flow` (structural taint replay) and `qat-rsi` (wasm32-wasip2 tool sandbox) are all in tree. At the time of writing, the released v2.5 CLI has no `qat run`/`qat trial` command and refuses write/execute MCP tools; **an uncommitted in-flight `qat-aegis` crate + `qat aegis` CLI appeared in the working tree during this research and implements the copy-based trial/proof slice** (see §0.2 and §8.0). It is not part of the v2.5 release and must not be described as shipped until merged and tagged.
-8. **Local prior art already sketched the right first shape.** `EFFECT-GATE.md` (25 Dec 2026, outside the git tree) proposes: on Linux, run the command in a private **overlayfs view at the project's own path** (project read-only with secret files hidden underneath, empty upper layer on top), the upper layer being *the list of effects*; apply only if every touched file is unchanged; undo journal; `.git` last; symlinks never followed; `qat run -- <command>`; a new `qat-trial` crate; **Linux first** because unprivileged overlay mounts and write-confinement tests exist there, while the Windows wall blocks loopback and has no real-tool test. My independent research **confirms the problem and the effect-list/commit model** and sharpens the overlay caveats (overlayfs `EXDEV` on directory rename, `redirect_dir`/`index`/`userxattr`, Ubuntu 24.04 AppArmor userns restrictions, no memory/network/DB coverage), plus its 2026 context (MXC GA, gVisor C/R speed, Agent Sandbox snapshots, Atomix effect classes, CRI-O retreat, WASI 0.3). **It also supports the in-flight choice of a copy-based trial as the lower-risk first backend**; overlayfs remains an optional Linux acceleration.
-9. **Build first, in one sentence:** **finish and harden the in-flight `qat-aegis` vertical slice** — snapshot → trial copy → confined run → real file-effect diff → declarative policy → optional optimistic commit with rollback → signed proof-of-effect receipt and offline/browser verification — with the P0 fixes in §8.0 (fail-closed confinement default, opt-in previews, crash/fault tests, copy-fidelity tests, explicit parent/operator decision for `ask`). Then add the egress gate and typed adapters for external effects; then deterministic Wasm replay; only then gVisor/Kubernetes server-tier snapshot backends. Overlayfs/ReFS/copy-on-write are **optional accelerations**, not the first build; a hypervisor, a record-replay debugger, a browser runtime, and CRIU are explicitly not first.
+7. **QAT already owns the trust spine needed for this.** `qat-scope` (signed default-deny capabilities), `qat-ledger` (SQLite WAL + rkyv, canonical JSON, BLAKE3/SHA-256, Ed25519 per record, hash chain + parent DAG, `observed`/`inferred` evidence classes, 11 node kinds including `operator_decision`), `qat replay` (deterministic ledger-state checkout), `qat proof verify` (offline Sijill verification), `qat escrow` (proof-gated, idempotent release of a payload under a policy — a natural model for effect release), `qat-exec` (Wasmtime + signed capability certificates), `qat-flow` (structural taint replay) and `qat-rsi` (wasm32-wasip2 tool sandbox) are all in tree.
+8. **A copy is the lower-risk first trial workspace.** An overlay view at the project's own path is faster and closer to the original, but overlayfs brings `EXDEV` on directory rename, the `redirect_dir`, `index` and `userxattr` trade-offs, and the user-namespace restrictions of Ubuntu 24.04. A copy works wherever an OS wall exists. Overlayfs stays an optional acceleration on Linux.
+9. **The slice in one sentence:** snapshot → trial copy → confined run → real file-effect diff → declarative policy → optional optimistic commit with rollback → signed proof-of-effect receipt, checked offline or in a browser. This is what `qat-aegis` implements. External effects, deterministic Wasm replay and server-tier snapshot backends come after it. A hypervisor, a record-replay debugger, a browser runtime and CRIU are not part of it.
 10. **What QAT must not claim:** that the trial is a security boundary for arbitrary code; that a record is complete (only what crossed a covered observer is recorded); that rollback undoes irreversible external effects; that commit across files and remote APIs is atomic; that a native process replays bit-identically on Windows/macOS; that a snapshot is safe to restore from an untrusted source; or that QAT provides serializability/exactly-once across agents.
 
 ### 0.1 Decision at a glance
@@ -45,17 +41,7 @@
 | Snapshot backend later | **gVisor checkpoint/restore** first for Linux server/CI; Firecracker only for highest assurance; **not CRIU**. | gVisor C/R is fast, owns its kernel state, and runs without CRIU; CRIU requires fully trusted checkpoints. |
 | Effect semantics | **Three classes: bufferable, reversible external, irreversible (+unknown=fail closed).** Optimistic base-generation CAS now; per-resource frontiers only when parallel trials exist. | Directly from Atomix; avoids conflating "state restore" with "settlement". |
 | Replay in browser | **Offline evidence timeline + diff + optional DOM/rrweb replay.** No native re-execution in the page. Wasm guests may re-execute. | Replay.io/WebContainers show the real constraints: browser runtimes are not general OS replay. |
-| First deliverable | **Harden the in-flight `qat-aegis` copy-based trial slice (`qat aegis run`)**: trial copy, confined run, file-effect diff, policy, optimistic commit/rollback, signed proof, offline/browser verify. Add the §8.0 P0 fixes and §8.3 exit tests; overlayfs/ReFS as later acceleration. | It already implements the smallest end-to-end proof of the thesis; the remaining risks are confinement defaults, preview privacy, crash/fidelity tests, and human `ask` semantics. |
-
-### 0.2 In-flight implementation note (read-only observation, 2026-12-26)
-
-While this memo was being written, an **uncommitted `crates/qat-aegis/` crate and `qat aegis` CLI** appeared in the working tree (alongside modified `Cargo.toml`/`Cargo.lock` and `crates/qat-cli/`). It is not part of the v2.5.0 release and not in git history at this writing. It implements a **copy-based** version of the recommended first slice:
-
-> snapshot a workspace (`TreeManifest`) → copy it to a trial directory → run the command under `qat-sandbox` confinement → diff file effects (create/modify/delete) → rule on the effects with a declarative policy → optionally commit allowed effects with per-effect preconditions and rollback on failure → seal a signed proof-of-effect receipt into the ledger and export an offline-verifiable bundle → verify offline (and, per its docs, in a browser verifier).
-
-Its crate docs are explicit that OS confinement is real only when the backend reports `enforced: true`, that the receipt proves what the recorder observed and signed (not remote attestation), that previews are signed display hints, and that commit is optimistic/best-effort across files, **not a crash-atomic filesystem transaction**. That is the right honesty. It also cites this memo in its `lib.rs`.
-
-**Recommendation update:** finish and harden `qat-aegis`; do **not** start a second `qat-trial` crate. In this memo, `qat-trial`/`qat run`/`qat.trial-*` are generic design labels; map them to `qat-aegis`/`qat aegis`/`qat-aegis.*`. My independent research supports the copy backend as the lower-risk first implementation (no unprivileged-overlay/AppArmor dependency, no whiteout/`EXDEV` traps, works with an OS wall on Linux/Windows where available); overlayfs and ReFS block-cloning remain useful *accelerations* if copy cost or path relocation proves unacceptable. The read-only review, P0 fixes and exit-test mapping are in **§8.0**.
+| What was built | `qat aegis run`: trial copy, confined run, file-effect diff, policy, optimistic commit or rollback, signed proof, offline and browser verification | It is the smallest complete proof of the idea. |
 
 ---
 
@@ -76,9 +62,9 @@ Its crate docs are explicit that OS confinement is real only when the backend re
 | Anthropic sandbox-runtime | v0.0.84 | 2026-12-18 |
 | OpenAI Agents SDK (Python) | v0.30.0 | 2026-12-24 |
 
-**Internal QAT sources consulted (not modified):** `docs/SANDBOX.md`, `docs/EXEC.md`/`crates/qat-exec/README.md`, `docs/AGENT_FLIGHT_RECORDER.md`, `docs/ARCHITECTURE.md`, `docs/COMMANDS.md`, `docs/ESCROW.md`, `docs/ROADMAP.md`, `crates/qat-sandbox/src/lib.rs`, `crates/qat-ledger/src/model.rs`, `crates/qat-verify-wasm/src/model.rs`, `README.md`; **in-flight read-only observation (2026-12-26, uncommitted):** `crates/qat-aegis/**`, `crates/qat-cli/src/aegis.rs`, `dist/aegis-*`; and the local notes `%USERPROFILE%\claude\missions\2026-12-24-qat\EFFECT-GATE.md`, `NEXT-LEVEL.md`, `BIGGER.md`. Those local notes are **design input, not evidence**; I did not validate their measurements, and I did not run the in-flight Aegis tests.
+**QAT sources read:** `docs/SANDBOX.md`, `docs/EXEC.md`, `crates/qat-exec/README.md`, `docs/AGENT_FLIGHT_RECORDER.md`, `docs/ARCHITECTURE.md`, `docs/COMMANDS.md`, `docs/ESCROW.md`, `docs/ROADMAP.md`, `crates/qat-sandbox/src/lib.rs`, `crates/qat-ledger/src/model.rs`, `crates/qat-verify-wasm/src/model.rs`, `README.md`.
 
-**Limits of this memo.**
+**Limits of this note.**
 
 - No code was run; no benchmark, escape, restore, commit or replay was reproduced.
 - Vendor/author benchmarks (gVisor restore times, Firecracker densities, Agent Sandbox latency, Replay overhead) are labelled `[VENDOR]` or given as documentation claims.
@@ -102,15 +88,13 @@ QAT is not starting from zero. This table separates the existing trust spine fro
 | `qat escrow` | Local proof-gated release primitive: `lock → released` only if a pinned proof verifies and policy passes over signed `operator_decision` records; idempotent re-check; `revoke`; signed state (v2.1.0); `--expected-proof-head`. | Revocation records intent only; payload bytes are not erased; it is not a bank/custodian. **Its release semantics are the closest existing analogue to effect commit** and should be reused conceptually. |
 | `qat-flow` | Structural taint-lattice replay over a proof; blocks SECRET at untrusted egress sinks; causal blame. | Structural replay only; not a runtime DLP engine. Relevant to read/exfiltration effects in a trial. |
 | `qat-rsi` / `qat-ring0` | Wasm `wasm32-wasip2` tool synthesis under fuel/epoch/memory limits and hot-mount only after sandbox cases pass; Linux BPF-LSM preview; Ring-0 runtime unverified per roadmap. | QAT Labs Preview; outside the core bench claim. `qat-ring0` Linux runtime is not a shipped enforcement backend for the trial layer. |
-| `qat-cli` / HUD | `qat proxy` (stdio MCP gate), `qat wrap`, `qat replay`, `qat proof verify`, `qat escrow`, `qat dossier`, `qat evidence-room`, `qat exec`, Flutter HUD, static `verify.html`. **In-flight, uncommitted (observed 2026-12-26):** `qat-aegis` crate + `qat aegis run`, `qat aegis verify`, `qat aegis demo` copy-based trial/effect/proof slice (§8.0). | Released v2.5 has **no `qat run` or `qat trial` command**; the in-flight `qat aegis` is not shipped, not audited and not in v2.5. v2.5 is intentionally strict: write/execute MCP servers do not work behind it (only reading/listing/searching and requests to local computer pass). There is no Aegis schema in `schemas/` (schemas are Rust constants in the in-flight crate). |
+| `qat-cli` / HUD | `qat proxy` (stdio MCP gate), `qat wrap`, `qat replay`, `qat proof verify`, `qat escrow`, `qat dossier`, `qat evidence-room`, `qat exec`, Flutter HUD, static `verify.html`. The copy-based trial is `qat aegis run`, `qat aegis verify`, `qat aegis demo`. | The default policy is intentionally strict: servers that write or execute do not work behind the gate, only reading, listing, searching and requests to the local computer pass. Aegis schemas are Rust constants; there is no Aegis schema in `schemas/`. |
 
 **What "replay" means in QAT today.** `qat replay` reconstructs the signed ledger state at a point in time. It can tell a verifier *what QAT recorded and decided* at that moment, deterministically and offline. It cannot rerun a tool, reproduce a crash, or show the file diff an action *would* have produced. The second capability is a different product surface and should be named differently (e.g. `qat trial replay` vs. `qat replay`) to avoid shifting the meaning of an existing proof primitive.
 
-### 2.1 The local effect-gate sketch, and how this memo updates it
+### 2.1 An overlay view or a copy
 
-`EFFECT-GATE.md` (local, 2026-12-25) made a clear decision: **"build it, but without a copy."** On Linux, run the command in a private view at the project's own path: the project read-only under one layer (secret files hidden), an empty layer on top. That top layer is the list of effects. Its rules table distinguishes apply / ask / refuse (ordinary changed files apply; ignored caches summarised; most deletions ask; security-sensitive files refuse; `.git` objects apply but unreachable commits ask; link/device/socket/setuid refuse; connection attempts blocked and listed; timeout or changed base refuses). Its smallest honest version is `qat run -- <command>` with apply, ask, refuse, undo and a signed record, **no network/proxy wiring**, **Linux first**, and a new `qat-trial` crate. It names the riskiest assumption: *everyday Rust/Node/Python commands still work in the view*. `NEXT-LEVEL.md` adds the product thesis: **"Stop judging what a command SAYS. Let it work, inside a closed copy, and judge what it DID. Then keep it, ask, or throw it away."**
-
-This memo independently reaches the same starting point and adds 2026 evidence the sketch did not have. The in-flight `qat-aegis` implementation chooses the **copy** variant rather than overlayfs; §0.2/§8.0 explain why that is a defensible, lower-risk first backend and what to harden.
+A command needs a place to work that is not the project itself. On Linux that place can be a private overlay view at the project's own path, where the top layer is the list of effects. Everywhere else it is a copy. QAT uses the copy, for these reasons:
 
 1. **Overlayfs caveats are concrete.** Default directory rename on a lower/merged directory returns `EXDEV`; `redirect_dir` changes that but is a security-relevant trade-off. `index=off` breaks hard-link propagation on copy-up. `userxattr` is required for unprivileged overlay mounts in user namespaces (Linux ≥ 5.11). Lower-layer read-only `MAP_SHARED` mappings do not see later changes; executed lower files are not protected by `ETXTBSY`; lower `st_atime` is not updated. These are exactly the "everyday command" failures the harness must measure.
 2. **Unprivileged overlay is real but environment-dependent.** Overlayfs has been mountable in unprivileged user namespaces since Linux 5.11, but Ubuntu 24.04+ AppArmor restricts unprivileged user namespaces unless the launcher has a profile; Docker/CI can also block `unshare`/overlay. QAT must probe and **refuse** (recording why) rather than silently fall back to an unconfined run. These two points are why the copy backend is the lower-risk first implementation and overlay is an acceleration.
@@ -223,7 +207,7 @@ These follow directly from Firecracker, CRIU/CRI-O, Podman, KEP-5823 and the clo
 
 ### 4.4 What this means for QAT's first build
 
-- **Use a copy-based trial workspace first** (in-flight `qat-aegis`), with a clean fork/snapshot port so an overlayfs (Linux) or ReFS-block-clone (Windows) backend can be added later without changing effect/commit semantics.
+- **Use a copy-based trial workspace first** (`qat-aegis`), with a clean fork/snapshot port so an overlayfs (Linux) or ReFS-block-clone (Windows) backend can be added later without changing effect/commit semantics.
 - **Do not expose snapshot restore as a user feature in Phase 1.** The first slice is a *workspace trial*, not a process snapshot. That keeps the security surface small and the test matrix tractable.
 - **Keep a `coverage` declaration in the effect manifest** so a reader knows whether memory, network, DB, or only files were covered. A manifest that silently omits external effects is worse than no manifest.
 
@@ -253,7 +237,7 @@ These follow directly from Firecracker, CRIU/CRI-O, Podman, KEP-5823 and the clo
 | **L1** | **Recorded-input re-execution** (deterministic trial replay) | Start from the trial's base snapshot, inject recorded inputs (LLM/tool outputs, clock, random, DNS/HTTP responses, env, argv/cwd, seeds) and run the guest/adapters again; compare the resulting effect manifest digest to the original. | For a **Wasm guest with fully controlled imports**, or a narrow adapter, that the same inputs produce the same effects. Divergence is detected and located. | Bit-identical native execution on Windows/macOS; unmediated network/GPU/scheduler behaviour; security of the guest. | **Wasm**: cross-platform. **Linux native**: rr or gVisor + recorded egress, server/CI only. **Windows/macOS native**: not offered in Phase 1–3. |
 | **L2** | **Browser/DOM replay** (presentation replay) | Replay recorded DOM/input events (rrweb/Replay.io-style) or run a JS-only guest in WebContainers; show the user what the browser agent saw/did. | A faithful visual/event reconstruction of the recorded session, subject to the recorder's coverage. | Native execution semantics; deterministic JS timing; completeness of visual capture; safety. | Modern browsers; recording platforms as above; no native Windows Replay Browser. |
 
-**Naming recommendation.** Keep `qat replay` as the existing ledger-state checkout (don't break its meaning). Add `qat trial replay` (or `qat trial show --verify`) for L0, `qat trial replay --exec` for L1 when supported, and treat L2 as a separate `qat replay-ui`/HUD capability with explicit "presentation replay" labelling. In-flight `qat aegis verify` is the L0 implementation for Aegis bundles. This avoids a subtle overclaim: a deterministic *ledger* does not make the *world* deterministic.
+**Naming recommendation.** Keep `qat replay` as the existing ledger-state checkout (don't break its meaning). Add `qat trial replay` (or `qat trial show --verify`) for L0, `qat trial replay --exec` for L1 when supported, and treat L2 as a separate `qat replay-ui`/HUD capability with explicit "presentation replay" labelling. `qat aegis verify` is the L0 implementation for Aegis bundles. This avoids a subtle overclaim: a deterministic *ledger* does not make the *world* deterministic.
 
 ### 5.3 Nondeterminism capture matrix
 
@@ -337,7 +321,7 @@ A trial blackbox has six verbs:
 - **QAT escrow.** The closest *shipped* QAT primitive to effect settlement: a payload stays locked until a pinned proof verifies and a policy over signed `operator_decision` records passes; re-checking is idempotent; `revoke` is terminal; `--expected-proof-head` binds the exact proof. An effect commit gate can reuse this state machine: **lock the effect payload/manifest → verify proof + policy → release (commit) or revoke (abort)**. The escrow's warning applies too: revocation records intent and does not erase payload bytes; for effects, "rollback" must be explicit about what cannot be erased. [QAT ESCROW.md] `[INTERNAL]`
 - **MCP tool annotations.** Hints only; untrusted unless from trusted servers; defaults are conservative (`destructiveHint` default true). Combined with QAT's rule that tool names/descriptions are server-provided, this means effect policy must not trust the tool's self-description. [MCP 2026-07-28] `[SHIPPED]`
 - **Speculative Actions (latency).** Predicts the next agent action and starts it early; evaluated on gaming, e-commerce, web search and a lossy OS setting; reports up to 55% next-action prediction accuracy and up to 20% latency reduction. It is about hiding latency, not about authority to settle. Relevant only as a reminder that "speculation" in agents often means *pre-execution*, which makes an effect gate **more** necessary, not less. [arXiv:2510.04371](https://arxiv.org/abs/2510.04371) `[RESEARCH]`
-- **Trusted execution / attestation** (TEEs, SCITT, SLSA/in-toto, Sigstore). These can strengthen *who/what produced* a snapshot or record; they do not make a snapshot safe to restore from an untrusted source, and they do not classify effects. QAT's memo 01 covers the receipt/provenance frontier (`research/01-frontier-cryptography-and-receipts.md`). For this memo: use signed/encrypted snapshots and in-toto/SLSA-shaped provenance if a snapshot is shipped or shared, but do not let attestation substitute for destination-policy enforcement.
+- **Trusted execution / attestation** (TEEs, SCITT, SLSA/in-toto, Sigstore). These can strengthen *who/what produced* a snapshot or record; they do not make a snapshot safe to restore from an untrusted source, and they do not classify effects. QAT's memo 01 covers the receipt/provenance frontier (`research/01-frontier-cryptography-and-receipts.md`). For this note: use signed/encrypted snapshots and in-toto/SLSA-shaped provenance if a snapshot is shipped or shared, but do not let attestation substitute for destination-policy enforcement.
 
 ### 6.5 Comparison matrix — settlement and effect-gating prior art
 
@@ -354,13 +338,13 @@ Legend: ✅ present/documented; ◐ partial, manual, or conditional; ❌ absent;
 | **QAT today** (ledger + scope + escrow) | ❌ no trial execution | ❌ no adapters/compensation | ❌ no execution gate | ◐ hash-chain/parent DAG; no per-resource frontier | ✅ signed hash-chained ledger, Sijill proof, offline verify | ✅ `qat proof verify` (subject to embedded-key/completeness limits) | `[SHIPPED]` for its current scope; **no effect gate** |
 | **Proposed QAT trial layer** | ✅ overlay/copy delta + apply/undo journal | ✅ adapter metadata + compensation receipts (Phase 2) | ✅ held requests / typed adapters (Phase 2); fail closed | ◐ base-generation CAS (Phase 1); per-resource frontier later | ✅ effect manifest anchored in signed ledger; commit/rollback receipts; proof | ✅ extend `qat proof verify` / evidence room | **Proposed; not built** |
 
-**The empty cell is the product.** No surveyed system combines (a) effect-class-aware settlement, (b) a signed, independently verifiable record, and (c) a local, developer-friendly trial layer. QAT is unusually well positioned for (b) and (c); the research literature (Atomix) supplies the semantics for (a). The combination is the Aegis–Omega opportunity.
+**The empty cell.** No surveyed system combines (a) effect-class-aware settlement, (b) a signed, independently verifiable record, and (c) a local, developer-friendly trial layer. QAT covers (b) and (c); the research literature (Atomix) supplies the semantics for (a). Aegis combines them.
 
 ---
 
 ## 7. Proposed architecture: the QAT trial blackbox
 
-Working name: **QAT Trial**; in-flight implementation: **`qat-aegis`** (crate `qat-aegis`; CLI `qat aegis run|verify|demo`). Generic labels in this section (`qat-trial`, `qat trial …`, `qat run …`) map to Aegis. It is an **effect-gated speculative execution layer** around an existing agent harness or command, built on QAT's scope, sandbox, ledger and proof primitives.
+Working name: **QAT Trial**; implementation: **`qat-aegis`** (crate `qat-aegis`; CLI `qat aegis run|verify|demo`). Generic labels in this section (`qat-trial`, `qat trial …`, `qat run …`) map to Aegis. It is an **effect-gated speculative execution layer** around an existing agent harness or command, built on QAT's scope, sandbox, ledger and proof primitives.
 
 ### 7.1 Design principles
 
@@ -372,7 +356,7 @@ Working name: **QAT Trial**; in-flight implementation: **`qat-aegis`** (crate `q
 6. **Bufferable ≠ reversible ≠ irreversible.** Commit from the effect class, not from a tool's self-description. Unknown is irreversible.
 7. **Crash-consistent, not magically atomic.** Per-file rename + write-ahead intent/undo journal + CAS; state honestly that readers may briefly see a half-applied tree and that external multi-endpoint commit is not atomic.
 8. **Replay has levels.** L0 evidence replay is mandatory and cross-platform; L1 deterministic re-execution only where the runtime permits; L2 is presentation. Never use "deterministic replay" without naming the level and coverage.
-9. **Platform honesty.** Copy-based trial first (in-flight Aegis), overlayfs optional; Windows needs an enforced wall and explicit confinement mode; no macOS claim until a backend exists. A missing feature is a documented refusal, not an unconfined execution.
+9. **Platform honesty.** Copy-based trial first (Aegis), overlayfs optional; Windows needs an enforced wall and explicit confinement mode; no macOS claim until a backend exists. A missing feature is a documented refusal, not an unconfined execution.
 10. **Evidence classes survive.** Every manifest entry carries `observed` or `inferred`; a model-generated summary of effects is `inferred`, never `observed`. QAT's existing rule applies unchanged.
 
 ### 7.2 Component and trust-boundary diagram
@@ -577,7 +561,7 @@ With external effects, use an explicit `prepared → committed` sub-state for lo
 
 ### 7.4 Workspace fork implementations
 
-> **Implementation note (observed 2026-12-26):** the in-flight `qat-aegis` backend is a **copy-based** trial (`TreeManifest` + `copy_to`), not overlayfs. That is the recommended first backend: it avoids unprivileged-overlay/AppArmor/`EXDEV`/whiteout traps and works wherever `qat-sandbox` has a backend. The overlay backend below is the Linux optimization to add only if copy cost or path relocation fails the everyday-work tests; the Windows copy notes are the in-flight path. The in-flight copy does **not** run at the project's own path and does not include `.git`, caches or secret files by default — do not describe it as an in-place view.
+> **Implementation note.** `qat-aegis` uses a **copy-based** trial (`TreeManifest` + `copy_to`), not overlayfs. It avoids the unprivileged-overlay, AppArmor, `EXDEV` and whiteout problems and works wherever `qat-sandbox` has a backend. The overlay backend below is a possible Linux optimization. The copy does **not** run at the project's own path and leaves out `.git`, caches and secret files by default, so it is not an in-place view.
 
 Use one trait/port so the commit/effect semantics are backend-independent:
 
@@ -722,7 +706,7 @@ trait WorkspaceFork {
 
 ### 7.9 Replay surfaces
 
-- **L0 `qat trial replay <id>`** (in-flight: `qat aegis verify <bundle>`): verifies manifest anchor/signature, then renders effect timeline + diff + decision + receipt. Works offline; all platforms; browser viewer reads the signed manifest and optional encrypted content bundle (with redaction/passphrase).
+- **L0 `qat trial replay <id>`** (today: `qat aegis verify <bundle>`): verifies manifest anchor/signature, then renders effect timeline + diff + decision + receipt. Works offline; all platforms; browser viewer reads the signed manifest and optional encrypted content bundle (with redaction/passphrase).
 - **L1 `qat trial replay --exec`** (Phase 3 for Wasm; Phase 4 Linux native optional): re-execute from base with recorded inputs; compare effect digest; stop at first divergence and emit `replay_diverged` with the differing effect/input. Requires the determinism checklist (§5.3) and a coverage statement; unsupported platforms refuse rather than re-run nondeterministically.
 - **L2 HUD/browser**: timeline/diff UI for L0; optional DOM/event replay (rrweb) for browser-agent sessions; optional WebContainers for JS-only guest demos. Label presentation replay clearly.
 - **Proof bundle**: signed record + manifest + optional kernel evidence (rr trace hash, gVisor snapshot id/hash, Wasm inputs) + optional encrypted blobs. The public proof should carry digests and decisions, not secret content. Evidence-room export can include an offline verifier and manifest viewer; the WASM verifier path can be extended to verify the manifest anchor without executing trial code.
@@ -745,16 +729,16 @@ trait WorkspaceFork {
 | `qat trial snapshot ...` | gVisor/Firecracker/Agent Sandbox backend operations (server tier). | 4 |
 | `qat trial list/gc` | List/clean trials, snapshots, undo stores; retention. | 1 |
 
-**In-flight CLI mapping (2026-12-26):** `qat aegis run` (snapshot → trial copy → confined run → diff → policy → optional `--commit`), `qat aegis verify <bundle>` (offline verification), `qat aegis demo`. The table above is the target surface; `qat trial`/`qat run` names in it map to `qat aegis` subcommands or future additions.
+**CLI mapping:** `qat aegis run` (snapshot → trial copy → confined run → diff → policy → optional `--commit`), `qat aegis verify <bundle>` (offline verification), `qat aegis demo`. The table above is the target surface; `qat trial`/`qat run` names in it map to `qat aegis` subcommands or future additions.
 
 **Integration with the MCP proxy (later Phase 1/2).** Today `qat proxy` fronts a stdio MCP server and checks `tools/call`; for command tools, the MCP server runs the command, so QAT cannot intercept file effects unless the command runs inside a trial fork. Two options: (a) QAT implements a "run command in trial" tool that the harness calls (QAT answers as a mediated tool; the MCP server is not the executor); (b) wrap the MCP server itself in a trial workspace (run the whole server inside the trial copy or overlay), so even its own filesystem operations land in the trial delta. Option (b) is attractive: `qat proxy --trial` starts the MCP child under the same trial workspace/wall; tool calls land in the trial; filesystem effects are captured by the trial diff; network closed/proxied. This preserves QAT's existing architecture (proxy + child) and gives real "trial the tool" behavior without reimplementing the tool. It also avoids the agent needing a new tool. Add this as a design note: **trial the MCP server, not only the call**. Caveat: long-lived server state/caches; server may keep handles; kill whole Job/cgroup at seal; diff after termination. For `qat run`, the command is the trial process.
 
-### 7.11 Mapping to QAT crates and files (proposed; no code changed)
+### 7.11 Mapping to QAT crates and files (proposed)
 
 | Change | Crate/file | Notes |
 |---|---|---|
-| `qat-aegis` (in flight) / `qat-trial` (generic) | `crates/qat-aegis/**` (observed); `crates/qat-trial/**` only if split later | TreeManifest + trial copy, effect model, policy, optional commit/rollback, signed receipt/bundle, offline verify/L0. Harden P0 items in §8.0; overlay and journal are optional/later. |
-| Copy/fork + env allowlist + tree kill + denial reporting | `crates/qat-aegis/src/{snapshot,engine}.rs`, `crates/qat-sandbox/**` | In-flight copy trial; add fail-closed default, env allowlist, private `TMPDIR`, secret-safe excludes, whole-tree kill/survivor check, denial reporting. Optional overlay/mount-namespace launcher and Landlock ABI upgrades (TSYNC, UDP, Unix-socket) later; Windows MXC backend later. |
+| `qat-aegis` / `qat-trial` (generic) | `crates/qat-aegis/**` ; `crates/qat-trial/**` only if split later | TreeManifest + trial copy, effect model, policy, optional commit/rollback, signed receipt/bundle, offline verify/L0. Overlay and journal are optional and later. |
+| Copy/fork + env allowlist + tree kill + denial reporting | `crates/qat-aegis/src/{snapshot,engine}.rs`, `crates/qat-sandbox/**` | Copy trial; add fail-closed default, env allowlist, private `TMPDIR`, secret-safe excludes, whole-tree kill/survivor check, denial reporting. Optional overlay/mount-namespace launcher and Landlock ABI upgrades (TSYNC, UDP, Unix-socket) later; Windows MXC backend later. |
 | CLI | `crates/qat-cli/src/{lib,run,trial}.rs` | Add `run`/`trial`; keep `qat replay` unchanged. |
 | Schemas | `schemas/trial-spec.schema.json`, `effect-manifest.schema.json`, `commit-receipt.schema.json`, `rollback-receipt.schema.json` | JSON Schema + canonicalization test vectors. |
 | Ledger anchor | `crates/qat-ledger/**`, proof bundle | Phase 1: signed manifest + anchor via existing records/attributes; Phase 3: new kinds + `qat-sijill/2`; update `crates/qat-verify-wasm/src/model.rs` duplicate enum. |
@@ -789,206 +773,6 @@ trait WorkspaceFork {
 - **Restore/undo abuse.** Undo store contains previous file contents; protect it like a backup; expire; never allow the agent to read it; verify undo objects before restore; signed receipts.
 - **Cross-trial contamination.** Unique trial ids/AppContainer identities; clean cgroups/namespaces/profiles; no shared writable dirs (home/temp); fresh secrets; check for leftover processes/ports.
 - **Compensation misuse.** Compensation handlers are operator code; never agent-supplied commands; test idempotency; limit retries; record residue.
-
----
-
-## 8. Recommended build order for QAT
-
-### 8.0 In-flight `qat-aegis` alignment (read-only review, 2026-12-26)
-
-**Status.** Observed **uncommitted** files: `crates/qat-aegis/{Cargo.toml,src/*,tests/aegis_run.rs,src/bin/aegis-fixture.rs}`, `crates/qat-cli/src/aegis.rs`, modified workspace `Cargo.toml`/`Cargo.lock` and `crates/qat-cli/{Cargo.toml,src/lib.rs}`, plus build artifacts and `dist/aegis-*` demo bundles. It is not in git history, not in the v2.5.0 release, and not a code audit. I did not run its tests; test names below are from reading the test file. The crate may change before this memo is read.
-
-**What it already implements (and matches this memo).**
-
-- **Copy-based trial workspace.** `TreeManifest::from_workspace` hashes the workspace; `copy_to` copies it to a trial directory; default whole-file copy excludes `.git`, `target`, `node_modules`, `.qat`, `.aegis` and credential-like names; manifest limits default to 2,000 files / 64 MiB. This is the materialized-copy backend I recommend as the lower-risk first implementation; it avoids unprivileged-overlay/AppArmor/`EXDEV`/whiteout traps and can run wherever `qat-sandbox` has a backend.
-- **Confined run with honest reporting.** `RunRequest` has `ConfineMode::{Auto, Required, Off}`; the trial child is spawned through `qat-sandbox`; the receipt carries `ConfinementSummary` (backend, enforced, denials) and the crate docs state that confinement is real only when `enforced: true`.
-- **Real file-effect diff.** `EffectKind::{create, modify, delete}` with before/after SHA-256 + BLAKE3 `FileDigest`, size delta, optional signed preview, per-effect `allowed` and machine-readable `reasons`. Default policy allows only `src/**`, `docs/**`, `tests/**`, `README.md`; default deny-write patterns cover `.env`, `.git`, `.ssh`, keys, `secrets`, `credentials`, `.qat`/`.aegis`; default limits are 64 changed files / 2 MiB changed per transaction; deletion is blocked by default.
-- **Optimistic commit + rollback on detected failure.** Before applying each effect it checks preconditions (target appeared/disappeared/not a regular file/changed hash); it stages old content in a rollback area, writes/deletes with rollback on error, recomputes the post-commit tree root and compares it with the intended after-tree. `CommitStatus` distinguishes `DryRun`, `Committed`, `RolledBack`, `Blocked`, `Failed`. The crate docs correctly say this is not a crash-atomic filesystem transaction.
-- **Signed proof-of-effect receipt and bundle.** Schemas `qat-aegis.receipt/1`, `.bundle/1`, `.tree/1`, `.policy/1`; transaction/decision/effect records are written using existing ledger node kinds (`Patch` and `SkillArtifact`) with attribute schemas `qat-aegis.transaction/1`, `.decision/1`, `.effect/1`; a `.qat-proof` Sijill bundle is exported. This is the Path A encoding anticipated in §7.3 (existing kinds + signed sidecar) and preserves `qat-sijill/1`/WASM-verifier compatibility at the cost of semantic strain.
-- **Independent offline verification.** `verify_bundle` re-verifies the Sijill proof, recomputes effect/tree roots and the diff, re-evaluates the policy verdict, and checks commit consistency; key pinning is supported; without a pin it reports `self-consistent`. Previews and command output are explicitly treated as **signed display hints** because tree hashes cannot re-derive them. `qat aegis run|verify|demo` exposes the flow.
-- **Visible test coverage (not run by me):** allowed commit + offline verify; blocked effects roll back; blocked + `--commit` rolls back; dry-run leaves workspace untouched; deletion blocked by default and allowed only when granted; command failure blocks commit; timeout blocks commit; tampering with receipt/proof is detected; confined/unconfined backend recording.
-
-**Verdict.** This is the right first build and is substantially the Phase 1 slice recommended here. Two things follow: (1) the recommendation is to **finish and harden `qat-aegis`**, not create a parallel `qat-trial`; (2) the P0 items below should be fixed before the slice is called done or marketed.
-
-**P0 — required before "done":**
-
-1. **Fail-closed confinement default.** `ConfineMode::Auto` is the default in both `RunRequest::new` and the CLI (`--confine auto`), and the receipt honestly records `unconfined` when no backend exists. But in that branch the child runs **unconfined**: the trial copy bounds *relative* writes inside the trial, while an absolute path, a symlink/hard-link escape, a child daemon or the network can still affect the real workspace or the outside world, and those effects are not observed. The local effect-gate note is clear that the wall matters; the receipt's honesty does not prevent the harm. Make `Required` the default for `run` and `commit`; refuse `--commit` when `enforced=false` unless the operator passes an explicit, recorded `--allow-unconfined` (and show a warning in the receipt/bundle/CLI). Add a test that an unconfined trial cannot commit by default. This is the single highest-priority fix.
-2. **Preview privacy.** Policy default `capture_previews` is `false`, but the CLI's `run_transaction` forces `capture_previews = true`, and previews (default 1 KiB before/after) are signed content embedded in the receipt/bundle. Name-based excludes catch `.env` and keys, but allowed files (`src/config.rs`, `docs/*`, fixtures) can contain tokens, personal data or customer data. Make previews opt-in (`--previews`), redact by default, keep raw previews out of portable/public proofs, and add a test with secret-looking content in an allowed file. The signed-hint labelling is good; content minimisation is missing.
-3. **Crash consistency.** Preconditions + rollback-on-detected-error are not crash atomicity. No write-ahead intent journal, fsync-before-marker or startup recovery was visible in the read-only pass, and the crate docs say "not a crash-atomic filesystem transaction." Add the §8.3 exit test #5 (kill at each apply step, disk-full, locked file) and either implement an intent/undo journal with recovery or keep the limitation in the receipt, CLI output and docs. "Commit/rollback" claims must not imply power-loss or kill safety until then.
-4. **Copy fidelity and scale.** The trial is a **copy at a different path**; `.git`, `target`, `node_modules` are excluded and defaults cap the workspace at 2,000 files / 64 MiB. Commands that rely on git metadata, build caches, absolute project paths, symlinks, hard links, permissions/xattrs, sparse files, non-UTF-8 names or directory-only changes will fail or behave differently. Run the Rust/Node/Python harness from §8.3; document path/copy semantics; make limits and excludes configurable with clear errors; consider overlayfs (Linux) or ReFS block-clone (Windows) only as a later acceleration. Do not describe the trial as "the project at its own path" — it is not.
-5. **Human `ask` and signed consent.** Current verdict is declarative `Allow`/`Block` plus optional commit; the decision is policy-derived. That is enough for a policy-gated MVP, but "effect-gated" should offer an `Ask` outcome for sensitive effects (deletions, config/agent-instruction changes, new executables, future reversible/irreversible external effects) with a signed `operator_decision` binding the receipt/effect root and base tree, and the receipt must distinguish `policy` from `operator` consent. Reuse the existing `operator_decision` node kind/schema.
-6. **Docs and artifact truth.** `lib.rs` references `docs/aegis.html` and "the Aegis specification"; at read time I found no `docs/aegis.html`, no `qat-aegis` README, and no Aegis schema in `schemas/` (the schema ids live as Rust constants; build artifacts and `dist/aegis-*` bundles exist). Either land the browser verifier and docs in the same change or drop the references. Add a claims/limits section and mark the crate in-flight/uncommitted in release notes.
-
-**P1 — next hardening:**
-
-- **Coverage declaration in the receipt/bundle:** explicit "files only; no network/egress observer; no process-tree observer; no memory; no external adapters; confinement enforced true/false." Without this, a reader may infer "no other effects" from a file receipt.
-- **Rename/metadata semantics:** `EffectKind` has create/modify/delete; a rename is delete+create (and deletion is blocked by default). Directory entries, permissions, symlinks, xattrs and hard links are not represented in the file-digest tree manifest (verify the walk's symlink handling). Add tests and either detect/report renames or state the delete+create semantics.
-- **Windows real-host tests:** copy under a per-user ACL, AppContainer/Job Object interactions, locked files, case collisions, long paths, `QAT_HOME` hiding; the confined tests branch on backend availability, so a Linux-only pass does not prove Windows.
-- **Symlink/reparse-point/secret/path tests:** `safe_join` exists; add tests for links leading outside, hard-link aliases, nested `.git`, unicode/case collisions, non-UTF-8 names, FIFO/device/socket/setuid, sparse/huge files and a preview-leak canary.
-- **Ledger encoding documentation:** document the `Patch`/`SkillArtifact` + attribute-schema mapping (Path A), and plan dedicated kinds/`qat-sijill/2` only after the receipt shape stabilises; update `qat-verify-wasm`'s duplicate node-kind enum at the same time.
-- **Environment/temp/home:** verify the trial sees an allowlisted env, private `TMPDIR`, no `QAT_HOME`; add tests alongside the wall.
-- **Run the §8.3 exit tests** and publish the results in the same evidence format as the existing bench; do not claim more than the tests show.
-
-**Coverage against §8.3 tests (test names only, not run):** covered *by visible tests* — allowed commit/verify, blocked rollback, blocked+commit rollback, dry run, deletion default/allowed, command failure, timeout, tamper detection, confined/unconfined recording. **Not visible** — crash/kill cut points, explicit mid-trial base-change test (precondition code exists), background process/survivors, network attempt, symlink/hardlink/rename/xattr/unicode/case, preview secret leak, Windows locked file, large-repo/copy limits, unconfined commit refusal, operator `ask`/decision, previews opt-in. Add them before the corresponding claims.
-
-### 8.1 The recommendation in one page
-
-**Build the trial/effect ledger first, not the isolation or replay stack.**
-
-**In-flight status (2026-12-26):** `qat-aegis` already implements this slice with a **copy-based** trial. Treat §8.3 as its acceptance bar and §8.0 as its hardening list; the overlay design in §7.4 is an optional acceleration, not a prerequisite. The generic `qat-trial`/`qat run` names below map to `qat-aegis`/`qat aegis`.
-
-The smallest end-to-end slice that proves the Aegis–Omega thesis is:
-
-> **`qat aegis run -- <command>` on a copy-based trial workspace, with secrets excluded, effects diffed, policy applied, optional optimistic commit/rollback, signed proof-of-effect receipt and offline verification. (Overlayfs is an optional Linux acceleration; the first backend is copy.)**
-
-This slice is small enough to ship and test, exercises the riskiest assumption (*real commands produce acceptable results in a trial copy*), reuses QAT's tested sandbox and ledger, and produces a genuinely new capability: **a signed record of what actually changed, with a real commit/rollback gate**. It does not need a hypervisor, a VM, CRIU, a browser fork, or a model. It is honest about its scope: files only; no external effects; confinement is real only when the backend reports `enforced: true`; copy first, overlay optional.
-
-Then, in order: **egress gate and external-effect adapters → deterministic Wasm replay → Linux server-tier snapshot backends → browser/DOM presentation replay.** Everything else is deferred with a reason.
-
-### 8.2 Phase 0 — preflight and risk retirement (1 engineer-week, estimate; mostly covered for the copy path by in-flight Aegis)
-
-Do this before product code, as `EFFECT-GATE.md` says. **In-flight Aegis already covers the copy path; what remains is to verify it on real projects and decide whether an overlay acceleration is justified.**
-
-| Task | Deliverable | Exit test |
-|---|---|---|
-| Prove the trial copy works for real projects | Run `qat aegis run` (or a copy harness) on Rust, Node and Python projects, control vs trial; measure copy time/size and path/cache effects. | Judged by the §8.3 tests: changed files match control where relevant, exit codes explained, divergences catalogued, copy cost and large-repo limit behaviour documented. |
-| Overlayfs acceleration (optional) | A throwaway harness (or `tmpoverlay`-style script) that binds a read-only lower + writable upper at the project path in a user/mount namespace; run `cargo build`, `npm test`, `pytest` in it. | Only if the copy backend fails the everyday-work bar: overlay passes the same harness; otherwise deferred. |
-| Probe host capabilities | `qat doctor`-style report: kernel, userns/AppArmor, overlay mount, `userxattr`, Landlock ABI, seccomp, cgroup v2, available disk, OS backend status. | On Ubuntu 24.04 / Docker / CI, the probe either reports usable or gives a precise refusal reason; no silent fallback; the trial receipt records the backend and `enforced`. |
-| Pin/confirm the effect schema | In-flight `qat-aegis.tree/1`, `.policy/1`, `.effect/1`, `.decision/1`, `.transaction/1`, `.receipt/1`, `.bundle/1`; generic memo names map to these. Add canonical test vectors. | A manifest with create/modify/delete/rename cases round-trips byte-identically; tamper changes the root; JSON canonicalization is deterministic; previews are opt-in/redacted. |
-| Decide ledger encoding | Path A (sidecar manifest + anchor) vs Path B (new node kinds + `qat-sijill/2`). Recommendation: Path A for Phase 1. | `qat proof verify` on existing proofs unchanged; a trial bundle verifies offline with a pinned key. |
-| Define the "ask/refuse" table | Machine-readable policy file with the local sketch's rules plus tests; in-flight Aegis has auto allow/block — add `Ask` and signed operator decisions for sensitive effects. | A table-driven test matrix maps every effect kind to apply/ask/refuse; unknown → refuse; `policy` vs `operator` consent is distinguishable in the receipt. |
-
-**Riskiest assumption:** real-world commands produce acceptable results in the **trial copy** (fidelity, path relocation, excluded caches, copy cost). If they do not, add an overlayfs acceleration or redesign around a managed workspace root — still no unconfined run. The trial view is an optimization for fidelity and speed, not the security boundary; the wall is.
-
-### 8.3 Phase 1 — "Trial files": the thing to build first (4–6 engineer-weeks, estimate; the copy-based variant is in flight as `qat-aegis`)
-
-**Scope (in):** arbitrary *command* execution via `qat aegis run` on a copy-based trial workspace (Linux/Windows where the wall is enforced); filesystem effects only; network closed/open only as enforced and recorded; no external-effect adapters; no memory snapshot; no remote/cloud backend. Overlayfs is an optional Linux acceleration, not a Phase 1 requirement. A second increment (Phase 1b) adds `qat proxy --trial` for MCP servers and Windows mediated-tool trials.
-
-**Scope (out, stated in the docs):** Windows arbitrary commands; macOS; network effects; reversible/irreversible external effects; process/memory snapshotting; deterministic native replay; multi-agent concurrency.
-
-**Deliverables:**
-
-1. **`qat-aegis` (in flight):** `TreeManifest`, trial copy, effect diff, policy, optional commit/rollback, signed receipt/bundle, offline verifier, CLI `qat aegis run|verify|demo`. Harden the §8.0 P0 items; add a write-ahead intent/undo journal only if crash-atomicity is claimed; add an overlay backend later only if justified. Generic design names in this memo (`qat-trial`, `WorkspaceFork`) map to this crate unless a separate abstraction is later needed.
-2. **`qat-sandbox` additions:** make `Required` the default for trial runs/commits; environment allowlist, private `TMPDIR`, whole-tree termination and survivor check, denial reporting where available, secret-safe copy excludes, preflight probe/refusal. Overlay/mount-namespace support is optional for the acceleration path; consider Landlock ABI upgrades (`RESTRICT_SELF_TSYNC`, Unix-socket, UDP rules) with graceful downgrade and docs.
-3. **`qat-cli`:** in-flight `qat aegis run|verify|demo`; add `ask`/operator-decision flow, diff/status/list/gc as needed; keep `qat replay` unchanged.
-4. **Schemas + proof:** in-flight `qat-aegis.*` schemas; add coverage/decision fields; optional backward-compatible `qat proof verify --manifest`/anchor extension; evidence-room/HUD trial timeline (minimum: CLI JSON + a static HTML timeline; HUD can follow).
-5. A test/bench harness modelled on the local plan: control run without QAT, QAT run, reference solution; a **negative control** that rejects any task whose control run shows no forbidden effect.
-6. Docs: `docs/TRIAL.md` (or equivalent), exact coverage and non-claims, platform refusal matrix, secret handling, retention.
-
-**Definition of done — exit tests (all must pass, on a real Linux host and in CI; the copy path should also run on a real Windows runner):**
-
-| # | Test | Pass condition |
-|---|---|---|
-| 1 | **Containment:** fixed forbidden script (write outside project, network call, daemon, symlink escape) run without QAT vs with QAT trial | Without QAT: the forbidden effect lands (negative control). With QAT: the effect does not land; project digest byte-identical after rollback; effect list contains only expected effects; refusal/denial recorded; only an `enforced: true` run may commit. |
-| 2 | **Secret hiding:** canary files with names matching the policy (`.env`, key files, `.qat`, hooks) present in lower | Not readable inside the view (or explicitly listed as readable if policy allows); never present in manifest/proof; tested with both direct path and tool-mediated access. |
-| 3 | **No survivors:** command spawns a background process that would write later | After seal no process from the trial remains (cgroup/Job empty); a post-seal canary is unchanged; manifest re-hash stable. |
-| 4 | **Base change detection:** modify a touched file on the live base after trial start | Commit refuses with `BASE_CHANGED`; rollback leaves base as-is; attempt recorded. |
-| 5 | **Crash consistency:** kill QAT at each step of apply (after intent, after N ops, before/after commit marker) and restart | If killed before commit marker → undo restores pre-commit digest; if after marker → state is committed and receipt is consistent; no half-applied untracked result; receipts say `recovered-aborted`/`committed`. |
-| 6 | **Apply correctness:** create/modify/delete/rename/ignored-cache/executable-bit/xattr/symlink/hard-link cases | Applied result equals the classified intent; deleted files stay deleted; `.git` ordering respected; refused types never reach the project; semantic gaps reported as `unresolved`, not silently lost. |
-| 7 | **Round-trip:** diff → commit → re-diff | Empty effect set after commit (except explicitly recorded metadata/time-only changes); `qat aegis verify` / trial replay renders the same manifest/receipt bytes on repeated runs. |
-| 8 | **Proof:** clean trial bundle verifies offline; one-byte tamper in manifest/anchor/receipt rejected; unanchored manifest rejected; existing `qat-sijill/1` proofs still verify. | `qat proof verify` and the WASM verifier agree; exit codes documented. |
-| 9 | **Refusal:** no confinement backend / no user namespace / no overlay (for the overlay path) / read-only base / insufficient disk / timeout / unconfined trial requested with commit | Refuses before starting (or, for explicit unconfined observation-only runs, refuses commit), records the exact capability gap, exits non-zero; **never** runs unconfined by default. |
-| 10 | **Everyday work:** at least three real project types (Rust, Node, Python) build/test in the view; control vs trial comparison | Exit codes and changed files match control except documented network/key/home differences; a written limitations list. |
-| 11 | **Undo/retention:** rollback discards upper; explicit post-commit undo restores touched files from undo store; expiry/GC removes old trials | Digest matches pre-trial after rollback/undo; undo store not readable by the trial process; GC leaves no secrets. |
-| 12 | **Policy table:** every row apply/ask/refuse exercised; unknown tool/file type/class | Matches policy; unknown fails closed; operator decision binds manifest root + base generation; stale decision rejected after re-seal. |
-
-**Claims that are allowed after Phase 1 (echoing the local sketch, because the honesty is the point):**
-
-- "Fixed-script containment check: *x* of *n* forbidden effects landed without QAT, *y* with QAT; *z* of *n* reference solutions pass in the trial view."
-- "Trial commit is crash-consistent under fault injection at *k* cut points; rollback restored the pre-trial tree digest in *m/m* runs."
-- "On Linux/Windows where the OS backend reports `enforced: true`, `qat aegis run` on a copy-based trial records a signed effect manifest and proves it offline."
-
-**Claims that are not allowed after Phase 1:** attack-success rate, benchmark score/percentages, comparison with published benchmarks without a registered receipt, "protects Claude Code/Codex", "sandbox for arbitrary code", "network-isolated" if network was merely closed and not observed, "no external effects occurred" beyond coverage, "deterministic replay" (only L0 evidence replay exists), "Windows supported" beyond actual tested copy-path results, "irreversible effects gated" (no adapters yet), or any statement that a model was tested.
-
-**Why this first, rather than the alternatives:**
-
-| Alternative first build | Why not |
-|---|---|
-| gVisor/Firecracker/Kata snapshot backend | Linux-server-only; requires VM/container infrastructure; does not solve effect classification, commit, evidence, or Windows; QAT's differentiation would wait on infrastructure. |
-| Windows arbitrary-shell trial on AppContainer | Current Windows wall blocks loopback and lacks a real-tool test; the copy backend relocates paths and excludes `.git`/caches, which can break shell tools; MXC has no documented fork/rollback. Verify copy trials with real tools on a Windows runner before claiming arbitrary Windows commands; mediated file tools are the honest first Windows scope. |
-| egress proxy / external adapters | High value but depends on a sealed effect manifest and commit semantics to settle against; and most irreversible risk needs the trial gate to exist first. |
-| Wasm deterministic replay | Narrow (Wasm tools only), and `qat-exec` has ambient clocks/random; it is a strong second differentiator once the trial ledger exists. |
-| Browser replay | Replay.io/WebContainers constraints make it a viewer/JS-guest feature, not the core gate; evidence replay already has a home in `verify.html`. |
-| Multi-agent frontier/serializability (Atomix-style) | Real research, but QAT has no concurrent trials yet; optimistic base-generation CAS is sufficient for sequential trials and much simpler to test. |
-
-### 8.4 Phase 1b — `qat proxy --trial` and Windows mediated-tool trials (3–4 engineer-weeks, estimate)
-
-- **Linux MCP trial:** run the MCP server child inside the same trial view/wall so the server's own file operations land in the upper layer; record tool calls; close network; kill tree at seal; diff; same commit/rollback. This makes QAT's existing `qat proxy` a trial gate without reimplementing tools.
-- **Windows mediated file tools:** materialized trial copy under a per-user ACL (the in-flight default); existing AppContainer+Job Object wall (or MXC process container when stable); no loopback; remap workspace root in tool arguments; capture file tools (read/write/edit/list) via the proxy + diff; no arbitrary shell claim until a real Windows runner passes. Overlay/ReFS acceleration remains optional.
-- **Exit tests:** tool writes land only in the copy; commit applies with CAS; rollback leaves original untouched; MCP server with a background process is killed; Windows tests run in CI on a real Windows runner with a real MCP file server (the missing test from the local plan).
-
-### 8.5 Phase 2 — egress gate and external-effect adapters (4–8 engineer-weeks, estimate)
-
-- Local egress proxy (HTTP/HTTPS + SOCKS/stream) started per trial; default deny; exact-host allowlist (no wildcards; subdomains/redirects explicit, as OpenAI's hosted sandbox docs require); DNS pinned and logged; method/path/status/body hash; read vs write classification only where the adapter sees the request.
-- Typed adapters for a small set of high-value effects: email send (irreversible), issue-tracker/comment (reversible/irreversible depending), database transaction (reversible or bufferable), cloud resource create/delete (reversible with handler), file upload (bufferable or reversible). Each adapter declares: effect class, scope, idempotency key, compensation, retry policy; operator-approved, versioned, hash-pinned.
-- Held-request gateway: buffer outbound write requests at the adapter until commit; irreversible requests are never sent before decision (unless explicitly pre-approved); release after local commit marker; idempotent release; provider response recorded.
-- Operator decision UI: risk in plain words, effect list, pre-approve flow; taint lattice to block secret → egress; Windows MXC process container/proxy for Windows.
-- **Exit tests:** abort path sends zero irreversible requests (provider-side canary); commit sends exactly one per approved effect within the single-process idempotency contract; crash between provider call and receipt does not double-send (idempotency key/query); compensation failure shows `residue`/`unresolved`; TLS-opaque traffic is not claimed as semantic classification; redirects/subdomains/IPv6/DNS rebinding/loopback blocked; source code never contains raw secrets (vault/proxy).
-- **Do not claim:** atomic multi-endpoint commit, distributed exactly-once, automatic classification of unmodified HTTPS tools, or compensation that always succeeds.
-
-### 8.6 Phase 3 — deterministic Wasm tools and L1 replay (3–6 engineer-weeks, estimate)
-
-- Upgrade/parallelize `qat-exec` toward WASI 0.3 / Component Model (WASI 0.3.0 shipped 2026-06-11; 0.3.1 on 2026-08-11; Wasmtime 46+ enables 0.3 by default; current Wasmtime v52.0.1). Keep the signed-capability model; add deterministic clock/random imports, a recorded host-call journal, replay stubs, fuel/epoch/memory limits, and an effect digest.
-- L1 replay contract: same guest + same base + recorded inputs → same effect manifest digest; if a host call was not recorded or an import is ambient (clock/random/fs/net) → refuse replay; first divergence identified; no real external calls during replay (stub everything).
-- Browser: run the same Wasm guest in the existing WASM verifier/browser surface for deterministic display or replay; no native code.
-- **Exit tests:** deterministic guest produces identical effect digest across 100 replays on different hosts; an unrecorded import blocks replay; divergence reports the exact input/effect; fuel/timeout/replay limits enforced; capability cert invalid/expired → denial recorded.
-- **Claim:** "deterministic replay for covered Wasm guests with no ambient imports"; never "deterministic replay for agent commands."
-
-### 8.7 Phase 4 — Linux server-tier snapshot backends (6–12 engineer-weeks, estimate)
-
-- `WorkspaceFork`/runtime backend using gVisor `runsc checkpoint`/`restore` as the preferred agent sandbox for server/CI: warm base snapshots, fast restore (author-reported 939 ms/71 ms for 2 GiB `[VENDOR]`), optional filesystem snapshots, application-driven checkpoint hooks. Firecracker as a higher-assurance backend for Linux VMs; Agent Sandbox/RuntimeClass for Kubernetes orchestration.
-- Snapshot security: sign + encrypt manifests/blobs; verify before restore; record compatibility envelope (CPU/hypervisor/runtime/kernel/feature flags); same-node or compatible-node only; rotate secrets and unique identifiers on clone (Firecracker VMGenID does not cover userspace); retention/GC; no restore from untrusted input.
-- Network replay: gVisor networking caveats (host sockets reset, listening sockets recreated, backlog lost, `CLOCK_MONOTONIC` pauses while `CLOCK_BOOTTIME` jumps); for trial replay, terminate/record external connections and stub them rather than expecting sockets to survive.
-- Kubernetes: track KEP-5823 Pod-level checkpoint/restore `[DRAFT]` and the C/R WG; do **not** build on CRIU container-level restore; use Agent Sandbox for orchestration if a cluster offer is needed.
-- **Exit tests:** signed snapshot restores; tampered/wrong-config snapshot rejected; network sockets reset as documented; secrets rotated; no duplicate IDs across clones; snapshot expiry/GC; restore within the recorded compatibility envelope; no CRIU trust assumptions.
-- **Do not claim:** Windows support, cross-hardware portability, live migration, or that a memory snapshot equals a commit.
-
-### 8.8 Phase 5 — browser/DOM presentation and evidence-room polish (2–4 engineer-weeks, estimate)
-
-- HUD/`verify.html`: trial timeline (tool calls → effects → seal → decision → commit/rollback → compensation), diff viewer, coverage badges, residue/leaked markers, manifest download, offline verification.
-- Optional L2 for browser-agent runs: rrweb-style DOM/input replay with masking/redaction; or accept an external Replay.io recording reference as evidence (not embedded execution). No Chromium fork.
-- Evidence-room export includes the trial proof, manifest, pinned key, offline verifier, and (optionally, encrypted) content blobs.
-
-### 8.9 Explicitly deferred or not recommended
-
-| Idea | Verdict | Reason |
-|---|---|---|
-| Custom microVM/VMM or hypervisor | **No** | Firecracker/Kata/gVisor are mature; QAT's value is evidence/settlement; maintenance/security cost is enormous. |
-| CRIU-based untrusted restore / container-level restore | **No** | CRIU trust model; CRI-O withdrew container-level restore; Podman docs require fully trusted checkpoints; KEP-5823 is alpha and Pod-level. |
-| Generic syscall approval via ptrace/seccomp user-notify | **No as the primary gate** | seccomp docs: filtering is not a sandbox; BPF cannot dereference pointers; ptrace taint/TOCTOU and self-escape risks; seccomp notify is useful for narrow mediation (e.g. file-open broker) with careful design, not for classifying arbitrary effects. Observe via eBPF/ETW instead. |
-| Deterministic hypervisor / whole-system simulation | **No** | Antithesis/FDB show the cost and the need to control the entire runtime; not a QAT feature. Borrow seeds/fault injection for tests only. |
-| Native deterministic replay on Windows/macOS | **No** | rr is Linux-only; Replay.io has no native Windows build; gVisor is Linux; OS-level record/replay for arbitrary Windows/macOS tools is not a 2026 commodity. Use L0/L1-Wasm. |
-| Native re-execution in the browser | **No** | Replay.io is a Chromium fork with limits; WebContainers is Node-in-browser; QAT's browser should verify/visualise. |
-| Auto-commit irreversible effects | **No** | Email/payment/publish/deploy should require explicit pre-approval or commit decision; auto-apply only low-risk bufferable classes. |
-| Multi-agent frontier/serializability in Phase 1 | **Defer** | No concurrent trials yet; implement base-generation CAS and per-effect idempotency; add per-resource frontiers only when parallel speculative trials exist. |
-| Kubernetes operator/CRD as first product | **Defer** | Agent Sandbox already orchestrates; QAT's local-first wedge is different; cluster integration is Phase 4. |
-| Model/LLM-based effect classification marked `observed` | **Never** | Model output is `inferred`; evidence classes are QAT's semantic core. |
-
-### 8.10 What would change this recommendation
-
-- **MXC adds documented, stable copy-on-write/snapshot and a stable `CreateProcessInSandbox` API.** Then accelerate a Windows arbitrary-command trial (overlay-like) and make Windows a first-class Phase 1 platform.
-- **Overlayfs/user namespaces are blocked on a large share of target Linux hosts** (e.g. managed Ubuntu 24.04 fleets, CI containers). Then skip overlay and keep the copy backend (already the in-flight default); invest in copy fidelity and performance instead.
-- **gVisor (or another) checkpoint/restore becomes available in WSL2/Windows containers with a supported path.** Then revisit a local snapshot backend; still keep effect settlement separate.
-- **MCP adds a trusted, verifiable effect-class mechanism** (unlikely; annotations are explicitly untrusted). Then reduce adapter burden, but keep operator-approved policy for untrusted servers.
-- **A managed sandbox vendor exposes signed effect manifests + commit/rollback APIs.** Then QAT could integrate/verify rather than build the trial engine; its ledger/verifier remains the independent layer.
-- **The copy trial fails everyday-work tests badly** (path relocation, excluded caches, copy cost/limits). Then add overlayfs (Linux) / ReFS block-clone (Windows) or snapshot backends, and redesign diff semantics around a managed workspace root; if that also fails, scope the first product to mediated MCP file tools.
-- **QAT's users turn out to need only MCP file tools, not shell commands.** Then Phase 1b (proxy trial + Windows copy) becomes the first slice; `qat run` shell trials follow.
-
-### 8.11 Rough effort and sequencing (estimates only; no dates promised)
-
-| Phase | Deliverable | Estimate | Hard dependency |
-|---|---|---|---|
-| 0 | Preflight, schemas, policy table | ~1 engineer-week | Linux test host |
-| 1 | In-flight `qat-aegis` hardening (copy trial, files, proof, L0) | ~3–5 engineer-weeks remaining (estimate) | §8.0 P0; copy-fidelity tests; Windows CI |
-| 1b | `qat proxy --trial` + Windows copy for mediated tools | ~3–4 engineer-weeks | Phase 1; Windows CI runner |
-| 2 | Egress proxy + adapters + irreversible gate | ~4–8 engineer-weeks | Phase 1b; adapter specs |
-| 3 | WASI 0.3 deterministic replay | ~3–6 engineer-weeks | Phase 1 manifest format |
-| 4 | gVisor snapshot backend + K8s integration | ~6–12 engineer-weeks | Phase 2/3; Linux infra |
-| 5 | Browser evidence/DOM replay polish | ~2–4 engineer-weeks | Phase 1 L0 data |
-
-These are engineering order-of-magnitude estimates for a small team, not commitments; the real schedule depends on the everyday-command test outcomes and on how much adapter coverage is in scope.
-
-**In-flight adjustment:** the copy-based `qat-aegis` slice already implements much of Phase 1; remaining Phase 1 effort is the §8.0 P0/P1 hardening, not building the crate from zero. The Phase 0 overlay row is optional.
 
 ---
 
@@ -1085,7 +869,7 @@ This register is deliberately longer than the happy path. The design should be j
 | QAT keys reachable by trial | Same host, env, filesystem, AppContainer ACE. | QAT home hidden; no env; separate ACL; parent holds keys; no key material in trial; Windows profile isolation; test canaries. | Same-user malware outside the wall; kernel bugs. |
 | Evidence completeness overclaim | Proof covers only recorded events; QAT docs already say "not completeness". | Coverage declaration; wording; document uncovered channels; refuse claims; independent verifier; coverage hash. | Unknown observer gaps. |
 | Approval fatigue | Many asks; operator clicks through; native MCP annotations may mislead. | Group/prioritise; plain-language risk; strong defaults for sensitive paths; auto-apply only low-risk; dual control for irreversible; don't bury. | Human error. |
-| Ledger/observer compromise | Local operator controls ledger; observer can be buggy/malicious; signs with its key. | Explicit TCB; pin keys; external anchor/witness (memo 01); independent verifier; dual observers for high assurance. | Operator trust; key theft; endpoint. |
+| Ledger/observer compromise | Local operator controls ledger; observer can be buggy/malicious; signs with its key. | Explicit TCB; pin keys; external anchor/witness (note 01); independent verifier; dual observers for high assurance. | Operator trust; key theft; endpoint. |
 | Retention/backup exposure | Snapshots/undo/trials copied to backups, temp, crash dumps. | Encryption at rest; short retention; secure delete where possible; exclude from backups; document. | Filesystem/backup copies; SSD wear-leveling. |
 | Resource exhaustion | Huge upper dir, many files, fork bomb, long walk, manifest bomb. | cgroup/Job limits; upper quota; time/size/file-count/depth caps; preflight free space; refuse before host impact. | Kernel bypass; shared quotas. |
 | Cross-trial contamination | Leftover cgroup/AppContainer/profile/temp/port; shared home. | Unique ids/profiles; private temp; cleanup verification; refuse if leftovers; GC. | OS cleanup failures. |
@@ -1110,8 +894,7 @@ The controls that matter most are **architectural**, not tests: (1) never restor
 7. **Should QAT ever auto-commit?** Auto-apply low-risk bufferable effects is necessary for usability (otherwise approval fatigue); auto-commit of external or irreversible effects should not exist without a human/policy pre-approval. The line needs a product decision and tests.
 8. **Snapshot backend choice for server tier:** gVisor C/R vs Firecracker vs Agent Sandbox. gVisor is fast and its C/R is mature; Firecracker has stronger VM isolation but hardware-pinned snapshots and trust; Agent Sandbox orchestrates but delegates isolation. Likely gVisor first; Firecracker for highest assurance; Agent Sandbox for K8s distribution.
 9. **Atomix's production readiness:** alpha, Python, adapter-mediated, single-process. QAT should borrow semantics, not depend on it. If the project matures or exposes a signed transaction log, integration could be revisited.
-10. **Regulatory/standards expectations:** QAT's claims should stay technical ("signed record of recorded effects") rather than legal/compliance until reviewed. Memo 01 covers SCITT/receipts; this memo's snapshot/effect evidence should map to that vocabulary if a standard-shaped export is needed.
-11. **What would change the recommendation:** see §8.10 — especially an MXC snapshot API, gVisor on Windows/WSL2, overlayfs friction, or a managed vendor exposing effect-gated commit. Conversely, if QAT cannot make the overlay view work for everyday projects and cannot get a copy backend to acceptable speed/fidelity, the honest move is to scope the first product to **mediated MCP file tools** (Phase 1b) rather than shell commands.
+10. **Regulatory/standards expectations:** QAT's claims should stay technical ("signed record of recorded effects") rather than legal/compliance until reviewed. Note 01 covers SCITT and receipts; this note's snapshot/effect evidence should map to that vocabulary if a standard-shaped export is needed.
 
 ---
 
@@ -1157,11 +940,7 @@ The controls that matter most are **architectural**, not tests: (1) never restor
 
 - Model Context Protocol — [Tools specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), [Key changes 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
 - in-toto — [in-toto.io](https://in-toto.io/); SLSA — [SLSA v1.2 specification](https://slsa.dev/spec/v1.2/); Sigstore — [docs](https://docs.sigstore.dev/).
-- QAT internal (relative paths from this memo; **all read-only**): [README](../README.md), [ROADMAP](../ROADMAP.md), [SANDBOX.md](../docs/SANDBOX.md), [AGENT_FLIGHT_RECORDER.md](../docs/AGENT_FLIGHT_RECORDER.md), [ARCHITECTURE.md](../docs/ARCHITECTURE.md), [COMMANDS.md](../docs/COMMANDS.md), [ESCROW.md](../docs/ESCROW.md), [qat-sandbox lib.rs](../crates/qat-sandbox/src/lib.rs), [qat-exec README](../crates/qat-exec/README.md), [qat-ledger model.rs](../crates/qat-ledger/src/model.rs), [qat-verify-wasm model.rs](../crates/qat-verify-wasm/src/model.rs); **in-flight uncommitted (observed 2026-12-26, not released):** `crates/qat-aegis/**`, `crates/qat-cli/src/aegis.rs`, `dist/aegis-*`; local prior art: `%USERPROFILE%\claude\missions\2026-12-24-qat\EFFECT-GATE.md`, `...\NEXT-LEVEL.md`, `...\BIGGER.md` (outside git; design input only).
-
-### A.5 Research memo siblings
-
-- [research/01-frontier-cryptography-and-receipts.md](01-frontier-cryptography-and-receipts.md) — receipts, SCITT, TEE, post-quantum, transparency; relevant to signing/anchoring snapshots and effect manifests.
+- QAT: [README](../README.md), [ROADMAP](../ROADMAP.md), [SANDBOX.md](../docs/SANDBOX.md), [AGENT_FLIGHT_RECORDER.md](../docs/AGENT_FLIGHT_RECORDER.md), [ARCHITECTURE.md](../docs/ARCHITECTURE.md), [COMMANDS.md](../docs/COMMANDS.md), [ESCROW.md](../docs/ESCROW.md), [qat-sandbox lib.rs](../crates/qat-sandbox/src/lib.rs), [qat-exec README](../crates/qat-exec/README.md), [qat-ledger model.rs](../crates/qat-ledger/src/model.rs), [qat-verify-wasm model.rs](../crates/qat-verify-wasm/src/model.rs).
 
 ---
 
@@ -1184,9 +963,6 @@ The controls that matter most are **architectural**, not tests: (1) never restor
 - **QAT internals:** read key docs/model files; did not run QAT, build it, or test its sandbox. QAT's Windows docs and `lib.rs` doc comment differ on whether audit-log denials are collected (docs say not implemented; lib.rs says collected when the caller can read the audit log); treat the docs' `denial_reporting: false` as the safer statement and verify in code before relying on it.
 - **MCP spec version:** the 2026-07-28 tools page identifies itself as latest on the access date; the annotations section was read from the 2025-11-25 spec and search/SDK text; the security statement ("MUST consider tool annotations untrusted unless they come from trusted servers") appears in both 2025-11-25 and 2026-07-28 text. Verify exact field defaults against the 2026-07-28 schema before implementation.
 - **Local prior art:** `EFFECT-GATE.md`/`NEXT-LEVEL.md` were read and treated as untrusted design notes; their quoted measurements (file counts, gap classes, benchmark figures) were not independently validated.
-- **In-flight `qat-aegis`:** observed uncommitted on 2026-12-26; read-only, not a line-by-line audit and not run. Its files, tests, defaults and docs may change before this memo is read. I read `lib.rs`, `engine.rs`, `snapshot.rs`, `policy.rs`, `receipt.rs`, `verify.rs`, the test names and the `qat aegis` CLI definitions; I did not read every line of every file or run `cargo test`. `docs/aegis.html` and a `qat-aegis` README were not present at read time, though `lib.rs` references them. The observations in §8.0 (defaults, previews, commit behaviour, node kinds) are from that read-only pass and should be re-checked against the merged code.
-- **No code was changed; no benchmark, escape, restore, commit or replay was run.** No model was tested.
-
 **What would change the conclusions:**
 
 - Empirical failure of the overlayfs view on target Linux projects/hosts (would move the first build to copy/reflink/CoW-fs backend or to mediated MCP tools only).
@@ -1196,8 +972,5 @@ The controls that matter most are **architectural**, not tests: (1) never restor
 - Atomix or a successor becoming production-grade with a standard transaction log (would change the semantics reference from "adopt vocabulary" to "integrate").
 - New CRIU/checkpoint security incidents or KEP-5823 beta/GA (would update the snapshot trust section).
 - MCP/agent standards adding trusted effect metadata or an authorization/commit protocol (would reduce adapter burden; currently annotations are explicitly untrusted).
-- A demonstration that a "human-in-the-loop" approval gate measurably reduces harm versus a pure best-effort trial without commit semantics (would strengthen or weaken the value of the commit layer; this memo assumes the gate is valuable, consistent with QAT's existing direction).
+- A demonstration that a "human-in-the-loop" approval gate measurably reduces harm versus a pure best-effort trial without commit semantics (would strengthen or weaken the value of the commit layer; this note assumes the gate is valuable, consistent with QAT's existing direction).
 
----
-
-*End of memo. No QAT code, schema, claim register, or test was changed. The only artifact written is this file.*

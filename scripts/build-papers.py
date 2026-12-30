@@ -34,7 +34,7 @@ PAPERS = [
         "kind": "Technical report",
         "title": "QAT ATI: Binding Authority, Kernel Confinement, Attestation and Zero-Knowledge Predicates to Agent Effect Receipts",
         "short": "ATI 2027 technical report",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "28 December 2026",
         "status": "Technical report / preprint v1.0 · research preview · not peer reviewed · not externally audited · no paper DOI or arXiv ID",
         "source": "docs/paper/qat-ati-2027.md",
@@ -46,7 +46,7 @@ PAPERS = [
         "kind": "Working paper",
         "title": "QAT: Offline-Verifiable Receipts for Autonomous Agent Actions",
         "short": "Flight Recorder paper",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "20 December 2026",
         "status": "Draft v0.1 · not peer reviewed · not submitted · no paper DOI or arXiv ID",
         "source": "docs/paper/qat-flight-recorder-2026.md",
@@ -58,7 +58,7 @@ PAPERS = [
         "kind": "White paper",
         "title": "QAT Aegis — The Evidence Layer for the Agent Economy",
         "short": "Aegis white paper",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
         "status": "White paper v1.0 · research preview · not an audit, production boundary or standard",
         "source": "docs/WHITEPAPER.md",
@@ -67,12 +67,12 @@ PAPERS = [
     },
     {
         "slug": "draft-almalkawi-qat-sijill-01",
-        "kind": "Individual draft",
+        "kind": "Internet-Draft, working revision",
         "title": "Sijill Proof Wire Format — qat-sijill/1 and Proposed qat-sijill/2 Suites",
         "short": "Sijill draft-01",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
-        "status": "Personal draft · not an IETF submission · not adopted by any working group · no IETF consensus or IANA action",
+        "status": "Working revision, not submitted yet · version 00 is an individual Internet-Draft on the IETF Datatracker since 20 December 2026 · not adopted by any working group",
         "source": "docs/specs/draft-almalkawi-qat-sijill-01.md",
         "base": "docs/specs/",
         "summary": "The implemented qat-sijill/1 wire format (Ed25519, BLAKE3-256, SHA-256, canonical JSON), plus clearly labelled proposed qat-sijill/2 post-quantum suites, WAG/Agent Passport binding profile, retention attestation and adversarial test vectors.",
@@ -81,15 +81,15 @@ PAPERS = [
 
     {
         "slug": "qat-wag-passport-challenge",
-        "kind": "Position paper",
+        "kind": "Technical note",
         "title": "The “WAG + Passport = Half a System” Challenge",
         "short": "WAG + Passport challenge",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
-        "status": "Draft challenge · not posted · no issues, PRs or messages sent · QAT self-score: C1 partial",
-        "source": "docs/launch/WAG_PASSPORT_CHALLENGE.md",
-        "base": "docs/launch/",
-        "summary": "A public invitation to compare call-time authorization with post-execution evidence: what WAG and Agent Passport are, what an offline receipt of observed effects must add, and an explicit scoring rubric where QAT's own C1 is partial.",
+        "status": "Technical note and open challenge · edited 30 December 2026 · not peer reviewed",
+        "source": "docs/WAG_PASSPORT_CHALLENGE.md",
+        "base": "docs/",
+        "summary": "Two Internet-Drafts describe how an agent gets permission to act; neither describes what it then changed. What a complete receipt has to contain, twelve criteria, and QAT's own score, which does not pass the first one in full.",
     },
 
 
@@ -230,7 +230,8 @@ footer a {{ color:var(--muted); }}
   main h2 {{ font-size:17pt; margin:22px 0 8px; break-after:avoid; }}
   main h3 {{ font-size:13pt; margin:16px 0 6px; break-after:avoid; }}
   main h4 {{ font-size:11pt; break-after:avoid; }}
-  main p, main li {{ color:#111; }}
+  main p, main li, main strong, main h2, main h3, main h4, h1, td strong {{ color:#111; }}
+  .meta a {{ color:#333; text-decoration:underline; }}
   main a {{ color:#111; text-decoration:underline; }}
   main code, main pre, th, td {{ background:#f4f4f4; color:#111; border-color:#bbb; }}
   main code {{ font-size:8.5pt; }}
@@ -278,8 +279,8 @@ footer a {{ color:var(--muted); }}
 </div>
 <footer>
   <div class="wrap">
-    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWORK</div>
-    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="../COMMAND_RECONCILIATION.md">Command reconciliation</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
+    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="https://github.com/Yousofalali/qat/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
   </div>
 </footer>
 </body>
@@ -372,7 +373,7 @@ def write_bib() -> None:
         "  month = dec,",
         "  howpublished = {Individual draft draft-almalkawi-qat-sijill-01},",
         "  url = {https://yousofalali.github.io/qat/papers/draft-almalkawi-qat-sijill-01.html},",
-        "  note = {Not an IETF submission, not adopted by any working group, no IETF consensus or IANA action. Only qat-sijill/1 is implemented.}",
+        "  note = {Working revision, not submitted yet. Version 00: Internet-Draft draft-almalkawi-qat-sijill-00, IETF Datatracker, 20 December 2026. Not adopted by any working group. Only qat-sijill/1 is implemented.}",
         "}",
         "",
 
@@ -383,9 +384,9 @@ def write_bib() -> None:
         "  title = {The “WAG + Passport = Half a System” Challenge},",
         "  year = {2026},",
         "  month = dec,",
-        "  howpublished = {QAT position paper draft},",
+        "  howpublished = {QAT technical note},",
         "  url = {https://yousofalali.github.io/qat/papers/qat-wag-passport-challenge.html},",
-        "  note = {Not posted; no vendor contacted; QAT self-score C1 partial.}",
+        "  note = {Technical note and open challenge. By its own criteria QAT does not pass criterion C1 in full.}",
         "}",
         "",
 
@@ -403,8 +404,8 @@ def main() -> int:
         html_files.append(html_path)
         manifest.append(
             {
-                "html": html_path.as_posix(),
-                "pdf": pdf_path.as_posix(),
+                "html": html_path.relative_to(ROOT).as_posix(),
+                "pdf": pdf_path.relative_to(ROOT).as_posix(),
                 "short": paper["short"],
             }
         )

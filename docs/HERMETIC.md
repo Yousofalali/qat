@@ -14,7 +14,7 @@
 | Browser verify | open `docs/aegis.html` with a bundle | No (page and WASM are local) | WASM ledger verification + independent WebCrypto recomputation |
 | Composition policy | `qat aegis compose --json a.aegis.json b.aegis.json` | No | Aggregate of committed, verified transactions; cumulative/actor/duplicate policy (report, not signed proof yet) |
 | Release package | `pwsh -File scripts/verify-release.ps1 -ZipPath <zip> -SumsPath <SHA256SUMS.txt>` | No (after download) | SHA-256 of zip; extracts; verifies tracked examples, compose and demo with the packaged binary |
-| Proof-carrying evidence | `node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source` | No | Signed evidence receipts, raw output re-derivation, claim gate, source snapshot |
+| Proof-carrying evidence | `node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview` (at tag `v2.7.0` also `--check-source`) | No | Signed evidence receipts, raw output re-derivation, claim gate, source snapshot |
 
 A pinned public key turns self-consistency into an identity check. Without a pin, the report says **self-consistent** and you must not present it as “who signed it”.
 

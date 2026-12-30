@@ -1,7 +1,7 @@
 # Good first issues
 
 **Fifteen scoped starter tasks for external contributors.**  
-Maintainer: Yousof Al-Ali Al-Malkawi · STEADYWRK · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
+Maintainer: Yousof Almalkawi · STEADYWRK · [`https://qat.steadywrk.app`](https://qat.steadywrk.app)
 
 These are ready for the maintainer to publish as GitHub issues. Each one names the files, the acceptance test, and the track. Comment on the issue before you start.
 

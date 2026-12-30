@@ -1,19 +1,18 @@
 {
   "schema": "qat.agent-trust-card/1",
-  "generated_at": "2026-12-27",
+  "generated_at": "2026-12-30",
   "name": "QAT Aegis",
-  "version": "2.7.0",
+  "version": "3.0.0",
   "branch": "main",
   "preview": true,
   "status": "hardened research preview; not audited; not production-ready; not an IETF standard",
   "canonical_repo": "https://github.com/Yousofalali/qat",
-  "review_pr": "https://github.com/Yousofalali/qat/pull/83",
-  "release": "https://github.com/Yousofalali/qat/releases/tag/v2.7.0",
+  "release": "https://github.com/Yousofalali/qat/releases/tag/v3.0.0",
   "preview_pages": "https://yousofalali.github.io/qat/aegis.html",
   "license": "Apache-2.0 with the repository's GPL-2.0-only eBPF carve-out and third-party notices (see LICENSE, NOTICE, THIRD_PARTY_NOTICES.md)",
   "maintainer": {
     "name": "Yousof Almalkawi",
-    "organization": "STEADYWORK",
+    "organization": "STEADYWRK",
     "location": "Aqaba, Jordan",
     "url": "https://steadywrk.app/yousof"
   },
@@ -21,7 +20,6 @@
     "AGENTS.md",
     "docs/AEGIS_CLAIMS.md",
     "docs/FRONTIER_STACK.md",
-    "docs/BATTLEFIELD.md",
     "docs/VERIFY_RECEIPT.md",
     "docs/PUBLISHING.md"
   ],
@@ -32,7 +30,7 @@
     "hud": "target/debug/qat.exe aegis-hud --json",
     "attack_range": "python labs/aegis-attack-range/run_attack_range.py",
     "benchmark": "python bench/aegis-bench-v0/run.py --include-redteam --label local",
-    "evidence_verify": "node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source",
+    "evidence_verify": "node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview",
     "claims_check": "cd python && python -m qat_bench claims check"
   },
   "proof_surfaces": {
@@ -78,7 +76,7 @@
     "evidence_trust": "signing key and anchoring status in docs/RELEASE_EVIDENCE.md; local self-measurement, not externally audited"
   },
   "test_counts_local": {
-    "qat_aegis": 46,
+    "qat_aegis": 57,
     "lens": 40,
     "qat_oracle": 47,
     "qat_probe": 36,
@@ -88,7 +86,7 @@
     "python_adapters_dispatcher": 4,
     "node_client": 8,
     "browser_receipt_verifier": 22,
-    "note": "local runs on Windows x64 on 2026-12-27; see linked results and docs for scope; counts change with tests"
+    "note": "local runs on Windows x64; qat_aegis as recorded for v3.0.0 on 2026-12-28, the others on 2026-12-27; see linked results and docs for scope"
   },
   "implementation_status": {
     "aegis_file_effect_receipts": "implemented for regular-file effects in a bounded trial",
@@ -97,12 +95,14 @@
     "lens_wasm_verification": true,
     "drop_in_agent_guards": true,
     "framework_wiring": "sample-only; not run against installed frameworks",
-    "token_or_passport_digest_binding": false,
+    "token_or_passport_digest_binding": "optional, hash only",
     "dpop_oauth_workload_identity": false,
     "cross_call_merkle_causal_chain": false,
     "stateless_causal_taint_carrying": false,
     "tools_list_manifest_pinning": false,
     "tee_hardware_attestation": false,
+    "eat_cwt_appraisal_under_a_pinned_key": true,
+    "zero_knowledge_numeric_range_predicates": true,
     "zkvm_policy_proof": false,
     "post_quantum_signatures": false,
     "cose_eat_receipts": false,
@@ -114,10 +114,10 @@
   "not_claimed": [
     "not audited or production-ready",
     "not an IETF standard, SCITT conformance, CoSAI assessment, or AAIF endorsement",
-    "no independent verifier, customer, revenue, insurer, partnership or press coverage",
-    "no hardware attestation, zero-knowledge, post-quantum implementation, DPoP or token-to-receipt binding",
+    "no verifier from outside the project yet",
+    "no hardware quote verification, no general zero-knowledge circuit, no post-quantum signature, no DPoP and no validation of a token or passport",
     "no coverage of unproxied tools, syscalls, network, process or payment effects",
-    "no category-dominance or competitor benchmark victory",
+    "no comparison with other products"
   ],
-  "challenge": "docs/launch/WAG_PASSPORT_CHALLENGE.md"
+  "challenge": "docs/WAG_PASSPORT_CHALLENGE.md"
 }

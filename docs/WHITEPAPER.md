@@ -2,8 +2,8 @@
 
 **Intent is a claim. Effect is evidence.**
 
-**White paper v1.0 · preview · 27 December 2026 · Aqaba, Jordan**  
-**Canonical repo:** <https://github.com/Yousofalali/qat> · **PR:** <https://github.com/Yousofalali/qat/pull/83>  
+**White paper v1.0 · preview · 27 December 2026, edited 30 December 2026 · Aqaba, Jordan**  
+**Repository:** <https://github.com/Yousofalali/qat>  
 **Live Proof Theatre:** <https://yousofalali.github.io/qat/aegis.html>  
 **Status:** working preview and research agenda. Not an audit, not a production boundary, not a standard. Every claim below is bounded by [the claim ledger](AEGIS_CLAIMS.md).
 
@@ -17,7 +17,7 @@ Call-time authorization and post-execution evidence are different objects. A sho
 
 QAT Aegis turns a consequential action into an **effect transaction**: the action runs inside a bounded trial, the real effects are observed, a deterministic policy rules on those effects, allowed effects are committed or rolled back, and everything is sealed into an offline-verifiable proof that a browser can replay. Around that kernel sit a proof-of-finding harness for MCP (Probe), signed human escalation (Oracle), a browser Proof Theatre (Lens), proof-carrying release evidence (Continuum), and a first composition report for pack-hunt patterns across transactions.
 
-This paper states what is shipped, what is only a design, and why the next step is larger than a receipt format. The hundredfold thesis is not “more features.” It is a change in the unit of trust: from **vendor assertions** to **recomputable evidence** for machine actions, safety claims and human exceptions. If that shift happens, the evidence layer becomes infrastructure for gateways, labs, red teams, auditors and insurers. If it does not, QAT remains a useful reference implementation. We publish the falsifiers either way.
+This paper states what is shipped, what is only a design, and why the next step is larger than a receipt format. The thesis is not “more features.” It is a change in the unit of trust: from **vendor assertions** to **recomputable evidence** for machine actions, safety claims and human exceptions. If that shift happens, the evidence layer becomes infrastructure for gateways, labs, red teams, auditors and insurers. If it does not, QAT remains a useful reference implementation. We publish the falsifiers either way.
 
 ---
 
@@ -35,7 +35,7 @@ The missing object is an **effect transaction**: a record whose subject is the c
 
 The June 2026 Fable 5 episode is the clearest recent example at the model/safety layer. A researcher claimed a bypass; a vendor disputed it; screenshots, an alleged internal system prompt, press statements and internal reviews circulated; the U.S. Department of Commerce imposed export controls on 12 June 2026 and lifted them on 30 June; Fable 5 was redeployed with changes; a four-axis severity rubric was discussed but not published at the time. Independent outsiders could not reproduce either side from a shared protocol.
 
-Our research on the episode is in [`research/11-pliny-liberation.md`](https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md). We do not adjudicate whether a “true” breach occurred; the public record is contested. The structural lesson is not “believe the attacker” or “believe the vendor.” It is that **a claim about model safety needs an evidence object**: target version and configuration, protocol, negative controls, baseline comparison, raw observation digests, judge provenance, replication status and explicit non-claims. That is the same discipline as an effect receipt, applied to a different subject.
+Our research on the episode is in [`research/11-contested-safety-claims.md`](https://github.com/Yousofalali/qat/blob/main/research/11-contested-safety-claims.md). We do not adjudicate whether a “true” breach occurred; the public record is contested. The structural lesson is not “believe the attacker” or “believe the vendor.” It is that **a claim about model safety needs an evidence object**: target version and configuration, protocol, negative controls, baseline comparison, raw observation digests, judge provenance, replication status and explicit non-claims. That is the same discipline as an effect receipt, applied to a different subject.
 
 The Fable 5 dispute and the agent-action gap are two doors into one missing layer: **evidence under disputed claims**.
 
@@ -43,7 +43,7 @@ The Fable 5 dispute and the agent-action gap are two doors into one missing laye
 
 ## 2. What is shipped now
 
-This paper separates what exists in the branch from what is a plan.
+This paper separates what exists in the repository from what is a plan.
 
 | Component | What it is | Status and evidence | Honest boundary |
 |---|---|---|---|
@@ -110,9 +110,9 @@ These are the reasons the project is deliberately narrow about what it claims. A
 
 ---
 
-## 5. The hundredfold thesis: ten shifts
+## 5. The thesis: ten shifts
 
-“100×” here does not mean a benchmark multiple. It means changing the unit of trust in the agent economy. These are the shifts that would make the evidence layer infrastructure rather than a tool.
+The thesis is about the unit of trust in the agent economy. These are the shifts that would make the evidence layer infrastructure rather than a tool.
 
 | From | To | What would prove it happened |
 |---|---|---|
@@ -182,7 +182,7 @@ We ran an internal adversarial review before publishing the preview. The finding
 - Verifiers require enforced confinement for a valid proof, reject incomplete rollbacks, bound glob matching and capture, cap integers at 2^53−1 and derive case semantics from the producer backend.
 - Composition was added for aggregate policy over committed bundles.
 
-**What is still open and must be stated in every launch conversation:**
+**What is still open:**
 
 - Modes/read-only attributes are not effects and are not restored; xattrs, ACLs, empty directories and renames as first-class typed effects are not covered.
 - The commit ancestor lock is Windows-only; Linux/macOS commit retains the race.
@@ -212,9 +212,9 @@ Alongside it, the [attack range](aegis-attack-range.html) mutates copies of sign
 - **Reproduction:** an external party can reproduce a result from the public evidence and instructions.
 - **Negative results:** failures published with raw data, not filtered out.
 
-**Falsifiers for the hundredfold thesis:**
+**What would show that the thesis is wrong:**
 
-- If gateways, labs and red teams do not use the evidence object after real pilots, the wedge is wrong.
+- If gateways, labs and red teams do not use the evidence object after real pilots, it is the wrong object.
 - If independent verifiers cannot reach parity, the format is not implementable.
 - If false blocks or operational cost dominate legitimate work, the gate is not deployable.
 - If evidence cannot be anchored cheaply enough, F2 does not become settlement-grade.
@@ -225,7 +225,7 @@ Publishing these falsifiers is how the project avoids becoming a narrative machi
 
 ---
 
-## 9. Adoption and economics
+## 9. Who it is for
 
 ### Who needs this first
 
@@ -234,58 +234,44 @@ Publishing these falsifiers is how the project avoids becoming a narrative machi
 - **Frontier labs’ safety, control and evaluation teams** that need a measurable boundary for agent actions, composition and evaluation integrity, and a reproducible way to settle safety-claim disputes.
 - **Auditors, insurers and procurement (later)** that need evidence with a named human and a remedy. No certification or insurance is claimed today.
 
-### Distribution surfaces
+### Ways in
 
 - **One command:** `qat aegis demo`; **one live page:** the Proof Theatre.
 - **One wrapper:** `qat proxy` / `qat proxy-http` in front of MCP servers; `qat wrap` for discovery.
 - **One agent integration:** Claude Code plugin + skill; MCP-native Oracle tools.
 - **One CI primitive:** signed evidence bundle and claim gate; a composite GitHub Action is in tree ([`GITHUB_ACTION.md`](GITHUB_ACTION.md)), not yet on the Marketplace.
-- **One automation surface:** a thin Python client and Node client for scripts; a hermetic release-check script; framework adapters in progress.
+- **One automation surface:** a thin Python client and Node client for scripts; a hermetic release-check script; framework adapters as samples.
 - **One format:** open spec, conformance fixtures, error vocabularies; independent implementations welcome.
-- **One standards route:** SECDISPATCH/DISPATCH or the Independent Submissions Stream for the current draft — **not** the SCITT list. The SCITT route was suggested by list feedback on 21 December 2026 and is recorded in [`docs/specs/README.md`](specs/README.md); no IETF submission is claimed.
-
-### Business model hypothesis
-
-Open core (QAT code, spec, tests, Lens, Probe, Oracle v0); paid tiers only where real work exists: a named **Oracle** operator network with authority/SLA, a **Witness** anchoring/retention service, enterprise support and evidence-room deployments. No token, no custody of funds, no selling of verdicts. Any insurance product would require a licensed insurer and underwriting; nothing is claimed today. Revenue hypotheses in [BUSINESS_MODEL.md](launch/BUSINESS_MODEL.md) are hypotheses, not traction.
+- **One open text:** version 00 of the `.qat-proof` wire format is an individual Internet-Draft on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-almalkawi-qat-sijill/) since 20 December 2026. Version 01 is a working revision in [`docs/specs`](specs/README.md). Neither is a standard.
 
 ### Aqaba
 
-STEADYWORK is based in Aqaba, Jordan. QAT is built from Aqaba for the world, with Arabic and English documentation. The regional angle is a bilingual operator bench and data-sovereignty-aware evidence services — not a claim of government backing, free-zone status, grants or partnerships.
-
-### Sequenced milestones
-
-| Horizon | Milestones (targets, not claims) |
-|---|---|
-| **Now–one month** | Land PR #83 through the canonical repo; upload the social preview and reply to feedback; external red-team review; independent verifier prototype; AEGIS-Bench v0 with raw negative results; signed composition receipt + verifier |
-| **Two–three months** | Two design-partner pilots (gateway/harness + red team or insurer-adjacent); one published conflict/negative result; pinned CI key; RFC 3161/SCITT anchor prototype; DISPATCH/Independent-stream submission if the author chooses |
-| **Six–twelve months** | Independent implementations in two languages; witness prototype; typed network/payment/computer-use adapters; claim-receipt pilot with a lab or red-team collective; public benchmark v1 |
-| **Two–three years** | Neutral evidence layer used by multiple labs/gateways/auditors; a finality network with authority and remedy relationships; peer-reviewed research and standard-shaped profile |
+STEADYWRK is based in Aqaba, Jordan. QAT is built there for the world, with documentation in Arabic and English.
 
 ---
 
-## 10. Why frontier labs and hard engineers should pay attention
+## 10. What a lab can use it for
 
-Not because QAT claims a revolution. Because a lab that ships agents and safety claims needs the four things QAT is building toward:
+A lab that ships agents and safety claims needs four things, and QAT is building toward them:
 
 1. **A measurable boundary.** Agent control is hard to evaluate if “allowed,” “observed” and “committed” are not separate facts. QAT makes them separate and recomputable.
-2. **Composition and multi-agent evidence.** The Fable 5 “pack hunt” reporting and the broader multi-agent literature point at outcomes split across agents/tools. Per-call gates cannot see the union. Compose is a first concrete layer; signed composition is a near-term deliverable.
+2. **Composition and multi-agent evidence.** The Fable 5 “pack hunt” reporting and the broader multi-agent literature point at outcomes split across agents/tools. Per-call gates cannot see the union. Compose is a first concrete layer; signed composition is not built yet.
 3. **A way to settle safety-claim disputes.** The Fable 5 episode left screenshots, a vendor denial and a policy response without a shared evidence protocol. Claim receipts are a design; a lab or red-team collective that helps build and attack the format would change how these disputes are handled.
 4. **A public target for adversarial review.** The report, exploit scripts, remediation and residuals are open. If the evidence primitive is useful, it should survive reviewers who are paid to break it; if it is not, the failures should be cheap and public.
 
-A frontier lab can engage without endorsing: review the model, red-team a pilot, publish a negative result, or implement a verifier. The ask is in [`docs/launch/ANTHROPIC_BRIEF.md`](launch/ANTHROPIC_BRIEF.md): technical review and a bounded pilot, not funding, a badge or a press quote.
+Nobody has to endorse QAT to use it: review the model, red-team a pilot, publish a negative result, or write a second verifier.
 
 ---
 
 ## 11. Ethics and boundaries
 
 - No jailbreak payloads, no “liberated model” framing, no bypass playbooks, no exploitation of disabled security controls.
-- No fabricated audits, endorsements, customers, revenue, partnerships, benchmarks or standards status.
-- No security control bypass or account impersonation; upstream writes require a Yousofalali-authenticated session.
+- No invented audits, endorsements, benchmarks or standards status.
 - No claim that the preview is an audit or a production boundary.
 - No claim that the optional preview authorization binding validates a WAG token or Agent Passport, enforces nonce/expiry/DPoP, or implements the full proposed binding profile.
 - Publish failures, negative results and corrections; keep the claim ledger honest.
 
-We researched Pliny the Liberator, BT6, TASS, Trendshift, SCITT and frontier receipt work because a trust layer must understand its adversaries and neighbours. We took the threat model and the evidence discipline, not the jailbreak playbook. The strongest line from that research is not a slogan from us; it is BT6’s own public doctrine: **“Prove the effect. Separate what the model said, what it attempted and what happened. Check the receiving system.”**
+A trust layer has to understand its adversaries. We took the threat model and the discipline of evidence from adversarial research, not the attack material. BT6, an independent red-team collective, puts the same bar in its public doctrine: “Prove the effect.”
 
 ---
 
@@ -295,11 +281,11 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, SCITT and frontier rec
 - **Gateways and harnesses:** pilot the evidence object and tell us where your existing policy needs a different effect model.
 - **Labs and safety teams:** review the claim-receipt design, run a bounded pilot, or co-author an evaluation.
 - **Independent implementers:** build a verifier in another language against the vectors; parity and disagreement are both useful results.
-- **Auditors, insurers, standards people:** tell us what evidence you could actually use; the standards route for the current draft is DISPATCH/SECDISPATCH or Independent Submissions, not SCITT.
-- **Design partners:** bring one consequential workflow that you would not trust to a screenshot.
+- **Auditors, insurers, standards people:** tell us what evidence you could actually use.
+- **Teams with a real workflow:** bring one consequential action that you would not trust to a screenshot.
 
 **Intent is a claim. Effect is evidence.**  
-**Aqaba, Jordan · STEADYWORK · 27 December 2026**
+**Aqaba, Jordan · STEADYWRK · 27 December 2026**
 
 ---
 
@@ -314,9 +300,9 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, SCITT and frontier rec
 - Drop-in guards: Python guard 12 tests and adapter/dispatcher 4 tests; Node client 8 tests; runnable quickstart exercised 5 transactions; framework wiring remains sample-only.
 - Four reproduced critical Windows exploits fixed; original scripts rerun and blocked; residual limits published.
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
-- Live public surfaces: v2.6.0 release on `Yousofalali/qat`, merged PR #83, and the canonical Pages site.
+- Public: the [releases](https://github.com/Yousofalali/qat/releases) and the [pages](https://yousofalali.github.io/qat/).
 
-Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md).
+Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md).
 
 ## Appendix B — External sources for the Fable 5 analysis
 
@@ -324,8 +310,7 @@ Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.
 - [Reuters](https://www.reuters.com/5f374b32b07b/technology/us-blocks-foreign-access-anthropics-most-advanced-ai-models-axios-reports-2026-06-13/) (2026-06-12).
 - [Congressional Research Service IF13217](https://www.congress.gov/crs_external_products/IF/HTML/IF13217.html) (updated 2026-10-14).
 - [Cloud Security Alliance, “Rating AI Jailbreaks: The Fable 5 Episode”](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-jailbreak-severity-framework-governance/) (2026-07-02).
-- [Latent Space, Pliny the Liberator & John V](https://latent.space/p/jailbreaking-agi-pliny-the-liberator/) (2025-12-16); [TWiT Intelligent Machines 849](https://twit.tv/posts/transcripts/intelligent-machines-849-transcript) (2025-12-10).
 - [BT6](https://bt6.gg/) public doctrine and operator pages (accessed 2026-12-27).
 - [AutoRedTeamer, arXiv:2503.15754](https://arxiv.org/abs/2503.15754); [Bijection Learning, arXiv:2410.01294](https://arxiv.org/abs/2410.01294).
 
-Internal research: [`research/01-frontier-cryptography-and-receipts.md`](https://github.com/Yousofalali/qat/blob/main/research/01-frontier-cryptography-and-receipts.md) · [`02-sandbox-replay-blackbox.md`](https://github.com/Yousofalali/qat/blob/main/research/02-sandbox-replay-blackbox.md) · [`03-verification-and-changelog-engine.md`](https://github.com/Yousofalali/qat/blob/main/research/03-verification-and-changelog-engine.md) · [`04-agent-security-and-mcp-fuzzing.md`](https://github.com/Yousofalali/qat/blob/main/research/04-agent-security-and-mcp-fuzzing.md) · [`06-strategy-and-moat.md`](https://github.com/Yousofalali/qat/blob/main/research/06-strategy-and-moat.md) · [`08-aegis-redteam.md`](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md) · [`09-time-skipping-techniques.md`](https://github.com/Yousofalali/qat/blob/main/research/09-time-skipping-techniques.md) · [`10-repo-hunt.md`](https://github.com/Yousofalali/qat/blob/main/research/10-repo-hunt.md) · [`11-pliny-liberation.md`](https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md).
+Research notes: [cryptography and receipts](https://github.com/Yousofalali/qat/blob/main/research/01-frontier-cryptography-and-receipts.md) · [sandboxes and replay](https://github.com/Yousofalali/qat/blob/main/research/02-sandbox-replay-blackbox.md) · [verification and changelog](https://github.com/Yousofalali/qat/blob/main/research/03-verification-and-changelog-engine.md) · [agent security and MCP fuzzing](https://github.com/Yousofalali/qat/blob/main/research/04-agent-security-and-mcp-fuzzing.md) · [red-team report](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md) · [contested safety claims](https://github.com/Yousofalali/qat/blob/main/research/11-contested-safety-claims.md).

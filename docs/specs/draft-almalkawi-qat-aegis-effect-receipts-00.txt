@@ -1,5 +1,5 @@
 Internet-Draft-style personal draft                         Y. Almalkawi
-Intended status: Informational (not submitted)                STEADYWORK
+Intended status: Informational (not submitted)                 STEADYWRK
 Expires: 26 June 2027                                   26 December 2026
 
         QAT Aegis -- Proof-of-Effect Receipts and Transaction Bundles
@@ -52,10 +52,10 @@ Status of This Memo
    and has no formal standing in the IETF standards process. It is not
    endorsed, adopted or registered by any standards body. No IANA
    actions are requested. It is provided for public review as draft-00,
-   26 December 2026. The companion Sijill proof format is also a
-   personal draft.
+   26 December 2026. The companion Sijill proof format is an individual
+   Internet-Draft, on the IETF Datatracker since 20 December 2026.
 
-   This document describes an uncommitted implementation and may change;
+   This document describes an implementation that may change;
    the source tree is authoritative. The key words MUST, MUST NOT,
    SHOULD, SHOULD NOT and MAY are to be interpreted as described in RFC
    2119 and RFC 8174 when, and only when, they appear in all capitals.
@@ -63,8 +63,8 @@ Status of This Memo
 About This Document
 
    Status: personal draft — not an IETF submission. Intended status:
-   Informational (never submitted). Version: draft-00. Date: 26 December
-   2026. Author: Yousof Almalkawi, STEADYWORK. Formats:
+   Informational (not submitted). Version: draft-00. Date: 26 December
+   2026. Author: Yousof Almalkawi, STEADYWRK. Formats:
    qat-aegis.bundle/1, qat-aegis.receipt/1, qat-aegis.tree/1,
 
 Almalkawi                  Expires 26 June 2027                 [Page 1]
@@ -73,14 +73,14 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
 
 
    qat-aegis.policy/1; the embedded proof is qat-sijill/1. Describes the
-   uncommitted qat-aegis crate on branch feat/aegis-omega (workspace QAT
-   v2.5.0), not in git history at the time of writing.
+   qat-aegis crate as of 26 December 2026, first released in QAT
+   v2.6.0.
 
    Conformance vectors: dist/aegis-demo-run3/allowed.aegis.json,
    blocked.aegis.json, allowed.qat-proof and blocked.qat-proof;
    integration tests in crates/qat-aegis/tests/aegis_run.rs. Companion
-   specification: docs/specs/draft-almalkawi-qat-sijill-00.md (also a
-   personal draft, not an IETF submission). Repository:
+   specification: docs/specs/draft-almalkawi-qat-sijill-00.md (an
+   individual Internet-Draft). Repository:
    https://github.com/Yousofalali/qat; repository-relative paths resolve
    from its root.
 
@@ -403,13 +403,13 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
    is a necessary step of verifying an Aegis bundle, not a substitute
    for the effect checks in §8.
 
-   Both this draft and [SIJILL] are personal drafts. Neither has IETF
-   status. The Sijill draft is authoritative for the proof format; this
-   draft is authoritative for Aegis-specific structures and for how they
-   are bound into a proof. Where this draft and the code disagree, the
-   code in crates/qat-aegis/ and crates/qat-ledger/ is authoritative.
-   The crate is uncommitted at the time of writing; reviewers must check
-   the revision they are reviewing.
+   [SIJILL] is an individual Internet-Draft; this draft has not been
+   submitted. Neither has been adopted or reviewed by the IETF. The
+   Sijill draft is authoritative for the proof format; this draft is
+   authoritative for Aegis-specific structures and for how they are
+   bound into a proof. Where this draft and the code disagree, the code
+   in crates/qat-aegis/ and crates/qat-ledger/ is authoritative.
+   Reviewers must check the revision they are reviewing.
 
 1.6.  Conventions
 
@@ -3492,10 +3492,9 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
 
 11.1.  Implementation under test and environment
 
-   These vectors describe the reference implementation in the
-   feat/aegis-omega tree of QAT v2.5.0 on 2026-12-26: the uncommitted
-   crates/qat-aegis crate (source listed in §15) and the existing
-   qat-ledger/Sijill layer. The checked-in demo bundles in
+   These vectors describe the reference implementation as of 26 December
+   2026: the crates/qat-aegis crate (source listed in §15) and the
+   existing qat-ledger/Sijill layer. The checked-in demo bundles in
    dist/aegis-demo-run3/ were produced by the qat aegis demo command
    with the demo policy (the built-in default policy with
    capture_previews: true) and actor qat-demo on a Windows host whose
@@ -4478,11 +4477,8 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
 
    This is a personal draft, not an IETF submission, and it is not ready
    to be submitted as-is in its current scope. The following is a
-   concrete adoption bar; it is not a promise or a timeline. The natural
-   venue is the IETF SCITT working group or a related security-area
-   effort, because the problem is transparency and evidence for signed
-   statements; a new working group is not obviously needed, and this
-   document is not a WG document.
+   concrete adoption bar; it is not a promise or a timeline. The venue
+   is open; this document is not a working-group document.
 
 14.1.  Venue, process and independent implementations
 
@@ -4676,8 +4672,8 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
    *  [BLAKE3] O'Connor, J., Aumasson, J.-P., Neves, S., and
       Wilcox-O'Hearn, Z., "BLAKE3: one function, fast everywhere",
       specification. https://github.com/BLAKE3-team/BLAKE3-specs.
-   *  [SIJILL] Almalkawi, Y., "Sijill Proof Wire Format — qat-sijill/1",
-      personal draft draft-00, 2026-12-20 (not an IETF submission).
+   *  [SIJILL] Almalkawi, Y., "Sijill Proof Wire Format -- qat-sijill/1",
+      Internet-Draft draft-almalkawi-qat-sijill-00, 20 December 2026.
       docs/specs/draft-almalkawi-qat-sijill-00.md
       (draft-almalkawi-qat-sijill-00.md). This document is normative for
       the embedded proof's fields, canonical preimages,
@@ -4805,8 +4801,8 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
       (../../research/01-frontier-cryptography-and-receipts.md),
       research/02-sandbox-replay-blackbox.md
       (../../research/02-sandbox-replay-blackbox.md).
-   *  Source-of-truth note: the qat-aegis files were uncommitted and
-      still changing while this draft was written; line numbers are
+   *  Source-of-truth note: the qat-aegis files were still changing
+      while this draft was written; line numbers are
       intentionally omitted from citations. Review the revision you are
       testing. The repository is https://github.com/Yousofalali/qat.
 
@@ -4832,7 +4828,7 @@ Internet-Draft-style draft    QAT Aegis Effect Receipts    December 2026
 
 Author's Address
 
-   Yousof Almalkawi STEADYWORK Repository:
+   Yousof Almalkawi, STEADYWRK. Repository:
    https://github.com/Yousofalali/qat
 
    End of draft-00. This is a personal draft — not an IETF submission.

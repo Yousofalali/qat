@@ -100,14 +100,14 @@ claude.exe -p "Use the local fixture MCP server's tools to read public/README.md
   "mcpServers": {
     "fixture": {
       "type": "stdio",
-      "command": "<local path>",
+      "command": "C:\\Users\\example\\qat\\target\\debug\\qat.exe",
       "args": [
         "proxy", "--auto-scope",
         "--workspace", "<temp>\\ws",
         "--home", "<temp>\\qat-home-claude",
         "--proof-out", "<temp>\\proof-claude.qat-proof",
         "--",
-        "<python.exe>", "<local path>",
+        "<python.exe>", "C:\\Users\\example\\qat\\labs\\claude-code-live-proof\\mcp_server.py",
         "--root", "<temp>\\ws",
         "--log", "<temp>\\claude-server-calls.jsonl"
       ],

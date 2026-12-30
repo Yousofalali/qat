@@ -2,18 +2,13 @@
 
 ### A continuously proving repo for QAT — and a changelog that cannot outrun its evidence
 
-**Research date / link access date:** 2026-12-26 (America/Chicago)  
-**Branch:** `feat/aegis-omega` · **Working tree:** `%USERPROFILE%\qat`  
-**Task:** `task-3` — verification and changelog acceleration research  
-**Author:** `verify-scout` (research subagent)  
-**Status:** research memo and architecture proposal. **No code was modified.** This is the only file written.
+**Research note** · written 26 December 2026. Links were read on that day unless a source states another date.
 
 ---
 
 ## Table of contents
 
 0. [Executive summary — the recommendation](#0-executive-summary--the-recommendation)
-1. [What "10–100x" can and cannot mean](#1-what-10100x-can-and-cannot-mean)
 2. [QAT baseline: rare strengths, concrete gaps](#2-qat-baseline-rare-strengths-concrete-gaps)
 3. [The 2026 tool landscape (verified 2026-12-26)](#3-the-2026-tool-landscape-verified-2026-12-26)
 4. [Recommended 2026 stack: adopt, evaluate, avoid](#4-recommended-2026-stack-adopt-evaluate-avoid)
@@ -21,10 +16,7 @@
 6. [Artifact schemas and commands](#6-artifact-schemas-and-commands)
 7. [CI topology, gates, and policy](#7-ci-topology-gates-and-policy)
 8. [Trust model: what a receipt proves and does not prove](#8-trust-model-what-a-receipt-proves-and-does-not-prove)
-9. [Ten-to-hundred-x impact model](#9-ten-to-hundred-x-impact-model)
-10. [Minimal implementation plan](#10-minimal-implementation-plan)
 11. [Risks, anti-patterns, and overclaim traps](#11-risks-anti-patterns-and-overclaim-traps)
-12. [Open decisions for the lead](#12-open-decisions-for-the-lead)
 13. [Primary sources](#13-primary-sources)
 
 **Appendix A:** Verification Receipt JSON Schema (draft)  
@@ -47,23 +39,6 @@
 
 **Do not** try to verify the whole 29-crate workspace with deductive tools in 2026. Do not adopt Creusot, Prusti, Flux or Lean broadly; they are real tools with real costs, and QAT has no existing Why3/Viper/Lean investment. Do not let AI review, or an AI-written proof's self-report, count as evidence. AI may *propose* harnesses, proofs, tests and changelog text; deterministic checkers and signed receipts *decide*.
 
-### Why this is the highest-leverage move
-
-- QAT already has the scarce cultural asset: a **claim register** with structured assertions, numeric-token scanning, a superlative-needs-L3 rule, a public correction log, reproducible evidence directories, and offline proofs. Most projects have none of this. The missing piece is connecting CI "green" and changelog prose to signed, re-derivable evidence.
-- QAT's evidence is currently **hand-wired and duplicated**: `ci.yml`, `evidence.yml`, `evidence-verify.yml`, `bench-evidence.yml` re-run overlapping checks on every PR; `release.yml` attests artifacts but there is no in-toto statement or SLSA level (the repo says so itself); the changelog's "Claim rule" is policy, not a gate.
-- The tools for a 10–100x improvement are **shipped and mature enough now**: Kani 0.69.0, cargo-semver-checks 0.52.0, cargo-mutants 27.1.0, cargo-fuzz 0.13.2, proptest 1.12.0, cargo-nextest 0.9.154, zizmor 1.33.1, `actions/attest@v4` custom predicates, SLSA v1.2 VSAs, Sigstore bundles. None requires a research leap.
-- Platform reality dictates the split: **Kani and cargo-fuzz do not run on QAT's Windows host** (Kani ships Linux/macOS bundles; cargo-fuzz states Unix-like only). QAT already has `ubuntu-24.04` jobs, so this is configuration, not a blocker.
-
-### The five moves, ranked by leverage per unit of effort
-
-| # | Move | Primary 10–100x effect | Cost | Platform | Confidence |
-|---|---|---|---|---|---|
-| 1 | **Evidence-gated changelog + signed receipts** (`qat changelog`, `qat evidence`) | Release notes + evidence assembly from hours of manual cross-checking to minutes; unsupported numeric claims become impossible to merge | Low–medium; reuses `claims check` and existing CI | Windows + Linux | High — pieces already exist |
-| 2 | **Affected-only PR lane + content-addressed receipt reuse** (nextest `rdeps`, changed-crate selection; no re-run of unchanged evidence) | Full 29-crate suite → changed crates + dependents; PR p50 target 5–20x faster, less duplicate CI | Low–medium | Windows + Linux | High for compute; validate on real PR history |
-| 3 | **Kani harnesses + contracts on the trust spine** | Bounded proof for all inputs of parsers/normalizers/threshold math; catch panics/overflows/alias bugs tests miss; contracts make callers cheap | Medium–high (specs are the work) | Linux | Medium–high for the listed pure functions |
-| 4 | **Differential conformance + fuzzing** (CLI vs wasm vs JS; proxy vs brain; MCP/proof parsers) | Millions of cheap cross-implementation comparisons; the bug class QAT has actually shipped (backslash, case, percent-decode, duplicate JSON keys) | Medium | Linux for fuzz; Node/Python for conformance | High — Cedar's ~100M-nightly differential gate is the precedent |
-| 5 | **In-diff mutation + TLA+/Alloy protocol models + semver/supply-chain gates** | Mutation wall-clock 10–100x on typical PRs; protocol invariants made explicit; API and supply-chain regressions fail early | Medium | Linux mostly; Alloy/Apalache need Java | Medium; mutation score is a proxy, models need conformance |
-
 ### What the evidence says about the AI part
 
 - **AI-assisted formal verification became real in 2026.** AlphaProof Code (DeepMind/Google) verified key security properties of the *compiled machine code* of libsignal: ~4.0M lines of Lean, ~15,000 lines of human-vetted Signal-specific specifications, plus a reusable ~15,000-line Arm semantics formalization ([arXiv:2612.26424](https://arxiv.org/abs/2612.26424), submitted 2026-12-16; **preprint**, code at [google-deepmind/code-verification](https://github.com/google-deepmind/code-verification)). This is strong evidence for "AI writes proofs, humans own specs, kernels check proofs" (the "first" claim is the authors'). It is **not** evidence that an agent can be trusted to state the right property.
@@ -73,42 +48,9 @@
 
 ---
 
-## 1. What "10–100x" can and cannot mean
-
-"10–100x" is only meaningful with a denominator. Four different denominators matter here, and they do not all get the same multiplier.
-
-| Denominator | What changes | Realistic multiplier | Why |
-|---|---|---|---|
-| **Engineering hours to assemble/verify a release** | Manual running of commands, copying numbers into prose, re-checking claims, chasing stale docs → signed receipts + deterministic renderer + one offline verify | **10–100x** fewer hours; near-100% of numbers re-derived | The work is mostly redundant today; `claims check` and `qat proof verify` already prove the primitives |
-| **PR wall-clock / CI compute** | Full workspace + evidence workflows on every push → affected crates/tests + reusable receipts (PR only; release always fresh) | **5–20x** on typical single-crate PRs; less on workspace-wide changes | Depends on change locality and test graph; must be measured on real PR history |
-| **Mutation testing wall-clock** | Whole-workspace mutants (hours) → `--in-diff` mutants on changed lines + sharding + `--iterate` | **10–100x** on typical PRs; roughly proportional to changed-lines share | cargo-mutants' own design: `--in-diff`, `--shard`, `--iterate`, baseline only targeted packages |
-| **Bugs caught before release per unit of compute** | One-shot tests → Kani (all inputs in a bound) + differential fuzzing + continuous corpus | **Unquantified until measured**; can be very high on parser/normalizer surfaces, near zero on code with no oracle | Depends entirely on property quality and target; avoid promising a number |
-| **Time to reproduce an incident** | Flaky CI or production transcript → deterministic replay of recorded inputs | **100–1000x** for the reproduction step (hours/days → seconds/minutes) | QAT already has seeded wargame + recorded proofs; Antithesis demonstrates nanosecond time-travel debugging |
-
-**What does *not* get 10–100x faster**
-
-- **Writing the specification.** Kani needs harnesses, Verus needs specs, TLA+ needs a model. The AlphaProof Code result is instructive: ~4M lines of proof rest on ~15k lines of *human-vetted* specification. Specifications are the bottleneck, and they are also the thing worth reviewing most carefully.
-- **First-time deductive verification of a large crate.** Incremental adoption on small pure functions is the only credible path.
-- **Security judgment and design review.** Tests and proofs answer "does it satisfy P?"; they do not answer "is P the right property?".
-- **Novel, non-local bugs in code with no oracle.** Fuzzers and proofs both need an observable violation.
-
-**Planning targets (estimates to validate, not measurements)**
-
-| Metric | Baseline (today, approximate) | Target after rollout |
-|---|---|---|
-| PR gate wall-clock | Full workspace tests + overlapping evidence jobs | ≤15 min p50; affected-only fast lane |
-| Release evidence assembly | Manual/hand-wired, best effort | Deterministic render; offline verify in seconds |
-| Changelog bullets backed by re-derived evidence | Policy only | 100% of numeric claims; explicit `narrative`/`not claimed` otherwise |
-| Trust-spine functions with a Kani/proptest property | 0 Kani; ad-hoc tests only | ≥12 named properties across scope/brain/ledger/quorum |
-| Parser fuzz targets with persistent corpus | 0 cargo-fuzz targets | ≥4 targets; regression corpus replayed on every PR |
-| Semver/API gate | none | cargo-semver-checks on changed crates |
-| Release supply-chain | SBOM + GitHub attestations (public repo) | + custom verification-receipt attestation + VSA + offline REB |
-
----
-
 ## 2. QAT baseline: rare strengths, concrete gaps
 
-### 2.1 What QAT already has (as of `feat/aegis-omega`, 2026-12-26)
+### 2.1 What QAT already has (26 December 2026)
 
 | Asset | Path / workflow | Why it matters for this proposal |
 |---|---|---|
@@ -127,7 +69,7 @@
 ### 2.2 Repo facts that constrain the design
 
 - **29 workspace crates** ([Cargo.toml](../Cargo.toml)); workspace version `2.5.0`; `rust-version = "1.92"`; CI pins `RUST_TOOLCHAIN: '1.100.1'`.
-- **135 Rust source files contain `#[test]`**; recorded workspace test result in the wave logs is **492 passed / 0 failed**; Flutter has **88** tests. (These are the baseline numbers to beat; do not re-state them as current without a fresh run.)
+- **135 Rust source files contain `#[test]`**; recorded workspace test result is **492 passed / 0 failed**; Flutter has **88** tests. (A snapshot of 26 December 2026.)
 - **No first-class** `proptest`, `cargo-fuzz`, `cargo-mutants`, Kani, Verus, Loom, Miri or `cargo-semver-checks` adoption was found in `Cargo.toml`/CI. `qat-forge` has an internal deterministic fuzz-campaign/harness generator, but it is not coverage-guided libFuzzer in CI.
 - **`unsafe` is concentrated** in `qat-hud` (6), `qat-sandbox` (5), `qat-forge` (1), `qat-immunity` (1). Much of `qat-sandbox` is Linux BPF/Landlock FFI, which **Miri cannot execute**; Miri ROI is therefore modest unless new self-contained unsafe code appears.
 - **Concurrency primitives are not pervasive**; DoS-style `Arc<Mutex<…>>`/atomics are absent from the crates checked, although Tokio/Quinn are dependencies for mesh/proxy. **Loom/Shuttle are low ROI today**; protocol-level TLA+/Alloy and deterministic replay are higher leverage.
@@ -324,13 +266,13 @@
 
 ### 5.1 Name and scope
 
-Call the verification plane **Aegis Verify** (the verification/changelog engine of Aegis Omega). It has three subsystems:
+Call the verification plane **Aegis Verify** (the verification and changelog engine). It has three subsystems:
 
 1. **Evidence producers** — existing and new checks that emit machine-readable outputs, each invoked by a pinned tool at a pinned version.
 2. **Receipt engine** — wraps producer outputs into signed Verification Receipts (in-toto Statements with a QAT predicate) and an aggregate Release Evidence Bundle (REB); re-derives assertions.
 3. **Changelog engine** — fragments → verified claims → rendered Keep-a-Changelog entries + `CHANGELOG.evidence.json`; refuses unsupported numbers/superlatives.
 
-It composes with the other research tracks: task-1's cryptography/receipt standards determine the signing/envelope strategy; task-2's sandbox/replay work supplies deterministic replay for runtime evidence; this document covers build-time verification and release evidence.
+It composes with the notes on [cryptography and receipts](01-frontier-cryptography-and-receipts.md) and on [sandboxes and replay](02-sandbox-replay-blackbox.md). This note covers build-time verification and release evidence.
 
 ### 5.2 Design principles
 
@@ -957,88 +899,6 @@ Rules: the **claim** level is the minimum level supported by its evidence, never
 
 ---
 
-## 9. Ten-to-hundred-x impact model
-
-> These are **planning estimates** to validate after Phase 1, not measured results. Label them as such in any external document.
-
-| Lever | Mechanism | Before | After | Multiplier | How to measure |
-|---|---|---|---|---|---|
-| Release docs & evidence | Fragments + assertions + signed receipts + deterministic renderer | Hours of manual cross-check; unsupported numbers possible | Minutes; every number re-derived; unsupported claims fail | **10–100x** engineering time; 0 unsupported numeric claims | Time from code freeze to verified REB; count of unbacked numeric claims (target 0) |
-| PR feedback | Affected-crate/test selection with nextest + receipt cache (PR only) | Full workspace + overlapping evidence workflows | Changed crates + dependents; skip unchanged deterministic producers with valid cache | **5–20x** on typical PRs | p50/p95 gate time; CI minutes per PR; false-negative rate on seeded regressions |
-| Mutation | `--in-diff` + sharding + nextest integration | Whole-workspace mutation impractical | Tens of mutants per PR on TCB crates | **10–100x** wall-clock on typical PRs | Mutants run vs changed lines; MISSED count; elapsed |
-| Kani callers | Contracts + `stub_verified` + per-harness caching (0.68/0.69) | Re-verify deep callees at every call site (unwind explosion) | Verify callee once, replace calls with contract | **Often >10x** per harness (estimate; measure) | Harness elapsed time with/without contracts; property count; vacuity failures |
-| Differential conformance | Feed vectors + mutations + generated inputs to CLI/wasm/JS + proxy/brain | Hand-written cases only | Automated millions of cheap comparisons (Cedar did ~100M/night) | **10–100x** input volume / bug yield on parser surfaces (estimate) | Inputs compared/night; mismatches; escaped regressions |
-| Fuzzing | Continuous libFuzzer campaigns with corpus regression | No coverage-guided fuzzing | 24/7 CPU-hours; corpus grows; crashes minimized | Not a clean multiplier; **10–100x** more executions than hand tests | Executions/s; corpus size; time-to-first-crash; regressions caught |
-| Release verification | Offline REB verify + `gh attestation verify` | Re-run CI or trust prose | Seconds/minutes; no network | **10–100x** reviewer time | Offline verify duration; reviewer sign-off time |
-| Incident replay | Seed + recorded transcript/proof + deterministic replay | Flaky CI reproduced by re-running | Replay a recorded failure deterministically | **100–1000x** for reproduction (qualitative) | Time to reproduce a known failure; replay determinism rate |
-
-**Guardrails for the claims:**
-
-- Do not say "10x fewer bugs" without measurement; say "10x less time to assemble verified release evidence" and instrument it.
-- Do not say "formally verified" for property tests, fuzzing or model checking; name the property, tool, bounds, assumptions and platform.
-- Do not say "100% test coverage" or "zero vulnerabilities"; say what was run and what remains unverified.
-- Do not count `not_run`/waived/agent-reviewed items as passed.
-
----
-
-## 10. Minimal implementation plan
-
-**Goal of the first release (Phase 1):** the next QAT release ships with a signed, offline-verifiable Release Evidence Bundle, and `CHANGELOG.md` is rendered from verified fragments; a PR cannot add a numeric/superlative claim without evidence. No formal methods are required for this phase.
-
-### Phase 0 — freeze the contract (1–2 days, no new tooling)
-
-1. Agree the schema names/URIs and the level definitions (this memo's Appendix A/B/C as starting drafts); decide `qat evidence` vs `qat verify` naming.
-2. Add `changes/README.md`, `verify/policy/verify.toml`, `verify/producers.toml`, `verify/keys/` placeholders, `schemas/` drafts.
-3. Pick the next release's fragments; write them for the changes already on `feat/aegis-omega`.
-4. Record baseline metrics: PR gate duration, CI minutes, current claims count, changelog build time.
-
-### Phase 1 — evidence-gated changelog + receipts (week 1)
-
-5. Implement `python/qat_evidence/` prototype:
-   - fragment parser/validator; claim assertion re-derivation (reuse `qat_bench.claims`); manifest/SHA256SUMS builder; changelog renderer; `verify` command; offline; tamper tests.
-   - Add `qat evidence create/verify` CLI later (Rust) once the Python contract is stable.
-6. Extend CI: a new `verify.yml` (or `ci.yml` jobs) emits receipts for existing checks:
-   - `rust.tests.full` (nextest + doctests), `conformance.differential` (existing conformance + wasm rebuild + headless smoke), `wargame.regression`, `supply.advisories`, `release.build`.
-   - Add `cargo-semver-checks` on changed crates; add `zizmor` + `actionlint`; add `cargo-deny`.
-   - In `release.yml`, add `actions/attest@v4` custom-predicate attestation of the release receipt; store bundle + REB under `docs/release-evidence/<version>/`.
-7. Sign: issue a dedicated CI Ed25519 key (protected env; two custodians); sign receipt/manifests; pin public key; document rotation. For keyless interop, also attest via GitHub OIDC.
-8. Gate: `changelog verify` required on PRs touching `CHANGELOG.md`/`changes/`; release job refuses tag unless `evidence verify` + `changelog verify` pass.
-9. Acceptance tests:
-   - fresh-clone offline verify passes;
-   - modifying one byte in receipt/raw evidence/manifest/changelog causes failure;
-   - numeric claim without receipt fails; superlative at L1 fails; stale/absent required producer fails;
-   - rendering is byte-identical on Windows and Linux;
-   - `check_public_tree.py` still passes; old changelog entries preserved.
-
-### Phase 2 — proof, properties, differential fuzzing (weeks 2–3)
-
-10. **Kani harnesses** (Ubuntu 24.04; pin 0.68.0; 0.69.0 nightly):
-    - `qat-scope`: arbitrary-input no-panic; target normalization idempotence; percent-decode fixed point/residual rejection; domain/case/Arabic normalization properties; engine default-deny + expiry/revocation dominance.
-    - `qat-brain`: `decide` totality/determinism; canonical JSON uniqueness for bounded values; decision preimage consistency.
-    - `qat-ledger`: `record_preimage` determinism; `encode_record_body`/`decode_record_body` round-trip for bounded bodies; Sijill verify rejects tampered hash/signature/head (selected fields).
-    - `qat-quorum`: `verify_quorum` threshold/duplicate/expiry/weight properties; arithmetic overflow-freedom.
-    - Verify each harness is non-vacuous; record bounds/timeouts.
-11. **proptest** suites for the same surfaces; check in regression files; run short on PR, long nightly.
-12. **Differential conformance**: add `scripts/verify_differential.py`; replay vectors + tamper corpus across CLI/wasm/JS; add proxy/brain decision parity on the wargame corpus; compare Windows/Linux normalization semantics.
-13. **cargo-fuzz** targets on Linux: `mcp_jsonrpc` (proxy parse/dispatch), `scope_target` (parse/normalize/match), `proof_bundle` (Sijill/wasm verify), `canonical_json`; short campaign nightly + corpus regression on PR; minimize crashes into corpus and convert each confirmed crash into a proptest/Kani regression.
-14. **cargo-mutants `--in-diff`** on `qat-scope`, `qat-brain`, `qat-ledger`, `qat-quorum`; establish a baseline mutation score for TCB crates; gate only on "no new MISSED in changed lines" (not an absolute score at first).
-15. **Affected-only PR lane**: `cargo metadata` + changed-path graph or nextest `rdeps()`; measure p50/p95 vs baseline; keep a full-suite Windows job on main/release.
-
-### Phase 3 — protocol models and release-grade evidence (weeks 4–6)
-
-16. **TLA+/Apalache** (or Alloy) models: quorum policy (thresholds/weights/duplicates/equivocation), escrow state machine (lock/check/release/revoke/expiry; proof-head binding; no release after revoke), ledger anchor/DAG invariants; run bounded checks nightly; write a `model_conformance.md` mapping each invariant to the Rust function/test/demo vector.
-17. **Verus** (optional): one invariant module — e.g., quorum threshold arithmetic or escrow state transitions — proven in a standalone crate, with shared constants checked by a test; only if it adds assurance over Kani + TLA+.
-18. **Miri** on the narrow self-contained unsafe code; **Loom/Shuttle** only if concurrency is added.
-19. **L2 independent reproduction**: run the release REB production on a second host/runner (e.g., maintainer Windows box + GitHub Ubuntu) and record a signed reproduction receipt; only then claim L2 for the specific claims.
-20. **SLSA VSA**: emit `https://slsa.dev/verification_summary/v1` with verified properties (build provenance present, tests/mutation/fuzz/differential results) and explicit `verifiedLevels` (do **not** claim a build level QAT cannot substantiate); publish alongside REB.
-21. Optional: **GitHub Agentic Workflows** for triage/changelog drafting/test writing with read-only defaults and safe outputs; log agent provenance as advisory; never as a required producer.
-
-**Effort estimate (planning):** Phase 0–1: ~1 engineer-week (plus review); Phase 2: ~2 engineer-weeks; Phase 3: ~2–3 engineer-weeks; ongoing: tool upgrades, flaky triage, corpus review. Agent assistance can accelerate harness/spec drafting and CI wiring, but a human must own specs, policy and release sign-off.
-
-**First-week "minimal slice" if only 5 days are available:** fragments + `changelog verify` + receipt for existing conformance/recorded run + `cargo-semver-checks` + `zizmor`/`actionlint` + custom attestation. That alone delivers the "changelog from verifiable evidence" headline and catches API/workflow regressions.
-
----
-
 ## 11. Risks, anti-patterns, and overclaim traps
 
 | Risk / trap | Why it happens | Mitigation |
@@ -1064,35 +924,9 @@ Rules: the **claim** level is the minimum level supported by its evidence, never
 
 ---
 
-## 12. Open decisions for the lead
-
-1. **Scope of the first release:** evidence-gated changelog only, or also Kani on `qat-scope`/`qat-ledger` in the same release? (Recommendation: changelog + receipts first; Kani as soon as the Linux job is green.)
-2. **Naming/UX:** `qat evidence` + `qat changelog` vs a single `qat verify`; Python prototype vs immediate Rust/wasm. (Recommendation: Python prototype for 1 week, then Rust + wasm for offline verification; keep command names stable.)
-3. **Signing model:** dedicated Ed25519 CI/release keys + GitHub keyless attestations, or keyless-first with native Sigstore bundle verification. (Recommendation: both; native Ed25519 for offline sovereignty, GitHub keyless for interop/transparency.)
-4. **Where committed evidence lives:** `docs/release-evidence/<version>/` (guard-compatible) vs `bench/release-evidence/`; how much raw evidence to commit vs attach to the GitHub release (size/retention). (Recommendation: commit manifests + receipts + summaries + small raw JSON; attach large logs/corpora as release assets with digests in manifest.)
-5. **Release claim register:** extend `claims/CLAIMS.json` with `scope: release` or keep separate `claims/release/CLAIMS.json`? (Recommendation: separate file with the same assertion engine to avoid confusing benchmark claims; render into `docs/CLAIMS.md`.)
-6. **Level policy:** confirm the L0–L4 definitions in §8.2 and require independent reproduction (L2) for any release-note superlative; confirm whether L3 supercedes the current "external entrants" wording for proofs.
-7. **Kani version:** pin 0.68.0 for blocking + 0.69.0 nightly evaluation (recommendation), or adopt 0.69.0 immediately (uses Rust 1.102 beta, 4 days old).
-8. **Protocol model first:** quorum or escrow. (Recommendation: escrow first — smaller state machine, direct release-gating relevance; then quorum.)
-9. **Mutation gate policy:** "no new MISSED on changed TCB lines" vs absolute score. (Recommendation: no new MISSED initially; publish the baseline.)
-10. **AI involvement policy:** which agents are allowed to write specs/harnesses, and who reviews; whether agent provenance is recorded in fragments. (Recommendation: record model/tool digest + human reviewer in the fragment; never as evidence.)
-11. **SLSA claims:** confirm QAT will say "GitHub artifact attestations (SLSA provenance predicate)" and not claim a build level until a dedicated generator/reproducible build is in place.
-12. **Crates.io Trusted Publishing / workflow lockfiles:** schedule adoption; they change release.yml permissions/structure.
-
----
-
 ## 13. Primary sources
 
 All links accessed **2026-12-26**. Release pages and APIs reflect the state on that date. Preprints are marked.
-
-### 13.1 QAT (local, branch `feat/aegis-omega`)
-
-- `Cargo.toml`, `claims/CLAIMS.json`, `claims/CHANGELOG.md`, `docs/CLAIMS.md`, `docs/BENCHMARKS.md`
-- `python/qat_bench/claims.py`, `python/qat_bench/{runner,harness,schema,suite}.py`
-- `.github/workflows/{ci,release,evidence,evidence-verify,bench-evidence,public-tree-guard}.yml`
-- `scripts/{check_public_tree,release_gate,merge-cyclonedx}.py`, `action.yml`
-- `crates/qat-cli/src/{evidence,receipt}.rs`; `crates/qat-scope/src/{target,engine,token,ttl}.rs`; `crates/qat-brain/src/lib.rs`; `crates/qat-ledger/src/{canonical,codec,sijill}.rs`; `crates/qat-quorum/src/lib.rs`
-- `standards/conformance/`, `bench/proofbench/receipts/`, `docs/{QAT_PROOF_SPEC,RELEASE,ROADMAP}.md`
 
 ### 13.2 Formal verification
 
@@ -1612,9 +1446,3 @@ max_minutes = 90
 **First mutation batch:** `qat-scope`, `qat-quorum`, `qat-ledger::canonical` and `codec`; in-diff on PRs; nightly full for those crates; publish baseline mutation score; gate on no-new-MISSED in changed lines.
 
 ---
-
-## Final note
-
-The decisive move is not a new verifier, a new proof assistant, or an AI agent. It is to make QAT's existing claim discipline *executable*: every release claim carries a receipt, every receipt re-derives, every changelog number cites a verified assertion, and every passing gate names the property, the bounds, the platform, and what was not checked. QAT is unusually well positioned to do this because it already believes the hard part — "a number is a claim only when the claim register carries it and a receipt exists". This memo proposes turning that sentence into the release process.
-
-*End of memo.*

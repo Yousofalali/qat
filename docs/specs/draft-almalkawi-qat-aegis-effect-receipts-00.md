@@ -1,11 +1,11 @@
 # QAT Aegis — Proof-of-Effect Receipts and Transaction Bundles
 
-**Status:** Personal draft — not an IETF submission · **Intended status:** Informational (never submitted) · **Author:** Yousof Almalkawi, STEADYWORK · **Date:** 2026-12-26 · **Version:** draft-00
-**Formats:** `qat-aegis.bundle/1`, `qat-aegis.receipt/1`, `qat-aegis.tree/1`, `qat-aegis.policy/1` · **Proof:** embeds `qat-sijill/1` · **Describes:** the uncommitted `qat-aegis` crate on branch `feat/aegis-omega` (workspace QAT v2.5.0, not in git history at the time of writing)
+**Status:** Personal draft — not an IETF submission · **Intended status:** Informational (not submitted) · **Author:** Yousof Almalkawi, STEADYWRK · **Date:** 2026-12-26 · **Version:** draft-00
+**Formats:** `qat-aegis.bundle/1`, `qat-aegis.receipt/1`, `qat-aegis.tree/1`, `qat-aegis.policy/1` · **Proof:** embeds `qat-sijill/1` · **Describes:** the `qat-aegis` crate as of 26 December 2026, first released in QAT v2.6.0
 **Conformance vectors:** [allowed bundle](../../examples/aegis-demo/allowed.aegis.json), [blocked bundle](../../examples/aegis-demo/blocked.aegis.json), [allowed proof](../../examples/aegis-demo/allowed.qat-proof), [blocked proof](../../examples/aegis-demo/blocked.qat-proof), [integration tests](../../crates/qat-aegis/tests/aegis_run.rs)
-**Companion specification:** [Sijill Proof Wire Format — `qat-sijill/1`](draft-almalkawi-qat-sijill-00.md) (also a personal draft, not an IETF submission)
+**Companion specification:** [Sijill Proof Wire Format — `qat-sijill/1`](draft-almalkawi-qat-sijill-00.md) (an individual Internet-Draft, on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-almalkawi-qat-sijill/) since 20 December 2026)
 
-> **Status and honesty notice.** This is a personal, public-review draft. It is **not an IETF submission**, not an Internet-Draft registered with the IETF Datatracker, not a product of the IETF or its SCITT Working Group, and not endorsed, adopted, or registered by any standards body. No IETF endorsement, IANA registration, SCITT conformance, NoA conformance, or security certification is claimed. The `qat-aegis` implementation was uncommitted and still changing while this draft was written; the source tree is authoritative if prose and code disagree. Read §12 before relying on any claim in this document.
+> **Status and honesty notice.** This is a personal, public-review draft. It is **not an IETF submission**, not an Internet-Draft registered with the IETF Datatracker, not a product of the IETF or its SCITT Working Group, and not endorsed, adopted, or registered by any standards body. No IETF endorsement, IANA registration, SCITT conformance, NoA conformance, or security certification is claimed. The `qat-aegis` implementation was still changing while this draft was written; the source tree is authoritative if prose and code disagree. Read §12 before relying on any claim in this document.
 
 > **Post-review errata (2026-12-27).** This draft-00 describes the initial implementation. After an internal adversarial review, the implementation changed and **the source tree and [`research/08-aegis-redteam-remediation.md`](../../research/08-aegis-redteam-remediation.md) supersede the following statements in this document**:
 > - The verifier now requires `confinement.enforced == true` for any valid proof; an unconfined dry run is recorded but does not verify. It also rejects a `failed` commit whose error says `rollback was incomplete`.
@@ -86,7 +86,7 @@ The following statements are **not** supported by this format, and a conforming 
 
 Aegis uses the existing QAT ledger and its portable proof format, `qat-sijill/1`, specified in [SIJILL]. The ledger is a single-signer, hash-chained append-only local log with Ed25519 per-record and per-bundle signatures and BLAKE3 content ids. Aegis adds an application payload: the effect receipt is embedded in a `skill_artifact` ledger node, the effects appear both in individual `patch` nodes and inside the transaction node, and a `skill_artifact` decision node summarises the verdict. The proof exported at the decision node is exactly a `qat-sijill/1` bundle. Verifying the proof is a necessary step of verifying an Aegis bundle, not a substitute for the effect checks in §8.
 
-Both this draft and [SIJILL] are personal drafts. Neither has IETF status. The Sijill draft is authoritative for the proof format; this draft is authoritative for Aegis-specific structures and for how they are bound into a proof. Where this draft and the code disagree, the code in `crates/qat-aegis/` and `crates/qat-ledger/` is authoritative. The crate is uncommitted at the time of writing; reviewers must check the revision they are reviewing.
+[SIJILL] is an individual Internet-Draft; this draft has not been submitted. Neither has been adopted or reviewed by the IETF. The Sijill draft is authoritative for the proof format; this draft is authoritative for Aegis-specific structures and for how they are bound into a proof. Where this draft and the code disagree, the code in `crates/qat-aegis/` and `crates/qat-ledger/` is authoritative. Reviewers must check the revision they are reviewing.
 
 ### 1.6 Conventions
 
@@ -983,7 +983,7 @@ A safe near-term artifact would be a clearly named projection (for example a fut
 
 ### 11.1 Implementation under test and environment
 
-These vectors describe the **reference implementation** in the `feat/aegis-omega` tree of QAT v2.5.0 on 2026-12-26: the uncommitted `crates/qat-aegis` crate (source listed in §15) and the existing `qat-ledger`/Sijill layer. The checked-in demo bundles in `examples/aegis-demo/` were produced by the `qat aegis demo` command with the demo policy (the built-in default policy with `capture_previews: true`) and actor `qat-demo` on a Windows host whose sandbox reported `backend: "windows-appcontainer-job"`, `enforced: true`. The receipts therefore contain Windows-specific confinement notes and a Windows command line; **offline verification of these files is platform-independent**. Their fixed timestamps, signatures and hashes make them vectors, not a live ledger.
+These vectors describe the **reference implementation** as of 26 December 2026: the `crates/qat-aegis` crate (source listed in §15) and the existing `qat-ledger`/Sijill layer. The checked-in demo bundles in `examples/aegis-demo/` were produced by the `qat aegis demo` command with the demo policy (the built-in default policy with `capture_previews: true`) and actor `qat-demo` on a Windows host whose sandbox reported `backend: "windows-appcontainer-job"`, `enforced: true`. The receipts therefore contain Windows-specific confinement notes and a Windows command line; **offline verification of these files is platform-independent**. Their fixed timestamps, signatures and hashes make them vectors, not a live ledger.
 
 Test run on the drafting host (2026-12-26):
 
@@ -1262,7 +1262,7 @@ This document requests **no IANA actions** and creates no registry. It does not 
 
 ## 14. What Would Be Needed for Real IETF Adoption
 
-This is a personal draft, not an IETF submission, and it is **not ready to be submitted as-is** in its current scope. The following is a concrete adoption bar; it is not a promise or a timeline. The natural venue is the IETF SCITT working group or a related security-area effort, because the problem is transparency and evidence for signed statements; a new working group is not obviously needed, and this document is not a WG document.
+This is a personal draft, not an IETF submission, and it is **not ready to be submitted as-is** in its current scope. The following is a concrete adoption bar; it is not a promise or a timeline. The venue is open; this document is not a working-group document.
 
 ### 14.1 Venue, process and independent implementations
 
@@ -1318,7 +1318,7 @@ This is a personal draft, not an IETF submission, and it is **not ready to be su
 - **[RFC8032]** Josefsson, S. and Liusvaara, I., "Edwards-Curve Digital Signature Algorithm (EdDSA)", RFC 8032, DOI 10.17487/RFC8032, January 2017.
 - **[FIPS180-4]** National Institute of Standards and Technology, "Secure Hash Standard (SHS)", FIPS PUB 180-4, August 2015. <https://csrc.nist.gov/pubs/fips/180-4/upd1/final>.
 - **[BLAKE3]** O'Connor, J., Aumasson, J.-P., Neves, S., and Wilcox-O'Hearn, Z., "BLAKE3: one function, fast everywhere", specification. <https://github.com/BLAKE3-team/BLAKE3-specs>.
-- **[SIJILL]** Almalkawi, Y., "Sijill Proof Wire Format — `qat-sijill/1`", personal draft draft-00, 2026-12-20 (not an IETF submission). [docs/specs/draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md). This document is normative for the embedded proof's fields, canonical preimages, BLAKE3/SHA-256/Ed25519 constructions and verification.
+- **[SIJILL]** Almalkawi, Y., "Sijill Proof Wire Format -- qat-sijill/1", Internet-Draft draft-almalkawi-qat-sijill-00, 20 December 2026. [docs/specs/draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md). This document is normative for the embedded proof's fields, canonical preimages, BLAKE3/SHA-256/Ed25519 constructions and verification.
 
 ### 15.2 Informative References
 
@@ -1350,7 +1350,7 @@ This is a personal draft, not an IETF submission, and it is **not ready to be su
 - Vectors: [examples/aegis-demo/](../../examples/aegis-demo/) — `allowed.aegis.json`, `allowed.qat-proof`, `blocked.aegis.json`, `blocked.qat-proof`.
 - Sijill specification and verification: [docs/specs/draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md); `crates/qat-ledger/src/{canonical.rs,sijill.rs,ledger.rs}` and `crates/qat-verify-wasm/`.
 - Research context: [research/01-frontier-cryptography-and-receipts.md](../../research/01-frontier-cryptography-and-receipts.md), [research/02-sandbox-replay-blackbox.md](../../research/02-sandbox-replay-blackbox.md).
-- Source-of-truth note: the `qat-aegis` files were uncommitted and still changing while this draft was written; line numbers are intentionally omitted from citations. Review the revision you are testing. The repository is <https://github.com/Yousofalali/qat>.
+- Source-of-truth note: the `qat-aegis` files were still changing while this draft was written; line numbers are intentionally omitted from citations. Review the revision you are testing. The repository is <https://github.com/Yousofalali/qat>.
 
 ## Acknowledgments
 
@@ -1359,7 +1359,7 @@ The author thanks the QAT research and engineering contributors whose 2026-12-26
 ## Author's Address
 
 Yousof Almalkawi
-STEADYWORK
+STEADYWRK
 Repository: <https://github.com/Yousofalali/qat>
 
 **End of draft-00. This is a personal draft — not an IETF submission.**

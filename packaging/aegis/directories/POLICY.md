@@ -37,7 +37,7 @@ draft artifact for the owner to review.
    deprecated, open one corrective PR/issue with the accurate information or
    ask the owner to remove the entry.
 10. **Record submissions.** Keep the submission table in the generated packet
-    (directory, date, URL, outcome) so the owner can avoid duplicate outreach
+    (directory, date, URL, outcome) so that nothing is submitted twice
     and report honestly on adoption.
 
 ## What the workflow does instead

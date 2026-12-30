@@ -35,7 +35,7 @@ Names on the left are the target draft concepts; names on the right are existing
 1. Experimental step implemented: `tools/qat-scitt/aegis_to_scitt.py` deterministically encodes the canonical Aegis receipt digest into an explicitly non-conformant unsigned COSE_Sign1-shaped hash envelope with deterministic CBOR, QAT-namespaced CWT claims, and an empty signature slot. A real issuer-key-signed COSE_Sign1 Signed Statement and a Transparency Service receipt remain unimplemented; do not label the unsigned output as conformant.
 2. Keep QAT's effect recomputation **outside** the transparency claim. A logged digest proves consistency and inclusion of a producer statement; it does not prove the file effect happened. Pair the logged receipt with the independently runnable verifier and pinned key.
 3. Publish negative vectors first: mutated effect root, wrong policy snapshot, wrong receipt digest, mismatched signer, stale/unmeasured confinement labels, no external anchor when required, wrong tree size/root in inclusion proof.
-4. Do not write a twentieth standalone evidence format. Reuse RFC 9942/9943/9995-shaped receipts and existing in-toto/OTel exports where they fit; contribute field mapping and verifier behavior to the SCITT community before IETF 128 (6 Mar 2027).
+4. Do not write another standalone evidence format. Reuse RFC 9942/9943/9995-shaped receipts and existing in-toto/OTel exports where they fit; contribute field mapping and verifier behavior to the SCITT community.
 
 ## 4. Current runnable artifacts
 

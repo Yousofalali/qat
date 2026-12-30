@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FFMPEG =
   process.env.FFMPEG ||
-  '<local path>';
+  'ffmpeg';
 const PLAYWRIGHT_MODULE =
   process.env.PLAYWRIGHT_MODULE ||
-  '<local path>';
+  'playwright-core';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((arg) => {

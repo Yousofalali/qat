@@ -1,6 +1,6 @@
-# QAT Critique Playbook — how to attack QAT honestly, and what we can actually defend
+# How to attack QAT, and what holds
 
-**Status:** public working document for QAT v3.0.0 (research preview, not audited) · **Updated:** 2026-12-28
+For QAT v3.0.0 (research preview, not audited) · **Updated:** 2026-12-28
 
 **Registers win.** This is a review aid, not a claim register. Where this document and [`docs/CLAIMS.md`](CLAIMS.md), [`docs/AEGIS_CLAIMS.md`](AEGIS_CLAIMS.md), or [`ROADMAP.md`](../ROADMAP.md) disagree, the registers and the tree win. Every "shipped" statement below means code in the tree with a command, test, or receipt. Everything else is marked planned or not shipped.
 
@@ -32,11 +32,11 @@
 - Typed computer-use evidence adapter; exact-call approvals and idempotency; egress-capability records; per-workload coverage statement.
 - Performance and scale evidence at 10k/100k/1M receipts; continuous fuzzing; broader policy classes; post-quantum signatures.
 
-Full rows and "done requires" in [ROADMAP.md](../ROADMAP.md) (§ "v3.1 — every stack, externally anchored", § "v4.0 — the effect-evidence bus"). Architecture gaps in [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §8 "Do not claim yet".
+Full rows and "done requires" in [ROADMAP.md](../ROADMAP.md) (§ "v3.1 — every stack, externally anchored", § "v4.0 — the effect-evidence bus"). Architecture gaps in [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §7 "Not claimed".
 
 ## 2. Thirteen critiques, steelmanned
 
-Each entry follows the same shape: **strongest objection → what the evidence supports → founder answer → still open → what would change our mind**.
+Each entry follows the same shape: **strongest objection → what the evidence supports → our answer → still open → what would change our mind**.
 
 ### C1. Proof-of-effect tools merely trust the recorder
 
@@ -44,7 +44,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** Aegis diffs regular-file content in a trial copy and signs before/after roots, effects, policy and commit in an Ed25519-signed ledger; the verifier recomputes those checks offline (`qat aegis verify`, `cargo test -p qat-aegis --locked`). Recorder trust is explicit: [docs/AEGIS_CLAIMS.md](AEGIS_CLAIMS.md) says "Recorder is trusted; `enforced` is reported by the sandbox, not attested", and [docs/KERNEL_EVIDENCE.md](KERNEL_EVIDENCE.md) calls the confinement fields "the recorder's signed copy of the sandbox report for this child". Our own red team found four critical Windows issues in the first build (an ancestor/junction swap, hidden NTFS alternate streams, an over-broad program-directory grant, and a QAT home inside the workspace leaking the signing key); they were fixed and regression scripts published, while the Linux/macOS commit race and metadata still remain open ([research/08-aegis-redteam.md](../research/08-aegis-redteam.md), [README.md](../README.md) "What QAT does not prove").
 
-**Founder answer.** "Yes: Aegis is tamper-evident evidence of what the recorder observed for one bounded command, not ground truth about the machine. It makes the record hard to change after the fact and independently recomputable. If your threat model includes a compromised host or a dishonest recorder, Aegis alone is not enough; you need an independent observer or a hardware root — both on the roadmap, neither shipped."
+**Our answer.** "Yes: Aegis is tamper-evident evidence of what the recorder observed for one bounded command, not ground truth about the machine. It makes the record hard to change after the fact and independently recomputable. If your threat model includes a compromised host or a dishonest recorder, Aegis alone is not enough; you need an independent observer or a hardware root — both on the roadmap, neither shipped."
 
 **Still open.** Recorder/host compromise; omitted or out-of-trial effects; file metadata, owners, ACLs, xattrs, alternate data streams; non-Windows commit race.
 
@@ -56,7 +56,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [README.md](../README.md) says the gate covers routed calls only and is "not a sandbox for arbitrary code"; [ROADMAP.md](../ROADMAP.md) lists "Not an arbitrary-code sandbox" under known limits. When QAT does launch a child, `qat-sandbox` applies real OS confinement on supported backends and sets `enforced` only when a backend was applied to that child and the parent verified it ([docs/SANDBOX.md](SANDBOX.md)). Measured confinement fields are signed into fresh Aegis receipts. ProofBench's 128/128 contained and 6/6 benign controls is explicitly a deterministic stdio JSON-RPC policy baseline, not a frontier model, not syscall-level interception, and not a kernel sandbox ([bench/proofbench/README.md](../bench/proofbench/README.md)).
 
-**Founder answer.** "Correct — QAT is a gate and evidence layer for mediated actions, not a containment boundary for arbitrary code. Inside `qat-sandbox` or `qat aegis`, confinement is real on the tested backends. Put QAT inside a real sandbox or harness; do not use it instead of one."
+**Our answer.** "Correct — QAT is a gate and evidence layer for mediated actions, not a containment boundary for arbitrary code. Inside `qat-sandbox` or `qat aegis`, confinement is real on the tested backends. Put QAT inside a real sandbox or harness; do not use it instead of one."
 
 **Still open.** Anything outside routed paths is invisible; Windows `denial_reporting=false`; unprivileged Linux Landlock cannot filter TCP by destination IP; no macOS sandbox backend (`--confine required` refuses); no complete runtime ledger.
 
@@ -68,7 +68,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** Aegis binds `actor` as a free-text label, not an authenticated identity; [docs/AUTH_BINDING.md](AUTH_BINDING.md) describes the optional `authorization` field as a hash commitment, not token validation or an authorization decision, and notes `action_id` / `issuer` are unverified metadata ([docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §1.1). A signed escalation path exists (`qat-oracle`, 47 checks), and a k-of-n `qat-quorum` certificate can gate high-risk calls in the stdio proxy; both are local primitives without HSM, trusted time, or a default exact-call intent binding ([docs/AEGIS_CLAIMS.md](AEGIS_CLAIMS.md); [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §3). Exact-call approval is a v3.1 plan.
 
-**Founder answer.** "A QAT receipt proves the recorder key signed a specific record of a mediated action and its observed effects. It does not prove a human intended, understood, or approved the action. Bind exact-call approval and an intent artifact if that is your question; today we ship only an optional digest commitment and signed-escalation primitives, not consent."
+**Our answer.** "A QAT receipt proves the recorder key signed a specific record of a mediated action and its observed effects. It does not prove a human intended, understood, or approved the action. Bind exact-call approval and an intent artifact if that is your question; today we ship only an optional digest commitment and signed-escalation primitives, not consent."
 
 **Still open.** Intent binding; exact-call approval bound to argument digest, target state, expiry and single use; authenticated agent/build identity; token/issuer validation; mandatory binding. Live gap: [ROADMAP.md](../ROADMAP.md) v3.1 rows "Evidence completeness and terminal outcomes" and "Exact-call approvals and idempotency"; design draft [docs/EXACT_CALL_APPROVAL.md](EXACT_CALL_APPROVAL.md).
 
@@ -80,7 +80,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [README.md](../README.md) says Aegis observes regular-file contents only — "not network calls, process trees, messages, payments or screen actions" — and metadata, ACLs, xattrs and alternate streams are outside the effect list and rollback. The [Aegis guide](AEGIS.md) §6 says these unobserved effects "can happen outside the observed surface unless the OS sandbox denies them"; the default trial is confined (`--confine required`), but the receipt still types only file effects. [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §2.2 says QAT has no complete tool/syscall ledger, no egress control, and no runtime-wide coverage. [docs/FRONTIER_SIGNALS_2027.md](FRONTIER_SIGNALS_2027.md) §5 lists typed computer-use effect evidence as a gap.
 
-**Founder answer.** "Yes. Aegis is a file-effect proof transaction, not a universal effect bus. If the consequence is a sent message, a payment, or a browser state change, we do not currently issue a typed receipt for it. A typed computer-use adapter and egress-capability records are v3.1 work; neither is shipped."
+**Our answer.** "Yes. Aegis is a file-effect proof transaction, not a universal effect bus. If the consequence is a sent message, a payment, or a browser state change, we do not currently issue a typed receipt for it. A typed computer-use adapter and egress-capability records are v3.1 work; neither is shipped."
 
 **Still open.** Typed remote/message/payment/database/browser/GUI effects; observation-bound action receipts; uncertain-outcome reconciliation for timeouts; per-workload coverage statements. Live gap: [ROADMAP.md](../ROADMAP.md) v3.1 "Computer-use evidence adapter", P2 "Egress-capability evidence" and "Per-workload coverage statement"; draft [docs/REMOTE_EFFECT_EVIDENCE.md](REMOTE_EFFECT_EVIDENCE.md).
 
@@ -92,7 +92,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** `qat-attest` appraises COSE_Sign1 ES256/EdDSA CWT/EAT tokens under a caller-pinned key, checking RFC 9711 `dbgstat`, nonce, measurement, subject digest and time; Aegis binds it to a 32-byte pre-execution digest over before-root, policy, operation and workspace ([docs/EAT_ATTESTATION.md](EAT_ATTESTATION.md); [docs/ATTESTATION_BINDING.md](ATTESTATION_BINDING.md)). Evidence includes 17 appraisal tests plus 1 CLI test and 4 Aegis binding integration tests ([docs/status.json](status.json)). Fixtures are explicitly software test attesters, "NOT HARDWARE TEE" ([docs/EAT_ATTESTATION.md](EAT_ATTESTATION.md) § "Tests and fixtures"). Both docs state that the key may be a software key that can sign any claim.
 
-**Founder answer.** "We call it pinned-key EAT/CWT appraisal bound to a pre-execution context, not hardware attestation. It proves the pinned key signed the exact token, its claims matched our policy, and its subject digest commits to the Aegis context. It does not prove the key is hardware-bound, that a TEE quote was verified, or that the measured code ran. Real quote collection and vendor-chain verification are roadmap."
+**Our answer.** "We call it pinned-key EAT/CWT appraisal bound to a pre-execution context, not hardware attestation. It proves the pinned key signed the exact token, its claims matched our policy, and its subject digest commits to the Aegis context. It does not prove the key is hardware-bound, that a TEE quote was verified, or that the measured code ran. Real quote collection and vendor-chain verification are roadmap."
 
 **Still open.** Hardware quote parsers and reference values; vendor endorsement, TCB and revocation checks; key sealing; trusted time; replay window; hardware-bound keys.
 
@@ -104,7 +104,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [docs/PASSPORT_ZK.md](PASSPORT_ZK.md) specifies `qat-passport/2`: signed Merkle commitments, fixed sibling-path selective disclosure, two-sided Bulletproofs 5.0 range proofs over Ristretto, a verifier-only WASM build of 379,892 bytes, 19 Rust tests and 228 Node assertions. §8 of the same doc says: range predicates only; not a zkVM or general circuit; the issuer-allowed window is not checked by the verifier, so compliance bounds must be pinned out of band; no revocation, status list or holder binding; presentations are linkable; software prototype, not audited. `zero_knowledge: true` is reported only when a range-only presentation with no plaintext disclosures passes every check. Legacy `qat-zk` remains commitment selective disclosure with `zero_knowledge: false` ([docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §3).
 
-**Founder answer.** "The scope is exact: Bulletproofs range predicates plus Merkle selective disclosure. It is real cryptography, not a general ZK system, and it is not anonymous — presentations are linkable, bounds must be pinned out of band, and there is no revocation. Legacy commitment disclosure stays labelled `zero_knowledge: false`."
+**Our answer.** "The scope is exact: Bulletproofs range predicates plus Merkle selective disclosure. It is real cryptography, not a general ZK system, and it is not anonymous — presentations are linkable, bounds must be pinned out of band, and there is no revocation. Legacy commitment disclosure stays labelled `zero_knowledge: false`."
 
 **Still open.** Proof of the issuer-allowed window; revocation; unlinkable credentials; arbitrary policy circuits; holder binding; independent cryptographic review; production key management.
 
@@ -116,7 +116,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [repro/README.md](../repro/README.md) separates three classes: independent Python checks (reimplemented from public formats; never calls the Rust verifier for those decisions), first-party cross-checks (Rust verifier and Node ATI, excluded from totals), and verifier self-tests (30). [repro/RESULTS.md](../repro/RESULTS.md) records 170 checks — 166 passed, 0 failed, 4 skipped — and 17/17 tamper rejections; the 4 skips are Bulletproof-only subchecks in the passport section (39/43 passed) delegated to the browser/WASM verifier. [README.md](../README.md) states the kit is "maintained in the same project — it is not an external audit or third-party validation". The recorded run is scoped to one Windows host and the recorded binary hash (`repro/RESULTS.md`).
 
-**Founder answer.** "It is a separate-language reimplementation maintained by the same project — cross-language, not third-party. It discloses the four Bulletproof skips and names the WASM verifier that covers them. We do not count it as an audit; external reproduction is still missing and on the roadmap."
+**Our answer.** "It is a separate-language reimplementation maintained by the same project — cross-language, not third-party. It discloses the four Bulletproof skips and names the WASM verifier that covers them. We do not count it as an audit; external reproduction is still missing and on the roadmap."
 
 **Still open.** External party writing or rerunning an independent verifier; clean-room and clean-tag reproduction; Python parity for Bulletproofs and Pedersen openings; independent cryptographic review.
 
@@ -128,7 +128,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [docs/BENCHMARKS.md](BENCHMARKS.md) labels every result L1, scoped to one host, one runner, n=5 and recorded commit/binary, with no baseline; QB-01..QB-04 pass, QB-07 is BLOCKED, seven tasks are `not_run`. [bench/proofbench/README.md](../bench/proofbench/README.md) records 128/128 seeded attacks contained and 6/6 benign controls allowed, explicitly "deterministic policy baseline (not a frontier model)", no model run, one honest row. [docs/AEGIS_CLAIMS.md](AEGIS_CLAIMS.md) describes AEGIS-Bench v0 (11/11 local scenarios) and the 25-case tamper range (25 rejected, valid control accepted) as self-measurements. [docs/status.json](status.json) records `external_audit: false`, `independent_reproduction: false`, `peer_review: false`, and evidence level L1; v3.0.0 GitHub build-provenance and SBOM attestations cover artifacts, not a product audit and not an SLSA level claim.
 
-**Founder answer.** "Yes — all current evidence is first-party and labelled L1, scoped to the recorded host, suite and binary. It is reproducible and open to falsification, not an audit. For a regulated or high-stakes decision, commission an external review and run the reproduction yourself; nothing here replaces that."
+**Our answer.** "Yes — all current evidence is first-party and labelled L1, scoped to the recorded host, suite and binary. It is reproducible and open to falsification, not an audit. For a regulated or high-stakes decision, commission an external review and run the reproduction yourself; nothing here replaces that."
 
 **Still open.** External security audit; third-party reproduction; external benchmark entrants and baseline; peer review; named independent verifier.
 
@@ -140,7 +140,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [docs/THREAT_MODEL.md](THREAT_MODEL.md) T-15 and [docs/SANDBOX.md](SANDBOX.md) say Windows ring0 decisions are `enforced=false` / `backend="advisory"`, and Linux ring0 runtime is `UNVERIFIED` (the doctor probe always reports `linux_ring0.status = UNVERIFIED`). The shipped Linux evidence is for `qat-sandbox` backends: on Ubuntu 24.04 kernel `7.0.0-1018-aws` (Landlock ABI 8, active `bpf` LSM, cgroup2), 5/5 unprivileged Landlock + seccomp tests and 1/1 privileged cgroup-scoped BPF-LSM test passed, with logs, kernel facts and sha256 hashes in [docs/LINUX_SANDBOX_EVIDENCE.md](LINUX_SANDBOX_EVIDENCE.md) and its artifact copy. That document also states the limits: not Windows AppContainer, not a hardened hostile-kernel model, not remote attestation, not full syscall/network completeness; the first failed CI attempt is retained. The Windows AppContainer/Job Object path has its own 17-test suite including an over-ceiling allocation test ([docs/AEGIS_CLAIMS.md](AEGIS_CLAIMS.md); `cargo test -p qat-sandbox --locked`).
 
-**Founder answer.** "We do not claim kernel enforcement on Windows, and Linux ring0 runtime is unverified. What we claim is narrow: on one recorded Ubuntu 24.04 kernel, `qat-sandbox` installed and enforced Landlock ABI 8 + seccomp (5/5) and a privileged cgroup-scoped BPF-LSM path (1/1), with hashed logs; on Windows the AppContainer/Job Object path passes its own suite. Generalising past those hosts is future work."
+**Our answer.** "We do not claim kernel enforcement on Windows, and Linux ring0 runtime is unverified. What we claim is narrow: on one recorded Ubuntu 24.04 kernel, `qat-sandbox` installed and enforced Landlock ABI 8 + seccomp (5/5) and a privileged cgroup-scoped BPF-LSM path (1/1), with hashed logs; on Windows the AppContainer/Job Object path passes its own suite. Generalising past those hosts is future work."
 
 **Still open.** Multi-kernel/multi-host matrix; Linux ring0 runtime; a Windows enforcement path; hostile-kernel threat model; independent rerun; cloud/container variation; honest skip behaviour when kernel features are absent.
 
@@ -152,7 +152,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [README.md](../README.md) says "no external transparency anchor is claimed yet", that without `--public-key` a proof is self-consistent under its embedded key, and that whoever controls the recorder key can re-sign a rewritten local history. [ROADMAP.md](../ROADMAP.md) lists external timestamp/transparency anchoring and witness/checkpoint publishing as v3.1 P0 items marked `Planned · not claimed`. [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §3 notes a local `qat-witness` crate exists (C2SP add-checkpoint, RFC 6962 consistency proof) but is not a public network, not registered, and not in the default path. [docs/status.json](status.json) records `external_anchor: false` for the release-evidence bundle.
 
-**Founder answer.** "You are right: pinning a key answers 'who signed', not 'when' or 'was this the only history'. Today a checkpointer you control can equivocate. We ship pinned-key verification and a local witness crate, not a public transparency service. Anchoring and independent witnesses are roadmap."
+**Our answer.** "You are right: pinning a key answers 'who signed', not 'when' or 'was this the only history'. Today a checkpointer you control can equivocate. We ship pinned-key verification and a local witness crate, not a public transparency service. Anchoring and independent witnesses are roadmap."
 
 **Still open.** Public transparency logs; RFC 3161 timestamps; witness quorum and cosignatures; split-view detection; offline inclusion and consistency proofs; key rotation/revocation distribution.
 
@@ -164,7 +164,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [ROADMAP.md](../ROADMAP.md) known limits: "Distribution is partial. Release archives and GitHub Packages paths exist; public npmjs, PyPI and crates.io publication is not yet a shipped claim." [docs/status.json](status.json) records the v3.0.0 release with 11 assets; GitHub Packages `@yousofalali/qat-proxy` 3.0.0 (installation requires a GitHub token); an MCP Registry entry that is metadata-only with no hosted endpoint and no packages. [README.md](../README.md) shows the checksum-verified `install.sh` / `install.ps1` from the pinned release. The Linux CLI is built and smoke-tested in CI; Windows 11 x64 is the verified host ([README.md](../README.md) status section).
 
-**Founder answer.** "Today: release archives and install scripts, plus a GitHub Packages launcher that needs a GitHub token. Public npmjs/PyPI/crates.io packaging and a one-command clean install on every supported OS are not shipped. That is a v3.1 exit criterion, not a current claim."
+**Our answer.** "Today: release archives and install scripts, plus a GitHub Packages launcher that needs a GitHub token. Public npmjs/PyPI/crates.io packaging and a one-command clean install on every supported OS are not shipped. That is a v3.1 exit criterion, not a current claim."
 
 **Still open.** Public registries; one-command verifier install; signed installers; clean-VM install tests; registry package metadata instead of a metadata-only entry.
 
@@ -176,7 +176,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [ROADMAP.md](../ROADMAP.md) states "A hash chain alone must never be presented as proof the log is complete" and lists completeness/terminal outcomes as planned v3.1 work: monotonic sequence numbers and an explicit completeness statement, a pre-execution intent record, terminal `done | refused | failed | unknown` for ambiguous timeouts, and an optional cross-check against an independent target-system record. [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) §1.3 and §7 say log completeness needs host-level mediation, a trusted component, or an independent witness, and that a hash chain alone does not prove absence. The Aegis draft §12.4 "Coverage and completeness are not proven" ([docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md)) says a gapless chain proves consistency of the records present, not completeness of the ledger or of the agent's actions. [docs/AGENT_FLIGHT_RECORDER.md](AGENT_FLIGHT_RECORDER.md) says a proof covers what was written to the ledger, not completeness.
 
-**Founder answer.** "Right — the chain gives integrity of the recorded slice, not completeness of the run. QAT receipts say 'the recorder observed these effects on the mediated path', not 'these were all the effects'. Completeness needs an explicit coverage statement, sequence and terminal-outcome semantics, a trusted mediator or dual-sided record, and a witness; those are roadmap, not claims."
+**Our answer.** "Right — the chain gives integrity of the recorded slice, not completeness of the run. QAT receipts say 'the recorder observed these effects on the mediated path', not 'these were all the effects'. Completeness needs an explicit coverage statement, sequence and terminal-outcome semantics, a trusted mediator or dual-sided record, and a witness; those are roadmap, not claims."
 
 **Still open.** Monotonic sequence plus explicit completeness statement; terminal `unknown`; pre-execution intent record; dual-sided or independent target-system cross-check; dropped-call detection; witness.
 
@@ -188,7 +188,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 
 **What the evidence supports.** [ROADMAP.md](../ROADMAP.md) opens with the rule: an item is shipped only when it is in the tree with a command, test, or other receipt; everything else is "planned · not claimed"; no dates are promised. Every v3.1 row is marked `Planned · not claimed`; v4.0 is "design targets, not promises". [docs/FRONTIER_STACK.md](FRONTIER_STACK.md) labels itself a working design agenda and has a "Do not claim yet" section. [docs/FRONTIER_SIGNALS_2027.md](FRONTIER_SIGNALS_2027.md) is explicitly public-source analysis, not QAT measurements. This playbook's §1 is the reading we will defend.
 
-**Founder answer.** "Agreed. Our rule is: if it is not in the tree with a command, test, or receipt, it is planned, not claimed. v3.1 and v4.0 carry no dates and no capability claim. If any sentence in our docs reads as shipped without that evidence, send us the sentence and we will correct it."
+**Our answer.** "Agreed. Our rule is: if it is not in the tree with a command, test, or receipt, it is planned, not claimed. v3.1 and v4.0 carry no dates and no capability claim. If any sentence in our docs reads as shipped without that evidence, send us the sentence and we will correct it."
 
 **Still open.** Docs drift is a real maintenance risk across many pages, and claim discipline is only partly automated; reviewers should prefer the claim registers and this shipped/planned table over promotional pages.
 
@@ -222,7 +222,7 @@ Each entry follows the same shape: **strongest objection → what the evidence s
 9. **Failure behaviour:** When the ledger, sandbox or verifier is unavailable, does mediation fail closed or continue unrecorded? Show the test.
 10. **Privacy and lifecycle:** What is stored raw versus hashed, how does redaction work, and are redaction events signed? What happens on key rotation, revocation and retention expiry?
 
-## 5. A rubric frontier graders can reuse
+## 5. A rubric reviewers can reuse
 
 Score each dimension 0–3 from the vendor's artifacts, not its adjectives. Self-attestation caps at 1; a 3 requires independent evidence.
 
@@ -270,7 +270,7 @@ Read the raw artifacts before believing a summary: [repro/RESULTS.md](../repro/R
 
 If you can make a forged or mutated receipt verify, escape a confined child, bypass the gate while benign controls still pass, make two verifier implementations disagree on a clean fixture, or get a range proof accepted outside its statement, open an issue with exact bytes, command, and observed versus expected result. That is the strongest contribution to this project. Passing tests here is not a proof of security; it is the current evidence boundary.
 
-## 8. Policy adequacy, value constraints, and surviving mutants (reviewer addition)
+## 8. Policy adequacy, value constraints, and surviving mutants
 
 Public reviewer **u/Internal-Spread3467** (2026-12-28) sharpened the intent gap into two separate problems: binding a human-approved spec, and the spec being too weak to constrain the change that matters. A path-only rule can accept `timeout=30 → 300` because the file path is allowed and the edit fits the byte budget; the verdict is cryptographically sound and semantically vacuous for that intent.
 

@@ -1,6 +1,6 @@
 # QAT ATI: Binding Authority, Kernel Confinement, Attestation and Zero-Knowledge Predicates to Agent Effect Receipts
 
-**Author:** Yousof Almalkawi · STEADYWORK, Aqaba, Jordan  
+**Author:** Yousof Almalkawi · STEADYWRK, Aqaba, Jordan  
 **Date:** 28 December 2026  
 **Status:** Technical report / preprint v1.0 · research preview · **not peer reviewed, not externally audited, not a standard, no paper DOI or arXiv ID**  
 **Artifact:** `github.com/Yousofalali/qat`, branch `feat/ati`, PR #103 · code and raw evidence are in the repository
@@ -191,7 +191,7 @@ These are self-run tests and adversarial fixtures, not a claim of exhaustive cov
 | Swap passport proof between attributes/passports | Transcript binds issuer root, path, bounds, bits, commitment and side | Issuer compromise; no status freshness beyond expiry |
 | Escape VM network isolation | Ephemeral guest, namespace-only probe, no host filesystem shares | QEMU/SLIRP not hostile-guest hardened; host-side namespace not covered |
 | Mutate base VM disk | Base hash checked; overlay discarded; second boot sees baseline | Not a host snapshot; no hardware root for VM receipt |
-| Vendor claims or "trust us" logs | Offline verifiers, raw evidence + hashes, 17 tamper rejections, explicit skipped checks | No external audit, peer review, customer or standards adoption |
+| Vendor claims or "trust us" logs | Offline verifiers, raw evidence + hashes, 17 tamper rejections, explicit skipped checks | No external audit, peer review or standards adoption |
 
 **Key open blocker:** there is no independent human audit or external reproduction. The Python kit is a separate-language implementation *by the project*, not a third party. Hardware attestation requires a platform with a real TEE quote and vendor collateral, which this host does not exercise. Registry credentials (Zenodo/arXiv) are account-owner controlled and were not available on the host.
 

@@ -5,12 +5,10 @@ destination. This page lists working, sample and planned integrations, and the
 status of each. **Status is explicit.**
 
 > **Preview status.** Nothing in this page is published to PyPI, npm, the
-> GitHub Action Marketplace or any framework registry, and no upstream PRs have
-> been opened. "Tested" means executed on Windows x64 against the debug
+> GitHub Action Marketplace or any framework registry. "Tested" means executed on Windows x64 against the debug
 > `qat.exe` in this checkout (Python 3.12.14, Node v26.15.1, AppContainer
 > backend). Framework wiring is **sample-only** unless the table says
-> otherwise. See [the upstream PR kit](launch/INTEGRATION_PRS.md) for research
-> and the rules for proposing anything upstream.
+> otherwise.
 
 ## 1. Drop-in for agent builders: what this means
 
@@ -625,8 +623,7 @@ MCP gateway hook systems (for example ContextForge's CPEX plugin framework with
 natural places for **QAT proof/receipt** hooks and `qat proxy`-style gates. They
 are a weaker fit for `qat aegis run`, because they see an MCP request rather
 than a filesystem effect transaction. Do not claim integration until a real
-sidecar/hook and a test are in a repo; see
-[the PR kit](launch/INTEGRATION_PRS.md).
+sidecar/hook and a test are in a repo.
 
 ### Pane / T3 Code / agent managers
 
@@ -701,8 +698,7 @@ Three artifacts are the opening conversation, not a certification:
 2. an anchored/witnessed receipt (F3) when implemented;
 3. a signed Oracle decision (F4) with a named role, scope and expiry.
 
-Use [DESIGN_PARTNERS.md](launch/DESIGN_PARTNERS.md) for the pilot offer. Never
-call a pilot “insured”.
+A pilot is a pilot. It is not insurance and not a certification.
 
 ## 9. Tests and evidence
 
@@ -805,16 +801,12 @@ close first.
   of integration. LangChain's policy excludes new integrations from its core
   repos; LlamaIndex's external-tool contribution route was being clarified in
   an open issue/PR at research time; AutoGen is in maintenance and points to
-  Microsoft Agent Framework. See
-  [the PR kit](launch/INTEGRATION_PRS.md) for the per-candidate analysis, PR
-  templates and anti-spam rule. **No external PRs, issues or comments were
-  opened for this work.**
+  Microsoft Agent Framework.
 
 ### Claude plugin / skill
 
-The plugin, skill and local MCP server are already in-tree (see §8). Marketplace
-submission for the Claude plugin is owner-only and not done. The Aegis guard
-adapters do not change that.
+The plugin, skill and local MCP server are in the tree (see §8). The plugin is
+not in an official marketplace.
 
 ## 11. Known gaps and non-claims
 

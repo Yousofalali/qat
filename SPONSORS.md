@@ -6,9 +6,9 @@ Sponsorship pays for the unglamorous work that makes evidence trustworthy: **ind
 
 > **Sponsorship never buys a claim.** No tier can change QAT Bench results, the claim register, the threat model, a roadmap verdict or a security disclosure. No sponsor endorsement is implied without written consent. Client and partner names are never published without permission.
 
-**Current status (v3.0.0, 2026-12-28):** no sponsors or partners are active. This page describes what we are seeking and what funding would accomplish. It is not a claim of backing, revenue or commitments.
+This page says what funding would pay for and what it would produce.
 
-## What we are raising for — v3.1 unblockers
+## What funding pays for
 
 | Priority | What it funds | Why it matters now | Public evidence it would produce |
 |---|---|---|---|
@@ -33,12 +33,10 @@ Sponsorship pays for the unglamorous work that makes evidence trustworthy: **ind
 
 **How to talk to us:** [hello@steadywrk.app](mailto:hello@steadywrk.app) — subject `QAT sponsorship` · [steadywrk.app/contact](https://steadywrk.app/contact?subject=QAT%20sponsorship)
 
-GitHub's **Sponsor** button uses the custom link in [`.github/FUNDING.yml`](.github/FUNDING.yml). GitHub Sponsors is not enabled on the account yet; the contact link is the current path.
-
 ## What sponsorship does not mean
 
 - It does **not** imply endorsement, certification or "audited by" — even at the top tier.
-- It does **not** give access to another customer's evidence, proof or keys.
+- It does **not** give access to anybody else's evidence, proof or keys.
 - It does **not** buy priority in a security disclosure.
 - It does **not** buy paid placement, citation influence, benchmark results or roadmap control — no vendor veto.
 - It does **not** fund offensive capability, exploit defaults or bypass playbooks.

@@ -1,7 +1,27 @@
 [
   {
-    "html": "<local path>",
-    "pdf": "<local path>",
+    "html": "docs/papers/qat-ati-2027.html",
+    "pdf": "docs/papers/qat-ati-2027.pdf",
     "short": "ATI 2027 technical report"
+  },
+  {
+    "html": "docs/papers/qat-flight-recorder-2026.html",
+    "pdf": "docs/papers/qat-flight-recorder-2026.pdf",
+    "short": "Flight Recorder paper"
+  },
+  {
+    "html": "docs/papers/qat-aegis-whitepaper.html",
+    "pdf": "docs/papers/qat-aegis-whitepaper.pdf",
+    "short": "Aegis white paper"
+  },
+  {
+    "html": "docs/papers/draft-almalkawi-qat-sijill-01.html",
+    "pdf": "docs/papers/draft-almalkawi-qat-sijill-01.pdf",
+    "short": "Sijill draft-01"
+  },
+  {
+    "html": "docs/papers/qat-wag-passport-challenge.html",
+    "pdf": "docs/papers/qat-wag-passport-challenge.pdf",
+    "short": "WAG + Passport challenge"
   }
 ]

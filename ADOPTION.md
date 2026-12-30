@@ -55,7 +55,6 @@ QAT is meant to be the **evidence plane**, not a replacement for your policy eng
 
 - Start with [SPONSORS.md](SPONSORS.md) and [docs/FRONTIER_SIGNALS_2027.md](docs/FRONTIER_SIGNALS_2027.md).
 - A serious pilot is scoped, time-boxed and evidence-first: one mediated workflow, one concrete dispute or audit question, one receipt format, one offline verification run by someone who does not trust the operator.
-- We do not claim a customer, revenue, certification, insurance partnership or audit until it exists.
 
 ## 3. Two-week pilot shape
 
@@ -71,8 +70,7 @@ QAT is meant to be the **evidence plane**, not a replacement for your policy eng
 
 - No "audited", "certified", "production-ready" or lab-endorsement language is for sale or implied.
 - No sponsor can buy a ProofBench row, a claim, a benchmark result or a security disclosure decision.
-- No fake stars, bots, paid engagement or astroturfing. Growth comes from useful evidence and integrations.
-- No customer logo is listed without written permission.
+- No name or logo is listed without written permission.
 
 ## 5. Current distribution status (2026-12-28)
 

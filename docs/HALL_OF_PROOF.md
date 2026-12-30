@@ -2,8 +2,6 @@
 
 **Credit for merged adversarial tests and blocked bypasses.**
 
-This board is empty until the first qualifying contribution is merged. No placeholder names.
-
 The [Hall of Fame](HALL_OF_FAME.md) thanks every accepted contribution. The Hall of Proof is the red-team slice: a test that shows a bypass is blocked, a tamper is rejected, or a regression cannot return.
 
 ## How to earn a row
@@ -22,15 +20,3 @@ Qualifying work:
 - a wargame family or case that previously escaped and now fails closed
 
 Not listed: an unmerged draft, a live exploit write-up, a finding against a third party, or a test with real credentials.
-
-## Honourees
-
-_No Hall of Proof entries yet._
-
-| Contributor | Vector | Proof |
-|---|---|---|
-| — | — | — |
-
-Opt out in the PR if you do not want a public listing.
-
-See also: [CONTRIBUTING.md](../CONTRIBUTING.md) · [SECURITY.md](../SECURITY.md) · [CONTRIBUTORS.md](../CONTRIBUTORS.md)

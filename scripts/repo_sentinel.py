@@ -75,8 +75,12 @@ def main() -> int:
         "ADOPTION.md",
         "SPONSORS.md",
         "docs/FRONTIER_SIGNALS_2027.md",
-        "docs/COMMAND_RECONCILIATION.md",
-        "docs/launch/ATI_V3_LAUNCH.md",
+        "docs/WHY_QAT.md",
+        "docs/WAG_PASSPORT_CHALLENGE.md",
+        "docs/ENTERPRISE.md",
+        "docs/PUBLISHING.md",
+        "docs/specs/README.md",
+        "AGENTS.md",
     ]
     link_re = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
     for rel in front_docs:

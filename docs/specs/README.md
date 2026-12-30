@@ -1,17 +1,16 @@
 # QAT Specifications
 
-This directory holds QATT-native wire specifications.
+The wire formats QAT writes and checks, as texts a second implementation can be built from.
 
-## Drafts
+| Text | What it specifies | State |
+|---|---|---|
+| [draft-almalkawi-qat-sijill-00](draft-almalkawi-qat-sijill-00.md) ([plain text](draft-almalkawi-qat-sijill-00.txt)) | The `.qat-proof` bundle, `qat-sijill/1`: canonical JSON, content ids, signatures, hash chain, offline verification | Submitted on 20 December 2026 and [on the IETF Datatracker](https://datatracker.ietf.org/doc/draft-almalkawi-qat-sijill/) as an individual Internet-Draft. It expires on 23 June 2027 |
+| [draft-almalkawi-qat-sijill-01](draft-almalkawi-qat-sijill-01.md) ([plain text](draft-almalkawi-qat-sijill-01.txt), [changes](sijill-01-changes.md)) | The same format, unchanged, plus proposed post-quantum suites, a binding to call-time authorization and retention claims. The proposals are not implemented | Working revision, dated 27 December 2026. In this repository only; not submitted yet |
+| [draft-almalkawi-qat-aegis-effect-receipts-00](draft-almalkawi-qat-aegis-effect-receipts-00.md) ([plain text](draft-almalkawi-qat-aegis-effect-receipts-00.txt)) | Aegis receipts and bundles: trial, observed effects, policy verdict, commit or rollback, and the 14 checks of the verifier | Working draft, dated 26 December 2026. In this repository only; not submitted |
 
-- [draft-almalkawi-qat-sijill-00.md](draft-almalkawi-qat-sijill-00.md) — **Draft — not an IETF submission**: formal wire specification for the `.qat-proof` bundle format `qat-sijill/1` (Sijill v1). Author: Yousof Almalkawi, STEADYWORK. Date: 2026-12-20. Version: draft-00.
-- [draft-almalkawi-qat-aegis-effect-receipts-00.md](draft-almalkawi-qat-aegis-effect-receipts-00.md) — **Personal draft — not an IETF submission**: wire format and verification specification for QAT Aegis proof-of-effect receipts and transaction bundles (`qat-aegis.bundle/1`, `qat-aegis.receipt/1`), built on the `qat-sijill/1` proof. Covers the trial → observed effects → policy verdict → optional commit/rollback model, canonicalization and hash domains, Sijill ledger binding, the 14-check verifier, confinement and privacy limits, SCITT/NoA/AP2/x402 comparison, conformance vectors, and what would be needed for real IETF adoption. Author: Yousof Almalkawi, STEADYWORK. Date: 2026-12-26. Version: draft-00. Describes the uncommitted `qat-aegis` crate on `feat/aegis-omega`. **Status update:** the tree now also implements an **optional preview hash-only authorization binding** (`authorization` object, schema `qat-aegis.authorization-binding/1`, adding a 15th `authorization-binding` check when present; see [AUTH_BINDING.md](../AUTH_BINDING.md)). Draft-00 still describes the unbound 14-check format and has not been updated for that preview. A plain-text rendition is at [draft-almalkawi-qat-aegis-effect-receipts-00.txt](draft-almalkawi-qat-aegis-effect-receipts-00.txt).
+**Version 00 is kept as it was submitted.** Its text, including the author's affiliation as it was spelled then, is not edited here. The name used today is STEADYWRK. The plain-text copy differs from the archived one in a single line, the contact address.
 
-All documents in this directory are drafts. They are not IETF submissions and create no standards-process, IANA, or registration obligation.
-
-## Standards route (list feedback, 2026-12-21)
-
-Jon Geater (SCITT list) advised that the Sijill proof format is **not SCITT work** and that the SCITT list is the wrong venue; the idea was not rejected, but it needs a different route. For new security-related work without a home, the IETF front door is **SECDISPATCH** (or DISPATCH): subscribe, post a short human-authored message describing the problem, who would implement it, related work (COSE, transparency logs, RFC 3161, etc.) and a link to the draft; then ask the chairs for an IETF 128 slot. For an Informational format that does not need IETF consensus, the **Independent Submissions Stream** is an alternative (<https://www.rfc-editor.org/about/independent/>). The SCITT list has been flooded by bot-like/off-topic mail; do not run automated subscription or posting bots against IETF lists. **No IETF submission has been made; this repository does not claim SCITT conformance or endorsement.**
+An Internet-Draft is a working document. None of these texts is an IETF standard, none has been adopted by a working group, and none asks for an IANA registration. The Aegis draft describes the receipt without the optional authorization binding that came later ([AUTH_BINDING.md](../AUTH_BINDING.md)); with that binding the verifier runs a fifteenth check.
 
 ## Conformance vectors
 

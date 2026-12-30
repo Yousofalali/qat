@@ -1,8 +1,8 @@
-# Frontier signals 2027 — what Anthropic, OpenAI and NVIDIA are converging on, and where QAT must go next
+# Frontier signals 2027 — what Anthropic, OpenAI and NVIDIA are converging on
 
-**Snapshot:** 2026-12-28 · **Author:** QAT / STEADYWRK · **Status:** independent public-source analysis. Not affiliated with, endorsed by, or speaking for Anthropic, OpenAI or NVIDIA. We cite their public work; we do not claim their attention, partnership or validation.
+**Snapshot:** 2026-12-28 · **Status:** independent public-source analysis. Not affiliated with, endorsed by, or speaking for Anthropic, OpenAI or NVIDIA.
 
-This memo reads recent public work from the three labs most likely to shape how agents are contained, governed and attested. It extracts the technical direction, names the missing layer QAT can own, and lists the gaps that still separate QAT from that standard. Links go to the primary sources where available. Two OpenAI pages returned HTTP 403 to our fetcher; they are cited from their public descriptions and are marked accordingly.
+This note reads recent public work from three labs on how agents are contained, governed and attested. It draws out the technical direction and lists the gaps that QAT still has against it. Links go to the primary sources where available. Two OpenAI pages returned HTTP 403 to our fetcher; they are cited from their public descriptions and are marked accordingly.
 
 ---
 
@@ -10,7 +10,7 @@ This memo reads recent public work from the three labs most likely to shape how 
 
 **The frontier labs are moving from "make the model behave" to "make the harness enforce the boundary and show evidence of the outcome" — and none of them has made the evidence layer portable, offline-recomputable and independent of the operator at the level QAT is attempting.**
 
-That is the opening. It is not a victory lap. It defines what QAT must ship to matter to these ecosystems.
+That is the gap QAT works on.
 
 ---
 
@@ -91,13 +91,13 @@ NOCA reports 90.8% mean partial credit on OSWorld 1.0 (360 tasks), 44.4% full / 
 | [NovaFabric: Tamper-Evident, Replayable Evidence for Autonomous AI Agent Runs](https://arxiv.org/abs/2609.12582) (v2) | 2026-12-10 | Portable Run Capsule with DSSE signature, RFC 3161 timestamp, Merkle log, redaction attestation; verified via stock tools (specified, not evaluated); reports 8/8 tamper detection in v0.106.1; honestly publishes replay failures and withdrew an earlier unsupported replay claim | Closest academic peer on the evidence-format side. QAT should add DSSE/in-toto export and RFC 3161 anchoring. Their replay evidence is a reminder: *recomputing a receipt* and *re-executing an agent run* are different claims. |
 | [Proof-of-Guardrail in AI Agents and What (Not) to Trust from It](https://arxiv.org/abs/2603.05786) | ICML'26 AI4GOOD workshop | TEE-signed attestation that a response passed a specific open-source guardrail; also shows a malicious developer can still jailbreak the guardrail, so proof of execution is not proof of safety | Supports QAT's caution: signed execution evidence is not a safety verdict. Hardware attestation must cover guardrail code identity and configuration, not just "a TEE was present". |
 | [AIP: Agent Identity Protocol for Verifiable Delegation Across MCP and A2A](https://arxiv.org/abs/2603.24775) | 2026-03-25 | Invocation-Bound Capability Tokens (JWT compact mode / Biscuit chained mode), Python+Rust implementations, 600 attack attempts rejected, sub-millisecond compact verification | Complements QAT: AIP handles identity/delegation chains; QAT handles effect receipts. A digest of the AIP chain should be bindable into an Aegis receipt; no integrated claim exists today. |
-| [Agentic process evidence](https://arxiv.org/abs/2610.40071) | 2026-10-29 | Argues agent actions in the SDLC need process evidence; cites the July 2026 OpenAI–Hugging Face incident | Names the market QAT addresses; read it before writing the SDLC evidence adapter. |
+| [Agentic process evidence](https://arxiv.org/abs/2610.40071) | 2026-10-29 | Argues agent actions in the SDLC need process evidence; cites the July 2026 OpenAI–Hugging Face incident | Background for an SDLC evidence adapter. |
 
 ---
 
-## 4. The language QAT should own — and the language it must not borrow
+## 4. Words, and what each one means here
 
-"Rattling new language" is useful only if each phrase names a mechanism we can test. Proposed vocabulary, with claim boundaries:
+A new phrase is useful only if it names a mechanism that can be tested. These are the ones QAT uses, with their limits:
 
 | Phrase | Precise meaning in QAT | What it does not mean |
 |---|---|---|
@@ -110,7 +110,7 @@ NOCA reports 90.8% mean partial credit on OSWorld 1.0 (360 tasks), 44.4% full / 
 | **Recomputation parity** | Separate-language Python, Rust and WASM implementations maintained by the project reach the same verdict on the same vectors; the Python kit currently skips four Bulletproof-only checks that browser/WASM covers | Not agent replay; not third-party audit |
 | **Authorization binding** | Optional hash commitment to an external authorization artifact digest | Not token validation; WAG/DPoP/OIDC validation is future work |
 
-**What not to say:** "unhackable", "first", "only", "the OpenAI/Anthropic/NVIDIA standard", "TEE-attested", "quantum-safe", "fully ZK", "production ready", "audited", "endorsed by" or any implication that these labs have noticed or validated QAT. None of that is true yet, and it would destroy the credibility the evidence is meant to earn.
+None of these phrases means audited, endorsed, attested by hardware, quantum-safe or finished.
 
 ---
 
@@ -126,33 +126,12 @@ NOCA reports 90.8% mean partial credit on OSWorld 1.0 (360 tasks), 44.4% full / 
 | Post-quantum signatures | SealedRun already ships Ed25519 + ML-DSA-65 hybrid; QAT is Ed25519 only | Hybrid signature profile, versioned suite negotiation, test vectors |
 | Public distribution | Evidence nobody can install does not get evaluated | Publish npm/PyPI/crates/GitHub Packages; one-command clean install on Windows/Linux/macOS |
 | Scale and performance evidence | Reviews will ask overhead at realistic log sizes | Benchmarks at 10k/100k/1M receipts, proxy hot path, WASM verification; raw data and methodology published |
-| Independent verification and audit | The frontier labs' own work stresses independent evaluation and third-party verification; our Python kit is in-repo and first-party | Sponsoring an external verifier implementation and a named external review; publish findings |
+| Independent verification and audit | The frontier labs' own work stresses independent evaluation and third-party verification; our Python kit is in-repo and first-party | An external verifier implementation and a named external review, with published findings |
 | Interop and ecosystem | Labs will not adopt a parallel universe | in-toto predicate, EAT/CWT profile, SCITT receipt, OpenTelemetry GenAI span export, WAG/AIP bridges, existing MCP/Claude/Codex/OpenAI adapters |
 
 ---
 
-## 6. Engagement principles
-
-QAT is independent research, not a lab outreach campaign. The defensible way to engage with this work is technical:
-
-1. **Publish the report and raw evidence first** — v3.0.0 report, kernel logs, reproduction kit and fail-closed limits. Claims should be independently checkable before anyone is asked to trust them.
-2. **Cite primary work accurately** and state clearly that QAT is not affiliated with, endorsed by or speaking for Anthropic, OpenAI or NVIDIA.
-3. **Ship interoperability before asking for adoption.** A working WAG-aware binding, an in-toto predicate, an OpenTelemetry correlation or an evidence adapter for a computer-use harness is more useful than a promotional thread.
-4. **Invite falsification.** Ask reviewers to forge a receipt, break the gate or make verifier implementations disagree, with exact commands and published limits.
-5. **No implied endorsement, spam or fabricated traction.** Do not mass-post, @-mention researchers for attention or treat stars/clones as validation. Report only what is measured.
-
----
-
-## 7. One-turn priority list (what to do next, in order)
-
-1. **v3.0.0 is shipped** — release assets, tag, Pages, MCP Registry metadata and package manifests are live. Keep the notes and links verified.
-2. **Close remaining credibility blockers:** public npmjs/PyPI/crates distribution, external timestamp/transparency anchoring, hardware-quote attestation, and third-party reproduction invitation. GitHub build-provenance and SBOM attestations for v3.0.0 artifacts are shipped; no SLSA level is claimed.
-3. **Build the bridges that turn QAT into an evidence plane rather than a competing silo:** WAG-aware binding, in-toto predicate export, OpenTelemetry span correlation, typed computer-use evidence adapter.
-4. **Then** test the specific open question with real implementers and evaluators: can this receipt format be accepted by a containment, attestation or evaluation stack without trusting the operator?
-
----
-
-## 8. Sources
+## 6. Sources
 
 - Anthropic — [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude) (2026-05-25)
 - Anthropic — [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) (2026-12-03)

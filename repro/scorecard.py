@@ -295,7 +295,7 @@ def build_scorecard(results: dict[str, Any], results_path: Path) -> dict[str, An
             "The first-party ATI suite and Rust verifier cross-check are excluded from the project-run Python check totals.",
             "Fresh and checked-in ATI assertion counts are compared in first_party_ati.suite_comparison; any discrepancy is disclosed, not converted into a gain.",
             "Cargo test counts are parsed from recorded signed release evidence and were not re-run by this kit.",
-            "No speedup, throughput, latency, revenue, customer, audit, or production-readiness claim is made.",
+            "No speedup, throughput, latency, audit, or production-readiness claim is made.",
             "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier. These are same-project implementations, not third-party validation.",
         ],
     }

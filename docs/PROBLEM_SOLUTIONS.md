@@ -29,7 +29,7 @@ never edit a published one.
 | [Agent audit evidence](#3-what-do-i-hand-an-auditor-after-an-agent-run) | evidence-classed ledger → replay → Sijill proof → HTML dossier | `qat ledger append` · `qat replay --proof` · `qat dossier` | `.qat-proof`, `audit.html`, receipt |
 | [Offline verification](#4-can-someone-verify-the-proof-offline) | yes — Ed25519 + BLAKE3 + parent DAG, no server or account; pin the key | `qat proof verify <file> --public-key <hex>` | exit code + verification report, receipt |
 | ["Prove the agent stayed in scope"](#5-prove-the-agent-stayed-in-scope) | signed capability + mediated calls + signed decisions + pinned verify | `qat scope mint` · `qat proxy --scope-token` | `.qat-scope`, `.qat-proof`, session receipt |
-| [Cost of an audit](#6-what-does-an-audit-cost) | self-verification is free and local; paid engagements are quoted, "from $" only | `qat proof verify` · `qat dossier` | receipt, dossier, [offer ladder](enterprise.html#ladder) |
+| [Cost of an audit](#6-what-does-an-audit-cost) | self-verification is free and local | `qat proof verify` · `qat dossier` | receipt, dossier, [offer ladder](enterprise.html#ladder) |
 
 ---
 
@@ -277,12 +277,8 @@ audit?
 - **Producing your own evidence costs nothing beyond the tooling and your time**
   — the CLI, `qat proxy`, ledger, replay, dossier and conformance suite are in
   this repository. `qat dossier` renders the auditor-ready HTML locally.
-- **A paid hardening sprint is bespoke.** The only public cost marker is the
-  "from" entry band on the [offer ladder](enterprise.html#ladder) — MCP
-  Hardening Sprint from **$8k** (band $8–15k). [ENTERPRISE.md](ENTERPRISE.md)
-  states published list prices are not set: each engagement is quoted after a
-  short scoping conversation, and "from $" is an entry marker, **not a
-  quotation**. QAT itself has **no formal independent audit yet** ([FAQ](FAQ.md)).
+- **An audit is something else.** QAT has had no formal independent audit yet
+  ([FAQ](FAQ.md)). An evidence pack is material for an auditor, not an audit.
 
 **Command.**
 
@@ -293,16 +289,14 @@ qat dossier --proof .\scoped-session.qat-proof --out .\audit.html
 ```
 
 **Artefact.** A verification receipt and a self-contained `audit.html` you can
-re-check offline; for scope and price bands, the
-[offer ladder](enterprise.html#ladder) and [ENTERPRISE.md](ENTERPRISE.md). For
+re-check offline. For
 what has actually been measured, use the [claim register](CLAIMS.md) and
 [QAT Bench v0](../bench/qat-bench-v0/README.md).
 
-**Not claimed.** No fixed price list, no quotation, no audit/certification
-unless a dated deliverable exists; an evidence pack is not legal or compliance
+**Not claimed.** No audit and no certification. An evidence pack is not legal or compliance
 advice and does not by itself make anyone compliant. QAT's own testing is a
 self-assessment on one host — no independent security or cryptographic audit.
-See [ENTERPRISE.md](ENTERPRISE.md), [FAQ.md](FAQ.md) and
+See [FAQ.md](FAQ.md) and
 [OWASP_MAPPING.md](OWASP_MAPPING.md).
 
 ---

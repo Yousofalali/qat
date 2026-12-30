@@ -57,13 +57,14 @@ From the repository root (Node ≥ 22, built-in crypto, no dependencies, no netw
 
 ```powershell
 node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview
-node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --check-source
 node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --json
 node tools/evidence/bin/evidence.mjs render docs/release-evidence/aegis-preview
 ```
 
-Expected: exit 0, gate PASS, 7/7 checks and 6/6 claims; `--check-source` confirms the current source
-snapshot matches the recorded source-tree digest. `--require-anchored` PASSES because the signing key is pinned in `verify/keys/qat-release-2027.pub`.
+Expected: exit 0, gate PASS, 7/7 checks and 6/6 claims. The bundle was sealed for v2.7.0. With
+`--check-source` the tool also compares the working tree with the sealed source digest; that passes at the
+tag `v2.7.0` and reports a mismatch on later commits, because the source has moved on. The files in the
+bundle are sealed: an edit to any of them, even to a link, fails verification. `--require-anchored` PASSES because the signing key is pinned in `verify/keys/qat-release-2027.pub`.
 
 Verify the Aegis artifacts directly:
 

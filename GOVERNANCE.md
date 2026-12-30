@@ -1,6 +1,6 @@
 # Governance — QAT (قَطّ)
 
-**Status:** v1.0.0 · 2026-12-20 · Aqaba, Jordan.
+Aqaba, Jordan · 30 December 2026
 
 QAT is an open-source project founded and maintained by **[Yousof Almalkawi](https://steadywrk.app/yousof)** under **STEADYWRK**. This document says who decides what, how claims are governed, and what a contributor can expect.
 
@@ -16,13 +16,13 @@ QAT is an open-source project founded and maintained by **[Yousof Almalkawi](htt
 
 | Role | Who | Responsibility |
 |---|---|---|
-| **Maintainer (BDFL, for now)** | Yousof Almalkawi | Final call on roadmap, releases, claims and security; merge authority |
+| **Lead maintainer** | Yousof Almalkawi | Final call on roadmap, releases, claims and security; merge authority |
 | **Maintainers** (as added) | named in `MAINTAINERS.md` when created | Review, triage, release duties for their area |
 | **Contributors** | anyone | PRs, docs, benchmark fixtures, issues, translations |
 | **Security reporters** | anyone | private disclosure via `SECURITY.md`; never public issue for a 0-day |
 | **Sponsors** | see `SPONSORS.md` | funding only — no claim, no veto, no access to other users' data |
 
-Until a `MAINTAINERS.md` exists, the founder is the sole code owner. This is a small 1.0 project; governance will add maintainers as sustained contributors appear.
+The lead maintainer owns the code. Maintainers for an area are added from among the people who keep contributing to it.
 
 **How to become a maintainer:** sustained contribution over time (merged PRs, helpful reviews, docs, benchmark fixtures), then an invitation from the maintainer. There is no application form and **no sponsorship shortcut**: funding buys no maintainer seat, no roadmap control, and no claim influence.
 
@@ -45,7 +45,7 @@ Until a `MAINTAINERS.md` exists, the founder is the sole code owner. This is a s
 ## 5. Release process
 
 Tag `vX.Y.Z` → CI green (`cargo check/test --workspace`, `pytest`, `flutter analyze`, `flutter build windows --release`, `cargo audit`) → `SHA256SUMS` + artefacts + provenance/SBOM → GitHub Release → update `CHANGELOG.md` + `llms.txt` + `CITATION.cff`.
-A release candidate stays private until the public release gates are green: `cargo check/test --workspace`, `pytest`, `flutter analyze`, `flutter test`, `flutter build windows --release`, `qat_bench verify`, `claims check`, final smoke, secret scan, and a provenance/licence check. Windows is verified; Linux/Ring-0 stays `UNVERIFIED` until a Linux host runs the eBPF tests.
+A release goes out when these gates are green: `cargo check/test --workspace`, `pytest`, `flutter analyze`, `flutter test`, `flutter build windows --release`, `qat_bench verify`, `claims check`, final smoke, secret scan, and a provenance/licence check. Windows is verified; Linux/Ring-0 stays `UNVERIFIED` until a Linux host runs the eBPF tests.
 
 ## 6. Brand & licence
 

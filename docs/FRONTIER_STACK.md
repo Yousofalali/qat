@@ -4,7 +4,7 @@
 
 > **v3.0.0 update (2026-12-28).** Signed measured kernel-confinement fields are now inside Aegis receipts; real Linux Landlock ABI 8 + seccomp + privileged cgroup-scoped BPF-LSM tests passed on Ubuntu 24.04 (`docs/LINUX_SANDBOX_EVIDENCE.md`). Pinned-key EAT/CWT appraisal and Aegis challenge binding are implemented (`qat-attest`, `docs/EAT_ATTESTATION.md`, `docs/ATTESTATION_BINDING.md`). Real Bulletproofs ZK numeric-range predicates and an offline WASM verifier are implemented in `qat-passport` (`docs/PASSPORT_ZK.md`); legacy `qat-zk` remains commitment-only. A QEMU guest/network-namespace/overlay proof layer is in `tools/qat-vm`, and an independent Python reproduction kit is in `repro/`. Hardware TEE quote/endorsement-chain verification, DPoP, PQC, cross-call causal taint and external audit remain **not implemented**.
 
-**How to read this file.** The user's "frontier stack" is treated here as a design agenda: a list of capabilities worth building, testing and possibly standardising — not evidence that QAT has them. Every item is labelled **implemented** (in tree and tested), **prototype** (in tree but partial or single-path), **proposal** (design only), or **blocked** (needs hardware, an account, a dependency or another party). Where a claim rests on a test, the exact crate and test count are cited; tests we re-ran for this review are marked "re-run 2026-12-27", and documentation claims we did not re-run are marked as such. Nothing in this file should be used as a customer-facing claim without checking the claim ledger.
+**How to read this file.** This is a design agenda: a list of capabilities worth building, testing and possibly standardising — not evidence that QAT has them. Every item is labelled **implemented** (in tree and tested), **prototype** (in tree but partial or single-path), **proposal** (design only), or **blocked** (needs hardware, an account, a dependency or another party). Where a claim rests on a test, the exact crate and test count are cited; tests we re-ran for this review are marked "re-run 2026-12-27", and documentation claims we did not re-run are marked as such. The claim registers above win over this file.
 
 **One-line summary.** QAT today is a real, local, offline-verifiable evidence system for a narrow set of mediated actions: a recorded Sijill ledger, Aegis proof-of-effect receipts for regular-file effects, a signed MCP policy gate, and a structural taint replay. It is **not** a TEE-attested, zero-knowledge, post-quantum, DPoP-bound, cross-call causal system, and it has no AAIF/CoSAI membership or endorsement. The frontier stack is mostly the distance between those two sentences.
 
@@ -16,7 +16,7 @@
 >
 > **"WAG + Passport = Half a System."**
 
-"WAG" here means the IETF **Workload Authorization Grant** (`draft-carleton-workload-authz-grant-02`, adopted by the WIMSE working group on 2026-12-22): a call-time OAuth grant, not a generic agent/MCP gateway. "Agent Passport" means the individual IETF draft `draft-le-agent-passport-03`: holder-key, controller/build binding and delegation receipts, not an Okta product and not a generic credential token. Those are the accurate names used in [BATTLEFIELD.md](BATTLEFIELD.md) and the [WAG + Agent Passport challenge](launch/WAG_PASSPORT_CHALLENGE.md); neither is a QAT product, and nothing in this file claims facts about a named gateway or passport implementation. The point is architectural:
+"WAG" here means the IETF **Workload Authorization Grant** (`draft-carleton-workload-authz-grant-02`, adopted by the WIMSE working group on 2026-12-22): a call-time OAuth grant, not a generic agent/MCP gateway. "Agent Passport" means the individual IETF draft `draft-le-agent-passport-03`: holder-key, controller/build binding and delegation receipts, not an Okta product and not a generic credential token. Both are used in that sense in the [WAG + Agent Passport challenge](WAG_PASSPORT_CHALLENGE.md). The point is architectural:
 
 **A gateway plus an identity passport answers "may this caller attempt this call now?" It does not answer "what did the run actually do, and can a third party recompute that after the token expired?"** Those are different questions, answered at different times, by different artifacts, with different trust roots.
 
@@ -64,7 +64,7 @@ The following requirements are the design contract for "the other half" of a WAG
 | **R3** | **Bind the action and the tool contract.** Request hash, tool name, server identity, `tools/list` manifest hash, canonical argument hash, policy id/hash. | The receipt must be about the call that was authorized, not merely a call with the same name. |
 | **R4** | **Bind the observed outcome.** Before/after state roots, observed effects (or an explicit "not observed" declaration), policy verdict, commit/rollback/blocked outcome. | Authorization is not evidence; effects are. |
 | **R5** | **Chain stateless calls.** Each call receipt has a content id and links to a predecessor (`prev_receipt_hash` or a Merkle batch sibling); a per-batch root is included in a Sijill checkpoint. The chain works without transport sessions and survives token expiry and process restarts. | MCP 2026-07-28 removed protocol sessions; a per-call proof must still support multi-call and multi-agent causality. |
-| **R6** | **Offline verification after expiry.** A third party can verify the receipt, chain and checkpoint with pinned keys and no token, issuer, IdP, vendor service or network. Expired-token context is data, not a prerequisite. | The user's "zero post-execution proof" gap should not reappear when the IdP is unreachable. |
+| **R6** | **Offline verification after expiry.** A third party can verify the receipt, chain and checkpoint with pinned keys and no token, issuer, IdP, vendor service or network. Expired-token context is data, not a prerequisite. | The gap must not reappear when the IdP is unreachable. |
 | **R7** | **Freshness and non-equivocation.** A verifier can distinguish a fresh receipt from a replayed one; a witness/anchor can order checkpoint roots. Token expiry is not freshness. | A valid receipt is valid forever; without a nonce, trusted time or witness, old evidence can be replayed. |
 | **R8** | **Default-on and fail-closed where mediation is claimed.** If the configured evidence path cannot record, the mediated action is not forwarded/committed. Coverage is declared explicitly. | An optional signature added later is not a control; silent evidence gaps are worse than declared limits. |
 | **R9** | **Minimize and allow disclosure.** Store digests, not raw tokens, prompts or arguments; define what a preview or selective-disclosure projection reveals; keep the signed original and any redacted projection separate. | Evidence is itself sensitive; a receipt that leaks the secret is not deployable. |
@@ -226,7 +226,7 @@ Each entry follows the same contract: status, what exists, what is missing, thre
 
 **What exists now.** Adjacent primitives, not a feed: `qat-probe` produces signed proofs-of-finding for authorized local fixtures (36 tests documented; [PROBE.md](PROBE.md)); `qat-immunity` builds and verifies signed WASI filter bundles from probe findings ([IMMUNITY.md](IMMUNITY.md), not re-run); `qat-quorum` can require k-of-n approvals; `qat-witness` and Sijill provide append-only-ish evidence containers (local, not public). There is no advisory schema, no publisher/trust-anchor model, no ingestion pipeline, no UI beyond existing reports.
 
-**What is missing.** Publisher identities and key rotation; source/provenance links (primary vs secondary, retrieval time, source digest); an explicit confidence model and criteria; separation of observation from recommendation; expiry/withdrawal/retraction; anti-poisoning and anti-spam controls; an ingestion parser with resource bounds; policy integration that never auto-applies a feed item; a local exposure/"radar" view with honest "no data" states; editorial rules against fear-mongering.
+**What is missing.** Publisher identities and key rotation; source/provenance links (primary vs secondary, retrieval time, source digest); an explicit confidence model and criteria; separation of observation from recommendation; expiry/withdrawal/retraction; anti-poisoning and anti-spam controls; an ingestion parser with resource bounds; policy integration that never auto-applies a feed item; a local exposure/"radar" view with honest "no data" states.
 
 **Threat model / trust assumptions.** (a) **Feed poisoning** — an attacker publishes or mutates advisories to cause over-blocking, alert fatigue, or a denial of service, or to get a malicious rule signed. (b) **Source laundering** — circular citations, screenshots, unattributed claims, AI-generated "reports". (c) **Fear engine** — urgency language, unbacked severity, "act now", anonymous advisories. (d) **Auto-escalation** — a low-confidence item silently becoming an allow/deny rule. (e) **Stale/withdrawn** items kept to keep the radar red. (f) **Privacy** — the radar's asset inventory leaks what a customer runs; queries leak interest. Trust anchors are publisher keys and a curated allowlist, not the feed's own claims. Named publishers and counter-signatures, not token stake, are the Sybil resistance.
 
@@ -348,9 +348,7 @@ Each entry follows the same contract: status, what exists, what is missing, thre
 
 **What is missing.** Actual published packages reachable by the Registry; `server.json` `packages[]`/`remotes[]` entries pointing to real, public package/container locations (or a public remote); package-level ownership metadata (`mcpName` in npm package metadata for registry verification; equivalent per package type); matching versions; crates.io/npmjs/PyPI tokens or trusted publishing configured by the owner; GHCR image with signatures/SBOM; dependency-ordered release automation; registry publication smoke test from a clean machine; directory/awesome-list submission process (manual review, one entry per list, disclosure); anti-spam/rate-limit handling; a maintainer-approved PR bot or none at all.
 
-**Owner-account and anti-spam constraints.** The Official MCP Registry is in preview; namespaces are authenticated (`io.github.<user-or-org>/*` for GitHub; domain reverse-DNS for domains; package ownership is verified). The workflow is correctly guarded to the canonical repository; a fork cannot publish under `io.github.Yousofalali`. The registry is deliberately permissive in moderation (it removes illegal content, malware, spam and non-functioning servers, but "consumers should assume minimal-to-no moderation"); mass-created servers, duplicates under several names, marketing-stuffed descriptions and broken entries are removable. Upstream registries (npm/PyPI/Docker) do the deeper moderation. For awesome-lists and directories: each list has its own rules; submit one accurate entry, disclose authorship, never auto-open PRs, never mass-create entries, never astroturf ratings. "Directory automation" should mean a maintainer-approved, rate-limited checklist — not a bot that spams lists.
-
-**Concrete design (proposal).** A `release-distribution` job, gated on a signed tag and maintainer approval: (1) check version consistency across Cargo, npm, PyPI, Docker, `server.json`, plugin; (2) build/test; (3) publish in order: crates.io (if chosen), npmjs/PyPI, OCI image to GHCR with SBOM + provenance/signature; (4) update `server.json` with real package/OCI locations and publish the metadata update through the existing OIDC workflow; (5) verify installs from clean environments; (6) open directory PRs only via a human, with a template and disclosure. Keep secrets out of forked PRs; use OIDC/trusted publishing where supported. Pin third-party actions. Record publications as evidence, not as registry endorsement. The current registry listing is metadata-only; no package artifacts were published in this task.
+**Registry rules.** The Official MCP Registry is in preview and its namespaces are authenticated (`io.github.<user-or-org>/*` for GitHub), so only the canonical repository can publish under `io.github.Yousofalali`. Package registries verify ownership separately.
 
 **Test plan / falsifiers.** Clean-machine install from each channel; `mcp-publisher validate server.json` against the live schema; registry search API shows the version; package metadata ownership proof; version drift fails CI; missing SBOM/signature fails; takedown/withdrawal drill; rate-limit and duplicate-submission tests; no secrets in logs. Falsifier: if the server is local-only and has no public install path, the Registry cannot be used honestly; fix packaging first.
 
@@ -411,7 +409,7 @@ The relevant L3/L4 controls and QAT's honest position:
 
 ## 6. Priority matrix (impact × effort × dependency)
 
-Impact = evidence/security value if real; effort = engineering + validation + external dependencies; dependencies are on other items or outside parties. Priority is a recommendation for the next 90 days, not a product roadmap commitment.
+Impact = evidence/security value if real; effort = engineering + validation + external dependencies; dependencies are on other items or outside parties. Priority is a recommendation; the plan is in [ROADMAP.md](../ROADMAP.md).
 
 | # | Item | Impact | Effort | Depends on | Priority | Recommended move |
 |---|---|---|---|---|---|---|
@@ -421,51 +419,18 @@ Impact = evidence/security value if real; effort = engineering + validation + ex
 | 4 | Cross-call taint + label provenance + OS egress for pivots | High | Very high | Trusted labels, receipts chain, sandbox/egress, process telemetry | **P1/P2** | Narrow experiment: one data class, one egress sink, one OS backend; publish false positives. |
 | 5 | PQC suite v2 + hybrid/ML-DSA-87/CNSA + COSE export | High (long-term) | Medium–High | Vetted FIPS 204/205 libraries, test vectors, independent verifier, format bump | **P1** | Prototype format + vectors offline; no production claim until independent parity. |
 | 6 | Retention/ephemerality claims + TEE measurement binding | Medium–High | High | TEE/attestation (§4.3), KMS/key destruction, trusted time, legal review | **P2** | Spec claims (done); pilot in a confidential VM; keep "attested claim, not erasure proof" wording. |
-| 7 | TEE attested recorder / key custody | High | Very high | Hardware, vendor verifiers, reference measurements, physical trust | **P2** | Design partner + confidential-VM spike; no "trustless" claims. |
+| 7 | TEE attested recorder / key custody | High | Very high | Hardware, vendor verifiers, reference measurements, physical trust | **P2** | A trial in a confidential VM; no "trustless" claims. |
 | 8 | zkVM policy-compliance proofs | Medium | Very high | Circuit/guest, policy semantics, crypto review, performance | **P3** | Research spike only; no product claim. |
 | 9 | Advisory feed + radar ("Poisoned Well") | Medium | Medium | Publisher trust, sources, editorial policy, moderation | **P2** | Write schema + guardrails; do not ship a policy-integrated feed before evidence quality exists. |
-| 10 | Registry/packages/directories | Medium | Low–Medium | Owner accounts, real packages, `server.json` packages/remotes, `mcpName`, clean installs | **P1** (owner-gated) | Fix packaging/metadata; only then publish; no automated list spam. |
+| 10 | Registry/packages/directories | Medium | Low–Medium | Registry accounts, real packages, `server.json` packages/remotes, `mcpName`, clean installs | **P1** | Fix packaging and metadata, then publish. |
 | 11 | Platform choke points + mandate-context binding | High | High | Host hooks, IdP/mandate drafts, HTTP gateway role | **P2** | Track drafts; add `authorization_context` fields; avoid duplicating mandate logic. |
 | 12 | CoSAI mapping / security report | Medium | Low | Evidence for each row, legal review | **P1** (cheap) | Publish as "proposed mapping"; never as certification. |
 
-**Dependency graph (short):** 1 → 2 → 3 (manifest + receipt first; DPoP supplies the authorization context); 2 → 4 (chain + labels); 2 → 5 (suite covers receipts/checkpoints); 7 → 6 (TEE evidence); 9 has its own trust chain; 10 is independent but owner-gated. Do not build zkVM before 2/5/7 have concrete objects to prove.
+**Dependency graph (short):** 1 → 2 → 3 (manifest + receipt first; DPoP supplies the authorization context); 2 → 4 (chain + labels); 2 → 5 (suite covers receipts/checkpoints); 7 → 6 (TEE evidence); 9 has its own trust chain; 10 is independent. Do not build zkVM before 2/5/7 have concrete objects to prove.
 
 ---
 
-## 7. 30/60/90-day experimental plan
-
-Assumes a small team with one owner account and one Windows + one Linux host; no hardware budget assumed in days 0–90. Every phase ends with written results, including failures; claims change only at the end of a phase.
-
-### Days 0–30 — make the missing half concrete without external dependencies
-
-- Freeze the claim register for this work: no DPoP, TEE, PQ, TEE-retention or registry publication claims. Add a "frontier not implemented" row to the claim ledger if product copy references it. (An optional, hash-only Aegis authorization binding preview is now implemented and claimed in [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md); it is not DPoP or token validation.)
-- Implement and test **tool-manifest hashing** (`qat-mcp-manifest/1`) in a branch: JCS/canonicalization choice, per-tool and root hashes, negative vectors; integrate pin/alert into `qat proxy` (stdio) first.
-- Write the **`qat-mcp-call-receipt/1`** schema and a reference signer/verifier in a prototype crate; produce valid and tampered vectors; test offline verification with the IdP/token absent.
-- Prototype a **per-workflow Merkle batch** over receipt leaves and record the root as a Sijill node; test inclusion proofs and tamper/omission cases. Do not claim cross-call causality yet.
-- Publish the **CoSAI L3/L4 mapping** as a proposed self-assessment (this table), with evidence links and an explicit non-certification statement.
-- **Kill criteria:** if manifest hashing cannot be made deterministic across JS/Python/Rust on hostile schemas, stop and redesign before integrating; if receipt verification requires the gateway, the "offline" requirement fails.
-
-### Days 31–60 — authorization binding and crypto-agility prototype
-
-- Add a **DPoP verification prototype** in a new HTTP gateway mode (or alongside an existing gateway): RFC 9449 proofs, `jkt`/`ath`/`htm`/`htu`/nonce, replay cache; integrate the validated authorization context into the call receipt. Use an open-source OAuth/OIDC test issuer; no custom crypto. The existing optional Aegis digest binding is not a substitute for this.
-- Wire **Aegis as an optional effect observer** for one tool that runs in a bounded trial; map its receipt id/effect root into the call receipt; keep `not_observed` explicit for tools not under Aegis.
-- Build **PQC prototype vectors** in a branch using vetted FIPS 204/205 libraries: one Ed25519+ML-DSA-65 hybrid vector, one ML-DSA-87/CNSA-style vector, one ML-DSA-65+SLH-DSA-SHA2-128s vector; implement verifier rules and downgrade tests; benchmark sizes and verify latency. No production release.
-- Start a **confidential-VM spike** for Aegis: run in TDX or SEV-SNP, measure the QAT binary/config, verify a quote with the vendor verifier against pinned reference values; produce a negative test for wrong measurement. If no infrastructure, document as blocked.
-- Triage **advisory feed** requirements with one security researcher; do not ingest live untrusted feeds yet.
-
-### Days 61–90 — adversarial evaluation and go/no-go decisions
-
-- Run a **red-team of the receipt chain**: token replay, cross-call receipt swap, Merkle inclusion forgery, dropped-call detection, gateway bypass, evidence failure during commit, Aegis recorder omission. Publish raw results and the limits (log completeness is not solved by hashing alone).
-- Run a **taint experiment**: one secret class, one tool-output→argument path, one egress sink, one shell pivot attempt; measure detection, false positives and unmediated escapes. The expected result may be "gateway-only taint is insufficient"; say so.
-- Evaluate **one retention claim** with a 30-day policy in a lab: crypto-shred a test key, enumerate derived copies, test whether the appraiser can distinguish "erased" from "attested claim"; involve counsel on what a 30-day statement may legally mean. Do not put it in a product claim.
-- Decide one of: (a) promote a per-call receipt + manifest pinning to a preview after independent review; (b) keep it research; (c) kill it if the gateway cannot be mandatory. Decide whether PQC v2 gets an implementation track based on measured cost and library maturity.
-- **Owner-account track (parallel):** fix `server.json` packages/remotes + package ownership metadata, verify clean installs, and only then run the Registry workflow from the canonical repo; make directory submissions manual and dated. If the owner account is unavailable, mark the item blocked and do not simulate publication.
-
-**Kill criteria for the whole frontier half:** if the only way to make the receipt complete is to trust the same host/agent that is being audited, the honest claim is "evidence of what the recorder observed", not "proof of what the agent did"; do not build marketing that elides that.
-
----
-
-## 8. "Do not claim yet"
+## 7. Not claimed
 
 - **Authorization/post-execution:** no DPoP, OAuth, workload identity, sender-constrained tokens, token/passport validation, nonce/expiry/issuer-pinned binding, per-call receipt, Merkle/cross-call causal chain, or "offline proof after token expiry" for MCP calls. The **only** implemented binding is the optional preview hash-only `authorization` digest in Aegis receipts ([AUTH_BINDING.md](AUTH_BINDING.md)): it commits to a SHA-256 digest of a WAG token or Agent Passport artifact plus optional unverified `action_id`/`issuer`, is optional unless a verifier passes strict flags, is not token validation, and is not the full `qat-authorization-binding/1` / receipt-v2 profile. Aegis/Sijill bundles are offline-verifiable, but they are per-transaction/local and do not bind DPoP.
 - **Runtime coverage:** no complete tool-call/syscall ledger, no "every boundary violation", no coverage of `bash`/`curl` pivots, no egress control, no identity at the gate, no "tamper-evident ledger of every tool call, redaction and boundary violation". QAT records the mediated slice; raw args/results are not stored; redaction is a separate unsigned projection.
@@ -477,14 +442,14 @@ Assumes a small team with one owner account and one Windows + one Linux host; no
 - **Taint:** no sound dynamic data-flow tracking, no cross-call/cross-agent taint, no "blocks exfiltration", no "blocks bash/curl"; `qat-flow` is structural replay and does not verify signatures.
 - **Distribution:** no published crates.io/PyPI/npmjs/GHCR artifacts or Registry entry verified; no Marketplace listing; no awesome-list acceptance. Thin launchers are not the product.
 - **Retention:** no erasure, deletion, memory-purge, 30-day retention, crypto-shred or TEE measurement binding implemented; a retention claim would be an attestation of a policy/event, never proof that every copy is gone.
-- **Challenge/verifier surfaces:** no claim that any named vendor (Anthropic, OpenAI, Okta or any WAG / Agent Passport / gateway vendor) has reviewed, compared, endorsed or participated; no comparison results; no "industry-leading" framing. The in-browser `verify-receipt` page is **not shipped** until implemented and verified; do not list it among deliverables.
-- **General:** no "production-ready", "audited", "enterprise-ready", "unbreakable", "best", "#1", customer/revenue/design-partner claims, or "all agent effects covered".
+- **Vendors:** no named vendor has reviewed, compared or endorsed QAT, and there are no comparison results.
+- **General:** not audited, and not every effect of an agent is covered.
 
 ---
 
-## 9. Sources
+## 8. Sources
 
-### Internal (verified in this tree)
+### In this repository
 
 - [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md) · [AUTH_BINDING.md](AUTH_BINDING.md) · [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md) · [WHITEPAPER.md](WHITEPAPER.md) · [CLAIMS.md](CLAIMS.md) · [ZK_STATUS.md](ZK_STATUS.md) · [TAINT_LATTICE.md](TAINT_LATTICE.md) · [QUORUM.md](QUORUM.md) · [PRIVACY.md](PRIVACY.md) · [HTTP_PROXY.md](HTTP_PROXY.md) · [AGENT_FLIGHT_RECORDER.md](AGENT_FLIGHT_RECORDER.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [HARDWARE_MATRIX.md](HARDWARE_MATRIX.md) · [DISCOVERY.md](DISCOVERY.md) · [PROBE.md](PROBE.md) · [IMMUNITY.md](IMMUNITY.md)
 - [Sijill draft-00](specs/draft-almalkawi-qat-sijill-00.md) · [Sijill draft-01](specs/draft-almalkawi-qat-sijill-01.md) · [Aegis draft-00](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md) · [sijill-01-changes.md](specs/sijill-01-changes.md)

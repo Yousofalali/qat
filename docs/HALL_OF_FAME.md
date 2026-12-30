@@ -3,15 +3,9 @@
 **QAT (قَطّ) · the people who made the evidence more checkable**
 
 This page celebrates accepted contributions that improved QAT's evidence,
-tests, documentation or accessibility. It is a thank-you, not a ranking, and it
-is **empty until the first contribution is merged** — no placeholder names, no
-aspirational entries, no inflated counts.
-
-> **Hall of Fame: no honourees yet (v2.3.0, 2026-12-20).**
->
-> Every entry will be a real, merged contribution with a link that resolves.
-> The [CONTRIBUTORS.md](../CONTRIBUTORS.md) file is the canonical register; this
-> page is its highlight reel.
+tests, documentation or accessibility. It is a thank-you, not a ranking. Every
+entry is a merged contribution with a link that resolves, and
+[CONTRIBUTORS.md](../CONTRIBUTORS.md) is the full register.
 
 ## How to be listed
 
@@ -41,18 +35,10 @@ What counts as a contribution:
 Not counted: opening an issue, an unmerged draft, a name added without a merged
 change, a machine translation nobody reviewed, or numbers without a command.
 
-## Honourees
-
-_No honourees yet — this space is reserved for the first accepted contribution._
-
-| Contributor | Contribution | Link |
-|---|---|---|
-| — | — | — |
-
 ## Rules of the hall
 
-- **Real people only.** GitHub handle plus the actual merged change. No fake
-  names, no personas invented for a launch, no duplicate listings.
+- **Real people only.** GitHub handle plus the actual merged change. No
+  duplicate listings.
 - **Opt-out respected.** Tell us in your PR if you do not want to be listed; we
   will leave you out (or remove a listing on request).
 - **Conduct applies.** Listings may be removed for a serious or repeated breach

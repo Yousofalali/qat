@@ -1,7 +1,7 @@
 # QAT roadmap — from proof-of-effect receipts to trust infrastructure for agents
 
 **Current release:** v3.0.0 — the ATI evidence upgrade · **Next:** v3.1 — every stack, externally anchored · **North star:** v4.0 — the effect-evidence bus  
-**Maintainer:** Yousof Al-Ali Al-Malkawi · **STEADYWRK** · [qat.steadywrk.app](https://qat.steadywrk.app)
+**Maintainer:** Yousof Almalkawi · **STEADYWRK** · [qat.steadywrk.app](https://qat.steadywrk.app)
 
 > **Intent is a claim. Effect is evidence.**
 >
