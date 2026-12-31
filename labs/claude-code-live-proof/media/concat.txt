@@ -1,14 +1,14 @@
 ffconcat version 1.0
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-00-title.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-00-title.png'
 duration 3
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-01-readme.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-01-readme.png'
 duration 5.2
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-02-blocked.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-02-blocked.png'
 duration 5
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-03-response.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-03-response.png'
 duration 6
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-04-verify.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-04-verify.png'
 duration 6
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-05-fallback.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-05-fallback.png'
 duration 5.5
-file 'C:/Users/khaled/qat/labs/claude-code-live-proof/media/scenes/scene-05-fallback.png'
+file 'labs/claude-code-live-proof/media/scenes/scene-05-fallback.png'

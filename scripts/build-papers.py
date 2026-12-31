@@ -34,7 +34,7 @@ PAPERS = [
         "kind": "Technical report",
         "title": "QAT ATI: Binding Authority, Kernel Confinement, Attestation and Zero-Knowledge Predicates to Agent Effect Receipts",
         "short": "ATI 2027 technical report",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "28 December 2026",
         "status": "Technical report / preprint v1.0 · research preview · not peer reviewed · not externally audited · no paper DOI or arXiv ID",
         "source": "docs/paper/qat-ati-2027.md",
@@ -46,7 +46,7 @@ PAPERS = [
         "kind": "Working paper",
         "title": "QAT: Offline-Verifiable Receipts for Autonomous Agent Actions",
         "short": "Flight Recorder paper",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "20 December 2026",
         "status": "Draft v0.1 · not peer reviewed · not submitted · no paper DOI or arXiv ID",
         "source": "docs/paper/qat-flight-recorder-2026.md",
@@ -58,7 +58,7 @@ PAPERS = [
         "kind": "White paper",
         "title": "QAT Aegis — The Evidence Layer for the Agent Economy",
         "short": "Aegis white paper",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
         "status": "White paper v1.0 · research preview · not an audit, production boundary or standard",
         "source": "docs/WHITEPAPER.md",
@@ -67,76 +67,32 @@ PAPERS = [
     },
     {
         "slug": "draft-almalkawi-qat-sijill-01",
-        "kind": "Individual draft",
+        "kind": "Internet-Draft, working revision",
         "title": "Sijill Proof Wire Format — qat-sijill/1 and Proposed qat-sijill/2 Suites",
         "short": "Sijill draft-01",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
-        "status": "Personal draft · not an IETF submission · not adopted by any working group · no IETF consensus or IANA action",
+        "status": "Working revision, not submitted yet · version 00 is an individual Internet-Draft on the IETF Datatracker since 20 December 2026 · not adopted by any working group",
         "source": "docs/specs/draft-almalkawi-qat-sijill-01.md",
         "base": "docs/specs/",
         "summary": "The implemented qat-sijill/1 wire format (Ed25519, BLAKE3-256, SHA-256, canonical JSON), plus clearly labelled proposed qat-sijill/2 post-quantum suites, WAG/Agent Passport binding profile, retention attestation and adversarial test vectors.",
     },
-    {
-        "slug": "qat-frontier-stack",
-        "kind": "Technical report",
-        "title": "QAT Frontier Stack — architecture and gap register",
-        "short": "Frontier Stack",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
-        "date": "27 December 2026",
-        "status": "Working design agenda · implementation status labelled per item · not a claim of certification or standards status",
-        "source": "docs/FRONTIER_STACK.md",
-        "base": "docs/",
-        "summary": "A capability-by-capability register separating what is implemented and tested from prototypes, proposals and blocked work across authorization binding, causal chains, taint, DPoP, TEE/zkVM, post-quantum signatures and retention.",
-    },
-    {
-        "slug": "qat-battlefield-triage",
-        "kind": "Research summary",
-        "title": "The Battlefield — what shipped, what is preview, and what is still missing",
-        "short": "Battlefield triage",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
-        "date": "27 December 2026",
-        "status": "Public research summary · third-party status as of the access date · public-source triage, not hands-on evaluation",
-        "source": "docs/BATTLEFIELD.md",
-        "base": "docs/",
-        "summary": "A sourced summary of late-2026/2027 agent identity, gateway, runtime-control, audit and receipt activity at large vendors and standards bodies, and where an offline recomputable effect receipt fits without claiming vendor products are insecure.",
-    },
+
+
     {
         "slug": "qat-wag-passport-challenge",
-        "kind": "Position paper",
+        "kind": "Technical note",
         "title": "The “WAG + Passport = Half a System” Challenge",
         "short": "WAG + Passport challenge",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
+        "author": "Yousof Almalkawi · STEADYWRK, Aqaba, Jordan",
         "date": "27 December 2026",
-        "status": "Draft challenge · not posted · no issues, PRs or messages sent · QAT self-score: C1 partial",
-        "source": "docs/launch/WAG_PASSPORT_CHALLENGE.md",
-        "base": "docs/launch/",
-        "summary": "A public invitation to compare call-time authorization with post-execution evidence: what WAG and Agent Passport are, what an offline receipt of observed effects must add, and an explicit scoring rubric where QAT's own C1 is partial.",
+        "status": "Technical note and open challenge · edited 30 December 2026 · not peer reviewed",
+        "source": "docs/WAG_PASSPORT_CHALLENGE.md",
+        "base": "docs/",
+        "summary": "Two Internet-Drafts describe how an agent gets permission to act; neither describes what it then changed. What a complete receipt has to contain, twelve criteria, and QAT's own score, which does not pass the first one in full.",
     },
-    {
-        "slug": "qat-untouchable-2027",
-        "kind": "Strategy paper",
-        "title": "The “Untouchable” 2027 Upgrade — structurally hard to displace, not unhackable",
-        "short": "Untouchable 2027",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
-        "date": "27 December 2026",
-        "status": "Owner-facing synthesis and 2027 plan · not an announcement, commitment, customer, audit or certification",
-        "source": "docs/launch/UNTOUCHABLE_2027.md",
-        "base": "docs/launch/",
-        "summary": "A strategy synthesis for making evidence structurally hard to displace: open verifiers, signed authorization binding, independent implementation, and falsifiers that would show the thesis is wrong.",
-    },
-    {
-        "slug": "qat-bigcorp-battlefield-research",
-        "kind": "Research memo",
-        "title": "The big-corp agent-evidence battlefield (late 2026 / 2027 triage)",
-        "short": "Big-corp battlefield memo",
-        "author": "Yousof Almalkawi · STEADYWORK, Aqaba, Jordan",
-        "date": "27 December 2026",
-        "status": "Sourced research memo · 88 sources · public-source triage, not a hands-on evaluation, benchmark or procurement review",
-        "source": "research/14-bigcorp-battlefield.md",
-        "base": "research/",
-        "summary": "The long-form public-source memo behind the battlefield summary: vendor-by-vendor and standards-by-standards status labels (GA, beta, preview, announced, draft, unproven) with source links and explicit unknowns.",
-    },
+
+
 ]
 
 DISCLAIMER = (
@@ -274,7 +230,8 @@ footer a {{ color:var(--muted); }}
   main h2 {{ font-size:17pt; margin:22px 0 8px; break-after:avoid; }}
   main h3 {{ font-size:13pt; margin:16px 0 6px; break-after:avoid; }}
   main h4 {{ font-size:11pt; break-after:avoid; }}
-  main p, main li {{ color:#111; }}
+  main p, main li, main strong, main h2, main h3, main h4, h1, td strong {{ color:#111; }}
+  .meta a {{ color:#333; text-decoration:underline; }}
   main a {{ color:#111; text-decoration:underline; }}
   main code, main pre, th, td {{ background:#f4f4f4; color:#111; border-color:#bbb; }}
   main code {{ font-size:8.5pt; }}
@@ -322,8 +279,8 @@ footer a {{ color:var(--muted); }}
 </div>
 <footer>
   <div class="wrap">
-    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWORK</div>
-    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="../COMMAND_RECONCILIATION.md">Command reconciliation</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
+    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="https://github.com/Yousofalali/qat/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
   </div>
 </footer>
 </body>
@@ -416,59 +373,23 @@ def write_bib() -> None:
         "  month = dec,",
         "  howpublished = {Individual draft draft-almalkawi-qat-sijill-01},",
         "  url = {https://yousofalali.github.io/qat/papers/draft-almalkawi-qat-sijill-01.html},",
-        "  note = {Not an IETF submission, not adopted by any working group, no IETF consensus or IANA action. Only qat-sijill/1 is implemented.}",
+        "  note = {Working revision, not submitted yet. Version 00: Internet-Draft draft-almalkawi-qat-sijill-00, IETF Datatracker, 20 December 2026. Not adopted by any working group. Only qat-sijill/1 is implemented.}",
         "}",
         "",
-        "@misc{qatfrontierstack2026,",
-        "  author = {Almalkawi, Yousof},",
-        "  title = {QAT Frontier Stack — architecture and gap register},",
-        "  year = {2026},",
-        "  month = dec,",
-        "  howpublished = {QAT technical report},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-frontier-stack.html},",
-        "  note = {Working design agenda; implementation status is labelled per item.}",
-        "}",
-        "",
-        "@misc{qatbattlefield2026,",
-        "  author = {Almalkawi, Yousof},",
-        "  title = {The Battlefield — what shipped, what is preview, and what is still missing},",
-        "  year = {2026},",
-        "  month = dec,",
-        "  howpublished = {QAT public research summary},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-battlefield-triage.html},",
-        "  note = {Public-source triage; third-party status as of the access date; not hands-on evaluation.}",
-        "}",
-        "",
-        "@misc{qatbigcorp2026,",
-        "  author = {Almalkawi, Yousof},",
-        "  title = {The big-corp agent-evidence battlefield (late 2026 / 2027 triage)},",
-        "  year = {2026},",
-        "  month = dec,",
-        "  howpublished = {QAT research memo},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-bigcorp-battlefield-research.html},",
-        "  note = {Sourced research memo; not a hands-on evaluation, benchmark or procurement review.}",
-        "}",
-        "",
+
+
+
         "@misc{qatwagchallenge2026,",
         "  author = {Almalkawi, Yousof},",
         "  title = {The “WAG + Passport = Half a System” Challenge},",
         "  year = {2026},",
         "  month = dec,",
-        "  howpublished = {QAT position paper draft},",
+        "  howpublished = {QAT technical note},",
         "  url = {https://yousofalali.github.io/qat/papers/qat-wag-passport-challenge.html},",
-        "  note = {Not posted; no vendor contacted; QAT self-score C1 partial.}",
+        "  note = {Technical note and open challenge. By its own criteria QAT does not pass criterion C1 in full.}",
         "}",
         "",
-        "@misc{qatuntouchable2027,",
-        "  author = {Almalkawi, Yousof},",
-        "  title = {The “Untouchable” 2027 Upgrade — structurally hard to displace, not unhackable},",
-        "  year = {2026},",
-        "  month = dec,",
-        "  howpublished = {QAT strategy paper},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-untouchable-2027.html},",
-        "  note = {Owner-facing synthesis; not an announcement, commitment, customer, audit or certification.}",
-        "}",
-        "",
+
     ]
     (OUT / "CITATIONS.bib").write_text("\n".join(lines), encoding="utf-8")
 
@@ -483,8 +404,8 @@ def main() -> int:
         html_files.append(html_path)
         manifest.append(
             {
-                "html": html_path.as_posix(),
-                "pdf": pdf_path.as_posix(),
+                "html": html_path.relative_to(ROOT).as_posix(),
+                "pdf": pdf_path.relative_to(ROOT).as_posix(),
                 "short": paper["short"],
             }
         )
@@ -499,11 +420,6 @@ def main() -> int:
     if not node_script.is_file():
         print("PDF   skipped: scripts/papers-pdf.cjs missing")
         return 2
-    if not module:
-        default = r"C:\Users\khaled\Documents\deepseek-harness\default-workspace\work\node_modules\playwright-core"
-        if Path(default).exists():
-            module = default
-            os.environ["PLAYWRIGHT_MODULE"] = module
     if not module:
         print("PDF   skipped: PLAYWRIGHT_MODULE not set and no default module found")
         return 2

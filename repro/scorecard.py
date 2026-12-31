@@ -292,11 +292,11 @@ def build_scorecard(results: dict[str, Any], results_path: Path) -> dict[str, An
         "cargo_test_evidence": cargo,
         "honesty": [
             "All 'after' numbers are read from the run-generated repro/RESULTS.json; skipped optional sections are not counted as passed.",
-            "The first-party ATI suite and Rust verifier cross-check are excluded from independent check totals.",
-            "The fresh ATI assertion count (164) is lower than the checked-in SHIP_REPORT.json total (169); this is disclosed as a discrepancy, not converted into a gain.",
+            "The first-party ATI suite and Rust verifier cross-check are excluded from the project-run Python check totals.",
+            "Fresh and checked-in ATI assertion counts are compared in first_party_ati.suite_comparison; any discrepancy is disclosed, not converted into a gain.",
             "Cargo test counts are parsed from recorded signed release evidence and were not re-run by this kit.",
-            "No speedup, throughput, latency, revenue, customer, audit, or production-readiness claim is made.",
-            "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier.",
+            "No speedup, throughput, latency, audit, or production-readiness claim is made.",
+            "Passport Bulletproofs are not verified in Python; the browser/WASM verifier remains their verifier. These are same-project implementations, not third-party validation.",
         ],
     }
     return result
@@ -316,7 +316,7 @@ def main() -> int:
     Path(args.out).write_text(json.dumps(scorecard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     after = scorecard["before_after_next"]["after"]
     print(
-        "scorecard: independent checks {ind} total ({executed} executed, {failed} failed, {skipped} skipped); "
+        "scorecard: project-run Python checks {ind} total ({executed} executed, {failed} failed, {skipped} skipped); "
         "tamper rejections {tr}/{tt}; ATI first-party checked-in {before} vs fresh {fresh} (delta {delta}); "
         "self-tests {self_tests}; wrote {out}".format(
             ind=after.get("independent_checks_total"),

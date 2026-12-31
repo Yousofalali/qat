@@ -123,7 +123,7 @@ Key artifacts inside the run directory:
 ## Reproduce
 
 Prerequisites: Windows, Python 3.12 (stdlib only), a built `target\debug\qat.exe`,
-and Claude Code at `C:\Users\khaled\.local\bin\claude.exe` with a stored login.
+and Claude Code at `%USERPROFILE%\.local\bin\claude.exe` with a stored login.
 No package installs, no network upload, no real secrets.
 
 From the repository root:

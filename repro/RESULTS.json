@@ -1,8 +1,8 @@
 {
   "schema": "qat-repro.results/1",
-  "generated_at_utc": "2026-12-28T06:24:07Z",
+  "generated_at_utc": "2026-12-28T08:17:46Z",
   "verdict": "PASS",
-  "duration_ms": 123961,
+  "duration_ms": 125039,
   "checks_total": 170,
   "passed": 166,
   "failed": 0,
@@ -25,10 +25,10 @@
     "release": "11",
     "machine": "AMD64",
     "python_version": "3.12.10",
-    "python_executable": "D:\\SteadyWrk\\qat-repro-venv\\Scripts\\python.exe",
+    "python_executable": "<python>",
     "os_name": "nt",
-    "workdir": "D:\\SteadyWrk\\qat-repro-work",
-    "repo_root": "D:\\SteadyWrk\\QAT-ATI",
+    "workdir": "<workdir>",
+    "repo_root": "<repo>",
     "packages": {
       "cryptography": "51.0.1",
       "cbor2": "6.3.0",
@@ -51,33 +51,31 @@
       }
     },
     "qat_binary": {
-      "path": "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe",
-      "sha256": "dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455",
-      "bytes": 56808960,
-      "version": "qat 2.7.0"
+      "path": "<repo>\\target\\debug\\qat.exe",
+      "sha256": "97d0fbc48875fba1ff5b6da5120f6b0cdf088a90ccedcc40d164629da686660b",
+      "bytes": 56788992,
+      "version": "qat 3.0.0"
     },
     "git": {
-      "head": "e5a94841162636825e80ce8383893f8eab3e29ef",
-      "branch": "main",
-      "dirty": true,
-      "status_porcelain": [
-        "M repro/fixtures/eat/software-es256.binding.json"
-      ]
+      "head": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
+      "branch": "HEAD",
+      "dirty": false,
+      "status_porcelain": []
     }
   },
   "fresh_demo": {
     "command": [
-      "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe",
+      "<repo>\\target\\debug\\qat.exe",
       "aegis",
       "demo",
       "--out",
-      "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh",
+      "<workdir>\\aegis-fresh",
       "--json"
     ],
     "exit_code": 0,
-    "stdout_path": "D:\\SteadyWrk\\qat-repro-work\\aegis-demo.stdout.json",
-    "stderr_path": "D:\\SteadyWrk\\qat-repro-work\\aegis-demo.stderr.txt",
-    "fresh_dir": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh",
+    "stdout_path": "<workdir>\\aegis-demo.stdout.json",
+    "stderr_path": "<workdir>\\aegis-demo.stderr.txt",
+    "fresh_dir": "<workdir>\\aegis-fresh",
     "demo_json_ok": true
   },
   "first_party": {
@@ -145,7 +143,7 @@
       "exit_code": 0,
       "report": {
         "ship_report": "QAT ATI",
-        "ts": "2026-12-28T06:24:07.265Z",
+        "ts": "2026-12-28T08:17:46.506Z",
         "suites": [
           {
             "suite": "test",
@@ -239,7 +237,7 @@
   "sections": [
     {
       "id": "aegis_fresh_independent",
-      "title": "Fresh Aegis demo bundles — independent Python verification",
+      "title": "Fresh Aegis demo bundles — project-run Python verification",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -252,7 +250,7 @@
         {
           "id": "fresh-allowed:proof",
           "ok": true,
-          "detail": "Sijill verifies: 4 record(s), head 86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907, key 0ebf9e8e2f9775b575735fa19eae3b042ebda2ed26ae37848581d4ca5216a9e3"
+          "detail": "Sijill verifies: 4 record(s), head edf5dd0efd57b71d1804a9a4e7f1b064489b2fd9527de8694c6f5383cddd55ed, key 367ac79215ee987bdd685a20a85c326ee683b8927e575d6f50c24136eb1ae4a9"
         },
         {
           "id": "fresh-allowed:ledger-public-key",
@@ -273,7 +271,7 @@
         {
           "id": "fresh-allowed:receipt-id",
           "ok": true,
-          "detail": "receipt id recomputes: 667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4"
+          "detail": "receipt id recomputes: 79b71c9e056341191a55ff61a9a630ab6d249270ba622fac7112319eaff1321a"
         },
         {
           "id": "fresh-allowed:tree-roots",
@@ -338,7 +336,7 @@
         {
           "id": "fresh-blocked:proof",
           "ok": true,
-          "detail": "Sijill verifies: 3 record(s), head 3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2, key 7a3614d1323d0293de2e4ea750aca3ee9c35fc6c77af692c45950d16766d500f"
+          "detail": "Sijill verifies: 3 record(s), head 7449ec43b911b89faf4a5eab0bcd006cb73ac1a334302229b9ef7d34a808c408, key d41909975f2c3ecc7bc622d458044c3b69c8c1b260727e59772a4a0668d9e619"
         },
         {
           "id": "fresh-blocked:ledger-public-key",
@@ -359,7 +357,7 @@
         {
           "id": "fresh-blocked:receipt-id",
           "ok": true,
-          "detail": "receipt id recomputes: 910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480"
+          "detail": "receipt id recomputes: b6fa9b3a837a3068899c5f78c9f30bf7b3ac656e8fc6c2b4f538b31a53ae3132"
         },
         {
           "id": "fresh-blocked:tree-roots",
@@ -431,8 +429,8 @@
           "checks_total": 15,
           "measured_evidence": true,
           "backend": "windows-appcontainer-job",
-          "receipt_id": "667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4",
-          "proof_head": "86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907"
+          "receipt_id": "79b71c9e056341191a55ff61a9a630ab6d249270ba622fac7112319eaff1321a",
+          "proof_head": "edf5dd0efd57b71d1804a9a4e7f1b064489b2fd9527de8694c6f5383cddd55ed"
         },
         {
           "name": "blocked.aegis.json",
@@ -441,14 +439,14 @@
           "checks_total": 15,
           "measured_evidence": true,
           "backend": "windows-appcontainer-job",
-          "receipt_id": "910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480",
-          "proof_head": "3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2"
+          "receipt_id": "b6fa9b3a837a3068899c5f78c9f30bf7b3ac656e8fc6c2b4f538b31a53ae3132",
+          "proof_head": "7449ec43b911b89faf4a5eab0bcd006cb73ac1a334302229b9ef7d34a808c408"
         }
       ]
     },
     {
       "id": "aegis_fixtures_independent",
-      "title": "Captured measured-evidence Aegis fixtures — independent Python verification",
+      "title": "Captured measured-evidence Aegis fixtures — project-run Python verification",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -628,19 +626,19 @@
         {
           "id": "fresh-proof:allowed",
           "ok": true,
-          "detail": "Sijill verifies 4 record(s), head 86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907, key 0ebf9e8e2f9775b575735fa19eae3b042ebda2ed26ae37848581d4ca5216a9e3"
+          "detail": "Sijill verifies 4 record(s), head edf5dd0efd57b71d1804a9a4e7f1b064489b2fd9527de8694c6f5383cddd55ed, key 367ac79215ee987bdd685a20a85c326ee683b8927e575d6f50c24136eb1ae4a9"
         },
         {
           "id": "fresh-proof:blocked",
           "ok": true,
-          "detail": "Sijill verifies 3 record(s), head 3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2, key 7a3614d1323d0293de2e4ea750aca3ee9c35fc6c77af692c45950d16766d500f"
+          "detail": "Sijill verifies 3 record(s), head 7449ec43b911b89faf4a5eab0bcd006cb73ac1a334302229b9ef7d34a808c408, key d41909975f2c3ecc7bc622d458044c3b69c8c1b260727e59772a4a0668d9e619"
         }
       ],
-      "summary": "fresh demo .qat-proof files verified independently"
+      "summary": "fresh demo .qat-proof files verified by the project-run Python implementation"
     },
     {
       "id": "aegis_tamper_independent",
-      "title": "Aegis tamper rejection controls — independent Python verifier",
+      "title": "Aegis tamper rejection controls — project-run Python verifier",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -739,7 +737,7 @@
     },
     {
       "id": "sijill_tamper_independent",
-      "title": "Standalone Sijill tamper rejection controls — independent Python verifier",
+      "title": "Standalone Sijill tamper rejection controls — project-run Python verifier",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -796,7 +794,7 @@
           "common_checks": 14
         }
       ],
-      "summary": "Rust first-party verifier agrees with independent Python on fresh bundles; excluded from counts",
+      "summary": "Rust first-party verifier agrees with project-run Python on fresh bundles; excluded from counts",
       "first_party": true
     },
     {
@@ -901,20 +899,20 @@
           "detail": "run-all exit=0, suites_failing=0, total_assertions=392, adversarial_attacks=192"
         }
       ],
-      "summary": "392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted as independent)",
+      "summary": "392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted in project-run Python totals)",
       "first_party": true,
       "assertions_passed": 392,
       "adversarial_attacks": 192,
       "suites_failing": 0,
       "verdict": "ALL GREEN — first-party suites passed",
       "exit_code": 0,
-      "source_dir": "D:\\SteadyWrk\\QAT-ATI\\tools\\qat-ati",
-      "isolated_copy": "D:\\SteadyWrk\\qat-repro-work\\ati-copy",
+      "source_dir": "<repo>\\tools\\qat-ati",
+      "isolated_copy": "<workdir>\\ati-copy",
       "checked_in_total_assertions": 392
     },
     {
       "id": "eat_cwt_fixtures_independent",
-      "title": "EAT/CWT COSE_Sign1 fixtures (independent Python)",
+      "title": "EAT/CWT COSE_Sign1 fixtures (project-run Python)",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -1050,7 +1048,7 @@
     },
     {
       "id": "passport_fixtures_independent",
-      "title": "Passport Merkle + Ed25519 fixtures (independent Python; no Bulletproofs)",
+      "title": "Passport Merkle + Ed25519 fixtures (project-run Python; no Bulletproofs)",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -1287,7 +1285,7 @@
     },
     {
       "id": "vm_receipts_independent",
-      "title": "qat-vm receipt SHA-256 + Ed25519 fixtures (independent Python)",
+      "title": "qat-vm receipt SHA-256 + Ed25519 fixtures (project-run Python)",
       "status": "PASS",
       "independent": true,
       "counted_in_totals": true,
@@ -1426,53 +1424,53 @@
   "verified_artifacts": [
     {
       "label": "fresh Aegis bundle (allowed)",
-      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\allowed.aegis.json",
+      "path": "<workdir>\\aegis-fresh\\allowed.aegis.json",
       "repo_relative": null,
-      "sha256": "62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513",
+      "sha256": "dce67006bb8a258bac3cd928d6c363d3a3223d5f229f83c84461225834224986",
       "bytes": 34863
     },
     {
       "label": "fresh Sijill proof (allowed)",
-      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\allowed.qat-proof",
+      "path": "<workdir>\\aegis-fresh\\allowed.qat-proof",
       "repo_relative": null,
-      "sha256": "54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9",
+      "sha256": "ccf4a97706edec9406cc090b12266c948df0d311b4a227b9e139e52c1b60c204",
       "bytes": 25659
     },
     {
       "label": "fresh Aegis bundle (blocked)",
-      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\blocked.aegis.json",
+      "path": "<workdir>\\aegis-fresh\\blocked.aegis.json",
       "repo_relative": null,
-      "sha256": "c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438",
+      "sha256": "ec75cb5010db1451eb7ead5d5bf1dd2c9c95a83b64a2c6b0080966c88e634edc",
       "bytes": 30062
     },
     {
       "label": "fresh Sijill proof (blocked)",
-      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\blocked.qat-proof",
+      "path": "<workdir>\\aegis-fresh\\blocked.qat-proof",
       "repo_relative": null,
-      "sha256": "7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399",
+      "sha256": "dd854f6f30c941cee4840ac9bf6529cf3a3c08b50021cf45e230ec083f7fed48",
       "bytes": 21337
     },
     {
       "label": "captured Aegis fixture (allowed.aegis.json)",
-      "path": "D:\\SteadyWrk\\QAT-ATI\\repro\\fixtures\\aegis\\allowed.aegis.json",
+      "path": "<repo>\\repro\\fixtures\\aegis\\allowed.aegis.json",
       "repo_relative": "repro\\fixtures\\aegis\\allowed.aegis.json",
       "sha256": "820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122",
       "bytes": 35631
     },
     {
       "label": "captured Aegis fixture (blocked.aegis.json)",
-      "path": "D:\\SteadyWrk\\QAT-ATI\\repro\\fixtures\\aegis\\blocked.aegis.json",
+      "path": "<repo>\\repro\\fixtures\\aegis\\blocked.aegis.json",
       "repo_relative": "repro\\fixtures\\aegis\\blocked.aegis.json",
       "sha256": "12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1",
       "bytes": 30732
     }
   ],
   "limits": [
-    "Independent Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.",
+    "Project-run Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.",
     "Sijill/Aegis proofs are self-consistent unless a ledger public key is pinned out of band; the demo bundles use per-run keys.",
     "Aegis verification checks regular-file effects in a trial copy; it is not an OS-sandbox escape proof or complete sandbox audit.",
     "Aegis previews are signed display hints and are not re-derived from tree hashes (matching the reference verifier).",
-    "The Node ATI suite is first-party test execution, not independent verification, and is excluded from checks_total.",
+    "The Node ATI suite is first-party test execution, not third-party verification, and is excluded from checks_total.",
     "The Rust aegis verifier cross-check is first-party and is excluded from checks_total.",
     "Bulletproofs range proofs are not verified in Python; the browser/WASM verifier remains the verifier for Bulletproofs.",
     "Passport numeric_private disclosures are checked for Merkle inclusion using the stated commitment; Pedersen openings are not independently re-verified in Python.",
@@ -1483,6 +1481,6 @@
   "commands": {
     "reproduction": "python repro/verify.py --all",
     "unit_tests": "python repro/test_independent.py -v",
-    "aegis_fresh": "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe aegis demo --out D:\\SteadyWrk\\qat-repro-work\\aegis-fresh --json"
+    "aegis_fresh": "<repo>\\target\\debug\\qat.exe aegis demo --out <workdir>\\aegis-fresh --json"
   }
 }

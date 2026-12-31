@@ -65,6 +65,12 @@ pub enum AuthKindArg {
     /// Agent Passport artifact digest.
     #[value(name = "agent-passport")]
     AgentPassport,
+    /// Digest of an experimental local QAT approval-evidence record. Hash binding only; the gateway validates it before dispatch.
+    #[value(name = "approval-evidence")]
+    ApprovalEvidence,
+    /// Digest of canonical remote-effect adapter evidence. Hash binding only; Aegis did not observe network/remote effects.
+    #[value(name = "remote-effect-evidence")]
+    RemoteEffectEvidence,
 }
 
 impl AuthKindArg {
@@ -73,6 +79,8 @@ impl AuthKindArg {
         match self {
             AuthKindArg::WagToken => "wag-token",
             AuthKindArg::AgentPassport => "agent-passport",
+            AuthKindArg::ApprovalEvidence => "approval-evidence",
+            AuthKindArg::RemoteEffectEvidence => "remote-effect-evidence",
         }
     }
 }
@@ -119,6 +127,12 @@ pub struct AegisRunArgs {
     /// QAT home for the default output directory; must be outside the workspace. Aegis uses a fresh in-memory ledger per transaction so prior previews cannot leak into new bundles.
     #[arg(long, value_name = "DIR")]
     pub home: Option<PathBuf>,
+    /// Directory holding the persistent Ed25519 signing key used for this transaction (default: <QAT home>/keys, created on first use). The ledger remains in-memory; only the signing identity persists across runs.
+    #[arg(long, value_name = "DIR")]
+    pub key_dir: Option<PathBuf>,
+    /// Use a throwaway in-memory signing key for this run instead of the persistent key.
+    #[arg(long)]
+    pub ephemeral_key: bool,
     /// Actor label recorded in the receipt.
     #[arg(long)]
     pub actor: Option<String>,
@@ -241,7 +255,13 @@ fn run_transaction(args: AegisRunArgs) -> Result<()> {
     request.commit = args.commit;
     request.confine = args.confine.into();
     request.timeout_ms = args.timeout_ms;
+    let effective_home = args.home.clone().unwrap_or_else(qat_core_lib::data_dir);
     request.home = args.home;
+    request.signing_key_dir = if args.ephemeral_key {
+        None
+    } else {
+        Some(args.key_dir.unwrap_or_else(|| effective_home.join("keys")))
+    };
     request.proof_out = args.proof_out;
     request.bundle_out = args.bundle_out;
     if let Some(actor) = args.actor {
@@ -362,21 +382,35 @@ fn run_verify(args: AegisVerifyArgs) -> Result<()> {
         expectation.as_ref(),
         attestation_expectation,
     );
+    let verdict = if !report.valid {
+        "invalid"
+    } else if report.key_pinned {
+        "valid"
+    } else {
+        "unpinned"
+    };
     if args.json {
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        let mut value = serde_json::to_value(&report)?;
+        value["verdict"] = serde_json::json!(verdict);
+        println!("{}", serde_json::to_string_pretty(&value)?);
     } else {
         println!("QAT AEGIS · PROOF-OF-EFFECT VERIFICATION");
         println!("bundle     {}", args.bundle.display());
         println!(
             "verdict    {}",
-            if report.valid { "VALID" } else { "INVALID" }
+            match verdict {
+                "valid" => "VALID (pinned key)",
+                "unpinned" =>
+                    "UNPINNED — self-consistent only; supply --public-key to verify identity",
+                _ => "INVALID",
+            }
         );
         println!(
             "mode       {}",
             if report.key_pinned {
                 "pinned key"
             } else {
-                "self-consistent (no key pin)"
+                "unpinned (no --public-key supplied)"
             }
         );
         if let Some(receipt_id) = &report.receipt_id {

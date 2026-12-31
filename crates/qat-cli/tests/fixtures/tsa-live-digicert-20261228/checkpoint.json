@@ -1,0 +1,9 @@
+{
+  "format": "qat-anchor-checkpoint/1",
+  "scheme": "rfc6962-sha256",
+  "tree_size": 4,
+  "root": "6a6c2aca94f508eb151fa086084444c005f0bb930884b6ef9d575f7adf96c30c",
+  "digests_sha256": "1287d025ef6214d93ea8e9739f9b093c20d2affb9ba0372d521d2567392af70b",
+  "source": "qat-sijill/1",
+  "source_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89"
+}

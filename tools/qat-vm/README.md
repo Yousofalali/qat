@@ -143,24 +143,24 @@ Prerequisites on this Windows host: Python 3.12, Node ≥ 18 (Node 26 verified),
 winget install --id SoftwareFreedomConservancy.QEMU -e --accept-package-agreements --accept-source-agreements
 
 # Optional: inspect detected tools and image digest without booting
-$env:QAT_VM_CACHE = "D:\SteadyWrk\qat-vm-cache"
+$env:QAT_VM_CACHE = "$env:LOCALAPPDATA\qat-vm"
 python tools/qat-vm/qat_vm.py doctor
 
 # Real two-boot demo (downloads/verifies ISO into the cache if absent; writes signed receipt)
 python tools/qat-vm/qat_vm.py run --demo --receipt-out tools/qat-vm/evidence/receipt.json
 
 # Verify signature + SHA-256 bindings + probe/rollback semantics
-$env:QAT_VM_CACHE = "D:\SteadyWrk\qat-vm-cache"
+$env:QAT_VM_CACHE = "$env:LOCALAPPDATA\qat-vm"
 python tools/qat-vm/qat_vm.py verify tools/qat-vm/evidence/receipt.json
 
 # Full re-hash including the uncommitted raw serial logs (paths under the cache run directory)
 python tools/qat-vm/qat_vm.py verify tools/qat-vm/evidence/receipt.json `
-  --serial-log "D:\SteadyWrk\qat-vm-cache\runs\<run_id>\logs\boot1-try1-whpx-default-serial.log" `
-  --serial-log-boot2 "D:\SteadyWrk\qat-vm-cache\runs\<run_id>\logs\boot2-try1-whpx-default-serial.log" `
-  --image "D:\SteadyWrk\qat-vm-cache\images\alpine-virt-3.20.9-x86_64.iso"
+  --serial-log "$env:LOCALAPPDATA\qat-vm\runs\<run_id>\logs\boot1-try1-whpx-default-serial.log" `
+  --serial-log-boot2 "$env:LOCALAPPDATA\qat-vm\runs\<run_id>\logs\boot2-try1-whpx-default-serial.log" `
+  --image "$env:LOCALAPPDATA\qat-vm\images\alpine-virt-3.20.9-x86_64.iso"
 
 # Force the TCG fallback path (slower; verified locally)
-python tools/qat-vm/qat_vm.py run --demo --accel tcg --receipt-out D:\SteadyWrk\qat-vm-cache\tcg-evidence\receipt.json
+python tools/qat-vm/qat_vm.py run --demo --accel tcg --receipt-out $env:LOCALAPPDATA\qat-vm\tcg-evidence\receipt.json
 
 # Self-test (canonical form, parser, FAT16, rollback logic, Ed25519, tamper cases); no boot
 python tools/qat-vm/qat_vm.py --self-test
@@ -272,7 +272,7 @@ wrong pinned key, and key-order-independent verification. Unit tests passed 43/4
 
 ## Cache layout (outside git)
 
-`--cache-dir` (verified run: `D:\SteadyWrk\qat-vm-cache`) holds:
+`--cache-dir` (verified run: `$env:LOCALAPPDATA\qat-vm`) holds:
 
 ```text
 images/alpine-virt-3.20.9-x86_64.iso   pinned guest image (63,963,136 bytes)

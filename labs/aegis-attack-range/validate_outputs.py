@@ -318,7 +318,6 @@ def find_ffprobe(explicit: str | None) -> str | None:
     candidates = [
         explicit,
         os.environ.get("FFPROBE"),
-        r"C:\Users\khaled\Documents\XenoLab\tools\ffmpeg\unpack\ffmpeg-9.1-essentials_build\bin\ffprobe.exe",
         shutil.which("ffprobe"),
     ]
     for candidate in candidates:

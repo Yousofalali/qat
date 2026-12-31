@@ -34,13 +34,13 @@ const DEFAULTS = {
   manifest: path.join(REPO_ROOT, 'labs', 'aegis-attack-range', 'results', 'video-manifest.json'),
   ffmpeg:
     process.env.FFMPEG ||
-    'C:\\Users\\khaled\\Documents\\XenoLab\\tools\\ffmpeg\\unpack\\ffmpeg-9.1-essentials_build\\bin\\ffmpeg.exe',
+    'ffmpeg',
   ffprobe:
     process.env.FFPROBE ||
-    'C:\\Users\\khaled\\Documents\\XenoLab\\tools\\ffmpeg\\unpack\\ffmpeg-9.1-essentials_build\\bin\\ffprobe.exe',
+    'ffprobe',
   playwright:
     process.env.PLAYWRIGHT_MODULE ||
-    'C:\\Users\\khaled\\Documents\\deepseek-harness\\default-workspace\\work\\node_modules\\playwright-core',
+    'playwright-core',
 };
 
 const { values: args } = parseArgs({

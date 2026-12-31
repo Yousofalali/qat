@@ -1,4 +1,4 @@
-# Fixture layout for the independent reproduction kit
+# Fixture layout for the cross-language reproduction kit (project-run)
 
 `repro/verify.py --all` discovers fixtures in these locations. Missing optional
 sections are reported as **SKIPPED** rather than failed. Never commit private
@@ -10,7 +10,7 @@ keys, seeds, opening files, or unrelated host data here.
   demo bundles with measured Windows AppContainer evidence (public keys only;
   no private keys are stored in these bundles). They are verified on every run
   as an offline regression fixture, in addition to the fresh demo generated in
-  `D:\SteadyWrk\qat-repro-work\aegis-fresh` (or `$TMPDIR/qat-repro-work`).
+  `<workdir>\aegis-fresh` (or `$TMPDIR/qat-repro-work`).
 
 ## EAT/CWT fixtures (`eat/` or `attest/`)
 
@@ -69,7 +69,7 @@ Discovered JSON schemas:
 - `qat-passport.presentation/1` — disclosures and/or range statements.
 - `qat-passport.range/1` — range statement: issuer signature, metadata and
   commitment-leaf Merkle inclusion. **Bulletproofs are not verified in
-  Python**; the browser/WASM verifier remains their independent verifier.
+  Python**; the same-project browser/WASM verifier remains the verifier for Bulletproofs.
 
 Optional `policy.json` in `repro/fixtures/passport/` (or next to a fixture):
 
@@ -90,16 +90,16 @@ After merging `feat/ati-zk`:
 
 ```bash
 cargo build -p qat-passport --bin qat-passport
-# Generate the seed/opening files in D:\SteadyWrk\qat-repro-work, never in git.
+# Generate the seed/opening files in <workdir>, never in git.
 qat-passport issue --spec crates/qat-passport/examples/spec.standard.json \
-  --issuer-key <SEED_HEX_OR_FILE> --out-dir D:/SteadyWrk/qat-repro-work/passport --issued-at <UNIX>
+  --issuer-key <SEED_HEX_OR_FILE> --out-dir <workdir>/passport --issued-at <UNIX>
 qat-passport prove-disclosure \
-  --passport D:/SteadyWrk/qat-repro-work/passport/passport.json \
+  --passport <workdir>/passport/passport.json \
   --path jurisdiction --nonce demo-nonce \
   --out repro/fixtures/passport/disclosure.json
 qat-passport prove \
-  --passport D:/SteadyWrk/qat-repro-work/passport/passport.json \
-  --openings D:/SteadyWrk/qat-repro-work/passport/openings.json \
+  --passport <workdir>/passport/passport.json \
+  --openings <workdir>/passport/openings.json \
   --request crates/qat-passport/examples/request.combined.json --nonce demo-nonce \
   --out repro/fixtures/passport/presentation.json
 # Copy only public artifacts (passport/disclosure/presentation/range + policy.json).

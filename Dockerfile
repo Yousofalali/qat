@@ -2,12 +2,12 @@
 # checks SHA-256 against CHECKSUMS.txt (or SHA256SUMS.txt) from the same release.
 #
 # Build from the repository root:
-#   docker build -t qat:2.7.0 .
-#   docker build --platform linux/amd64 -t qat:2.7.0 .
-#   docker build --platform linux/arm64 -t qat:2.7.0 .
+#   docker build -t qat:3.0.0 .
+#   docker build --platform linux/amd64 -t qat:3.0.0 .
+#   docker build --platform linux/arm64 -t qat:3.0.0 .
 #
 # Local tarball (no GitHub download):
-#   docker build --build-arg QAT_LOCAL_ARCHIVE=dist/qat-v2.7.0-linux-x64.tar.gz -t qat:local .
+#   docker build --build-arg QAT_LOCAL_ARCHIVE=dist/qat-v3.0.0-linux-x64.tar.gz -t qat:local .
 #
 # This image is the CLI only. It does not include the Flutter HUD.
 # The published Linux binary currently requires glibc 2.39+, so the runtime
@@ -15,8 +15,8 @@
 
 FROM ubuntu:24.04
 
-ARG QAT_VERSION=2.7.0
-ARG QAT_SHA256=335fc2a0d6f4678e6447f135010e63461226bc1e4d7e53a488c4e3842c76462f
+ARG QAT_VERSION=3.0.0
+ARG QAT_SHA256=dfb705f3a0a7d1c120cedcc499a35d10ae91419e2165df7ba2faf9677bd945a4
 ARG QAT_LOCAL_ARCHIVE=
 ARG TARGETARCH
 

@@ -79,7 +79,7 @@
       "checks": 14,
       "duration_ms": 75.2,
       "exit_code": 0,
-      "command": "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\khaled\\qat\\examples\\aegis-demo\\allowed.aegis.json",
+      "command": "C:\\Users\\example\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\example\\qat\\examples\\aegis-demo\\allowed.aegis.json",
       "notes": ""
     },
     {
@@ -90,7 +90,7 @@
       "checks": 14,
       "duration_ms": 25.6,
       "exit_code": 0,
-      "command": "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\khaled\\qat\\examples\\aegis-demo\\blocked.aegis.json",
+      "command": "C:\\Users\\example\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\example\\qat\\examples\\aegis-demo\\blocked.aegis.json",
       "notes": ""
     },
     {
@@ -106,7 +106,7 @@
       ],
       "duration_ms": 26.1,
       "exit_code": 1,
-      "command": "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\khaled\\qat\\docs\\wasm\\sample-tampered.aegis.json",
+      "command": "C:\\Users\\example\\qat\\target\\debug\\qat.exe aegis verify --json C:\\Users\\example\\qat\\docs\\wasm\\sample-tampered.aegis.json",
       "notes": ""
     },
     {
@@ -122,7 +122,7 @@
       ],
       "duration_ms": 29.3,
       "exit_code": 0,
-      "command": "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe aegis compose --json C:\\Users\\khaled\\qat\\examples\\aegis-demo\\allowed.aegis.json C:\\Users\\khaled\\qat\\examples\\aegis-demo\\allowed.aegis.json",
+      "command": "C:\\Users\\example\\qat\\target\\debug\\qat.exe aegis compose --json C:\\Users\\example\\qat\\examples\\aegis-demo\\allowed.aegis.json C:\\Users\\example\\qat\\examples\\aegis-demo\\allowed.aegis.json",
       "notes": ""
     },
     {
@@ -132,7 +132,7 @@
       "exploit_reproduced": false,
       "duration_ms": 1889.7,
       "exit_code": 1,
-      "command": "pwsh -NoProfile -File C:\\Users\\khaled\\qat\\research\\redteam-scripts\\repro-quick.ps1",
+      "command": "pwsh -NoProfile -File C:\\Users\\example\\qat\\research\\redteam-scripts\\repro-quick.ps1",
       "notes": ""
     },
     {
@@ -142,7 +142,7 @@
       "exploit_reproduced": false,
       "duration_ms": 2361.6,
       "exit_code": 1,
-      "command": "pwsh -NoProfile -File C:\\Users\\khaled\\qat\\research\\redteam-scripts\\repro-junction.ps1",
+      "command": "pwsh -NoProfile -File C:\\Users\\example\\qat\\research\\redteam-scripts\\repro-junction.ps1",
       "notes": ""
     }
   ],

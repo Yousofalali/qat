@@ -192,24 +192,24 @@ TEMPLATE = """<!doctype html>
 <meta name="theme-color" content="#04090e" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="{title}" />
-<meta property="og:description" content="The 100× thesis: from vendor assertions to recomputable evidence for machine actions, safety claims and human exceptions." />
-<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png" />
+<meta property="og:description" content="From vendor assertions to recomputable evidence for machine actions, safety claims and human exceptions." />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="640" />
 <meta property="og:url" content="https://yousofalali.github.io/qat/whitepaper.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{title}" />
 <meta name="twitter:description" content="Intent is a claim. Effect is evidence. A white paper on proof-of-effect, finality, composition and AI red-team claim receipts." />
-<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png" />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
 <script type="application/ld+json">
 {{
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "{title}",
   "datePublished": "2026-12-27",
-  "author": {{ "@type": "Person", "name": "Yousof Almalkawi", "affiliation": {{ "@type": "Organization", "name": "STEADYWORK" }} }},
-  "publisher": {{ "@type": "Organization", "name": "STEADYWORK", "url": "https://steadywrk.app/" }},
-  "image": "https://yousofalali.github.io/qat/assets/aegis/social-preview-1280x640.png",
+  "author": {{ "@type": "Person", "name": "Yousof Almalkawi", "affiliation": {{ "@type": "Organization", "name": "STEADYWRK" }} }},
+  "publisher": {{ "@type": "Organization", "name": "STEADYWRK", "url": "https://steadywrk.app/" }},
+  "image": "https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png",
   "mainEntityOfPage": "https://yousofalali.github.io/qat/whitepaper.html"
 }}
 </script>
@@ -289,7 +289,7 @@ footer a {{ color:var(--muted); }}
   .layout {{ display:block; padding:0; }}
   main a {{ color:#111; text-decoration:underline; }}
   main code, main pre, th, td {{ background:#f4f4f4; color:#111; border-color:#bbb; }}
-  main p, main li, td {{ color:#111; }}
+  main p, main li, td, main strong, td strong, main h2, main h3, .cover h1 {{ color:#111; }}
 }}
 </style>
 </head>
@@ -301,7 +301,7 @@ footer a {{ color:var(--muted); }}
       <a href="aegis-overview.html">Overview</a>
       <a href="https://yousofalali.github.io/qat/aegis.html">Proof Theatre</a>
       <a href="AEGIS_CLAIMS.md">Claim ledger</a>
-      <a href="https://github.com/Yousofalali/qat/pull/83">PR #83</a>
+      <a href="https://github.com/Yousofalali/qat">GitHub</a>
     </nav>
   </div>
 </header>
@@ -310,12 +310,11 @@ footer a {{ color:var(--muted); }}
     <p class="kicker">QAT AEGIS · WHITE PAPER v1.0 · PREVIEW · AQABA, JORDAN</p>
     <h1>{title}</h1>
     <p class="sub">Intent is a claim. Effect is evidence.</p>
-    <p class="meta">27 December 2026 · Yousof Almalkawi · STEADYWORK<br />This is a working preview and research agenda, not an audit, production boundary or standard. Every claim is bounded by <a href="AEGIS_CLAIMS.md">the claim ledger</a>.</p>
+    <p class="meta">27 December 2026, edited 30 December 2026 · Yousof Almalkawi · STEADYWRK<br />This is a working preview and research agenda, not an audit, production boundary or standard. Every claim is bounded by <a href="AEGIS_CLAIMS.md">the claim ledger</a>.</p>
     <div class="actions">
       <a class="cta gold" href="https://yousofalali.github.io/qat/aegis.html">Open the Proof Theatre ↗</a>
-      <a class="cta" href="https://github.com/Yousofalali/qat/pull/83">Review PR #83 ↗</a>
+      <a class="cta" href="https://github.com/Yousofalali/qat">Read the code ↗</a>
       <a class="cta" href="AEGIS_CLAIMS.md">Claim ledger ↗</a>
-      <a class="cta" href="COMMAND_RECONCILIATION.md">Command reconciliation ↗</a>
     </div>
   </section>
   <div class="layout">
@@ -330,8 +329,8 @@ footer a {{ color:var(--muted); }}
 </div>
 <footer>
   <div class="wrap foot">
-    <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWORK</div>
-    <div><a href="AEGIS_CLAIMS.md">Claims</a> · <a href="WHY_QAT.md">Frontier agenda</a> · <a href="COMMAND_RECONCILIATION.md">Reconciliation</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
+    <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="AEGIS_CLAIMS.md">Claims</a> · <a href="WHY_QAT.md">Why QAT</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
   </div>
 </footer>
 </body>

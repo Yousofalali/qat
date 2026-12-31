@@ -29,6 +29,8 @@ The harness answers one narrow question: *on this host, at this commit, do the p
 
 Raw results: [`results/aegis-bench-v0-local-2026-12-27.json`](results/aegis-bench-v0-local-2026-12-27.json) · [`results/AEGIS-BENCH-local-2026-12-27.md`](results/AEGIS-BENCH-local-2026-12-27.md).
 
+A user name in the paths of the raw result was replaced after the run: [note, with both digests](results/aegis-bench-v0-local-2026-12-27.NOTE.md).
+
 ## Run it
 
 Prerequisites: Windows x64, a built debug binary at `target/debug/qat.exe`, Python 3.12+, Node 26, and (for the browser phase) Playwright Core. The red-team scenarios need PowerShell 7.

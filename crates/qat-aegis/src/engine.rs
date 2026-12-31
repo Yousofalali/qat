@@ -69,6 +69,9 @@ pub struct RunRequest {
     pub actor: String,
     /// QAT home for the ledger and default outputs.
     pub home: Option<PathBuf>,
+    /// Optional persistent signing-key directory (`<dir>/ledger.ed25519` is
+    /// created on first use). `None` keeps the fresh ephemeral in-memory key.
+    pub signing_key_dir: Option<PathBuf>,
     /// Explicit proof path. Defaults to `<output_dir>/<id>.qat-proof`.
     pub proof_out: Option<PathBuf>,
     /// Explicit bundle path. Defaults to `<output_dir>/<id>.aegis.json`.
@@ -96,6 +99,7 @@ impl RunRequest {
             timeout_ms: 30_000,
             actor: default_actor(),
             home: None,
+            signing_key_dir: None,
             proof_out: None,
             bundle_out: None,
             output_dir: None,
@@ -414,7 +418,34 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
             )));
         }
     }
-    let hidden_roots = vec![workspace.clone(), home.clone()];
+    let signing_key_dir = match &request.signing_key_dir {
+        Some(key_dir) => {
+            let resolved = resolve_lenient(key_dir)?;
+            if paths_overlap(&workspace, &resolved) {
+                return Err(AegisError::Invalid(format!(
+                    "signing key directory {} overlaps the workspace {}; choose a key directory outside the workspace so the private seed can never be copied into the trial",
+                    resolved.display(),
+                    workspace.display()
+                )));
+            }
+            Some(resolved)
+        }
+        None => None,
+    };
+    let mut hidden_roots = vec![workspace.clone(), home.clone()];
+    if let Some(key_dir) = &signing_key_dir {
+        if !hidden_roots.iter().any(|root| root == key_dir) {
+            hidden_roots.push(key_dir.clone());
+        }
+    }
+    // Resolve/create the signing identity before the trial runs and before
+    // any `--commit` effects are applied to the real workspace: an invalid key
+    // file, insecure permissions or unwritable key directory must fail before
+    // side effects, not after they were already committed without a proof.
+    let ledger = match &signing_key_dir {
+        Some(key_dir) => Ledger::in_memory_with_key_dir(key_dir)?,
+        None => Ledger::in_memory()?,
+    };
     let policy = &request.policy;
     let before = TreeManifest::from_workspace(&workspace, policy)?;
     let before_root = before.root_hash()?;
@@ -565,12 +596,9 @@ pub fn run(request: &RunRequest) -> Result<RunOutcome, AegisError> {
     fs::create_dir_all(&home).map_err(|error| {
         AegisError::Io(format!("creating QAT home {}: {error}", home.display()))
     })?;
-    // Aegis v0 uses a fresh in-memory Sijill ledger per transaction. A shared
-    // on-disk ledger re-exports its entire prefix into every later proof,
-    // which would leak an earlier run's previews to anyone given a new bundle.
-    // The exported proof is self-contained; persistent cross-transaction
-    // ledger segments and external witnesses are future work.
-    let ledger = Ledger::in_memory()?;
+    // The Sijill ledger is in-memory per transaction (no prior records or
+    // previews leak into this proof); only an explicitly configured signing
+    // key directory persists across runs.
     let effect_node_ids = record_effect_nodes(&ledger, &receipt, &receipt_id)?;
     let transaction_node =
         record_transaction_node(&ledger, &receipt, &receipt_id, &effect_node_ids)?;

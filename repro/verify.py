@@ -4,7 +4,7 @@
 Run:  python repro/verify.py --all
 
 It generates a fresh Aegis demo bundle outside git, verifies it with the
-independent Python implementation in ``independent_verify.py``, runs tamper
+project-run Python implementation in ``independent_verify.py``, runs tamper
 rejection checks, cross-checks the Rust verifier (first-party, counted
 separately), runs the Node ATI suite (first-party, counted separately), runs
 the verifier's own unit tests, and discovers optional EAT/Passport/VM fixtures.
@@ -38,10 +38,8 @@ import independent_verify as iv  # noqa: E402
 
 RESULTS_JSON = REPRO_DIR / "RESULTS.json"
 RESULTS_MD = REPRO_DIR / "RESULTS.md"
-DEFAULT_WORKDIR = (
-    Path(r"D:\SteadyWrk\qat-repro-work")
-    if os.name == "nt"
-    else Path(tempfile.gettempdir()) / "qat-repro-work"
+DEFAULT_WORKDIR = Path(
+    os.environ.get("QAT_REPRO_WORK", str(Path(tempfile.gettempdir()) / "qat-repro-work"))
 )
 
 
@@ -611,7 +609,7 @@ def run_ati_suite(workdir: Path, qat_bin: Path) -> tuple[dict[str, Any], dict[st
     summary_text = (
         f"{report.get('total_assertions', 0)} first-party assertions passed, "
         f"{report.get('adversarial_attacks', 0)} adversarial attacks, "
-        f"{report.get('suites_failing', '?')} failing suites (not counted as independent)"
+        f"{report.get('suites_failing', '?')} failing suites (not counted in project-run Python totals)"
     )
     if isinstance(checked_in_total, int) and checked_in_total != report.get("total_assertions"):
         summary_text += (
@@ -853,12 +851,12 @@ def run_eat_fixtures() -> dict[str, Any]:
     if not checks:
         return _skipped_section(
             "eat_cwt_fixtures_independent",
-            "EAT/CWT COSE_Sign1 fixtures (independent Python)",
+            "EAT/CWT COSE_Sign1 fixtures (project-run Python)",
             "SKIPPED: no EAT/CWT fixture found under repro/fixtures/eat/ or crates/qat-attest/ (awaiting feat/ati-eat merge or fixtures)",
         )
     return make_section(
         "eat_cwt_fixtures_independent",
-        "EAT/CWT COSE_Sign1 fixtures (independent Python)",
+        "EAT/CWT COSE_Sign1 fixtures (project-run Python)",
         checks,
         independent=True,
         counted_in_totals=True,
@@ -956,12 +954,12 @@ def run_passport_fixtures() -> dict[str, Any]:
     if not checks:
         return _skipped_section(
             "passport_fixtures_independent",
-            "Passport Merkle + Ed25519 fixtures (independent Python; no Bulletproofs)",
+            "Passport Merkle + Ed25519 fixtures (project-run Python; no Bulletproofs)",
             "SKIPPED: no passport/disclosure/presentation fixture found under repro/fixtures/passport/ or crates/qat-passport/ (awaiting feat/ati-zk merge or fixtures)",
         )
     return make_section(
         "passport_fixtures_independent",
-        "Passport Merkle + Ed25519 fixtures (independent Python; no Bulletproofs)",
+        "Passport Merkle + Ed25519 fixtures (project-run Python; no Bulletproofs)",
         checks,
         independent=True,
         counted_in_totals=True,
@@ -1012,12 +1010,12 @@ def run_vm_fixtures() -> dict[str, Any]:
     if not checks:
         return _skipped_section(
             "vm_receipts_independent",
-            "qat-vm receipt SHA-256 + Ed25519 fixtures (independent Python)",
+            "qat-vm receipt SHA-256 + Ed25519 fixtures (project-run Python)",
             "SKIPPED: no qat-vm receipt found under tools/qat-vm/evidence/ or repro/fixtures/vm/ (awaiting feat/ati-vm merge or fixtures)",
         )
     return make_section(
         "vm_receipts_independent",
-        "qat-vm receipt SHA-256 + Ed25519 fixtures (independent Python)",
+        "qat-vm receipt SHA-256 + Ed25519 fixtures (project-run Python)",
         checks,
         independent=True,
         counted_in_totals=True,
@@ -1094,7 +1092,7 @@ def render_markdown(result: dict[str, Any]) -> str:
     env = result.get("environment", {}) if isinstance(result.get("environment"), dict) else {}
     qat_env = env.get("qat_binary", {}) if isinstance(env.get("qat_binary"), dict) else {}
     fresh_demo = result.get("fresh_demo", {}) if isinstance(result.get("fresh_demo"), dict) else {}
-    lines.append("# QAT Independent Reproduction Kit — Results")
+    lines.append("# QAT Cross-language reproduction kit (project-run) — Results")
     lines.append("")
     lines.append(f"- Generated (UTC): `{result['generated_at_utc']}`")
     lines.append(f"- Verdict: **{result['verdict']}**")
@@ -1105,6 +1103,12 @@ def render_markdown(result: dict[str, Any]) -> str:
             f"- QAT binary: `{qat_env.get('path')}` (`{qat_env.get('version')}`, "
             f"sha256 `{qat_env.get('sha256')}`)"
         )
+        git_env = env.get("git", {}) if isinstance(env.get("git"), dict) else {}
+        if git_env:
+            lines.append(
+                f"- Git provenance: `{git_env.get('head')}` "
+                f"(`dirty={git_env.get('dirty')}`, status `{git_env.get('status_porcelain')}`)"
+            )
     if result.get("error"):
         lines.append(f"- Runner error: `{result['error']}`")
     lines.append("")
@@ -1121,14 +1125,14 @@ def render_markdown(result: dict[str, Any]) -> str:
     lines.append(f"| duration_ms | {result['duration_ms']} |")
     lines.append("")
     lines.append(
-        "`checks_total = passed + failed + skipped` covers independent Python checks, tamper-rejection "
+        "`checks_total = passed + failed + skipped` covers project-run Python checks, tamper-rejection "
         "controls, and optional fixture checks (skipped when fixtures are absent). First-party cross-checks "
         "(Rust verifier, Node ATI suite, verifier self-tests) are reported below and excluded from these totals."
     )
     lines.append("")
     lines.append("## Sections")
     lines.append("")
-    lines.append("| Section | Independent | In totals | Status | Total | Passed | Failed | Skipped | Summary |")
+    lines.append("| Section | Project-run Python | In totals | Status | Total | Passed | Failed | Skipped | Summary |")
     lines.append("|---|---|---|---|---:|---:|---:|---:|---|")
     for section in result["sections"]:
         summary = str(section.get("summary", "")).replace("|", "\\|")
@@ -1163,7 +1167,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                 detail = str(check["detail"]).replace("|", "\\|")
                 lines.append(f"| `{check['id']}` | {bool(check['ok'])} | {detail} |")
     lines.append("")
-    lines.append("## First-party cross-checks (not counted as independent)")
+    lines.append("## First-party cross-checks (not counted in project-run Python totals)")
     lines.append("")
     cross = result["first_party"].get("rust_crosscheck", {})
     lines.append("| Bundle | Rust valid | Python valid | Common checks | Agreed |")
@@ -1179,7 +1183,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"- **Node ATI suite** (isolated copy): exit `{ati.get('exit_code')}`, "
         f"assertions passed `{ati.get('assertions_passed')}`, adversarial attacks `{ati.get('adversarial_attacks')}`, "
         f"failing suites `{ati.get('suites_failing')}`, verdict `{ati.get('verdict')}`. "
-        "This is first-party test execution, not an independent verification claim."
+        "This is first-party test execution, not third-party verification."
     )
     suites = ati.get("report", {}).get("suites", []) if isinstance(ati.get("report"), dict) else []
     if suites:
@@ -1252,11 +1256,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     artifacts: list[dict[str, Any]] = []
     first_party: dict[str, Any] = {}
     limits = [
-        "Independent Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.",
+        "Project-run Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.",
         "Sijill/Aegis proofs are self-consistent unless a ledger public key is pinned out of band; the demo bundles use per-run keys.",
         "Aegis verification checks regular-file effects in a trial copy; it is not an OS-sandbox escape proof or complete sandbox audit.",
         "Aegis previews are signed display hints and are not re-derived from tree hashes (matching the reference verifier).",
-        "The Node ATI suite is first-party test execution, not independent verification, and is excluded from checks_total.",
+        "The Node ATI suite is first-party test execution, not third-party verification, and is excluded from checks_total.",
         "The Rust aegis verifier cross-check is first-party and is excluded from checks_total.",
         "Bulletproofs range proofs are not verified in Python; the browser/WASM verifier remains the verifier for Bulletproofs.",
         "Passport numeric_private disclosures are checked for Merkle inclusion using the stated commitment; Pedersen openings are not independently re-verified in Python.",
@@ -1304,7 +1308,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         sections.append(
             make_section(
                 "aegis_fresh_independent",
-                "Fresh Aegis demo bundles — independent Python verification",
+                "Fresh Aegis demo bundles — project-run Python verification",
                 fresh_checks,
                 independent=True,
                 counted_in_totals=True,
@@ -1325,7 +1329,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             sections.append(
                 make_section(
                     "aegis_fixtures_independent",
-                    "Captured measured-evidence Aegis fixtures — independent Python verification",
+                    "Captured measured-evidence Aegis fixtures — project-run Python verification",
                     fixture_checks,
                     independent=True,
                     counted_in_totals=True,
@@ -1337,7 +1341,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             sections.append(
                 make_section(
                     "aegis_fixtures_independent",
-                    "Captured measured-evidence Aegis fixtures — independent Python verification",
+                    "Captured measured-evidence Aegis fixtures — project-run Python verification",
                     [{"id": "aegis-fixtures:present", "ok": False, "detail": "no fixture under repro/fixtures/aegis/"}],
                     independent=True,
                     counted_in_totals=True,
@@ -1370,7 +1374,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 independent=True,
                 counted_in_totals=True,
                 required=True,
-                summary="fresh demo .qat-proof files verified independently",
+                summary="fresh demo .qat-proof files verified by the project-run Python implementation",
             )
         )
 
@@ -1382,7 +1386,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         sections.append(
             make_section(
                 "aegis_tamper_independent",
-                "Aegis tamper rejection controls — independent Python verifier",
+                "Aegis tamper rejection controls — project-run Python verifier",
                 tamper_aegis_checks,
                 independent=True,
                 counted_in_totals=True,
@@ -1393,7 +1397,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         sections.append(
             make_section(
                 "sijill_tamper_independent",
-                "Standalone Sijill tamper rejection controls — independent Python verifier",
+                "Standalone Sijill tamper rejection controls — project-run Python verifier",
                 tamper_proof_checks,
                 independent=True,
                 counted_in_totals=True,
@@ -1418,7 +1422,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             independent=False,
             counted_in_totals=False,
             required=True,
-            summary="Rust first-party verifier agrees with independent Python on fresh bundles; excluded from counts",
+            summary="Rust first-party verifier agrees with project-run Python on fresh bundles; excluded from counts",
             first_party=True,
         )
         sections.append(cross_section)

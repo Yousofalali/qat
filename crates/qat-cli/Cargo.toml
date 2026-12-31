@@ -28,6 +28,7 @@ qat-flow = { path = "../qat-flow" }
 qat-immunity = { path = "../qat-immunity" }
 qat-quorum = { path = "../qat-quorum" }
 qat-aegis = { workspace = true }
+qat-approval = { path = "../qat-approval" }
 qat-provenance = { workspace = true }
 anyhow = { workspace = true }
 base64 = { workspace = true }
@@ -38,11 +39,15 @@ ed25519-dalek = { workspace = true }
 hex = { workspace = true }
 rand = { workspace = true }
 reqwest = { workspace = true, features = ["blocking"] }
+ring = "0.17.14"
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["preserve_order"] }
 sha2 = { workspace = true }
 tokio = { workspace = true, features = ["io-std"] }
 uuid = { workspace = true }
+x509-parser = { version = "0.18.1", default-features = false, features = ["verify"] }
 
 [dev-dependencies]
+qat-witness = { path = "../qat-witness" }
+rcgen = "0.14.12"
 tempfile = { workspace = true }

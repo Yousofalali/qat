@@ -1,0 +1,19 @@
+{
+  "schema": "qat-aegis.public-key/1",
+  "algorithm": "ed25519",
+  "key_id": "947277a1e9189f14",
+  "public_key_hex": "947277a1e9189f149a2a80bb81d583847d07eb4506d7fea1327ceca3ccfdbd2d",
+  "public_key_sha256": "c91a180bbc2458fb304f0b2826a4bbc77217597d124d1831be99e3dfa57ed26c",
+  "label": "QAT Aegis permanent ledger signing key",
+  "created_at_us": 1798087855288933,
+  "created_at_utc": "2026-12-24T04:50:55.288933Z",
+  "status": "active",
+  "key_file": "~/.qat/keys/ledger.ed25519",
+  "scope": "Permanent Ed25519 signing identity used by `qat aegis run` on the maintainer workstation (default QAT home). Verify a bundle pinned with: qat aegis verify <bundle> --public-key 947277a1e9189f149a2a80bb81d583847d07eb4506d7fea1327ceca3ccfdbd2d",
+  "boundaries": [
+    "Public key only. The private seed stays in the local ledger key file and is never committed or transmitted.",
+    "Not an HSM, secure enclave or hardware-backed key; it is protected by local file permissions and host access controls.",
+    "Not a release-binary signing key or a TLS key; it signs Aegis ledger proofs from the default QAT home.",
+    "No key rotation or revocation mechanism exists yet; treat compromise as requiring re-issuance and re-verification of affected bundles."
+  ]
+}

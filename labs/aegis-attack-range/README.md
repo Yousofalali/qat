@@ -79,7 +79,7 @@ $env:PLAYWRIGHT_MODULE = 'C:\path\to\node_modules\playwright-core'
 node labs/aegis-attack-range/build_video.mjs --ffmpeg C:\path\to\ffmpeg.exe --ffprobe C:\path\to\ffprobe.exe
 ```
 
-On this machine the bundled Python can be invoked by its full path (`C:\Users\khaled\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`). The commands above use `python` for readability.
+On this machine the bundled Python can be invoked by its full path (the bundled Python executable). The commands above use `python` for readability.
 
 The harness exits **0** only when the control is accepted and all 25 cases are rejected with the documented failed-check sets. Each rejected case makes the real verifier exit **1** with `valid=false`; the verifier's exit code is recorded per case. The video builder exits non-zero if the results are not a passing 25/25 run or if the encoded video is not H.264, 1920×1080, yuv420p or within 60 seconds.
 
@@ -193,7 +193,7 @@ The page's figures are **self-measurement from the linked results JSON and video
 and carries both a comment note and a visible measurement note saying the figures are measured from the linked results and video, not QAT Bench register claims. The page deliberately contains no forbidden superlatives. Verify with:
 
 ```powershell
-cd C:\Users\khaled\qat\python
+cd <repo>\python
 python -m qat_bench claims check
 ```
 

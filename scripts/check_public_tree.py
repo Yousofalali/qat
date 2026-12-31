@@ -39,6 +39,7 @@ Exit codes: 0 = pass (warnings allowed); 1 = violation; 2 = usage or git error.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -51,13 +52,14 @@ STATE_PREFIX = ".state/"
 FORBIDDEN_STATE_PREFIXES = (".state/orchestrator/",)
 FORBIDDEN_STATE_FILES = (".state/checkpoint-loop.ps1", ".state/checkpoint-loop.log")
 
-# Private mailbox/account markers removed from the public tree on 2026-12-27.
-# Built by concatenation so this guard file does not trip its own scan.
-FORBIDDEN_TEXT = (
-    "usufmalkawi" + "@gmail.com",
-    "gpt.diamondsridge" + "@gmail.com",
-    "gpt" + "diamondsridge",
-)
+# SHA-256 digests of private mailbox/account markers removed from the public
+# tree. The markers themselves are deliberately not stored here.
+FORBIDDEN_MARKER_HASHES = {
+    "ef0018a9ebaf8a4468454373c411bc6e966e45ab28bf1f7e2c8ff8dbb833acb9",
+    "1ed43a7b80c53c95822f8e6abdaf70664ffabcb4a94e04a2ef74ed4dad344985",
+    "8b94da0f39a438a4fc9cd763634468db174a6b5f769669508daacaee19c2659b",
+}
+EMAIL_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9._%+@-]{5,}")
 TEXT_SCAN_PREFIXES = ("docs/", "research/", "scripts/", ".github/", "claims/")
 TEXT_SCAN_FILES = ("AGENTS.md", "README.md", "llms.txt")
 TEXT_SCAN_SKIP_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".wasm", ".mp4", ".ico")
@@ -192,9 +194,9 @@ def scan_private_text(head: str) -> list[str]:
         if text is None:
             continue
         lowered = text.lower()
-        for needle in FORBIDDEN_TEXT:
-            if needle in lowered:
-                problems.append(f"{path} contains a removed private account/mailbox marker: {needle!r}")
+        for token in set(EMAIL_TOKEN_RE.findall(lowered)):
+            if hashlib.sha256(token.encode("utf-8")).hexdigest() in FORBIDDEN_MARKER_HASHES:
+                problems.append(f"{path} contains a removed private account/mailbox marker")
     return problems
 
 

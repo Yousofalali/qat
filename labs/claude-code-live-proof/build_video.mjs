@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FFMPEG =
   process.env.FFMPEG ||
-  'C:\\Users\\khaled\\Documents\\XenoLab\\tools\\ffmpeg\\unpack\\ffmpeg-9.1-essentials_build\\bin\\ffmpeg.exe';
+  'ffmpeg';
 const PLAYWRIGHT_MODULE =
   process.env.PLAYWRIGHT_MODULE ||
-  'C:\\Users\\khaled\\Documents\\deepseek-harness\\default-workspace\\work\\node_modules\\playwright-core';
+  'playwright-core';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((arg) => {
