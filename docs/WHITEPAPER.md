@@ -4,7 +4,7 @@
 
 **White paper v1.0 · preview · 27 December 2026, edited 30 December 2026 · Aqaba, Jordan**  
 **Repository:** <https://github.com/Yousofalali/qat>  
-**Live Proof Theatre:** <https://yousofalali.github.io/qat/aegis.html>  
+**Live Proof Theatre:** <https://qat.steadywrk.app/aegis.html>  
 **Status:** working preview and research agenda. Not an audit, not a production boundary, not a standard. Every claim below is bounded by [the claim ledger](AEGIS_CLAIMS.md).
 
 ---
@@ -61,7 +61,7 @@ This paper separates what exists in the repository from what is a plan.
 | **Adversarial review** | Internal red team with exploit scripts and remediation | Four critical Windows issues found and fixed; original exploit scripts rerun and blocked | Residual Unix commit race, metadata, tool-parent directory, trusted recorder; no external audit |
 | **AI red-team claim receipts** | Design brief for reproducible safety-claim evidence | Design only: [`AI_REDTEAM_EVIDENCE.md`](AI_REDTEAM_EVIDENCE.md) | Not implemented |
 
-**One command:** `qat aegis demo` produces an allowed commit and a blocked-before-apply attempt, writes two signed bundles and verifies them under their generated keys. **One live proof:** open the [Proof Theatre](https://yousofalali.github.io/qat/aegis.html), replay the effects and try to forge the proof.
+**One command:** `qat aegis demo` produces an allowed commit and a blocked-before-apply attempt, writes two signed bundles and verifies them under their generated keys. **One live proof:** open the [Proof Theatre](https://qat.steadywrk.app/aegis.html), replay the effects and try to forge the proof.
 
 ---
 
@@ -300,7 +300,7 @@ A trust layer has to understand its adversaries. We took the threat model and th
 - Drop-in guards: Python guard 12 tests and adapter/dispatcher 4 tests; Node client 8 tests; runnable quickstart exercised 5 transactions; framework wiring remains sample-only.
 - Four reproduced critical Windows exploits fixed; original scripts rerun and blocked; residual limits published.
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
-- Public: the [releases](https://github.com/Yousofalali/qat/releases) and the [pages](https://yousofalali.github.io/qat/).
+- Public: the [releases](https://github.com/Yousofalali/qat/releases) and the [pages](https://qat.steadywrk.app/).
 
 Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md).
 

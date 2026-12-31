@@ -8,7 +8,7 @@
   "status": "hardened research preview; not audited; not production-ready; not an IETF standard",
   "canonical_repo": "https://github.com/Yousofalali/qat",
   "release": "https://github.com/Yousofalali/qat/releases/tag/v3.0.0",
-  "preview_pages": "https://yousofalali.github.io/qat/aegis.html",
+  "preview_pages": "https://qat.steadywrk.app/aegis.html",
   "license": "Apache-2.0 with the repository's GPL-2.0-only eBPF carve-out and third-party notices (see LICENSE, NOTICE, THIRD_PARTY_NOTICES.md)",
   "maintainer": {
     "name": "Yousof Almalkawi",

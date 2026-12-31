@@ -18,9 +18,9 @@ It mirrors the GitHub Pages war room: the `index.html` in this folder is a small
 
 ## Live pages
 
-- [**War Room / WASM playground**](https://yousofalali.github.io/qat/) — run the real `qat-brain` T0 decision core in your browser; no install, no account.
-- [**Forensic verifier**](https://yousofalali.github.io/qat/verify.html) — inspect a signed `.qat-proof` offline.
-- [**5-level Arena**](https://yousofalali.github.io/qat/arena.html) — explore the decision levels.
+- [**War Room / WASM playground**](https://qat.steadywrk.app/) — run the real `qat-brain` T0 decision core in your browser; no install, no account.
+- [**Forensic verifier**](https://qat.steadywrk.app/verify.html) — inspect a signed `.qat-proof` offline.
+- [**5-level Arena**](https://qat.steadywrk.app/arena.html) — explore the decision levels.
 - [**Source & releases**](https://github.com/Yousofalali/qat) — CLI, HUD, MCP server, proofs, and Apache-2.0 licence.
 - [**Yousof Almalkawi, STEADYWRK**](https://steadywrk.app/yousof) — author and maintainer.
 

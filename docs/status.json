@@ -1,11 +1,11 @@
 {
   "schema": "qat.public-status/1",
-  "updated_at_utc": "2026-12-28T07:19:09Z",
+  "updated_at_utc": "2026-12-31T12:51:17Z",
   "project": {
     "name": "QAT (قَطّ) — Agent Flight Recorder",
     "author": "Yousof Almalkawi, STEADYWRK, Aqaba, Jordan",
     "repository": "https://github.com/Yousofalali/qat",
-    "canonical_site": "https://yousofalali.github.io/qat/",
+    "canonical_site": "https://qat.steadywrk.app",
     "license": "Apache-2.0 with documented GPL-2.0-only eBPF carve-out and third-party notices",
     "software_doi": "10.5281/zenodo.25463794",
     "software_doi_version": "2.4.0",
@@ -15,9 +15,9 @@
     "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, project-run cross-language reproduction kit. Research preview, not externally audited.",
     "latest_tagged_release": "v3.0.0",
     "aegis_in_latest_tag": true,
-    "commit": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
+    "commit": "80d0ee0f62a89a0c5f17d2932547219f995a1cda",
     "tag_url": "https://github.com/Yousofalali/qat/releases/tag/v3.0.0",
-    "published_at_utc": "2026-12-28T07:17:36Z",
+    "published_at_utc": "2026-12-31T06:14:51Z",
     "assets": 11,
     "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52243598180"
   },
@@ -101,7 +101,7 @@
     ]
   },
   "publications": {
-    "papers_library": "https://yousofalali.github.io/qat/papers.html",
+    "papers_library": "https://qat.steadywrk.app/papers.html",
     "papers_published": 9,
     "mcp_registry": {
       "name": "io.github.Yousofalali/qat",
@@ -139,17 +139,17 @@
     "formal_verification": false,
     "institutional_endorsements": false,
     "evidence_level": "L1 (single-host, author-run, signed receipts)",
-    "register": "https://yousofalali.github.io/qat/accreditation.html",
+    "register": "https://qat.steadywrk.app/accreditation.html",
     "attestation_note": "GitHub build-provenance and SBOM attestations succeeded for v3.0.0 release artifacts (run 52243598180); verify with gh attestation verify <asset> --repo Yousofalali/qat. This is artifact provenance, not a product audit or an SLSA level claim.",
     "github_artifact_attestations": true,
     "slsa_level_claimed": null
   },
   "updates": {
-    "feed": "https://yousofalali.github.io/qat/feed.xml",
-    "verification_register": "https://yousofalali.github.io/qat/accreditation.html",
-    "papers": "https://yousofalali.github.io/qat/papers.html",
-    "claims": "https://yousofalali.github.io/qat/AEGIS_CLAIMS.md",
-    "release_evidence": "https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md",
+    "feed": "https://qat.steadywrk.app/feed.xml",
+    "verification_register": "https://qat.steadywrk.app/accreditation.html",
+    "papers": "https://qat.steadywrk.app/papers.html",
+    "claims": "https://qat.steadywrk.app/AEGIS_CLAIMS.md",
+    "release_evidence": "https://qat.steadywrk.app/RELEASE_EVIDENCE.md",
     "delivery": "static pull surfaces only; no push notifications, email list or webhook service is offered"
   },
   "ati_v3": {
@@ -196,7 +196,7 @@
       "receipt_schema": "qat-vm.receipt/1",
       "limits": "guest-side netns only; QEMU usermode SLIRP; no remote attestation or hostile-guest hardening claim"
     },
-    "technical_report": "https://yousofalali.github.io/qat/papers/qat-ati-2027.html",
+    "technical_report": "https://qat.steadywrk.app/papers/qat-ati-2027.html",
     "paper_doi": null,
     "arxiv_id": null,
     "peer_reviewed": false,

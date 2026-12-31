@@ -1,7 +1,7 @@
 {
   "name": "QAT — the open Agent Flight Recorder",
   "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verified offline. This file is a static discovery descriptor; QAT does not currently expose an A2A network server — interactive tools are available through the stdio MCP server (see mcp.json).",
-  "url": "https://yousofalali.github.io/qat/",
+  "url": "https://qat.steadywrk.app/",
   "version": "2.5.1",
   "provider": {
     "organization": "STEADYWRK",
@@ -11,12 +11,12 @@
   "documentationUrl": "https://github.com/Yousofalali/qat/blob/main/AGENTS.md",
   "links": {
     "repository": "https://github.com/Yousofalali/qat",
-    "verification": "https://yousofalali.github.io/qat/accreditation.html",
-    "papers": "https://yousofalali.github.io/qat/papers.html",
-    "status": "https://yousofalali.github.io/qat/status.json",
-    "feed": "https://yousofalali.github.io/qat/feed.xml",
-    "claims": "https://yousofalali.github.io/qat/AEGIS_CLAIMS.md",
-    "release_evidence": "https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md",
+    "verification": "https://qat.steadywrk.app/accreditation.html",
+    "papers": "https://qat.steadywrk.app/papers.html",
+    "status": "https://qat.steadywrk.app/status.json",
+    "feed": "https://qat.steadywrk.app/feed.xml",
+    "claims": "https://qat.steadywrk.app/AEGIS_CLAIMS.md",
+    "release_evidence": "https://qat.steadywrk.app/RELEASE_EVIDENCE.md",
     "software_doi": "https://doi.org/10.5281/zenodo.25463794"
   },
   "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false },
@@ -31,8 +31,8 @@
   "interfaces": [
     { "type": "mcp-stdio", "descriptor": "./mcp.json" },
     { "type": "cli", "command": "qat --help" },
-    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/" },
-    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/aegis.html" },
-    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/verify-receipt.html" }
+    { "type": "browser-wasm", "url": "https://qat.steadywrk.app/" },
+    { "type": "browser-wasm", "url": "https://qat.steadywrk.app/aegis.html" },
+    { "type": "browser-wasm", "url": "https://qat.steadywrk.app/verify-receipt.html" }
   ]
 }

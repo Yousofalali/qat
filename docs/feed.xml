@@ -2,9 +2,9 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>QAT — updates, papers and verification</title>
   <subtitle>Pull-based updates for QAT (قَطّ). Working papers, signed evidence and a verification register. No push notifications, email list or webhook service is offered.</subtitle>
-  <link href="https://yousofalali.github.io/qat/feed.xml" rel="self" type="application/atom+xml" />
-  <link href="https://yousofalali.github.io/qat/" rel="alternate" type="text/html" />
-  <id>https://yousofalali.github.io/qat/feed.xml</id>
+  <link href="https://qat.steadywrk.app/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://qat.steadywrk.app/" rel="alternate" type="text/html" />
+  <id>https://qat.steadywrk.app/feed.xml</id>
   <updated>2026-12-28T07:19:09Z</updated>
   <author>
     <name>Yousof Almalkawi — STEADYWRK</name>
@@ -15,12 +15,12 @@
     <link href="https://github.com/Yousofalali/qat/releases/tag/v3.0.0" rel="alternate" type="text/html" />
     <id>https://github.com/Yousofalali/qat/releases/tag/v3.0.0</id>
     <updated>2026-12-28T07:17:36Z</updated>
-    <summary>v3.0.0 ships 11 release assets plus the technical report. Fresh Aegis receipts sign measured kernel-confinement fields; real Ubuntu 24.04 Landlock ABI 8 + seccomp (5/5) and cgroup-scoped BPF-LSM (1/1) runs passed; pinned-key EAT/CWT appraisal binds to execution; Bulletproofs ZK numeric-range predicates ship with a verifier-only WASM; a QEMU guest/netns/overlay proof layer; and a project-run, separate-language Python reproduction kit (not a third-party audit) reports 170 checks (166 passed, 0 failed, 4 Bulletproof-only skips), 17/17 tamper rejections and 30 self-tests. Research preview, not audited; no hardware TEE quote verification; no external transparency anchor. Report: https://yousofalali.github.io/qat/papers/qat-ati-2027.html</summary>
+    <summary>v3.0.0 ships 11 release assets plus the technical report. Fresh Aegis receipts sign measured kernel-confinement fields; real Ubuntu 24.04 Landlock ABI 8 + seccomp (5/5) and cgroup-scoped BPF-LSM (1/1) runs passed; pinned-key EAT/CWT appraisal binds to execution; Bulletproofs ZK numeric-range predicates ship with a verifier-only WASM; a QEMU guest/netns/overlay proof layer; and a project-run, separate-language Python reproduction kit (not a third-party audit) reports 170 checks (166 passed, 0 failed, 4 Bulletproof-only skips), 17/17 tamper rejections and 30 self-tests. Research preview, not audited; no hardware TEE quote verification; no external transparency anchor. Report: https://qat.steadywrk.app/papers/qat-ati-2027.html</summary>
   </entry>
   <entry>
     <title>Roadmap and frontier signals 2027 published</title>
-    <link href="https://yousofalali.github.io/qat/FRONTIER_SIGNALS_2027.md" rel="alternate" type="text/html" />
-    <id>https://yousofalali.github.io/qat/FRONTIER_SIGNALS_2027.md</id>
+    <link href="https://qat.steadywrk.app/FRONTIER_SIGNALS_2027.md" rel="alternate" type="text/html" />
+    <id>https://qat.steadywrk.app/FRONTIER_SIGNALS_2027.md</id>
     <updated>2026-12-28T07:19:09Z</updated>
     <summary>The v3.1/v4.0 roadmap and an analysis of recent Anthropic/OpenAI/NVIDIA public work are now linked from README, llms.txt and the sitemap.</summary>
   </entry>
@@ -33,29 +33,29 @@
   </entry>
   <entry>
     <title>Verification &amp; accreditation register published</title>
-    <link href="https://yousofalali.github.io/qat/accreditation.html" rel="alternate" type="text/html" />
-    <id>https://yousofalali.github.io/qat/accreditation.html</id>
+    <link href="https://qat.steadywrk.app/accreditation.html" rel="alternate" type="text/html" />
+    <id>https://qat.steadywrk.app/accreditation.html</id>
     <updated>2026-12-27T06:49:05.400Z</updated>
     <summary>A single register maps each QAT claim to a runnable check or signed artifact, lists live badges, and states plainly that external audit, certification, peer review, standards adoption and independent reproduction are not held. Evidence level: L1, single-host, author-run.</summary>
   </entry>
   <entry>
     <title>QAT papers library published — eight papers as HTML, PDF, source and BibTeX</title>
-    <link href="https://yousofalali.github.io/qat/papers.html" rel="alternate" type="text/html" />
-    <id>https://yousofalali.github.io/qat/papers.html</id>
+    <link href="https://qat.steadywrk.app/papers.html" rel="alternate" type="text/html" />
+    <id>https://qat.steadywrk.app/papers.html</id>
     <updated>2026-12-27T06:49:05.400Z</updated>
     <summary>The core working paper, Aegis white paper, Sijill draft-01, Frontier Stack, Battlefield triage, big-corp research memo, WAG + Passport challenge and Untouchable 2027 synthesis are published with HTML and PDF renderings and BibTeX. No paper DOI, arXiv ID or peer review is claimed; the Zenodo DOI archives QAT v2.4.0 software.</summary>
   </entry>
   <entry>
     <title>Optional authorization binding in Aegis receipts — preview</title>
-    <link href="https://yousofalali.github.io/qat/AUTH_BINDING.md" rel="alternate" type="text/html" />
-    <id>https://yousofalali.github.io/qat/AUTH_BINDING.md</id>
+    <link href="https://qat.steadywrk.app/AUTH_BINDING.md" rel="alternate" type="text/html" />
+    <id>https://qat.steadywrk.app/AUTH_BINDING.md</id>
     <updated>2026-12-27T06:49:05.400Z</updated>
     <summary>An Aegis receipt can optionally carry a signed SHA-256 commitment to a WAG token or Agent Passport artifact (kind, digest, optional unverified metadata). Unbound receipts verify with 14 checks; bound receipts add an authorization-binding check (15). Strict verify flags require a matching kind and digest. This is a hash commitment only — not token validation, DPoP, expiry enforcement, issuer pinning or the full proposed profile. Aegis suite: 48 tests passing.</summary>
   </entry>
   <entry>
     <title>Signed evidence bundle rebuilt with strict authorization-binding verification</title>
-    <link href="https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md" rel="alternate" type="text/html" />
-    <id>https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md</id>
+    <link href="https://qat.steadywrk.app/RELEASE_EVIDENCE.md" rel="alternate" type="text/html" />
+    <id>https://qat.steadywrk.app/RELEASE_EVIDENCE.md</id>
     <updated>2026-12-27T06:49:05.400Z</updated>
     <summary>The Ed25519-signed evidence bundle now covers six checks and five claims, including strict verification of a bound sample bundle. It remains a local, self-consistent demonstration ledger, not an external audit or supply-chain attestation.</summary>
   </entry>

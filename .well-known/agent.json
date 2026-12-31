@@ -4,7 +4,7 @@
   "name": "QAT — the open Agent Flight Recorder",
   "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verifiable offline. Interactive tools are exposed through a local stdio MCP server; QAT is not a hosted agent service.",
   "version": "1.1.0",
-  "homepage": "https://yousofalali.github.io/qat/",
+  "homepage": "https://qat.steadywrk.app/",
   "repository": "https://github.com/Yousofalali/qat",
   "documentation": "https://github.com/Yousofalali/qat#readme",
   "maintainer": {
@@ -27,7 +27,7 @@
       "entrypoint": "qat --help"
     },
     "browser_playground": {
-      "url": "https://yousofalali.github.io/qat/",
+      "url": "https://qat.steadywrk.app/",
       "kind": "static WASM playground for the qat-brain T0 decision core"
     }
   },

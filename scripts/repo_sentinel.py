@@ -55,7 +55,7 @@ def main() -> int:
     locs = [el.text or "" for el in tree.findall(".//sm:loc", ns)]
     check(len(locs) >= 35, f"sitemap unexpectedly small ({len(locs)} URLs)")
     check(len(locs) == len(set(locs)), "sitemap contains duplicate URLs")
-    bad = [u for u in locs if not u.startswith("https://yousofalali.github.io/qat/")]
+    bad = [u for u in locs if not u.startswith("https://qat.steadywrk.app/")]
     check(not bad, f"sitemap URLs outside canonical host: {bad[:3]}")
     for required in ("FRONTIER_SIGNALS_2027.md", "papers/qat-ati-2027.html"):
         check(any(u.endswith(required) for u in locs), f"sitemap missing {required}")

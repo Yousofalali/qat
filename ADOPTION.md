@@ -21,7 +21,7 @@ qat wrap --list
 ```
 
 - [Quick start](docs/QUICKSTART.md) · [Install](docs/INSTALL.md) · [Commands](docs/COMMANDS.md)
-- No install: [browser Proof Theatre](https://yousofalali.github.io/qat/aegis.html) · [drop-any-receipt verifier](https://yousofalali.github.io/qat/verify-receipt.html) · [passport ZK verifier](https://yousofalali.github.io/qat/passport-zk.html)
+- No install: [browser Proof Theatre](https://qat.steadywrk.app/aegis.html) · [drop-any-receipt verifier](https://qat.steadywrk.app/verify-receipt.html) · [passport ZK verifier](https://qat.steadywrk.app/passport-zk.html)
 - Read what is *not* proven first: [research preview boundaries](README.md#what-qat-does-not-prove) · [Aegis claim ledger](docs/AEGIS_CLAIMS.md)
 
 ## 2. Choose your adoption path
@@ -77,6 +77,6 @@ QAT is meant to be the **evidence plane**, not a replacement for your policy eng
 - **GitHub Releases:** v3.0.0 release assets and checksums are the canonical download.
 - **GitHub Packages:** the tag workflow is configured to publish the thin npm launcher to GitHub Packages (`@yousofalali/qat-proxy`); public npmjs/PyPI/crates.io publication still requires registry credentials and is tracked in [ROADMAP.md](ROADMAP.md).
 - **MCP Registry:** metadata publication is automated by OIDC at release; it is a local stdio server listing, not a hosted endpoint.
-- **Website/docs:** <https://yousofalali.github.io/qat/> and <https://qat.steadywrk.app/>.
+- **Website/docs:** <https://qat.steadywrk.app/> and <https://qat.steadywrk.app/>.
 
 If a link or claim is wrong, open an issue. Evidence first.

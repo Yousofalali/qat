@@ -1,6 +1,6 @@
 # Public discovery and indexing
 
-QAT publishes an XML sitemap at <https://yousofalali.github.io/qat/sitemap.xml>
+QAT publishes an XML sitemap at <https://qat.steadywrk.app/sitemap.xml>
 for the browser playground, its supporting pages, and the translated site pages.
 The browser playground includes canonical, Open Graph, Twitter-card, and
 Schema.org metadata so search and link-preview crawlers can describe the
@@ -15,9 +15,9 @@ An IndexNow 200/202 response confirms receipt or acceptance, not that a page
 will be indexed or ranked.
 
 To submit the sitemap to Google and inspect indexing status, a maintainer must
-verify the URL-prefix property for `https://yousofalali.github.io/qat/` in
+verify the URL-prefix property for `https://qat.steadywrk.app/` in
 [Google Search Console](https://search.google.com/search-console), then submit
-`https://yousofalali.github.io/qat/sitemap.xml`. That account verification
+`https://qat.steadywrk.app/sitemap.xml`. That account verification
 cannot be performed from this repository.
 
 ## Official MCP Registry
