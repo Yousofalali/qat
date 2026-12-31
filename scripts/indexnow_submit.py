@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Submit the public QAT Pages sitemap URLs to IndexNow after deployment."""
+"""Submit the public QAT canonical-site sitemap URLs to IndexNow after deployment."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-HOST = "yousofalali.github.io"
-SITE_BASE = f"https://{HOST}/qat/"
+HOST = "qat.steadywrk.app"
+SITE_BASE = f"https://{HOST}/"
 SITEMAP = ROOT / "docs" / "sitemap.xml"
 KEY_FILE = ROOT / "docs" / "indexnow-key.txt"
 KEY_LOCATION = SITE_BASE + KEY_FILE.name
@@ -31,8 +31,8 @@ def payload() -> dict[str, object]:
         raise ValueError("sitemap contains no URLs")
     for url in urls:
         parsed = urlsplit(url)
-        if parsed.scheme != "https" or parsed.netloc != HOST or not parsed.path.startswith("/qat/"):
-            raise ValueError(f"sitemap URL is outside the QAT Pages path: {url}")
+        if parsed.scheme != "https" or parsed.netloc != HOST or not parsed.path.startswith("/"):
+            raise ValueError(f"sitemap URL is outside the QAT canonical host: {url}")
 
     return {
         "host": HOST,

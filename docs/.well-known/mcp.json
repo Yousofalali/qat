@@ -5,7 +5,7 @@
   "description": "Local MCP server exposing QAT's deterministic T0 decision core, default-deny scope check, evidence ledger verification and offline .qat-proof verification. Stdio JSON-RPC 2.0, no network, no credentials.",
   "version": "2.7.0",
   "repository": "https://github.com/Yousofalali/qat",
-  "homepage": "https://yousofalali.github.io/qat/",
+  "homepage": "https://qat.steadywrk.app/",
   "license": "Apache-2.0",
   "transport": {
     "type": "stdio",

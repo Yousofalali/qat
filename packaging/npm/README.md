@@ -100,7 +100,7 @@ The cache is checked before the network and is **not refreshed automatically**. 
 
 ## WASM fallback is a separate path
 
-QAT also offers a zero-install **browser WASM playground** — <https://yousofalali.github.io/qat/> (source: `docs/index.html`), which runs the `qat-brain` decision core compiled to WASM client-side. That is a **separate path**: this launcher does **not** run WASM, does not bundle it, and cannot provide `qat proxy` from it. Use the playground for a browser-side policy decision/forensic check; use this package to cold-start the release binary's `qat proxy --mcp` without a Rust toolchain.
+QAT also offers a zero-install **browser WASM playground** — <https://qat.steadywrk.app/> (source: `docs/index.html`), which runs the `qat-brain` decision core compiled to WASM client-side. That is a **separate path**: this launcher does **not** run WASM, does not bundle it, and cannot provide `qat proxy` from it. Use the playground for a browser-side policy decision/forensic check; use this package to cold-start the release binary's `qat proxy --mcp` without a Rust toolchain.
 
 ## Scope and non-claims
 

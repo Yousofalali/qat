@@ -30,22 +30,23 @@ class IndexNowPayloadTests(unittest.TestCase):
                 return indexnow_submit.payload()
 
     def test_payload_contains_only_configured_host_and_key_location(self) -> None:
-        result = self.payload_with("https://yousofalali.github.io/qat/")
-        self.assertEqual(result["host"], "yousofalali.github.io")
+        result = self.payload_with("https://qat.steadywrk.app/")
+        self.assertEqual(result["host"], "qat.steadywrk.app")
         self.assertEqual(
             result["keyLocation"],
-            "https://yousofalali.github.io/qat/indexnow-key.txt",
+            "https://qat.steadywrk.app/indexnow-key.txt",
         )
         self.assertEqual(
             result["urlList"],
-            ["https://yousofalali.github.io/qat/"],
+            ["https://qat.steadywrk.app/"],
         )
 
     def test_payload_rejects_urls_outside_the_project_site(self) -> None:
         for url in (
             "https://example.com/qat/",
-            "https://yousofalali.github.io/other/",
-            "http://yousofalali.github.io/qat/",
+            "https://qat.steadywrk.app.evil.example/",
+            "http://qat.steadywrk.app/",
+            "https://yousofalali.github.io/qat/",
         ):
             with self.subTest(url=url):
                 with self.assertRaises(ValueError):
@@ -54,7 +55,7 @@ class IndexNowPayloadTests(unittest.TestCase):
     def test_payload_rejects_invalid_verification_keys(self) -> None:
         self.key_file.write_text("not a valid key!", encoding="utf-8")
         self.sitemap.write_text(
-            "<urlset><url><loc>https://yousofalali.github.io/qat/</loc></url></urlset>",
+            "<urlset><url><loc>https://qat.steadywrk.app/</loc></url></urlset>",
             encoding="utf-8",
         )
         with patch.object(indexnow_submit, "SITEMAP", self.sitemap):

@@ -274,7 +274,7 @@ footer a {{ color:var(--muted); }}
   </section>
   <main>
 {content}
-    <p class="note"><strong>Publication status.</strong> {disclaimer} Citation metadata and BibTeX are in <a href="CITATIONS.bib">CITATIONS.bib</a>; the papers index is <a href="../papers.html">docs/papers.html</a>. Repository: <a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a>. Live site: <a href="https://yousofalali.github.io/qat/">yousofalali.github.io/qat/</a>.</p>
+    <p class="note"><strong>Publication status.</strong> {disclaimer} Citation metadata and BibTeX are in <a href="CITATIONS.bib">CITATIONS.bib</a>; the papers index is <a href="../papers.html">docs/papers.html</a>. Repository: <a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a>. Live site: <a href="https://qat.steadywrk.app/">https://qat.steadywrk.app/</a>.</p>
   </main>
 </div>
 <footer>
@@ -342,7 +342,7 @@ def write_bib() -> None:
         "  year = {2026},",
         "  month = dec,",
         "  howpublished = {QAT working paper draft v0.1},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-flight-recorder-2026.html},",
+        "  url = {https://qat.steadywrk.app/papers/qat-flight-recorder-2026.html},",
         "  note = {Not peer reviewed; not submitted to arXiv or Zenodo; no paper DOI exists. The author maintains QAT.}",
         "}",
         "",
@@ -352,7 +352,7 @@ def write_bib() -> None:
         "  year = {2026},",
         "  month = dec,",
         "  howpublished = {QAT technical report / preprint v1.0},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-ati-2027.html},",
+        "  url = {https://qat.steadywrk.app/papers/qat-ati-2027.html},",
         "  note = {Research preview; not peer reviewed, externally audited, or a standard; no paper DOI or arXiv ID.},",
         "}",
         "",
@@ -362,7 +362,7 @@ def write_bib() -> None:
         "  year = {2026},",
         "  month = dec,",
         "  howpublished = {White paper v1.0, research preview},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-aegis-whitepaper.html},",
+        "  url = {https://qat.steadywrk.app/papers/qat-aegis-whitepaper.html},",
         "  note = {Research preview; not an audit, production boundary or standard.}",
         "}",
         "",
@@ -372,7 +372,7 @@ def write_bib() -> None:
         "  year = {2026},",
         "  month = dec,",
         "  howpublished = {Individual draft draft-almalkawi-qat-sijill-01},",
-        "  url = {https://yousofalali.github.io/qat/papers/draft-almalkawi-qat-sijill-01.html},",
+        "  url = {https://qat.steadywrk.app/papers/draft-almalkawi-qat-sijill-01.html},",
         "  note = {Working revision, not submitted yet. Version 00: Internet-Draft draft-almalkawi-qat-sijill-00, IETF Datatracker, 20 December 2026. Not adopted by any working group. Only qat-sijill/1 is implemented.}",
         "}",
         "",
@@ -385,7 +385,7 @@ def write_bib() -> None:
         "  year = {2026},",
         "  month = dec,",
         "  howpublished = {QAT technical note},",
-        "  url = {https://yousofalali.github.io/qat/papers/qat-wag-passport-challenge.html},",
+        "  url = {https://qat.steadywrk.app/papers/qat-wag-passport-challenge.html},",
         "  note = {Technical note and open challenge. By its own criteria QAT does not pass criterion C1 in full.}",
         "}",
         "",

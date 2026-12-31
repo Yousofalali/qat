@@ -238,7 +238,7 @@ def main() -> int:
     advisory_url = "https://github.com/Yousofalali/qat/security/advisories/new"
     security_url = f"{repo_url}/blob/{repo_branch}/SECURITY.md"
     hall_url = f"{repo_url}/blob/{repo_branch}/docs/HALL_OF_PROOF.md"
-    docs_base = "https://yousofalali.github.io/qat"
+    docs_base = "https://qat.steadywrk.app"
 
     CSS = r"""
 :root{

@@ -20,8 +20,8 @@ QAT makes the missing object: a record made at the moment of the action, from wh
 |---|---|---|---|
 | Stand between an agent and its tools | `qat wrap`, `qat proxy`, `qat proxy-http` | Reads every `tools/call`, allows or refuses it, and signs the decision | See tools that are not routed through it |
 | Prove what a command changed | `qat aegis run`, then `qat aegis verify` | Runs it in a copy, compares the files, applies a policy, commits or rolls back, seals the result | Observe network, messages or payments |
-| Check somebody else's proof | `qat proof verify`, or the [browser verifier](https://yousofalali.github.io/qat/verify-receipt.html) | Recomputes hashes and signatures without a network | Prove that the recorder was honest |
-| See it without installing | [Proof Theatre](https://yousofalali.github.io/qat/aegis.html) | Replays a transaction and lets you try to forge it | Replace the native verifier |
+| Check somebody else's proof | `qat proof verify`, or the [browser verifier](https://qat.steadywrk.app/verify-receipt.html) | Recomputes hashes and signatures without a network | Prove that the recorder was honest |
+| See it without installing | [Proof Theatre](https://qat.steadywrk.app/aegis.html) | Replays a transaction and lets you try to forge it | Replace the native verifier |
 | Test an MCP server | [`qat-probe`](PROBE.md) | Reports a finding only when a planted canary moved | Replace a scanner, or prove that nothing is wrong |
 | Bind a person's decision to one action | [`qat-oracle`](ORACLE.md) | Signs the request and the decision with separate keys, with an expiry | Say whether the person decided well |
 | Look at several agents together | [`qat aegis compose`](COMPOSITION.md) | Adds up what was committed and applies one policy to the sum | Stop an action before it runs |

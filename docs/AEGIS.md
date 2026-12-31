@@ -11,7 +11,7 @@ This page is the user guide. The bigger architecture is in
 [AEGIS_ARCHITECTURE.md](AEGIS_ARCHITECTURE.md); the wire format is in
 [the draft specification](specs/draft-almalkawi-qat-aegis-effect-receipts-00.md).
 
-**Browser Lens:** [Proof Theatre](https://yousofalali.github.io/qat/aegis.html), published from `main` with the docs site. The page loads its sample and WASM locally; nothing is uploaded.
+**Browser Lens:** [Proof Theatre](https://qat.steadywrk.app/aegis.html), published from `main` with the docs site. The page loads its sample and WASM locally; nothing is uploaded.
 
 ## 1. See it in one command
 

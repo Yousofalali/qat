@@ -4,7 +4,7 @@
 
 **What this page is:** a deliberately short register of claims the preview can support today, the exact evidence behind each, and claims it does **not** make. If a statement is not on this page or in `docs/CLAIMS.md` / `changes/unreleased/aegis.json`, QAT does not claim it.
 
-**As of (historical snapshot):** 2026-12-27 · v2.7.0 · `main` (merged PRs #83, #84, #85, #86, #87) · Lens at <https://yousofalali.github.io/qat/aegis.html> · release assets on `Yousofalali/qat` · optional authorization binding is an **implemented preview** from PR #84, included in v2.7.0 · Windows kernel memory ceiling and `sandbox.tests` evidence check from PR #85 · Claude Code signed evidence hooks (PR #87) are a separate integration documented in [CLAUDE_CODE_EVIDENCE_PLUGIN.md](CLAUDE_CODE_EVIDENCE_PLUGIN.md)
+**As of (historical snapshot):** 2026-12-27 · v2.7.0 · `main` (merged PRs #83, #84, #85, #86, #87) · Lens at <https://qat.steadywrk.app/aegis.html> · release assets on `Yousofalali/qat` · optional authorization binding is an **implemented preview** from PR #84, included in v2.7.0 · Windows kernel memory ceiling and `sandbox.tests` evidence check from PR #85 · Claude Code signed evidence hooks (PR #87) are a separate integration documented in [CLAUDE_CODE_EVIDENCE_PLUGIN.md](CLAUDE_CODE_EVIDENCE_PLUGIN.md)
 
 ## Claims that are supported
 
@@ -74,4 +74,4 @@ node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview
 target/debug/qat.exe aegis compose examples/aegis-demo/allowed.aegis.json examples/aegis-demo/allowed.aegis.json
 ```
 
-Live: <https://yousofalali.github.io/qat/aegis.html> · releases: <https://github.com/Yousofalali/qat/releases>
+Live: <https://qat.steadywrk.app/aegis.html> · releases: <https://github.com/Yousofalali/qat/releases>

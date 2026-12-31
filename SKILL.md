@@ -133,4 +133,4 @@ qat-probe run --target "<local MCP server command>" --out findings/ --home .qat-
 - A proof binds what the recorder observed and signed. It is not remote attestation of a compromised host, not a compliance certificate, and not a guarantee about effects outside the observed surface.
 - QAT is local-first and offline-verifiable. It does not by itself make an organization compliant, nor enforce kernel-level policy.
 
-[Proof-of-effect docs](docs/AEGIS.md) · [Agent Flight Recorder](README.md) · [Human oracle](docs/ORACLE.md) · [Probe](docs/PROBE.md) · [Spec](docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md) · [Repo](https://github.com/Yousofalali/qat) · [Live playground](https://yousofalali.github.io/qat/) · [Author — /yousof](https://steadywrk.app/yousof)
+[Proof-of-effect docs](docs/AEGIS.md) · [Agent Flight Recorder](README.md) · [Human oracle](docs/ORACLE.md) · [Probe](docs/PROBE.md) · [Spec](docs/specs/draft-almalkawi-qat-aegis-effect-receipts-00.md) · [Repo](https://github.com/Yousofalali/qat) · [Live playground](https://qat.steadywrk.app/) · [Author — /yousof](https://steadywrk.app/yousof)

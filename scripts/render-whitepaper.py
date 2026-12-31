@@ -193,14 +193,14 @@ TEMPLATE = """<!doctype html>
 <meta property="og:type" content="article" />
 <meta property="og:title" content="{title}" />
 <meta property="og:description" content="From vendor assertions to recomputable evidence for machine actions, safety claims and human exceptions." />
-<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta property="og:image" content="https://qat.steadywrk.app/assets/aegis/social-preview-omega-1280x640.png" />
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="640" />
-<meta property="og:url" content="https://yousofalali.github.io/qat/whitepaper.html" />
+<meta property="og:url" content="https://qat.steadywrk.app/whitepaper.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{title}" />
 <meta name="twitter:description" content="Intent is a claim. Effect is evidence. A white paper on proof-of-effect, finality, composition and AI red-team claim receipts." />
-<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta name="twitter:image" content="https://qat.steadywrk.app/assets/aegis/social-preview-omega-1280x640.png" />
 <script type="application/ld+json">
 {{
   "@context": "https://schema.org",
@@ -209,8 +209,8 @@ TEMPLATE = """<!doctype html>
   "datePublished": "2026-12-27",
   "author": {{ "@type": "Person", "name": "Yousof Almalkawi", "affiliation": {{ "@type": "Organization", "name": "STEADYWRK" }} }},
   "publisher": {{ "@type": "Organization", "name": "STEADYWRK", "url": "https://steadywrk.app/" }},
-  "image": "https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png",
-  "mainEntityOfPage": "https://yousofalali.github.io/qat/whitepaper.html"
+  "image": "https://qat.steadywrk.app/assets/aegis/social-preview-omega-1280x640.png",
+  "mainEntityOfPage": "https://qat.steadywrk.app/whitepaper.html"
 }}
 </script>
 <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
@@ -299,7 +299,7 @@ footer a {{ color:var(--muted); }}
     <a class="brand" href="aegis-overview.html"><img src="assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>AEGIS · WHITE PAPER</small></span></a>
     <nav class="top" aria-label="Primary">
       <a href="aegis-overview.html">Overview</a>
-      <a href="https://yousofalali.github.io/qat/aegis.html">Proof Theatre</a>
+      <a href="https://qat.steadywrk.app/aegis.html">Proof Theatre</a>
       <a href="AEGIS_CLAIMS.md">Claim ledger</a>
       <a href="https://github.com/Yousofalali/qat">GitHub</a>
     </nav>
@@ -312,7 +312,7 @@ footer a {{ color:var(--muted); }}
     <p class="sub">Intent is a claim. Effect is evidence.</p>
     <p class="meta">27 December 2026, edited 30 December 2026 · Yousof Almalkawi · STEADYWRK<br />This is a working preview and research agenda, not an audit, production boundary or standard. Every claim is bounded by <a href="AEGIS_CLAIMS.md">the claim ledger</a>.</p>
     <div class="actions">
-      <a class="cta gold" href="https://yousofalali.github.io/qat/aegis.html">Open the Proof Theatre ↗</a>
+      <a class="cta gold" href="https://qat.steadywrk.app/aegis.html">Open the Proof Theatre ↗</a>
       <a class="cta" href="https://github.com/Yousofalali/qat">Read the code ↗</a>
       <a class="cta" href="AEGIS_CLAIMS.md">Claim ledger ↗</a>
     </div>

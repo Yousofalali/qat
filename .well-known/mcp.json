@@ -35,7 +35,7 @@
       "description": "Verify a .qat-proof (Sijill) bundle offline. Read-only."
     }
   ],
-  "homepage": "https://yousofalali.github.io/qat/",
+  "homepage": "https://qat.steadywrk.app/",
   "repository": "https://github.com/Yousofalali/qat",
   "documentation": "https://github.com/Yousofalali/qat/blob/main/mcp/README.md",
   "license": "Apache-2.0",
