@@ -1,0 +1,28 @@
+# Locked benchmark artefacts are verified by SHA-256 over exact bytes. All
+# suite, code, evidence and recorded-run files are canonical LF (Windows CRLF
+# copies broke the recorded digests; the run was normalised and its SHA256SUMS
+# updated together with the claim register).
+bench/qat-bench-v0/** -text
+bench/results/** -text
+# The ProofBench receipt records SHA-256 of RESULTS.json and the baseline proof.
+bench/proofbench/** -text
+python/qat_bench/** -text
+schemas/** -text
+# Verifier fixtures are hashed as exact bytes in tests; keep their LF line endings.
+crates/qat-verify-wasm/tests/fixtures/** -text
+docs/wasm/*.qat-proof -text
+crates/qat-cli/tests/fixtures/*.qat-proof -text
+crates/qat-cli/tests/fixtures/*.wasm -text
+# Third-party notice texts are recorded by SHA-256; keep their exact bytes.
+tools/zword.THIRD-PARTY-NOTICES.txt -text
+packaging/notices/rust-crates.txt text eol=lf
+# Shell scripts must keep LF: bash stops at a carriage return.
+*.sh text eol=lf
+# C sources are LF-normalised in the evidence source tree; keep working copies LF
+# so a Windows CRLF checkout and a Linux LF checkout hash identically.
+*.c text eol=lf
+*.h text eol=lf
+# The conformance manifest pins this file by SHA-256.
+docs/wasm/verify_shim.js text eol=lf
+# The Lens test compares these fixtures byte-for-byte with applyTamper() output.
+docs/wasm/*.aegis.json -text

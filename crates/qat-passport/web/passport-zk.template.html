@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QAT Passport ZK — offline verifier</title>
+<style>
+  :root {
+    --bg: #06100f;
+    --bg-2: #0b1917;
+    --panel: #0f2220;
+    --panel-2: #122927;
+    --line: #21423e;
+    --line-soft: #183532;
+    --text: #e7f4f1;
+    --muted: #8eaaa5;
+    --faint: #5d7b76;
+    --teal: #3ce3c4;
+    --teal-soft: rgba(60, 227, 196, 0.12);
+    --amber: #ffc857;
+    --amber-soft: rgba(255, 200, 87, 0.12);
+    --red: #ff7b72;
+    --red-soft: rgba(255, 123, 114, 0.12);
+    --green: #62e38b;
+    --green-soft: rgba(98, 227, 139, 0.12);
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 520px at 82% -10%, rgba(60, 227, 196, 0.13), transparent 60%),
+      radial-gradient(900px 500px at -5% 15%, rgba(255, 200, 87, 0.06), transparent 55%),
+      linear-gradient(180deg, #071412 0%, var(--bg) 45%, #050c0b 100%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, .mono { font-family: var(--mono); }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 28px 22px 64px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+  .brandline { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(60,227,196,.25), rgba(60,227,196,.04));
+    border: 1px solid rgba(60,227,196,.5);
+    color: var(--teal); font-weight: 800; font-size: 14px; letter-spacing: .04em;
+    box-shadow: 0 0 28px rgba(60, 227, 196, 0.16);
+  }
+  .eyebrow { color: var(--teal); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.025em; font-weight: 720; line-height: 1.14; }
+  .sub { color: var(--muted); max-width: 760px; margin: 9px 0 0; font-size: 14.5px; }
+  .sub strong { color: var(--text); font-weight: 600; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .badge {
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    border: 1px solid var(--line); background: rgba(15,34,32,.72);
+    padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge b { color: var(--teal); font-weight: 600; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: linear-gradient(180deg, rgba(18,41,39,.93), rgba(12,28,26,.93));
+    border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,.025);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 14px 16px 12px; border-bottom: 1px solid var(--line-soft);
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .panel-body { padding: 16px; }
+  .sample-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .filebtn {
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--text);
+    background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 9px; cursor: pointer; transition: .15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  button:hover, .filebtn:hover { border-color: rgba(60,227,196,.65); background: rgba(60,227,196,.08); }
+  button.primary { background: linear-gradient(180deg, #44e8ca, #22bfa5); color: #03211c; border-color: transparent; font-weight: 750; box-shadow: 0 8px 24px rgba(60,227,196,.18); }
+  button.primary:hover { filter: brightness(1.06); background: linear-gradient(180deg, #55f2d6, #2bcdb1); }
+  button.ghost { color: var(--muted); }
+  button[disabled] { opacity: .5; cursor: wait; }
+  input[type="file"] { display: none; }
+  textarea {
+    width: 100%; min-height: 310px; resize: vertical;
+    background: #071513; color: #d7ebe7; border: 1px solid var(--line);
+    border-radius: 11px; padding: 13px; font-family: var(--mono); font-size: 12px; line-height: 1.55;
+    outline: none; tab-size: 2;
+  }
+  textarea:focus, input:focus { border-color: rgba(60,227,196,.7); box-shadow: 0 0 0 3px rgba(60,227,196,.09); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .controls .spacer { flex: 1; }
+  .advanced { margin-top: 14px; border-top: 1px dashed var(--line-soft); padding-top: 12px; }
+  .advanced summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 600; user-select: none; }
+  .advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 640px) { .advanced-grid { grid-template-columns: 1fr; } }
+  label.field { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+  label.field span { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--faint); margin-top: 2px; }
+  input[type="text"] {
+    width: 100%; margin-top: 5px; background: #071513; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px;
+    font-family: var(--mono); font-size: 11.5px; outline: none;
+  }
+  .hint { color: var(--faint); font-size: 12px; margin: 8px 0 0; }
+  .status {
+    border-radius: 13px; padding: 15px 16px; margin-bottom: 14px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.025);
+  }
+  .status.valid { border-color: rgba(98, 227, 139, .55); background: linear-gradient(135deg, rgba(98,227,139,.14), rgba(98,227,139,.03)); }
+  .status.invalid { border-color: rgba(255, 123, 114, .55); background: linear-gradient(135deg, rgba(255,123,114,.14), rgba(255,123,114,.03)); }
+  .status.working { border-color: rgba(255, 200, 87, .45); background: rgba(255, 200, 87, .07); }
+  .status-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .verdict-word { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .status.valid .verdict-word { color: var(--green); }
+  .status.invalid .verdict-word { color: var(--red); }
+  .status-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .zk-chip {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+  }
+  .zk-chip.on { color: var(--teal); border-color: rgba(60,227,196,.65); background: var(--teal-soft); }
+  .zk-chip.plain { color: var(--amber); border-color: rgba(255,200,87,.55); background: var(--amber-soft); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+  .field-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; background: rgba(6,16,15,.48); border: 1px solid var(--line-soft); border-radius: 9px;
+    font-family: var(--mono); font-size: 11.5px;
+  }
+  .field-card .k { color: var(--muted); }
+  .bool { font-weight: 750; }
+  .bool.t { color: var(--green); }
+  .bool.f { color: var(--red); }
+  .bool.null { color: var(--faint); font-weight: 500; }
+  .section-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 700; margin: 16px 0 8px; }
+  .kv { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 6px 10px; font-size: 12.5px; }
+  .kv dt { color: var(--faint); margin: 0; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; color: var(--text); }
+  .hash { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .claim {
+    border: 1px solid var(--line-soft); background: rgba(6,16,15,.4); border-radius: 10px;
+    padding: 10px 11px; margin-bottom: 8px;
+  }
+  .claim-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .claim-name { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .claim-tag { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .claim-tag.zk { color: var(--teal); border-color: rgba(60,227,196,.45); background: var(--teal-soft); }
+  .claim-tag.plain { color: var(--amber); border-color: rgba(255,200,87,.45); background: var(--amber-soft); }
+  .claim-text { font-size: 12.5px; color: var(--muted); }
+  .claim-text b { color: var(--text); }
+  .claim.ok { border-left: 3px solid var(--green); }
+  .claim.bad { border-left: 3px solid var(--red); }
+  .errors { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .errors li { font-family: var(--mono); font-size: 11.5px; color: #ffc3bd; background: var(--red-soft); border: 1px solid rgba(255,123,114,.23); padding: 7px 9px; border-radius: 8px; overflow-wrap: anywhere; }
+  .checks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; font-family: var(--mono); font-size: 11.5px; }
+  @media (max-width: 520px) { .checks-grid { grid-template-columns: 1fr; } }
+  .checks-grid div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dotted rgba(33,66,62,.55); }
+  .checks-grid span:first-child { color: var(--faint); }
+  details.raw { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+  details.raw summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600; }
+  pre.rawjson { margin: 9px 0 0; padding: 11px; background: #061311; border: 1px solid var(--line-soft); border-radius: 9px; font-size: 11px; color: #b7d3ce; overflow: auto; max-height: 300px; }
+  .how { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .how { grid-template-columns: 1fr; } }
+  .how .panel-body { font-size: 12.8px; color: var(--muted); }
+  .how b { color: var(--text); }
+  .how code { font-size: 11.5px; color: var(--teal); }
+  footer.foot { margin-top: 20px; color: var(--faint); font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  .meta-line { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; box-shadow: 0 0 10px rgba(98,227,139,.7); }
+  .dot.warn { background: var(--amber); box-shadow: none; }
+  .loader { color: var(--amber); font-size: 13px; font-family: var(--mono); }
+  .tiny { font-size: 11px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brandline">
+        <div class="mark">ZK</div>
+        <div class="eyebrow">QAT · qat-passport/2 · offline verifier</div>
+      </div>
+      <h1>Passport predicates, proven without the value.</h1>
+      <p class="sub">This page runs the <strong>real Rust verifier compiled to WebAssembly</strong> in your browser: Ed25519 issuer signatures, domain-separated SHA-256 Merkle inclusion, and <strong>Bulletproofs range proofs</strong>. No network calls, no server, no source passport. Selective disclosures are shown as <strong>plaintext openings</strong> and are never labelled zero-knowledge.</p>
+    </div>
+    <div class="badges">
+      <span class="badge"><b>WASM</b> verifier-only</span>
+      <span class="badge"><b>0</b> network requests</span>
+      <span class="badge"><b>Bulletproofs</b> 5.0.0</span>
+      <span class="badge" id="wasm-size-badge">WASM — B</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Presentation input</div>
+        <div class="sample-row" aria-label="Load sample presentations">
+          <button type="button" class="ghost" data-sample="zk" title="Two Bulletproofs range predicates, no plaintext disclosures">ZK range sample</button>
+          <button type="button" class="ghost" data-sample="mixed" title="One public claim plus a range predicate">Mixed sample</button>
+          <button type="button" class="ghost" data-sample="disclosure" title="Reveals a numeric_private opening (value + blinding)">Plaintext opening sample</button>
+          <label class="filebtn" title="Load a local qat-passport proof JSON file">Open file<input type="file" id="file-input" accept=".json,application/json"></label>
+        </div>
+      </div>
+      <div class="panel-body">
+        <textarea id="proof-input" spellcheck="false" autocomplete="off" aria-label="Presentation JSON"></textarea>
+        <div class="controls">
+          <button type="button" class="primary" id="verify-button">Verify locally</button>
+          <button type="button" class="ghost" id="clear-button">Clear</button>
+          <span class="spacer"></span>
+          <span class="tiny" id="input-status">Paste any qat-passport.range/1, qat-passport.disclosure/1 or qat-passport.presentation/1 JSON.</span>
+        </div>
+        <details class="advanced">
+          <summary>Caller pins &amp; clock override (optional)</summary>
+          <div class="advanced-grid">
+            <label class="field">Issuer public key pin
+              <span>64 hex chars; must match the Ed25519 key in the proof</span>
+              <input type="text" id="pin-issuer" placeholder="expected issuer public key" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">Issuer root pin
+              <span>64 hex chars; must match issuer_root out of band</span>
+              <input type="text" id="pin-root" placeholder="expected issuer_root" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">Expected nonce
+              <span>for presentations / disclosures; exact string match</span>
+              <input type="text" id="pin-nonce" placeholder="expected nonce" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">Checked-at Unix seconds
+              <span>leave blank to use this device's clock</span>
+              <input type="text" id="pin-now" placeholder="blank = now" spellcheck="false" autocomplete="off" inputmode="numeric">
+            </label>
+          </div>
+          <p class="hint">Pins reject a cryptographically valid proof issued to a different key, passport, nonce, or validity window. Time override is useful for reproducing the expiry tests.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Verifier report</div>
+        <div class="meta-line" id="wasm-meta"><span class="loader">Loading WASM verifier…</span></div>
+      </div>
+      <div class="panel-body">
+        <div class="status working" id="status-card">
+          <div class="status-top">
+            <div class="verdict-word" id="verdict-word">WAITING</div>
+            <div class="zk-chip" id="zk-chip">zero_knowledge —</div>
+          </div>
+          <div class="status-sub" id="verdict-sub">Load a sample or paste a presentation to verify it offline.</div>
+        </div>
+        <div class="fields" id="typed-fields"></div>
+        <div class="section-title">What this presentation reveals</div>
+        <div id="claims"></div>
+        <div id="error-wrap" hidden>
+          <div class="section-title">Rejection reasons</div>
+          <ul class="errors" id="error-list"></ul>
+        </div>
+        <div class="section-title">Detailed checks</div>
+        <div class="checks-grid" id="checks-grid"></div>
+        <div id="header-info" class="section-title">Signed header</div>
+        <dl class="kv" id="header-kv"></dl>
+        <details class="raw">
+          <summary>Raw verifier report</summary>
+          <pre class="rawjson" id="raw-report">{}</pre>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <section class="how">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">What is proven</div></div>
+      <div class="panel-body">
+        <p style="margin-top:0">For each range proof the verifier checks, in zero knowledge, that a Pedersen commitment <code>C</code> committed in the issuer-signed Merkle root opens to a value <code>v</code> satisfying <b>min ≤ v ≤ max</b>.</p>
+        <p>Two single Bulletproofs are used. <code>C − min·B</code> proves <code>v − min ∈ [0, 2ⁿ)</code>; <code>max·B − C</code> proves <code>max − v ∈ [0, 2ⁿ)</code>. Both are bound to the issuer root, path, bounds, bit width, commitment and side through the Fiat-Shamir transcript.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">What is NOT hidden</div></div>
+      <div class="panel-body">
+        <p style="margin-top:0">Range proofs reveal: issuer public key, issuer root/signature, signed header (schema, issued_at, expires_at), attribute path, commitment, bounds, bit width, proof bytes, and Merkle paths.</p>
+        <p>They hide the value and blinding, the subject label, and all other attributes. <b>Selective disclosure is different</b>: revealing a <code>numeric_private</code> opening exposes its value and blinding in plaintext and the report must show <code>zero_knowledge:false</code>.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Trust &amp; limits</div></div>
+      <div class="panel-body">
+        <p style="margin-top:0">Trust the issuer public key out of band (pin it), the device clock, SHA-256 collision resistance, Ristretto discrete-log hardness and the Bulletproofs/Fiat-Shamir argument. This prototype has no revocation, no hardware key custody, no arbitrary policy circuit and no cross-attribute logic.</p>
+        <p>Rebuild: <code>cargo build -p qat-passport --lib --no-default-features --target wasm32-unknown-unknown --release</code> then run <code>node crates/qat-passport/scripts/build-browser.mjs</code>. See <b>docs/PASSPORT_ZK.md</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>WASM bundle: <span id="wasm-foot">—</span></div>
+    <div>QAT · qat-passport/2 · proof is checked on this device, not by a server.</div>
+  </footer>
+</div>
+
+<script id="wasm-base64" type="application/octet-stream">__WASM_BASE64__</script>
+<script>
+(function () {
+  'use strict';
+  const WASM_BYTES = __WASM_BYTES__;
+  const WASM_SHA256 = "__WASM_SHA256__";
+  const SAMPLES = {
+    zk: __SAMPLE_ZK_JSON__,
+    mixed: __SAMPLE_MIXED_JSON__,
+    disclosure: __SAMPLE_DISCLOSURE_JSON__
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const state = { exports: null, ready: false, loading: null, lastSample: null };
+
+  function b64ToBytes(b64) {
+    const binary = atob(b64.trim());
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function ensureWasm() {
+    if (state.ready) return state.exports;
+    if (state.loading) return state.loading;
+    state.loading = (async () => {
+      const bytes = b64ToBytes($('wasm-base64').textContent);
+      const { instance } = await WebAssembly.instantiate(bytes, {});
+      const exports = instance.exports;
+      for (const name of ['memory', 'qat_passport_alloc', 'qat_passport_dealloc', 'qat_passport_verify', 'qat_passport_result_free']) {
+        if (!(name in exports)) throw new Error('WASM module is missing export ' + name);
+      }
+      state.exports = exports;
+      state.ready = true;
+      return exports;
+    })();
+    return state.loading;
+  }
+
+  function verifyInWasm(request) {
+    const exports = state.exports;
+    const input = enc.encode(JSON.stringify(request));
+    const inputPtr = exports.qat_passport_alloc(input.length);
+    if (!inputPtr) throw new Error('WASM allocator returned null');
+    new Uint8Array(exports.memory.buffer, inputPtr, input.length).set(input);
+    let outputPtr;
+    try {
+      outputPtr = exports.qat_passport_verify(inputPtr, input.length);
+    } finally {
+      exports.qat_passport_dealloc(inputPtr, input.length);
+    }
+    if (!outputPtr) throw new Error('WASM verifier returned null');
+    const view = new DataView(exports.memory.buffer);
+    const outputLength = view.getUint32(outputPtr, true);
+    const output = new Uint8Array(exports.memory.buffer, outputPtr + 4, outputLength).slice();
+    exports.qat_passport_result_free(outputPtr);
+    return JSON.parse(dec.decode(output));
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function boolText(value) {
+    if (value === true) return 'true';
+    if (value === false) return 'false';
+    return '—';
+  }
+
+  function boolClass(value) {
+    if (value === true) return 'bool t';
+    if (value === false) return 'bool f';
+    return 'bool null';
+  }
+
+  function fmtTime(unix) {
+    if (typeof unix !== 'number' || !Number.isFinite(unix)) return '—';
+    try { return new Date(unix * 1000).toISOString().replace('.000Z', 'Z'); } catch (_) { return String(unix); }
+  }
+
+  function truncateMiddle(text, head, tail) {
+    text = String(text || '');
+    if (text.length <= head + tail + 1) return text;
+    return text.slice(0, head) + '…' + text.slice(-tail);
+  }
+
+  function renderFields(report) {
+    const wrap = $('typed-fields');
+    wrap.replaceChildren();
+    const fields = [
+      ['issuer_signature_valid', report.issuer_signature_valid],
+      ['merkle_inclusion_valid', report.merkle_inclusion_valid],
+      ['zk_range_proof_valid', report.zk_range_proof_valid],
+      ['zero_knowledge', report.zero_knowledge],
+      ['disclosures_are_plaintext', report.disclosures_are_plaintext],
+      ['expired', report.expired],
+      ['verdict', report.verdict],
+      ['mode', report.mode]
+    ];
+    for (const [key, value] of fields) {
+      const card = el('div', 'field-card');
+      card.append(el('span', 'k', key));
+      if (typeof value === 'boolean') card.append(el('span', boolClass(value), boolText(value)));
+      else {
+        const cls = key === 'verdict' ? (value === 'valid' ? 'bool t' : 'bool f') : 'bool null';
+        card.append(el('span', cls, value === undefined ? '—' : value));
+      }
+      wrap.append(card);
+    }
+  }
+
+  function renderClaims(report, input) {
+    const wrap = $('claims');
+    wrap.replaceChildren();
+    let count = 0;
+    const disclosures = Array.isArray(input.disclosures) ? input.disclosures : Array.isArray(input.reveals) ? input.reveals : [];
+    const ranges = Array.isArray(input.range_proofs) ? input.range_proofs : (input.schema === 'qat-passport.range/1' ? [input] : []);
+
+    for (const reveal of disclosures) {
+      count++;
+      const card = el('div', 'claim ' + (report.verdict === 'valid' ? 'ok' : 'bad'));
+      const head = el('div', 'claim-head');
+      head.append(el('span', 'claim-name', reveal.path || '(unnamed)'));
+      head.append(el('span', 'claim-tag plain', reveal.kind === 'numeric_private' ? 'PLAINTEXT OPENING · value + blinding' : 'PLAINTEXT · public claim'));
+      card.append(head);
+      const body = el('div', 'claim-text');
+      if (reveal.kind === 'numeric_private') {
+        body.append('Revealed value: ');
+        body.append(el('b', '', JSON.stringify(reveal.value)));
+        body.append(' · blinding: ');
+        body.append(el('b', '', truncateMiddle(reveal.blinding || '', 14, 8)));
+      } else {
+        body.append('Revealed value: ');
+        body.append(el('b', '', JSON.stringify(reveal.value)));
+      }
+      card.append(body);
+      wrap.append(card);
+    }
+
+    for (const range of ranges) {
+      count++;
+      const check = (report.range_proofs || []).find((item) => item.path === range.path);
+      const ok = check ? check.valid === true : false;
+      const card = el('div', 'claim ' + (ok ? 'ok' : 'bad'));
+      const head = el('div', 'claim-head');
+      head.append(el('span', 'claim-name', range.path || '(unnamed)'));
+      head.append(el('span', 'claim-tag zk', 'ZERO-KNOWLEDGE RANGE'));
+      card.append(head);
+      const body = el('div', 'claim-text');
+      body.append('Value is hidden. Proven predicate: ');
+      body.append(el('b', '', range.min + ' ≤ v ≤ ' + range.max));
+      body.append(' · range width n = ' + range.bits + ' bits · commitment ');
+      body.append(el('span', 'mono', truncateMiddle(range.commitment || '', 10, 8)));
+      if (check) {
+        body.append(check.valid
+          ? ' · lower ✓ upper ✓ Merkle ✓'
+          : ' · ' + (check.error || 'failed'));
+      }
+      card.append(body);
+      wrap.append(card);
+    }
+
+    if (!count) wrap.append(el('div', 'claim-text', 'No disclosures or range proofs were parsed.'));
+  }
+
+  function renderChecks(report) {
+    const wrap = $('checks-grid');
+    wrap.replaceChildren();
+    const checks = report.checks || {};
+    const entries = Object.entries(checks);
+    if (!entries.length) entries.push(['schema_supported', false]);
+    for (const [key, value] of entries) {
+      const row = el('div');
+      row.append(el('span', '', key));
+      row.append(el('span', typeof value === 'boolean' ? boolClass(value) : 'bool null', boolText(value)));
+      wrap.append(row);
+    }
+  }
+
+  function renderHeader(report, input) {
+    const kv = $('header-kv');
+    kv.replaceChildren();
+    const meta = (input && input.metadata) || {};
+    const rows = [
+      ['schema', report.schema || '—'],
+      ['report mode', report.mode || '—'],
+      ['checked_at', (report.checked_at || 0) + ' · ' + fmtTime(report.checked_at)],
+      ['presented issuer', input && input.issuer ? truncateMiddle(input.issuer, 16, 12) : '—'],
+      ['issuer_root', input && input.issuer_root ? truncateMiddle(input.issuer_root, 16, 12) : '—'],
+      ['signed issued_at', meta.issued_at !== undefined ? meta.issued_at + ' · ' + fmtTime(meta.issued_at) : '—'],
+      ['signed expires_at', meta.expires_at !== undefined ? meta.expires_at + ' · ' + fmtTime(meta.expires_at) : '—'],
+      ['counts', 'disclosures ' + (report.disclosure_count ?? '—') + ' · range proofs ' + (report.range_count ?? '—')]
+    ];
+    for (const [key, value] of rows) {
+      const dt = el('dt', '', key);
+      const dd = el('dd', key.includes('issuer') || key === 'issuer_root' ? 'hash' : '', value);
+      kv.append(dt, dd);
+    }
+  }
+
+  function renderReport(report, elapsedMs, input) {
+    const card = $('status-card');
+    const valid = report.verdict === 'valid';
+    card.className = 'status ' + (valid ? 'valid' : 'invalid');
+    $('verdict-word').textContent = valid ? 'VALID' : 'INVALID';
+    let subtitle = '';
+    if (valid && report.zero_knowledge) {
+      subtitle = 'All checks passed. This is a pure range presentation: no value, blinding or plaintext claim was disclosed.';
+    } else if (valid && report.disclosures_are_plaintext) {
+      subtitle = 'All cryptographic checks passed, but plaintext disclosures are present. This presentation is not zero-knowledge.';
+    } else {
+      subtitle = (report.errors && report.errors.length ? report.errors[0] : 'One or more checks failed.') + ' Verified locally in ' + elapsedMs.toFixed(1) + ' ms.';
+    }
+    $('verdict-sub').textContent = subtitle;
+    const chip = $('zk-chip');
+    if (report.zero_knowledge) {
+      chip.className = 'zk-chip on';
+      chip.textContent = 'zero_knowledge: true';
+    } else if (report.disclosures_are_plaintext) {
+      chip.className = 'zk-chip plain';
+      chip.textContent = 'zero_knowledge: false · plaintext disclosure';
+    } else {
+      chip.className = 'zk-chip';
+      chip.textContent = 'zero_knowledge: false';
+    }
+
+    renderFields(report);
+    renderClaims(report, input);
+    const errorWrap = $('error-wrap');
+    const errorList = $('error-list');
+    errorList.replaceChildren();
+    if (report.errors && report.errors.length) {
+      errorWrap.hidden = false;
+      for (const error of report.errors) errorList.append(el('li', '', error));
+    } else {
+      errorWrap.hidden = true;
+    }
+    renderChecks(report);
+    renderHeader(report, input);
+    $('raw-report').textContent = JSON.stringify(report, null, 2);
+    $('input-status').textContent = 'Verified in ' + elapsedMs.toFixed(1) + ' ms · checked_at ' + report.checked_at;
+  }
+
+  function renderInputError(message) {
+    const card = $('status-card');
+    card.className = 'status invalid';
+    $('verdict-word').textContent = 'INVALID INPUT';
+    $('verdict-sub').textContent = message;
+    $('zk-chip').className = 'zk-chip';
+    $('zk-chip').textContent = 'zero_knowledge: false';
+    $('typed-fields').replaceChildren();
+    $('claims').replaceChildren();
+    $('checks-grid').replaceChildren();
+    $('header-kv').replaceChildren();
+    $('error-wrap').hidden = true;
+    $('raw-report').textContent = '{}';
+  }
+
+  function readEnvelope(parsed) {
+    const nowInput = $('pin-now').value.trim();
+    let now = Math.floor(Date.now() / 1000);
+    if (nowInput) {
+      if (!/^\d+$/.test(nowInput)) throw new Error('Checked-at must be a non-negative Unix seconds integer.');
+      now = Number(nowInput);
+      if (!Number.isSafeInteger(now)) throw new Error('Checked-at is outside the safe integer range.');
+    }
+    const seed = new Uint8Array(32);
+    if (!globalThis.crypto || typeof globalThis.crypto.getRandomValues !== 'function') {
+      throw new Error('This browser does not expose crypto.getRandomValues, required for verifier batching randomness.');
+    }
+    globalThis.crypto.getRandomValues(seed);
+    const rngSeed = Array.from(seed, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const request = { presentation: parsed, now_unix: now, rng_seed: rngSeed };
+    const issuer = $('pin-issuer').value.trim();
+    const root = $('pin-root').value.trim();
+    const nonce = $('pin-nonce').value.trim();
+    if (issuer) request.expected_issuer_public_key = issuer;
+    if (root) request.expected_root = root;
+    if (nonce) request.expected_nonce = nonce;
+    return request;
+  }
+
+  async function runVerification() {
+    const inputText = $('proof-input').value.trim();
+    if (!inputText) {
+      renderInputError('Paste a proof JSON object or load a sample.');
+      return;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(inputText);
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Top-level JSON value must be an object.');
+      }
+    } catch (error) {
+      renderInputError('JSON parse error: ' + error.message);
+      return;
+    }
+    const button = $('verify-button');
+    button.disabled = true;
+    $('verdict-word').textContent = 'VERIFYING';
+    $('status-card').className = 'status working';
+    $('verdict-sub').textContent = 'Running Ed25519, Merkle and Bulletproofs checks locally in WebAssembly…';
+    try {
+      await ensureWasm();
+      let request;
+      try { request = readEnvelope(parsed); }
+      catch (error) { renderInputError(error.message); return; }
+      const t0 = performance.now();
+      const report = verifyInWasm(request);
+      const elapsed = performance.now() - t0;
+      renderReport(report, elapsed, parsed);
+    } catch (error) {
+      renderInputError('Verifier failure: ' + (error && error.message ? error.message : String(error)));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function loadSample(name) {
+    const sample = SAMPLES[name];
+    if (!sample) return;
+    state.lastSample = name;
+    $('proof-input').value = JSON.stringify(sample, null, 2);
+    runVerification();
+  }
+
+  async function init() {
+    $('wasm-size-badge').textContent = 'WASM ' + WASM_BYTES.toLocaleString('en-US') + ' B';
+    $('wasm-foot').textContent = WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + WASM_SHA256;
+    try {
+      await ensureWasm();
+      $('wasm-meta').replaceChildren();
+      const dot = el('span', 'dot');
+      $('wasm-meta').append(dot, el('span', '', 'WASM ready · ' + WASM_BYTES.toLocaleString('en-US') + ' B · no imports'));
+    } catch (error) {
+      $('wasm-meta').replaceChildren(el('span', 'loader', 'WASM failed: ' + error.message));
+      renderInputError('Could not initialise the embedded WebAssembly verifier: ' + error.message);
+      return;
+    }
+
+    document.querySelectorAll('[data-sample]').forEach((button) => {
+      button.addEventListener('click', () => loadSample(button.getAttribute('data-sample')));
+    });
+    $('verify-button').addEventListener('click', runVerification);
+    $('clear-button').addEventListener('click', () => {
+      $('proof-input').value = '';
+      $('input-status').textContent = 'Paste any qat-passport JSON object.';
+      renderInputError('Input cleared. Load a sample or paste a proof.');
+    });
+    $('file-input').addEventListener('change', async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        $('proof-input').value = await file.text();
+        runVerification();
+      } catch (error) {
+        renderInputError('Could not read file: ' + error.message);
+      }
+      event.target.value = '';
+    });
+    // Keep the last sample loaded so Copy link / reopen reproduces the demo.
+    loadSample('zk');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

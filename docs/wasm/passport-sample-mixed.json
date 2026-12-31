@@ -1,0 +1,78 @@
+{
+  "schema": "qat-passport.presentation/1",
+  "nonce": "browser-mixed-demo-nonce",
+  "issuer": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+  "issuer_root": "6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c",
+  "signature": "87ca9297841f9249765a451dc4df970620e637d8b0a56c32a169f135941d2a9d2f34c8b291c8612a366510164d12aa3bc925904b5adfcbfba4191579b9447306",
+  "expires_at": 2015360000,
+  "metadata": {
+    "schema": "qat-passport/2",
+    "version": 2,
+    "issuer": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+    "issued_at": 1700000000,
+    "expires_at": 2015360000
+  },
+  "metadata_proof": {
+    "siblings": [
+      {
+        "side": "left",
+        "hash": "ac8ebe1b23fc7f922bfc23a5d7e556e3b4f786d01bb6726cdbf9e012764743ef"
+      },
+      {
+        "side": "right",
+        "hash": "e315d912b3444199a56b2f980e56ff8be5ebccea4f5ab551cb4be3079e9522ee"
+      },
+      {
+        "side": "right",
+        "hash": "74f6e2ff8217da41a5a0f92af82b1d6ca5e3ac985de55506d59f52d1c0b05017"
+      }
+    ]
+  },
+  "disclosures": [
+    {
+      "path": "jurisdiction",
+      "kind": "public",
+      "value": "JO",
+      "leaf_hash": "4bd0b3eb110fa34ffc429321a277b29d3828e86089a5d5ec2e2d80ec75a49cfc",
+      "siblings": [
+        {
+          "side": "right",
+          "hash": "6c6176986c16bf94412c1e079bc3683b59cb823ca4d9c7ba6d1ba1c70d5369c4"
+        },
+        {
+          "side": "right",
+          "hash": "c96f1ee0e98934187cd81162c70d07349e1150780ce3e00288728d28500fec77"
+        },
+        {
+          "side": "left",
+          "hash": "177996757feaa2a6ae33fa7da4bdfa97d377380990523d7d03376329a2dedc0f"
+        }
+      ]
+    }
+  ],
+  "range_proofs": [
+    {
+      "path": "clearance",
+      "commitment": "06e5dbfea1641e92516367f69bbe903a4095e0f664a41542e005a577cf0ec32a",
+      "min": 3,
+      "max": 10,
+      "bits": 8,
+      "proof_lower": "bc7152db0a8f522f6daf801c5766ad8117f68cf6d0cf60659debdc9505e05326e65d0764378c5d87dfdd206666459884ad6516855f93bd63f3c0cf19fceda72d001b780f22481f53260302dc1dd369402e9f34e2be957c2a2a512ee86975445be437e4a34f68bb6ebd7cbbaa4856bf7d8a2a1bc33439ab61dfebb9a3eca12b00487819ab0d4a99e6af604151710239124bc12f98b8f1f74cad0886ec1b7a8101acfa34cf52f837883490c53acafbeb8be06e4af2f936ed60121afc4794274c000fd30b79f69fb84b968fbd04fb2a7bd9e2bf42915c70bb7828e996505997230962195d64caca8469a66600bd44e823573cacc0187b65b32270a19403b699ba4f86c03ae600ae4bf3d0179e19c440c82a39d6e99f96565c60ba35d6944124ac48ccc6ae3bbef1be418e239e2425de571474a6048cf49f5c06055a80ef677d4d4504e241ce3c11827d94a62531f749b917ba4e7dca894756144db669faa8d3597d82e96fdee723ba2b09f09331b5c8c075357f283a5c52474674cd72364366c068bebcb7e249021cd97302e936632de95c9e93f8b96363d622e0b09ee15670631b8b23e4b7a4b9ce75c2d6e19e7c8b1b4cf9215895d45d7b9093cb3e90c45b8c0fe14af7b6259b945cf8296dc683461b8e59352cc8dfbb74c32979ce95ff93bd06",
+      "proof_upper": "40a5cc0acf05e99a4ff0627cde80d04bd732d189a27d9e0ffc2182a812aea10eacf1e70197f78098346b0e245c7355857c51066d255e7ab312f1e44474f455306e32f25ebdff6d6046f9a1eb040578b3ece5f1e26dea111eded8f419a83b4c3ebe5bbe8afc25cafe016c14de820412234801c60e2619d4be0b6b930f6f931b24d86a8b97a699df802cdd0f5af50a82d6d03d1325a7d2178c9e991d9b1063f2034121a3fde7de4d97b153adb84ffa55bd3f7ea75ad3ef1977e570a8da471ad60b45005178adc853927de5023ac898240111c018659399d90ae1a76f0e8153da0a880c77ca7d887216a5dd90c9212f51ffec8e39b4251605608616139868e90961aedd49c1c9018d3f1d6fa23edb84a4479fbba213fac157be04f9b36af6f03706e2ff2e7b6632accdc56c354fee03f14aec4bab128a428ea442c570fd68ee8705a0a695fcc900d7041b5743ad79434074de1f68f74052b475a6beb46c7690db481895ee5b159a7963435c10483ddbbb769f490f234ef94bbbfc024bc64d5f3a0a86072b5e12c0d897c665e3432c1f82b15a7637654ab6b779b778d6b45643ad707a8dd51bccdf160fd8484754d8ad27d16cf284ea74212402f24fe6df73268e0f8d98ec1363ae4ac7c07def81b6e0e65ad463e0e6af74915249dd3a10f4983103",
+      "siblings": [
+        {
+          "side": "left",
+          "hash": "c63e9fa44d8cc7a71c9d0ac916cace6984c2b6224b968507579cde88f108b0f9"
+        },
+        {
+          "side": "left",
+          "hash": "5ff887c73cb982f82e2eebd82fd203c3d82a218c71985eb8db575acbd9a84925"
+        },
+        {
+          "side": "right",
+          "hash": "74f6e2ff8217da41a5a0f92af82b1d6ca5e3ac985de55506d59f52d1c0b05017"
+        }
+      ]
+    }
+  ]
+}

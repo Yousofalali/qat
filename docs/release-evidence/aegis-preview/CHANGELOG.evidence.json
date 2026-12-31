@@ -1,0 +1,685 @@
+{
+  "schema": "qat.changelog-evidence.v1",
+  "release": {
+    "version": "2.7.0",
+    "date": "2026-12-27",
+    "headline": "Aegis proof-of-effect evidence for QAT v2.7.0 (local self-measurement; not an audit).",
+    "linkPrefix": "docs/release-evidence/aegis-preview/",
+    "preview": true
+  },
+  "generatedAt": "2026-12-27T06:49:05.400Z",
+  "git": {
+    "commit": "f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a",
+    "branch": "feat/plugin-provenance",
+    "dirty": false
+  },
+  "policy": {
+    "policyId": "qat-aegis-preview-policy-2026-12-26",
+    "profile": "release",
+    "sha256": "b372419b1e41c4fe2c03075b0e55894e630e2a40544c957dea5e22ecd59d9d51"
+  },
+  "linkPrefix": "docs/release-evidence/aegis-preview/",
+  "signing": {
+    "keyId": "ed25519-beb2eae4d5a531ce",
+    "origin": "ci-env",
+    "anchored": true,
+    "label": "Ed25519 key supplied via QAT_EVIDENCE_SIGNING_KEY"
+  },
+  "gate": {
+    "profile": "release",
+    "status": "pass",
+    "requiredChecks": [
+      "aegis.tests",
+      "aegis.bundle.allowed",
+      "aegis.proof.allowed",
+      "aegis.bundle.blocked",
+      "aegis.proof.blocked",
+      "aegis.bundle.bound",
+      "sandbox.tests"
+    ],
+    "missingChecks": [],
+    "failedChecks": [],
+    "unverifiedClaims": [],
+    "waivedClaims": [],
+    "counts": {
+      "checks": 7,
+      "checksPassed": 7,
+      "checksFailed": 0,
+      "checksError": 0,
+      "claims": 6,
+      "verified": 6,
+      "unverified": 0,
+      "waived": 0
+    },
+    "reasons": []
+  },
+  "fragments": [
+    {
+      "id": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Aegis proof-of-effect transactions",
+      "semver": "minor",
+      "sourcePath": "changes/unreleased/aegis.json",
+      "bundlePath": "config/fragments/aegis.json",
+      "sha256": "3faaf555c7449001850a284f0308329048946e58401d4f9ae03bf8869257a152",
+      "not_claimed": [
+        "No SLSA build level or supply-chain attestation is claimed; the receipts are local Ed25519 signatures, not GitHub/Sigstore attestations.",
+        "No independent reproduction (L2) is claimed: every check ran once on one Windows host against the recorded local working tree.",
+        "The Aegis demo ledger key is not anchored to an external identity: `qat proof verify` ran without `--public-key`, and `qat aegis verify` reported self-consistent mode (no key pin).",
+        "No formal verification, coverage, or vulnerability-free claim is made; the tests are the qat-aegis crate's own suite and the qat-sandbox crate's own confinement tests.",
+        "The Aegis demo artifacts were produced by the demo harness; they show the mechanism on recorded inputs, not production behaviour."
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "QATREL-2026-12-26-001",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Aegis test suite",
+      "level": "L1",
+      "status": "verified",
+      "text": "`cargo test -p qat-aegis --locked` ran 48 tests on Windows: 48 passed, 0 failed, 0 ignored.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.tests"
+      ],
+      "evidenceRequired": [
+        "aegis.tests"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.tests",
+          "kind": "equals",
+          "path": "result.tests_run",
+          "value": 48,
+          "actual": 48,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.tests",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 48,
+          "actual": 48,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.tests",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.tests",
+          "kind": "equals",
+          "path": "result.ignored",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "48",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Single Windows host, debug test profile, the crate's own tests only. No independent reproduction (L2) is claimed.",
+      "receipts": [
+        {
+          "check": "aegis.tests",
+          "path": "receipts/aegis.tests.json",
+          "sha256": "f90156680641df07c1beca9c4025040fd94069926dfb237548b9f63a15dd221d"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-002",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Allowed transaction verification",
+      "level": "L1",
+      "status": "verified",
+      "text": "`qat aegis verify` reports the allowed `.aegis.json` bundle VALID after recomputing its proof, tree roots, effect diff, policy verdict and commit state: 14 checks passed, 0 failed, in self-consistent mode (no key pin).",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.bundle.allowed"
+      ],
+      "evidenceRequired": [
+        "aegis.bundle.allowed"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.valid",
+          "value": true,
+          "actual": true,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.verdict",
+          "value": "VALID",
+          "actual": "VALID",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.checkCount",
+          "value": 14,
+          "actual": 14,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 14,
+          "actual": 14,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.keyPinned",
+          "value": false,
+          "actual": false,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.verificationMode",
+          "value": "self-consistent",
+          "actual": "self-consistent",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.outcome",
+          "value": "Allow",
+          "actual": "Allow",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.allowed",
+          "kind": "equals",
+          "path": "result.commitState",
+          "value": "Committed",
+          "actual": "Committed",
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "14",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Self-consistent verification under the bundle's own ledger key on this host; not an external audit and not an identity check.",
+      "receipts": [
+        {
+          "check": "aegis.bundle.allowed",
+          "path": "receipts/aegis.bundle.allowed.json",
+          "sha256": "fd98166db3a24571139b9e5897e82992dcad305ddbf6fb0271349ff0eafd6ed4"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-003",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Allowed proof verification",
+      "level": "L1",
+      "status": "verified",
+      "text": "`qat proof verify` confirms the allowed `.qat-proof` is unchanged since signing across 4 ledger records; the ledger key is not pinned.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.proof.allowed"
+      ],
+      "evidenceRequired": [
+        "aegis.proof.allowed"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.proof.allowed",
+          "kind": "equals",
+          "path": "result.ok",
+          "value": true,
+          "actual": true,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.proof.allowed",
+          "kind": "equals",
+          "path": "result.records",
+          "value": 4,
+          "actual": 4,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.proof.allowed",
+          "kind": "equals",
+          "path": "result.keyPinned",
+          "value": false,
+          "actual": false,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "4"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "No --public-key was supplied; qat's trust note says freshness and completeness are not proven.",
+      "receipts": [
+        {
+          "check": "aegis.proof.allowed",
+          "path": "receipts/aegis.proof.allowed.json",
+          "sha256": "9fb049b50e74b0a814a62c72a776f6eb567d0103a9c0d4c7786a79fe8cc23ed9"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-004",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Blocked transaction rollback",
+      "level": "L1",
+      "status": "verified",
+      "text": "`qat aegis verify` reports the blocked `.aegis.json` bundle VALID: 14 checks passed, 0 failed, with outcome Block and commit state RolledBack (blocked before apply; the disallowed write was not committed).",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.bundle.blocked"
+      ],
+      "evidenceRequired": [
+        "aegis.bundle.blocked"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.valid",
+          "value": true,
+          "actual": true,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.verdict",
+          "value": "VALID",
+          "actual": "VALID",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.checkCount",
+          "value": 14,
+          "actual": 14,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 14,
+          "actual": 14,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.outcome",
+          "value": "Block",
+          "actual": "Block",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.commitState",
+          "value": "RolledBack",
+          "actual": "RolledBack",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.written",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.blocked",
+          "kind": "equals",
+          "path": "result.deleted",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "14",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Recorded demo transaction; the blocked proof was verified offline by the same local qat binary, and the ledger key is not pinned.",
+      "receipts": [
+        {
+          "check": "aegis.bundle.blocked",
+          "path": "receipts/aegis.bundle.blocked.json",
+          "sha256": "8e5769f2a2df672164d74cb46977ebaf8d96e04b848e216926c6b186b2d47036"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-005",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Strict authorization-binding verification",
+      "level": "L1",
+      "status": "verified",
+      "text": "`qat aegis verify --json --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest <expected digest> docs/wasm/sample-bound.aegis.json` reports the bound bundle VALID with 15 checks passed, 0 failed and 0 issues in self-consistent mode. The receipt's authorization binding is included in the receipt id, transaction node and signed Sijill proof and matches the expected kind and digest.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "aegis.bundle.bound"
+      ],
+      "evidenceRequired": [
+        "aegis.bundle.bound"
+      ],
+      "assertions": [
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.valid",
+          "value": true,
+          "actual": true,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.verdict",
+          "value": "VALID",
+          "actual": "VALID",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.receiptId",
+          "value": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
+          "actual": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.checkCount",
+          "value": 15,
+          "actual": 15,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 15,
+          "actual": 15,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.issues",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.keyPinned",
+          "value": false,
+          "actual": false,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.verificationMode",
+          "value": "self-consistent",
+          "actual": "self-consistent",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.outcome",
+          "value": "Allow",
+          "actual": "Allow",
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "aegis.bundle.bound",
+          "kind": "equals",
+          "path": "result.commitState",
+          "value": "DryRun",
+          "actual": "DryRun",
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "15",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Hash commitment only: the digest is the SHA-256 of a synthetic token text created for the demo, not a real WAG token. The sample was produced with `--preview` (no workspace commit), so its commit state is DryRun rather than Committed. Verification checks that the signed binding matches the expected kind and digest; it does not validate token/passport signatures, expiry, issuer, audience, revocation or proof of possession. The run has no key pin, so the ledger key remains self-consistent rather than identity-anchored.",
+      "receipts": [
+        {
+          "check": "aegis.bundle.bound",
+          "path": "receipts/aegis.bundle.bound.json",
+          "sha256": "cce68877329295728b76313e68f4610bb0bb5daf102e36b16b3575af44d31d71"
+        }
+      ]
+    },
+    {
+      "id": "QATREL-2026-12-26-006",
+      "fragmentId": "20261226-aegis-proof-of-effect",
+      "kind": "feat",
+      "title": "Windows sandbox confinement and kernel memory ceiling",
+      "level": "L1",
+      "status": "verified",
+      "text": "`cargo test -p qat-sandbox --locked` ran 17 tests on Windows: 17 passed, 0 failed, 0 ignored, including the Windows AppContainer confinement suite and the kernel-enforced Job Object memory-ceiling test.",
+      "narrative": false,
+      "reviewer": null,
+      "checks": [
+        "sandbox.tests"
+      ],
+      "evidenceRequired": [
+        "sandbox.tests"
+      ],
+      "assertions": [
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.tests_run",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.passed",
+          "value": 17,
+          "actual": 17,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.failed",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.ignored",
+          "value": 0,
+          "actual": 0,
+          "holds": true,
+          "found": true
+        },
+        {
+          "check": "sandbox.tests",
+          "kind": "equals",
+          "path": "result.suites",
+          "value": 4,
+          "actual": 4,
+          "holds": true,
+          "found": true
+        }
+      ],
+      "numericTokens": [
+        "17",
+        "0"
+      ],
+      "uncoveredNumericTokens": [],
+      "superlatives": [],
+      "gaps": [],
+      "reasons": [],
+      "waivers": [],
+      "caveats": "Self-tests on one Windows host. The memory-ceiling test runs a confined child under a 128 MiB Job Object limit and checks that an 8 MiB allocation is reported as ALLOC_OK while a 512 MiB allocation is not; the kernel rejects the over-limit allocation. This demonstrates the limit path, not absence of sandbox escapes or a CPU/disk/GPU quota.",
+      "receipts": [
+        {
+          "check": "sandbox.tests",
+          "path": "receipts/sandbox.tests.json",
+          "sha256": "841b3be5f540a49c491b652dbaa25b3b0d68cdc0fed0bd3c0ed707757c7c7cf9"
+        }
+      ]
+    }
+  ],
+  "waivers": [],
+  "rendered": {
+    "CHANGELOG.md": {
+      "sha256": "de52ea2f6a30651382e7a04778acf0f27a24e572297035d28fcf3177a3d7240f",
+      "size": 4059
+    },
+    "README.md": {
+      "sha256": "637d40ecf19de155496b5c590ab9222b4c2b15cdbf757fac525cefebe206fd20",
+      "size": 12849
+    },
+    "VERIFICATION.md": {
+      "sha256": "205b3462877b845ee7bb860a1b4906edc97bee4ad717342f76110c93c9e29551",
+      "size": 12225
+    },
+    "VERIFY.md": {
+      "sha256": "049b59ac71740d6b2af825e43ff87150ea7e50208e7b192caa3a7eb05c1b29f7",
+      "size": 2639
+    }
+  },
+  "limits": [
+    "Local prototype evidence: the same host produced the checks, receipts and bundle; this is not independent verification.",
+    "No GitHub/Sigstore attestation, transparency-log entry, or SLSA build level is claimed.",
+    "Signatures bind the bundle to the embedded key; they do not prove signer identity unless the key is anchored in verify/keys.",
+    "Verified claims are limited to the named checks, tools, platform and raw outputs in this bundle."
+  ]
+}

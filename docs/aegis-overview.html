@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT Aegis — Intent is a claim. Effect is evidence.</title>
+<meta name="description" content="QAT Aegis is an open proof-of-effect layer for AI agents: bounded trial, observed effects, policy verdict, commit or rollback, signed proof, browser verification and signed human finality. Hardened research preview." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04090e" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="QAT" />
+<meta property="og:title" content="QAT Aegis — Intent is a claim. Effect is evidence." />
+<meta property="og:description" content="Run the action in a bounded trial. Observe the real effects. Rule on them. Commit or roll back. Let a stranger recompute the verdict." />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content="QAT Aegis — Intent is a claim. Effect is evidence." />
+<meta property="og:url" content="https://yousofalali.github.io/qat/aegis-overview.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="QAT Aegis — Intent is a claim. Effect is evidence." />
+<meta name="twitter:description" content="Proof-of-effect receipts for autonomous agents, with a live browser Proof Theatre and offline verification." />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "QAT Aegis",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows x64 preview; Linux/macOS build from source",
+  "description": "Open proof-of-effect layer for autonomous agent actions: bounded trial, observed effects, deterministic policy, commit or rollback, signed proof, offline and browser verification, signed human finality.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isPartOf": { "@type": "SoftwareApplication", "name": "QAT", "url": "https://github.com/Yousofalali/qat" },
+  "author": { "@type": "Person", "name": "Yousof Almalkawi", "url": "https://steadywrk.app/yousof", "sameAs": ["https://github.com/Yousofalali", "https://steadywrk.app/yousof"] },
+  "publisher": { "@type": "Organization", "name": "STEADYWRK", "url": "https://steadywrk.app/" },
+  "codeRepository": "https://github.com/Yousofalali/qat",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0"
+}
+</script>
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<style>
+  :root {
+    --bg: #04090e;
+    --bg2: #07131b;
+    --panel: rgba(10, 25, 34, .78);
+    --line: rgba(120, 170, 180, .18);
+    --gold: #e9c178;
+    --cyan: #74d9d2;
+    --ink: #f0ebde;
+    --muted: #9db0b7;
+    --faint: #6f858d;
+    --display: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background:
+      radial-gradient(1100px 620px at 82% -8%, rgba(116, 217, 210, .13), transparent 62%),
+      radial-gradient(900px 520px at 8% 18%, rgba(233, 193, 120, .08), transparent 64%),
+      var(--bg);
+    font: 16px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: var(--mono); }
+  .kicker { font: 11px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  header {
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px);
+    background: rgba(4, 9, 14, .82); border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  .brand b { font: 700 21px/1 var(--display); letter-spacing: .06em; }
+  .brand span { color: var(--faint); font: 10px/1.3 var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font: 12px/1.4 var(--mono); letter-spacing: .06em; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--ink); text-decoration: none; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 9px; padding: 13px 19px; border-radius: 999px;
+    background: linear-gradient(180deg, #f1d08d, #d9ad62); color: #1a140a; font: 700 13px/1 var(--mono);
+    letter-spacing: .04em; border: 1px solid rgba(255,255,255,.18); text-decoration: none;
+  }
+  .cta:hover { text-decoration: none; filter: brightness(1.06); }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .cta.ghost:hover { border-color: rgba(116, 217, 210, .55); }
+  .hero { padding: 82px 0 64px; display: grid; grid-template-columns: 1.08fr .92fr; gap: 48px; align-items: center; }
+  .hero h1 { font: 400 clamp(46px, 6.6vw, 86px)/.96 var(--display); letter-spacing: -.025em; margin: 18px 0 22px; }
+  .hero h1 em { color: var(--cyan); font-style: italic; }
+  .lede { font-size: 19px; color: #c7d4d8; max-width: 620px; margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; color: var(--muted); font: 11px/1.2 var(--mono); background: rgba(8, 20, 28, .5); }
+  .visual { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #02070b; box-shadow: 0 28px 80px rgba(0,0,0,.5); transform: rotate(.35deg); }
+  .visual img { display: block; width: 100%; height: auto; }
+  .visual .cap { padding: 12px 16px; color: var(--faint); font: 11px/1.4 var(--mono); border-top: 1px solid var(--line); background: var(--bg2); display: flex; justify-content: space-between; gap: 12px; }
+  .proofbar { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 18px 0 76px; background: var(--panel); }
+  .proofbar div { padding: 22px 22px 20px; border-right: 1px solid var(--line); }
+  .proofbar div:last-child { border-right: 0; }
+  .proofbar b { display: block; font: 400 32px/1 var(--display); color: var(--ink); margin-bottom: 8px; }
+  .proofbar span { color: var(--muted); font-size: 13px; }
+  section { padding: 0 0 78px; }
+  .sec-head { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: end; margin-bottom: 30px; }
+  h2 { font: 400 clamp(32px, 4vw, 52px)/1.04 var(--display); letter-spacing: -.02em; margin: 12px 0 0; }
+  .sec-head p { color: var(--muted); margin: 0; max-width: 610px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 25px; background: linear-gradient(180deg, rgba(12, 29, 39, .8), rgba(6, 16, 23, .8)); }
+  .card h3 { font: 400 24px/1.18 var(--display); margin: 12px 0 10px; }
+  .card p { color: var(--muted); margin: 0; font-size: 14.5px; }
+  .card .n { color: var(--gold); font: 11px/1 var(--mono); letter-spacing: .14em; }
+  .card .tag { display: inline-block; margin-top: 16px; color: var(--cyan); font: 10px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .card.wide { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .card.wide img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  .quote { border-left: 2px solid var(--gold); padding: 6px 0 6px 22px; margin: 30px 0 0; font: italic 26px/1.3 var(--display); color: #e8e2d3; }
+  .quote small { display: block; margin-top: 10px; font: 11px/1.4 var(--mono); color: var(--faint); font-style: normal; letter-spacing: .08em; }
+  table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14px; }
+  th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: rgba(11, 27, 37, .9); color: var(--gold); font: 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); }
+  td { color: var(--muted); }
+  .ok { color: var(--cyan); }
+  .warn { border-color: rgba(233, 193, 120, .28); background: linear-gradient(180deg, rgba(35, 27, 13, .5), rgba(12, 16, 14, .5)); }
+  .warn h3 { color: var(--gold); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  ul.clean { margin: 0; padding: 0; list-style: none; }
+  ul.clean li { padding: 10px 0 10px 22px; position: relative; color: var(--muted); border-bottom: 1px solid rgba(120, 170, 180, .11); font-size: 14.5px; }
+  ul.clean li:last-child { border-bottom: 0; }
+  ul.clean li::before { content: "◆"; position: absolute; left: 0; top: 11px; color: var(--gold); font-size: 9px; }
+  .cta-band { border: 1px solid rgba(233, 193, 120, .32); border-radius: 20px; padding: 42px; background: radial-gradient(700px 260px at 20% 0%, rgba(233,193,120,.12), transparent 70%), var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-bottom: 70px; }
+  .cta-band h2 { margin: 0 0 8px; font-size: clamp(28px, 3.4vw, 44px); }
+  .cta-band p { margin: 0; color: var(--muted); max-width: 630px; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 42px; color: var(--faint); font-size: 13px; }
+  footer .foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; }
+  footer a { color: var(--muted); }
+  .small { font-size: 12.5px; color: var(--faint); }
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 52px; }
+    .visual { transform: none; max-width: 680px; }
+    .sec-head { grid-template-columns: 1fr; gap: 14px; }
+    .grid3 { grid-template-columns: 1fr; }
+    .card.wide { grid-template-columns: 1fr; }
+    .proofbar { grid-template-columns: 1fr 1fr; }
+    .proofbar div:nth-child(2) { border-right: 0; }
+    .proofbar div:nth-child(1), .proofbar div:nth-child(2) { border-bottom: 1px solid var(--line); }
+    .cta-band { flex-direction: column; align-items: flex-start; }
+    nav { display: none; }
+  }
+  @media (max-width: 640px) {
+    .grid2, .two-col { grid-template-columns: 1fr; }
+    .proofbar { grid-template-columns: 1fr; }
+    .proofbar div { border-right: 0; border-bottom: 1px solid var(--line); }
+    .proofbar div:last-child { border-bottom: 0; }
+    .wrap { padding: 0 17px; }
+    .bar { min-height: 60px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="QAT home">
+      <img src="assets/brand/qat-mark-512.png" alt="" />
+      <span><b>QAT</b><br />AEGIS · PROOF OF EFFECT</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="#stack">The stack</a>
+      <a href="#proof-room">Proof room</a>
+      <a href="#proof">What we can prove</a>
+      <a href="#review">Security review</a>
+      <a href="#why">Why now</a>
+      <a href="whitepaper.html">White paper</a>
+      <a href="WHY_QAT.md">Why QAT</a>
+    </nav>
+    <a class="cta" href="https://yousofalali.github.io/qat/aegis.html">Open the Proof Theatre ↗</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="kicker">QAT AEGIS · FROM AQABA, WITH PROOF</p>
+        <h1 id="hero-title">Intent is a claim.<br /><em>Effect is evidence.</em></h1>
+        <p class="lede">Gateways decide before an action. Logs describe it afterwards. Neither gives a stranger a portable, offline-verifiable receipt of what changed. QAT Aegis runs an action in a bounded trial, observes the real effects, rules on them, commits or rolls back, and gives you a proof a stranger can recompute.</p>
+        <p class="lede" style="margin-top:16px"><strong style="color:var(--ink)">A short-lived token proves permission. It expires.</strong> It does not prove what the agent actually touched. The signed receipt records the observed effects and stays offline-verifiable after the token is gone.</p>
+        <div class="actions">
+          <a class="cta" href="https://yousofalali.github.io/qat/aegis.html">Watch the trial, check the proof ↗</a>
+          <a class="cta ghost" href="https://github.com/Yousofalali/qat">Read the code ↗</a>
+          <a class="cta ghost" href="https://github.com/Yousofalali/qat/releases">Preview builds ↗</a>
+        </div>
+        <ul class="chips" aria-label="Verified preview facts">
+          <li>46 Aegis tests</li>
+          <li>40 Lens checks</li>
+          <li>4 reproduced exploits fixed</li>
+          <li>signed evidence gate passes</li>
+          <li>live browser verifier</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <img src="assets/aegis/proof-theatre-hero.png" width="1600" height="1200" alt="QAT Aegis Proof Theatre showing an accepted sample transaction, Sijill ledger verified and 15 independent checks passed." />
+        <div class="cap"><span>Proof Theatre · sample bundle · self-consistent</span><span>nothing uploaded</span></div>
+      </div>
+    </section>
+
+    <div class="proofbar" aria-label="At a glance">
+      <div><b>46</b><span>Aegis tests on Windows, including 11 composition tests</span></div>
+      <div><b>40</b><span>Lens checks: WASM, WebCrypto, Rust differential and headless Chromium</span></div>
+      <div><b>4</b><span>critical Windows red-team issues fixed; original exploits rerun and blocked</span></div>
+      <div><b>One</b><span>command to watch the evidence recompute: <span class="mono">qat aegis demo</span></span></div>
+    </div>
+
+    <section id="why" aria-labelledby="why-title">
+      <div class="sec-head">
+        <div><p class="kicker">01 · Why now</p><h2 id="why-title">The missing object is the effect transaction.</h2></div>
+        <p>The agent market has gateways, harnesses and trace dashboards. Each is useful. None gives an outsider a portable answer to: what did the action change, under whose authority, under what policy, with what human decision, and can I recompute it? The June 2026 Fable 5 dispute showed the same gap at the safety layer: screenshots and press statements, no shared reproducible protocol. QAT is a working seed of the evidence layer both need.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <span class="n">01 / THE EFFECT</span>
+          <h3>A bounded trial, not a promise.</h3>
+          <p>Aegis snapshots the workspace, runs the action in an isolated copy, diffs the real file effects, and applies a declarative policy to those effects. Text in a prompt is not evidence; a command's intent is not its result.</p>
+          <span class="tag">Aegis kernel · native + browser verifier</span>
+        </div>
+        <div class="card">
+          <span class="n">02 / THE RECEIPT</span>
+          <h3>A proof a stranger can recompute.</h3>
+          <p>The receipt, tree roots, effect list, policy and commit state are sealed into a signed Sijill bundle. The native verifier and the browser Lens each recompute their part; the Lens also invites you to forge the proof and shows which witness notices.</p>
+          <span class="tag">Offline verify · WebCrypto + WASM</span>
+        </div>
+        <div class="card">
+          <span class="n">03 / THE HUMAN</span>
+          <h3>A decision with a name on it.</h3>
+          <p>QAT Oracle binds a named operator's signed answer to one exact action, risk tier and expiry, over MCP. It is a local single-operator prototype today; quorum, authority receipts, appeals, SLA and remedy are the road ahead.</p>
+          <span class="tag">human.escalate_signed</span>
+        </div>
+        <div class="card">
+          <span class="n">04 / THE PACK</span>
+          <h3>Several allowed steps can cross a line.</h3>
+          <p>Aegis Compose verifies multiple bundles, counts only committed transactions, aggregates their effects and applies cumulative budgets, actor allowlists, transaction limits and duplicate-path rules. It is a deterministic report today, not a signed proof or a live gate.</p>
+          <span class="tag">qat aegis compose · 11 tests</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack" aria-labelledby="stack-title">
+      <div class="sec-head">
+        <div><p class="kicker">02 · The stack</p><h2 id="stack-title">One evidence ladder, several surfaces.</h2></div>
+        <p>Everything in the preview is designed around one question: what can a stranger check? The pieces complement each other, and each states what it does not prove.</p>
+      </div>
+      <div class="grid3">
+        <div class="card"><span class="n">AEGIS</span><h3>Proof of effect</h3><p>Confined trial → real-effect diff → deterministic policy → commit or rollback → signed receipt and tree manifests.</p><span class="tag">46 tests · signed bundles</span></div>
+        <div class="card"><span class="n">LENS</span><h3>Proof Theatre</h3><p>Replay effects scene by scene, verify Sijill in WASM, recompute commitments in WebCrypto, and try seven in-memory forgeries.</p><span class="tag">40 checks · live page</span></div>
+        <div class="card"><span class="n">PROBE</span><h3>Proof of finding</h3><p>Deterministic MCP corpus, canary-effect oracle, minimized and redacted PoF. No LLM judge; no CVE/CNA or severity claim.</p><span class="tag">35 tests</span></div>
+        <div class="card"><span class="n">ORACLE</span><h3>Proof of decision</h3><p>Separate request/operator keys, action and context digests, risk tiers R0–R3, expiry, offline verification and a real MCP handshake.</p><span class="tag">47 checks</span></div>
+        <div class="card"><span class="n">COMPOSE</span><h3>Proof of aggregate</h3><p>Count only committed transactions, then apply cumulative file, byte, actor, transaction and duplicate rules across the union.</p><span class="tag">11 tests · report, not signed yet</span></div>
+        <div class="card"><span class="n">CONTINUUM</span><h3>Proof of delivery</h3><p>Claims as code, signed verification receipts, a fail-closed gate and a deterministic changelog. The preview bundle passes every required check and every claim gate.</p><span class="tag">56 tests · ephemeral demo key</span></div>
+      </div>
+    </section>
+
+    <section id="proof-room" aria-labelledby="proof-room-title">
+      <div class="sec-head">
+        <div><p class="kicker">02½ · Proof room</p><h2 id="proof-room-title">Don’t trust the page. Run the range.</h2></div>
+        <p>New surfaces that make the claim checkable: an adversarial range, a split-screen video, a self-measurement harness, a live terminal self-check and drop-in guards. Each one states what it does not prove.</p>
+      </div>
+      <div class="card wide">
+        <div>
+          <span class="n">ATTACK RANGE · SPLIT-SCREEN PROOF</span>
+          <h3>Twenty-five ways to lie to a receipt.</h3>
+          <p>We copied signed bundles, forged attacks on the copies and ran the real <span class="mono">qat aegis verify</span> on every one. Every attack was rejected; the untouched control verified. The page has the video, raw results, the full matrix and an open red-team challenge.</p>
+          <p style="margin-top:16px"><a href="aegis-attack-range.html">Watch the split-screen proof and inspect the matrix ↗</a></p>
+          <span class="tag">self-measurement · one Windows host · not an audit</span>
+        </div>
+        <a href="aegis-attack-range.html"><img src="assets/aegis/attack-range/poster.png" alt="Poster for the QAT Aegis attack range: 25 ways to lie to a receipt, 25 rejected" loading="lazy" /></a>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card"><span class="n">AEGIS-BENCH V0</span><h3>Measure the baseline.</h3><p>A local self-measurement harness for the test suites, verifier, tamper sample, composition and published red-team regressions. No competitor comparison is claimed.</p><p style="margin-top:12px"><a href="https://github.com/Yousofalali/qat/blob/main/bench/aegis-bench-v0/README.md">Benchmark harness and raw results ↗</a></p></div>
+        <div class="card"><span class="n">LIVE HUD</span><h3>Readiness at a glance.</h3><p><span class="mono">qat aegis-hud</span> re-runs real allowed/blocked verification, tamper rejection, composition and a confinement capability probe each frame. It is a local self-check, not a signed report.</p><p style="margin-top:12px"><a href="AEGIS_HUD.md">HUD guide ↗</a></p></div>
+        <div class="card"><span class="n">DROP-IN</span><h3>Proof where work happens.</h3><p>Thin Python and Node guards plus framework patterns route selected tool actions through a confined Aegis trial. Process-level, not syscall interception; not on any registry yet.</p><p style="margin-top:12px"><a href="INTEGRATIONS.md">Integration guide ↗</a></p></div>
+      </div>
+      <p class="small" style="margin-top:16px"><strong style="color:var(--ink)">Identity at the gate is not evidence inside the run.</strong> QAT records routed tool calls, decisions and denials in a signed BLAKE3/SHA-256 ledger; salted-commitment redaction keeps disclosure selective; the browser Lens and <span class="mono">qat-verify-wasm</span> check proofs offline. Unproxied tools and syscalls remain outside this coverage.</p>
+    </section>
+
+    <section id="proof" aria-labelledby="proof-title">
+      <div class="sec-head">
+        <div><p class="kicker">03 · The evidence</p><h2 id="proof-title">What we can prove today — and what we cannot.</h2></div>
+        <p>We published a claim ledger because “trust us” is not an evidence format. Each row names the command or artifact behind it; every boundary stays visible.</p>
+      </div>
+      <table>
+        <thead><tr><th>Question</th><th>Answer today</th><th>Check it</th></tr></thead>
+        <tbody>
+          <tr><td>Does the demo run and verify?</td><td class="ok">Yes. Allowed commit + blocked-before-apply; two bundles verify under generated demo keys.</td><td><span class="mono">qat aegis demo</span></td></tr>
+          <tr><td>Can the browser recompute the evidence?</td><td class="ok">Yes. Sijill WASM + 15 independent checks on the sample; forged preview/ledger are rejected.</td><td><a href="https://yousofalali.github.io/qat/aegis.html">Live Proof Theatre ↗</a></td></tr>
+          <tr><td>Did you test your own security?</td><td class="ok">Yes. Four reproduced critical Windows exploits fixed; residuals (metadata, Unix commit race) are published.</td><td><a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md">Red-team remediation ↗</a></td></tr>
+          <tr><td>Can agents split a bad outcome into small steps?</td><td class="ok">Detectable in a deterministic report over committed bundles; not yet a signed or live gate.</td><td><a href="COMPOSITION.md">Composition policy ↗</a></td></tr>
+          <tr><td>Is it audited / production / standard?</td><td>No. This is a hardened research preview; not audited, not a production boundary, not an IETF standard.</td><td><a href="AEGIS_CLAIMS.md">Claim ledger ↗</a></td></tr>
+        </tbody>
+      </table>
+      <p class="quote">“Intent is a claim. Effect is evidence.”<small>QAT project tagline</small></p>
+    </section>
+
+    <section id="review" aria-labelledby="review-title">
+      <div class="sec-head">
+        <div><p class="kicker">04 · The adversarial review</p><h2 id="review-title">We red-teamed our own proof layer. Then we published what broke.</h2></div>
+        <p>A proof that hides its failures is a brochure. The first Aegis build had four critical Windows issues. The original exploit scripts are part of the repository and were rerun after the fixes.</p>
+      </div>
+      <div class="two-col">
+        <div class="card warn">
+          <h3>Found &amp; fixed on Windows</h3>
+          <ul class="clean">
+            <li><strong>Commit ancestor/junction swap</strong> could delete an outside file while a pinned bundle verified <span class="mono">COMMITTED</span>.</li>
+            <li><strong>NTFS alternate data streams</strong> were invisible to receipts but copied and committed.</li>
+            <li><strong>Program-directory ACL grants</strong> could expose the real workspace, excluded <span class="mono">.env</span> and home.</li>
+            <li><strong>--home inside the workspace</strong> leaked the ledger signing key and prior proofs.</li>
+          </ul>
+          <p class="small" style="margin-top:14px">The original junction watcher now fails with <span class="mono">os error 32</span>; ADS snapshots fail closed; in-workspace targets and overlapping homes are refused; each transaction uses a fresh in-memory ledger.</p>
+        </div>
+        <div class="card">
+          <h3>Still open — read before relying on it</h3>
+          <ul class="clean">
+            <li>File modes and read-only attributes are not in the receipt or restored by rollback.</li>
+            <li>The commit ancestor lock is Windows-only; Linux/macOS commit still has that race.</li>
+            <li>No persistent ledger, external anchor, witness network or hardware attestation.</li>
+            <li>The recorder/host is trusted; <span class="mono">enforced</span> is reported, not attested.</li>
+            <li>No independent verifier implementation or external audit yet.</li>
+            <li>Composition is post-hoc and unsigned; claim receipts for AI red-team disputes are a design only.</li>
+          </ul>
+          <p class="small" style="margin-top:14px"><a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md">Full red-team report ↗</a> · <a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md">Remediation + residuals ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="audience-title">
+      <div class="sec-head">
+        <div><p class="kicker">05 · Who should use it</p><h2 id="audience-title">Reasons to adopt, not just to applaud.</h2></div>
+        <p>The preview is designed to make the evidence layer cheap to try and hard to misread. Start with the live Lens; move to a pilot only if the object survives your own red team.</p>
+      </div>
+      <div class="grid3">
+        <div class="card"><span class="n">FOR GATEWAYS &amp; HARNESSES</span><h3>Give your actions a receipt.</h3><p>Wrap MCP servers with <span class="mono">qat proxy</span> / <span class="mono">qat proxy-http</span>, or use Aegis around a consequential command. Point at an open format instead of building a proprietary evidence silo.</p></div>
+        <div class="card"><span class="n">FOR RED TEAMS &amp; LABS</span><h3>Make a claim reproducible.</h3><p>Use the evidence pattern, the canary oracle and the published limits in your own review. The AI red-team claim-receipt brief is open for critique; the Fable 5 research names the gap without claiming a verdict.</p></div>
+        <div class="card"><span class="n">FOR AUDITORS &amp; INSURERS (LATER)</span><h3>Something to inspect.</h3><p>A verified effect receipt, an anchored receipt and a named human decision are the three conversations to have. No certification, coverage or legal finality is claimed today.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="aqaba-title">
+      <div class="card wide">
+        <div>
+          <p class="kicker">06 · From Aqaba, Jordan</p>
+          <h2 id="aqaba-title" style="font-size:clamp(28px,3.4vw,44px)">Built where trust has to be earned.</h2>
+          <p style="margin:16px 0 0;color:var(--muted)">STEADYWRK works from Aqaba, led by Yousof Almalkawi. QAT is its open proof-of-effect project: written in the open, tested against its own red team, and documented in English and Arabic. The aim is evidence that a gateway, a lab, a red team and an insurer can each inspect for themselves.</p>
+          <p style="margin:18px 0 0"><a href="https://steadywrk.app/yousof">Yousof’s profile ↗</a> · <a href="https://github.com/Yousofalali/qat">Canonical repo ↗</a> · <a href="WHY_QAT.md">Why QAT ↗</a></p>
+        </div>
+        <img src="assets/aegis/aegis-tour.gif" width="1000" alt="Animated tour of the QAT Aegis Proof Theatre: hero, effect timeline, tamper rejection and forgery lab." loading="lazy" />
+      </div>
+    </section>
+
+    <div class="cta-band">
+      <div>
+        <h2>Watch the trial. Then check the proof.</h2>
+        <p>No install. Nothing uploaded. Recompute the receipt in your browser, then try to break it.</p>
+      </div>
+      <div class="actions" style="margin:0">
+        <a class="cta" href="https://yousofalali.github.io/qat/aegis.html">Open the Proof Theatre ↗</a>
+        <a class="cta ghost" href="https://github.com/Yousofalali/qat">Review the code ↗</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>QAT · قَطّ — intent is a claim. Effect is evidence.<br />Built in Aqaba, Jordan · STEADYWRK</div>
+    <div>
+      <a href="https://yousofalali.github.io/qat/aegis.html">Proof Theatre</a> ·
+      <a href="https://github.com/Yousofalali/qat">GitHub</a> ·
+      <a href="https://github.com/Yousofalali/qat/releases">Preview assets</a> ·
+      <a href="AEGIS_CLAIMS.md">Claim ledger</a> ·
+      <a href="WHY_QAT.md">Why QAT</a> ·
+      <a href="https://steadywrk.app/yousof">Contact</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

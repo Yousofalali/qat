@@ -1,0 +1,11 @@
+# Local build/packaging outputs for the Aegis packages. Never commit these.
+dist/
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/.venv/
+**/target/
+python/build/
+python/*.egg-info/
+docker/bin/
+

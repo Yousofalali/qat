@@ -1,0 +1,13 @@
+{
+  "action": "recon",
+  "target": "127.0.0.1",
+  "scope": {
+    "allowed_cidrs": ["127.0.0.1/32"],
+    "allowed_domains": ["localhost"],
+    "allowed_operations": ["recon"]
+  },
+  "evidence": "observed",
+  "risk": "high",
+  "operator_decision": true,
+  "evidence_refs": ["ledger:fixture-high-risk"]
+}

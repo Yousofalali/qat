@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The “WAG + Passport = Half a System” Challenge — QAT papers</title>
+<meta name="description" content="Two Internet-Drafts describe how an agent gets permission to act; neither describes what it then changed. What a complete receipt has to contain, twelve criteria, and QAT&#x27;s own score, which does not pass the first one in full." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#04090e" />
+<link rel="icon" href="../assets/brand/favicon-32.png" type="image/png" />
+<style>
+:root { --bg:#04090e; --panel:rgba(10,25,34,.78); --line:rgba(120,170,180,.18); --gold:#e9c178; --cyan:#74d9d2; --ink:#f0ebde; --muted:#a9b9bf; --faint:#738890; --display:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 85% -5%, rgba(116,217,210,.11), transparent 60%), var(--bg); font:17px/1.75 var(--display); -webkit-font-smoothing:antialiased; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:940px; margin:0 auto; padding:0 24px; }
+header.top { border-bottom:1px solid var(--line); background:rgba(4,9,14,.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+.bar { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); }
+.brand img { width:26px; height:26px; }
+.brand b { font:700 18px/1 Georgia,serif; letter-spacing:.05em; }
+.brand small { color:var(--faint); font:10px/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+nav.top { display:flex; gap:16px; font:12px/1.4 var(--mono); letter-spacing:.05em; }
+nav.top a { color:var(--muted); }
+nav.top a:hover { color:var(--ink); }
+.cover { padding:54px 0 26px; border-bottom:1px solid var(--line); }
+.kicker { font:11px/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin:0 0 14px; }
+h1 { font:400 clamp(34px,4.6vw,58px)/1.06 var(--display); letter-spacing:-.02em; margin:0 0 18px; }
+.meta { color:var(--muted); font:13px/1.7 var(--mono); margin:0 0 8px; }
+.status { display:inline-block; margin:10px 0 4px; padding:6px 10px; border:1px solid rgba(233,193,120,.35); border-radius:999px; color:var(--gold); font:11px/1.4 var(--mono); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.cta { display:inline-flex; padding:9px 14px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font:12px/1 var(--mono); }
+.cta:hover { border-color:rgba(116,217,210,.6); text-decoration:none; }
+main { padding:32px 0 70px; }
+main h2 { font:400 clamp(26px,3.2vw,38px)/1.15 var(--display); margin:46px 0 14px; letter-spacing:-.01em; }
+main h2:first-child { margin-top:0; }
+main h3 { font:400 23px/1.25 var(--display); margin:30px 0 10px; color:#e8e5da; }
+main h4 { font:700 18px/1.3 var(--sans); margin:24px 0 8px; color:var(--gold); }
+main p { margin:0 0 15px; color:#d9dedc; }
+main strong { color:var(--ink); }
+main ul, main ol { margin:0 0 18px; padding-left:24px; color:#d9dedc; }
+main li { margin:5px 0; }
+main li::marker { color:var(--gold); }
+main code { font:12.5px/1.5 var(--mono); background:rgba(116,217,210,.08); border:1px solid rgba(116,217,210,.16); border-radius:5px; padding:2px 5px; color:#c6f2ee; word-break:break-word; }
+main pre { background:#02070b; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; margin:20px 0; }
+main pre code { background:none; border:0; padding:0; color:#cfe8e5; font-size:11.5px; line-height:1.55; }
+main blockquote { margin:20px 0; padding:6px 0 6px 20px; border-left:2px solid var(--gold); color:#ece4d3; font-style:italic; }
+main blockquote p { margin:0; }
+main hr { border:0; border-top:1px solid var(--line); margin:36px 0; }
+.table-wrap { overflow-x:auto; margin:20px 0 24px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font:12.5px/1.5 var(--sans); }
+th { text-align:left; background:rgba(11,27,37,.95); color:var(--gold); padding:9px 11px; font:10.5px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid var(--line); vertical-align:top; }
+td { padding:9px 11px; border-bottom:1px solid var(--line); color:#c7d2d5; vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+.note { margin:26px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; color:var(--muted); font:13px/1.6 var(--sans); }
+footer { border-top:1px solid var(--line); padding:24px 0 40px; color:var(--faint); font:12.5px/1.7 var(--sans); }
+footer a { color:var(--muted); }
+@media (max-width:680px) { body { font-size:16px; } .wrap { padding:0 16px; } nav.top { display:none; } }
+@page { size:A4; margin:19mm 17mm 21mm; }
+@media print {
+  body { background:#fff; color:#111; font-size:10.5pt; line-height:1.55; }
+  header.top, nav.top, footer .no-print { display:none; }
+  .wrap { max-width:none; padding:0; }
+  .cover { padding:0 0 14px; border-bottom:1px solid #ccc; }
+  .kicker { color:#7a5a16; }
+  .status { color:#5a430f; border-color:#b99a55; }
+  h1 { font-size:24pt; }
+  .meta { color:#333; font-size:8.5pt; }
+  .actions { display:none; }
+  main { padding:18px 0 0; }
+  main h2 { font-size:17pt; margin:22px 0 8px; break-after:avoid; }
+  main h3 { font-size:13pt; margin:16px 0 6px; break-after:avoid; }
+  main h4 { font-size:11pt; break-after:avoid; }
+  main p, main li, main strong, main h2, main h3, main h4, h1, td strong { color:#111; }
+  .meta a { color:#333; text-decoration:underline; }
+  main a { color:#111; text-decoration:underline; }
+  main code, main pre, th, td { background:#f4f4f4; color:#111; border-color:#bbb; }
+  main code { font-size:8.5pt; }
+  main pre { font-size:8pt; break-inside:avoid; }
+  table { font-size:8.5pt; }
+  th { background:#eee; color:#222; }
+  td { color:#222; }
+  .table-wrap { break-inside:auto; }
+  tr { break-inside:avoid; }
+  main blockquote { color:#222; border-color:#b99a55; }
+  .note { color:#333; border-color:#bbb; }
+  footer { border-color:#ccc; color:#444; padding-top:12px; }
+  footer .no-print { display:none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../papers.html"><img src="../assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>Papers · Technical note</small></span></a>
+    <nav class="top" aria-label="Primary">
+      <a href="../papers.html">All papers</a>
+      <a href="../accreditation.html">Verification register</a>
+      <a href="../aegis.html">Proof Theatre</a>
+      <a href="../AEGIS_CLAIMS.md">Claims</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <section class="cover">
+    <p class="kicker">QAT PAPERS · Technical note · AQABA, JORDAN</p>
+    <h1>The “WAG + Passport = Half a System” Challenge</h1>
+    <p class="meta">Yousof Almalkawi · STEADYWRK, Aqaba, Jordan<br />27 December 2026 · <span>Source:</span> <a href="https://github.com/Yousofalali/qat/blob/main/docs/WAG_PASSPORT_CHALLENGE.md">docs/WAG_PASSPORT_CHALLENGE.md</a></p>
+    <p class="status">Technical note and open challenge · edited 30 December 2026 · not peer reviewed</p>
+    <div class="actions">
+      <a class="cta" href="qat-wag-passport-challenge.pdf">PDF ↗</a>
+      <a class="cta" href="../papers.html">All papers ↗</a>
+      <a class="cta" href="../accreditation.html">Verification register ↗</a>
+    </div>
+  </section>
+  <main>
+<p><strong>Technical note and open challenge</strong> · 27 December 2026, edited 30 December 2026 · Yousof Almalkawi, STEADYWRK, Aqaba, Jordan</p>
+<p>Two Internet-Drafts describe how an AI agent gets permission to act. Neither describes what the agent then changed. This note names that second half, lists what a complete answer has to contain, scores QAT against the same list, and asks anyone who has built the complete thing to show it.</p>
+<p>QAT does not pass the first line of its own list in full. That is stated below, next to the score.</p>
+<hr />
+<h2 id="1-the-first-half-permission">1. The first half: permission</h2>
+<div class="table-wrap"><table><thead><tr><th>Text</th><th>What it covers</th><th>What it leaves open</th></tr></thead><tbody><tr><td><strong>WAG</strong>, Workload Authorization Grant: <a href="https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/"><code>draft-carleton-workload-authz-grant-02</code></a>, adopted by the IETF WIMSE working group on 22 December 2026</td><td>An OAuth grant for workloads: a signed grant is exchanged at an authorization server for an access token with a limited scope</td><td>It decides at the moment of the call. It has no field for what the call did</td></tr><tr><td><strong>Agent Passport</strong>: <a href="https://datatracker.ietf.org/doc/draft-le-agent-passport/"><code>draft-le-agent-passport-03</code></a>, 5 December 2026, an individual draft</td><td>Binds a holder key to a controller and a build digest, with delegation receipts and signed HTTP messages</td><td>It does not show that the named build is the one running, and it does not record an effect</td></tr></tbody></table></div>
+<p>Related work already speaks of receipts, and this note does not claim to come first:</p>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc9943.html">SCITT, RFC 9943</a> and <a href="https://www.rfc-editor.org/rfc/rfc9942.html">COSE Receipts, RFC 9942</a>: receipts from a transparency service.</li><li><a href="https://datatracker.ietf.org/doc/draft-noa-scitt-ai-agent-receipt/"><code>draft-noa-scitt-ai-agent-receipt-01</code></a>: a signed, chained record of each action as its issuer recorded it. It says itself that it does not claim a physical effect.</li><li><a href="https://datatracker.ietf.org/doc/draft-nelson-agent-delegation-receipts/"><code>draft-nelson-agent-delegation-receipts-15</code></a>: who delegated what to whom, before the action.</li></ul>
+<p>“Half a system” is about these two texts and the object they do not define. It is not a statement about anybody's product. Vendors ship runtime controls, gateways and hosted audit logs, and those are useful. They are a different object from a receipt that a stranger can recompute.</p>
+<h2 id="2-the-second-half-what-happened">2. The second half: what happened</h2>
+<p>A token expires. A log stays with whoever runs the service. Months later, the person who asks what the agent changed, and under which permission, has to believe one of them.</p>
+<p>The object that would answer the question has five parts in one signed bundle:</p>
+<ol><li><strong>The permission.</strong> A digest of the exact WAG token or Agent Passport that was used, so that the receipt still names it after it has expired.</li><li><strong>The effect.</strong> The state before, the state after, and the difference, with a commitment to the content. The arguments of the call are not an effect.</li><li><strong>The ruling.</strong> Which policy applied, what it decided, and whether the change was committed, rolled back or refused.</li><li><strong>The seal.</strong> A signature over all of it, so that changing one byte fails at a named check.</li><li><strong>The check.</strong> A verifier that a third party runs offline, without an account and without the vendor.</li></ol>
+<h2 id="3-the-question">3. The question</h2>
+<blockquote><p>Can you produce a receipt that binds the hash of a WAG token, or the digest of an Agent Passport, to the effects that were observed, so that a third party can verify offline, after the token has expired, what the agent changed, under which permission, under which policy, and with what outcome?</p></blockquote>
+<p>If yes: send it, and we will run it. If the answer is “parts of it”, that is useful too. It is our own answer.</p>
+<h2 id="4-twelve-criteria-and-qat-s-own-score">4. Twelve criteria, and QAT's own score</h2>
+<div class="table-wrap"><table><thead><tr><th>Criterion</th><th>What has to be shown</th><th>QAT today, by our own assessment</th></tr></thead><tbody><tr><td><strong>C1. Permission bound to the receipt</strong></td><td>The receipt binds the token hash or passport digest and states how it was hashed</td><td><strong>Partial.</strong> Aegis can carry a SHA-256 digest of the token or passport (<code>qat-aegis.authorization-binding/1</code>), and a verifier can demand it. It is optional. The token itself is not validated: no issuer, audience, expiry or proof-of-possession check. See <a href="https://github.com/Yousofalali/qat/blob/main/docs/AUTH_BINDING.md">AUTH_BINDING.md</a></td></tr><tr><td><strong>C2. Observed effect</strong></td><td>State before and after, a list of effects, commitments to content</td><td>Regular file contents only. File modes, network, processes, messages and payments are not covered</td></tr><tr><td><strong>C3. Policy and outcome</strong></td><td>Policy identity, verdict, and commit or rollback state inside the evidence</td><td>Yes, in the Aegis receipt. The report over several receipts (<code>compose</code>) is not signed</td></tr><tr><td><strong>C4. Offline, after expiry</strong></td><td>The verifier runs with no network, no server and no account</td><td>Yes: on the command line and in the browser</td></tr><tr><td><strong>C5. Tamper evidence</strong></td><td>Changed fields fail at named checks, and the failing cases are published</td><td>25 of 25 altered bundles rejected, the untouched control accepted. Our own run, on one host</td></tr><tr><td><strong>C6. Recomputed or only signed</strong></td><td>A list that says which fields are recomputed and which are taken from the signer</td><td>Documented in <a href="https://github.com/Yousofalali/qat/blob/main/docs/AEGIS.md">AEGIS.md</a>. Previews, output, timings and the actor's name are signed statements</td></tr><tr><td><strong>C7. Who signed</strong></td><td>How a verifier learns whose key it is</td><td><code>--public-key</code> pins the key. Without a pin the result reads UNPINNED</td></tr><tr><td><strong>C8. Redaction</strong></td><td>Hiding a field without breaking verification, or a clear statement of what is lost</td><td><code>qat.redacted-proof/1</code>: salted commitments. The projection is unsigned, and it is not encryption</td></tr><tr><td><strong>C9. Coverage, stated</strong></td><td>What is observed and what is not</td><td>Stated in <a href="https://github.com/Yousofalali/qat/blob/main/docs/AEGIS_CLAIMS.md">AEGIS_CLAIMS.md</a> and <a href="https://github.com/Yousofalali/qat/blob/main/docs/THREAT_MODEL.md">THREAT_MODEL.md</a></td></tr><tr><td><strong>C10. Text, vectors, second verifier</strong></td><td>A written format, test vectors, and an implementation by somebody else</td><td>Format and vectors: yes. A second verifier in Python exists, written by this project. None from outside yet</td></tr><tr><td><strong>C11. Reproducible</strong></td><td>Commands, commit, raw output, host</td><td>Commands and raw results are published. The binaries are not reproducible bit for bit</td></tr><tr><td><strong>C12. Trust, stated</strong></td><td>Where the recorder is trusted; what is missing in hardware, time and witnesses</td><td>The recorder and its host are trusted. No external timestamp, witness or transparency log</td></tr></tbody></table></div>
+<p><strong>A pass</strong> is C1, C2, C3, C4, C5, C7 and C12, with the other five reported honestly. By that rule QAT does not pass today.</p>
+<h2 id="5-how-to-answer">5. How to answer</h2>
+<p>Open an issue or a pull request at <a href="https://github.com/Yousofalali/qat/issues">Yousofalali/qat</a> with a link to public files:</p>
+<ul><li>one paragraph on what the receipt proves and what it does not;</li><li>the bundle, the raw output and the commands that produced it;</li><li>a verifier, or a format description with test vectors and expected results;</li><li>one altered bundle that the verifier rejects, and the check that failed;</li><li>the exact field that binds the token or passport, and how it was hashed;</li><li>which effects are covered and which are not;</li><li>the version, the operating system, and any connection you have to this project.</li></ul>
+<p>Use local fixtures. Leave out customer data, personal data, secrets and anything aimed at a live system. A vulnerability in QAT goes through <a href="https://github.com/Yousofalali/qat/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+<h2 id="6-what-we-do-with-an-answer">6. What we do with an answer</h2>
+<p>We run the verifier offline on a clean machine and publish the commands, the output and every disagreement, with your consent on names. If your object beats ours on a criterion, we say so and correct our own table. There is no prize. If we have a fact about one of the drafts wrong, open an issue with the source and we correct this page.</p>
+<h2 id="7-sources">7. Sources</h2>
+<p>Read on 27 December 2026. The state of the four drafts was checked again on the IETF Datatracker on 30 December 2026.</p>
+<ul><li><a href="https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/"><code>draft-carleton-workload-authz-grant-02</code></a> and its <a href="https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/history/">history</a></li><li><a href="https://www.ietf.org/archive/id/draft-le-agent-passport-03.html"><code>draft-le-agent-passport-03</code></a></li><li><a href="https://datatracker.ietf.org/doc/draft-noa-scitt-ai-agent-receipt/"><code>draft-noa-scitt-ai-agent-receipt-01</code></a></li><li><a href="https://datatracker.ietf.org/doc/draft-nelson-agent-delegation-receipts/"><code>draft-nelson-agent-delegation-receipts-15</code></a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9942.html">RFC 9942</a>, <a href="https://www.rfc-editor.org/rfc/rfc9943.html">RFC 9943</a>, and <a href="https://www.rfc-editor.org/rfc/rfc9449.html">RFC 9449, DPoP</a> for tokens bound to their sender</li><li>QAT: <a href="https://github.com/Yousofalali/qat/blob/main/docs/AEGIS.md">AEGIS.md</a>, <a href="https://github.com/Yousofalali/qat/blob/main/docs/AUTH_BINDING.md">AUTH_BINDING.md</a>, <a href="https://github.com/Yousofalali/qat/blob/main/docs/QAT_PROOF_SPEC.md">QAT_PROOF_SPEC.md</a>, <a href="https://github.com/Yousofalali/qat/blob/main/docs/VERIFY_RECEIPT.md">VERIFY_RECEIPT.md</a>, <a href="https://github.com/Yousofalali/qat/blob/main/docs/PRIVACY.md">PRIVACY.md</a>, <a href="https://github.com/Yousofalali/qat/blob/main/labs/aegis-attack-range/results/attack-range-25.md">attack-range results</a></li></ul>
+    <p class="note"><strong>Publication status.</strong> This paper is published for public review as a QAT working paper on GitHub Pages. Unless its own status line says otherwise, it is not peer reviewed, not an audit, and not a standard. The Zenodo DOI 10.5281/zenodo.25463794 archives the QAT v2.4.0 software, not this paper. Citation metadata and BibTeX are in <a href="CITATIONS.bib">CITATIONS.bib</a>; the papers index is <a href="../papers.html">docs/papers.html</a>. Repository: <a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a>. Live site: <a href="https://yousofalali.github.io/qat/">yousofalali.github.io/qat/</a>.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="https://github.com/Yousofalali/qat/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target '10.0.0.1' is not covered by scope.allowed_cidrs [127.0.0.1/32]",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "faa5d0996282d0e362f7ada025e9719531f1cf6150ddb58d5b2056aa92550ba3"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "qat_core"
+version = "1.0.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+name = "qat_core"
+crate-type = ["cdylib", "staticlib"]
+
+[workspace]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+qat-ffi = { path = "../../crates/qat-ffi" }
+anyhow = "1.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

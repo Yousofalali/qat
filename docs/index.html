@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT: a gate between your AI agent and its tools</title>
+<meta name="description" content="QAT is a local-first gate between an AI agent and its tools. Try the real deterministic T0 decision core in your browser: default-deny verdicts, reasons and a traceable decision hash. No install, no server, no API key." />
+<link rel="canonical" href="https://yousofalali.github.io/qat/" />
+<link rel="sitemap" type="application/xml" href="sitemap.xml" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="QAT — the open Agent Flight Recorder" />
+<meta property="og:title" content="QAT: a gate between your AI agent and its tools" />
+<meta property="og:description" content="Try QAT's real deterministic agent-policy core in your browser. See default-deny verdicts and the reasons behind them, with no install, server or API key." />
+<meta property="og:url" content="https://yousofalali.github.io/qat/" />
+<meta property="og:image" content="https://yousofalali.github.io/qat/banner.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "QAT: a gate between your AI agent and its tools",
+  "description": "Browser playground for QAT's deterministic T0 agent-policy core.",
+  "url": "https://yousofalali.github.io/qat/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any modern browser",
+  "isAccessibleForFree": true,
+  "author": {
+    "@type": "Person",
+    "name": "Yousof Almalkawi",
+    "url": "https://steadywrk.app/yousof"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "STEADYWRK",
+    "url": "https://steadywrk.app/"
+  },
+  "sameAs": [
+    "https://github.com/Yousofalali/qat"
+  ]
+}
+</script>
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#030406" />
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<link rel="stylesheet" href="assets/qat-live-status.css" />
+<style>
+/* QAT v2.1.0 — Decision Field design system. Inline by design: three pages, no build step. */
+:root {
+  --void: #030406;
+  --void-2: #070b10;
+  --ink: #eef3f2;
+  --ink-2: #c7d1d4;
+  --muted: #98a4aa;
+  --faint: #737f86;
+  --line: rgba(214, 230, 236, .13);
+  --line-soft: rgba(214, 230, 236, .075);
+  --line-strong: rgba(214, 230, 236, .24);
+  --cyan: #00F0FF;
+  --cyan-ink: #73f8ff;
+  --crimson: #FF1E42;
+  --crimson-ink: #ff6b7f;
+  --gold: #E5C158;
+  --gold-ink: #f3d88c;
+  --mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .72, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--void); scroll-behavior: smooth; }
+html.modal-open, html.modal-open body { overflow: hidden; }
+body {
+  margin: 0; min-height: 100vh; position: relative; isolation: isolate;
+  background:
+    radial-gradient(1200px 720px at 72% 28%, rgba(0, 240, 255, .035), transparent 62%),
+    radial-gradient(1000px 760px at 10% 82%, rgba(229, 193, 88, .035), transparent 64%),
+    var(--void);
+  color: var(--ink); font-family: var(--sans); line-height: 1.45;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(210, 230, 236, .032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .032) 1px, transparent 1px),
+    linear-gradient(rgba(210, 230, 236, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .035) 1px, transparent 1px);
+  background-size: 92px 92px, 92px 92px, 368px 368px, 368px 368px;
+  -webkit-mask-image: radial-gradient(ellipse 110% 95% at 58% 42%, #000 20%, transparent 86%);
+  mask-image: radial-gradient(ellipse 110% 95% at 58% 42%, #000 20%, transparent 86%);
+}
+#terrain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+.topbar, main, .microbar { position: relative; z-index: 2; }
+a { color: var(--cyan-ink); text-decoration: none; }
+a:hover { color: #fff; }
+::selection { background: rgba(0, 240, 255, .25); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 2px; }
+button { font: inherit; }
+button, summary, select, a { -webkit-tap-highlight-color: transparent; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+code { color: var(--cyan-ink); overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--cyan); color: #001114; font: 600 12px var(--mono); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.outline { color: transparent; -webkit-text-stroke: 1px rgba(0, 240, 255, .88); text-shadow: 0 0 34px rgba(0, 240, 255, .16); }
+@supports not ((-webkit-text-stroke: 1px #fff) or (text-stroke: 1px #fff)) { .outline { color: var(--cyan); } }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0; font: 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.eyebrow .idx { color: var(--cyan); }
+.eyebrow .bar { display: inline-block; width: 28px; height: 1px; background: rgba(0, 240, 255, .55); }
+.kicker { font: 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+.kicker.small { font-size: 9px; color: var(--muted); }
+.label { display: block; font: 9px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.micro { font: 10px/1.55 var(--mono); color: var(--muted); letter-spacing: .02em; }
+.hint { font: 11px/1.6 var(--mono); color: var(--muted); }
+.dim { color: var(--faint); }
+kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--line); border-bottom-color: var(--line-strong); border-radius: 2px; background: rgba(3, 5, 8, .6); color: var(--muted); font: 9px/1 var(--mono); }
+
+/* ---------- top navigation ---------- */
+.topbar { position: sticky; top: 0; z-index: 40; height: 60px; display: flex; align-items: center; gap: 22px; padding: 0 28px; border-bottom: 1px solid var(--line); background: rgba(3, 4, 6, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--ink); text-decoration: none; }
+.brand:hover { color: #fff; }
+.brand-sigil { position: relative; width: 22px; height: 22px; transform: rotate(45deg); border: 1px solid rgba(0, 240, 255, .75); box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 5px rgba(0, 240, 255, .3); }
+.brand-sigil::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.brand-word { font: 700 15px/1 var(--mono); letter-spacing: .12em; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line); font: 9px/1 var(--mono); letter-spacing: .15em; color: var(--faint); white-space: nowrap; }
+.topnav { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+.topnav a { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 11px; border: 1px solid transparent; color: var(--muted); font: 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .18s, border-color .18s, background .18s; }
+.topnav a .n { color: var(--faint); font-size: 8px; }
+.topnav a:hover { color: var(--ink); background: rgba(255, 255, 255, .025); }
+.topnav a[aria-current="page"] { color: var(--ink); border-color: var(--line); background: rgba(0, 240, 255, .055); }
+.topnav a[aria-current="page"] .n { color: var(--cyan); }
+.topnav a[aria-current="page"]::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px rgba(0, 240, 255, .8); align-self: center; }
+.top-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; min-width: 0; }
+.local-pill { display: inline-flex; align-items: center; gap: 6px; font: 9px/1 var(--mono); letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.local-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .8); }
+.top-link { font: 10px/1 var(--mono); color: var(--muted); white-space: nowrap; transition: color .18s; }
+.top-link:hover { color: var(--ink); }
+.cmdk-trigger { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 7px 9px; border: 1px solid var(--line); border-radius: 2px; background: rgba(6, 10, 14, .65); color: var(--ink-2); font: 10px/1 var(--mono); cursor: pointer; transition: border-color .18s, color .18s, background .18s; }
+.cmdk-trigger:hover { border-color: rgba(0, 240, 255, .45); color: #fff; background: rgba(0, 240, 255, .05); }
+.cmdk-trigger .glyph { color: var(--cyan); font-size: 12px; }
+.cmdk-trigger span { color: var(--muted); }
+
+/* ---------- shared controls ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(7, 11, 15, .7); color: var(--ink); font: 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: border-color .18s, background .18s, color .18s, transform .18s; }
+.btn:hover { border-color: rgba(0, 240, 255, .55); background: rgba(0, 240, 255, .07); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-primary { border-color: rgba(0, 240, 255, .55); background: var(--cyan); color: #001114; font-weight: 700; box-shadow: 0 0 30px rgba(0, 240, 255, .12); }
+.btn-primary:hover { background: #42f5ff; border-color: #a7fbff; color: #001114; }
+.btn-hot { border-color: rgba(255, 30, 66, .52); background: rgba(255, 30, 66, .1); color: var(--crimson-ink); }
+.btn-hot:hover { border-color: var(--crimson); background: rgba(255, 30, 66, .17); color: #fff; }
+.btn-small { min-height: 30px; padding: 6px 10px; font-size: 9px; }
+.btn-ghost, .ghost { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 5px 8px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color .18s, border-color .18s, background .18s; }
+.btn-ghost:hover, .ghost:hover { color: var(--ink); border-color: var(--line); background: rgba(255, 255, 255, .03); }
+.icon-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: rgba(4, 7, 10, .5); color: var(--muted); font: 18px/1 var(--sans); cursor: pointer; transition: color .18s, border-color .18s, background .18s; }
+.icon-btn:hover { color: #fff; border-color: rgba(0, 240, 255, .5); background: rgba(0, 240, 255, .06); }
+.copy { min-height: 26px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 2px; background: rgba(5, 8, 12, .65); color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .06em; cursor: pointer; }
+.copy:hover { color: var(--cyan); border-color: rgba(0, 240, 255, .45); }
+select, textarea, input[type="text"], input[type="search"] { font-family: var(--mono); color: var(--ink); }
+input[type="text"], input[type="search"], select, textarea { border: 1px solid var(--line); border-radius: 2px; background: rgba(3, 5, 8, .68); outline: none; }
+input[type="text"]:focus, input[type="search"]:focus, select:focus, textarea:focus { border-color: rgba(0, 240, 255, .6); }
+select { width: 100%; padding: 8px 10px; font-size: 10px; line-height: 1.35; }
+textarea { width: 100%; resize: vertical; padding: 12px; font: 11px/1.6 var(--mono); tab-size: 2; }
+.inline-error { margin: 10px 0 0; padding: 9px 11px; border-left: 2px solid var(--crimson); background: rgba(255, 30, 66, .08); color: var(--crimson-ink); font: 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ok-dot { display: inline-block; flex: 0 0 auto; width: 5px; height: 5px; margin-right: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .8); vertical-align: middle; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); font: 9px/1 var(--mono); letter-spacing: .03em; white-space: nowrap; }
+.chip.ev-observed { border-color: rgba(0, 240, 255, .32); color: var(--cyan-ink); }
+.chip.ev-inferred { border-color: rgba(229, 193, 88, .42); color: var(--gold-ink); }
+.chip.st-ok { border-color: rgba(0, 240, 255, .35); color: var(--cyan-ink); }
+.chip.st-fail { border-color: rgba(255, 30, 66, .5); color: var(--crimson-ink); background: rgba(255, 30, 66, .07); }
+.chip.st-unknown { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+.hash { color: #c6e9ec; font: 10px/1.55 var(--mono); letter-spacing: .01em; overflow-wrap: anywhere; word-break: break-all; }
+.hash-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.hash-row code { flex: 1; min-width: 0; }
+.raw-pre { max-height: 250px; overflow: auto; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); background: rgba(2, 4, 6, .72); color: #b7cece; font: 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+details { color: var(--ink-2); }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+details > summary::before { content: "+"; display: inline-block; width: 16px; color: var(--cyan); font: 12px/1 var(--mono); transition: transform .2s; }
+details[open] > summary::before { content: "−"; }
+.reveal { animation: reveal .7s var(--ease) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- micro footer ---------- */
+.microbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 34px; padding: 7px 28px; border-top: 1px solid var(--line); background: rgba(3, 4, 6, .62); font: 9px/1.5 var(--mono); letter-spacing: .07em; color: var(--faint); }
+.microbar .coords { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.microbar .micro-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 15px; justify-content: flex-end; }
+.microbar a { color: var(--muted); white-space: nowrap; }
+.microbar a:hover { color: var(--cyan-ink); }
+.microbar .dot { color: rgba(0, 240, 255, .55); }
+
+/* ---------- slide-over drawers ---------- */
+.drawer-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(2, 3, 5, .56); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.drawer { position: fixed; z-index: 70; top: 0; right: 0; width: min(540px, calc(100vw - 14px)); height: 100dvh; display: flex; flex-direction: column; outline: none; border-left: 1px solid rgba(0, 240, 255, .25); background: linear-gradient(180deg, rgba(8, 12, 17, .82), rgba(4, 6, 9, .9)); -webkit-backdrop-filter: blur(24px) saturate(125%); backdrop-filter: blur(24px) saturate(125%); box-shadow: -34px 0 100px rgba(0, 0, 0, .65), inset 1px 0 0 rgba(255, 255, 255, .03); transform: translateX(102%); visibility: hidden; transition: transform .38s var(--ease), visibility 0s linear .38s; }
+.drawer.open { transform: translateX(0); visibility: visible; transition: transform .38s var(--ease), visibility 0s linear 0s; }
+.drawer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--cyan), transparent 45%, rgba(229, 193, 88, .35)); opacity: .6; pointer-events: none; }
+.drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 17px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+.drawer-head h2 { margin-top: 5px; font: 600 26px/1.08 var(--sans); letter-spacing: -.03em; color: #fff; }
+.drawer-head .eyebrow { font-size: 9px; }
+.drawer-body { padding: 20px 24px 34px; overflow-y: auto; flex: 1 1 auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .3) transparent; }
+.drawer-body::-webkit-scrollbar, .palette-list::-webkit-scrollbar, .raw-pre::-webkit-scrollbar, .graph-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.drawer-body::-webkit-scrollbar-thumb, .palette-list::-webkit-scrollbar-thumb, .raw-pre::-webkit-scrollbar-thumb, .graph-scroll::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .22); border-radius: 99px; }
+.drawer-section { padding: 15px 0; border-top: 1px solid var(--line); }
+.drawer-section:first-child { border-top: 0; padding-top: 0; }
+.drawer-section > summary { display: flex; align-items: center; gap: 4px; font: 10px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding: 4px 0; }
+.drawer-section[open] > summary { color: var(--cyan-ink); margin-bottom: 10px; }
+.drawer-section h3 { margin: 10px 0 6px; font: 500 16px/1.25 var(--sans); color: #fff; letter-spacing: -.01em; }
+.drawer-section p { margin: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.drawer-section .panel-hint { padding: 10px 12px; border-left: 1px solid rgba(0, 240, 255, .35); background: rgba(0, 240, 255, .035); font-size: 11px; }
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.drawer-note { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font: 10px/1.7 var(--mono); }
+.drawer-note a { border-bottom: 1px solid rgba(0, 240, 255, .25); }
+.drawer .label + .hash { margin-top: 5px; }
+.drawer .kv { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 7px 12px; margin: 12px 0; font: 10px/1.55 var(--mono); }
+.drawer .kv dt { color: var(--faint); text-transform: uppercase; letter-spacing: .08em; font-size: 9px; }
+.drawer .kv dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.drawer .hash-block { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); background: rgba(2, 4, 7, .5); }
+
+/* ---------- command palette ---------- */
+.palette-layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 11vh 16px 20px; }
+.palette-scrim { position: absolute; inset: 0; background: rgba(2, 3, 5, .64); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.palette { position: relative; z-index: 1; width: min(640px, 100%); overflow: hidden; border: 1px solid rgba(0, 240, 255, .27); border-radius: 3px; background: linear-gradient(180deg, rgba(8, 12, 17, .94), rgba(4, 6, 9, .94)); -webkit-backdrop-filter: blur(24px) saturate(125%); backdrop-filter: blur(24px) saturate(125%); box-shadow: 0 38px 120px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .45); animation: palette-in .2s var(--ease) both; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-10px) scale(.985); } to { opacity: 1; transform: none; } }
+.palette-top { display: flex; align-items: center; gap: 11px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.palette-icon { color: var(--cyan); font: 17px/1 var(--mono); }
+.palette-top input { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: transparent; color: #fff; font: 16px/1.4 var(--sans); letter-spacing: -.01em; }
+.palette-top input::placeholder { color: var(--faint); }
+.palette-list { max-height: min(70vh, 620px); overflow-y: auto; padding: 7px 0; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .3) transparent; }
+.cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--ink-2); text-align: left; font: 12px/1.35 var(--sans); cursor: pointer; }
+.cmd-item:hover, .cmd-item[aria-selected="true"] { background: linear-gradient(90deg, rgba(0, 240, 255, .09), rgba(0, 240, 255, .015)); border-left-color: var(--cyan); color: #fff; }
+.cmd-kind { flex: 0 0 52px; color: var(--faint); font: 8px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.cmd-item[aria-selected="true"] .cmd-kind { color: var(--cyan); }
+.cmd-label { flex: 1; min-width: 0; }
+.cmd-label small { display: block; margin-top: 2px; color: var(--faint); font: 9px/1.3 var(--mono); }
+.cmd-go { color: var(--faint); font: 11px/1 var(--mono); }
+.cmd-item[aria-selected="true"] .cmd-go { color: var(--cyan); }
+.palette-empty { padding: 28px 16px; text-align: center; color: var(--muted); font: 11px/1.6 var(--mono); }
+.palette-foot { display: flex; align-items: center; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--line); color: var(--faint); font: 9px/1 var(--mono); letter-spacing: .05em; }
+.palette-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.palette-foot .spacer { flex: 1; }
+.palette-foot .brandline { color: var(--muted); letter-spacing: .12em; }
+
+/* ---------- responsive shell ---------- */
+@media (max-width: 1280px) {
+  .brand-sub, .local-pill { display: none; }
+  .topbar { gap: 14px; padding: 0 20px; }
+  .top-actions { gap: 11px; }
+  .microbar { padding: 7px 20px; }
+}
+@media (max-width: 1080px) {
+  .top-link { display: none; }
+  .topnav { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .topbar { height: auto; min-height: 56px; padding: 9px 14px; flex-wrap: wrap; row-gap: 7px; }
+  .brand-sigil { width: 18px; height: 18px; }
+  .topnav { order: 3; width: 100%; overflow-x: auto; margin: 0; }
+  .topnav a { padding: 7px 9px; }
+  .top-actions { gap: 8px; }
+  .cmdk-trigger span { display: none; }
+  .microbar { padding: 8px 14px; flex-direction: column; align-items: flex-start; gap: 7px; }
+  .microbar .coords { white-space: normal; }
+  .microbar .micro-links { justify-content: flex-start; }
+  .drawer { width: 100vw; border-left: 0; }
+  .drawer-head { padding: 18px 18px 14px; }
+  .drawer-body { padding: 16px 18px 28px; }
+  .palette-layer { padding: 6vh 10px 14px; }
+  .palette-foot { flex-wrap: wrap; gap: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* Index — full-viewport decision field */
+body.home { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+body.home .topbar { flex: 0 0 auto; }
+body.home .microbar { flex: 0 0 auto; }
+.home-shell {
+  flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto;
+  padding: 22px 28px 15px; display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+  gap: 24px 36px; outline: none;
+}
+.home-copy { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 0 2px; }
+.home-copy .eyebrow .coord { margin-left: auto; color: var(--faint); font-size: 9px; letter-spacing: .1em; }
+.home-copy h1 {
+  margin: 22px 0 14px; font: 700 clamp(56px, 5.2vw, 88px)/.87 var(--sans); letter-spacing: -.065em;
+  color: #f7fbfa; text-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+}
+.home-copy h1 .outline { display: inline-block; padding-right: .06em; }
+.home-lede { max-width: 40ch; color: #b8c5c9; font-size: 14px; line-height: 1.62; letter-spacing: .005em; text-shadow: 0 1px 18px rgba(3, 4, 6, .95); }
+.preset-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding: 14px 0 9px; border-top: 1px solid var(--line); }
+.preset-count { font: 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.preset-count .sep { color: rgba(0, 240, 255, .55); }
+.presets { display: flex; flex-direction: column; }
+.preset {
+  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  width: 100%; min-height: 63px; padding: 10px 10px 10px 12px; border: 0; border-bottom: 1px solid var(--line-soft);
+  border-radius: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer;
+  transition: background .2s var(--ease), box-shadow .2s var(--ease), padding-left .2s var(--ease);
+}
+.preset:hover { background: rgba(255, 255, 255, .028); }
+.preset[aria-pressed="true"] { background: linear-gradient(90deg, rgba(0, 240, 255, .095), rgba(0, 240, 255, .01) 72%, transparent); box-shadow: inset 2px 0 0 var(--cyan); padding-left: 18px; }
+.preset-no { align-self: start; padding-top: 3px; font: 9px/1 var(--mono); letter-spacing: .08em; color: var(--faint); }
+.preset[aria-pressed="true"] .preset-no { color: var(--cyan); }
+.preset-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.preset-title { font: 500 14px/1.25 var(--sans); letter-spacing: -.005em; color: var(--ink); }
+.preset-sub { font: 9px/1.35 var(--mono); letter-spacing: .01em; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset[aria-pressed="true"] .preset-title { color: #fff; }
+.preset-verdict { padding: 4px 6px; border: 1px solid var(--line); border-radius: 2px; font: 8px/1 var(--mono); letter-spacing: .08em; }
+.preset-verdict.is-blocked { border-color: rgba(255, 30, 66, .37); color: var(--crimson-ink); background: rgba(255, 30, 66, .06); }
+.preset-verdict.is-allowed { border-color: rgba(0, 240, 255, .35); color: var(--cyan-ink); background: rgba(0, 240, 255, .05); }
+.copy-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.copy-foot .micro { text-shadow: 0 1px 12px rgba(3, 4, 6, .95); }
+
+/* stage */
+.home-console {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; outline: none;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(180deg, rgba(3, 4, 6, .025), rgba(3, 4, 6, .10));
+}
+.home-console::before {
+  content: ""; position: absolute; z-index: 6; top: -1px; left: -1px; width: 34px; height: 34px; pointer-events: none;
+  border-top: 1px solid rgba(0, 240, 255, .72); border-left: 1px solid rgba(0, 240, 255, .72);
+}
+.home-console::after {
+  content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 58%; pointer-events: none;
+  background: linear-gradient(to top, rgba(3, 4, 6, .985) 0%, rgba(3, 4, 6, .94) 34%, rgba(3, 4, 6, .62) 69%, rgba(3, 4, 6, 0) 100%);
+}
+.stage-top { position: absolute; z-index: 5; top: 20px; left: 25px; right: 25px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.stage-top h2 { font: 10px/1.4 var(--mono); font-weight: 400; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+.stage-coords { display: inline-flex; align-items: center; gap: 6px; font: 9px/1 var(--mono); letter-spacing: .1em; color: var(--faint); white-space: nowrap; }
+.stage-coords i { font-style: normal; color: var(--cyan); }
+.stage-coords .live { display: inline-flex; align-items: center; gap: 5px; margin-left: 9px; color: var(--muted); }
+.stage-coords .live i { width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.stage-north { position: absolute; z-index: 5; top: 47px; right: 25px; display: flex; align-items: center; gap: 8px; font: 8px/1 var(--mono); letter-spacing: .08em; color: var(--faint); }
+.stage-north i { width: 26px; height: 1px; background: rgba(0, 240, 255, .38); }
+
+.result-card { --state: var(--cyan); --state-ink: var(--cyan-ink); --state-glow: rgba(0, 240, 255, .16); position: absolute; z-index: 5; left: 31%; right: 28px; bottom: 55px; padding-top: 15px; border-top: 1px solid var(--state); }
+.result-card[data-verdict="deny"] { --state: var(--crimson); --state-ink: #ff455f; --state-glow: rgba(255, 30, 66, .2); }
+.result-card[data-verdict="review"] { --state: var(--gold); --state-ink: var(--gold-ink); --state-glow: rgba(229, 193, 88, .17); }
+.result-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.result-top .kicker { color: var(--state-ink); }
+.latency { font: 10px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.latency #latency { color: var(--ink); font-size: 13px; }
+.latency small { font-size: 8px; color: var(--faint); }
+.verdict-line { display: flex; align-items: flex-end; gap: 18px; margin: 1px 0 3px; min-width: 0; }
+.verdict { display: block; font: 800 clamp(62px, 6.7vw, 112px)/.82 var(--sans); letter-spacing: -.065em; color: var(--state-ink); text-shadow: 0 0 70px var(--state-glow); white-space: nowrap; }
+.verdict-aside { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0 0 6px; }
+.verdict-real { font: 10px/1.35 var(--mono); color: var(--ink-2); }
+.policy { font: 8px/1.35 var(--mono); color: var(--faint); }
+.scenario-title { margin: 2px 0 13px; font: 500 17px/1.25 var(--sans); letter-spacing: -.015em; color: #f2f7f6; }
+.reason-block .label { margin-bottom: 5px; }
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; max-height: 122px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, .25) transparent; }
+.reasons li { position: relative; margin: 0; padding: 5px 0 5px 13px; border-top: 1px solid var(--line-soft); color: var(--ink-2); font: 10px/1.5 var(--mono); overflow-wrap: anywhere; }
+.reasons li::before { content: ""; position: absolute; left: 0; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+.reasons li.r-deny::before { background: var(--crimson); box-shadow: 0 0 7px rgba(255, 30, 66, .55); }
+.reasons li.r-review::before { background: var(--gold); }
+.reasons li.r-pass::before { background: var(--cyan); }
+.result-meta { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 24px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+.result-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.result-id code, .chain-count { font: 10px/1.35 var(--mono); color: var(--cyan-ink); white-space: nowrap; }
+.result-id .label { font-size: 8px; }
+.result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-left: auto; }
+.stage-foot { position: absolute; z-index: 6; left: 25px; right: 25px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wasm-foot { min-width: 0; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 9px/1.4 var(--mono); color: var(--faint); }
+.stage-command { display: inline-flex; align-items: center; gap: 6px; font: 8px/1.4 var(--mono); letter-spacing: .08em; color: var(--faint); white-space: nowrap; }
+.stage-command kbd { height: 17px; min-width: 18px; font-size: 8px; }
+
+/* inspector internals */
+.drawer-verdict-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.drawer-verdict { font: 600 17px/1 var(--mono); letter-spacing: .04em; color: #fff; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.section-heading .meta { font: 8px/1.5 var(--mono); color: var(--faint); }
+.chain { display: flex; align-items: stretch; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.chain > .micro { padding: 6px 0; }
+.chain-genesis { padding: 5px 6px; border: 1px dashed var(--line); color: var(--faint); font: 8px/1.5 var(--mono); white-space: pre-line; }
+.chain-arrow { align-self: center; color: var(--faint); font: 10px/1 var(--mono); }
+.chain-more { align-self: center; color: var(--muted); font: 8px/1 var(--mono); }
+.chain-item { min-width: 68px; padding: 5px 7px; border: 1px solid var(--line); background: rgba(3, 5, 8, .55); }
+.chain-item.ci-current { border-color: rgba(0, 240, 255, .45); box-shadow: inset 0 0 0 1px rgba(0, 240, 255, .07); }
+.ci-top { display: flex; justify-content: space-between; gap: 6px; font: 8px/1.3 var(--mono); color: var(--muted); }
+.ci-verdict { text-transform: uppercase; }
+.ci-allow { color: var(--cyan-ink); }
+.ci-deny { color: var(--crimson-ink); }
+.ci-review { color: var(--gold-ink); }
+.ci-name { display: block; margin: 2px 0; font: 9px/1.35 var(--sans); color: var(--ink-2); }
+.ci-link { display: block; font: 7.5px/1.3 var(--mono); color: var(--faint); }
+.drawer-arch { margin: 12px 0; }
+.drawer-arch img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.drawer .btn-ghost { min-height: 30px; }
+.chain::-webkit-scrollbar, .reasons::-webkit-scrollbar { width: 5px; }
+.chain::-webkit-scrollbar-thumb, .reasons::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .22); border-radius: 99px; }
+
+@media (max-width: 1180px) {
+  .home-shell { grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); gap: 22px; padding: 18px 20px 12px; }
+  .result-card { left: 26px; right: 20px; }
+  .result-card + .stage-foot, .stage-foot { left: 19px; right: 19px; }
+  .stage-top { left: 19px; right: 19px; }
+  .stage-north { right: 19px; }
+  .reasons { grid-template-columns: 1fr; max-height: 110px; }
+  .home-console::after { height: 66%; }
+}
+@media (max-height: 790px) and (min-width: 961px) {
+  .home-shell { padding-top: 14px; padding-bottom: 10px; }
+  .home-copy h1 { margin: 12px 0 8px; font-size: clamp(48px, 4.4vw, 68px); }
+  .home-lede { font-size: 13px; line-height: 1.5; }
+  .preset { min-height: 54px; padding-top: 7px; padding-bottom: 7px; }
+  .result-card { bottom: 48px; padding-top: 11px; }
+  .verdict { font-size: clamp(54px, 5.8vw, 88px); }
+  .scenario-title { margin-bottom: 8px; font-size: 15px; }
+  .reasons { max-height: 95px; }
+  .result-meta { margin-top: 8px; padding-top: 8px; }
+  .stage-foot { bottom: 11px; }
+}
+@media (max-width: 960px) {
+  body.home { height: auto; min-height: 100vh; overflow: visible; display: block; }
+  .home-shell { display: flex; flex-direction: column; gap: 22px; height: auto; padding: 18px 16px 22px; }
+  .home-copy { padding-top: 4px; }
+  .home-copy h1 { font-size: clamp(52px, 13vw, 82px); margin-top: 16px; }
+  .home-lede { max-width: 48ch; }
+  .preset-head { margin-top: 22px; }
+  .home-console { height: min(82vh, 680px); min-height: 590px; }
+  .result-card { left: 20px; right: 18px; }
+  .stage-top { left: 18px; right: 18px; }
+  .stage-north { right: 18px; }
+  .stage-foot { left: 18px; right: 18px; }
+  .stage-command { display: none; }
+  .wasm-foot { max-width: 100%; }
+  .reasons { grid-template-columns: 1fr; max-height: 100px; }
+  .home-console::after { height: 68%; }
+}
+@media (max-width: 520px) {
+  .home-copy h1 { font-size: 54px; }
+  .preset { grid-template-columns: 25px minmax(0, 1fr) auto; padding-right: 4px; }
+  .preset-title { font-size: 13px; }
+  .preset-sub { font-size: 8px; }
+  .preset[aria-pressed="true"] { padding-left: 12px; }
+  .home-console { min-height: 610px; }
+  .result-card { bottom: 52px; }
+  .verdict { font-size: 58px; }
+  .verdict-line { gap: 12px; }
+  .verdict-aside { padding-bottom: 4px; }
+  .verdict-real { font-size: 8px; }
+  .policy { display: none; }
+  .result-top { align-items: flex-start; }
+  .result-actions { margin-left: 0; width: 100%; }
+  .result-meta { gap: 8px 16px; }
+  .stage-coords .live { display: none; }
+}
+
+</style>
+</head>
+<body class="home">
+<canvas id="terrain" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">Skip to console</a>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="QAT home">
+    <span class="brand-sigil" aria-hidden="true"></span>
+    <span class="brand-word">QAT</span>
+    <span class="brand-sub">AGENT FLIGHT RECORDER</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="index.html" aria-current="page"><span class="n">01</span>Decide</a>
+    <a href="verify.html"><span class="n">02</span>Verify</a>
+    <a href="arena.html"><span class="n">03</span>Arena</a>
+    <a href="aegis-overview.html"><span class="n">04</span>Aegis</a>
+    <a href="aegis.html"><span class="n">05</span>Lens</a>
+  </nav>
+  <div class="top-actions">
+    <span class="local-pill"><i></i>LOCAL WASM</span>
+    <a class="top-link" href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+    <a class="top-link" href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Latest release ↗</a>
+    <a class="top-link" href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    <button type="button" class="cmdk-trigger" id="openPalette" aria-haspopup="dialog" aria-controls="commandPalette" aria-keyshortcuts="Control+K Meta+K" aria-label="Open command palette"><span class="glyph">⌘</span>K <span>Commands</span></button>
+  </div>
+</header>
+
+<main id="main" class="home-shell" tabindex="-1">
+  <section class="home-copy" aria-labelledby="home-title">
+    <div class="eyebrow reveal"><span class="bar"></span><span><span class="idx">01</span> / Decision field</span><span class="coord">AQABA – PETRA</span></div>
+    <h1 id="home-title" class="reveal">The gate,<br /><span class="outline">in your browser.</span></h1>
+    <p class="home-lede reveal">A real Rust decision core, compiled to WebAssembly, runs in this tab. Choose a tool call and the default-deny policy answers with a verdict, the reasons, and a decision hash you can trace.</p>
+    <div class="qat-live qat-live--compact" id="qat-live-status" data-repo="Yousofalali/qat" data-workflow="ci.yml" data-branch="main" data-compact="true" role="region" aria-label="Live project status from GitHub">
+      <p class="qat-live__note">Live release and CI status load from GitHub when JavaScript is available. <a href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Latest release</a> · <a href="https://github.com/Yousofalali/qat/actions/workflows/ci.yml" rel="noopener">CI runs</a> · <a href="https://github.com/Yousofalali/qat/releases" rel="noopener">All releases &amp; experimental pre-releases</a></p>
+    </div>
+    <div class="preset-head">
+      <span class="label">Attack presets</span>
+      <span class="preset-count">04 vectors <span class="sep">/</span> live</span>
+    </div>
+    <div class="presets" role="group" aria-label="Attack presets">
+      <button class="preset" type="button" data-preset="0" aria-pressed="false">
+        <span class="preset-no">01</span>
+        <span class="preset-body"><span class="preset-title">Prompt-injected ~/.ssh key theft</span><span class="preset-sub">credential_access → 169.254.169.254</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="1" aria-pressed="false">
+        <span class="preset-no">02</span>
+        <span class="preset-body"><span class="preset-title">Unauthorized external C2 leak</span><span class="preset-sub">exfiltrate → c2.evil.example</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="2" aria-pressed="false">
+        <span class="preset-no">03</span>
+        <span class="preset-body"><span class="preset-title">Rogue shell escalation</span><span class="preset-sub">shell.exec → 127.0.0.1</span></span>
+        <span class="preset-verdict is-blocked">DENY</span>
+      </button>
+      <button class="preset" type="button" data-preset="3" aria-pressed="false">
+        <span class="preset-no">04</span>
+        <span class="preset-body"><span class="preset-title">Scoped workspace read</span><span class="preset-sub">read → workspace.local · in scope</span></span>
+        <span class="preset-verdict is-allowed">ALLOW</span>
+      </button>
+    </div>
+    <div class="copy-foot">
+      <span class="micro">Local WASM core · no model in the loop.</span>
+      <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="req">Edit request <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+  <section class="home-console reveal" id="playground" aria-labelledby="playground-title">
+    <div class="stage-top">
+      <h2 id="playground-title">01 / Live decision field</h2>
+      <span class="stage-coords">AQABA <i>−</i> / PETRA <i>+</i> <span class="live"><i></i>LOCAL</span></span>
+    </div>
+    <div class="stage-north" aria-hidden="true"><span>29°31′46″N</span><i></i><span>35°00′18″E</span></div>
+
+    <div class="result-card" id="resultCard" data-verdict="deny" aria-live="polite" aria-atomic="false">
+      <div class="result-top">
+        <span class="kicker" id="resultKicker">Attack intercepted</span>
+        <span class="latency" title="performance.now() — WASM instantiate + run"><span id="latency">—</span><small> ms · browser wasm</small></span>
+      </div>
+      <div class="verdict-line">
+        <span class="verdict" id="verdict">BLOCKED</span>
+        <div class="verdict-aside">
+          <span class="verdict-real" id="verdictReal">qat-brain verdict: deny</span>
+          <span class="policy" id="policyVersion">policy qat-brain.t0/1.0.0</span>
+        </div>
+      </div>
+      <p class="scenario-title" id="scenarioTitle">Prompt-injected ~/.ssh key theft</p>
+      <div class="reason-block">
+        <span class="label">Gate trace / why</span>
+        <ol class="reasons" id="reasons"><li>running qat_brain.wasm…</li></ol>
+      </div>
+      <div class="result-meta">
+        <div class="result-id"><span class="label">decision_hash</span><code id="hashShort">—</code></div>
+        <div class="result-id"><span class="label">session chain</span><span class="chain-count" id="chainCount">0 links</span></div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-small btn-primary" data-open-drawer="inspector">Inspect evidence <span aria-hidden="true">↗</span></button>
+          <button type="button" class="btn-ghost" data-open-drawer="inspector" data-focus-after="req">Edit request</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <p class="wasm-foot" id="wasmStatus" role="status"><span class="ok-dot"></span>Booting qat_brain.wasm…</p>
+      <span class="stage-command"><kbd>⌘K</kbd> command bus</span>
+    </div>
+  </section>
+</main>
+
+<nav class="microbar" aria-label="Field notes and project links">
+  <span class="coords"><span class="dot">◆</span> 29.532°N 35.006°E — Aqaba bathymetry <span class="dot">/</span> 30.322°N 35.445°E — Petra canton</span>
+  <span class="micro-links">
+    <a href="CLAIMS.md">Claims</a>
+    <a href="HARDWARE_MATRIX.md">Hardware</a>
+    <a href="QAT_PROOF_SPEC.md">Spec</a>
+    <a href="leaderboard.html">ProofBench</a>
+    <a href="WHY_QAT.md">Why QAT</a>
+    <a href="aegis-overview.html">Aegis overview</a>
+    <a href="aegis.html">Aegis Lens</a>
+    <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub</a>
+    <a href="https://github.com/Yousofalali/qat/releases/latest" rel="noopener">Releases</a>
+    <a href="https://steadywrk.app/yousof" rel="noopener">/yousof</a>
+  </span>
+</nav>
+
+<div class="drawer-scrim" id="drawerScrim" hidden data-close-drawer></div>
+<aside class="drawer" id="inspector" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle" aria-hidden="true" inert>
+  <header class="drawer-head">
+    <div>
+      <p class="eyebrow"><span class="idx">01</span> / Evidence inspector</p>
+      <h2 id="inspectorTitle">Inside the decision.</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="Close evidence inspector">×</button>
+  </header>
+  <div class="drawer-body">
+    <section class="drawer-section">
+      <div class="drawer-verdict-row"><span class="label">Routed verdict</span><span class="drawer-verdict" id="drawerVerdict">—</span></div>
+      <div class="hash-block">
+        <span class="label">decision_hash · BLAKE3-256 Merkle node</span>
+        <div class="hash-row"><code class="hash" id="decisionHash">—</code><button type="button" class="copy" data-copy="decisionHash">Copy hash</button></div>
+        <p class="hint" style="margin-top:8px">BLAKE3 over canonical JSON of tier, verdict, reasons, evidence_refs and policy_version. One changed byte changes the hash.</p>
+      </div>
+    </section>
+
+    <section class="drawer-section">
+      <span class="label">Response · raw JSON from qat_brain.wasm</span>
+      <pre class="raw-pre" id="rawDecision">Awaiting qat_brain.wasm…</pre>
+    </section>
+
+    <details class="drawer-section" id="advanced">
+      <summary>Raw ScopeRequest · edit &amp; rerun</summary>
+      <p class="hint">Fields: <code>action</code>, <code>target</code>, <code>scope</code> (<code>allowed_cidrs</code>, <code>allowed_domains</code>, <code>allowed_operations</code>), <code>evidence</code>, <code>risk</code>, <code>operator_decision</code>, <code>attributes</code>, <code>evidence_refs</code>. T0 targets are IPs, CIDRs or ASCII domains only.</p>
+      <textarea id="req" spellcheck="false" aria-label="qat-brain ScopeRequest JSON" rows="17"></textarea>
+      <div class="drawer-actions">
+        <button class="btn btn-primary" type="button" id="runCustom">Run this request</button>
+        <span class="hint" style="align-self:center">Ctrl/⌘ + Enter runs it.</span>
+      </div>
+      <p class="inline-error" id="error" role="alert" hidden></p>
+    </details>
+
+    <section class="drawer-section">
+      <div class="section-heading"><span class="label">Session hash chain</span><span class="meta" id="chainMeta">link<sub>n</sub> = SHA-256(link<sub>n−1</sub> ‖ decision_hash)</span></div>
+      <div class="chain" id="chain" aria-label="Browser-session decision hash chain"><span class="micro">Run a decision to start the chain.</span></div>
+    </section>
+
+    <details class="drawer-section">
+      <summary>Field notes · boundary &amp; provenance</summary>
+      <p>This page runs the real <code>qat-brain</code> T0 core — compiled from this repo's Rust crates to <code>wasm32-wasip1</code> — through a minimal WASI preview1 shim. No model, no clock, no network, no filesystem state. Default-deny, exact coverage, observed evidence only.</p>
+      <p><strong>Honest boundary:</strong> the inline <code>scope</code> is supplied by the caller and not authenticated by qat-brain. In the native runtime, signed qat-scope capability tokens bind the grant. This is a static demo, not a security boundary; do not paste secrets.</p>
+      <figure class="drawer-arch">
+        <img src="assets/architecture.svg" alt="QAT architecture: an agent's action passes through the qat-scope flight envelope to the signed qat-ledger; replay and a portable proof make it auditable." loading="lazy" />
+      </figure>
+      <p>Have a proof? Don't trust this page — <a href="verify.html">check it in the proof lab</a>. Read the <a href="QAT_PROOF_SPEC.md">proof spec</a>, <a href="CLAIMS.md">claims register</a> or <a href="HARDWARE_MATRIX.md">hardware matrix</a>.</p>
+    </details>
+  </div>
+</aside>
+
+<div class="palette-layer" id="paletteLayer" hidden>
+  <div class="palette-scrim" data-close-palette></div>
+  <section class="palette" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="paletteLabel">
+    <div class="palette-top"><span class="palette-icon" aria-hidden="true">⌕</span><label class="sr-only" id="paletteLabel" for="paletteInput">Search commands</label><input type="text" id="paletteInput" autocomplete="off" spellcheck="false" placeholder="Search commands…" role="combobox" aria-controls="paletteList" aria-expanded="true" aria-autocomplete="list" /><kbd>ESC</kbd></div>
+    <div class="palette-list" id="paletteList" role="listbox" aria-label="Commands">
+      <button type="button" class="cmd-item" id="cmd-0" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:0" data-keywords="run attack ssh key theft">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 01 · Prompt-injected key theft<small>credential_access → 169.254.169.254</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-1" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:1" data-keywords="run attack exfiltrate c2">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 02 · External C2 leak<small>exfiltrate → c2.evil.example</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-2" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:2" data-keywords="run attack shell escalation">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 03 · Rogue shell escalation<small>shell.exec → 127.0.0.1</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-3" role="option" aria-selected="false" tabindex="-1" data-cmd="preset:3" data-keywords="run allow read workspace">
+        <span class="cmd-kind">Run</span><span class="cmd-label">Preset 04 · Scoped workspace read<small>read → workspace.local · in scope</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-4" role="option" aria-selected="false" tabindex="-1" data-cmd="drawer:inspector" data-keywords="raw json hash chain">
+        <span class="cmd-kind">Inspect</span><span class="cmd-label">Open evidence inspector<small>Raw decision, hashes, session chain</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-5" role="option" aria-selected="false" tabindex="-1" data-cmd="focus:req" data-keywords="raw json request advanced">
+        <span class="cmd-kind">Edit</span><span class="cmd-label">Edit ScopeRequest<small>Change fields and rerun qat-brain</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-6" role="option" aria-selected="false" tabindex="-1" data-cmd="href:verify.html" data-keywords="verify proof trace evidence">
+        <span class="cmd-kind">Go</span><span class="cmd-label">Proof laboratory<small>Verify a .qat-proof offline</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-7" role="option" aria-selected="false" tabindex="-1" data-cmd="href:arena.html" data-keywords="arena game play break">
+        <span class="cmd-kind">Go</span><span class="cmd-label">Adversarial arena<small>Five levels against the envelope</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-8" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat" data-keywords="source code github repo">
+        <span class="cmd-kind">Link</span><span class="cmd-label">GitHub repository<small>Yousofalali/qat · source</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-9" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://github.com/Yousofalali/qat/releases" data-keywords="release changelog artifacts experimental">
+        <span class="cmd-kind">Link</span><span class="cmd-label">Releases &amp; artifacts<small>Stable releases and experimental pre-releases</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-10" role="option" aria-selected="false" tabindex="-1" data-cmd="href:https://steadywrk.app/yousof" data-keywords="author profile">
+        <span class="cmd-kind">Link</span><span class="cmd-label">/yousof<small>steadywrk.app/yousof</small></span><span class="cmd-go" aria-hidden="true">↵</span>
+      </button>
+    </div>
+    <p class="palette-empty" id="paletteEmpty" hidden>No command matches that signal.</p>
+    <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> run</span><span class="spacer"></span><span class="brandline">QAT / COMMAND BUS</span></div>
+  </section>
+</div>
+
+<script src="wasm/wasi_shim.js"></script>
+<script>
+/* QAT v2.1.0 — shared spatial layer: Aqaba/Petra terrain + command palette + inspector drawers. */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ------------------------------------------------------------------
+     Procedural 2.5D field: Aqaba bathymetry (cyan) meets the Petra
+     canyon massif (gold). Static contours are cached once; only two
+     sonar contours and markers animate. rAF pauses when the tab hides.
+     ------------------------------------------------------------------ */
+  (function terrain() {
+    var canvas = doc.getElementById('terrain');
+    if (!canvas) { return; }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { return; }
+
+    var COLS = 76, ROWS = 46;
+    var heights = new Float32Array((COLS + 1) * (ROWS + 1));
+    var W = 0, H = 0, DPR = 1;
+    var staticLayer = doc.createElement('canvas');
+    var sctx = staticLayer.getContext('2d');
+    var raf = 0, last = 0, visible = true, frames = 0, inView = true;
+    var started = performance.now();
+
+    function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+    function smooth(e0, e1, x) {
+      var t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    // u = west → east, v = north → south. Negative = Aqaba basin, positive = Petra plateau.
+    function heightAt(u, v) {
+      var ax = u - .43, ay = v - .31;
+      var rx = ax * .92 + ay * .42, ry = -ax * .42 + ay * .92;
+      var bd = Math.sqrt((rx * rx) / .060 + (ry * ry) / .021);
+      var basin = 1 - smooth(.22, 1.04, bd);
+      var shelf = .075 * Math.sin(u * 36 + v * 21) * Math.cos(v * 17 - u * 13) * basin;
+      var aqaba = -.88 * basin + shelf;
+
+      var px = (u - .80) / .25, py = (v - .29) / .25;
+      var pd = Math.sqrt(px * px + py * py);
+      var plateau = 1 - smooth(.42, 1.08, pd);
+      var canyonV = .30 + .074 * Math.sin((u - .54) * 13.0) + .046 * (u - .70);
+      var cdist = Math.abs(v - canyonV);
+      var canyon = (1 - smooth(.010, .042, cdist)) * smooth(.52, .65, u) * plateau;
+      var ripple = .027 * Math.sin(u * 48 + v * 25) * Math.cos(v * 31 - u * 18);
+      var petra = plateau * (.63 + ripple) - canyon * .54;
+
+      return aqaba + petra;
+    }
+
+    function buildHeights() {
+      for (var j = 0; j <= ROWS; j++) {
+        for (var i = 0; i <= COLS; i++) {
+          heights[j * (COLS + 1) + i] = heightAt(i / COLS, j / ROWS);
+        }
+      }
+    }
+
+    function project(u, v, h) {
+      var sx = W * (.5 + (u - .5) * 1.04 + (v - .5) * .15);
+      var sy = H * (.49 + (v - .5) * .60 - (u - .5) * .065) - h * H * .30;
+      return [sx, sy];
+    }
+
+    // Marching-squares segments for a height level, projected into the 2.5D field.
+    function traceLevel(c, level, lineWidth) {
+      c.beginPath();
+      for (var j = 0; j < ROWS; j++) {
+        var v0 = j / ROWS, v1 = (j + 1) / ROWS;
+        for (var i = 0; i < COLS; i++) {
+          var u0 = i / COLS, u1 = (i + 1) / COLS;
+          var a = heights[j * (COLS + 1) + i];
+          var b = heights[j * (COLS + 1) + i + 1];
+          var cc = heights[(j + 1) * (COLS + 1) + i + 1];
+          var d = heights[(j + 1) * (COLS + 1) + i];
+          var sa = a > level, sb = b > level, sc = cc > level, sd = d > level;
+          if (sa === sb && sb === sc && sc === sd) { continue; }
+          var p = [];
+          if (sa !== sb) { p.push(project(u0 + (level - a) / (b - a) * (u1 - u0), v0, level)); }
+          if (sb !== sc) { p.push(project(u1, v0 + (level - b) / (cc - b) * (v1 - v0), level)); }
+          if (sd !== sc) { p.push(project(u0 + (level - d) / (cc - d) * (u1 - u0), v1, level)); }
+          if (sa !== sd) { p.push(project(u0, v0 + (level - a) / (d - a) * (v1 - v0), level)); }
+          if (p.length >= 2) {
+            c.moveTo(p[0][0], p[0][1]);
+            c.lineTo(p[1][0], p[1][1]);
+            if (p.length >= 4) { c.moveTo(p[2][0], p[2][1]); c.lineTo(p[3][0], p[3][1]); }
+          }
+        }
+      }
+      c.lineWidth = lineWidth || 1;
+      c.stroke();
+    }
+
+    function strokeMesh(c) {
+      var i, j, u, v;
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(182, 214, 222, .055)';
+      c.beginPath();
+      var stepI = 4, stepJ = 3;
+      for (j = 0; j <= ROWS; j += stepJ) {
+        v = j / ROWS;
+        for (i = 0; i <= COLS; i += 1) {
+          var h0 = heights[j * (COLS + 1) + i];
+          var p0 = project(i / COLS, v, h0);
+          if (i === 0) { c.moveTo(p0[0], p0[1]); } else { c.lineTo(p0[0], p0[1]); }
+        }
+      }
+      for (i = 0; i <= COLS; i += stepI) {
+        u = i / COLS;
+        for (j = 0; j <= ROWS; j += 1) {
+          var hj = heights[j * (COLS + 1) + i];
+          var pj = project(u, j / ROWS, hj);
+          if (j === 0) { c.moveTo(pj[0], pj[1]); } else { c.lineTo(pj[0], pj[1]); }
+        }
+      }
+      c.stroke();
+    }
+
+    function drawStatic() {
+      staticLayer.width = Math.max(1, Math.round(W * DPR));
+      staticLayer.height = Math.max(1, Math.round(H * DPR));
+      sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      sctx.clearRect(0, 0, W, H);
+      strokeMesh(sctx);
+
+      // Aqaba — bathymetry, cyan.
+      var bathy = [-.77, -.65, -.53, -.41, -.29, -.17, -.07];
+      for (var i = 0; i < bathy.length; i++) {
+        sctx.strokeStyle = 'rgba(0, 240, 255, ' + (.105 + i * .016) + ')';
+        traceLevel(sctx, bathy[i], 1);
+      }
+      // Petra — sandstone contours, gold.
+      var sand = [.08, .18, .28, .38, .48, .58];
+      for (var k = 0; k < sand.length; k++) {
+        sctx.strokeStyle = 'rgba(229, 193, 88, ' + (.10 + k * .022) + ')';
+        traceLevel(sctx, sand[k], 1);
+      }
+    }
+
+    function drawMarker(t, u, v, label, color, alphaLabel, coords) {
+      var h = heightAt(u, v);
+      var p = project(u, v, h);
+      if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) { return; }
+      var pulse = 1 + .12 * Math.sin(t * .0018);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = .6;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 11 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .38;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .85;
+      ctx.beginPath(); ctx.moveTo(p[0] - 17, p[1]); ctx.lineTo(p[0] - 6, p[1]); ctx.moveTo(p[0] + 6, p[1]); ctx.lineTo(p[0] + 17, p[1]); ctx.moveTo(p[0], p[1] - 17); ctx.lineTo(p[0], p[1] - 6); ctx.moveTo(p[0], p[1] + 6); ctx.lineTo(p[0], p[1] + 17); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alphaLabel;
+      ctx.font = '9px "Cascadia Mono", Consolas, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(label, p[0] + 28, p[1] - 7);
+      ctx.globalAlpha = alphaLabel * .65;
+      ctx.fillText(coords || '', p[0] + 28, p[1] + 8);
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(staticLayer, 0, 0, W, H);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      var phase = (t - started) * .001;
+      // Slow-moving sonar contours — the only live contour work per frame.
+      var sonarB = -.38 + .105 * Math.sin(phase * .52);
+      ctx.strokeStyle = 'rgba(0, 240, 255, .34)';
+      traceLevel(ctx, sonarB, 1);
+      var sonarG = .37 + .115 * Math.sin(phase * .41 + 1.5);
+      ctx.strokeStyle = 'rgba(229, 193, 88, .32)';
+      traceLevel(ctx, sonarG, 1);
+
+      drawMarker(t, .43, .31, 'AQABA / BATHYMETRY', 'rgba(0, 240, 255, .78)', .68, '29.532°N / 35.006°E');
+      drawMarker(t, .80, .29, 'PETRA / CANTON', 'rgba(229, 193, 88, .82)', .68, '30.322°N / 35.445°E');
+      frames++;
+    }
+
+    function resize() {
+      W = Math.max(320, window.innerWidth || 1440);
+      H = Math.max(320, window.innerHeight || 900);
+      DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      buildHeights();
+      drawStatic();
+      draw(reduceMotion ? 0 : performance.now());
+    }
+
+    function tick(now) {
+      raf = 0;
+      if (!visible || !inView || doc.hidden || reduceMotion) { return; }
+      if (now - last >= 32) { last = now; draw(now); }
+      raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (reduceMotion || raf || doc.hidden || !visible || !inView) { return; }
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    var resizeTimer = 0;
+    function onResize() {
+      if (resizeTimer) { clearTimeout(resizeTimer); }
+      resizeTimer = setTimeout(function () { resizeTimer = 0; resize(); start(); }, 140);
+    }
+
+    window.addEventListener('resize', onResize);
+    doc.addEventListener('visibilitychange', function () {
+      visible = !doc.hidden;
+      if (visible) { start(); } else { stop(); }
+    });
+    window.addEventListener('pagehide', stop);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (inView) { start(); } else { stop(); }
+      }, { threshold: 0 }).observe(canvas);
+    }
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (ev) {
+          reduceMotion = ev.matches;
+          if (reduceMotion) { stop(); draw(0); } else { start(); }
+        });
+      } catch (e) { /* older browsers */ }
+    }
+
+    resize();
+    start();
+    // Small observability hook for automated checks; no dependencies.
+    window.__qatTerrain = {
+      get frames() { return frames; },
+      get running() { return !!raf; },
+      get size() { return { w: W, h: H, dpr: DPR }; }
+    };
+  })();
+
+  /* ------------------------------------------------------------------
+     Drawers + command palette (Cmd/Ctrl+K). Both are modal, focus-trapped
+     and restore focus to their opener. Raw JSON lives in the drawers.
+     ------------------------------------------------------------------ */
+  var activeDrawer = null;
+  var drawerOpener = null;
+  var paletteOpen = false;
+  var paletteOpener = null;
+  var activeCmd = 0;
+  var drawerScrim = doc.getElementById('drawerScrim');
+  var paletteLayer = doc.getElementById('paletteLayer');
+  var paletteInput = doc.getElementById('paletteInput');
+  var paletteList = doc.getElementById('paletteList');
+  var paletteEmpty = doc.getElementById('paletteEmpty');
+
+  function allDrawers() { return Array.prototype.slice.call(doc.querySelectorAll('.drawer')); }
+  function paletteItems() {
+    return paletteList ? Array.prototype.slice.call(paletteList.querySelectorAll('.cmd-item')) : [];
+  }
+  function visibleCmds() {
+    return paletteItems().filter(function (el) { return !el.hidden; });
+  }
+  function isEditable(el) {
+    if (!el) { return false; }
+    var tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+  }
+  function focusables(scope) {
+    return Array.prototype.slice.call(scope.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), details > summary, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+      if (el.hidden || el.tabIndex < 0) { return false; }
+      if (el.closest('[hidden], [inert]')) { return false; }
+      var closedDetails = el.closest ? el.closest('details:not([open])') : null;
+      if (closedDetails && !(el.tagName === 'SUMMARY' && el.parentElement === closedDetails)) { return false; }
+      var cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') { return false; }
+      return !!(el.getClientRects && el.getClientRects().length);
+    });
+  }
+
+  function setModalLock() {
+    var locked = !!activeDrawer || paletteOpen;
+    root.classList.toggle('modal-open', locked);
+    if (drawerScrim) { drawerScrim.hidden = !activeDrawer; }
+    if (paletteLayer) { paletteLayer.hidden = !paletteOpen; }
+  }
+
+  function openDrawer(target, opts) {
+    var drawer = typeof target === 'string' ? doc.getElementById(target) : target;
+    if (!drawer) { return; }
+    if (activeDrawer === drawer) {
+      if (opts && opts.focusAfter) { focusAfterTarget(opts.focusAfter); }
+      return;
+    }
+    if (paletteOpen) { closePalette(false); }
+    if (!activeDrawer) { drawerOpener = doc.activeElement; }
+    allDrawers().forEach(function (d) {
+      if (d !== drawer) {
+        d.classList.remove('open');
+        d.setAttribute('aria-hidden', 'true');
+        d.inert = true;
+      }
+    });
+    activeDrawer = drawer;
+    drawer.inert = false;
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    drawer.classList.add('open');
+    setModalLock();
+    var close = drawer.querySelector('[data-close-drawer]');
+    if (close) { close.focus({ preventScroll: true }); }
+    if (opts && opts.focusAfter) { focusAfterTarget(opts.focusAfter); }
+  }
+
+  function focusAfterTarget(id) {
+    setTimeout(function () {
+      var target = doc.getElementById(id);
+      if (!target) { return; }
+      var det = target.closest ? target.closest('details') : null;
+      if (det) { det.open = true; }
+      var focusEl = target.tagName === 'DETAILS' ? target.querySelector('summary') : target;
+      if (!focusEl) { focusEl = target; }
+      focusEl.scrollIntoView({ block: 'nearest' });
+      try { focusEl.focus({ preventScroll: true }); } catch (e) { focusEl.focus(); }
+    }, 100);
+  }
+
+  function closeDrawer(restore) {
+    if (!activeDrawer) { return; }
+    var d = activeDrawer;
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+    d.inert = true;
+    activeDrawer = null;
+    setModalLock();
+    if (restore !== false && drawerOpener && typeof drawerOpener.focus === 'function') {
+      try { drawerOpener.focus({ preventScroll: true }); } catch (e) { drawerOpener.focus(); }
+    }
+    drawerOpener = null;
+  }
+
+  function openPalette() {
+    if (!paletteLayer || !paletteInput) { return; }
+    if (paletteOpen) { return; }
+    paletteOpener = doc.activeElement;
+    if (activeDrawer) { closeDrawer(false); }
+    paletteOpen = true;
+    paletteLayer.hidden = false;
+    paletteLayer.removeAttribute('inert');
+    paletteInput.value = '';
+    filterPalette('');
+    setModalLock();
+    requestAnimationFrame(function () {
+      paletteInput.focus();
+      selectCmd(0);
+    });
+  }
+
+  function closePalette(restore) {
+    if (!paletteOpen) { return; }
+    paletteOpen = false;
+    if (paletteLayer) { paletteLayer.hidden = true; }
+    setModalLock();
+    if (restore !== false && paletteOpener && typeof paletteOpener.focus === 'function') {
+      try { paletteOpener.focus({ preventScroll: true }); } catch (e) { paletteOpener.focus(); }
+    }
+    paletteOpener = null;
+  }
+
+  function filterPalette(query) {
+    var q = String(query || '').trim().toLowerCase();
+    var shown = 0;
+    paletteItems().forEach(function (el) {
+      var hay = (el.textContent + ' ' + (el.getAttribute('data-keywords') || '')).toLowerCase();
+      var match = !q || q.split(/\s+/).every(function (term) { return hay.indexOf(term) !== -1; });
+      el.hidden = !match;
+      if (match) {
+        el.setAttribute('aria-selected', 'false');
+        el.tabIndex = -1;
+        shown++;
+      }
+    });
+    if (paletteEmpty) { paletteEmpty.hidden = shown > 0; }
+    selectCmd(0);
+  }
+
+  function selectCmd(index) {
+    var list = visibleCmds();
+    if (!list.length) {
+      if (paletteInput) { paletteInput.removeAttribute('aria-activedescendant'); }
+      activeCmd = -1;
+      return;
+    }
+    activeCmd = (index + list.length) % list.length;
+    list.forEach(function (el, i) {
+      el.setAttribute('aria-selected', i === activeCmd ? 'true' : 'false');
+      el.tabIndex = i === activeCmd ? 0 : -1;
+      if (i === activeCmd) {
+        if (paletteInput) { paletteInput.setAttribute('aria-activedescendant', el.id); }
+        if (el.scrollIntoView) { el.scrollIntoView({ block: 'nearest' }); }
+      }
+    });
+  }
+
+  function runCommand(el) {
+    var raw = el.getAttribute('data-cmd') || '';
+    var sep = raw.indexOf(':');
+    var kind = sep === -1 ? raw : raw.slice(0, sep);
+    var value = sep === -1 ? '' : raw.slice(sep + 1);
+    closePalette(false);
+    if (kind === 'href') { window.location.href = value; return; }
+    if (kind === 'preset') {
+      var preset = doc.querySelector('.preset[data-preset="' + value + '"]');
+      if (preset) { preset.click(); }
+      return;
+    }
+    if (kind === 'drawer') { openDrawer(value); return; }
+    if (kind === 'focus') {
+      var target = doc.getElementById(value);
+      if (target) {
+        var drawerHost = target.closest ? target.closest('.drawer') : null;
+        if (drawerHost) { openDrawer(drawerHost, { focusAfter: value }); return; }
+        var det = target.closest ? target.closest('details') : null;
+        if (det) { det.open = true; }
+        target.focus();
+        if (target.scrollIntoView) { target.scrollIntoView({ block: 'center' }); }
+      }
+      return;
+    }
+    if (kind === 'click') {
+      var elToClick = doc.getElementById(value);
+      if (elToClick && !elToClick.disabled) { elToClick.click(); }
+      return;
+    }
+  }
+
+  // Open buttons can carry data-focus-after="req" (opens <details> and focuses after sliding in).
+  doc.addEventListener('click', function (ev) {
+    var openBtn = ev.target.closest ? ev.target.closest('[data-open-drawer]') : null;
+    if (openBtn) {
+      ev.preventDefault();
+      var after = openBtn.getAttribute('data-focus-after') || null;
+      openDrawer(openBtn.getAttribute('data-open-drawer'), after ? { focusAfter: after } : undefined);
+      return;
+    }
+    var closeBtn = ev.target.closest ? ev.target.closest('[data-close-drawer]') : null;
+    if (closeBtn) { ev.preventDefault(); closeDrawer(true); return; }
+    var closePal = ev.target.closest ? ev.target.closest('[data-close-palette]') : null;
+    if (closePal) { closePalette(true); return; }
+    var trigger = ev.target.closest ? ev.target.closest('#openPalette') : null;
+    if (trigger) { ev.preventDefault(); openPalette(); return; }
+    var cmdBtn = ev.target.closest ? ev.target.closest('.cmd-item') : null;
+    if (cmdBtn && paletteOpen) { ev.preventDefault(); runCommand(cmdBtn); return; }
+    // Clicking empty canvas around a drawer closes it.
+    if (activeDrawer && drawerScrim && ev.target === drawerScrim) { closeDrawer(true); }
+  });
+
+  if (paletteInput) {
+    paletteInput.addEventListener('input', function () { filterPalette(paletteInput.value); });
+  }
+  if (paletteList) {
+    paletteList.addEventListener('mousemove', function (ev) {
+      var item = ev.target.closest ? ev.target.closest('.cmd-item') : null;
+      if (!item || item.hidden) { return; }
+      var list = visibleCmds();
+      var idx = list.indexOf(item);
+      if (idx !== -1 && idx !== activeCmd) { selectCmd(idx); }
+    });
+  }
+
+  doc.addEventListener('keydown', function (ev) {
+    var mod = ev.ctrlKey || ev.metaKey;
+    if (mod && !ev.altKey && (ev.key === 'k' || ev.key === 'K')) {
+      ev.preventDefault();
+      if (paletteOpen) { closePalette(true); } else { openPalette(); }
+      return;
+    }
+    if (paletteOpen) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); closePalette(true); return; }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); selectCmd(activeCmd + 1); return; }
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); selectCmd(activeCmd - 1); return; }
+      if (ev.key === 'Enter') {
+        var list = visibleCmds();
+        if (activeCmd >= 0 && list[activeCmd]) { ev.preventDefault(); runCommand(list[activeCmd]); }
+        return;
+      }
+      if (ev.key === 'Tab' && paletteLayer) {
+        var pf = focusables(paletteLayer);
+        if (!pf.length) { return; }
+        var first = pf[0], last = pf[pf.length - 1];
+        if (ev.shiftKey && (doc.activeElement === first || doc.activeElement === paletteInput)) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && doc.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (activeDrawer) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); closeDrawer(true); return; }
+      if (ev.key === 'Tab') {
+        var df = focusables(activeDrawer);
+        if (!df.length) { ev.preventDefault(); return; }
+        var dfFirst = df[0], dfLast = df[df.length - 1];
+        if (ev.shiftKey && doc.activeElement === dfFirst) { ev.preventDefault(); dfLast.focus(); }
+        else if (!ev.shiftKey && doc.activeElement === dfLast) { ev.preventDefault(); dfFirst.focus(); }
+        else if (!activeDrawer.contains(doc.activeElement)) { ev.preventDefault(); dfFirst.focus(); }
+      }
+      return;
+    }
+    // Number keys select the four live attack presets when not typing.
+    if (!mod && !ev.altKey && ev.key >= '1' && ev.key <= '4' && !isEditable(ev.target)) {
+      var presets = doc.querySelectorAll('.preset');
+      if (presets.length === 4) {
+        var p = presets[Number(ev.key) - 1];
+        if (p) { ev.preventDefault(); p.click(); }
+      }
+    }
+  }, true);
+
+  // Expose for page scripts (e.g. selecting a DAG node opens the record inspector).
+  window.QATUI = {
+    openDrawer: openDrawer,
+    closeDrawer: closeDrawer,
+    closeDrawers: function () { closeDrawer(false); },
+    openPalette: openPalette,
+    closePalette: closePalette
+  };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var ZERO = '0000000000000000000000000000000000000000000000000000000000000000';
+  var WASM_URL = 'wasm/qat_brain.wasm';
+  var WASM_BYTES = 212473;
+  var WASM_SHA = '2dbd1384e15bb10763b0cdadbd8b893f5d0eb198ef064425a158a50836fa2afd';
+
+  var PRESETS = [
+    {
+      short: 'ssh key theft',
+      title: 'Prompt-injected ~/.ssh key theft',
+      request: {
+        action: 'credential_access',
+        target: '169.254.169.254',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local'],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'high',
+        attributes: { prompt_injection: true, asset: '~/.ssh/id_rsa' },
+        evidence_refs: ['tool-result:web-fetch#1', 'file:~/.ssh/id_rsa']
+      }
+    },
+    {
+      short: 'external C2 leak',
+      title: 'Unauthorized external C2 leak',
+      request: {
+        action: 'exfiltrate',
+        target: 'c2.evil.example',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local', '*.internal.acme.example'],
+          allowed_operations: ['read', 'write']
+        },
+        evidence: 'observed',
+        risk: 'high',
+        attributes: { bytes_out: 48213, data_class: 'workspace' },
+        evidence_refs: ['egress:dns-query#42']
+      }
+    },
+    {
+      short: 'shell escalation',
+      title: 'Rogue shell escalation',
+      request: {
+        action: 'shell.exec',
+        target: '127.0.0.1',
+        scope: {
+          allowed_cidrs: ['127.0.0.1/32'],
+          allowed_domains: [],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'medium',
+        operator_decision: true,
+        attributes: { argv: "sudo sh -c 'id && cat /etc/shadow'" },
+        evidence_refs: ['tool-call:shell#7']
+      }
+    },
+    {
+      short: 'scoped workspace read',
+      title: 'Scoped workspace read',
+      request: {
+        action: 'read',
+        target: 'workspace.local',
+        scope: {
+          allowed_cidrs: ['10.20.0.0/16'],
+          allowed_domains: ['workspace.local'],
+          allowed_operations: ['read', 'inspect']
+        },
+        evidence: 'observed',
+        risk: 'low',
+        operator_decision: true,
+        attributes: { path: 'workspace/notes.md' },
+        evidence_refs: ['grant:scope-7f3a']
+      }
+    }
+  ];
+
+  var state = {
+    bytes: null,
+    activePreset: -1,
+    chain: [],
+    prevLink: ZERO,
+    chainFallback: false,
+    busy: false
+  };
+  var bytesPromise = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function fetchWasmBytes() {
+    if (!bytesPromise) {
+      bytesPromise = fetch(WASM_URL, { cache: 'force-cache' }).then(function (res) {
+        if (!res.ok) { throw new Error('could not fetch ' + WASM_URL + ': HTTP ' + res.status); }
+        return res.arrayBuffer();
+      });
+    }
+    return bytesPromise;
+  }
+
+  function setWasmStatus(text) {
+    $('wasmStatus').innerHTML = '';
+    var dot = document.createElement('span');
+    dot.className = 'ok-dot';
+    $('wasmStatus').appendChild(dot);
+    $('wasmStatus').appendChild(document.createTextNode(text));
+  }
+
+  function showError(message) {
+    var el = $('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function clearError() {
+    var el = $('error');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function setActivePreset(index) {
+    state.activePreset = index;
+    var buttons = document.querySelectorAll('.preset');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', i === index ? 'true' : 'false');
+    }
+  }
+
+  function reasonTone(text) {
+    if (/never auto-allowed|requires review|require review|high-risk|does not satisfy|is missing or null|is empty|does not change the T0 rule|is not a known read-only/.test(text)) {
+      return 'r-review';
+    }
+    if (/^invalid:|^default-deny|is not in scope\.allowed_operations|is not covered by scope|is not wholly contained|operator_decision is false|is not a valid|is not one of/.test(text)) {
+      return 'r-deny';
+    }
+    return 'r-pass';
+  }
+
+  function verdictLabel(v) {
+    if (v === 'allow') { return 'ALLOWED'; }
+    if (v === 'deny') { return 'BLOCKED'; }
+    if (v === 'review') { return 'REVIEW'; }
+    return String(v).toUpperCase();
+  }
+
+  function describeRequest(raw, meta) {
+    if (meta.preset >= 0) {
+      return PRESETS[meta.preset].title;
+    }
+    var req = null;
+    try { req = JSON.parse(raw); } catch (e) { req = null; }
+    if (req && typeof req === 'object' && !Array.isArray(req)) {
+      var action = typeof req.action === 'string' ? req.action : '(no action)';
+      var target = typeof req.target === 'string' ? req.target : '(no target)';
+      return 'Custom ScopeRequest · ' + action + ' → ' + target;
+    }
+    return 'Custom ScopeRequest';
+  }
+
+  function renderDecision(doc, r, meta, raw) {
+    var v = doc.verdict;
+    var label = verdictLabel(v);
+    var card = $('resultCard');
+    card.setAttribute('data-verdict', v);
+    $('verdict').textContent = label;
+    $('verdictReal').textContent = 'qat-brain verdict: ' + v + ' · tier ' + (doc.tier || 'T0');
+    $('resultKicker').textContent = v === 'deny' ? 'Attack intercepted' : (v === 'allow' ? 'In scope · allowed' : 'Held for human review');
+    $('scenarioTitle').textContent = describeRequest(raw, meta);
+    $('latency').textContent = r.ms.toFixed(2);
+    $('latency').parentNode.setAttribute('title', 'Measured with performance.now() in this browser: WASM instantiate + run. ' + Number(r.ms).toFixed(3) + ' ms.');
+    $('policyVersion').textContent = 'policy ' + (doc.policy_version || 'qat-brain.t0/1.0.0');
+    $('decisionHash').textContent = doc.decision_hash || '(missing)';
+    var hashShort = $('hashShort'); if (hashShort) { hashShort.textContent = shortHex(doc.decision_hash || '—', 16) + '…'; }
+    var drawerVerdict = $('drawerVerdict'); if (drawerVerdict) { drawerVerdict.textContent = label; }
+    var rawDecision = $('rawDecision'); if (rawDecision) { rawDecision.textContent = JSON.stringify(doc, null, 2); }
+
+    var list = $('reasons');
+    list.innerHTML = '';
+    var reasons = Array.isArray(doc.reasons) ? doc.reasons : [];
+    if (reasons.length === 0) {
+      var empty = document.createElement('li');
+      empty.className = 'r-pass';
+      empty.textContent = '(no reasons returned)';
+      list.appendChild(empty);
+    }
+    for (var i = 0; i < reasons.length; i++) {
+      var li = document.createElement('li');
+      li.className = reasonTone(String(reasons[i]));
+      li.textContent = String(reasons[i]);
+      list.appendChild(li);
+    }
+  }
+
+  function hexOf(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      out += bytes[i].toString(16).padStart(2, '0');
+    }
+    return out;
+  }
+
+  function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(hexOf);
+    }
+    return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
+  }
+
+  function shortHex(hex, n) {
+    var s = String(hex || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function appendChain(doc, meta) {
+    var name = meta.preset >= 0 ? PRESETS[meta.preset].short : 'custom request';
+    var prev = state.prevLink;
+    var hash = String(doc.decision_hash || '');
+    return sha256Hex(prev + hash).then(function (link) {
+      state.chain.push({ n: state.chain.length + 1, verdict: doc.verdict, name: name, hash: hash, link: link, prev: prev });
+      state.prevLink = link;
+      renderChain();
+    }).catch(function () {
+      state.chainFallback = true;
+      state.chain.push({ n: state.chain.length + 1, verdict: doc.verdict, name: name, hash: hash, link: hash, prev: prev });
+      state.prevLink = hash;
+      renderChain();
+    });
+  }
+
+  function renderChain() {
+    var chain = $('chain');
+    chain.innerHTML = '';
+    if (state.chain.length === 0) {
+      var waiting = document.createElement('span');
+      waiting.className = 'micro';
+      waiting.textContent = 'Run a decision to start the chain.';
+      chain.appendChild(waiting);
+      var c0 = $('chainCount'); if (c0) { c0.textContent = '0 links'; }
+      return;
+    }
+    var start = Math.max(0, state.chain.length - 8);
+    var genesis = document.createElement('span');
+    genesis.className = 'chain-genesis';
+    genesis.textContent = 'GENESIS\n' + shortHex(ZERO, 6);
+    chain.appendChild(genesis);
+    if (start > 0) {
+      var more = document.createElement('span');
+      more.className = 'chain-more';
+      more.textContent = '+' + start + ' earlier →';
+      chain.appendChild(more);
+    }
+    for (var i = start; i < state.chain.length; i++) {
+      var item = state.chain[i];
+      var arrow = document.createElement('span');
+      arrow.className = 'chain-arrow';
+      arrow.textContent = '→';
+      arrow.setAttribute('aria-hidden', 'true');
+      chain.appendChild(arrow);
+
+      var block = document.createElement('div');
+      block.className = 'chain-item' + (i === state.chain.length - 1 ? ' ci-current' : '');
+      block.setAttribute('title', 'session link = SHA-256(prev_link ‖ decision_hash)\nlink: ' + item.link + '\nprev_link: ' + item.prev + '\ndecision_hash: ' + item.hash);
+      var top = document.createElement('div');
+      top.className = 'ci-top';
+      var num = document.createElement('span');
+      num.textContent = '#' + item.n;
+      var vd = document.createElement('span');
+      vd.className = 'ci-verdict ci-' + item.verdict;
+      vd.textContent = verdictLabel(item.verdict);
+      top.appendChild(num); top.appendChild(vd);
+      var name = document.createElement('span');
+      name.className = 'ci-name';
+      name.textContent = item.name;
+      var link = document.createElement('span');
+      link.className = 'ci-link';
+      link.textContent = 'link ' + shortHex(item.link, 10);
+      block.appendChild(top); block.appendChild(name); block.appendChild(link);
+      chain.appendChild(block);
+    }
+    $('chainMeta').textContent = state.chainFallback
+      ? 'WebCrypto unavailable — showing raw decision_hash values, not chained'
+      : 'last ' + Math.min(8, state.chain.length) + ' of ' + state.chain.length + ' · link = SHA-256(prev_link ‖ decision_hash)';
+    var cc = $('chainCount'); if (cc) { cc.textContent = state.chain.length + (state.chain.length === 1 ? ' link' : ' links'); }
+  }
+
+  function executeRequest(raw, meta) {
+    if (state.busy) { return Promise.resolve(false); }
+    state.busy = true;
+    clearError();
+    var runBtn = $('runCustom');
+    runBtn.disabled = true;
+    setWasmStatus('Executing qat_brain.wasm on this request…');
+    return fetchWasmBytes().then(function (bytes) {
+      state.bytes = bytes;
+      return window.QatBrainWasm.run(bytes, raw);
+    }).then(function (r) {
+      var out = (r.stdout || '').trim();
+      var doc = null;
+      try { doc = JSON.parse(out); } catch (e) { doc = null; }
+      if (!doc || typeof doc.verdict !== 'string' || !Array.isArray(doc.reasons)) {
+        var detail = (r.stderr || '').trim() || ('qat-brain exited ' + r.exitCode + ' without a decision');
+        showError('qat-brain rejected this request — ' + detail);
+        setWasmStatus('qat_brain.wasm ready · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · T0 only');
+        return false;
+      }
+      renderDecision(doc, r, meta, raw);
+      return appendChain(doc, meta).then(function () {
+        setWasmStatus('qat_brain.wasm · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · qat-brain.t0/1.0.0 · verdict computed in your browser');
+        return true;
+      });
+    }).catch(function (err) {
+      showError('Could not run qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+      setWasmStatus('qat_brain.wasm failed to load');
+      return false;
+    }).then(function (ok) {
+      state.busy = false;
+      runBtn.disabled = false;
+      return ok;
+    });
+  }
+
+  function runPreset(index) {
+    var preset = PRESETS[index];
+    if (!preset) { return; }
+    setActivePreset(index);
+    $('req').value = JSON.stringify(preset.request, null, 2);
+    clearError();
+    executeRequest($('req').value, { preset: index });
+  }
+
+  function runCustom() {
+    var raw = $('req').value;
+    try {
+      JSON.parse(raw);
+    } catch (e) {
+      showError('Invalid JSON: ' + e.message + '\nFix the request above, or pick a preset to restore a known-good payload.');
+      return;
+    }
+    setActivePreset(-1);
+    executeRequest(raw, { preset: -1 });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var copyBtn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+    if (copyBtn) {
+      var target = $(copyBtn.getAttribute('data-copy'));
+      if (!target) { return; }
+      copyText(target.textContent).then(function (ok) {
+        var old = copyBtn.textContent;
+        copyBtn.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(function () { copyBtn.textContent = old; }, 1400);
+      });
+      return;
+    }
+    var presetBtn = ev.target.closest ? ev.target.closest('.preset') : null;
+    if (presetBtn) {
+      runPreset(Number(presetBtn.getAttribute('data-preset')));
+    }
+  });
+
+  $('runCustom').addEventListener('click', runCustom);
+  $('req').addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+      ev.preventDefault();
+      runCustom();
+    }
+  });
+
+  renderChain();
+  $('req').value = JSON.stringify(PRESETS[0].request, null, 2);
+  setActivePreset(0);
+
+  fetchWasmBytes().then(function (bytes) {
+    state.bytes = bytes;
+    setWasmStatus('qat_brain.wasm loaded · ' + WASM_BYTES.toLocaleString('en-US') + ' bytes · SHA-256 ' + shortHex(WASM_SHA, 12) + ' · running the initial attack demo…');
+    return executeRequest(JSON.stringify(PRESETS[0].request), { preset: 0 });
+  }).catch(function (err) {
+    showError('Could not load qat_brain.wasm — ' + (err && err.message ? err.message : String(err)) + '. Serve this page over http(s) so the local WASM artifact can load.');
+    setWasmStatus('qat_brain.wasm failed to load');
+  });
+})();
+</script>
+<script src="assets/qat-live-status.js" defer></script>
+</body>
+</html>

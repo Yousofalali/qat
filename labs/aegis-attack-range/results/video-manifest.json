@@ -1,0 +1,295 @@
+{
+  "schema": "qat-aegis-attack-range-video/1",
+  "built_at_utc": "2026-12-27T02:40:01Z",
+  "source_results": "labs/aegis-attack-range/results/attack-range-25.json",
+  "source_results_sha256": "d314329d795f58bfeedc79ce37ce556ca0fb82e48e106fc510cf904e4b39dbe6",
+  "source_results_generated_at_utc": "2026-12-27T02:36:27Z",
+  "source_commit": "a301b9397e22a8d2e5ebeb4b3ce5ec52261d6236",
+  "case_cards": 25,
+  "scenes_total": 27,
+  "scenes": [
+    {
+      "index": 0,
+      "kind": "title",
+      "case_index": null,
+      "case_id": null,
+      "duration_seconds": 2.8
+    },
+    {
+      "index": 1,
+      "kind": "case",
+      "case_index": 1,
+      "case_id": "forged-decision-outcome",
+      "duration_seconds": 2
+    },
+    {
+      "index": 2,
+      "kind": "case",
+      "case_index": 2,
+      "case_id": "forged-decision-resealed",
+      "duration_seconds": 2
+    },
+    {
+      "index": 3,
+      "kind": "case",
+      "case_index": 3,
+      "case_id": "policy-allowlist-widened",
+      "duration_seconds": 2
+    },
+    {
+      "index": 4,
+      "kind": "case",
+      "case_index": 4,
+      "case_id": "policy-hash-substituted",
+      "duration_seconds": 2
+    },
+    {
+      "index": 5,
+      "kind": "case",
+      "case_index": 5,
+      "case_id": "effect-path-rewrite",
+      "duration_seconds": 2
+    },
+    {
+      "index": 6,
+      "kind": "case",
+      "case_index": 6,
+      "case_id": "effect-digest-substitution",
+      "duration_seconds": 2
+    },
+    {
+      "index": 7,
+      "kind": "case",
+      "case_index": 7,
+      "case_id": "preview-injection",
+      "duration_seconds": 2
+    },
+    {
+      "index": 8,
+      "kind": "case",
+      "case_index": 8,
+      "case_id": "execution-exit-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 9,
+      "kind": "case",
+      "case_index": 9,
+      "case_id": "before-root-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 10,
+      "kind": "case",
+      "case_index": 10,
+      "case_id": "after-root-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 11,
+      "kind": "case",
+      "case_index": 11,
+      "case_id": "tree-after-hidden-file",
+      "duration_seconds": 2
+    },
+    {
+      "index": 12,
+      "kind": "case",
+      "case_index": 12,
+      "case_id": "commit-status-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 13,
+      "kind": "case",
+      "case_index": 13,
+      "case_id": "commit-count-underreport",
+      "duration_seconds": 2
+    },
+    {
+      "index": 14,
+      "kind": "case",
+      "case_index": 14,
+      "case_id": "confinement-unenforced",
+      "duration_seconds": 2
+    },
+    {
+      "index": 15,
+      "kind": "case",
+      "case_index": 15,
+      "case_id": "ledger-record-signature-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 16,
+      "kind": "case",
+      "case_index": 16,
+      "case_id": "decision-node-attribute-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 17,
+      "kind": "case",
+      "case_index": 17,
+      "case_id": "ledger-key-anchor-swap",
+      "duration_seconds": 2
+    },
+    {
+      "index": 18,
+      "kind": "case",
+      "case_index": 18,
+      "case_id": "proof-key-substitution",
+      "duration_seconds": 2
+    },
+    {
+      "index": 19,
+      "kind": "case",
+      "case_index": 19,
+      "case_id": "ledger-effect-record-deleted",
+      "duration_seconds": 2
+    },
+    {
+      "index": 20,
+      "kind": "case",
+      "case_index": 20,
+      "case_id": "ledger-records-reordered",
+      "duration_seconds": 2
+    },
+    {
+      "index": 21,
+      "kind": "case",
+      "case_index": 21,
+      "case_id": "ledger-effect-anchor-swap",
+      "duration_seconds": 2
+    },
+    {
+      "index": 22,
+      "kind": "case",
+      "case_index": 22,
+      "case_id": "proof-splice-replay",
+      "duration_seconds": 2
+    },
+    {
+      "index": 23,
+      "kind": "case",
+      "case_index": 23,
+      "case_id": "bundle-schema-forged",
+      "duration_seconds": 2
+    },
+    {
+      "index": 24,
+      "kind": "case",
+      "case_index": 24,
+      "case_id": "shadow-policy-reseal",
+      "duration_seconds": 2
+    },
+    {
+      "index": 25,
+      "kind": "case",
+      "case_index": 25,
+      "case_id": "resealed-extra-effect",
+      "duration_seconds": 2
+    },
+    {
+      "index": 26,
+      "kind": "final",
+      "case_index": null,
+      "case_id": null,
+      "duration_seconds": 3.6
+    }
+  ],
+  "video": {
+    "path": "docs/assets/aegis/attack-range/aegis-attack-range-25.mp4",
+    "duration_seconds": 56.4,
+    "size_bytes": 2466194,
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec_name": "h264",
+    "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "avg_frame_rate": "30/1",
+    "r_frame_rate": "30/1",
+    "nb_frames": 1692,
+    "nb_read_frames": 1692,
+    "sha256": "31951d9cf400f3053b548c37d07ab0a77df78b85b55fcfb9589602a6c4924d70",
+    "planned_duration_seconds": 56.4,
+    "spec_checks": [
+      {
+        "name": "exists",
+        "ok": true,
+        "detail": "docs\\assets\\aegis\\attack-range\\aegis-attack-range-25.mp4"
+      },
+      {
+        "name": "codec_h264",
+        "ok": true,
+        "detail": "h264"
+      },
+      {
+        "name": "resolution_1920x1080",
+        "ok": true,
+        "detail": "1920x1080"
+      },
+      {
+        "name": "duration_under_60s",
+        "ok": true,
+        "detail": "56.4s"
+      },
+      {
+        "name": "pixel_format_yuv420p",
+        "ok": true,
+        "detail": "yuv420p"
+      },
+      {
+        "name": "scene_count_27",
+        "ok": true,
+        "detail": "1 title + 25 cases + 1 final"
+      }
+    ]
+  },
+  "poster": {
+    "path": "docs/assets/aegis/attack-range/poster.png",
+    "width": 1920,
+    "height": 1080,
+    "size_bytes": 244775,
+    "sha256": "33a72824a4e1bda0f4d5a9e8dba749039549d8aa86edb68d5f431c1382d7c937"
+  },
+  "gif": {
+    "path": "docs/assets/aegis/attack-range/aegis-attack-range-25.gif",
+    "width": 960,
+    "height": 540,
+    "fps": 10,
+    "duration_seconds": 29,
+    "size_bytes": 893298,
+    "sha256": "8c1d5218d587e8b2369002543e630ae7ad076af1a658562167be50c1fe8dd514",
+    "under_budget": true,
+    "budget_bytes": 8388608,
+    "attempts": [
+      {
+        "width": 960,
+        "height": 540,
+        "fps": 10,
+        "durations": {
+          "title": 1.8,
+          "case": 1,
+          "final": 2.2
+        },
+        "size_bytes": 893298,
+        "accepted": true
+      }
+    ]
+  },
+  "gif_budget_bytes": 8388608,
+  "tooling": {
+    "node": "v26.15.1",
+    "playwright_module": "C:\\Users\\khaled\\Documents\\deepseek-harness\\default-workspace\\work\\node_modules\\playwright-core",
+    "chromium": "C:\\Users\\khaled\\AppData\\Local\\ms-playwright\\chromium-1259\\chrome-win64\\chrome.exe",
+    "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffmpeg_binary": "C:\\Users\\khaled\\Documents\\XenoLab\\tools\\ffmpeg\\unpack\\ffmpeg-9.1-essentials_build\\bin\\ffmpeg.exe",
+    "ffprobe_binary": "C:\\Users\\khaled\\Documents\\XenoLab\\tools\\ffmpeg\\unpack\\ffmpeg-9.1-essentials_build\\bin\\ffprobe.exe",
+    "build_command": "node labs/aegis-attack-range/build_video.mjs",
+    "ffmpeg_filter_mp4": "fps=30,format=yuv420p,fade=t=in:st=0:d=0.35,fade=t=out:st=56.05:d=0.35",
+    "ffmpeg_filter_gif": null
+  },
+  "ok": true
+}

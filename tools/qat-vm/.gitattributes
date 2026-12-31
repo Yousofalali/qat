@@ -1,0 +1,5 @@
+# qat-vm evidence files are hashed byte-for-byte (serial_summary.txt is re-hashed
+# by `qat_vm.py verify`); keep exact bytes with no EOL conversion on checkout.
+evidence/** -text
+# Guest probe is POSIX sh and must stay LF.
+guest/*.sh text eol=lf

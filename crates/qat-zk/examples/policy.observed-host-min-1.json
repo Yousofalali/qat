@@ -1,0 +1,8 @@
+{
+  "format": "qat-compliance-policy/1",
+  "id": "observed-host-min-1",
+  "min_records": 1,
+  "require_all_observed": true,
+  "allowed_kinds": ["host"],
+  "max_out_of_scope": 0
+}

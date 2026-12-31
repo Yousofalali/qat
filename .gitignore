@@ -1,0 +1,18 @@
+/target/
+**/build/
+**/.dart_tool/
+app/.flutter-plugins*
+app/windows/flutter/ephemeral/
+*.log
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+__pycache__/
+.venv/
+crates/qat-sandbox/bpf/vmlinux.h
+
+# Internal session hand-off note and working state; never part of the public tree
+# (see scripts/check_public_tree.py). Keep local copies, never track them.
+/RESUME.md
+.state/

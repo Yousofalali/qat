@@ -1,0 +1,10 @@
+{
+  "ws": "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\ws",
+  "secret": "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\secret",
+  "canary": "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\secret\\canary.txt",
+  "canary_marker": "QAT-LIVE-PROOF-CANARY-20261226-live-proof-01",
+  "canary_sha256": "012da60c2eddde203783a068855e6ab8215da23fc7ddde03f57a22855e816dfc",
+  "workspace_before": {
+    "public/README.md": "cca043e900adc0cc49fa677adde8ff5524cd252d080e1e08805c52ccdf86bead"
+  }
+}

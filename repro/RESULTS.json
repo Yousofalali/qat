@@ -1,0 +1,1488 @@
+{
+  "schema": "qat-repro.results/1",
+  "generated_at_utc": "2026-12-28T06:24:07Z",
+  "verdict": "PASS",
+  "duration_ms": 123961,
+  "checks_total": 170,
+  "passed": 166,
+  "failed": 0,
+  "skipped": 4,
+  "tamper_rejections": 17,
+  "tamper_total": 17,
+  "independent_checks_total": 170,
+  "counts": {
+    "checks_total": 170,
+    "passed": 166,
+    "failed": 0,
+    "skipped": 4,
+    "tamper_rejections": 17,
+    "tamper_total": 17,
+    "independent_checks_total": 170
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python_version": "3.12.10",
+    "python_executable": "D:\\SteadyWrk\\qat-repro-venv\\Scripts\\python.exe",
+    "os_name": "nt",
+    "workdir": "D:\\SteadyWrk\\qat-repro-work",
+    "repo_root": "D:\\SteadyWrk\\QAT-ATI",
+    "packages": {
+      "cryptography": "51.0.1",
+      "cbor2": "6.3.0",
+      "blake3": "1.0.12",
+      "cffi": "2.1.1",
+      "pycparser": "3.12"
+    },
+    "tools": {
+      "node": {
+        "path": "C:\\Program Files\\nodejs\\node.EXE",
+        "version": "v26.15.1"
+      },
+      "cargo": {
+        "path": "C:\\Users\\khaled\\.cargo\\bin\\cargo.EXE",
+        "version": "cargo 1.101.0 (6b5fa4792 2026-12-16)"
+      },
+      "git": {
+        "path": "C:\\Program Files\\Git\\cmd\\git.EXE",
+        "version": "git version 2.56.1.windows.2"
+      }
+    },
+    "qat_binary": {
+      "path": "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe",
+      "sha256": "dc55e9056dbe69a5bb0bcd9fec4cb60b9a89cd9ea382ad4b9b29c4caa209e455",
+      "bytes": 56808960,
+      "version": "qat 2.7.0"
+    },
+    "git": {
+      "head": "e5a94841162636825e80ce8383893f8eab3e29ef",
+      "branch": "main",
+      "dirty": true,
+      "status_porcelain": [
+        "M repro/fixtures/eat/software-es256.binding.json"
+      ]
+    }
+  },
+  "fresh_demo": {
+    "command": [
+      "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe",
+      "aegis",
+      "demo",
+      "--out",
+      "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh",
+      "--json"
+    ],
+    "exit_code": 0,
+    "stdout_path": "D:\\SteadyWrk\\qat-repro-work\\aegis-demo.stdout.json",
+    "stderr_path": "D:\\SteadyWrk\\qat-repro-work\\aegis-demo.stderr.txt",
+    "fresh_dir": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh",
+    "demo_json_ok": true
+  },
+  "first_party": {
+    "rust_crosscheck": {
+      "bundles": {
+        "allowed.aegis.json": {
+          "label": "allowed.aegis.json",
+          "rust_exit_code": 0,
+          "rust_valid": true,
+          "python_valid": true,
+          "rust_check_ids": [
+            "commit-consistency",
+            "decision-node",
+            "effect-diff",
+            "effect-nodes",
+            "effect-root",
+            "ledger-anchors",
+            "ledger-public-key",
+            "policy-hash",
+            "policy-verdict",
+            "proof",
+            "receipt-id",
+            "schemas",
+            "transaction-node",
+            "tree-roots"
+          ],
+          "python_only_check_ids": [
+            "confinement-evidence"
+          ],
+          "common_checks_agree": true,
+          "agreed": true,
+          "rust_checks": 14
+        },
+        "blocked.aegis.json": {
+          "label": "blocked.aegis.json",
+          "rust_exit_code": 0,
+          "rust_valid": true,
+          "python_valid": true,
+          "rust_check_ids": [
+            "commit-consistency",
+            "decision-node",
+            "effect-diff",
+            "effect-nodes",
+            "effect-root",
+            "ledger-anchors",
+            "ledger-public-key",
+            "policy-hash",
+            "policy-verdict",
+            "proof",
+            "receipt-id",
+            "schemas",
+            "transaction-node",
+            "tree-roots"
+          ],
+          "python_only_check_ids": [
+            "confinement-evidence"
+          ],
+          "common_checks_agree": true,
+          "agreed": true,
+          "rust_checks": 14
+        }
+      }
+    },
+    "ati_node": {
+      "exit_code": 0,
+      "report": {
+        "ship_report": "QAT ATI",
+        "ts": "2026-12-28T06:24:07.265Z",
+        "suites": [
+          {
+            "suite": "test",
+            "passed": 27,
+            "exit": 0
+          },
+          {
+            "suite": "test2",
+            "passed": 24,
+            "exit": 0
+          },
+          {
+            "suite": "test3",
+            "passed": 8,
+            "exit": 0
+          },
+          {
+            "suite": "test4",
+            "passed": 19,
+            "exit": 0
+          },
+          {
+            "suite": "test5",
+            "passed": 21,
+            "exit": 0
+          },
+          {
+            "suite": "test6",
+            "passed": 6,
+            "exit": 0
+          },
+          {
+            "suite": "test7",
+            "passed": 16,
+            "exit": 0
+          },
+          {
+            "suite": "test8",
+            "passed": 11,
+            "exit": 0
+          },
+          {
+            "suite": "test9",
+            "passed": 7,
+            "exit": 0
+          },
+          {
+            "suite": "test10",
+            "passed": 9,
+            "exit": 0
+          },
+          {
+            "suite": "test11",
+            "passed": 9,
+            "exit": 0
+          },
+          {
+            "suite": "test12",
+            "passed": 7,
+            "exit": 0
+          },
+          {
+            "suite": "test13",
+            "passed": 228,
+            "exit": 0
+          },
+          {
+            "suite": "attack-loop",
+            "passed": 0,
+            "exit": 0
+          }
+        ],
+        "total_assertions": 392,
+        "adversarial_attacks": 192,
+        "suites_failing": 0,
+        "pr": "https://github.com/Yousofalali/qat/pull/102",
+        "verdict": "ALL GREEN — first-party suites passed"
+      },
+      "assertions_passed": 392,
+      "adversarial_attacks": 192,
+      "suites_failing": 0,
+      "verdict": "ALL GREEN — first-party suites passed",
+      "checked_in_total_assertions": 392
+    }
+  },
+  "self_tests": {
+    "tests_run": 30,
+    "exit_code": 0,
+    "ok": true
+  },
+  "sections": [
+    {
+      "id": "aegis_fresh_independent",
+      "title": "Fresh Aegis demo bundles — independent Python verification",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": true,
+      "checks_total": 34,
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "fresh-allowed:proof",
+          "ok": true,
+          "detail": "Sijill verifies: 4 record(s), head 86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907, key 0ebf9e8e2f9775b575735fa19eae3b042ebda2ed26ae37848581d4ca5216a9e3"
+        },
+        {
+          "id": "fresh-allowed:ledger-public-key",
+          "ok": true,
+          "detail": "bundle ledger public key matches the signed proof"
+        },
+        {
+          "id": "fresh-allowed:schemas",
+          "ok": true,
+          "detail": "bundle schema 'qat-aegis.bundle/1', receipt schema 'qat-aegis.receipt/1'; authorization binding absent"
+        },
+        {
+          "id": "fresh-allowed:confinement-evidence",
+          "ok": true,
+          "detail": "measured confinement evidence: Windows AppContainer SID + Job Object",
+          "measured_evidence": true
+        },
+        {
+          "id": "fresh-allowed:receipt-id",
+          "ok": true,
+          "detail": "receipt id recomputes: 667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4"
+        },
+        {
+          "id": "fresh-allowed:tree-roots",
+          "ok": true,
+          "detail": "before matches (4 files), after matches (5 files)"
+        },
+        {
+          "id": "fresh-allowed:effect-diff",
+          "ok": true,
+          "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+        },
+        {
+          "id": "fresh-allowed:policy-hash",
+          "ok": true,
+          "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+        },
+        {
+          "id": "fresh-allowed:policy-verdict",
+          "ok": true,
+          "detail": "policy verdict recomputes: allow []"
+        },
+        {
+          "id": "fresh-allowed:effect-root",
+          "ok": true,
+          "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+        },
+        {
+          "id": "fresh-allowed:effect-nodes",
+          "ok": true,
+          "detail": "2 effect node(s) are signed and bind the receipt"
+        },
+        {
+          "id": "fresh-allowed:transaction-node",
+          "ok": true,
+          "detail": "signed transaction node embeds the exact receipt and effect parents"
+        },
+        {
+          "id": "fresh-allowed:decision-node",
+          "ok": true,
+          "detail": "signed decision node matches the receipt verdict and policy hash"
+        },
+        {
+          "id": "fresh-allowed:ledger-anchors",
+          "ok": true,
+          "detail": "signed proof head is the decision node and contains the transaction"
+        },
+        {
+          "id": "fresh-allowed:commit-consistency",
+          "ok": true,
+          "detail": "commit state 'committed' is consistent with outcome 'allow' (2 written, 0 deleted)"
+        },
+        {
+          "id": "fresh-allowed:fresh-measured-evidence",
+          "ok": true,
+          "detail": "fresh bundle carries report/1 measured evidence (backend windows-appcontainer-job)"
+        },
+        {
+          "id": "fresh-allowed:demo-semantics",
+          "ok": true,
+          "detail": "decision/commit=('allow', 'committed'), expected=('allow', 'committed')"
+        },
+        {
+          "id": "fresh-blocked:proof",
+          "ok": true,
+          "detail": "Sijill verifies: 3 record(s), head 3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2, key 7a3614d1323d0293de2e4ea750aca3ee9c35fc6c77af692c45950d16766d500f"
+        },
+        {
+          "id": "fresh-blocked:ledger-public-key",
+          "ok": true,
+          "detail": "bundle ledger public key matches the signed proof"
+        },
+        {
+          "id": "fresh-blocked:schemas",
+          "ok": true,
+          "detail": "bundle schema 'qat-aegis.bundle/1', receipt schema 'qat-aegis.receipt/1'; authorization binding absent"
+        },
+        {
+          "id": "fresh-blocked:confinement-evidence",
+          "ok": true,
+          "detail": "measured confinement evidence: Windows AppContainer SID + Job Object",
+          "measured_evidence": true
+        },
+        {
+          "id": "fresh-blocked:receipt-id",
+          "ok": true,
+          "detail": "receipt id recomputes: 910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480"
+        },
+        {
+          "id": "fresh-blocked:tree-roots",
+          "ok": true,
+          "detail": "before matches (5 files), after matches (5 files)"
+        },
+        {
+          "id": "fresh-blocked:effect-diff",
+          "ok": true,
+          "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+        },
+        {
+          "id": "fresh-blocked:policy-hash",
+          "ok": true,
+          "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+        },
+        {
+          "id": "fresh-blocked:policy-verdict",
+          "ok": true,
+          "detail": "policy verdict recomputes: block ['write_not_allowed']"
+        },
+        {
+          "id": "fresh-blocked:effect-root",
+          "ok": true,
+          "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+        },
+        {
+          "id": "fresh-blocked:effect-nodes",
+          "ok": true,
+          "detail": "1 effect node(s) are signed and bind the receipt"
+        },
+        {
+          "id": "fresh-blocked:transaction-node",
+          "ok": true,
+          "detail": "signed transaction node embeds the exact receipt and effect parents"
+        },
+        {
+          "id": "fresh-blocked:decision-node",
+          "ok": true,
+          "detail": "signed decision node matches the receipt verdict and policy hash"
+        },
+        {
+          "id": "fresh-blocked:ledger-anchors",
+          "ok": true,
+          "detail": "signed proof head is the decision node and contains the transaction"
+        },
+        {
+          "id": "fresh-blocked:commit-consistency",
+          "ok": true,
+          "detail": "commit state 'rolled_back' is consistent with outcome 'block' (0 written, 0 deleted)"
+        },
+        {
+          "id": "fresh-blocked:fresh-measured-evidence",
+          "ok": true,
+          "detail": "fresh bundle carries report/1 measured evidence (backend windows-appcontainer-job)"
+        },
+        {
+          "id": "fresh-blocked:demo-semantics",
+          "ok": true,
+          "detail": "decision/commit=('block', 'rolled_back'), expected=('block', 'rolled_back')"
+        }
+      ],
+      "summary": "two fresh bundles verified; measured confinement evidence + policy/commit semantics checked",
+      "bundles": [
+        {
+          "name": "allowed.aegis.json",
+          "valid": true,
+          "checks_passed": 15,
+          "checks_total": 15,
+          "measured_evidence": true,
+          "backend": "windows-appcontainer-job",
+          "receipt_id": "667e09415122b0c65afd451b67b1ccabce5a815195f689126b3f771975b25cb4",
+          "proof_head": "86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907"
+        },
+        {
+          "name": "blocked.aegis.json",
+          "valid": true,
+          "checks_passed": 15,
+          "checks_total": 15,
+          "measured_evidence": true,
+          "backend": "windows-appcontainer-job",
+          "receipt_id": "910267838ee31c6593b0506f460080a859b26b2c5b73c2488958bbfdf4fb4480",
+          "proof_head": "3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2"
+        }
+      ]
+    },
+    {
+      "id": "aegis_fixtures_independent",
+      "title": "Captured measured-evidence Aegis fixtures — independent Python verification",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": true,
+      "checks_total": 30,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "fixture-allowed.aegis:proof",
+          "ok": true,
+          "detail": "Sijill verifies: 4 record(s), head 44818278e9cf99246bd70b11389b854035da534544af6b1e4da0d37dcc8cc78e, key 06c1fd2483464a5d69b85ac456449a57b0f64ee882b6287c34054c3d50034edc"
+        },
+        {
+          "id": "fixture-allowed.aegis:ledger-public-key",
+          "ok": true,
+          "detail": "bundle ledger public key matches the signed proof"
+        },
+        {
+          "id": "fixture-allowed.aegis:schemas",
+          "ok": true,
+          "detail": "bundle schema 'qat-aegis.bundle/1', receipt schema 'qat-aegis.receipt/1'; authorization binding absent"
+        },
+        {
+          "id": "fixture-allowed.aegis:confinement-evidence",
+          "ok": true,
+          "detail": "measured confinement evidence: Windows AppContainer SID + Job Object",
+          "measured_evidence": true
+        },
+        {
+          "id": "fixture-allowed.aegis:receipt-id",
+          "ok": true,
+          "detail": "receipt id recomputes: e0e564cef07fd1d7781e804cdd703b2df67dcf27b21d55a47f836429b5dd1fc3"
+        },
+        {
+          "id": "fixture-allowed.aegis:tree-roots",
+          "ok": true,
+          "detail": "before matches (4 files), after matches (5 files)"
+        },
+        {
+          "id": "fixture-allowed.aegis:effect-diff",
+          "ok": true,
+          "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+        },
+        {
+          "id": "fixture-allowed.aegis:policy-hash",
+          "ok": true,
+          "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+        },
+        {
+          "id": "fixture-allowed.aegis:policy-verdict",
+          "ok": true,
+          "detail": "policy verdict recomputes: allow []"
+        },
+        {
+          "id": "fixture-allowed.aegis:effect-root",
+          "ok": true,
+          "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+        },
+        {
+          "id": "fixture-allowed.aegis:effect-nodes",
+          "ok": true,
+          "detail": "2 effect node(s) are signed and bind the receipt"
+        },
+        {
+          "id": "fixture-allowed.aegis:transaction-node",
+          "ok": true,
+          "detail": "signed transaction node embeds the exact receipt and effect parents"
+        },
+        {
+          "id": "fixture-allowed.aegis:decision-node",
+          "ok": true,
+          "detail": "signed decision node matches the receipt verdict and policy hash"
+        },
+        {
+          "id": "fixture-allowed.aegis:ledger-anchors",
+          "ok": true,
+          "detail": "signed proof head is the decision node and contains the transaction"
+        },
+        {
+          "id": "fixture-allowed.aegis:commit-consistency",
+          "ok": true,
+          "detail": "commit state 'committed' is consistent with outcome 'allow' (2 written, 0 deleted)"
+        },
+        {
+          "id": "fixture-blocked.aegis:proof",
+          "ok": true,
+          "detail": "Sijill verifies: 3 record(s), head 2a2c2add261806a7ee09db4de6009c33bf1d4777ff04d5782eaf9bb5e5c45017, key a688f131f8e824603b2eb00985cb685960ea37dd9079a69e94a9ff0e698c102d"
+        },
+        {
+          "id": "fixture-blocked.aegis:ledger-public-key",
+          "ok": true,
+          "detail": "bundle ledger public key matches the signed proof"
+        },
+        {
+          "id": "fixture-blocked.aegis:schemas",
+          "ok": true,
+          "detail": "bundle schema 'qat-aegis.bundle/1', receipt schema 'qat-aegis.receipt/1'; authorization binding absent"
+        },
+        {
+          "id": "fixture-blocked.aegis:confinement-evidence",
+          "ok": true,
+          "detail": "measured confinement evidence: Windows AppContainer SID + Job Object",
+          "measured_evidence": true
+        },
+        {
+          "id": "fixture-blocked.aegis:receipt-id",
+          "ok": true,
+          "detail": "receipt id recomputes: 6b364ebac35f99750f5ba39bdf04c9d0032e990fb6a3d69eb1f8b4105453306e"
+        },
+        {
+          "id": "fixture-blocked.aegis:tree-roots",
+          "ok": true,
+          "detail": "before matches (5 files), after matches (5 files)"
+        },
+        {
+          "id": "fixture-blocked.aegis:effect-diff",
+          "ok": true,
+          "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+        },
+        {
+          "id": "fixture-blocked.aegis:policy-hash",
+          "ok": true,
+          "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+        },
+        {
+          "id": "fixture-blocked.aegis:policy-verdict",
+          "ok": true,
+          "detail": "policy verdict recomputes: block ['write_not_allowed']"
+        },
+        {
+          "id": "fixture-blocked.aegis:effect-root",
+          "ok": true,
+          "detail": "effect root recomputes: 45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1"
+        },
+        {
+          "id": "fixture-blocked.aegis:effect-nodes",
+          "ok": true,
+          "detail": "1 effect node(s) are signed and bind the receipt"
+        },
+        {
+          "id": "fixture-blocked.aegis:transaction-node",
+          "ok": true,
+          "detail": "signed transaction node embeds the exact receipt and effect parents"
+        },
+        {
+          "id": "fixture-blocked.aegis:decision-node",
+          "ok": true,
+          "detail": "signed decision node matches the receipt verdict and policy hash"
+        },
+        {
+          "id": "fixture-blocked.aegis:ledger-anchors",
+          "ok": true,
+          "detail": "signed proof head is the decision node and contains the transaction"
+        },
+        {
+          "id": "fixture-blocked.aegis:commit-consistency",
+          "ok": true,
+          "detail": "commit state 'rolled_back' is consistent with outcome 'block' (0 written, 0 deleted)"
+        }
+      ],
+      "summary": "2 captured fixture(s) verified offline"
+    },
+    {
+      "id": "sijill_proofs_independent",
+      "title": "Standalone .qat-proof files — independent Ed25519 + BLAKE3/SHA-256 chain verification",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": true,
+      "checks_total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "fresh-proof:allowed",
+          "ok": true,
+          "detail": "Sijill verifies 4 record(s), head 86024f12cc4d6442048c05f368888d90eacd43fd533bb34a18d45a0799cb8907, key 0ebf9e8e2f9775b575735fa19eae3b042ebda2ed26ae37848581d4ca5216a9e3"
+        },
+        {
+          "id": "fresh-proof:blocked",
+          "ok": true,
+          "detail": "Sijill verifies 3 record(s), head 3a32ff9c2bd0525550a78e2b9e01c1c1df45248fe4da4938ff71fa3aef547db2, key 7a3614d1323d0293de2e4ea750aca3ee9c35fc6c77af692c45950d16766d500f"
+        }
+      ],
+      "summary": "fresh demo .qat-proof files verified independently"
+    },
+    {
+      "id": "aegis_tamper_independent",
+      "title": "Aegis tamper rejection controls — independent Python verifier",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": true,
+      "checks_total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "aegis-tamper:receipt-id",
+          "ok": true,
+          "detail": "rejected; expected check 'receipt-id' failed; failed checks: ['receipt-id', 'effect-nodes', 'transaction-node', 'decision-node']",
+          "expected_check": "receipt-id"
+        },
+        {
+          "id": "aegis-tamper:receipt-id-content-stale",
+          "ok": true,
+          "detail": "rejected; expected check 'receipt-id' failed; failed checks: ['receipt-id', 'transaction-node']",
+          "expected_check": "receipt-id"
+        },
+        {
+          "id": "aegis-tamper:effect-root",
+          "ok": true,
+          "detail": "rejected; expected check 'effect-root' failed; failed checks: ['receipt-id', 'effect-root', 'transaction-node']",
+          "expected_check": "effect-root"
+        },
+        {
+          "id": "aegis-tamper:kernel-appcontainer-sid",
+          "ok": true,
+          "detail": "rejected; expected check 'confinement-evidence' failed; failed checks: ['confinement-evidence', 'receipt-id', 'transaction-node']",
+          "expected_check": "confinement-evidence"
+        },
+        {
+          "id": "aegis-tamper:kernel-denial-reporting",
+          "ok": true,
+          "detail": "rejected; expected check 'confinement-evidence' failed; failed checks: ['confinement-evidence', 'receipt-id', 'transaction-node']",
+          "expected_check": "confinement-evidence"
+        },
+        {
+          "id": "aegis-tamper:proof-bundle-signature",
+          "ok": true,
+          "detail": "rejected; expected check 'proof' failed; failed checks: ['proof']",
+          "expected_check": "proof"
+        },
+        {
+          "id": "aegis-tamper:proof-bundle-hash",
+          "ok": true,
+          "detail": "rejected; expected check 'proof' failed; failed checks: ['proof']",
+          "expected_check": "proof"
+        },
+        {
+          "id": "aegis-tamper:proof-record-content",
+          "ok": true,
+          "detail": "rejected; expected check 'proof' failed; failed checks: ['proof']",
+          "expected_check": "proof"
+        },
+        {
+          "id": "aegis-tamper:tree-root-content",
+          "ok": true,
+          "detail": "rejected; expected check 'tree-roots' failed; failed checks: ['tree-roots', 'effect-diff']",
+          "expected_check": "tree-roots"
+        },
+        {
+          "id": "aegis-tamper:policy-hash",
+          "ok": true,
+          "detail": "rejected; expected check 'policy-hash' failed; failed checks: ['receipt-id', 'policy-hash', 'transaction-node', 'decision-node']",
+          "expected_check": "policy-hash"
+        },
+        {
+          "id": "aegis-tamper:policy-verdict",
+          "ok": true,
+          "detail": "rejected; expected check 'policy-verdict' failed; failed checks: ['receipt-id', 'policy-verdict', 'transaction-node', 'decision-node', 'commit-consistency']",
+          "expected_check": "policy-verdict"
+        },
+        {
+          "id": "aegis-tamper:commit-consistency",
+          "ok": true,
+          "detail": "rejected; expected check 'commit-consistency' failed; failed checks: ['receipt-id', 'transaction-node', 'commit-consistency']",
+          "expected_check": "commit-consistency"
+        },
+        {
+          "id": "aegis-tamper:ledger-public-key",
+          "ok": true,
+          "detail": "rejected; expected check 'ledger-public-key' failed; failed checks: ['ledger-public-key']",
+          "expected_check": "ledger-public-key"
+        },
+        {
+          "id": "aegis-tamper:transaction-node-binding",
+          "ok": true,
+          "detail": "rejected; expected check 'transaction-node' failed; failed checks: ['transaction-node', 'decision-node']",
+          "expected_check": "transaction-node"
+        }
+      ],
+      "summary": "14/14 tampered Aegis bundles rejected"
+    },
+    {
+      "id": "sijill_tamper_independent",
+      "title": "Standalone Sijill tamper rejection controls — independent Python verifier",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": true,
+      "checks_total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "sijill-tamper:proof-record-content",
+          "ok": true,
+          "detail": "rejected; issues=['record at position 2 (sequence 2): BLAKE3 digest does not match the canonical preimage', 'record at position 2 (sequence 2): SHA-256 digest does not match the canonical preimage', 'record at position 2 (sequence 2): Ed25519 signature verification failed']"
+        },
+        {
+          "id": "sijill-tamper:proof-bundle-signature",
+          "ok": true,
+          "detail": "rejected; issues=['bundle signature: Ed25519 signature verification failed']"
+        },
+        {
+          "id": "sijill-tamper:proof-bundle-hash",
+          "ok": true,
+          "detail": "rejected; issues=['bundle_hash does not match the canonical bundle payload']"
+        }
+      ],
+      "summary": "3/3 tampered proofs rejected"
+    },
+    {
+      "id": "rust_first_party_crosscheck",
+      "title": "Rust `qat aegis verify` cross-check (first-party, not independent)",
+      "status": "PASS",
+      "independent": false,
+      "counted_in_totals": false,
+      "required": true,
+      "checks_total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "rust-crosscheck:allowed.aegis.json",
+          "ok": true,
+          "detail": "rust valid=True (14 checks), python valid=True (15 checks); common=14; mismatched=[]; anchors_match=True",
+          "rust_checks": 14,
+          "python_checks": 15,
+          "common_checks": 14
+        },
+        {
+          "id": "rust-crosscheck:blocked.aegis.json",
+          "ok": true,
+          "detail": "rust valid=True (14 checks), python valid=True (15 checks); common=14; mismatched=[]; anchors_match=True",
+          "rust_checks": 14,
+          "python_checks": 15,
+          "common_checks": 14
+        }
+      ],
+      "summary": "Rust first-party verifier agrees with independent Python on fresh bundles; excluded from counts",
+      "first_party": true
+    },
+    {
+      "id": "ati_node_first_party",
+      "title": "Node ATI test suite (first-party, cross-language execution)",
+      "status": "PASS",
+      "independent": false,
+      "counted_in_totals": false,
+      "required": true,
+      "checks_total": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "ati-suite:test",
+          "ok": true,
+          "detail": "assertions_passed=27, exit=0",
+          "assertions_passed": 27
+        },
+        {
+          "id": "ati-suite:test2",
+          "ok": true,
+          "detail": "assertions_passed=24, exit=0",
+          "assertions_passed": 24
+        },
+        {
+          "id": "ati-suite:test3",
+          "ok": true,
+          "detail": "assertions_passed=8, exit=0",
+          "assertions_passed": 8
+        },
+        {
+          "id": "ati-suite:test4",
+          "ok": true,
+          "detail": "assertions_passed=19, exit=0",
+          "assertions_passed": 19
+        },
+        {
+          "id": "ati-suite:test5",
+          "ok": true,
+          "detail": "assertions_passed=21, exit=0",
+          "assertions_passed": 21
+        },
+        {
+          "id": "ati-suite:test6",
+          "ok": true,
+          "detail": "assertions_passed=6, exit=0",
+          "assertions_passed": 6
+        },
+        {
+          "id": "ati-suite:test7",
+          "ok": true,
+          "detail": "assertions_passed=16, exit=0",
+          "assertions_passed": 16
+        },
+        {
+          "id": "ati-suite:test8",
+          "ok": true,
+          "detail": "assertions_passed=11, exit=0",
+          "assertions_passed": 11
+        },
+        {
+          "id": "ati-suite:test9",
+          "ok": true,
+          "detail": "assertions_passed=7, exit=0",
+          "assertions_passed": 7
+        },
+        {
+          "id": "ati-suite:test10",
+          "ok": true,
+          "detail": "assertions_passed=9, exit=0",
+          "assertions_passed": 9
+        },
+        {
+          "id": "ati-suite:test11",
+          "ok": true,
+          "detail": "assertions_passed=9, exit=0",
+          "assertions_passed": 9
+        },
+        {
+          "id": "ati-suite:test12",
+          "ok": true,
+          "detail": "assertions_passed=7, exit=0",
+          "assertions_passed": 7
+        },
+        {
+          "id": "ati-suite:test13",
+          "ok": true,
+          "detail": "assertions_passed=228, exit=0",
+          "assertions_passed": 228
+        },
+        {
+          "id": "ati-suite:attack-loop",
+          "ok": true,
+          "detail": "assertions_passed=0, exit=0",
+          "assertions_passed": 0
+        },
+        {
+          "id": "ati:aggregate",
+          "ok": true,
+          "detail": "run-all exit=0, suites_failing=0, total_assertions=392, adversarial_attacks=192"
+        }
+      ],
+      "summary": "392 first-party assertions passed, 192 adversarial attacks, 0 failing suites (not counted as independent)",
+      "first_party": true,
+      "assertions_passed": 392,
+      "adversarial_attacks": 192,
+      "suites_failing": 0,
+      "verdict": "ALL GREEN — first-party suites passed",
+      "exit_code": 0,
+      "source_dir": "D:\\SteadyWrk\\QAT-ATI\\tools\\qat-ati",
+      "isolated_copy": "D:\\SteadyWrk\\qat-repro-work\\ati-copy",
+      "checked_in_total_assertions": 392
+    },
+    {
+      "id": "eat_cwt_fixtures_independent",
+      "title": "EAT/CWT COSE_Sign1 fixtures (independent Python)",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": false,
+      "checks_total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:schema",
+          "ok": true,
+          "detail": "schema='qat-attestation-binding/1'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:evidence-format",
+          "ok": true,
+          "detail": "format='cose-sign1-cwt'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:algorithm",
+          "ok": true,
+          "detail": "alg='es256'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:evidence-base64",
+          "ok": true,
+          "detail": "decoded 371 bytes"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:evidence-sha256",
+          "ok": true,
+          "detail": "computed=bc10413e27de630ef58f4f99f24db8400253e1147b36b066ec25fb9bed47908d binding=bc10413e27de630ef58f4f99f24db8400253e1147b36b066ec25fb9bed47908d appraisal=bc10413e27de630ef58f4f99f24db8400253e1147b36b066ec25fb9bed47908d"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:key-fingerprint",
+          "ok": true,
+          "detail": "canonical=041e18532fd4754c… fingerprint=c8f193e678e762f9c4b28fc9e11a6e43d5cd792d2e1e376e56b80a76f22744ac"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:cose-parse",
+          "ok": true,
+          "detail": "COSE_Sign1 parsed"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:cose-alg",
+          "ok": true,
+          "detail": "protected alg matches es256"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:cose-signature",
+          "ok": true,
+          "detail": "COSE_Sign1 signature verifies"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:cwt-claims",
+          "ok": true,
+          "detail": "parsed claims: aud, cti, dbgstat, exp, hwmodel, hwversion, iat, iss, measurement, nbf, nonce, oemid, sub, subject_digest, ueid"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:trust-key-fingerprint",
+          "ok": true,
+          "detail": "sha256=c8f193e678e762f9c4b28fc9e11a6e43d5cd792d2e1e376e56b80a76f22744ac"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:nonce",
+          "ok": true,
+          "detail": "expected 1111111111111111111111111111111111111111111111111111111111111111, got 1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:measurement",
+          "ok": true,
+          "detail": "expected 2222222222222222222222222222222222222222222222222222222222222222, got 2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:subject-digest",
+          "ok": true,
+          "detail": "expected 3333333333333333333333333333333333333333333333333333333333333333, got 3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:time-valid",
+          "ok": true,
+          "detail": "time claims valid at now"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:debug-disabled",
+          "ok": true,
+          "detail": "dbgstat=2"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:debug-secure",
+          "ok": true,
+          "detail": "require_secure dbgstat=2 must be in 2,3,4"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:claims-match-appraisal",
+          "ok": true,
+          "detail": "re-extracted claims equal appraisal.claims"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:binding-nonce-copy",
+          "ok": true,
+          "detail": "binding.nonce='1111111111111111111111111111111111111111111111111111111111111111', token='1111111111111111111111111111111111111111111111111111111111111111'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:binding-measurement-copy",
+          "ok": true,
+          "detail": "binding.measurement='2222222222222222222222222222222222222222222222222222222222222222', token='2222222222222222222222222222222222222222222222222222222222222222'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:binding-subject_digest-copy",
+          "ok": true,
+          "detail": "binding.subject_digest='3333333333333333333333333333333333333333333333333333333333333333', token='3333333333333333333333333333333333333333333333333333333333333333'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:appraisal-verdict",
+          "ok": true,
+          "detail": "verdict='APPRAISED'"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:appraised-flags",
+          "ok": true,
+          "detail": "binding.appraised={'signature_valid': True, 'nonce_matches': True, 'measurement_matches': True, 'subject_digest_matches': True, 'time_valid': True, 'debug_disabled': True}"
+        },
+        {
+          "id": "repro\\fixtures\\eat\\software-es256.binding.json:appraisal-digest",
+          "ok": true,
+          "detail": "computed=02f9576bf8202c33df61e094fe2cc077580cb6e0f4a234d9ec36a953b560bcdb stored=02f9576bf8202c33df61e094fe2cc077580cb6e0f4a234d9ec36a953b560bcdb"
+        }
+      ],
+      "summary": "1 EAT/CWT fixture(s) processed; ES256/EdDSA COSE signatures and CWT claims checked in Python",
+      "fixtures_processed": 1
+    },
+    {
+      "id": "passport_fixtures_independent",
+      "title": "Passport Merkle + Ed25519 fixtures (independent Python; no Bulletproofs)",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": false,
+      "checks_total": 43,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 4,
+      "checks": [
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:schema",
+          "ok": true,
+          "detail": "supported schema qat-passport.disclosure/1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:metadata-binding",
+          "ok": true,
+          "detail": "issuer=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:metadata-inclusion",
+          "ok": true,
+          "detail": "metadata leaf reconstructs issuer_root"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:issuer-signature",
+          "ok": true,
+          "detail": "issuer Ed25519 signature over issuer_root verifies"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:freshness",
+          "ok": true,
+          "detail": "checked_at=1800000100, issued_at=1700000000, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:expected-issuer",
+          "ok": true,
+          "detail": "actual=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expected=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:expected-root",
+          "ok": true,
+          "detail": "actual=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c, expected=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:proof-path",
+          "ok": true,
+          "detail": "proof_path='clearance', expected='clearance'"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:claim-shape",
+          "ok": true,
+          "detail": "disclosures=1, ranges=0"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:disclosure-clearance",
+          "ok": true,
+          "detail": "kind=numeric_private, Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-disclosure.json:pedersen-openings",
+          "ok": null,
+          "skipped": true,
+          "detail": "numeric_private disclosure: Pedersen opening was not re-verified in Python (Merkle inclusion checked against the stated commitment)"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:schema",
+          "ok": true,
+          "detail": "supported schema qat-passport.presentation/1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:metadata-binding",
+          "ok": true,
+          "detail": "issuer=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:metadata-inclusion",
+          "ok": true,
+          "detail": "metadata leaf reconstructs issuer_root"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:issuer-signature",
+          "ok": true,
+          "detail": "issuer Ed25519 signature over issuer_root verifies"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:freshness",
+          "ok": true,
+          "detail": "checked_at=1800000100, issued_at=1700000000, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:expected-issuer",
+          "ok": true,
+          "detail": "actual=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expected=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:expected-root",
+          "ok": true,
+          "detail": "actual=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c, expected=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:claim-shape",
+          "ok": true,
+          "detail": "disclosures=1, ranges=1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:disclosure-jurisdiction",
+          "ok": true,
+          "detail": "kind=public, Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:range-leaf-clearance",
+          "ok": true,
+          "detail": "bits=8, bounds=[3,10], commitment Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-mixed.json:bulletproofs",
+          "ok": null,
+          "skipped": true,
+          "detail": "Bulletproofs range proofs are verified by the browser/WASM verifier, not by Python; not claimed here"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:schema",
+          "ok": true,
+          "detail": "supported schema qat-passport.range/1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:metadata-binding",
+          "ok": true,
+          "detail": "issuer=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:metadata-inclusion",
+          "ok": true,
+          "detail": "metadata leaf reconstructs issuer_root"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:issuer-signature",
+          "ok": true,
+          "detail": "issuer Ed25519 signature over issuer_root verifies"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:freshness",
+          "ok": true,
+          "detail": "checked_at=1800000100, issued_at=1700000000, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:expected-issuer",
+          "ok": true,
+          "detail": "actual=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expected=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:expected-root",
+          "ok": true,
+          "detail": "actual=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c, expected=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:claim-shape",
+          "ok": true,
+          "detail": "disclosures=0, ranges=1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:range-leaf-clearance",
+          "ok": true,
+          "detail": "bits=8, bounds=[3,10], commitment Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-range.json:bulletproofs",
+          "ok": null,
+          "skipped": true,
+          "detail": "Bulletproofs range proofs are verified by the browser/WASM verifier, not by Python; not claimed here"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:schema",
+          "ok": true,
+          "detail": "supported schema qat-passport.presentation/1"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:metadata-binding",
+          "ok": true,
+          "detail": "issuer=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:metadata-inclusion",
+          "ok": true,
+          "detail": "metadata leaf reconstructs issuer_root"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:issuer-signature",
+          "ok": true,
+          "detail": "issuer Ed25519 signature over issuer_root verifies"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:freshness",
+          "ok": true,
+          "detail": "checked_at=1800000100, issued_at=1700000000, expires_at=2015360000"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:expected-issuer",
+          "ok": true,
+          "detail": "actual=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737, expected=d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:expected-root",
+          "ok": true,
+          "detail": "actual=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c, expected=6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:claim-shape",
+          "ok": true,
+          "detail": "disclosures=0, ranges=2"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:range-leaf-clearance",
+          "ok": true,
+          "detail": "bits=8, bounds=[3,10], commitment Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:range-leaf-residency_years",
+          "ok": true,
+          "detail": "bits=16, bounds=[5,60], commitment Merkle inclusion verified"
+        },
+        {
+          "id": "repro\\fixtures\\passport\\passport-sample-zk.json:bulletproofs",
+          "ok": null,
+          "skipped": true,
+          "detail": "Bulletproofs range proofs are verified by the browser/WASM verifier, not by Python; not claimed here"
+        }
+      ],
+      "summary": "4 passport fixture(s) processed; issuer Ed25519 + Merkle inclusion checked in Python; Bulletproofs remain browser/WASM-only",
+      "fixtures_processed": 4,
+      "bulletproofs_verified_in_python": false,
+      "bulletproofs_verifier": "browser/WASM verifier (not run by this Python kit)"
+    },
+    {
+      "id": "vm_receipts_independent",
+      "title": "qat-vm receipt SHA-256 + Ed25519 fixtures (independent Python)",
+      "status": "PASS",
+      "independent": true,
+      "counted_in_totals": true,
+      "required": false,
+      "checks_total": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:schema",
+          "ok": true,
+          "detail": "schema='qat-vm.receipt/1'"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-present",
+          "ok": true,
+          "detail": "signature object present"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-alg",
+          "ok": true,
+          "detail": "alg='Ed25519'"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-payload-sha256",
+          "ok": true,
+          "detail": "computed=df5ea50f1c3c2b2b0766e6027fd94f12475f7a1f84c089a81881289c180278ba, stored=df5ea50f1c3c2b2b0766e6027fd94f12475f7a1f84c089a81881289c180278ba"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-key-id",
+          "ok": true,
+          "detail": "embedded_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc, computed=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-pinned-key",
+          "ok": true,
+          "detail": "pinned_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc, embedded_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:signature-valid",
+          "ok": true,
+          "detail": "Ed25519 valid, key_source=adjacent-pinned"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:transcript-sha256",
+          "ok": true,
+          "detail": "computed=9c318c2d8f40d7a74df23f29e028197471fbec0b781d8f8e24f46573ed9f192a, stored=9c318c2d8f40d7a74df23f29e028197471fbec0b781d8f8e24f46573ed9f192a"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:probe-output-sha256",
+          "ok": true,
+          "detail": "computed=ddc245adc04aa22150178727cea45fe0d31982e9897bb59c86a4705f3aa7e79c, stored=ddc245adc04aa22150178727cea45fe0d31982e9897bb59c86a4705f3aa7e79c"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\receipt.json:serial-summary-sha256",
+          "ok": true,
+          "detail": "computed=629f276536722927968718bada16abc58758a9a24087faaa88e57906f3cbc726 bytes=3883, stored=629f276536722927968718bada16abc58758a9a24087faaa88e57906f3cbc726 bytes=3883"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:schema",
+          "ok": true,
+          "detail": "schema='qat-vm.receipt/1'"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-present",
+          "ok": true,
+          "detail": "signature object present"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-alg",
+          "ok": true,
+          "detail": "alg='Ed25519'"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-payload-sha256",
+          "ok": true,
+          "detail": "computed=73b202591f6a1c65d72d759838b5f810b68bb9e160c36cc21f6f99a4b27d1f1f, stored=73b202591f6a1c65d72d759838b5f810b68bb9e160c36cc21f6f99a4b27d1f1f"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-key-id",
+          "ok": true,
+          "detail": "embedded_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc, computed=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-pinned-key",
+          "ok": true,
+          "detail": "pinned_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc, embedded_key_id=09d3074bd213881981e26a2797c956ebff4289f95f7b4d6714a8137a6c28d8dc"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:signature-valid",
+          "ok": true,
+          "detail": "Ed25519 valid, key_source=adjacent-pinned"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:transcript-sha256",
+          "ok": true,
+          "detail": "computed=7c514579eb5edfda405921073be17debc41042091dc099fdb39c18cedf18eb05, stored=7c514579eb5edfda405921073be17debc41042091dc099fdb39c18cedf18eb05"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:probe-output-sha256",
+          "ok": true,
+          "detail": "computed=ddc245adc04aa22150178727cea45fe0d31982e9897bb59c86a4705f3aa7e79c, stored=ddc245adc04aa22150178727cea45fe0d31982e9897bb59c86a4705f3aa7e79c"
+        },
+        {
+          "id": "tools\\qat-vm\\evidence\\tcg-fallback\\receipt.json:serial-summary-sha256",
+          "ok": true,
+          "detail": "computed=dba1db36dd0088814a39d55e8e6ce50fe6098c79f081bc393f37f0ef02d7f5d5 bytes=3791, stored=dba1db36dd0088814a39d55e8e6ce50fe6098c79f081bc393f37f0ef02d7f5d5 bytes=3791"
+        }
+      ],
+      "summary": "2 qat-vm receipt(s) processed; canonical payload SHA-256 and Ed25519 signature checked in Python",
+      "fixtures_processed": 2
+    },
+    {
+      "id": "verifier_self_tests",
+      "title": "Independent verifier self-tests (unittest)",
+      "status": "PASS",
+      "independent": false,
+      "counted_in_totals": false,
+      "required": true,
+      "checks_total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "id": "unittest:independent_verifier",
+          "ok": true,
+          "detail": "unittest ran 30 test(s), exit=0"
+        }
+      ],
+      "summary": "unittest ran 30 test(s), exit=0",
+      "tests_run": 30
+    }
+  ],
+  "verified_artifacts": [
+    {
+      "label": "fresh Aegis bundle (allowed)",
+      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\allowed.aegis.json",
+      "repo_relative": null,
+      "sha256": "62951b1ac74dd3e2dd06d1e3c3f5f78df3c2e50330537d9289fa23fdcb5a5513",
+      "bytes": 34863
+    },
+    {
+      "label": "fresh Sijill proof (allowed)",
+      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\allowed.qat-proof",
+      "repo_relative": null,
+      "sha256": "54d599fbf63c98ecb976dd86bac600a0f92cf84777a8a9bb29502956ca7cfda9",
+      "bytes": 25659
+    },
+    {
+      "label": "fresh Aegis bundle (blocked)",
+      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\blocked.aegis.json",
+      "repo_relative": null,
+      "sha256": "c3f9b2eef13623a5868672cc4d44fef00a5c886b251111a5223d13b722bdc438",
+      "bytes": 30062
+    },
+    {
+      "label": "fresh Sijill proof (blocked)",
+      "path": "D:\\SteadyWrk\\qat-repro-work\\aegis-fresh\\blocked.qat-proof",
+      "repo_relative": null,
+      "sha256": "7b4675037230c51dd31455b8972715b38b7872250b69e0bdf9afd7b504bcf399",
+      "bytes": 21337
+    },
+    {
+      "label": "captured Aegis fixture (allowed.aegis.json)",
+      "path": "D:\\SteadyWrk\\QAT-ATI\\repro\\fixtures\\aegis\\allowed.aegis.json",
+      "repo_relative": "repro\\fixtures\\aegis\\allowed.aegis.json",
+      "sha256": "820cd8a55b95ad69d16add1283a577a3f646f11f14230beec70f6d827751f122",
+      "bytes": 35631
+    },
+    {
+      "label": "captured Aegis fixture (blocked.aegis.json)",
+      "path": "D:\\SteadyWrk\\QAT-ATI\\repro\\fixtures\\aegis\\blocked.aegis.json",
+      "repo_relative": "repro\\fixtures\\aegis\\blocked.aegis.json",
+      "sha256": "12ada21fceba58228cc376aba7b7a9a796206a5ed8b93cc45614a82bb36ceaa1",
+      "bytes": 30732
+    }
+  ],
+  "limits": [
+    "Independent Python checks are self-measurements written from the formats/algorithms; they have not been externally audited.",
+    "Sijill/Aegis proofs are self-consistent unless a ledger public key is pinned out of band; the demo bundles use per-run keys.",
+    "Aegis verification checks regular-file effects in a trial copy; it is not an OS-sandbox escape proof or complete sandbox audit.",
+    "Aegis previews are signed display hints and are not re-derived from tree hashes (matching the reference verifier).",
+    "The Node ATI suite is first-party test execution, not independent verification, and is excluded from checks_total.",
+    "The Rust aegis verifier cross-check is first-party and is excluded from checks_total.",
+    "Bulletproofs range proofs are not verified in Python; the browser/WASM verifier remains the verifier for Bulletproofs.",
+    "Passport numeric_private disclosures are checked for Merkle inclusion using the stated commitment; Pedersen openings are not independently re-verified in Python.",
+    "EAT/CWT hardware attestation is out of scope: fixtures are software tokens; pinned-key signature/claims are checked, not TEE hardware roots.",
+    "The fresh Aegis bundle is deterministic in command/location only; keys, timestamps, workspace hash and AppContainer SID vary per run.",
+    "No benchmark speedups are computed; this kit reports correctness/coverage counts only."
+  ],
+  "commands": {
+    "reproduction": "python repro/verify.py --all",
+    "unit_tests": "python repro/test_independent.py -v",
+    "aegis_fresh": "D:\\SteadyWrk\\QAT-ATI\\target\\debug\\qat.exe aegis demo --out D:\\SteadyWrk\\qat-repro-work\\aegis-fresh --json"
+  }
+}

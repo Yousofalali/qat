@@ -1,0 +1,88 @@
+name: Linux kernel sandbox runtime
+
+# Exercises the real Linux kernel confinement backends (Landlock + seccomp,
+# plus BPF-LSM when the kernel exposes bpf and the runner allows a cgroup).
+# The unprivileged backend is mandatory with QAT_SANDBOX_REQUIRE=1. The
+# privileged BPF backend runs under sudo only when the runner has both bpf in
+# the active LSM list and a writable cgroup root; otherwise the log says so.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crates/qat-sandbox/**'
+      - '.github/workflows/linux-sandbox.yml'
+  pull_request:
+    paths:
+      - 'crates/qat-sandbox/**'
+      - '.github/workflows/linux-sandbox.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-kernel-sandbox:
+    name: Landlock + seccomp runtime (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.100.1'
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: '. -> target'
+
+      - name: Kernel and LSM capability probe
+        run: |
+          set -euo pipefail
+          mkdir -p qat-linux-runtime-evidence
+          uname -a | tee qat-linux-runtime-evidence/uname.txt
+          (cat /sys/kernel/security/lsm || true) | tee qat-linux-runtime-evidence/lsm.txt
+          (ls -la /sys/fs/cgroup | head -40) | tee qat-linux-runtime-evidence/cgroup.txt
+          (findmnt -no SOURCE,FSTYPE,OPTIONS /sys/fs/cgroup || true) | tee qat-linux-runtime-evidence/cgroup-mount.txt
+          (test -r /sys/kernel/btf/vmlinux && echo btf=present || echo btf=absent) | tee qat-linux-runtime-evidence/btf.txt
+
+      - name: Run real Landlock + seccomp confinement tests
+        env:
+          QAT_SANDBOX_REQUIRE: '1'
+          RUST_BACKTRACE: '1'
+        run: |
+          set -o pipefail
+          cargo test -p qat-sandbox --test linux_confinement --locked -- \
+            --nocapture --test-threads=1 \
+            --skip privileged_backend_denies_outside_connect_and_reports_it \
+            2>&1 | tee qat-linux-runtime-evidence/linux-confinement.log
+
+      - name: Privileged BPF-LSM backend (root; honest skip if runner cannot write cgroup)
+        run: |
+          set -o pipefail
+          {
+            echo "uid=$(id -u)"
+            echo "lsm=$(cat /sys/kernel/security/lsm 2>/dev/null || echo unreadable)"
+            echo "cgroup_mount=$(findmnt -no OPTIONS /sys/fs/cgroup 2>/dev/null || true)"
+            if ! grep -qw bpf /sys/kernel/security/lsm 2>/dev/null || ! test -r /sys/kernel/btf/vmlinux; then
+              echo "bpf_runtime=unavailable reason=kernel_lacks_bpf_lsm_or_btf"
+              exit 0
+            fi
+            if ! sudo -n test -w /sys/fs/cgroup; then
+              echo "bpf_runtime=unavailable reason=cgroup_root_not_writable_even_as_root"
+              exit 0
+            fi
+            echo "bpf_runtime=attempting privileged backend"
+            sudo -E env PATH="$PATH" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+              CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" QAT_SANDBOX_REQUIRE=1 RUST_BACKTRACE=1 \
+              cargo test -p qat-sandbox --test linux_confinement --locked -- \
+              privileged_backend_denies_outside_connect_and_reports_it \
+              --nocapture --test-threads=1
+          } 2>&1 | tee qat-linux-runtime-evidence/bpf-backend.log
+
+      - name: Upload kernel runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: qat-linux-runtime-evidence
+          path: qat-linux-runtime-evidence
+          if-no-files-found: warn

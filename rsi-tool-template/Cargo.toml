@@ -1,0 +1,32 @@
+# Standalone QAT RSI tool template. Deliberately its own `[workspace]` so that
+# `qat-rsi` can copy it into an isolated build directory (and so the root
+# workspace does not build it as a member).
+[workspace]
+
+[package]
+name = "rsi-tool"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "QAT synthesized tool: a minimal WIT component (qat:tool/tool) exporting `run`."
+
+[lib]
+name = "rsi_tool"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = { version = "=0.57.1", default-features = false, features = ["macros", "realloc"] }
+
+[profile.release]
+opt-level = "s"
+lto = false
+codegen-units = 1
+panic = "abort"
+strip = false
+debug = false
+
+[profile.dev]
+opt-level = "s"
+panic = "abort"

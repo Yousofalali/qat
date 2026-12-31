@@ -1,0 +1,20 @@
+{
+  "base_us": 1767225600000000,
+  "base_utc": "2026-01-01T00:00:00Z",
+  "command": "qat ledger seed --records 300 --seed 0x51A7 --json",
+  "counts": {
+    "binaries": 50,
+    "edges": 50,
+    "hosts": 100,
+    "nodes": 250,
+    "services": 100
+  },
+  "fixture": "ledger-fixture-v1",
+  "generator": "bench/qat-bench-v0/tools/reference_ledger.py",
+  "golden_policy": "stable label/attribute projection; per-QAT_HOME ids, signatures and public keys excluded",
+  "golden_sha256": "02db35dd65090ddfe8c5e7e49c81947c68c19f44097075b1b762e66aa8c53ec1",
+  "records": 300,
+  "seed": "0x51A7",
+  "seed_value": 20903,
+  "timestamp_step_us": 1000
+}

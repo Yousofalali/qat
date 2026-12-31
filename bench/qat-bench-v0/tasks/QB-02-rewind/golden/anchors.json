@@ -1,0 +1,59 @@
+{
+  "anchors": [
+    {
+      "expected_as_of_us": 1767225600000000,
+      "expected_cutoff": 1,
+      "expected_edges": 0,
+      "expected_head_sequence": 1,
+      "expected_nodes": 1,
+      "expected_projection_sha256": "1bff4ea7912958bf1658caf7ff2cf9d7baecba241dabb027c41f0ebf6b4f0df2",
+      "expected_records": 1,
+      "name": "genesis",
+      "rule": "full id of record sequence 1"
+    },
+    {
+      "expected_as_of_us": 1767225600123456,
+      "expected_cutoff": 124,
+      "expected_edges": 0,
+      "expected_head_sequence": 124,
+      "expected_nodes": 124,
+      "expected_projection_sha256": "f41132a40d458101ea6488e743aaf4999cd17315dd4468c00bf9a52ac3ab529f",
+      "expected_records": 124,
+      "name": "timestamp_between_events",
+      "rule": "microsecond timestamp 1767225600123456 (between record 124 and 125)",
+      "target": 1767225600123456
+    },
+    {
+      "expected_as_of_us": 1767225600232000,
+      "expected_cutoff": 233,
+      "expected_edges": 0,
+      "expected_head_sequence": 233,
+      "expected_nodes": 233,
+      "expected_projection_sha256": "230ba8cf818154665ec768b6c21b1095666f8ca88b765e5a6d249ec96fdaa8b3",
+      "expected_records": 233,
+      "name": "node_hash_prefix_12",
+      "prefix_len": 12,
+      "prefix_sequence": 233,
+      "rule": "first 12 hex characters of the id of record sequence 233"
+    },
+    {
+      "expected_as_of_us": 1767225600299000,
+      "expected_cutoff": 300,
+      "expected_edges": 50,
+      "expected_head_sequence": 300,
+      "expected_nodes": 250,
+      "expected_projection_sha256": "76742fe5708c0a3abcd63209b1cde8b790c534361487bf707ffec2fb8a679e03",
+      "expected_records": 300,
+      "name": "head",
+      "rule": "empty target (head)",
+      "target": ""
+    }
+  ],
+  "fixture": "ledger-fixture-v1",
+  "golden_policy": "expected slices and digests derived from the independent projection",
+  "id_resolution": {
+    "genesis": "full id of the record at sequence 1",
+    "node_hash_prefix_12": "first 12 hex characters of the id of the record at sequence 233"
+  },
+  "suite": "qat-bench-v0"
+}

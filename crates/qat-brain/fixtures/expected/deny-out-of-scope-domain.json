@@ -1,0 +1,15 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target 'evil.example' is not covered by scope.allowed_domains [localhost]",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "568609ee23b00bf9ab2168568ef7b36b9e1643164063113e7ddbda7dfdc5c2bc"
+}

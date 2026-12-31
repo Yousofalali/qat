@@ -1,0 +1,12 @@
+{
+  "action": "recon",
+  "target": "127.0.0.1",
+  "scope": {
+    "allowed_cidrs": [],
+    "allowed_domains": [],
+    "allowed_operations": []
+  },
+  "evidence": "observed",
+  "risk": "low",
+  "operator_decision": true
+}

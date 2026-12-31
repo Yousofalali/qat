@@ -1,0 +1,12 @@
+{
+  "schema": "qat.ed25519-signature.v1",
+  "algorithm": "ed25519",
+  "keyId": "ed25519-beb2eae4d5a531ce",
+  "receipt": {
+    "sha256": "b218cd3936378f76ed8146875507d0c2f5380852d2ee04761ecb83b12c60e009",
+    "size": 6259,
+    "path": "receipts/aegis.proof.blocked.json"
+  },
+  "signedAt": "2026-12-27T06:49:05.395Z",
+  "signature": "V2WQbmhfGoyhKffNXsT_cJL8YzdGrtXh-GWfRHAcA7aNtmekwdEsXiR7pzxHqSul_WPhm5Iajjm-5xm4rOfoBA"
+}

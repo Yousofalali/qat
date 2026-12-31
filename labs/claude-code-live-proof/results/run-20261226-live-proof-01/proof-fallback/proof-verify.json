@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe",
+    "proof",
+    "verify",
+    "C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\results\\run-20261226-live-proof-01\\proof-fallback\\proof.qat-proof"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"trust\": \"no expected public key was given (--public-key): the record is unchanged since it was signed, but this does not show who signed it\",\n  \"path\": \"C:\\\\Users\\\\khaled\\\\qat\\\\labs\\\\claude-code-live-proof\\\\results\\\\run-20261226-live-proof-01\\\\proof-fallback\\\\proof.qat-proof\",\n  \"head\": \"19c987f4a79e0241b2640a894fb4a773fa547540237d7f344678796998cbca92\",\n  \"records\": 6,\n  \"ledger_public_key\": \"76af1e9e721b0194f6cfa953d27d90e5ce9f9186fbb41af28e11634c636ace9d\",\n  \"key_pinned\": false,\n  \"pinned_public_key\": null\n}\n",
+  "stderr": ""
+}

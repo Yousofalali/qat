@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT Verification &amp; Accreditation Register — what is verified, what is not</title>
+<meta name="description" content="QAT Aegis verification and accreditation register: runnable tests, signed evidence bundle, browser verifiers, attack range, Zenodo DOI, live badges, and an explicit register of external audit, certification, peer review and standards status that QAT does not hold." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04090e" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="QAT Verification &amp; Accreditation Register" />
+<meta property="og:description" content="Every public claim maps to a check, a signed artifact or a stated limit. What is verified, what is not, and what would count as accreditation." />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:url" content="https://yousofalali.github.io/qat/accreditation.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="QAT Verification &amp; Accreditation Register" />
+<meta name="twitter:description" content="Runnable tests, signed evidence, browser verifiers, real software DOI — and an explicit list of external accreditation QAT does not hold." />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "QAT Verification & Accreditation Register",
+  "url": "https://yousofalali.github.io/qat/accreditation.html",
+  "description": "QAT Aegis verification and accreditation register.",
+  "author": { "@type": "Person", "name": "Yousof Almalkawi", "affiliation": { "@type": "Organization", "name": "STEADYWRK" } },
+  "publisher": { "@type": "Organization", "name": "STEADYWRK", "url": "https://steadywrk.app/" }
+}
+</script>
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<link rel="alternate" type="application/atom+xml" title="QAT updates" href="feed.xml" />
+<style>
+:root { --bg:#04090e; --bg2:#07131b; --panel:rgba(10,25,34,.78); --line:rgba(120,170,180,.18); --gold:#e9c178; --cyan:#74d9d2; --green:#63d69b; --red:#ff8f80; --ink:#f0ebde; --muted:#a9b9bf; --faint:#738890; --display:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 85% -5%, rgba(116,217,210,.11), transparent 60%), var(--bg); font:17px/1.72 var(--display); -webkit-font-smoothing:antialiased; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+header.top { border-bottom:1px solid var(--line); background:rgba(4,9,14,.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+.bar { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); }
+.brand img { width:28px; height:28px; }
+.brand b { font:700 19px/1 Georgia,serif; letter-spacing:.05em; }
+.brand small { color:var(--faint); font:10px/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+nav.top { display:flex; gap:18px; font:12px/1.4 var(--mono); letter-spacing:.05em; }
+nav.top a { color:var(--muted); }
+nav.top a:hover { color:var(--ink); }
+.cover { padding:66px 0 34px; border-bottom:1px solid var(--line); }
+.kicker { font:11px/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+.cover h1 { font:400 clamp(40px,5.4vw,72px)/1.02 var(--display); letter-spacing:-.02em; margin:18px 0 18px; max-width:1000px; }
+.cover .sub { font:italic 25px/1.35 var(--display); color:var(--cyan); margin:0 0 22px; }
+.cover .meta { color:var(--muted); font:13px/1.7 var(--mono); }
+.cover .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.cta { display:inline-flex; padding:11px 16px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font:12px/1 var(--mono); }
+.cta:hover { border-color:rgba(116,217,210,.6); text-decoration:none; }
+.cta.gold { background:linear-gradient(180deg,#f1d08d,#d9ad62); color:#1a140a; border-color:rgba(255,255,255,.18); }
+.badges { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 0; }
+.badges img { height:22px; display:block; }
+main { padding:44px 0 80px; }
+section { margin:0 0 52px; }
+h2 { font:400 clamp(30px,3.6vw,44px)/1.12 var(--display); margin:0 0 14px; letter-spacing:-.015em; }
+h3 { font:400 25px/1.25 var(--display); margin:0 0 8px; }
+.lede { color:#cfd8da; max-width:850px; margin:0 0 22px; }
+.verdict { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.vbox { border:1px solid var(--line); border-radius:14px; padding:20px; background:linear-gradient(180deg, rgba(10,25,34,.82), rgba(6,15,22,.82)); }
+.vbox .lab { font:10.5px/1.4 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--faint); }
+.vbox .val { font:400 28px/1.15 var(--display); margin:7px 0 4px; }
+.vbox.no .val { color:var(--gold); }
+.vbox.yes .val { color:var(--green); }
+.vbox p { margin:0; color:var(--muted); font:13px/1.6 var(--sans); }
+.reg { width:100%; border-collapse:collapse; border:1px solid var(--line); border-radius:14px; overflow:hidden; font:14px/1.55 var(--sans); background:rgba(7,17,24,.66); }
+.reg th { text-align:left; background:rgba(11,27,37,.95); color:var(--gold); padding:11px 13px; font:10.5px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--line); }
+.reg td { padding:12px 13px; border-bottom:1px solid var(--line); color:#cbd5d8; vertical-align:top; }
+.reg tr:last-child td { border-bottom:0; }
+.reg td:first-child { color:var(--ink); font-weight:600; width:24%; }
+.reg td:nth-child(2) { width:18%; }
+.state { display:inline-block; font:10.5px/1.4 var(--mono); letter-spacing:.06em; padding:3px 7px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+.state.ok { color:var(--green); border-color:rgba(99,214,155,.38); }
+.state.no { color:var(--red); border-color:rgba(255,143,128,.38); }
+.state.part { color:var(--gold); border-color:rgba(233,193,120,.38); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.panel { border:1px solid var(--line); border-radius:14px; padding:22px; background:rgba(7,17,24,.62); }
+.panel h3 { font-size:21px; margin-bottom:8px; }
+.panel p { margin:0 0 10px; color:#cbd5d8; font-size:15.5px; }
+.panel ul { margin:8px 0 0; padding-left:22px; color:#cbd5d8; font-size:15px; }
+.panel li { margin:5px 0; }
+code { font:12.5px/1.5 var(--mono); background:rgba(116,217,210,.08); border:1px solid rgba(116,217,210,.16); border-radius:5px; padding:2px 5px; color:#c6f2ee; word-break:break-word; }
+pre { background:#02070b; border:1px solid var(--line); border-radius:12px; padding:18px; overflow:auto; margin:14px 0; }
+pre code { background:none; border:0; padding:0; color:#cfe8e5; font-size:12px; line-height:1.65; }
+.steps { counter-reset:step; list-style:none; margin:0; padding:0; }
+.steps li { counter-increment:step; position:relative; padding:0 0 18px 46px; border-left:1px solid var(--line); margin-left:14px; }
+.steps li:last-child { border-left-color:transparent; padding-bottom:0; }
+.steps li::before { content:counter(step); position:absolute; left:-14px; top:-2px; width:28px; height:28px; border-radius:50%; background:#0b1b25; border:1px solid var(--line); color:var(--gold); font:12px/26px var(--mono); text-align:center; }
+.steps h3 { font-size:20px; margin-bottom:4px; }
+.steps p { margin:0 0 6px; color:#cbd5d8; font-size:15.5px; }
+.note { border:1px solid rgba(233,193,120,.32); border-radius:14px; padding:18px 20px; background:rgba(20,17,9,.42); color:#e9e2d3; font-size:15.5px; }
+.note strong { color:var(--gold); }
+footer { border-top:1px solid var(--line); padding:28px 0 46px; color:var(--faint); font:13px/1.7 var(--sans); }
+footer a { color:var(--muted); }
+.foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:18px; }
+@media (max-width:900px) { .verdict, .two { grid-template-columns:1fr; } nav.top { display:none; } .reg { display:block; overflow-x:auto; } }
+@media (max-width:640px) { body { font-size:16px; } .wrap { padding:0 16px; } .cover { padding-top:44px; } .cover .sub { font-size:21px; } }
+@media print { body { background:#fff; color:#111; } header.top, footer, .cover .actions { display:none; } a { color:#111; text-decoration:underline; } .vbox, .panel, .reg, .note { background:#fff; border-color:#bbb; } .lede, .panel p, .panel ul, .reg td, .vbox p { color:#222; } .kicker, .reg th { color:#6b4d12; } code, pre { background:#f4f4f4; color:#111; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="accreditation.html"><img src="assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>VERIFICATION REGISTER</small></span></a>
+    <nav class="top" aria-label="Primary">
+      <a href="papers.html">Papers</a>
+      <a href="accreditation.html">Verification register</a>
+      <a href="aegis.html">Proof Theatre</a>
+      <a href="AEGIS_CLAIMS.md">Claim ledger</a>
+      <a href="https://github.com/Yousofalali/qat">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <section class="cover">
+    <p class="kicker">QAT AEGIS · VERIFICATION &amp; ACCREDITATION REGISTER · AQABA, JORDAN</p>
+    <h1>What is verified.<br />What is not.</h1>
+    <p class="sub">A badge is only worth the artifact behind it.</p>
+    <p class="meta">Last verified <span id="verified-date">27 December 2026</span> · commit <code>f7cfec0</code> · Yousof Almalkawi · STEADYWRK<br />Every row below maps to a runnable check, a signed artifact, or an explicit statement that the credential is not held.</p>
+    <div class="badges">
+      <a href="https://github.com/Yousofalali/qat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Yousofalali/qat/actions/workflows/ci.yml/badge.svg?branch=main" /></a> <!-- claims:ignore -->
+      <a href="https://github.com/Yousofalali/qat/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="AEGIS_CLAIMS.md"><img alt="Aegis tests: 48 passing" src="https://img.shields.io/badge/Aegis%20tests-48%20passing-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="AEGIS_CLAIMS.md"><img alt="Browser Lens: 40 checks" src="https://img.shields.io/badge/browser%20Lens-40%20checks-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="RELEASE_EVIDENCE.md"><img alt="Evidence bundle: 7 signed checks, 6 claims" src="https://img.shields.io/badge/evidence-7%20signed%20checks%20%C2%B7%206%20claims-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="RELEASE_EVIDENCE.md"><img alt="Windows sandbox tests: 17 passing" src="https://img.shields.io/badge/windows%20sandbox-17%20passing-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="VERIFY_RECEIPT.md"><img alt="Receipt verifier: 22 tests" src="https://img.shields.io/badge/receipt%20verifier-22%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="RELEASE_EVIDENCE.md"><img alt="Evidence engine: 56 tests" src="https://img.shields.io/badge/evidence%20engine-56%20tests-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="papers.html"><img alt="Papers: 8 with HTML and PDF" src="https://img.shields.io/badge/papers-8%20%C2%B7%20HTML%20%2B%20PDF-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="AUTH_BINDING.md"><img alt="Authorization binding: optional preview" src="https://img.shields.io/badge/auth%20binding-optional%20preview-e9c178?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="https://github.com/Yousofalali/qat/pull/83"><img alt="PR #83 merged to main" src="https://img.shields.io/badge/PR%20%2383-merged%20to%20main-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="aegis-attack-range.html"><img alt="Attack range: 25 tamper attempts rejected (self-run)" src="https://img.shields.io/badge/attack%20range-25%20rejected%20%C2%B7%20self--run-2ea44f?style=flat-square" /></a> <!-- claims:ignore -->
+      <a href="https://doi.org/10.5281/zenodo.25463794"><img alt="DOI: 10.5281/zenodo.25463794" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25463794.svg" /></a> <!-- claims:ignore -->
+      <a href="https://github.com/Yousofalali/qat/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Yousofalali/qat?include_prereleases&amp;style=flat-square" /></a> <!-- claims:ignore -->
+      <img alt="Status: research preview" src="https://img.shields.io/badge/status-research%20preview-e9c178?style=flat-square" /> <!-- claims:ignore -->
+      <img alt="External audit: not performed" src="https://img.shields.io/badge/external%20audit-not%20performed-d9534f?style=flat-square" /> <!-- claims:ignore -->
+      <img alt="Peer review: none" src="https://img.shields.io/badge/peer%20review-none-d9534f?style=flat-square" /> <!-- claims:ignore -->
+      <img alt="Evidence level: L1" src="https://img.shields.io/badge/evidence%20level-L1%20%C2%B7%20single--host-8b949e?style=flat-square" /> <!-- claims:ignore -->
+    </div>
+    <div class="actions">
+      <a class="cta gold" href="RELEASE_EVIDENCE.md">Signed evidence bundle ↗</a>
+      <a class="cta" href="#verify">Verify it yourself ↓</a>
+      <a class="cta" href="papers.html">Papers ↗</a>
+      <a class="cta" href="https://github.com/Yousofalali/qat/issues">Report a failure ↗</a>
+    </div>
+  </section>
+
+  <main>
+    <section>
+      <h2>The short version</h2>
+      <p class="lede">QAT is a real, open, verifiable evidence system for a narrow class of mediated actions. It has a signed evidence bundle, a browser verifier, an adversarial tamper range, a published claim ledger, and a real Zenodo DOI for the software. It has <strong>no external security audit, no certification, no peer-reviewed publication, no standards adoption and no independent reproduction</strong>. Those are different things, and this page keeps them separate.</p>
+      <div class="verdict">
+        <div class="vbox yes">
+          <div class="lab">Verified by runnable checks</div>
+          <div class="val">Code &amp; evidence</div>
+          <p>Aegis tests, browser Lens, drop-any-receipt verifier, attack range, signed evidence bundle, claims gate and CI all run from source.</p>
+        </div>
+        <div class="vbox no">
+          <div class="lab">External accreditation</div>
+          <div class="val">None held</div>
+          <p>No audit, ISO/SOC 2/FedRAMP certification, SLSA attestation, peer review or standards adoption.</p>
+        </div>
+        <div class="vbox">
+          <div class="lab">Evidence level today</div>
+          <div class="val">L1 · single host</div>
+          <p>Author-run measurements with signed receipts and raw output. L2 requires independent reproduction; L3–L4 require external review and audit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="register">
+      <h2>The register</h2>
+      <table class="reg">
+        <thead><tr><th>Area</th><th>Status</th><th>What backs it / what is missing</th></tr></thead>
+        <tbody>
+          <tr><td>Aegis core tests</td><td><span class="state ok">Verified</span></td><td>48 tests pass on Windows: 22 unit, 15 integration, 11 composition, via <code>cargo test -p qat-aegis --locked</code>. Raw evidence: <a href="release-evidence/aegis-preview/receipts/aegis.tests.json">evidence receipt</a>; claim: [QATREL-2026-12-26-001].</td></tr>
+          <tr><td>Authorization binding (optional preview)</td><td><span class="state ok">Verified preview</span></td><td>Hash-only <code>qat-aegis.authorization-binding/1</code> on an Aegis receipt; signed into the receipt id, transaction node and Sijill proof. Unbound bundles verify with 14 checks; bound with 15. Strict verification checks an expected kind and digest. Not token validation, DPoP, expiry, issuer pinning or the full proposed profile.</td></tr>
+          <tr><td>Strict bound-bundle verification</td><td><span class="state ok">Verified</span></td><td>The signed evidence bundle runs <code>qat aegis verify --require-auth-binding --expect-auth-kind wag-token --expect-auth-digest …</code> against <a href="wasm/sample-bound.aegis.json">docs/wasm/sample-bound.aegis.json</a> and records 15 passed checks, 0 failed, 0 issues. Claim: [QATREL-2026-12-26-005].</td></tr>
+          <tr><td>Windows sandbox confinement and memory ceiling</td><td><span class="state ok">Verified</span></td><td><code>cargo test -p qat-sandbox --locked</code> runs 17 tests on Windows, including AppContainer confinement and the kernel-enforced Job Object memory-ceiling test: a control allocation succeeds under the configured limit and an over-limit allocation does not. Windows only; memory only; self-test, not an audit or an OS escape test. Raw evidence: <a href="release-evidence/aegis-preview/receipts/sandbox.tests.json">evidence receipt</a>; claim: [QATREL-2026-12-26-006]. See <a href="SANDBOX.md">SANDBOX.md</a>.</td></tr>
+          <tr><td>Browser Lens</td><td><span class="state ok">Verified</span></td><td>40 checks pass, including 12 headless Chromium checks, WASM Sijill verification, WebCrypto recomputation and Rust/JS differential checks. Bound receipts add a visible authorization card and fail on digest tampering.</td></tr>
+          <tr><td>Drop-any-receipt verifier</td><td><span class="state ok">Verified</span></td><td><a href="verify-receipt.html">verify-receipt.html</a> verifies signed <code>.qat-proof</code> bundles and <code>qat.redacted-proof/1</code> project openings in the browser; 22 tests pass. Live on canonical Pages.</td></tr>
+          <tr><td>Adversarial attack range</td><td><span class="state ok">Verified self-run</span></td><td>25 evidence-tamper, forgery and replay attempts rejected by the real verifier; valid control accepted; all 14 verifier checks exercised. This is a self-measurement, not an audit or a sandbox-escape claim. <a href="aegis-attack-range.html">Attack range</a>.</td></tr>
+          <tr><td>Signed evidence bundle</td><td><span class="state ok">Verified locally</span></td><td>7 checks and 6 claims in a self-contained Ed25519-signed Release Evidence Bundle; manifest SHA-256 <code>e16f548a803cb8e97dfdd28be04ce90a6ed5a21fff2e70dd55ad4f36c677311c</code>; ledger key <code>ed25519-beb2eae4d5a531ce</code>; receipts re-verified by the local verifier. <a href="RELEASE_EVIDENCE.md">Read the manifest details</a>.</td></tr>
+          <tr><td>Software archive (DOI)</td><td><span class="state ok">Published</span></td><td>Zenodo record <a href="https://doi.org/10.5281/zenodo.25463794">10.5281/zenodo.25463794</a> archives QAT v2.4.0 (concept DOI 10.5281/zenodo.25463793). The DOI is for the software, not for any paper.</td></tr>
+          <tr><td>Papers</td><td><span class="state part">Published here</span></td><td>Five papers and reports are published in <a href="papers.html">the QAT papers library</a> as HTML, PDF, Markdown and BibTeX. No paper DOI, arXiv ID or peer review is claimed.</td></tr>
+          <tr><td>Independent reproduction (L2)</td><td><span class="state no">Not yet</span></td><td>Every measurement here is first-party. The verifier source, raw evidence, build instructions and sample bundles are public so an independent party can reproduce or falsify them; none has done so yet.</td></tr>
+          <tr><td>External security audit</td><td><span class="state no">Not performed</span></td><td>An internal adversarial red-team review exists (<a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam.md">report</a>, <a href="https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md">remediation</a>). It is not an external audit or certification.</td></tr>
+          <tr><td>Formal verification</td><td><span class="state no">Not performed</span></td><td>No machine-checked proof of the policy engine, wire format or commit path. Tests and differential checks are the evidence.</td></tr>
+          <tr><td>Peer-reviewed publication</td><td><span class="state no">None</span></td><td>Working papers and drafts only; no journal or conference acceptance, no arXiv submission, no paper DOI.</td></tr>
+          <tr><td>Standards status</td><td><span class="state part">Internet-Draft</span></td><td><code>draft-almalkawi-qat-sijill-00</code> is an individual Internet-Draft, on the <a href="https://datatracker.ietf.org/doc/draft-almalkawi-qat-sijill/">IETF Datatracker</a> since 20 December 2026. It has not been adopted by a working group, it has no IETF consensus, and it is not a standard. Version 01 is a working revision in the repository.</td></tr>
+          <tr><td>Certifications (ISO 27001, SOC 2, FedRAMP)</td><td><span class="state no">Not held</span></td><td>QAT is an open-source research preview. No certification, audit report or compliance attestation exists.</td></tr>
+          <tr><td>Supply-chain attestations (SLSA, Sigstore, GitHub attestations)</td><td><span class="state no">Not held</span></td><td>The evidence bundle uses its own Ed25519 ledger key. No SLSA build level, Sigstore/Rekor entry, GitHub artifact attestation or transparency-log anchor is claimed.</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="color:var(--muted);font:13px/1.6 var(--sans);margin-top:12px">Aegis claims are maintained in <a href="AEGIS_CLAIMS.md">AEGIS_CLAIMS.md</a>; core claims in <a href="CLAIMS.md">CLAIMS.md</a>. The machine-readable evidence bundle is <a href="release-evidence/aegis-preview/">docs/release-evidence/aegis-preview/</a>.</p>
+    </section>
+
+    <section id="verify">
+      <h2>Verify it yourself</h2>
+      <p class="lede">No account, no cloud, no trust in this page. Clone the repository, build the debug binary once, then run these.</p>
+      <ol class="steps">
+        <li>
+          <h3>Run the Aegis suite</h3>
+          <p>Expect 48 passing tests in three suites.</p>
+<pre><code>cargo test -p qat-aegis --locked</code></pre>
+        </li>
+        <li>
+          <h3>Verify a bundle offline</h3>
+          <p>Unbound bundle (14 checks) and the optional bound sample (15 checks, strict expected digest).</p>
+<pre><code>target/debug/qat.exe aegis verify --json examples/aegis-demo/allowed.aegis.json
+target/debug/qat.exe aegis verify --json --require-auth-binding \
+  --expect-auth-kind wag-token \
+  --expect-auth-digest f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c \
+  docs/wasm/sample-bound.aegis.json</code></pre>
+          <p>Tap the digest in the strict example to change it: receipt-id and the transaction node fail. The browser Lens does the same recomputation in WebCrypto.</p>
+        </li>
+        <li>
+          <h3>Verify the signed evidence bundle</h3>
+          <p>Checks the Ed25519 signatures, the manifest and the claims. The bundle was sealed for v2.7.0; at that tag, add <code>--check-source</code> to compare the source tree as well.</p>
+<pre><code>node tools/evidence/bin/evidence.mjs verify docs/release-evidence/aegis-preview --json</code></pre>
+        </li>
+        <li>
+          <h3>Run the adversarial range</h3>
+          <p>Re-run the real verifier against every tamper case and the valid control.</p>
+<pre><code>python labs/aegis-attack-range/run_attack_range.py</code></pre>
+        </li>
+        <li>
+          <h3>Run the browser and claims gates</h3>
+          <p>Lens checks, including the headless browser phase, and the numeric-claim scanner.</p>
+<pre><code>node tests/aegis_browser.mjs
+cd python &amp;&amp; python -m qat_bench claims check</code></pre>
+        </li>
+        <li>
+          <h3>Pin the identity when it matters</h3>
+          <p>Without a key pin, verification is <strong>self-consistent</strong>: the embedded key signed the bundle. That proves integrity since signing, not who signed. Pass <code>--public-key</code> with a key obtained out of band to pin the ledger identity.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Evidence ladder</h2>
+      <p class="lede">QAT uses a five-level ladder so a measured result is never mistaken for an audit. Today's maximum is L1; every L1 claim cites a host, a command and raw output.</p>
+      <table class="reg">
+        <thead><tr><th>Level</th><th>Requirement</th><th>QAT status</th></tr></thead>
+        <tbody>
+          <tr><td>L0</td><td>Observation or hashed artifact only.</td><td><span class="state ok">Used for scope notes</span></td></tr>
+          <tr><td>L1</td><td>Measured on one recorded host/runner; signed receipt with raw evidence; re-derivable assertions.</td><td><span class="state ok">Current maximum</span></td></tr>
+          <tr><td>L2</td><td>L1 plus independent reproduction on a second host, or a pre-registered baseline for comparative claims.</td><td><span class="state no">Not achieved</span></td></tr>
+          <tr><td>L3</td><td>Kernel/model-checked property for a named scope, or independent reproduction plus human review.</td><td><span class="state no">Not achieved</span></td></tr>
+          <tr><td>L4</td><td>L3 plus external attestation/transparency log and independent verification or audit.</td><td><span class="state no">Not achieved</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>What would count as accreditation</h2>
+      <div class="two">
+        <div class="panel">
+          <h3>Steps that are real</h3>
+          <ul>
+            <li>An independent team reproduces the suites, evidence bundle and attack range on a second host (L2).</li>
+            <li>An external security firm audits the Aegis kernel, confinement backends and commit path.</li>
+            <li>A paper clears peer review; the current working papers are not submitted.</li>
+            <li>A standards body adopts a wire format. Today <code>draft-almalkawi-qat-sijill-00</code> is an individual Internet-Draft, which is a working document.</li>
+            <li>A recognized badge programme verifies the repository and the claim is linked to its public result.</li>
+            <li>A supply-chain attestation is issued by a real build platform (SLSA provenance, Sigstore, or GitHub artifact attestations) rather than a local key.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>What is not on this page</h3>
+          <p>No “accredited”, “certified”, “audited”, “best”, “world-class”, “production-ready” or “trusted by” claim. No invented endorsement, benchmark, DOI or badge.</p> <!-- claims:ignore -->
+          <p>If a badge on this page ever stops being true, it is a bug. Open an issue with the evidence and it will be corrected or removed.</p>
+          <p><a href="https://github.com/Yousofalali/qat/issues">github.com/Yousofalali/qat/issues ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Evidence trail</h2>
+      <div class="panel">
+        <p><strong>Claim</strong> → <a href="AEGIS_CLAIMS.md">AEGIS_CLAIMS.md</a> / <a href="CLAIMS.md">CLAIMS.md</a> → <strong>command</strong> in the evidence manifest → <strong>raw output</strong> in a signed Verification Receipt → <strong>signed bundle</strong> in <a href="release-evidence/aegis-preview/">docs/release-evidence/aegis-preview/</a> → <strong>manifest</strong> <code>e16f548a803cb8e97dfdd28be04ce90a6ed5a21fff2e70dd55ad4f36c677311c</code> → <strong>software DOI</strong> <a href="https://doi.org/10.5281/zenodo.25463794">10.5281/zenodo.25463794</a> (v2.4.0) → <strong>papers</strong> in <a href="papers.html">docs/papers.html</a>.</p>
+        <p class="small" style="color:var(--muted);font:13px/1.6 var(--sans)">Build date of the evidence bundle: 2026-12-27T06:49:05.400Z (UTC). The source-tree hash in the signed bundle covers the evidence-relevant files listed in <code>verify/checks/aegis-preview.json</code>; pages in <code>docs/</code> are not part of that source tree.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap foot">
+    <div>QAT · قَطّ — Intent is a claim. Effect is evidence.<br />Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="papers.html">Papers</a> · <a href="accreditation.html">Verification register</a> · <a href="AEGIS_CLAIMS.md">Claims</a> · <a href="RELEASE_EVIDENCE.md">Evidence</a> · <a href="status.json">status.json</a> · <a href="feed.xml">Updates</a> · <a href="https://github.com/Yousofalali/qat">GitHub</a> · <a href="https://steadywrk.app/yousof">Contact</a></div>
+  </div>
+</footer>
+</body>
+</html>

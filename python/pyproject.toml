@@ -1,0 +1,26 @@
+[project]
+name = "qat-bench"
+version = "1.0.0"
+description = "QAT Bench contract tests and reproducible measurement harness"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yousof Al-Ali Al-Malkawi" }]
+keywords = ["qat", "qat-bench", "agent-flight-recorder", "agent-security"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://qat.steadywrk.app"
+Repository = "https://github.com/Yousofalali/qat"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: tests that build or launch additional processes",
+]
+
+[tool.uv]
+package = false

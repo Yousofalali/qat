@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hugging Face mirror portal for the QAT War Room — the open Agent Flight Recorder.">
+  <title>QAT War Room — Hugging Face mirror</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b10;
+      --panel: #0d151e;
+      --panel-2: #111c27;
+      --line: #223244;
+      --text: #e8eef5;
+      --muted: #92a5b9;
+      --cyan: #62d2ff;
+      --green: #63e08c;
+      --amber: #ffd166;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 8% -8%, #14304a 0, transparent 62%),
+        radial-gradient(760px 380px at 96% 0, #1b1530 0, transparent 58%),
+        var(--bg);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px 20px;
+      flex-wrap: wrap;
+      padding: 14px 22px 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .brand .ar { color: var(--cyan); font-size: 17px; letter-spacing: 0; }
+    .brand strong { color: var(--cyan); }
+    .brand .dim { color: var(--muted); }
+    nav[aria-label="Live QAT pages"] {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(13, 21, 30, .78);
+    }
+    .tab {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: 700 11px/1 var(--mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      padding: 9px 13px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.is-active { background: var(--cyan); color: #041018; }
+    .tab:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .links { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; }
+    .links a { color: var(--muted); font-family: var(--mono); font-size: 11px; text-decoration: none; }
+    .links a:hover { color: var(--green); }
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+      margin: 0 22px 12px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(13, 21, 30, .7);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .notice strong { color: var(--text); }
+    .notice .pill {
+      color: #04160b;
+      background: var(--green);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font: 800 10px/1.2 var(--mono);
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .notice a { margin-left: auto; color: var(--cyan); font-family: var(--mono); font-size: 11px; }
+    main { min-height: 62vh; padding: 0 22px; }
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 62vh;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .34);
+    }
+    footer {
+      display: flex;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      padding: 11px 22px 14px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .03em;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--cyan); }
+    @media (max-width: 760px) {
+      header { padding: 12px 14px 8px; gap: 10px; }
+      .links { margin-left: 0; }
+      .notice { margin: 0 14px 10px; }
+      main { padding: 0 14px; }
+      #stage { min-height: 72vh; border-radius: 10px; }
+      footer { padding: 10px 14px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://github.com/Yousofalali/qat" rel="noopener">
+      <span class="ar" lang="ar">قَطّ</span><strong>QAT</strong><span class="dim">/ War Room / HF mirror</span>
+    </a>
+    <nav aria-label="Live QAT pages" role="tablist">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true"
+        data-src="https://yousofalali.github.io/qat/">War room</button>
+      <button class="tab" type="button" role="tab" aria-selected="false"
+        data-src="https://yousofalali.github.io/qat/verify.html">Verify</button>
+      <button class="tab" type="button" role="tab" aria-selected="false"
+        data-src="https://yousofalali.github.io/qat/arena.html">Arena</button>
+    </nav>
+    <div class="links">
+      <a href="https://github.com/Yousofalali/qat" rel="noopener">GitHub ↗</a>
+      <a href="https://steadywrk.app/yousof" rel="noopener">/yousof ↗</a>
+    </div>
+  </header>
+
+  <div class="notice">
+    <span class="pill">HUGGING FACE MIRROR</span>
+    <span><strong>QAT War Room</strong> is rendered live from GitHub Pages. The repository is the source of truth.</span>
+    <a id="open-live" href="https://yousofalali.github.io/qat/" target="_blank" rel="noopener">Open on GitHub Pages ↗</a>
+  </div>
+
+  <main>
+    <iframe id="stage" title="QAT War Room live page" src="https://yousofalali.github.io/qat/"
+      loading="eager" referrerpolicy="no-referrer"></iframe>
+    <noscript>
+      <p style="color: var(--muted); font-size: 13px;">
+        JavaScript is off; use these direct links:
+        <a href="https://yousofalali.github.io/qat/" style="color: var(--cyan);">War room</a> ·
+        <a href="https://yousofalali.github.io/qat/verify.html" style="color: var(--cyan);">Verify</a> ·
+        <a href="https://yousofalali.github.io/qat/arena.html" style="color: var(--cyan);">Arena</a>.
+      </p>
+    </noscript>
+  </main>
+
+  <footer>
+    <span>QAT — the open Agent Flight Recorder · Apache-2.0</span>
+    <span>Local-first · offline-verifiable · <a href="https://github.com/Yousofalali/qat" rel="noopener">source</a></span>
+  </footer>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const stage = document.getElementById("stage");
+    const live = document.getElementById("open-live");
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        stage.src = tab.dataset.src;
+        live.href = tab.dataset.src;
+        for (const other of tabs) {
+          const active = other === tab;
+          other.classList.toggle("is-active", active);
+          other.setAttribute("aria-selected", String(active));
+        }
+      });
+    }
+  </script>
+</body>
+</html>

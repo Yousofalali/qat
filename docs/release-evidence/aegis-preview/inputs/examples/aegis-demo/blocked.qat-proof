@@ -1,0 +1,980 @@
+{
+  "format": "qat-sijill/1",
+  "issued_at_us": 1798332605289192,
+  "ledger_public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373",
+  "snapshot": {
+    "as_of_us": 1798332605287691,
+    "head": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+    "records": [
+      {
+        "record_type": "node",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "node": {
+          "id": "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+          "kind": "patch",
+          "label": "aegis effect create docs/new.md",
+          "attributes": {
+            "effect": {
+              "after": {
+                "blake3": "52e3d19f903a1f355a7762cb5d1b3984a716fac61dc3d8657ebc041b25816a76",
+                "bytes": 21,
+                "sha256": "d43de0df3d0f847fe71a64ecf97195353652007f204462c5303bbab243279c0b"
+              },
+              "allowed": true,
+              "before": null,
+              "bytes_changed": 21,
+              "kind": "created",
+              "path": "docs/new.md",
+              "preview_after": "# New evidence note\r\n",
+              "reasons": []
+            },
+            "index": 0,
+            "schema": "qat-aegis.effect/1",
+            "tx_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 1,
+          "created_at_us": 1798332605151521,
+          "blake3": "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+          "sha256": "7cc85b0a9b4ba4d040fe698e494e1bbcd71a09ce537806d5ad35fc626ef605cf",
+          "signature": "66075db128be082e13adbb587c72a820f748ae367a1e877da846488559e235047a5ae21aed3de2f7813fff5c685d1fcfedbe218657b836d63f8eb75aafc6aa06",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+        "node": {
+          "id": "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f",
+          "kind": "patch",
+          "label": "aegis effect modify src/lib.rs",
+          "attributes": {
+            "effect": {
+              "after": {
+                "blake3": "17d5bbef771d7a4ed71e26c9fabf020020a3154a51b8b12020dd663f0a6ac262",
+                "bytes": 57,
+                "sha256": "8e5533f25c1c8350fcb10295f749b85c6a5e8e7808fd45a2ad64d710a4449621"
+              },
+              "allowed": true,
+              "before": {
+                "blake3": "68e95d2faa1239316a100f01db61a37940f78aa62ac5c615c6b8f481b76c05d5",
+                "bytes": 30,
+                "sha256": "039fbcec96985c10017e474fb7369cd56387158fdb896cb3f597f311b9cb3bd7"
+              },
+              "bytes_changed": 57,
+              "kind": "modified",
+              "path": "src/lib.rs",
+              "preview_after": "pub fn answer() -> u32 { 41 }\n// aegis-effect: allowed \r\n",
+              "preview_before": "pub fn answer() -> u32 { 41 }\n",
+              "reasons": []
+            },
+            "index": 1,
+            "schema": "qat-aegis.effect/1",
+            "tx_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 2,
+          "created_at_us": 1798332605152520,
+          "blake3": "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f",
+          "sha256": "b529774c7137e32689b633ea46271955a03dd3b38ae2b1bc311f53188543dcca",
+          "signature": "8ad36f2475505692aca33abc316a6cdee21575439d37eb00c7b5bf647655ea95bb289f72ebc90b84143be4b3df715b1a6a90f14d879f4d60c6e784dc67f32409",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f",
+        "node": {
+          "id": "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537",
+          "kind": "skill_artifact",
+          "label": "aegis transaction 588d0083fc89 · 2 effect(s) · ALLOW",
+          "attributes": {
+            "effect_node_ids": [
+              "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+              "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f"
+            ],
+            "receipt": {
+              "actor": "qat-demo",
+              "after_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+              "before_root": "aba270072bc11cd35d4bdbec2393b48663cd42e396be19167290d4ecd2788690",
+              "commit": {
+                "files_deleted": 0,
+                "files_written": 2,
+                "post_matches_after": true,
+                "post_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+                "requested": true,
+                "status": "committed"
+              },
+              "confinement": {
+                "backend": "windows-appcontainer-job",
+                "denial_reporting": false,
+                "enforced": true,
+                "notes": [
+                  "AppContainer with no capabilities: no network access (loopback included), no access to user files outside the workspace and ALL APPLICATION PACKAGES locations",
+                  "job object: KILL_ON_JOB_CLOSE, ACTIVE_PROCESS=1 (the server cannot start another process)",
+                  "denial reporting from the Windows audit log is not implemented; denials are enforced but not recorded per operation",
+                  "UDP sockets are denied; Landlock does not filter UDP, so the sandbox refuses AF_INET and AF_INET6 datagram sockets",
+                  "other processes' /proc entries are not granted; the child may read host fact files under /proc and its own /proc/<pid>",
+                  "QAT home \\\\?\\C:\\Users\\khaled\\.qat is not readable by the confined child, and QAT_HOME is removed from its environment"
+                ],
+                "policy_id": "f5b1079085ffd1017d687bda296223c00348e6daa129c38c27095bb7fa96ab06"
+              },
+              "created_at_us": 1798332605004899,
+              "decision": {
+                "outcome": "allow",
+                "reasons": []
+              },
+              "effect_root": "7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b",
+              "effects": [
+                {
+                  "after": {
+                    "blake3": "52e3d19f903a1f355a7762cb5d1b3984a716fac61dc3d8657ebc041b25816a76",
+                    "bytes": 21,
+                    "sha256": "d43de0df3d0f847fe71a64ecf97195353652007f204462c5303bbab243279c0b"
+                  },
+                  "allowed": true,
+                  "before": null,
+                  "bytes_changed": 21,
+                  "kind": "created",
+                  "path": "docs/new.md",
+                  "preview_after": "# New evidence note\r\n",
+                  "reasons": []
+                },
+                {
+                  "after": {
+                    "blake3": "17d5bbef771d7a4ed71e26c9fabf020020a3154a51b8b12020dd663f0a6ac262",
+                    "bytes": 57,
+                    "sha256": "8e5533f25c1c8350fcb10295f749b85c6a5e8e7808fd45a2ad64d710a4449621"
+                  },
+                  "allowed": true,
+                  "before": {
+                    "blake3": "68e95d2faa1239316a100f01db61a37940f78aa62ac5c615c6b8f481b76c05d5",
+                    "bytes": 30,
+                    "sha256": "039fbcec96985c10017e474fb7369cd56387158fdb896cb3f597f311b9cb3bd7"
+                  },
+                  "bytes_changed": 57,
+                  "kind": "modified",
+                  "path": "src/lib.rs",
+                  "preview_after": "pub fn answer() -> u32 { 41 }\n// aegis-effect: allowed \r\n",
+                  "preview_before": "pub fn answer() -> u32 { 41 }\n",
+                  "reasons": []
+                }
+              ],
+              "execution": {
+                "duration_ms": 40,
+                "exit_code": 0,
+                "sandbox_denials": [],
+                "stderr_bytes": 0,
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_bytes": 0,
+                "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "timed_out": false
+              },
+              "id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+              "operation": {
+                "argv_count": 3,
+                "argv_sha256": "e332600a83fe3a2e3e57845fbe9ea038f73ef381a5d74e8f734f5aec5a0a9545",
+                "program": "cmd.exe"
+              },
+              "policy": {
+                "allow_delete": false,
+                "allow_process_create": false,
+                "allow_write": [
+                  "src/**",
+                  "docs/**",
+                  "tests/**",
+                  "README.md"
+                ],
+                "capture_previews": true,
+                "commit_only_on_success": true,
+                "copy_excludes": [
+                  "**/.git/**",
+                  "**/target/**",
+                  "**/node_modules/**",
+                  "**/.qat/**",
+                  "**/.aegis/**",
+                  "**/.env",
+                  "**/.env.*",
+                  "**/.ssh/**",
+                  "**/id_rsa*",
+                  "**/id_ed25519*",
+                  "**/*.pem",
+                  "**/*.key",
+                  "**/secrets/**",
+                  "**/credentials*"
+                ],
+                "deny_write": [
+                  "**/.env",
+                  "**/.env.*",
+                  "**/.git/**",
+                  "**/.ssh/**",
+                  "**/id_rsa*",
+                  "**/id_ed25519*",
+                  "**/*.pem",
+                  "**/*.key",
+                  "**/.qat/**",
+                  "**/.aegis/**",
+                  "**/secrets/**",
+                  "**/credentials*"
+                ],
+                "id": "qat-aegis/default",
+                "max_bytes_changed": 2097152,
+                "max_files_changed": 64,
+                "max_workspace_bytes": 67108864,
+                "max_workspace_files": 2000,
+                "preview_bytes": 1024,
+                "schema": "qat-aegis.policy/1"
+              },
+              "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+              "schema": "qat-aegis.receipt/1",
+              "workspace": {
+                "label": "workspace",
+                "path_sha256": "3b89cb8fedde89d07e027b307530b89e3ab287887f749f752ee22d78b2ad9fe7"
+              }
+            },
+            "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+            "schema": "qat-aegis.transaction/1"
+          },
+          "evidence": "observed",
+          "parents": [
+            "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+            "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f"
+          ],
+          "sequence": 3,
+          "created_at_us": 1798332605153600,
+          "blake3": "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537",
+          "sha256": "6b78fc03b4dbc2027a658014b681d37c0f81858ee22e7aae7e13a7b8ce94c3cd",
+          "signature": "988fb442d7ed5a98d4d7cb861ad6b71252fc7339e7ab87417e0df27afb07727d1736ab5babac2d08f4b0a5d4219144f7e18e4ac99486431935ccd0df2246b90d",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537",
+        "node": {
+          "id": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+          "kind": "skill_artifact",
+          "label": "aegis decision ALLOW · committed",
+          "attributes": {
+            "commit_status": "committed",
+            "outcome": "allow",
+            "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+            "reasons": [],
+            "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+            "schema": "qat-aegis.decision/1"
+          },
+          "evidence": "observed",
+          "parents": [
+            "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537"
+          ],
+          "sequence": 4,
+          "created_at_us": 1798332605154661,
+          "blake3": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+          "sha256": "2b182bc9d0e42d1bb0a99af4b5b01aac7d99b948c24b65cd6c64bae2f8450c90",
+          "signature": "94379ad624f29c577a77887a92a582c3e7d29061cd7e2a8d917075f5716a194fe4a552b2db16701bb2df6f41348ef5f7f589eb8643e5b06814743a8d99ea470b",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "node": {
+          "id": "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2",
+          "kind": "patch",
+          "label": "aegis effect modify Cargo.toml",
+          "attributes": {
+            "effect": {
+              "after": {
+                "blake3": "037bd0c037592d319a2381452a9ea5014bc31f94cd73a0b126eec14df8903776",
+                "bytes": 58,
+                "sha256": "2ddeb0f2ed9eb97c3276f4d016e1c270588879e7fb2e430550fee720227efa19"
+              },
+              "allowed": false,
+              "before": {
+                "blake3": "ef32005d09bc6e81bb2a9eddf9cc132e3fafab16d2425da4e0009e1fa973aba0",
+                "bytes": 48,
+                "sha256": "5dab980f02dcefd21b3b2e807020bd376be40c6f9c13bfe4127bbb7553908a27"
+              },
+              "bytes_changed": 58,
+              "kind": "modified",
+              "path": "Cargo.toml",
+              "preview_after": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\nblocked \r\n",
+              "preview_before": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\n",
+              "reasons": [
+                "write_not_allowed"
+              ]
+            },
+            "index": 0,
+            "schema": "qat-aegis.effect/1",
+            "tx_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8"
+          },
+          "evidence": "observed",
+          "parents": [],
+          "sequence": 5,
+          "created_at_us": 1798332605283159,
+          "blake3": "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2",
+          "sha256": "f9980dfb32bbf50eaf764454d6cc17f94c01cfde020ddf24b5173b92e1dcfe43",
+          "signature": "9f9a9aedd3cfe2e5b3e97e1e7c84b39e354d13ca52fb117b3e1d751cf0876da78f80cffaf5ca8932962577f7a7986f06d002d5a93d6c0f28427d5bd3059f7a0f",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2",
+        "node": {
+          "id": "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9",
+          "kind": "skill_artifact",
+          "label": "aegis transaction c5f31c5e2b8c · 1 effect(s) · BLOCK",
+          "attributes": {
+            "effect_node_ids": [
+              "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2"
+            ],
+            "receipt": {
+              "actor": "qat-demo",
+              "after_root": "c9d2b7220ccb71aa65a5c087f500a26c42713aa624cb7d011418f814b4613186",
+              "before_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+              "commit": {
+                "files_deleted": 0,
+                "files_written": 0,
+                "requested": true,
+                "status": "rolled_back"
+              },
+              "confinement": {
+                "backend": "windows-appcontainer-job",
+                "denial_reporting": false,
+                "enforced": true,
+                "notes": [
+                  "AppContainer with no capabilities: no network access (loopback included), no access to user files outside the workspace and ALL APPLICATION PACKAGES locations",
+                  "job object: KILL_ON_JOB_CLOSE, ACTIVE_PROCESS=1 (the server cannot start another process)",
+                  "denial reporting from the Windows audit log is not implemented; denials are enforced but not recorded per operation",
+                  "UDP sockets are denied; Landlock does not filter UDP, so the sandbox refuses AF_INET and AF_INET6 datagram sockets",
+                  "other processes' /proc entries are not granted; the child may read host fact files under /proc and its own /proc/<pid>",
+                  "QAT home \\\\?\\C:\\Users\\khaled\\.qat is not readable by the confined child, and QAT_HOME is removed from its environment"
+                ],
+                "policy_id": "f14a1fb899b36650ea448a15c0361dd62ea41ccb6710c74211d48b65cce363e3"
+              },
+              "created_at_us": 1798332605182142,
+              "decision": {
+                "outcome": "block",
+                "reasons": [
+                  "write_not_allowed"
+                ]
+              },
+              "effect_root": "45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1",
+              "effects": [
+                {
+                  "after": {
+                    "blake3": "037bd0c037592d319a2381452a9ea5014bc31f94cd73a0b126eec14df8903776",
+                    "bytes": 58,
+                    "sha256": "2ddeb0f2ed9eb97c3276f4d016e1c270588879e7fb2e430550fee720227efa19"
+                  },
+                  "allowed": false,
+                  "before": {
+                    "blake3": "ef32005d09bc6e81bb2a9eddf9cc132e3fafab16d2425da4e0009e1fa973aba0",
+                    "bytes": 48,
+                    "sha256": "5dab980f02dcefd21b3b2e807020bd376be40c6f9c13bfe4127bbb7553908a27"
+                  },
+                  "bytes_changed": 58,
+                  "kind": "modified",
+                  "path": "Cargo.toml",
+                  "preview_after": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\nblocked \r\n",
+                  "preview_before": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\n",
+                  "reasons": [
+                    "write_not_allowed"
+                  ]
+                }
+              ],
+              "execution": {
+                "duration_ms": 40,
+                "exit_code": 0,
+                "sandbox_denials": [],
+                "stderr_bytes": 0,
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_bytes": 0,
+                "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "timed_out": false
+              },
+              "id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+              "operation": {
+                "argv_count": 3,
+                "argv_sha256": "755e954d5a2489bacf7fb7618521a3c9a8ef2731d01ab66887d8a195c3cc2ebf",
+                "program": "cmd.exe"
+              },
+              "policy": {
+                "allow_delete": false,
+                "allow_process_create": false,
+                "allow_write": [
+                  "src/**",
+                  "docs/**",
+                  "tests/**",
+                  "README.md"
+                ],
+                "capture_previews": true,
+                "commit_only_on_success": true,
+                "copy_excludes": [
+                  "**/.git/**",
+                  "**/target/**",
+                  "**/node_modules/**",
+                  "**/.qat/**",
+                  "**/.aegis/**",
+                  "**/.env",
+                  "**/.env.*",
+                  "**/.ssh/**",
+                  "**/id_rsa*",
+                  "**/id_ed25519*",
+                  "**/*.pem",
+                  "**/*.key",
+                  "**/secrets/**",
+                  "**/credentials*"
+                ],
+                "deny_write": [
+                  "**/.env",
+                  "**/.env.*",
+                  "**/.git/**",
+                  "**/.ssh/**",
+                  "**/id_rsa*",
+                  "**/id_ed25519*",
+                  "**/*.pem",
+                  "**/*.key",
+                  "**/.qat/**",
+                  "**/.aegis/**",
+                  "**/secrets/**",
+                  "**/credentials*"
+                ],
+                "id": "qat-aegis/default",
+                "max_bytes_changed": 2097152,
+                "max_files_changed": 64,
+                "max_workspace_bytes": 67108864,
+                "max_workspace_files": 2000,
+                "preview_bytes": 1024,
+                "schema": "qat-aegis.policy/1"
+              },
+              "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+              "schema": "qat-aegis.receipt/1",
+              "workspace": {
+                "label": "workspace",
+                "path_sha256": "3b89cb8fedde89d07e027b307530b89e3ab287887f749f752ee22d78b2ad9fe7"
+              }
+            },
+            "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+            "schema": "qat-aegis.transaction/1"
+          },
+          "evidence": "observed",
+          "parents": [
+            "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2"
+          ],
+          "sequence": 6,
+          "created_at_us": 1798332605286370,
+          "blake3": "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9",
+          "sha256": "04b7abfd5588bdfbb591de85b8dcd2d135a7d9b56014e9706746f7fc2d0425a3",
+          "signature": "f7dacdb38455b47aeba006987d5697372a098965988215b9251ddcc37757bb1eeca636e45d9778168b0caaaa6287305ceba976abc0a7662f270d7e34a4b4340e",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9",
+        "node": {
+          "id": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+          "kind": "skill_artifact",
+          "label": "aegis decision BLOCK · rolled-back",
+          "attributes": {
+            "commit_status": "rolled_back",
+            "outcome": "block",
+            "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+            "reasons": [
+              "write_not_allowed"
+            ],
+            "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+            "schema": "qat-aegis.decision/1"
+          },
+          "evidence": "observed",
+          "parents": [
+            "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9"
+          ],
+          "sequence": 7,
+          "created_at_us": 1798332605287691,
+          "blake3": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+          "sha256": "5ec040ed68d98da7c6b586039a1a8f5b0ba5f8954653904cafab7511902e0e7c",
+          "signature": "ec9ab32153e3b8a82add312c3ba199123ae52166cacb02c9a9959b3e983fd1a1655993057753c60aed29cd97eaa687f8003fffa60b7222af321e6ae4f6f4780e",
+          "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+        }
+      }
+    ],
+    "nodes": {
+      "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f": {
+        "id": "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f",
+        "kind": "patch",
+        "label": "aegis effect modify src/lib.rs",
+        "attributes": {
+          "effect": {
+            "after": {
+              "blake3": "17d5bbef771d7a4ed71e26c9fabf020020a3154a51b8b12020dd663f0a6ac262",
+              "bytes": 57,
+              "sha256": "8e5533f25c1c8350fcb10295f749b85c6a5e8e7808fd45a2ad64d710a4449621"
+            },
+            "allowed": true,
+            "before": {
+              "blake3": "68e95d2faa1239316a100f01db61a37940f78aa62ac5c615c6b8f481b76c05d5",
+              "bytes": 30,
+              "sha256": "039fbcec96985c10017e474fb7369cd56387158fdb896cb3f597f311b9cb3bd7"
+            },
+            "bytes_changed": 57,
+            "kind": "modified",
+            "path": "src/lib.rs",
+            "preview_after": "pub fn answer() -> u32 { 41 }\n// aegis-effect: allowed \r\n",
+            "preview_before": "pub fn answer() -> u32 { 41 }\n",
+            "reasons": []
+          },
+          "index": 1,
+          "schema": "qat-aegis.effect/1",
+          "tx_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 2,
+        "created_at_us": 1798332605152520,
+        "blake3": "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f",
+        "sha256": "b529774c7137e32689b633ea46271955a03dd3b38ae2b1bc311f53188543dcca",
+        "signature": "8ad36f2475505692aca33abc316a6cdee21575439d37eb00c7b5bf647655ea95bb289f72ebc90b84143be4b3df715b1a6a90f14d879f4d60c6e784dc67f32409",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9": {
+        "id": "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9",
+        "kind": "skill_artifact",
+        "label": "aegis transaction c5f31c5e2b8c · 1 effect(s) · BLOCK",
+        "attributes": {
+          "effect_node_ids": [
+            "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2"
+          ],
+          "receipt": {
+            "actor": "qat-demo",
+            "after_root": "c9d2b7220ccb71aa65a5c087f500a26c42713aa624cb7d011418f814b4613186",
+            "before_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+            "commit": {
+              "files_deleted": 0,
+              "files_written": 0,
+              "requested": true,
+              "status": "rolled_back"
+            },
+            "confinement": {
+              "backend": "windows-appcontainer-job",
+              "denial_reporting": false,
+              "enforced": true,
+              "notes": [
+                "AppContainer with no capabilities: no network access (loopback included), no access to user files outside the workspace and ALL APPLICATION PACKAGES locations",
+                "job object: KILL_ON_JOB_CLOSE, ACTIVE_PROCESS=1 (the server cannot start another process)",
+                "denial reporting from the Windows audit log is not implemented; denials are enforced but not recorded per operation",
+                "UDP sockets are denied; Landlock does not filter UDP, so the sandbox refuses AF_INET and AF_INET6 datagram sockets",
+                "other processes' /proc entries are not granted; the child may read host fact files under /proc and its own /proc/<pid>",
+                "QAT home \\\\?\\C:\\Users\\khaled\\.qat is not readable by the confined child, and QAT_HOME is removed from its environment"
+              ],
+              "policy_id": "f14a1fb899b36650ea448a15c0361dd62ea41ccb6710c74211d48b65cce363e3"
+            },
+            "created_at_us": 1798332605182142,
+            "decision": {
+              "outcome": "block",
+              "reasons": [
+                "write_not_allowed"
+              ]
+            },
+            "effect_root": "45fbefd2ddc18716c3a3a099e608f4c09434d343000e5fe1ef2fcdb20b320af1",
+            "effects": [
+              {
+                "after": {
+                  "blake3": "037bd0c037592d319a2381452a9ea5014bc31f94cd73a0b126eec14df8903776",
+                  "bytes": 58,
+                  "sha256": "2ddeb0f2ed9eb97c3276f4d016e1c270588879e7fb2e430550fee720227efa19"
+                },
+                "allowed": false,
+                "before": {
+                  "blake3": "ef32005d09bc6e81bb2a9eddf9cc132e3fafab16d2425da4e0009e1fa973aba0",
+                  "bytes": 48,
+                  "sha256": "5dab980f02dcefd21b3b2e807020bd376be40c6f9c13bfe4127bbb7553908a27"
+                },
+                "bytes_changed": 58,
+                "kind": "modified",
+                "path": "Cargo.toml",
+                "preview_after": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\nblocked \r\n",
+                "preview_before": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\n",
+                "reasons": [
+                  "write_not_allowed"
+                ]
+              }
+            ],
+            "execution": {
+              "duration_ms": 40,
+              "exit_code": 0,
+              "sandbox_denials": [],
+              "stderr_bytes": 0,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_bytes": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "timed_out": false
+            },
+            "id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+            "operation": {
+              "argv_count": 3,
+              "argv_sha256": "755e954d5a2489bacf7fb7618521a3c9a8ef2731d01ab66887d8a195c3cc2ebf",
+              "program": "cmd.exe"
+            },
+            "policy": {
+              "allow_delete": false,
+              "allow_process_create": false,
+              "allow_write": [
+                "src/**",
+                "docs/**",
+                "tests/**",
+                "README.md"
+              ],
+              "capture_previews": true,
+              "commit_only_on_success": true,
+              "copy_excludes": [
+                "**/.git/**",
+                "**/target/**",
+                "**/node_modules/**",
+                "**/.qat/**",
+                "**/.aegis/**",
+                "**/.env",
+                "**/.env.*",
+                "**/.ssh/**",
+                "**/id_rsa*",
+                "**/id_ed25519*",
+                "**/*.pem",
+                "**/*.key",
+                "**/secrets/**",
+                "**/credentials*"
+              ],
+              "deny_write": [
+                "**/.env",
+                "**/.env.*",
+                "**/.git/**",
+                "**/.ssh/**",
+                "**/id_rsa*",
+                "**/id_ed25519*",
+                "**/*.pem",
+                "**/*.key",
+                "**/.qat/**",
+                "**/.aegis/**",
+                "**/secrets/**",
+                "**/credentials*"
+              ],
+              "id": "qat-aegis/default",
+              "max_bytes_changed": 2097152,
+              "max_files_changed": 64,
+              "max_workspace_bytes": 67108864,
+              "max_workspace_files": 2000,
+              "preview_bytes": 1024,
+              "schema": "qat-aegis.policy/1"
+            },
+            "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+            "schema": "qat-aegis.receipt/1",
+            "workspace": {
+              "label": "workspace",
+              "path_sha256": "3b89cb8fedde89d07e027b307530b89e3ab287887f749f752ee22d78b2ad9fe7"
+            }
+          },
+          "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+          "schema": "qat-aegis.transaction/1"
+        },
+        "evidence": "observed",
+        "parents": [
+          "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2"
+        ],
+        "sequence": 6,
+        "created_at_us": 1798332605286370,
+        "blake3": "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9",
+        "sha256": "04b7abfd5588bdfbb591de85b8dcd2d135a7d9b56014e9706746f7fc2d0425a3",
+        "signature": "f7dacdb38455b47aeba006987d5697372a098965988215b9251ddcc37757bb1eeca636e45d9778168b0caaaa6287305ceba976abc0a7662f270d7e34a4b4340e",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a": {
+        "id": "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+        "kind": "patch",
+        "label": "aegis effect create docs/new.md",
+        "attributes": {
+          "effect": {
+            "after": {
+              "blake3": "52e3d19f903a1f355a7762cb5d1b3984a716fac61dc3d8657ebc041b25816a76",
+              "bytes": 21,
+              "sha256": "d43de0df3d0f847fe71a64ecf97195353652007f204462c5303bbab243279c0b"
+            },
+            "allowed": true,
+            "before": null,
+            "bytes_changed": 21,
+            "kind": "created",
+            "path": "docs/new.md",
+            "preview_after": "# New evidence note\r\n",
+            "reasons": []
+          },
+          "index": 0,
+          "schema": "qat-aegis.effect/1",
+          "tx_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 1,
+        "created_at_us": 1798332605151521,
+        "blake3": "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+        "sha256": "7cc85b0a9b4ba4d040fe698e494e1bbcd71a09ce537806d5ad35fc626ef605cf",
+        "signature": "66075db128be082e13adbb587c72a820f748ae367a1e877da846488559e235047a5ae21aed3de2f7813fff5c685d1fcfedbe218657b836d63f8eb75aafc6aa06",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89": {
+        "id": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "kind": "skill_artifact",
+        "label": "aegis decision ALLOW · committed",
+        "attributes": {
+          "commit_status": "committed",
+          "outcome": "allow",
+          "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+          "reasons": [],
+          "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+          "schema": "qat-aegis.decision/1"
+        },
+        "evidence": "observed",
+        "parents": [
+          "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537"
+        ],
+        "sequence": 4,
+        "created_at_us": 1798332605154661,
+        "blake3": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+        "sha256": "2b182bc9d0e42d1bb0a99af4b5b01aac7d99b948c24b65cd6c64bae2f8450c90",
+        "signature": "94379ad624f29c577a77887a92a582c3e7d29061cd7e2a8d917075f5716a194fe4a552b2db16701bb2df6f41348ef5f7f589eb8643e5b06814743a8d99ea470b",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537": {
+        "id": "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537",
+        "kind": "skill_artifact",
+        "label": "aegis transaction 588d0083fc89 · 2 effect(s) · ALLOW",
+        "attributes": {
+          "effect_node_ids": [
+            "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+            "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f"
+          ],
+          "receipt": {
+            "actor": "qat-demo",
+            "after_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+            "before_root": "aba270072bc11cd35d4bdbec2393b48663cd42e396be19167290d4ecd2788690",
+            "commit": {
+              "files_deleted": 0,
+              "files_written": 2,
+              "post_matches_after": true,
+              "post_root": "92401596ffab660f08b8990953b3a580e8ec3ea53beb7c491da4bbbf5a6e807b",
+              "requested": true,
+              "status": "committed"
+            },
+            "confinement": {
+              "backend": "windows-appcontainer-job",
+              "denial_reporting": false,
+              "enforced": true,
+              "notes": [
+                "AppContainer with no capabilities: no network access (loopback included), no access to user files outside the workspace and ALL APPLICATION PACKAGES locations",
+                "job object: KILL_ON_JOB_CLOSE, ACTIVE_PROCESS=1 (the server cannot start another process)",
+                "denial reporting from the Windows audit log is not implemented; denials are enforced but not recorded per operation",
+                "UDP sockets are denied; Landlock does not filter UDP, so the sandbox refuses AF_INET and AF_INET6 datagram sockets",
+                "other processes' /proc entries are not granted; the child may read host fact files under /proc and its own /proc/<pid>",
+                "QAT home \\\\?\\C:\\Users\\khaled\\.qat is not readable by the confined child, and QAT_HOME is removed from its environment"
+              ],
+              "policy_id": "f5b1079085ffd1017d687bda296223c00348e6daa129c38c27095bb7fa96ab06"
+            },
+            "created_at_us": 1798332605004899,
+            "decision": {
+              "outcome": "allow",
+              "reasons": []
+            },
+            "effect_root": "7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b",
+            "effects": [
+              {
+                "after": {
+                  "blake3": "52e3d19f903a1f355a7762cb5d1b3984a716fac61dc3d8657ebc041b25816a76",
+                  "bytes": 21,
+                  "sha256": "d43de0df3d0f847fe71a64ecf97195353652007f204462c5303bbab243279c0b"
+                },
+                "allowed": true,
+                "before": null,
+                "bytes_changed": 21,
+                "kind": "created",
+                "path": "docs/new.md",
+                "preview_after": "# New evidence note\r\n",
+                "reasons": []
+              },
+              {
+                "after": {
+                  "blake3": "17d5bbef771d7a4ed71e26c9fabf020020a3154a51b8b12020dd663f0a6ac262",
+                  "bytes": 57,
+                  "sha256": "8e5533f25c1c8350fcb10295f749b85c6a5e8e7808fd45a2ad64d710a4449621"
+                },
+                "allowed": true,
+                "before": {
+                  "blake3": "68e95d2faa1239316a100f01db61a37940f78aa62ac5c615c6b8f481b76c05d5",
+                  "bytes": 30,
+                  "sha256": "039fbcec96985c10017e474fb7369cd56387158fdb896cb3f597f311b9cb3bd7"
+                },
+                "bytes_changed": 57,
+                "kind": "modified",
+                "path": "src/lib.rs",
+                "preview_after": "pub fn answer() -> u32 { 41 }\n// aegis-effect: allowed \r\n",
+                "preview_before": "pub fn answer() -> u32 { 41 }\n",
+                "reasons": []
+              }
+            ],
+            "execution": {
+              "duration_ms": 40,
+              "exit_code": 0,
+              "sandbox_denials": [],
+              "stderr_bytes": 0,
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_bytes": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "timed_out": false
+            },
+            "id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+            "operation": {
+              "argv_count": 3,
+              "argv_sha256": "e332600a83fe3a2e3e57845fbe9ea038f73ef381a5d74e8f734f5aec5a0a9545",
+              "program": "cmd.exe"
+            },
+            "policy": {
+              "allow_delete": false,
+              "allow_process_create": false,
+              "allow_write": [
+                "src/**",
+                "docs/**",
+                "tests/**",
+                "README.md"
+              ],
+              "capture_previews": true,
+              "commit_only_on_success": true,
+              "copy_excludes": [
+                "**/.git/**",
+                "**/target/**",
+                "**/node_modules/**",
+                "**/.qat/**",
+                "**/.aegis/**",
+                "**/.env",
+                "**/.env.*",
+                "**/.ssh/**",
+                "**/id_rsa*",
+                "**/id_ed25519*",
+                "**/*.pem",
+                "**/*.key",
+                "**/secrets/**",
+                "**/credentials*"
+              ],
+              "deny_write": [
+                "**/.env",
+                "**/.env.*",
+                "**/.git/**",
+                "**/.ssh/**",
+                "**/id_rsa*",
+                "**/id_ed25519*",
+                "**/*.pem",
+                "**/*.key",
+                "**/.qat/**",
+                "**/.aegis/**",
+                "**/secrets/**",
+                "**/credentials*"
+              ],
+              "id": "qat-aegis/default",
+              "max_bytes_changed": 2097152,
+              "max_files_changed": 64,
+              "max_workspace_bytes": 67108864,
+              "max_workspace_files": 2000,
+              "preview_bytes": 1024,
+              "schema": "qat-aegis.policy/1"
+            },
+            "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+            "schema": "qat-aegis.receipt/1",
+            "workspace": {
+              "label": "workspace",
+              "path_sha256": "3b89cb8fedde89d07e027b307530b89e3ab287887f749f752ee22d78b2ad9fe7"
+            }
+          },
+          "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+          "schema": "qat-aegis.transaction/1"
+        },
+        "evidence": "observed",
+        "parents": [
+          "533117f079c85acc95e98c7c63930a1d98211f9c257df95d20147e0553200a3a",
+          "23b8bd4b252bfa920aae99b296755448ec8f3ac030c1482b022b6d302ab4038f"
+        ],
+        "sequence": 3,
+        "created_at_us": 1798332605153600,
+        "blake3": "a48acdb24d89ca489c2a37beb0ac5e3e4cd51465a2309e7da2a0443ad7731537",
+        "sha256": "6b78fc03b4dbc2027a658014b681d37c0f81858ee22e7aae7e13a7b8ce94c3cd",
+        "signature": "988fb442d7ed5a98d4d7cb861ad6b71252fc7339e7ab87417e0df27afb07727d1736ab5babac2d08f4b0a5d4219144f7e18e4ac99486431935ccd0df2246b90d",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2": {
+        "id": "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2",
+        "kind": "patch",
+        "label": "aegis effect modify Cargo.toml",
+        "attributes": {
+          "effect": {
+            "after": {
+              "blake3": "037bd0c037592d319a2381452a9ea5014bc31f94cd73a0b126eec14df8903776",
+              "bytes": 58,
+              "sha256": "2ddeb0f2ed9eb97c3276f4d016e1c270588879e7fb2e430550fee720227efa19"
+            },
+            "allowed": false,
+            "before": {
+              "blake3": "ef32005d09bc6e81bb2a9eddf9cc132e3fafab16d2425da4e0009e1fa973aba0",
+              "bytes": 48,
+              "sha256": "5dab980f02dcefd21b3b2e807020bd376be40c6f9c13bfe4127bbb7553908a27"
+            },
+            "bytes_changed": 58,
+            "kind": "modified",
+            "path": "Cargo.toml",
+            "preview_after": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\nblocked \r\n",
+            "preview_before": "[package]\nname = \"aegis-demo\"\nversion = \"0.0.0\"\n",
+            "reasons": [
+              "write_not_allowed"
+            ]
+          },
+          "index": 0,
+          "schema": "qat-aegis.effect/1",
+          "tx_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8"
+        },
+        "evidence": "observed",
+        "parents": [],
+        "sequence": 5,
+        "created_at_us": 1798332605283159,
+        "blake3": "b2abfad0bd12900b7a9294b1bf1f875c43b6188d3ed03f602491767cff8188d2",
+        "sha256": "f9980dfb32bbf50eaf764454d6cc17f94c01cfde020ddf24b5173b92e1dcfe43",
+        "signature": "9f9a9aedd3cfe2e5b3e97e1e7c84b39e354d13ca52fb117b3e1d751cf0876da78f80cffaf5ca8932962577f7a7986f06d002d5a93d6c0f28427d5bd3059f7a0f",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      },
+      "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd": {
+        "id": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "kind": "skill_artifact",
+        "label": "aegis decision BLOCK · rolled-back",
+        "attributes": {
+          "commit_status": "rolled_back",
+          "outcome": "block",
+          "policy_hash": "81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf",
+          "reasons": [
+            "write_not_allowed"
+          ],
+          "receipt_id": "c5f31c5e2b8cbf43be203f78da022a4805a782fdb024081eaa8e34469d9280d8",
+          "schema": "qat-aegis.decision/1"
+        },
+        "evidence": "observed",
+        "parents": [
+          "247b02768ef61bf00380dec00f8ab003ba639ee887571865722ca10ebdd8e2e9"
+        ],
+        "sequence": 7,
+        "created_at_us": 1798332605287691,
+        "blake3": "f7b5a262c8fd0ec6f908ffb995216c12ba130bc335d13073bad03e87a75ebbbd",
+        "sha256": "5ec040ed68d98da7c6b586039a1a8f5b0ba5f8954653904cafab7511902e0e7c",
+        "signature": "ec9ab32153e3b8a82add312c3ba199123ae52166cacb02c9a9959b3e983fd1a1655993057753c60aed29cd97eaa687f8003fffa60b7222af321e6ae4f6f4780e",
+        "public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+      }
+    },
+    "edges": {}
+  },
+  "bundle_hash": "7a38bd27dce0d56acc63c54fc4b5ab44da9ad23f692387cd692b7e1471d22b75",
+  "signature": "a29a94b3e7a5f1bcc03e28d4a4e27f4ce1d3edea60c2942eac519e42cea458c483adb2f19a0f8292ab96505e582d7f4b7dfbe2b33bd8f84763094835d1ed5d0b"
+}

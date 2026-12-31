@@ -1,0 +1,12 @@
+{
+  "name": "qat-agent-trust-infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QAT Agent Trust Infrastructure prototypes: escrow commerce, transparency log, semantic intent gate, wire format v3",
+  "scripts": {
+    "test": "node test.mjs",
+    "escrow": "node src/escrow-demo.mjs",
+    "intent": "node src/intent-gate.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+This crate verifies AgentInteractionRecord chains as specified in
+draft-emirdag-scitt-ai-agent-execution-01
+(https://datatracker.ietf.org/doc/draft-emirdag-scitt-ai-agent-execution/01/).
+
+The verifier is an independent implementation written from that draft.
+
+The files under testdata/cases/ and the public key in testdata/cases.json
+are the AgentInteractionRecord members of the Apache-2.0 corpus
+https://github.com/probityai/agent-evidence-vectors
+(corpora/vectors-ietf-agent-record-drafts). They are copied so this crate
+can score those published cases. The corpus generator and checker are not
+copied.

@@ -1,0 +1,10 @@
+This crate verifies Agent Audit Trail sessions as specified in
+draft-sharif-agent-audit-trail-12
+(https://datatracker.ietf.org/doc/draft-sharif-agent-audit-trail/12/).
+
+The verifier is an independent implementation written from that draft.
+It is not a port of another verifier.
+
+The files under testdata/ were generated for this crate. They are not
+copied from razashariff/aat-conformance. That repository is licensed
+under the Business Source License 1.1 and its vectors target draft 09.

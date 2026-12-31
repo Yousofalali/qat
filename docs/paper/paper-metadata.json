@@ -1,0 +1,51 @@
+{
+  "schema": "qat-paper-metadata/1",
+  "title": "QAT: Offline-Verifiable Receipts for Autonomous Agent Actions",
+  "abstract": "Autonomous agents act through tools, but evidence of those actions is usually a mutable log held by the operator that ran the agent. This paper describes QAT, an open-source evidence layer combining signed scopes, a deterministic T0 decision core, an Ed25519-signed BLAKE3/SHA-256 chain and parent DAG, and a portable `.qat-proof` bundle a third party can verify offline. We specify the format and trust boundaries, state five propositions about what a receipt can and cannot prove, and report measurements from one Windows host: a deterministic reference policy contained 128/128 seeded attacks and allowed 6/6 benign controls at 0.023 ms median screen latency; 0/11 hostile payloads reached a real proxied child server; the reference verifier passed 36/36 conformance cases; and QAT Bench v0 passed 4/12 registered tasks. These first-party, single-host results lack an LLM attacker, baseline, and independent audit; QAT is evidence for QAT-mediated actions, not a sandbox or safety certificate.",
+  "keywords": [
+    "agent evidence",
+    "verifiable receipts",
+    "AI agent security",
+    "offline verification",
+    "SCITT",
+    "AI control",
+    "auditability"
+  ],
+  "authors": [
+    {
+      "name": "Yousof Almalkawi",
+      "affiliation": "STEADYWRK",
+      "location": "Aqaba, Jordan",
+      "corresponding": true
+    }
+  ],
+  "date": "2026-12-20",
+  "version": "0.1.0-draft",
+  "language": "en",
+  "status": "draft",
+  "submission": {
+    "arxiv": {
+      "submitted": false,
+      "id": null,
+      "suggested_primary_category": "cs.CR",
+      "suggested_cross_list": [
+        "cs.AI"
+      ]
+    },
+    "zenodo": {
+      "submitted": false,
+      "doi": null
+    }
+  },
+  "license": null,
+  "repository": "https://github.com/Yousofalali/qat",
+  "related_software": {
+    "name": "QAT (قَطّ): The Open Agent Flight Recorder",
+    "version": "2.4.0",
+    "doi": "10.5281/zenodo.25463794",
+    "concept_doi": "10.5281/zenodo.25463793",
+    "url": "https://doi.org/10.5281/zenodo.25463794",
+    "note": "This DOI archives the software release, not this paper. No DOI, arXiv ID or peer review exists for the paper."
+  },
+  "notes": "Draft for public review; not submitted to arXiv or Zenodo; not peer reviewed; no paper DOI or arXiv ID. The author maintains QAT. All QAT-specific measurements are first-party. The companion software release QAT v2.4.0 has Zenodo DOI 10.5281/zenodo.25463794; that is a software DOI, not a paper DOI."
+}

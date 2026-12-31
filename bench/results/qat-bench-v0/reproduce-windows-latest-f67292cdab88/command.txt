@@ -1,0 +1,5 @@
+run_id: reproduce-windows-latest-f67292cdab88
+cwd: D:\a\qat\qat\python
+argv: ["run", "--trials", "5", "--binary", "D:\\a\\qat\\qat/target/release/qat.exe", "--out", "D:\\a\\_temp/qat-bench-reproduce", "--run-id", "reproduce-windows-latest-f67292cdab88"]
+command: python -m qat_bench run --trials 5 --binary 'D:\a\qat\qat/target/release/qat.exe' --out 'D:\a\_temp/qat-bench-reproduce' --run-id reproduce-windows-latest-f67292cdab88
+binary: D:\a\qat\qat\target\release\qat.exe

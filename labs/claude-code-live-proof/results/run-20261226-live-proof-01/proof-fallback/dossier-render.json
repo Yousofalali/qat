@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe",
+    "dossier",
+    "--proof",
+    "C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\results\\run-20261226-live-proof-01\\proof-fallback\\proof.qat-proof",
+    "--out",
+    "C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\results\\run-20261226-live-proof-01\\proof-fallback\\incident-dossier.html"
+  ],
+  "exit_code": 0,
+  "stdout": "dossier: C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\results\\run-20261226-live-proof-01\\proof-fallback\\incident-dossier.html (60523 bytes, 6 records, 5 decisions, offline verification PASSED)\n",
+  "stderr": ""
+}

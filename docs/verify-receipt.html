@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT — Drop any agent receipt · signed proof + redaction verifier</title>
+<meta name="description" content="Drop any agent receipt: a signed .qat-proof or a qat.redacted-proof/1 projection. The real qat-verify-wasm verifies the original offline; real BLAKE3 in this tab recomputes salted commitments and openings, and you can toggle openings live. No upload, no backend, no CDN." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#030406" />
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<style>
+/* QAT receipt verifier — standalone page; inline CSS by design (no build step, no CDN). */
+:root {
+  --void: #030406;
+  --void-2: #070b10;
+  --ink: #eef3f2;
+  --ink-2: #c7d1d4;
+  --muted: #98a4aa;
+  --faint: #737f86;
+  --line: rgba(214, 230, 236, .13);
+  --line-soft: rgba(214, 230, 236, .075);
+  --line-strong: rgba(214, 230, 236, .24);
+  --cyan: #00F0FF;
+  --cyan-ink: #73f8ff;
+  --crimson: #FF1E42;
+  --crimson-ink: #ff6b7f;
+  --gold: #E5C158;
+  --gold-ink: #f3d88c;
+  --green: #5fe3a8;
+  --green-ink: #8ff3c8;
+  --mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --ease: cubic-bezier(.2, .72, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--void); scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; position: relative; isolation: isolate;
+  background:
+    radial-gradient(1200px 720px at 74% 22%, rgba(0, 240, 255, .04), transparent 62%),
+    radial-gradient(1000px 760px at 8% 78%, rgba(229, 193, 88, .045), transparent 64%),
+    var(--void);
+  color: var(--ink); font-family: var(--sans); line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(210, 230, 236, .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 230, 236, .028) 1px, transparent 1px);
+  background-size: 92px 92px;
+  -webkit-mask-image: radial-gradient(ellipse 110% 95% at 58% 38%, #000 15%, transparent 86%);
+  mask-image: radial-gradient(ellipse 110% 95% at 58% 38%, #000 15%, transparent 86%);
+}
+.topbar, main, .microbar { position: relative; z-index: 2; }
+a { color: var(--cyan-ink); text-decoration: none; }
+a:hover { color: #fff; }
+::selection { background: rgba(0, 240, 255, .25); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 2px; }
+button { font: inherit; }
+button, summary, select, a { -webkit-tap-highlight-color: transparent; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+code { color: var(--cyan-ink); overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--cyan); color: #001114; font: 600 12px var(--mono); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+
+/* top bar */
+.topbar { position: sticky; top: 0; z-index: 40; min-height: 60px; display: flex; align-items: center; gap: 20px; padding: 0 28px; border-bottom: 1px solid var(--line); background: rgba(3, 4, 6, .74); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--ink); text-decoration: none; }
+.brand:hover { color: #fff; }
+.brand-sigil { position: relative; width: 22px; height: 22px; transform: rotate(45deg); border: 1px solid rgba(0, 240, 255, .75); box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 5px rgba(0, 240, 255, .3); }
+.brand-sigil::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.brand-word { font: 700 15px/1 var(--mono); letter-spacing: .12em; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line); font: 9px/1 var(--mono); letter-spacing: .15em; color: var(--faint); white-space: nowrap; }
+.topnav { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+.topnav a { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 11px; border: 1px solid transparent; color: var(--muted); font: 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .18s, border-color .18s, background .18s; }
+.topnav a .n { color: var(--faint); font-size: 8px; }
+.topnav a:hover { color: var(--ink); background: rgba(255, 255, 255, .025); }
+.topnav a[aria-current="page"] { color: var(--ink); border-color: var(--line); background: rgba(0, 240, 255, .055); }
+.topnav a[aria-current="page"]::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px rgba(0, 240, 255, .8); align-self: center; }
+.topbar-spacer { flex: 1 1 auto; }
+.local-pill { display: inline-flex; align-items: center; gap: 7px; font: 9px/1 var(--mono); letter-spacing: .12em; color: var(--muted); border: 1px solid var(--line); padding: 7px 10px; border-radius: 2px; white-space: nowrap; }
+.local-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .85); }
+
+/* hero */
+main { max-width: 1180px; margin: 0 auto; padding: 30px 28px 54px; }
+.hero { display: flex; flex-direction: column; gap: 16px; padding: 10px 0 24px; }
+.eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font: 10px/1.5 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.eyebrow .idx { color: var(--cyan); }
+.eyebrow .bar { display: inline-block; width: 28px; height: 1px; background: rgba(0, 240, 255, .55); }
+.eyebrow .head-tag { color: var(--gold-ink); border: 1px solid rgba(229, 193, 88, .32); padding: 3px 7px; font-size: 8px; letter-spacing: .14em; }
+.hero h1 { font: 400 clamp(42px, 5.4vw, 74px)/.98 var(--display); letter-spacing: -.025em; color: #fff7ec; margin: 6px 0 0; }
+.hero h1 .outline { color: transparent; -webkit-text-stroke: 1px rgba(0, 240, 255, .88); text-shadow: 0 0 34px rgba(0, 240, 255, .16); }
+@supports not ((-webkit-text-stroke: 1px #fff) or (text-stroke: 1px #fff)) { .hero h1 .outline { color: var(--cyan); } }
+.hero h1 .gold { color: var(--gold-ink); }
+.hero-lede { max-width: 72ch; color: #b3bfc4; font-size: 14px; line-height: 1.68; }
+.hero-lede code { color: var(--cyan-ink); }
+.hero-lede strong { color: var(--ink); font-weight: 600; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(7, 11, 15, .7); color: var(--ink); font: 10px/1.1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .18s, border-color .18s, color .18s, transform .18s; }
+.btn:hover { border-color: rgba(0, 240, 255, .55); background: rgba(0, 240, 255, .07); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { border-color: rgba(0, 240, 255, .55); background: var(--cyan); color: #001114; font-weight: 700; box-shadow: 0 0 30px rgba(0, 240, 255, .12); }
+.btn-primary:hover { background: #42f5ff; border-color: #a7fbff; color: #001114; }
+.btn-gold { border-color: rgba(229, 193, 88, .45); color: var(--gold-ink); background: rgba(229, 193, 88, .05); }
+.btn-gold:hover { border-color: rgba(229, 193, 88, .8); background: rgba(229, 193, 88, .1); color: #fff5d8; }
+.btn-small { min-height: 30px; padding: 7px 11px; font-size: 9px; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--ink); }
+.download-link { font: 9px/1.4 var(--mono); letter-spacing: .05em; color: var(--faint); border-bottom: 1px dotted rgba(214, 230, 236, .22); padding-bottom: 1px; }
+.download-link:hover { color: var(--cyan-ink); border-color: var(--cyan); }
+.local-note { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 10px/1.5 var(--mono); color: var(--gold-ink); letter-spacing: .02em; }
+.local-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px rgba(229, 193, 88, .75); }
+
+/* stage / drop */
+.stage { display: flex; flex-direction: column; gap: 11px; margin-bottom: 22px; }
+.dropzone { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border: 1px dashed rgba(0, 240, 255, .32); border-radius: 3px; background: linear-gradient(180deg, rgba(7, 12, 17, .62), rgba(3, 5, 8, .45)); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
+.dropzone:hover, .dropzone:focus-visible, .dropzone.dragging { border-color: rgba(0, 240, 255, .86); background: rgba(0, 240, 255, .05); box-shadow: inset 0 0 0 1px rgba(0, 240, 255, .2); outline: none; }
+.dropzone.dragging { border-style: solid; }
+.drop-icon { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 2px; color: var(--cyan); background: rgba(0, 240, 255, .04); }
+.drop-copy { min-width: 0; flex: 1 1 280px; }
+.drop-copy strong { display: block; color: #fff; font: 500 18px/1.25 var(--display); letter-spacing: -.01em; }
+.drop-copy span { display: block; margin-top: 4px; color: var(--muted); font: 9px/1.55 var(--mono); letter-spacing: .03em; }
+.drop-cta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.drop-status { width: 100%; margin: 0; padding-top: 9px; border-top: 1px solid var(--line-soft); font: 9px/1.6 var(--mono); color: var(--muted); letter-spacing: .02em; overflow-wrap: anywhere; }
+.drop-status::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: var(--faint); vertical-align: 1px; }
+.drop-status.ok::before { background: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, .85); }
+.pin-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 2px; background: rgba(5, 8, 12, .5); }
+.pin-row label { font: 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pin-row label span { color: var(--faint); text-transform: none; letter-spacing: .02em; }
+.pin-row input { flex: 1 1 300px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; background: rgba(2, 4, 6, .7); color: var(--ink); font: 11px/1.4 var(--mono); letter-spacing: .02em; }
+.pin-row input::placeholder { color: var(--faint); }
+.pin-row input:focus { outline: none; border-color: rgba(0, 240, 255, .55); box-shadow: 0 0 0 1px rgba(0, 240, 255, .18); }
+.file-status { margin: 0; font: 10px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.file-status.ok { color: var(--cyan-ink); }
+.global-error { margin: 0; padding: 10px 13px; border: 1px solid rgba(255, 30, 66, .38); border-left: 2px solid var(--crimson); border-radius: 2px; background: rgba(48, 10, 16, .42); color: var(--crimson-ink); font: 10px/1.6 var(--mono); overflow-wrap: anywhere; }
+
+/* verdict */
+#result { display: flex; flex-direction: column; gap: 14px; }
+.verdict { --tone: var(--cyan); --tone-ink: var(--cyan-ink); --tone-glow: rgba(0, 240, 255, .14); display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 20px 22px 20px 24px; border: 1px solid var(--line); border-left: 2px solid var(--tone); border-radius: 3px; background: linear-gradient(90deg, rgba(7, 12, 16, .82), rgba(4, 7, 10, .62)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.verdict[data-tone="ok"] { --tone: var(--green); --tone-ink: var(--green-ink); }
+.verdict[data-tone="warn"] { --tone: var(--gold); --tone-ink: var(--gold-ink); }
+.verdict[data-tone="bad"] { --tone: var(--crimson); --tone-ink: var(--crimson-ink); }
+.verdict-copy { min-width: 0; }
+.verdict .label { display: block; font: 9px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.verdict h2 { margin: 8px 0 8px; font: 400 clamp(24px, 2.7vw, 38px)/1.05 var(--display); letter-spacing: -.02em; color: #fff7ec; }
+.verdict-detail { max-width: 92ch; color: #b9c4c8; font-size: 12.5px; line-height: 1.65; }
+.verdict-chip { flex: 0 0 auto; max-width: 290px; text-align: center; padding: 12px 14px; border: 1px solid var(--tone); border-radius: 2px; color: var(--tone-ink); font: 700 10px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; background: rgba(3, 5, 8, .55); box-shadow: 0 0 34px var(--tone-glow); }
+.verdict-note { color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .02em; }
+
+/* scoreboard */
+.scoreboard { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); border-radius: 2px; overflow: hidden; }
+.stat { display: flex; flex-direction: column; gap: 5px; min-height: 92px; padding: 13px 14px 12px; background: linear-gradient(180deg, rgba(7, 11, 16, .82), rgba(4, 7, 10, .7)); }
+.stat-label { font: 9px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+.stat-value { font: 400 27px/1.1 var(--display); letter-spacing: -.02em; color: #f7f4ea; overflow-wrap: anywhere; }
+.stat.ok .stat-value { color: var(--green-ink); }
+.stat.warn .stat-value { color: var(--gold-ink); }
+.stat.bad .stat-value { color: var(--crimson-ink); }
+.stat.muted .stat-value { color: var(--muted); }
+.stat-sub { font: 9px/1.45 var(--mono); color: var(--faint); letter-spacing: .02em; overflow-wrap: anywhere; }
+
+/* panels */
+.panel { border: 1px solid var(--line); border-radius: 3px; background: linear-gradient(180deg, rgba(7, 11, 16, .72), rgba(4, 7, 10, .58)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 16px 17px 17px; min-width: 0; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 11px; margin-bottom: 11px; border-bottom: 1px solid var(--line-soft); }
+.panel-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font: 400 20px/1.2 var(--display); letter-spacing: -.01em; color: #fff7ec; }
+.panel-title .idx { font: 9px/1 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+.panel-sub { margin-top: 4px; font: 9px/1.5 var(--mono); color: var(--faint); letter-spacing: .03em; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.badge { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--line); border-radius: 2px; font: 700 8.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.badge.ok { color: var(--green-ink); border-color: rgba(95, 227, 168, .45); background: rgba(95, 227, 168, .06); }
+.badge.bad { color: var(--crimson-ink); border-color: rgba(255, 30, 66, .45); background: rgba(255, 30, 66, .06); }
+.badge.warn { color: var(--gold-ink); border-color: rgba(229, 193, 88, .45); background: rgba(229, 193, 88, .06); }
+.badge.muted { color: var(--muted); border-color: var(--line); }
+.signed-summary { margin: 0 0 12px; color: #b9c4c8; font-size: 12px; line-height: 1.65; }
+.meta-list { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--line-soft); border-radius: 2px; overflow: hidden; background: var(--line-soft); }
+.meta-list:empty { display: none; }
+.kv { display: grid; grid-template-columns: 122px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 9px; background: rgba(4, 7, 10, .86); }
+.kv-key { font: 8.5px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.kv-value { font: 10px/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.kv-state { font: 8px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.kv-state.ok { color: var(--green-ink); } .kv-state.bad { color: var(--crimson-ink); } .kv-state.muted { color: var(--faint); }
+.empty { color: var(--muted); font: 11px/1.7 var(--mono); }
+.note-list { margin: 11px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.note-list li { font: 9.5px/1.6 var(--mono); color: var(--muted); padding-left: 13px; position: relative; overflow-wrap: anywhere; }
+.note-list li::before { content: "›"; position: absolute; left: 0; color: var(--faint); }
+.note-list.errors li { color: var(--crimson-ink); }
+.note-list.errors li::before { content: "!"; color: var(--crimson); }
+.note-list.warnings li { color: var(--gold-ink); }
+.note-list.warnings li::before { content: "!"; color: var(--gold); }
+.notice-box { margin-top: 11px; padding: 10px 12px; border: 1px solid rgba(229, 193, 88, .28); border-left: 2px solid var(--gold); border-radius: 2px; background: rgba(26, 21, 10, .34); font: 9.5px/1.6 var(--mono); color: var(--gold-ink); overflow-wrap: anywhere; }
+details { border: 1px solid var(--line-soft); border-radius: 2px; background: rgba(3, 5, 8, .32); }
+details + details { margin-top: 8px; }
+summary { cursor: pointer; padding: 8px 10px; font: 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+summary:hover { color: var(--ink); }
+details > ol { margin: 0; padding: 4px 14px 13px 30px; display: flex; flex-direction: column; gap: 6px; }
+details > ol li { font: 9.5px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+
+/* reference table */
+.ref-table { display: flex; flex-direction: column; gap: 7px; }
+.ref-row { border: 1px solid var(--line-soft); border-radius: 2px; background: rgba(4, 7, 10, .62); padding: 7px 9px; }
+.ref-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.ref-line { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.ref-tag { font: 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.ref-val { font: 9px/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; background: none; }
+.anchor-pin { margin: 11px 0 0; padding: 9px 11px; border: 1px solid var(--line-soft); border-radius: 2px; font: 9px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.anchor-pin.ok { color: var(--green-ink); border-color: rgba(95, 227, 168, .3); }
+.anchor-pin.bad { color: var(--crimson-ink); border-color: rgba(255, 30, 66, .3); }
+
+/* openings */
+.openings-panel { border-color: rgba(229, 193, 88, .28); background: linear-gradient(180deg, rgba(17, 14, 8, .58), rgba(4, 6, 9, .62)); }
+.openings-panel .panel-title .idx { color: var(--gold); }
+.openings-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-bottom: 10px; margin-bottom: 11px; border-bottom: 1px solid rgba(229, 193, 88, .16); }
+.openings-tally { font: 10px/1.5 var(--mono); color: var(--gold-ink); letter-spacing: .02em; overflow-wrap: anywhere; }
+.openings-tally.warn { color: var(--gold-ink); }
+.openings-tally.bad { color: var(--crimson-ink); }
+.openings-counts { margin: 0 0 11px; font: 9px/1.5 var(--mono); color: var(--faint); letter-spacing: .02em; }
+.openings-list { display: flex; flex-direction: column; gap: 9px; }
+.opening-card { border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px 11px; background: rgba(3, 5, 8, .6); transition: border-color .2s, background .2s; }
+.opening-card.withheld { border-color: rgba(229, 193, 88, .32); background: rgba(20, 16, 8, .42); }
+.opening-card.static { border-style: dashed; }
+.opening-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+.opening-index { font: 9px/1 var(--mono); color: var(--faint); letter-spacing: .08em; }
+.opening-path { flex: 1 1 260px; min-width: 0; font: 10px/1.55 var(--mono); color: var(--ink); background: none; overflow-wrap: anywhere; }
+.opening-toggle { -webkit-appearance: none; appearance: none; cursor: pointer; min-height: 28px; padding: 6px 10px; border: 1px solid rgba(229, 193, 88, .45); border-radius: 2px; background: rgba(229, 193, 88, .07); color: var(--gold-ink); font: 700 8.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; transition: background .18s, border-color .18s, color .18s; }
+.opening-toggle:hover { background: rgba(229, 193, 88, .15); border-color: var(--gold); color: #fff5d8; }
+.opening-toggle.on { border-color: rgba(95, 227, 168, .45); background: rgba(95, 227, 168, .06); color: var(--green-ink); }
+.opening-toggle.on:hover { background: rgba(95, 227, 168, .13); border-color: var(--green); }
+.opening-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px 16px; }
+.opening-field { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.opening-field.wide { grid-column: 1 / -1; }
+.opening-field .label { font: 8px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.opening-value, .opening-salt, .opening-commitment { font: 10.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; background: none; display: block; }
+.opening-value { color: #fff7ec; }
+.opening-value.masked { color: var(--gold-ink); letter-spacing: .04em; }
+.opening-commitment { color: var(--cyan-ink); }
+.opening-live { margin-top: 8px; padding: 6px 8px; border-left: 2px solid var(--line-strong); font: 9px/1.55 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.opening-live.ok { color: var(--green-ink); border-left-color: var(--green); }
+.opening-live.bad { color: var(--crimson-ink); border-left-color: var(--crimson); }
+.opening-live.withheld { color: var(--gold-ink); border-left-color: var(--gold); }
+.opening-baseline { margin-top: 5px; font: 8.5px/1.55 var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+.opening-baseline.ok { color: rgba(95, 227, 168, .72); }
+.opening-baseline.bad { color: var(--crimson-ink); }
+.callout { margin-top: 11px; padding: 10px 12px; border: 1px solid rgba(229, 193, 88, .25); border-left: 2px solid var(--gold); border-radius: 2px; background: rgba(26, 21, 10, .3); font: 9.5px/1.7 var(--mono); color: var(--gold-ink); overflow-wrap: anywhere; }
+.callout strong { color: #fff5d8; font-weight: 700; }
+.callout code { color: var(--gold-ink); }
+
+/* checks */
+.checks-panel { padding-bottom: 8px; }
+.checks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.checks-col-title { margin: 0 0 8px; font: 9px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); }
+.checks-col-title.wasm { color: var(--cyan-ink); }
+.checks-note { margin: 0 0 11px; font: 9px/1.6 var(--mono); color: var(--faint); max-width: 100ch; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--line-soft); border-radius: 2px; overflow: hidden; background: var(--line-soft); }
+.checks:empty { display: none; }
+.check { display: flex; gap: 9px; align-items: flex-start; padding: 8px 9px; background: rgba(4, 7, 10, .86); }
+.check-mark { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font: 700 9px/1 var(--mono); color: var(--muted); }
+.check.ok .check-mark { color: var(--green-ink); border-color: rgba(95, 227, 168, .45); background: rgba(95, 227, 168, .05); }
+.check.fail { background: rgba(48, 10, 16, .34); }
+.check.fail .check-mark { color: var(--crimson-ink); border-color: rgba(255, 30, 66, .5); background: rgba(255, 30, 66, .06); }
+.check-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.check-label { color: var(--ink); font: 500 11.5px/1.4 var(--sans); }
+.check.fail .check-label { color: var(--crimson-ink); }
+.check-detail { color: var(--muted); font: 9px/1.6 var(--mono); overflow-wrap: anywhere; }
+.check.empty { color: var(--faint); font: 9px/1.5 var(--mono); }
+
+/* notes */
+.boundary { margin-top: 14px; border-color: rgba(229, 193, 88, .22); }
+.boundary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.boundary-grid h4 { margin: 0 0 6px; font: 9px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); }
+.boundary-grid p, .boundary-grid li { color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+.boundary-grid ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+.boundary-grid code { color: var(--ink-2); }
+.audit-line { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--faint); font: 9px/1.7 var(--mono); letter-spacing: .02em; }
+
+/* footer */
+.microbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; min-height: 36px; padding: 9px 28px; border-top: 1px solid var(--line); background: rgba(3, 4, 6, .62); font: 9px/1.5 var(--mono); letter-spacing: .07em; color: var(--faint); }
+.microbar a { color: var(--muted); }
+.microbar a:hover { color: var(--cyan-ink); }
+.microbar .dot { color: var(--faint); margin: 0 6px; }
+
+@media (max-width: 980px) {
+  .scoreboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-2, .checks-grid, .boundary-grid { grid-template-columns: minmax(0, 1fr); }
+  .cheks-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .topbar { padding: 0 14px; gap: 10px; }
+  .brand-sub, .local-pill, .topnav a .n { display: none; }
+  .topnav { margin-left: auto; }
+  .topnav a { padding: 8px 8px; font-size: 9px; }
+  main { padding: 20px 14px 40px; }
+  .hero h1 { font-size: 40px; }
+  .hero-lede { font-size: 13px; }
+  .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verdict { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 16px 17px; }
+  .verdict-chip { max-width: none; }
+  .opening-grid { grid-template-columns: minmax(0, 1fr); }
+  .kv { grid-template-columns: 96px minmax(0, 1fr); }
+  .kv-state { grid-column: 2; }
+  .dropzone { padding: 14px; }
+  .microbar { padding: 9px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="QAT home">
+    <span class="brand-sigil" aria-hidden="true"></span>
+    <span class="brand-word">QAT</span>
+    <span class="brand-sub">AGENT FLIGHT RECORDER</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="index.html"><span class="n">01</span> Home</a>
+    <a href="verify.html"><span class="n">02</span> Proof verifier</a>
+    <a href="verify-receipt.html" aria-current="page"><span class="n">03</span> Receipt verifier</a>
+    <a href="VERIFY_RECEIPT.md"><span class="n">04</span> Method</a>
+  </nav>
+  <span class="topbar-spacer"></span>
+  <span class="local-pill"><i aria-hidden="true"></i>LOCAL · OFFLINE · NO UPLOAD</span>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow"><span class="bar"></span><span><span class="idx">03</span> / Receipt laboratory</span><span class="head-tag">Signed proof + redacted projection</span></p>
+    <h1>Drop any <span class="outline">agent receipt.</span></h1>
+    <p class="hero-lede">
+      A signed <code>.qat-proof</code>, a <code>qat.redacted-proof/1</code> projection, or both at once. The real
+      <strong>qat_verify.wasm</strong> verifies the original offline; real <strong>BLAKE3</strong> recomputes every salted
+      commitment and opening in this tab; and you can toggle openings live to see what remains provable. Nothing is uploaded.
+    </p>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary" id="trySample">Try a clean sample</button>
+      <button type="button" class="btn btn-gold" id="tryTampered">Try a tampered projection</button>
+      <a class="download-link" href="wasm/sample.qat-proof" download>sample.qat-proof ↓</a>
+      <a class="download-link" href="assets/verify-receipt/sample.redacted.json" download>sample.redacted.json ↓</a>
+      <a class="download-link" href="wasm/sample-tampered.qat-proof" download>sample-tampered.qat-proof ↓</a>
+    </div>
+    <p class="local-note">This is a local browser verifier, not an audit. It checks the receipt you hand it; it does not attest your browser, your clock, your keys, or the honesty of whoever produced the receipt.</p>
+  </section>
+
+  <section class="stage" aria-label="Load receipts">
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop receipts here, or press Enter to choose files">
+      <div class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </div>
+      <div class="drop-copy">
+        <strong>Drop any agent receipt</strong>
+        <span><code>.qat-proof</code> · <code>qat.redacted-proof/1</code> (JSON) · or both together — drop the original alongside the projection to anchor it</span>
+      </div>
+      <div class="drop-cta">
+        <button type="button" class="btn btn-primary btn-small" id="chooseBtn">Choose files</button>
+        <input type="file" id="fileInput" accept=".qat-proof,.json,.redacted.json,application/json" multiple hidden />
+      </div>
+      <p class="drop-status" id="wasmStatus" role="status">Loading qat_verify.wasm…</p>
+    </div>
+    <div class="pin-row">
+      <label for="pinKey">Ledger public key pin <span>(optional, supply out-of-band)</span></label>
+      <input id="pinKey" type="text" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="64 lowercase hex — pins the Ed25519 ledger key (required for a full pass, like --public-key)" />
+      <button type="button" class="btn btn-small btn-ghost" id="clearPin">Clear pin</button>
+      <button type="button" class="btn btn-small btn-ghost" id="resetBtn">Clear receipts</button>
+    </div>
+    <p class="file-status" id="fileStatus" role="status">Waiting for a receipt. Files are read in this tab and never uploaded.</p>
+    <p class="global-error" id="globalError" role="alert" hidden></p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict" data-verdict="" data-tone="warn">
+      <div class="verdict-copy">
+        <span class="label">Verdict</span>
+        <h2 id="verdictTitle">—</h2>
+        <p class="verdict-detail" id="verdictDetail"></p>
+      </div>
+      <div class="verdict-chip" id="verdictChip">—</div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard" aria-label="Scoreboard"></div>
+
+    <!-- Openings: only for redacted projections -->
+    <section class="panel openings-panel" id="openingsPanel" hidden aria-label="Redaction openings">
+      <div class="openings-head">
+        <div>
+          <h3 class="panel-title"><span class="idx">B</span> Openings — reveal / hide live</h3>
+          <p class="panel-sub">Each opening recomputes BLAKE3(“qat.redacted-proof/v1/field” ‖ 0x00 ‖ salt[32] ‖ 0x00 ‖ canonical_json({"path", "value"})) against the commitment in the document.</p>
+        </div>
+        <p class="openings-tally" id="openingsTally" role="status">—</p>
+      </div>
+      <p class="openings-counts" id="openingsCounts">—</p>
+      <div class="openings-list" id="openingsList"></div>
+      <div class="callout">
+        <strong>What toggling hides — and what it does not prove.</strong>
+        Toggling is a <em>view control</em>, not a redaction of either file. Hiding an opening removes its value and salt from this screen and excludes it from the live tally; it does not modify the document, erase the value from the original proof, or change the verdict above (computed from the files as supplied). The commitment and its public salt are still in the manifest, so a hidden low-entropy value can be guessed by hashing candidates — commitments are not encryption. If you loaded the original, its values are in this tab and the anchoring checks used them regardless of the toggle. Never drop a receipt whose hidden values you would not hand to the person reading your screen.
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" id="signedPanel" aria-label="Signed original">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><span class="idx">A</span> Signed original</h3>
+            <p class="panel-sub">qat_verify.wasm — the real Rust verifier, compiled to WASI and running in this tab</p>
+          </div>
+          <span class="badge muted" id="signedBadge">—</span>
+        </div>
+        <p class="signed-summary" id="signedSummary"></p>
+        <div class="meta-list" id="signedMeta"></div>
+      </section>
+
+      <section class="panel" id="projectionPanel" aria-label="Redacted projection">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><span class="idx">B</span> Redacted projection</h3>
+            <p class="panel-sub">qat.redacted-proof/1 — a separate, unsigned document; the Ed25519 signature never covers it</p>
+          </div>
+          <span class="badge warn">NOT SIGNED</span>
+        </div>
+        <div id="projectionBody" hidden>
+          <div class="meta-list" id="projectionMeta"></div>
+          <div class="notice-box" id="projectionNoticeWrap" hidden><span id="projectionNotice"></span></div>
+          <div id="projectionErrorsWrap" hidden><ul class="note-list errors" id="projectionErrors"></ul></div>
+          <div id="projectionWarningsWrap" hidden><ul class="note-list warnings" id="projectionWarnings"></ul></div>
+          <details id="projectionRecipeWrap" hidden>
+            <summary>Fixed verifier recipe (ten steps, bound into the document)</summary>
+            <ol id="projectionRecipe"></ol>
+          </details>
+        </div>
+        <p class="empty" id="projectionBodyEmpty">No redacted projection loaded. Drop a <code>qat.redacted-proof/1</code> document — with or without its original <code>.qat-proof</code> — to recompute salted BLAKE3 commitments, inspect openings, and toggle them live.</p>
+      </section>
+    </div>
+
+    <section class="panel" id="anchorPanel" aria-label="Anchoring to the original">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title"><span class="idx">C</span> Anchoring to the original</h3>
+          <p class="panel-sub">The projection’s <code>original</code> block is checked against the signed proof’s values; every commitment, opening and unredacted value is then recomputed from that original.</p>
+        </div>
+        <span class="badge warn" id="anchorBadge">ONLY WITH ORIGINAL</span>
+      </div>
+      <div id="anchorBody" hidden>
+        <div class="ref-table" id="referenceTable"></div>
+        <p class="anchor-pin" id="anchorPin"></p>
+      </div>
+      <p class="empty" id="anchorBodyEmpty">Drop the original <code>.qat-proof</code> alongside the projection to check its <code>original</code> reference block (format, head, ledger key, bundle hash, issued_at_us, record count, proof_sha256) and recompute every commitment from the signed values.</p>
+    </section>
+
+    <section class="panel checks-panel" id="checksPanel" aria-label="Verifier checks">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title" id="checksPanelTitle"><span class="idx">D</span> Verifier checks</h3>
+          <p class="panel-sub" id="checksNote">Checks reported by the real qat-verify-wasm Rust verifier.</p>
+        </div>
+      </div>
+      <div class="checks-grid">
+        <div id="checksProjectionCol" hidden>
+          <p class="checks-col-title">Projection · browser mirror of qat-redact/1</p>
+          <ul class="checks" id="checksProjection"></ul>
+        </div>
+        <div id="checksWasmCol">
+          <p class="checks-col-title wasm">Signed original · qat_verify.wasm</p>
+          <ul class="checks" id="checksWasm"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel boundary" aria-label="What this proves and what it does not">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">Boundaries of this verification</h3>
+          <p class="panel-sub">Read before quoting a green verdict. The same limits, in more detail, are in docs/VERIFY_RECEIPT.md.</p>
+        </div>
+      </div>
+      <div class="boundary-grid">
+        <div>
+          <h4>Three separate claims</h4>
+          <ul>
+            <li><strong>(a) Signed original.</strong> <code>qat_verify.wasm</code> checks the canonical JSON, BLAKE3/SHA-256 ids, Ed25519 signatures, hash chain, parent DAG and bundle seal of the original file. This is real, offline verification of that file — not proof that its signer is honest or that the events happened.</li>
+            <li><strong>(b) Projection commitments.</strong> The browser recomputes salted BLAKE3 commitments and openings with real BLAKE3. With the original loaded, it also recomputes every commitment from the original value and checks the projection equals the original with only the listed markers. The projection itself is <em>not signed</em>.</li>
+            <li><strong>(c) Toggling.</strong> A UI control over what is revealed in this view. It does not prove a withheld value is anything, does not erase it from the file, and does not change the verdict.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>What a pass needs</h4>
+          <ul>
+            <li><strong>Verified against original</strong> requires all of: the original verified by WASM; sha256 of the exact original bytes equals <code>original.proof_sha256</code>; every reference field matches; every commitment/openings recompute against the original; the projection equals original + markers; <em>and</em> an out-of-band ledger public key pin matches.</li>
+            <li>Without the original the page reports <strong>self-consistent only</strong> — never a pass. Without a pin it reports <strong>anchored, key not pinned</strong> — the CLI would reject it too.</li>
+            <li>A pin typed from the same document is not out-of-band. Get the ledger key from a channel you trust.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Exact limits</h4>
+          <ul>
+            <li>Salted commitments are not encryption. Hidden low-entropy values can be guessed from the public salt and commitment.</li>
+            <li>Hidden values, structure, hashes, ids and unredacted copies remain visible; the original file is not modified or erased.</li>
+            <li>Commitment recomputation handles JSON integers in IEEE-754’s safe range and round-trippable numbers; unsafe numbers are reported as <em>unsupported</em>, not as a match or a mismatch. Use the CLI for those.</li>
+            <li>No timestamp/anchor/transparency-log check, no key pinning UI beyond the field above, no revocation, no audit of the producer. The official CLI <code>qat proof verify-redacted &lt;file&gt; --original &lt;orig&gt; --public-key &lt;key&gt;</code> remains the reference verifier.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="audit-line">LOCAL BROWSER VERIFIER · NOT AN AUDIT · NO BACKEND · NO CDN · NO NETWORK AFTER LOAD · Files are processed only in this tab. The page never executes receipt content; values are rendered as text.</p>
+    </section>
+  </section>
+</main>
+
+<footer class="microbar">
+  <span>QAT / AGENT FLIGHT RECORDER <span class="dot">·</span> receipt verifier</span>
+  <span><a href="verify.html">Proof verifier</a> <span class="dot">·</span> <a href="VERIFY_RECEIPT.md">Method &amp; limits</a> <span class="dot">·</span> <a href="PRIVACY.md">Redaction privacy</a></span>
+</footer>
+
+<noscript><p style="padding:16px 28px;color:#ff6b7f;font-family:monospace">This verifier needs JavaScript. Nothing is uploaded; all work happens in your browser.</p></noscript>
+
+<script src="wasm/verify_shim.js"></script>
+<script src="assets/verify-receipt/samples.js"></script>
+<script src="verify-receipt.js"></script>
+</body>
+</html>

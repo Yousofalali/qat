@@ -1,0 +1,7 @@
+[env]
+MACOSX_DEPLOYMENT_TARGET = { value = "13.4", force = true }
+# RUSTSEC-2026-0620 (curve25519-dalek 4.1.x AVX-512 backend arithmetic bug):
+# Bulletproofs 5.0 pins curve25519-dalek 4.1.x. Force the serial backend so the
+# affected AVX-512 code path is never selected, including on nightly hosts.
+# See audit.toml for the matching narrow advisory ignore and rationale.
+CARGO_CFG_CURVE25519_DALEK_BACKEND = { value = "serial", force = true }

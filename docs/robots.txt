@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yousofalali.github.io/qat/sitemap.xml

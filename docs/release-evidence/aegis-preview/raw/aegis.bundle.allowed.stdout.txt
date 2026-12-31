@@ -1,0 +1,81 @@
+{
+  "schema": "qat-aegis-verify-report/1",
+  "valid": true,
+  "receipt_id": "588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf",
+  "proof_head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+  "key_pinned": false,
+  "verification_mode": "self-consistent",
+  "checks": [
+    {
+      "id": "proof",
+      "ok": true,
+      "detail": "Sijill verifies: 4 record(s), head 706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89, key cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373"
+    },
+    {
+      "id": "ledger-public-key",
+      "ok": true,
+      "detail": "bundle ledger public key matches the signed proof"
+    },
+    {
+      "id": "schemas",
+      "ok": true,
+      "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding absent"
+    },
+    {
+      "id": "receipt-id",
+      "ok": true,
+      "detail": "receipt id recomputes: 588d0083fc89d68c780144e2506ef6f0bdc636e5610b61a76e9dc5952958d2bf"
+    },
+    {
+      "id": "tree-roots",
+      "ok": true,
+      "detail": "before matches (4 files), after matches (5 files)"
+    },
+    {
+      "id": "effect-diff",
+      "ok": true,
+      "detail": "2 effect(s) recomputed from the trees and match the signed receipt"
+    },
+    {
+      "id": "policy-hash",
+      "ok": true,
+      "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+    },
+    {
+      "id": "policy-verdict",
+      "ok": true,
+      "detail": "policy verdict recomputes: Allow []"
+    },
+    {
+      "id": "effect-root",
+      "ok": true,
+      "detail": "effect root recomputes: 7c5c096e7dca77b6c03cc5d122a3cb9d0dae7c528807f5203567bc314348d55b"
+    },
+    {
+      "id": "effect-nodes",
+      "ok": true,
+      "detail": "2 effect node(s) are signed and bind the receipt"
+    },
+    {
+      "id": "transaction-node",
+      "ok": true,
+      "detail": "signed transaction node embeds the exact receipt and effect parents"
+    },
+    {
+      "id": "decision-node",
+      "ok": true,
+      "detail": "signed decision node matches the receipt verdict and policy hash"
+    },
+    {
+      "id": "ledger-anchors",
+      "ok": true,
+      "detail": "signed proof head is the decision node and contains the transaction"
+    },
+    {
+      "id": "commit-consistency",
+      "ok": true,
+      "detail": "commit state Committed is consistent with outcome Allow (2 written, 0 deleted)"
+    }
+  ],
+  "issues": []
+}

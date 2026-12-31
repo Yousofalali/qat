@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT Aegis — Proof Theatre · watch the trial, check the proof</title>
+<meta name="description" content="Aegis proof-of-effect theatre: replay a trial's file effects, verdict and commit scene by scene, recompute the SHA-256 commitments with WebCrypto, verify the signed Sijill ledger with qat_verify.wasm, and try to forge the proof in memory." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04090e" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="QAT" />
+<meta property="og:title" content="QAT Aegis — Proof Theatre: watch the trial, check the proof" />
+<meta property="og:description" content="Replay an agent's trial effects, recompute the commitments in your browser, verify the signed Sijill ledger with WASM, and try to forge the proof. Intent is a claim. Effect is evidence." />
+<meta property="og:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content="QAT Aegis — Intent is a claim. Effect is evidence." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="QAT Aegis — Proof Theatre" />
+<meta name="twitter:description" content="Run the action in a trial. Observe the real effects. Rule on them. Commit or roll back. Verify the proof offline." />
+<meta name="twitter:image" content="https://yousofalali.github.io/qat/assets/aegis/social-preview-omega-1280x640.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "QAT Aegis — Proof Theatre",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (browser verifier); Windows and Linux for the CLI",
+  "description": "Browser proof-of-effect verifier and time-travel playback for QAT Aegis bundles: an independent JavaScript recomputation plus a WASM Sijill ledger check.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isPartOf": { "@type": "SoftwareApplication", "name": "QAT", "url": "https://github.com/Yousofalali/qat" },
+  "author": { "@type": "Person", "name": "Yousof Almalkawi", "url": "https://steadywrk.app/yousof", "sameAs": ["https://github.com/Yousofalali", "https://steadywrk.app/yousof"] },
+  "publisher": { "@type": "Organization", "name": "STEADYWRK", "url": "https://steadywrk.app/" },
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "codeRepository": "https://github.com/Yousofalali/qat"
+}
+</script>
+<link rel="icon" href="assets/brand/favicon-32.png" type="image/png" />
+<link rel="stylesheet" href="assets/aegis/theatre.css" />
+<style>
+/* Optional receipt authorization binding panel (auth-binding/1). Kept in this
+   page because it is a Lens-only affordance; theatre.css stays untouched. */
+.auth-binding {
+  position: relative;
+  margin: 0 0 24px;
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: 22px;
+  border: 1px solid rgba(111, 233, 218, .22);
+  background:
+    radial-gradient(80% 130% at 100% 0%, rgba(111, 233, 218, .08), transparent 58%),
+    linear-gradient(180deg, rgba(8, 24, 32, .82), rgba(4, 13, 19, .8));
+  box-shadow: 0 32px 74px -44px rgba(0, 0, 0, .9);
+}
+.auth-binding[hidden] { display: none !important; }
+.auth-binding::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+  opacity: .8;
+}
+.auth-binding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+.auth-binding-head .kicker { color: var(--aqua); }
+.auth-binding-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.16;
+  color: #f8f3e6;
+}
+.auth-binding-state {
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .03);
+  font: 600 8.6px/1.5 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.auth-binding-state[data-state="ok"] {
+  color: var(--aqua-ink);
+  border-color: rgba(111, 233, 218, .35);
+  background: rgba(111, 233, 218, .06);
+}
+.auth-binding-state[data-state="bad"] {
+  color: var(--coral-ink);
+  border-color: rgba(255, 111, 106, .4);
+  background: rgba(255, 111, 106, .07);
+}
+.auth-binding-note, .auth-binding-foot {
+  margin: 0;
+  max-width: 94ch;
+  font-size: .8rem;
+  line-height: 1.68;
+  color: var(--muted);
+}
+.auth-binding-note code, .auth-binding-foot code {
+  font: 9.6px var(--mono);
+  color: var(--gold-ink);
+  overflow-wrap: anywhere;
+}
+.auth-binding-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+.auth-binding-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: rgba(2, 8, 12, .5);
+}
+.auth-binding-item.is-wide, .auth-binding-item.is-half { grid-column: span 2; }
+.auth-binding-item dt {
+  margin-bottom: 5px;
+  font: 600 8.2px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.auth-binding-item dd {
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.auth-binding-item dd code {
+  font: 10.4px/1.6 var(--mono);
+  color: var(--aqua-ink);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.auth-binding-item dd.is-empty { color: var(--faint); font-style: italic; }
+.auth-binding-optional {
+  color: var(--faint);
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: none;
+}
+.auth-binding-foot { margin-top: 0; color: var(--faint); }
+@media (max-width: 820px) {
+  .auth-binding-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auth-binding-item.is-wide, .auth-binding-item.is-half { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .auth-binding-grid { grid-template-columns: minmax(0, 1fr); }
+  .auth-binding-state { white-space: normal; }
+}
+</style>
+</head>
+<body data-state="loading" data-verdict="loading">
+<a class="skip-link" href="#stage">Skip to the proof theatre</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="QAT home">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 3.2 33.2 8v10.6c0 8.1-5.1 14.6-13.2 18.2C11.9 33.2 6.8 26.7 6.8 18.6V8L20 3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" />
+      <path d="M20 10.2 22.5 16l6.2.4-4.8 4 1.5 6-5.4-3.3-5.4 3.3 1.5-6-4.8-4 6.2-.4L20 10.2Z" fill="currentColor" />
+    </svg>
+    <span class="brand-word">QAT</span>
+    <span class="brand-sub">AEGIS<br />PROOF THEATRE</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="#stage">The stage</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#tamper">Forge lab</a>
+    <a href="#method">Method</a>
+    <span class="nav-rule" aria-hidden="true"></span>
+    <a class="nav-out" href="verify.html">Sijill verifier <span aria-hidden="true">↗</span></a>
+  </nav>
+  <span class="top-pill" title="Everything on this page runs from the local files in docs/. After load, no network request is made."><i aria-hidden="true"></i>LOCAL · NO NETWORK</span>
+</header>
+
+<main id="main">
+  <!-- ============================================================ -->
+  <!-- Act 0 · Hero: Aqaba night, the verdict seal                   -->
+  <!-- ============================================================ -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-scene" aria-hidden="true">
+      <svg class="hero-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#02060b" />
+            <stop offset=".42" stop-color="#05141f" />
+            <stop offset=".72" stop-color="#0a2833" />
+            <stop offset="1" stop-color="#123a41" />
+          </linearGradient>
+          <radialGradient id="dawnGlow" cx="0.72" cy="0.62" r="0.58">
+            <stop offset="0" stop-color="#f6cf8a" stop-opacity=".34" />
+            <stop offset=".34" stop-color="#e9a45c" stop-opacity=".13" />
+            <stop offset="1" stop-color="#e9a45c" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0e323b" />
+            <stop offset=".4" stop-color="#08222c" />
+            <stop offset="1" stop-color="#03090f" />
+          </linearGradient>
+          <linearGradient id="duneFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#20303a" />
+            <stop offset="1" stop-color="#0a1720" />
+          </linearGradient>
+          <linearGradient id="duneNear" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3a2f25" />
+            <stop offset=".55" stop-color="#191a1a" />
+            <stop offset="1" stop-color="#070d12" />
+          </linearGradient>
+          <linearGradient id="shimmer" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f3d391" stop-opacity="0" />
+            <stop offset=".5" stop-color="#f3d391" stop-opacity=".85" />
+            <stop offset="1" stop-color="#f3d391" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect width="1440" height="760" fill="url(#skyGrad)" />
+        <rect width="1440" height="760" fill="url(#dawnGlow)" />
+        <g fill="#f5e7c8">
+          <circle cx="94" cy="70" r="1.2" opacity=".62" /><circle cx="168" cy="132" r="1" opacity=".4" />
+          <circle cx="236" cy="54" r="1.5" opacity=".7" /><circle cx="322" cy="106" r=".9" opacity=".42" />
+          <circle cx="388" cy="38" r="1.1" opacity=".55" /><circle cx="455" cy="158" r="1.3" opacity=".48" />
+          <circle cx="528" cy="82" r=".9" opacity=".5" /><circle cx="604" cy="188" r="1.1" opacity=".35" />
+          <circle cx="668" cy="44" r="1.4" opacity=".66" /><circle cx="742" cy="122" r="1" opacity=".5" />
+          <circle cx="806" cy="66" r=".9" opacity=".4" /><circle cx="858" cy="180" r="1.2" opacity=".45" />
+          <circle cx="922" cy="98" r="1" opacity=".52" /><circle cx="984" cy="42" r="1.3" opacity=".6" />
+          <circle cx="1036" cy="212" r=".9" opacity=".34" /><circle cx="1112" cy="74" r="1.2" opacity=".55" />
+          <circle cx="1184" cy="150" r="1" opacity=".4" /><circle cx="1252" cy="60" r="1.4" opacity=".62" />
+          <circle cx="1326" cy="118" r=".9" opacity=".44" /><circle cx="1392" cy="52" r="1.1" opacity=".5" />
+          <circle cx="56" cy="210" r=".9" opacity=".32" /><circle cx="142" cy="262" r="1.1" opacity=".28" />
+          <circle cx="702" cy="232" r=".8" opacity=".3" /><circle cx="1298" cy="224" r="1" opacity=".3" />
+        </g>
+        <circle cx="1072" cy="148" r="14" fill="#f6d58a" opacity=".07" />
+        <circle cx="1072" cy="148" r="2.3" fill="#fff3d6" opacity=".92" />
+        <path d="M0 452 L118 410 L206 432 L316 386 L412 422 L522 394 L640 438 L762 404 L862 442 L962 420 L1082 454 L1202 432 L1320 462 L1440 444 L1440 560 L0 560 Z" fill="url(#duneFar)" opacity=".9" />
+        <rect x="0" y="470" width="1440" height="290" fill="url(#seaGrad)" />
+        <rect x="790" y="471" width="420" height="2" fill="url(#shimmer)" opacity=".55" />
+        <g fill="url(#shimmer)">
+          <rect x="880" y="487" width="260" height="2" opacity=".42" />
+          <rect x="850" y="504" width="330" height="2" opacity=".3" />
+          <rect x="902" y="524" width="220" height="2" opacity=".24" />
+          <rect x="820" y="550" width="340" height="2" opacity=".17" />
+          <rect x="932" y="582" width="180" height="2" opacity=".13" />
+        </g>
+        <path d="M0 528 C 130 492 250 520 360 560 C 480 604 560 640 690 760 L0 760 Z" fill="url(#duneNear)" />
+        <path d="M0 592 C 140 562 260 602 380 642 C 470 672 540 712 600 760 L0 760 Z" fill="#070e13" opacity=".9" />
+        <path d="M1440 640 C 1330 610 1220 628 1120 670 C 1050 700 1000 730 960 760 L1440 760 Z" fill="#081117" opacity=".92" />
+        <g transform="translate(1010 548)" fill="#050c11" opacity=".9">
+          <path d="M0 30 Q 34 40 84 30 L74 40 L10 40 Z" />
+          <path d="M38 30 L38 2 L66 26 Z" />
+          <path d="M36 6 L14 30 L36 30 Z" opacity=".82" />
+          <rect x="0" y="41" width="84" height="2" opacity=".35" />
+        </g>
+        <g fill="#f3d391">
+          <circle cx="208" cy="594" r="2" opacity=".75" />
+          <circle cx="238" cy="602" r="1.4" opacity=".5" />
+          <circle cx="268" cy="612" r="1" opacity=".35" />
+        </g>
+      </svg>
+      <div class="hero-veil"></div>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>AQABA</span><i aria-hidden="true"></i><span>29°31′N 35°00′E</span><i aria-hidden="true"></i><span>PROOF-OF-EFFECT THEATRE</span></p>
+        <h1 id="heroTitle">Watch the trial.<br /><em>Then check the proof.</em></h1>
+        <p class="lede">An autonomous action runs in a trial copy. Aegis records the file effects that <strong>actually happened</strong>, rules on those effects with a policy, and seals the receipt into a signed ledger. This page replays the transaction like a play — then recomputes every hash it can, right here in your browser.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="heroPlay" href="#stage"><span class="btn-ico" aria-hidden="true">▶</span> Play the proof</a>
+          <a class="btn btn-ghost" href="#evidence">Read the evidence</a>
+          <span class="hero-note"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2M3.2 7h9.6v6.2H3.2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" /></svg> stays in this tab</span>
+        </div>
+        <dl class="hero-facts" aria-label="Currently loaded proof">
+          <div><dt>Receipt</dt><dd><code id="heroReceipt" title="Receipt id">—</code></dd></div>
+          <div><dt>Proof head</dt><dd><code id="heroProof" title="Sijill proof head">—</code></dd></div>
+          <div><dt>Source</dt><dd id="heroSource">loading…</dd></div>
+          <div><dt>Mode</dt><dd id="heroMode">self-consistent</dd></div>
+        </dl>
+      </div>
+
+      <aside class="seal-wrap" aria-label="Verification verdict">
+        <div class="seal" id="seal" data-verdict="loading" role="status" aria-live="polite">
+          <svg class="seal-svg" viewBox="0 0 280 280" aria-hidden="true">
+            <defs>
+              <path id="sealArcTop" d="M34,140 A106,106 0 0 1 246,140" />
+              <path id="sealArcBottom" d="M34,140 A106,106 0 0 0 246,140" />
+              <radialGradient id="sealGlow" cx="50%" cy="50%" r="50%">
+                <stop offset=".55" stop-color="currentColor" stop-opacity="0" />
+                <stop offset=".86" stop-color="currentColor" stop-opacity=".10" />
+                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="140" cy="140" r="138" fill="url(#sealGlow)" class="seal-glow" />
+            <circle cx="140" cy="140" r="126" class="seal-outer" />
+            <circle cx="140" cy="140" r="116" class="seal-inner" />
+            <circle cx="140" cy="140" r="88" class="seal-mid" />
+            <g class="seal-dots">
+              <circle cx="140" cy="27" r="2.2" /><circle cx="196.5" cy="42.5" r="1.4" /><circle cx="83.5" cy="42.5" r="1.4" />
+              <circle cx="237.5" cy="83.5" r="1.4" /><circle cx="42.5" cy="83.5" r="1.4" /><circle cx="253" cy="140" r="2.2" />
+              <circle cx="27" cy="140" r="2.2" /><circle cx="237.5" cy="196.5" r="1.4" /><circle cx="42.5" cy="196.5" r="1.4" />
+              <circle cx="196.5" cy="237.5" r="1.4" /><circle cx="83.5" cy="237.5" r="1.4" /><circle cx="140" cy="253" r="2.2" />
+            </g>
+            <text class="seal-ring-text"><textPath href="#sealArcTop" startOffset="50%" text-anchor="middle">QAT AEGIS · PROOF OF EFFECT · AQABA</textPath></text>
+            <text class="seal-ring-text"><textPath href="#sealArcBottom" startOffset="50%" text-anchor="middle">SIGNED LEDGER · WEB-CRYPTO · RECOMPUTED</textPath></text>
+            <g class="seal-stars" aria-hidden="true">
+              <path d="M140 44 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6z" />
+              <path d="M140 216 l2.6 6.2 6.2 2.6 -6.2 2.6 -2.6 6.2 -2.6 -6.2 -6.2 -2.6 6.2 -2.6z" />
+            </g>
+          </svg>
+          <div class="seal-core">
+            <span class="seal-kicker" id="sealKicker">VERDICT</span>
+            <span class="seal-verdict" id="sealVerdict">VERIFYING</span>
+            <span class="seal-rule" aria-hidden="true"></span>
+            <span class="seal-sub" id="sealSub">reading both witnesses…</span>
+          </div>
+        </div>
+        <div class="layer-pills">
+          <div class="layer-pill" id="layerLedger" data-state="pending">
+            <span class="pill-mark" aria-hidden="true">◇</span>
+            <div class="pill-copy"><strong>Sijill ledger</strong><small id="layerLedgerDetail">qat_verify.wasm · Ed25519 + BLAKE3</small></div>
+            <span class="pill-state" id="layerLedgerState">…</span>
+          </div>
+          <div class="layer-pill" id="layerJs" data-state="pending">
+            <span class="pill-mark" aria-hidden="true">◇</span>
+            <div class="pill-copy"><strong>Independent checks</strong><small id="layerJsDetail">WebCrypto SHA-256 + bindings</small></div>
+            <span class="pill-state" id="layerJsState">…</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- Loading dock: source selection                                -->
+  <!-- ============================================================ -->
+  <div class="dock-wrap">
+    <section class="dock" id="dock" aria-label="Bundle source">
+      <div class="dock-copy">
+        <span class="label">01 / The bill</span>
+        <strong id="dockTitle">Sample transaction</strong>
+        <span id="dockSub">allowed.aegis.json · authentic</span>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="btn btn-small btn-primary" id="loadSample">Clean sample</button>
+        <button type="button" class="btn btn-small btn-ghost" id="loadTampered">Tampered twin</button>
+        <button type="button" class="btn btn-small btn-ghost" id="chooseBtn">Verify a bundle…</button>
+        <input type="file" id="fileInput" accept=".json,.aegis.json,application/json" hidden />
+      </div>
+      <p class="dock-status" id="sourceStatus" role="status" aria-live="polite">Loading the sample and qat_verify.wasm…</p>
+    </section>
+    <p class="dock-error" id="globalError" role="alert" hidden></p>
+    <p class="dock-hint">Drop a <code>.aegis.json</code> anywhere on this page. Nothing is uploaded. The bundled clean and tampered samples live in <code>docs/wasm/</code>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 02 · Proof theatre                                            -->
+  <!-- ============================================================ -->
+  <section class="section" id="stage" aria-labelledby="stageTitle">
+    <header class="section-head">
+      <div>
+        <p class="kicker"><span>02</span> / Proof theatre</p>
+        <h2 id="stageTitle">The transaction, scene by scene.</h2>
+      </div>
+      <p class="section-note">Snapshot → trial → effects → verdict → commit → seal. Scrub the timeline, press play, or jump by chapter. The before/after text is a signed display hint; the digests are the recomputable facts.</p>
+    </header>
+
+    <div class="theatre-grid">
+      <div class="stage-card" id="stageCard">
+        <div class="stage-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="stage-top">
+          <span class="now-showing"><i aria-hidden="true"></i> NOW SHOWING</span>
+          <span class="scene-count" id="sceneCount">Scene — / —</span>
+        </div>
+        <div class="stage-body" id="sceneBody" aria-live="polite">
+          <div class="scene-skeleton" aria-hidden="true">
+            <span class="sk sk-a"></span><span class="sk sk-b"></span><span class="sk sk-c"></span><span class="sk sk-d"></span>
+          </div>
+        </div>
+        <div class="stage-foot">
+          <div class="transport" role="group" aria-label="Playback controls">
+            <button type="button" class="tbtn" id="btnFirst" aria-label="First scene" title="First scene (Home)">⏮</button>
+            <button type="button" class="tbtn" id="btnPrev" aria-label="Previous scene" title="Previous scene (←)">◀</button>
+            <button type="button" class="tbtn tbtn-play" id="btnPlay" aria-pressed="false" title="Play / pause (Space)"><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">Play</span></button>
+            <button type="button" class="tbtn" id="btnNext" aria-label="Next scene" title="Next scene (→)">▶</button>
+            <button type="button" class="tbtn" id="btnLast" aria-label="Last scene" title="Last scene (End)">⏭</button>
+          </div>
+          <div class="scrubber">
+            <div class="chapters" id="chapters" role="group" aria-label="Jump to chapter"></div>
+            <input type="range" class="timeline" id="scrubber" min="0" max="0" step="1" value="0" aria-label="Scrub through the proof timeline" />
+            <div class="scrub-meta">
+              <span id="sceneHint">Loading the timeline…</span>
+              <span class="keys"><kbd>←</kbd><kbd>→</kbd> scrub <span class="sep">·</span> <kbd>Space</kbd> play</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="cast-card" aria-labelledby="castTitle">
+        <p class="kicker small">The cast</p>
+        <h3 id="castTitle">Effects that took the stage</h3>
+        <div class="cast-list" id="castList">
+          <div class="cast-empty">Waiting for the bundle…</div>
+        </div>
+        <div class="cast-verdict" id="castVerdict" aria-live="polite">
+          <span class="cast-verdict-label">Policy verdict</span>
+          <strong id="castOutcome">—</strong>
+          <span id="castSummary">—</span>
+          <span id="castCommit" class="cast-commit"></span>
+        </div>
+        <p class="cast-note">Click an effect to jump to its scene. The cast shows <em>signed</em> values; the check ledger below says which of them were independently reproduced.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 03 · Evidence                                                 -->
+  <!-- ============================================================ -->
+  <section class="section" id="evidence" aria-labelledby="evidenceTitle">
+    <header class="section-head">
+      <div>
+        <p class="kicker"><span>03</span> / The evidence</p>
+        <h2 id="evidenceTitle">Two witnesses. One story.</h2>
+      </div>
+      <p class="section-note">The WASM verifier authenticates the signed ledger. This page independently recomputes the SHA-256 commitments and the policy verdict with WebCrypto. Neither alone is the whole proof — the bindings join them.</p>
+    </header>
+
+    <div class="witness-grid">
+      <article class="witness-card witness-ledger">
+        <p class="kicker small">Witness I · qat_verify.wasm</p>
+        <h3>The signed ledger authenticates the story.</h3>
+        <p>The real Rust verifier, compiled to WASM, reads the embedded <code>.qat-proof</code> and checks it from scratch — no server, no database, no network.</p>
+        <ul>
+          <li>Every node’s canonical preimage hashes to its BLAKE3 id and SHA-256 digest.</li>
+          <li>Every Ed25519 signature and the bundle seal verify against the ledger key.</li>
+          <li>Sequences, <code>prev_hash</code> links, parent DAG, snapshot mirrors and proof head are intact.</li>
+          <li>What it buys: the receipt, effects, verdict and policy hash inside the signed transaction node are the ones the ledger key signed.</li>
+        </ul>
+        <div class="readout" id="wasmReadout" aria-live="polite">Waiting for qat_verify.wasm…</div>
+      </article>
+
+      <article class="witness-card witness-js">
+        <p class="kicker small">Witness II · WebCrypto SHA-256</p>
+        <h3>This page recomputes the math itself.</h3>
+        <p>No Rust runs here. The browser re-derives every SHA-256 commitment from the bundle’s own JSON with canonical serialization, then re-runs the rules.</p>
+        <ul>
+          <li>Receipt id, policy hash, before/after tree roots, effect root.</li>
+          <li>The tree diff and each effect’s facts: kinds, digests and byte counts.</li>
+          <li>The effect-policy verdict and commit consistency.</li>
+          <li>The bindings: receipt ↔ effect nodes ↔ transaction node ↔ decision node ↔ proof head.</li>
+        </ul>
+        <div class="readout" id="jsReadout" aria-live="polite">Recomputing…</div>
+      </article>
+
+      <article class="witness-card witness-margin">
+        <p class="kicker small">The margins · what neither proves</p>
+        <h3>A proof is a boundary, not a blanket.</h3>
+        <p>Aegis is honest about its edges. The theatre labels which witness speaks for each claim.</p>
+        <ul>
+          <li>Previews and command output are <strong>signed display hints</strong>. The ledger authenticates them; the trees cannot recompute them.</li>
+          <li>Self-consistent ≠ identified. The embedded key proves internal consistency; pin a key you already trust to prove who signed.</li>
+          <li>The receipt proves what the recorder observed and signed, not that the host was honest.</li>
+          <li>Confinement is real only when <code>confinement.enforced</code> is true. Commit applies files one by one and is not crash-atomic.</li>
+          <li>Integers must stay within JavaScript’s safe range (≤ 2<sup>53</sup>−1); this bundle’s timestamps and sizes do.</li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- Optional receipt authorization binding: hidden for unbound bundles. -->
+    <div class="auth-binding" id="authBinding" hidden aria-live="polite">
+      <div class="auth-binding-head">
+        <div>
+          <p class="kicker small">Optional · receipt authorization binding</p>
+          <h3 id="authBindingTitle">A hash commitment to the authorization artifact.</h3>
+        </div>
+        <span class="auth-binding-state" id="authBindingState" data-state="pending">checking…</span>
+      </div>
+      <p class="auth-binding-note" id="authBindingNote">This receipt names a WAG token or Agent Passport artifact by its SHA-256 digest, plus optional operator metadata. The binding is hashed into the receipt id and embedded in the signed transaction node, so changing it after sealing breaks <code>receipt-id</code> and <code>transaction-node</code>. It is a hash binding only: the Lens does not parse or validate the token or passport — no signature, issuer, expiry, scope, revocation or proof-of-possession check runs here — and a matching digest does not prove the authorization existed, covered this action, or was sufficient.</p>
+      <dl class="auth-binding-grid">
+        <div class="auth-binding-item">
+          <dt>Kind</dt>
+          <dd><code id="authBindingKind">—</code></dd>
+        </div>
+        <div class="auth-binding-item">
+          <dt>Algorithm</dt>
+          <dd><code id="authBindingAlgorithm">—</code></dd>
+        </div>
+        <div class="auth-binding-item is-wide">
+          <dt>Artifact SHA-256 digest</dt>
+          <dd><code id="authBindingDigest">—</code></dd>
+        </div>
+        <div class="auth-binding-item is-half">
+          <dt>Action id <span class="auth-binding-optional">optional</span></dt>
+          <dd id="authBindingAction">—</dd>
+        </div>
+        <div class="auth-binding-item is-half">
+          <dt>Issuer <span class="auth-binding-optional">optional</span></dt>
+          <dd id="authBindingIssuer">—</dd>
+        </div>
+      </dl>
+      <p class="auth-binding-foot" id="authBindingFoot"></p>
+    </div>
+
+    <div class="check-ledger" aria-labelledby="checksTitle">
+      <div class="check-head">
+        <div>
+          <p class="kicker small">Check ledger</p>
+          <h3 id="checksTitle">Every check, in the open.</h3>
+        </div>
+        <div class="check-summary" id="checkSummary" data-state="pending" role="status" aria-live="polite">Waiting for the first witness…</div>
+      </div>
+      <div class="check-groups" id="checkGroups"></div>
+      <p class="check-foot">Ids match the Rust verifier’s report where a corresponding check exists. <code>effect-facts</code> is an extra JS-side derivation check; <code>key-pin</code> appears only when you pin a key. The final verdict is accepted only if <strong>every</strong> row above passes.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 04 · Forgery lab                                             -->
+  <!-- ============================================================ -->
+  <section class="section" id="tamper" aria-labelledby="tamperTitle">
+    <header class="section-head">
+      <div>
+        <p class="kicker"><span>04</span> / The forgery lab</p>
+        <h2 id="tamperTitle">Break it in memory. Watch both witnesses react.</h2>
+      </div>
+      <p class="section-note">Each button edits a fresh copy of the loaded bundle in this tab, re-runs <code>qat_verify.wasm</code>, and recomputes every JS check. Nothing is uploaded or saved.</p>
+    </header>
+
+    <div class="tamper-shell">
+      <div class="tamper-top">
+        <div class="tamper-base">
+          <span class="label">Base bundle</span>
+          <strong id="tamperBase">waiting for a verified sample…</strong>
+          <span id="tamperNote">The lab unlocks when the loaded bundle verifies.</span>
+        </div>
+        <button type="button" class="btn btn-small btn-ghost" id="restoreBtn" disabled>↺ Restore authentic bundle</button>
+      </div>
+
+      <div class="tamper-grid" id="tamperGrid">
+        <button type="button" class="tamper-btn" data-tamper="preview">
+          <span class="tamper-no">01</span>
+          <strong>Forge a preview</strong>
+          <small>Append a line to <code>src/lib.rs</code>’s after-preview in the receipt. The ledger proof is untouched.</small>
+          <span class="tamper-tag">JS catches · ledger still valid</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="verdict">
+          <span class="tamper-no">02</span>
+          <strong>Flip the verdict</strong>
+          <small>Rewrite the signed decision to the opposite outcome with a forged reason.</small>
+          <span class="tamper-tag">JS verdict + commit check catch</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="effect">
+          <span class="tamper-no">03</span>
+          <strong>Forge an effect fact</strong>
+          <small>Shrink a <code>bytes_changed</code> count in the receipt; leave the trees alone.</small>
+          <span class="tamper-tag">Tree diff + effect facts catch</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="tree">
+          <span class="tamper-no">04</span>
+          <strong>Rewrite the after-tree</strong>
+          <small>Change the sha256 of a file the trial claims it produced.</small>
+          <span class="tamper-tag">Tree roots + diff catch</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="policy">
+          <span class="tamper-no">05</span>
+          <strong>Rewrite the policy</strong>
+          <small>Grant writes to <code>**</code> in the receipt’s policy without updating <code>policy_hash</code>.</small>
+          <span class="tamper-tag">Policy hash + receipt id catch</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="commit">
+          <span class="tamper-no">06</span>
+          <strong>Fake the commit</strong>
+          <small>Point <code>post_root</code> at the before-tree and claim one fewer written file.</small>
+          <span class="tamper-tag">Commit consistency catches</span>
+        </button>
+        <button type="button" class="tamper-btn" data-tamper="ledger">
+          <span class="tamper-no">07</span>
+          <strong>Forge the ledger</strong>
+          <small>Change the decision node’s outcome inside the signed proof; its signature is not re-sealed.</small>
+          <span class="tamper-tag">WASM + decision-node binding catch</span>
+        </button>
+      </div>
+
+      <p class="tamper-status" id="tamperStatus" role="status" aria-live="polite">Pick a forgery. The bundle is cloned and re-verified in your browser; nothing is uploaded or written.</p>
+      <div class="tamper-result" id="tamperResult" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 05 · Method & margins                                         -->
+  <!-- ============================================================ -->
+  <section class="section" id="method" aria-labelledby="methodTitle">
+    <header class="section-head">
+      <div>
+        <p class="kicker"><span>05</span> / Methods &amp; margins</p>
+        <h2 id="methodTitle">How to check a proof without trusting the page.</h2>
+      </div>
+      <p class="section-note">The rules below are the ones implemented by <code>crates/qat-aegis/src/</code> and mirrored here. Read them, run the tests, or verify the same bundle with the Rust CLI.</p>
+    </header>
+
+    <div class="method-grid">
+      <article class="method-card">
+        <h3><span class="method-no">A</span> Canonical bytes first.</h3>
+        <p>Every commitment is SHA-256 over <code>&lt;domain&gt;\n&lt;canonical JSON&gt;</code>. Canonical JSON is compact UTF-8, object keys sorted by Unicode code point at every level, arrays in order, standard JSON escapes, integers as integers. Rust’s <code>qat_ledger::canonical_json</code> and this page produce the same bytes.</p>
+        <div class="table-scroll">
+          <table class="domain-table">
+            <thead><tr><th scope="col">Domain</th><th scope="col">Preimage</th></tr></thead>
+            <tbody>
+              <tr><td><code>qat-aegis/receipt/v1</code></td><td>the receipt with <code>id</code> omitted</td></tr>
+              <tr><td><code>qat-aegis/policy/v1</code></td><td>the complete policy object</td></tr>
+              <tr><td><code>qat-aegis/tree/v1</code></td><td>one tree manifest (before or after)</td></tr>
+              <tr><td><code>qat-aegis/effects/v1</code></td><td>the effects array — verdicts and preview hints included</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="method-fine">Optional fields Rust omits when absent — effect previews, commit <code>post_root</code> / <code>post_matches_after</code> / <code>error</code>, execution previews — are normalised to the same serde shape before hashing or comparing.</p>
+      </article>
+
+      <article class="method-card">
+        <h3><span class="method-no">B</span> The diff is a rule, not a guess.</h3>
+        <ul class="rule-list">
+          <li><strong>Paths</strong> are the sorted union of both manifests, with Unicode code-point order and no duplicates.</li>
+          <li><strong>Same sha256</strong> in both trees → unchanged, no effect (even if other fields differ).</li>
+          <li><strong>Modified</strong> → before/after digests come from the two entries; <code>bytes_changed</code> is the <em>new</em> size.</li>
+          <li><strong>Created</strong> → no before digest; after digest from <code>tree_after</code>; <code>bytes_changed</code> is the new size.</li>
+          <li><strong>Deleted</strong> → before digest from <code>tree_before</code>; no after digest; <code>bytes_changed</code> is 0.</li>
+          <li>A digest is <code>{sha256, blake3, bytes}</code>, where <code>bytes</code> is the manifest entry’s <code>size</code>. Effect facts re-derive these for every effect and cross-check kind, presence and byte counts.</li>
+        </ul>
+      </article>
+
+      <article class="method-card">
+        <h3><span class="method-no">C</span> The verdict is recomputed, not trusted.</h3>
+        <ol class="rule-list numbered">
+          <li><strong>Per effect, in order:</strong> if <code>deny_write</code> matches → <code>denied_path</code> and stop. Otherwise <code>write_not_allowed</code> if <code>allow_write</code> misses, and <code>delete_not_allowed</code> if the effect is a deletion and <code>allow_delete</code> is false.</li>
+          <li><strong>Global reasons, in order:</strong> <code>max_files_changed_exceeded</code>, <code>max_bytes_changed_exceeded</code>, then <code>execution_timed_out</code>; or, when <code>commit_only_on_success</code> is true and the command did not succeed, <code>command_exited_nonzero</code> (an exit code exists) or <code>command_not_successful</code> (it does not).</li>
+          <li><strong>Decision reasons</strong> are unique: effect reasons in effect order first, then global reasons. <strong>Allow</strong> iff every effect is allowed and there is no global reason.</li>
+        </ol>
+        <p class="method-fine"><strong>Globs:</strong> <code>*</code> within a segment, <code>?</code> one byte, <code>**</code> zero or more whole segments. Matching ASCII-folds case when the receipt records a <code>windows*</code> confinement backend, mirroring the Rust verifier on Windows; other backends stay case-sensitive. In this sample both modes produce the same verdict.</p>
+      </article>
+
+      <article class="method-card">
+        <h3><span class="method-no">D</span> Commit consistency has a grammar.</h3>
+        <p>Allowed <code>(requested, verdict, status)</code> combinations:</p>
+        <div class="combo-grid">
+          <code>(false, allow, dry_run)</code><code>(false, block, blocked)</code>
+          <code>(true, block, rolled_back)</code><code>(true, allow, committed | failed)</code>
+        </div>
+        <ul class="rule-list">
+          <li><strong>committed</strong> requires <code>post_matches_after = true</code>, <code>post_root = after_root</code>, file counts equal to the created+modified and deleted effect counts, and no error.</li>
+          <li><strong>failed</strong> requires an error. A failed commit never claims a post-root.</li>
+          <li><strong>dry_run / blocked / rolled_back</strong> require zero written/deleted files and no <code>post_root</code> or <code>error</code>.</li>
+          <li><code>after_root</code> itself is recomputed from <code>tree_after</code>, so the post-commit root is tied back to the manifest.</li>
+        </ul>
+      </article>
+
+      <article class="method-card method-pin">
+        <h3><span class="method-no">E</span> Pin the key you trust.</h3>
+        <p>Without a pin, the page runs in <strong>self-consistent</strong> mode: the proof is internally valid and was signed by the key embedded inside it. That is not an identity claim. Paste a ledger public key you obtained out of band to switch to <strong>pinned</strong> mode; the <code>key-pin</code> row must pass too.</p>
+        <form class="pin-form" id="pinForm" autocomplete="off">
+          <label class="sr-only" for="keyPin">Expected ledger public key (64 hex characters)</label>
+          <input type="text" id="keyPin" name="keyPin" inputmode="latin" spellcheck="false" placeholder="optional — 64 hex chars of the ledger key you trust" />
+          <button type="submit" class="btn btn-small btn-ghost" id="applyPin">Apply pin</button>
+          <button type="button" class="btn btn-small btn-quiet" id="clearPin">Clear</button>
+        </form>
+        <p class="pin-status" id="pinStatus" role="status" aria-live="polite">Mode: self-consistent (no key pinned).</p>
+        <p class="method-fine">The sample ledger key is <code>cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373</code>. Pinning it is an exercise; a real deployment should take the key from a trusted channel, not from this page.</p>
+      </article>
+
+      <article class="method-card">
+        <h3><span class="method-no">F</span> Run it yourself.</h3>
+        <p>Everything here is local files: <code>docs/aegis.html</code>, <code>docs/aegis.js</code>, <code>docs/assets/aegis/</code>, <code>docs/wasm/qat_verify.wasm</code> and the two sample bundles. No CDN, no build step, no network after load.</p>
+        <pre class="snippet" aria-label="Commands to reproduce the checks"><code># serve the docs folder over http (fetch + WebCrypto need it)
+python -m http.server -d docs 8080
+#   → http://localhost:8080/aegis.html
+
+# Node + headless-browser test suite (core, WASM shim, Playwright)
+node tests/aegis_browser.mjs
+
+# same bundles through the Rust verifier
+cargo run -p qat-cli -- aegis verify docs/wasm/sample.aegis.json
+cargo run -p qat-cli -- aegis verify docs/wasm/sample-tampered.aegis.json</code></pre>
+        <p class="method-fine">On the sample, the Rust verifier and this page independently report the same four failures for the tampered twin: <code>receipt-id</code>, <code>effect-root</code>, <code>effect-nodes</code>, <code>transaction-node</code>. The embedded Sijill proof is left authentic in that twin — <code>qat_verify.wasm</code> still accepts it, and the JS bindings are what catch the forged receipt. Use <em>Forge the ledger</em> to make the WASM witness reject too.</p>
+        <p class="method-fine">Sources of truth: <code>crates/qat-aegis/src/{verify,receipt,snapshot,policy,glob,crypto}.rs</code>; the ledger rules live in <code>crates/qat-ledger/src/canonical.rs</code> and <code>sijill.rs</code>; <code>qat_verify.wasm</code> is the independent Rust re-verifier of the Sijill proof.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3.2 33.2 8v10.6c0 8.1-5.1 14.6-13.2 18.2C11.9 33.2 6.8 26.7 6.8 18.6V8L20 3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" />
+        <path d="M20 10.2 22.5 16l6.2.4-4.8 4 1.5 6-5.4-3.3-5.4 3.3 1.5-6-4.8-4 6.2-.4L20 10.2Z" fill="currentColor" />
+      </svg>
+      <div>
+        <strong>QAT AEGIS</strong>
+        <span>Proof-of-effect transactions · Aqaba, Jordan · 29°31′N 35°00′E</span>
+      </div>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">QAT home</a>
+      <a href="verify.html">Sijill verifier</a>
+      <a href="#stage">The stage</a>
+      <a href="#method">Method</a>
+      <a href="#main">Back to top ↑</a>
+    </nav>
+    <p class="foot-fine">Built to be read offline. After its own files load, this page makes no network requests. The receipt proves what Aegis observed and signed inside the trial copy; it is not a remote attestation of the host.</p>
+  </div>
+</footer>
+
+<div class="drop-veil" id="dropVeil" aria-hidden="true">
+  <div><strong>Release to take the stage</strong><span>the bundle stays in this tab</span></div>
+</div>
+
+<script src="wasm/verify_shim.js"></script>
+<script src="aegis.js"></script>
+<script src="assets/aegis/theatre.js"></script>
+<script>
+/* Optional receipt authorization binding panel. theatre.js owns the rest of
+ * the Lens; this observer reads its public state and renders the binding
+ * (auth-binding/1) whenever the loaded receipt carries one. Unbound bundles
+ * keep the panel hidden, so their layout is unchanged. */
+(function () {
+  'use strict';
+  var A = window.QatAegis;
+  var card = document.getElementById('authBinding');
+  if (!card || !A) { return; }
+  var stateBadge = document.getElementById('authBindingState');
+  var fields = {
+    kind: document.getElementById('authBindingKind'),
+    algorithm: document.getElementById('authBindingAlgorithm'),
+    digest: document.getElementById('authBindingDigest'),
+    action: document.getElementById('authBindingAction'),
+    issuer: document.getElementById('authBindingIssuer')
+  };
+  var foot = document.getElementById('authBindingFoot');
+  var lastSignature = null;
+  var scheduled = false;
+
+  function setField(el, value) {
+    if (!el) { return; }
+    if (value === undefined || value === null || value === '') {
+      el.textContent = 'not recorded';
+      el.classList.add('is-empty');
+      el.removeAttribute('title');
+    } else {
+      el.textContent = String(value);
+      el.classList.remove('is-empty');
+      el.setAttribute('title', String(value));
+    }
+  }
+
+  function render() {
+    var theatre = window.__QAT_AEGIS_THEATRE__;
+    var displayed = theatre && theatre.state && theatre.state.display;
+    var bundle = displayed && displayed.bundle;
+    var receipt = bundle && bundle.receipt ? bundle.receipt : null;
+    var raw = receipt ? receipt.authorization : null;
+    if (raw === null || raw === undefined) {
+      card.hidden = true;
+      lastSignature = null;
+      return;
+    }
+    var report = theatre.state.report || null;
+    var problem = A.authorizationBindingProblem(raw);
+    /* Display the same fields Rust would serialise, not stray JSON keys. */
+    var binding = A.authorizationForWire(raw);
+    var signature = JSON.stringify([binding, problem, report ? report.valid : null, report ? report.checks.length : null]);
+    if (signature === lastSignature) { return; }
+    lastSignature = signature;
+
+    var shape = binding && typeof binding === 'object' && !Array.isArray(binding) ? binding : {};
+    setField(fields.kind, shape.kind);
+    setField(fields.algorithm, shape.algorithm);
+    setField(fields.digest, shape.digest);
+    setField(fields.action, shape.action_id);
+    setField(fields.issuer, shape.issuer);
+
+    var badgeState = 'pending';
+    var badgeText = 'checking…';
+    if (problem !== null) {
+      badgeState = 'bad';
+      badgeText = '✕ invalid binding shape';
+    } else if (report && report.valid) {
+      badgeState = 'ok';
+      badgeText = '✓ signed with the receipt';
+    } else if (report && report.valid === false) {
+      badgeState = 'bad';
+      badgeText = '✕ not authenticated';
+    }
+    if (stateBadge) {
+      stateBadge.dataset.state = badgeState;
+      stateBadge.textContent = badgeText;
+    }
+    if (foot) {
+      if (problem !== null) {
+        foot.textContent = 'The binding shape is invalid, so the schemas and authorization-binding checks fail: ' + problem;
+      } else if (report && report.valid) {
+        foot.textContent = 'Covered by the receipt id and the signed transaction node. Hash binding only — the Lens never validates the token or passport itself.';
+      } else if (report) {
+        foot.textContent = 'This receipt does not verify, so the values above are not authenticated. The check ledger shows which commitments failed (receipt-id, transaction-node and/or authorization-binding).';
+      } else {
+        foot.textContent = 'Waiting for both witnesses to finish before judging this binding…';
+      }
+    }
+    card.hidden = false;
+  }
+
+  function schedule() {
+    if (scheduled) { return; }
+    scheduled = true;
+    window.setTimeout(function () { scheduled = false; render(); }, 0);
+  }
+
+  var observer = new MutationObserver(schedule);
+  observer.observe(document.body, { attributes: true, attributeFilter: ['data-state', 'data-verdict'] });
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', schedule); }
+  else { schedule(); }
+  var theatre = window.__QAT_AEGIS_THEATRE__;
+  if (theatre && theatre.ready && typeof theatre.ready.then === 'function') { theatre.ready.then(schedule); }
+})();
+</script>
+</body>
+</html>

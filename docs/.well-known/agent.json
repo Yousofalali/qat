@@ -1,0 +1,38 @@
+{
+  "name": "QAT — the open Agent Flight Recorder",
+  "description": "A local-first agent flight recorder: signed default-deny capability scope, tamper-evident evidence ledger, deterministic replay, and portable .qat-proof bundles verified offline. This file is a static discovery descriptor; QAT does not currently expose an A2A network server — interactive tools are available through the stdio MCP server (see mcp.json).",
+  "url": "https://yousofalali.github.io/qat/",
+  "version": "2.5.1",
+  "provider": {
+    "organization": "STEADYWRK",
+    "url": "https://steadywrk.app/",
+    "contact": "https://steadywrk.app/yousof"
+  },
+  "documentationUrl": "https://github.com/Yousofalali/qat/blob/main/AGENTS.md",
+  "links": {
+    "repository": "https://github.com/Yousofalali/qat",
+    "verification": "https://yousofalali.github.io/qat/accreditation.html",
+    "papers": "https://yousofalali.github.io/qat/papers.html",
+    "status": "https://yousofalali.github.io/qat/status.json",
+    "feed": "https://yousofalali.github.io/qat/feed.xml",
+    "claims": "https://yousofalali.github.io/qat/AEGIS_CLAIMS.md",
+    "release_evidence": "https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md",
+    "software_doi": "https://doi.org/10.5281/zenodo.25463794"
+  },
+  "capabilities": { "streaming": false, "pushNotifications": false, "stateTransitionHistory": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    { "id": "qat_brain_decide", "name": "Deterministic T0 decision", "description": "allow | deny | review from an inline scope request, offline, no model.", "tags": ["policy", "agent-security"] },
+    { "id": "qat_scope_check", "name": "Capability scope check", "description": "Default-deny capability decision for operation + target.", "tags": ["capability", "scope"] },
+    { "id": "qat_ledger_verify", "name": "Evidence ledger verify", "description": "Verify the local hash-chained, Ed25519-signed evidence ledger.", "tags": ["evidence", "ledger"] },
+    { "id": "qat_proof_verify", "name": "Sijill proof verify", "description": "Verify a .qat-proof offline.", "tags": ["proof", "offline"] }
+  ],
+  "interfaces": [
+    { "type": "mcp-stdio", "descriptor": "./mcp.json" },
+    { "type": "cli", "command": "qat --help" },
+    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/" },
+    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/aegis.html" },
+    { "type": "browser-wasm", "url": "https://yousofalali.github.io/qat/verify-receipt.html" }
+  ]
+}

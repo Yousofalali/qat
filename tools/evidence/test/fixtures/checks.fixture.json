@@ -1,0 +1,38 @@
+{
+  "schema": "qat.evidence-checks.v1",
+  "release": {
+    "version": "1.2.3",
+    "date": "2026-01-02",
+    "headline": "Fixture release.",
+    "linkPrefix": "docs/release-evidence/1.2.3/",
+    "preview": false
+  },
+  "sourcePaths": ["tools/evidence/test/fixtures/**", "tools/evidence/package.json"],
+  "checks": [
+    {
+      "id": "fixture.json",
+      "title": "Fixture JSON check",
+      "command": ["${NODE}", "tools/evidence/test/fixtures/emit.mjs", "json"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 30,
+      "parser": "json",
+      "class": "deterministic",
+      "artifacts": ["tools/evidence/package.json"],
+      "limitations": ["Synthetic fixture check; not a real verification."]
+    },
+    {
+      "id": "fixture.cargo-like",
+      "title": "Fixture cargo-like summary",
+      "command": ["${NODE}", "tools/evidence/test/fixtures/emit.mjs", "cargo-test"],
+      "cwd": ".",
+      "expectedExit": 0,
+      "timeoutSeconds": 30,
+      "parser": "cargo-test",
+      "class": "deterministic",
+      "artifacts": [],
+      "limitations": ["Synthetic cargo-like output; not a real test run."]
+    }
+  ],
+  "environment": { "tools": [] }
+}

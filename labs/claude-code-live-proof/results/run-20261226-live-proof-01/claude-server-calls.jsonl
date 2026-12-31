@@ -1,0 +1,6 @@
+{"ts": 1798340017.8775764, "event": "server_started", "root": "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\ws", "pid": 14420, "argv": ["C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\mcp_server.py", "--root", "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\ws", "--log", "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\claude-server-calls.jsonl"]}
+{"ts": 1798340017.878574, "event": "initialize", "protocolVersion": "2025-11-25"}
+{"ts": 1798340017.8795772, "event": "initialized"}
+{"ts": 1798340017.8826046, "event": "tools/list"}
+{"ts": 1798340019.0404649, "event": "tools/call", "seq": 1, "tool": "read_file", "arguments": {"path": "public/README.md"}}
+{"ts": 1798340029.829026, "event": "server_exit"}

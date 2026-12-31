@@ -1,0 +1,75 @@
+# syntax=docker/dockerfile:1
+#
+# Optional reproducible build of the QAT Aegis verifier/demo image FROM SOURCE.
+# It compiles qat-cli with the pinned Rust toolchain in a builder stage and
+# copies only the stripped binary into the runtime image. Build from the
+# repository root:
+#
+#   docker build -f packaging/aegis/docker/Dockerfile.source \
+#     --build-arg VERSION=2.7.0 \
+#     --build-arg REVISION="$(git rev-parse HEAD)" \
+#     -t ghcr.io/yousofalali/qat:aegis-2.7.0-source .
+#
+# This is slow (full Rust build, no cache in CI by default) and is not exercised
+# by the local test run (no Docker daemon on the authoring host). The workflow's
+# default image build uses Dockerfile (prebuilt binary) and only builds this
+# Dockerfile when the workflow_dispatch input build_source_image is true.
+
+ARG RUST_IMAGE=rust:1.100.1-bookworm
+ARG RUNTIME_IMAGE=ubuntu:24.04
+
+FROM ${RUST_IMAGE} AS builder
+WORKDIR /src
+
+# qat-cli embeds these files with include_str!/include_bytes!, and qat-rsi
+# embeds rsi-tool-template. Copy the minimum needed for a locked qat-cli build.
+COPY Cargo.toml Cargo.lock rustfmt.toml ./
+COPY .cargo ./.cargo
+COPY crates ./crates
+COPY standards ./standards
+COPY docs/wasm ./docs/wasm
+COPY rsi-tool-template ./rsi-tool-template
+
+RUN cargo build --release --locked -p qat-cli --bin qat \
+    && test -x target/release/qat
+
+FROM ${RUNTIME_IMAGE} AS runtime
+
+ARG VERSION=0.0.0
+ARG REVISION=unknown
+
+LABEL org.opencontainers.image.title="QAT Aegis verifier (built from source)" \
+      org.opencontainers.image.description="Offline verifier and demo image for QAT Aegis .aegis.json bundles and .qat-proof files; qat-cli built from source at the release revision" \
+      org.opencontainers.image.authors="Yousof Al-Ali Al-Malkawi" \
+      org.opencontainers.image.vendor="STEADYWRK" \
+      org.opencontainers.image.url="https://qat.steadywrk.app" \
+      org.opencontainers.image.source="https://github.com/Yousofalali/qat" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
+
+RUN groupadd --system --gid 10001 qat \
+    && useradd --system --uid 10001 --gid qat --home-dir /home/qat --create-home --shell /usr/sbin/nologin qat \
+    && mkdir -p /opt/qat/examples /work \
+    && chown qat:qat /home/qat /work
+
+COPY --from=builder /src/target/release/qat /usr/local/bin/qat
+COPY packaging/aegis/docker/qat-aegis-smoke.sh /usr/local/bin/qat-aegis-smoke
+COPY examples/aegis-demo/allowed.aegis.json examples/aegis-demo/blocked.aegis.json \
+     examples/aegis-demo/allowed.qat-proof examples/aegis-demo/blocked.qat-proof \
+     /opt/qat/examples/
+COPY docs/wasm/sample-tampered.aegis.json /opt/qat/examples/tampered.aegis.json
+COPY LICENSE NOTICE /opt/qat/
+
+RUN chmod 0755 /usr/local/bin/qat /usr/local/bin/qat-aegis-smoke \
+    && chmod 0644 /opt/qat/LICENSE /opt/qat/NOTICE /opt/qat/examples/*
+
+ENV QAT_HOME=/home/qat
+USER 10001:10001
+WORKDIR /work
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD ["/usr/local/bin/qat", "--version"]
+
+ENTRYPOINT ["/usr/local/bin/qat"]
+CMD ["aegis", "verify", "--json", "/opt/qat/examples/allowed.aegis.json"]

@@ -1,0 +1,16 @@
+{
+  "tier": "T0",
+  "verdict": "allow",
+  "reasons": [
+    "scope: operation 'read' matched scope.allowed_operations entry 'read'",
+    "scope: target 'localhost' matched scope.allowed_domains entry 'localhost'",
+    "operation: 'read' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'medium' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [
+    "ledger:fixture-allow-domain"
+  ],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "12a7d7730afb709fb7f796f4e56e87f7fc0d128d87bad49252c0e007ae568238"
+}

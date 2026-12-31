@@ -1,0 +1,51 @@
+{
+  "name": "@steadywrk/qat",
+  "version": "2.7.0",
+  "description": "Zero-dependency Node guard and verifier CLI for QAT Aegis proof-of-effect transactions. Thin wrapper over the signed qat binary; not an independent verifier.",
+  "license": "Apache-2.0",
+  "author": "Yousof Al-Ali Al-Malkawi",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.mjs",
+    "./sdk": "./lib/qat-aegis.mjs"
+  },
+  "bin": {
+    "qat-aegis": "bin/qat-aegis.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yousofalali/qat.git",
+    "directory": "packaging/aegis/node"
+  },
+  "homepage": "https://qat.steadywrk.app",
+  "bugs": {
+    "url": "https://github.com/Yousofalali/qat/issues"
+  },
+  "keywords": [
+    "qat",
+    "aegis",
+    "agent",
+    "guardrails",
+    "audit",
+    "proof-of-effect",
+    "verification",
+    "mcp",
+    "offline-proof"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

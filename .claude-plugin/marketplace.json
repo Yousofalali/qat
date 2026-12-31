@@ -1,0 +1,44 @@
+{
+  "name": "qat",
+  "owner": {
+    "name": "Yousof Almalkawi",
+    "url": "https://steadywrk.app/yousof"
+  },
+  "metadata": {
+    "description": "QAT — proof-of-effect receipts, MCP proof-of-finding, signed human finality, and Agent Flight Recorder evidence"
+  },
+  "plugins": [
+    {
+      "name": "qat",
+      "source": "./",
+      "description": "Bound an agent's actions, observe the real effects, rule on them, commit or roll back, and prove what happened with an offline-verifiable receipt. Includes the QAT skill, MCP server, signed Claude Code evidence hooks with an optional deterministic deny policy and signed proof export, Aegis proof-of-effect workflow, QAT Oracle human-escalation protocol, and QAT Probe proof-of-finding engine.",
+      "version": "2.7.0",
+      "author": {
+        "name": "Yousof Almalkawi",
+        "url": "https://steadywrk.app/yousof"
+      },
+      "homepage": "https://github.com/Yousofalali/qat",
+      "repository": "https://github.com/Yousofalali/qat",
+      "license": "Apache-2.0",
+      "keywords": [
+        "agent-security",
+        "mcp",
+        "agent-receipts",
+        "proof-of-effect",
+        "sandbox",
+        "human-in-the-loop",
+        "evidence",
+        "rust"
+      ],
+      "category": "security",
+      "tags": [
+        "agent-security",
+        "mcp",
+        "receipts",
+        "sandbox",
+        "finality"
+      ],
+      "strict": false
+    }
+  ]
+}

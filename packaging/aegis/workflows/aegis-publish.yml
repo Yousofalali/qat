@@ -1,0 +1,1103 @@
+name: Aegis packages - build and gated publish
+
+# Build, test and (only on explicit request) publish the Aegis distribution
+# artifacts: PyPI qat-proof, npm @steadywrk/qat, crates.io qat-verify,
+# GHCR ghcr.io/yousofalali/qat and the Official MCP Registry entry
+# io.github.Yousofalali/qat. Manual workflow_dispatch ONLY: there is no push,
+# tag, release or schedule trigger. Default inputs are a build/validate dry run
+# (publish=false). Every publish job is additionally gated by a target boolean,
+# a protected environment (aegis-publish) and, for GHCR/MCP, the upstream
+# repository identity. Nothing here is published by opening a PR or contacting
+# directory maintainers.
+#
+# Security model:
+#   * top-level permissions are empty; each job grants only what it needs
+#   * build jobs run without publish credentials and upload tested artifacts
+#   * publish jobs consume only validated artifacts built earlier in the run
+#     (the GHCR job re-stages the same binary/context and pushes with buildx)
+#   * action pins are full commit SHAs (versions in comments)
+#   * secrets are referenced only in publish jobs, never echoed
+#   * PyPI/npm/crates support token secrets or OIDC trusted publishing; GHCR
+#     uses GITHUB_TOKEN; MCP uses GitHub OIDC from repository Yousofalali/qat
+#
+# Owner actions and exact commands: docs/PUBLISHING.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable X.Y.Z package version; must match Cargo.toml, server.json and every packaging/aegis manifest'
+        required: true
+        default: '2.7.0'
+        type: string
+      release_tag:
+        description: 'Existing GitHub release tag to validate; must be v<version>. Empty = no release check for a build-only dry run; defaults to v<version> when publishing'
+        required: false
+        default: ''
+        type: string
+      release_zip_asset:
+        description: 'Windows zip asset in the release with the examples/ + qat.exe root layout consumed by scripts/verify-release.ps1'
+        required: false
+        default: 'qat-aegis-preview-win64.zip'
+        type: string
+      publish:
+        description: 'Master publish switch. false (default) = build and validate only. true requires environment approval and at least one publish_* target'
+        required: true
+        default: false
+        type: boolean
+      publish_pypi:
+        description: 'Publish qat-proof to PyPI (requires publish=true, PYPI_API_TOKEN or PyPI Trusted Publishing)'
+        required: false
+        default: false
+        type: boolean
+      publish_npm:
+        description: 'Publish @steadywrk/qat to npmjs (requires publish=true, NPM_TOKEN or npm Trusted Publishing, and ownership of the @steadywrk scope)'
+        required: false
+        default: false
+        type: boolean
+      publish_crates:
+        description: 'Publish qat-verify to crates.io (requires publish=true and CARGO_REGISTRY_TOKEN, or Trusted Publishing once the crate exists)'
+        required: false
+        default: false
+        type: boolean
+      publish_ghcr:
+        description: 'Push the Aegis verifier image to ghcr.io/yousofalali/qat (requires publish=true, repository Yousofalali/qat and environment approval)'
+        required: false
+        default: false
+        type: boolean
+      publish_mcp:
+        description: 'Sync io.github.Yousofalali/qat in the Official MCP Registry after selected package publishes succeed (requires publish=true, repository Yousofalali/qat, GitHub OIDC)'
+        required: false
+        default: false
+        type: boolean
+      build_source_image:
+        description: 'Also build and smoke-test packaging/aegis/docker/Dockerfile.source from source (slow; never pushes)'
+        required: false
+        default: false
+        type: boolean
+      directory_packet:
+        description: 'Generate an owner-reviewable manual directory-submission packet artifact (read-only; never opens PRs or contacts anyone)'
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: qat-aegis-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: '1.100.1'
+  PYTHON_VERSION: '3.12'
+  NODE_VERSION: '24'
+  MCP_PUBLISHER_VERSION: v1.8.43
+  PYPI_PROJECT: qat-proof
+  NPM_PACKAGE: '@steadywrk/qat'
+  CRATE_NAME: qat-verify
+  GHCR_IMAGE: ghcr.io/yousofalali/qat
+  UPSTREAM_REPOSITORY: Yousofalali/qat
+  PUBLISH_ENVIRONMENT: aegis-publish
+
+jobs:
+  meta:
+    name: Validate inputs, versions and gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      publish_any: ${{ steps.meta.outputs.publish_any }}
+      targets: ${{ steps.meta.outputs.targets }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install validator dependency (pinned)
+        run: python -m pip install --disable-pip-version-check --quiet 'pyyaml==6.0.5'
+
+      - name: Validate version, names and publish gates
+        id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_PUBLISH_PYPI: ${{ inputs.publish_pypi }}
+          INPUT_PUBLISH_NPM: ${{ inputs.publish_npm }}
+          INPUT_PUBLISH_CRATES: ${{ inputs.publish_crates }}
+          INPUT_PUBLISH_GHCR: ${{ inputs.publish_ghcr }}
+          INPUT_PUBLISH_MCP: ${{ inputs.publish_mcp }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version="$INPUT_VERSION"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be a stable X.Y.Z (got '$version'). Pre-release tags are not publishable through this pipeline."
+            exit 1
+          fi
+          release_tag="$INPUT_RELEASE_TAG"
+          targets=()
+          publish_any=false
+          if [ "$INPUT_PUBLISH" = "true" ]; then
+            publish_any=true
+            [ -n "$release_tag" ] || release_tag="v$version"
+            [ "$INPUT_PUBLISH_PYPI" = "true" ] && targets+=("pypi")
+            [ "$INPUT_PUBLISH_NPM" = "true" ] && targets+=("npm")
+            [ "$INPUT_PUBLISH_CRATES" = "true" ] && targets+=("crates")
+            [ "$INPUT_PUBLISH_GHCR" = "true" ] && targets+=("ghcr")
+            [ "$INPUT_PUBLISH_MCP" = "true" ] && targets+=("mcp")
+            if [ "${#targets[@]}" -eq 0 ]; then
+              echo "::error::publish=true but no publish_* target is true; refusing to run a publish with nothing selected."
+              exit 1
+            fi
+            if [ "$INPUT_PUBLISH_GHCR" = "true" ] && [ "$GITHUB_REPOSITORY" != "Yousofalali/qat" ]; then
+              echo "::error::publish_ghcr requires repository Yousofalali/qat because the image name is ghcr.io/yousofalali/qat; current repository is $GITHUB_REPOSITORY."
+              exit 1
+            fi
+            if [ "$INPUT_PUBLISH_MCP" = "true" ] && [ "$GITHUB_REPOSITORY" != "Yousofalali/qat" ]; then
+              echo "::error::publish_mcp requires repository Yousofalali/qat: the Official MCP Registry namespace io.github.Yousofalali/qat is bound to that GitHub identity via OIDC; current repository is $GITHUB_REPOSITORY."
+              exit 1
+            fi
+          elif [ "$INPUT_PUBLISH_PYPI$INPUT_PUBLISH_NPM$INPUT_PUBLISH_CRATES$INPUT_PUBLISH_GHCR$INPUT_PUBLISH_MCP" != "falsefalsefalsefalsefalse" ]; then
+            echo "::warning::publish=false (dry run): publish_* inputs are ignored and nothing will be published."
+          fi
+          if [ -n "$release_tag" ] && [ "$release_tag" != "v$version" ]; then
+            echo "::error::release_tag '$release_tag' must equal v$version."
+            exit 1
+          fi
+          check_args=(--expected-version "$version")
+          if [ -n "$release_tag" ]; then check_args+=(--release-tag "$release_tag"); fi
+          if [ "$publish_any" = "true" ]; then check_args+=(--require-release-tag); fi
+          python packaging/aegis/scripts/check-versions.py "${check_args[@]}"
+          python packaging/aegis/scripts/sync-sdk.py --check
+          python packaging/aegis/scripts/check-workflow.py
+          {
+            echo "version=$version"
+            echo "release_tag=$release_tag"
+            echo "publish_any=$publish_any"
+            printf 'targets=%s\n' "$(IFS=,; echo "${targets[*]}")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Aegis package build"
+            echo ""
+            echo "| Input | Value |"
+            echo "| --- | --- |"
+            echo "| version | \`$version\` |"
+            echo "| release_tag | \`${release_tag:-none (build-only)}\` |"
+            echo "| publish | \`$INPUT_PUBLISH\` |"
+            echo "| selected targets | \`${targets[*]:-none}\` |"
+            echo "| repository | \`$GITHUB_REPOSITORY\` |"
+            echo "| dry run | \`$([ "$publish_any" = "true" ] && echo no || echo yes)\` |"
+            echo ""
+            echo "Publish jobs require the protected environment \`$PUBLISH_ENVIRONMENT\`; GHCR and MCP additionally require repository \`$UPSTREAM_REPOSITORY\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  linux-cli:
+    name: Build and smoke-test Linux qat CLI
+    needs: meta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> target"
+
+      - name: Build release CLI (locked)
+        run: cargo build --release -p qat-cli --bin qat --locked
+
+      - name: Smoke-test the Aegis subcommand
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./target/release/qat --version | tee cli-version.txt
+          grep -q "qat ${VERSION}" cli-version.txt
+          ./target/release/qat aegis verify --json examples/aegis-demo/allowed.aegis.json > /dev/null
+          ./target/release/qat aegis verify --json examples/aegis-demo/blocked.aegis.json > /dev/null
+          if ./target/release/qat aegis verify --json docs/wasm/sample-tampered.aegis.json > /dev/null 2>&1; then
+            echo "::error::tampered sample was accepted by the CLI"; exit 1
+          fi
+          (cd target/release && sha256sum qat > qat-linux-x64.sha256)
+          cat target/release/qat-linux-x64.sha256
+
+      - name: Upload Linux qat binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qat-linux-x64
+          path: |
+            target/release/qat
+            target/release/qat-linux-x64.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  python-package:
+    name: Build and test qat-proof (PyPI)
+    needs: [meta, linux-cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      QAT_BIN: ${{ github.workspace }}/qat-linux/qat
+      QAT_REQUIRE_INTEGRATION: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Verify the qat binary artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+          ./qat-linux/qat --version
+
+      - name: Install pinned Python build tools
+        run: python -m pip install --disable-pip-version-check --quiet 'build==1.6.1' 'twine==7.0.0'
+
+      - name: Build wheel and sdist
+        run: python -m build --outdir packaging/aegis/dist/python packaging/aegis/python
+
+      - name: Check package metadata with twine
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m twine check packaging/aegis/dist/python/*
+          (cd packaging/aegis/dist/python && sha256sum qat_proof-*.whl qat_proof-*.tar.gz > SHA256SUMS)
+
+      - name: Validate artifact contents and RECORD hashes
+        run: python packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --python-dist packaging/aegis/dist/python
+
+      - name: Install the built wheel and run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv-pkg
+          .venv-pkg/bin/python -m pip install --disable-pip-version-check --quiet --no-deps "packaging/aegis/dist/python/qat_proof-${VERSION}-py3-none-any.whl"
+          .venv-pkg/bin/python -m unittest discover -s packaging/aegis/python/tests -v
+
+      - name: Attest Python artifacts (public repositories only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            packaging/aegis/dist/python/qat_proof-*.whl
+            packaging/aegis/dist/python/qat_proof-*.tar.gz
+
+      - name: Upload Python distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: packaging/aegis/dist/python/
+          if-no-files-found: error
+          retention-days: 7
+
+  node-package:
+    name: Build and test @steadywrk/qat (npm)
+    needs: [meta, linux-cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      QAT_BIN: ${{ github.workspace }}/qat-linux/qat
+      QAT_REQUIRE_INTEGRATION: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Verify the qat binary artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+
+      - name: Run Node package tests
+        run: node --test packaging/aegis/node/test/
+
+      - name: Pack, checksum and validate the npm tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p packaging/aegis/dist/npm
+          (cd packaging/aegis/node && npm pack --json --pack-destination ../dist/npm > ../dist/npm/npm-pack.json)
+          (cd packaging/aegis/dist/npm && sha256sum "steadywrk-qat-${VERSION}.tgz" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --npm-tarball "packaging/aegis/dist/npm/steadywrk-qat-${VERSION}.tgz"
+
+      - name: Install the packed tarball and smoke-test the installed bin
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npm-install"
+          npm install --prefix "$RUNNER_TEMP/npm-install" --ignore-scripts --no-audit --no-fund "$PWD/packaging/aegis/dist/npm/steadywrk-qat-${VERSION}.tgz"
+          node "$RUNNER_TEMP/npm-install/node_modules/@steadywrk/qat/bin/qat-aegis.js" --version
+          node "$RUNNER_TEMP/npm-install/node_modules/@steadywrk/qat/bin/qat-aegis.js" verify "$PWD/examples/aegis-demo/allowed.aegis.json" > /dev/null
+
+      - name: Attest npm tarball (public repositories only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: packaging/aegis/dist/npm/steadywrk-qat-${{ needs.meta.outputs.version }}.tgz
+
+      - name: Upload npm tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarball
+          path: packaging/aegis/dist/npm/
+          if-no-files-found: error
+          retention-days: 7
+
+  crate-package:
+    name: Build and test qat-verify (crates.io)
+    needs: [meta, linux-cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      QAT_BIN: ${{ github.workspace }}/qat-linux/qat
+      QAT_REQUIRE_INTEGRATION: '1'
+      CARGO_TARGET_DIR: ${{ github.workspace }}/packaging/aegis/dist/cargo-target
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Verify the qat binary artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+
+      - name: Test the crate template against the real qat binary
+        run: cargo test --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --locked
+
+      - name: Package, checksum and validate the .crate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo package --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --locked
+          mkdir -p packaging/aegis/dist/crate
+          cp "packaging/aegis/dist/cargo-target/package/qat-verify-${VERSION}.crate" packaging/aegis/dist/crate/
+          (cd packaging/aegis/dist/crate && sha256sum "qat-verify-${VERSION}.crate" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --crate "packaging/aegis/dist/crate/qat-verify-${VERSION}.crate"
+
+      - name: Attest crate package (public repositories only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: packaging/aegis/dist/crate/qat-verify-${{ needs.meta.outputs.version }}.crate
+
+      - name: Upload crate package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crate-package
+          path: packaging/aegis/dist/crate/
+          if-no-files-found: error
+          retention-days: 7
+
+  docker-image:
+    name: Build and smoke-test the Aegis image (no push)
+    needs: [meta, linux-cli]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      IMAGE: qat-aegis:${{ needs.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Stage the Docker context
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+          python3 packaging/aegis/scripts/stage-docker-context.py \
+            --qat-bin qat-linux/qat --version "$VERSION" --revision "$GITHUB_SHA"
+
+      - name: Static Dockerfile and context checks
+        run: |
+          python3 packaging/aegis/scripts/check-dockerfile.py --context packaging/aegis/dist/docker-context
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --docker-context packaging/aegis/dist/docker-context
+
+      - name: Build the verifier/demo image
+        run: |
+          docker build -f packaging/aegis/docker/Dockerfile \
+            --build-arg VERSION="$VERSION" --build-arg REVISION="$GITHUB_SHA" \
+            -t "$IMAGE" packaging/aegis/dist/docker-context
+
+      - name: Smoke-test the image offline as the non-root user
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker inspect --format '{{.Config.User}}' "$IMAGE")" = "10001:10001"
+          docker run --rm "$IMAGE" > /tmp/default-verify.json
+          grep -q '"valid": true' /tmp/default-verify.json
+          docker run --rm --entrypoint /usr/local/bin/qat-aegis-smoke "$IMAGE"
+
+  docker-source:
+    name: Build and smoke-test the from-source image (optional)
+    needs: [meta, linux-cli]
+    if: ${{ inputs.build_source_image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      IMAGE: qat-aegis-source:${{ needs.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Stage the Docker context for static checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+          python3 packaging/aegis/scripts/stage-docker-context.py \
+            --qat-bin qat-linux/qat --version "$VERSION" --revision "$GITHUB_SHA"
+
+      - name: Static check of the source Dockerfile
+        run: python3 packaging/aegis/scripts/check-dockerfile.py --context packaging/aegis/dist/docker-context
+
+      - name: Build the image from source
+        run: |
+          docker build -f packaging/aegis/docker/Dockerfile.source \
+            --build-arg VERSION="$VERSION" --build-arg REVISION="$GITHUB_SHA" -t "$IMAGE" .
+
+      - name: Smoke-test the from-source image (no push)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker inspect --format '{{.Config.User}}' "$IMAGE")" = "10001:10001"
+          docker run --rm --entrypoint /usr/local/bin/qat-aegis-smoke "$IMAGE"
+
+  release-preflight:
+    name: Validate the GitHub release (stable, not draft)
+    needs: meta
+    if: ${{ inputs.publish || inputs.release_tag != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.meta.outputs.release_tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Require an existing stable release v<version>
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -n "$RELEASE_TAG" ] || { echo "::error::release_tag is empty"; exit 1; }
+          [ "$RELEASE_TAG" = "v$VERSION" ] || { echo "::error::release_tag $RELEASE_TAG != v$VERSION"; exit 1; }
+          gh release view "$RELEASE_TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,url,assets > release.json
+          cat release.json
+          jq -e --arg tag "$RELEASE_TAG" '.tagName == $tag' release.json > /dev/null
+          jq -e '.isDraft == false' release.json > /dev/null
+          if [ "$(jq -r '.isPrerelease' release.json)" != "false" ]; then
+            echo "::error::release $RELEASE_TAG is a pre-release; publish stable packages only after a stable release that ships Aegis."
+            exit 1
+          fi
+          {
+            echo "### Release preflight"
+            echo ""
+            echo "- verified release: \`$RELEASE_TAG\` on \`$REPO\` (not draft, not pre-release)"
+            echo "- release URL: $(jq -r '.url' release.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  release-asset:
+    name: Verify Windows release zip (scripts/verify-release.ps1)
+    needs: [meta, release-preflight]
+    if: ${{ inputs.publish || inputs.release_tag != '' }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.meta.outputs.release_tag }}
+      RELEASE_ZIP_ASSET: ${{ inputs.release_zip_asset }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the release zip and its checksum file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          assets="$(gh release view "$RELEASE_TAG" --repo "$REPO" --json assets --jq '.assets[].name')"
+          printf '%s\n' "$assets"
+          printf '%s\n' "$assets" | grep -qx "$RELEASE_ZIP_ASSET" || {
+            echo "::error::release $RELEASE_TAG has no asset '$RELEASE_ZIP_ASSET'. The Aegis publish gate requires the Windows zip consumed by scripts/verify-release.ps1 (flat examples/ + qat.exe layout)."
+            exit 1
+          }
+          sums=""
+          for candidate in SHA256SUMS.txt CHECKSUMS.txt; do
+            if printf '%s\n' "$assets" | grep -qx "$candidate"; then sums="$candidate"; break; fi
+          done
+          [ -n "$sums" ] || { echo "::error::release $RELEASE_TAG has no SHA256SUMS.txt or CHECKSUMS.txt"; exit 1; }
+          printf 'sums=%s\n' "$sums" >> "$GITHUB_ENV"
+          gh release download "$RELEASE_TAG" --repo "$REPO" --dir release-assets --pattern "$RELEASE_ZIP_ASSET" --pattern "$sums"
+          ls -l release-assets
+
+      - name: Verify the release zip offline
+        shell: pwsh
+        run: |
+          $zip = Join-Path 'release-assets' $env:RELEASE_ZIP_ASSET
+          $sums = Join-Path 'release-assets' $env:sums
+          pwsh -NoProfile -File scripts/verify-release.ps1 -ZipPath $zip -SumsPath $sums
+          "### Release zip verified`n`n- archive: ``$env:RELEASE_ZIP_ASSET```n- checksums: ``$env:sums```n- verification: ``scripts/verify-release.ps1``` (checksum, allowed/blocked verify, compose, demo)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+  publish-pypi:
+    name: Publish qat-proof to PyPI
+    needs: [meta, linux-cli, python-package, node-package, crate-package, docker-image, release-preflight, release-asset]
+    if: ${{ inputs.publish && inputs.publish_pypi }}
+    environment: aegis-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download validated Python distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: packaging/aegis/dist/python
+
+      - name: Verify downloaded artifact checksums and metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd packaging/aegis/dist/python && sha256sum -c SHA256SUMS)
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --python-dist packaging/aegis/dist/python
+          mkdir -p packaging/aegis/dist/publish-pypi
+          cp packaging/aegis/dist/python/qat_proof-*.whl packaging/aegis/dist/python/qat_proof-*.tar.gz packaging/aegis/dist/publish-pypi/
+          ls -l packaging/aegis/dist/publish-pypi
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Publish to PyPI with API token
+        if: ${{ env.PYPI_API_TOKEN != '' }}
+        shell: bash
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ env.PYPI_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --quiet 'twine==7.0.0'
+          python -m twine upload --non-interactive --disable-progress-bar packaging/aegis/dist/publish-pypi/*
+
+      - name: Publish to PyPI via Trusted Publishing (OIDC)
+        if: ${{ env.PYPI_API_TOKEN == '' }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          packages-dir: packaging/aegis/dist/publish-pypi
+          print-hash: true
+
+      - name: Confirm the version is live on PyPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if curl -fsS "https://pypi.org/pypi/${PYPI_PROJECT}/${VERSION}/json" -o pypi.json 2>/dev/null \
+              && python3 -c 'import json,sys; d=json.load(open("pypi.json", encoding="utf-8")); raise SystemExit(0 if d.get("info", {}).get("version") == sys.argv[1] else 1)' "$VERSION"; then
+              ok=true; break
+            fi
+            sleep 5
+          done
+          [ "$ok" = "true" ] || { echo "::error::PyPI ${PYPI_PROJECT} ${VERSION} was not visible after 60s"; exit 1; }
+          echo "OK PyPI ${PYPI_PROJECT} ${VERSION} is live"
+          echo "### Published to PyPI" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`${PYPI_PROJECT}==${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-npm:
+    name: Publish @steadywrk/qat to npm
+    needs: [meta, linux-cli, python-package, node-package, crate-package, docker-image, release-preflight, release-asset]
+    if: ${{ inputs.publish && inputs.publish_npm }}
+    environment: aegis-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      REPO_PRIVATE: ${{ github.event.repository.private }}
+      TARBALL: ${{ github.workspace }}/packaging/aegis/dist/npm/steadywrk-qat-${{ needs.meta.outputs.version }}.tgz
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download validated npm tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarball
+          path: packaging/aegis/dist/npm
+
+      - name: Verify downloaded artifact checksums and metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd packaging/aegis/dist/npm && sha256sum -c SHA256SUMS)
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --npm-tarball "$TARBALL"
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Check npm and Node versions for trusted publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm_version="$(npm --version)"
+          node -e 'const [a,b]=process.argv[1].split(".").map(Number); if (a < 11 || (a === 11 && b < 5)) { console.error(`npm ${process.argv[1]} < 11.5.1 required for trusted publishing`); process.exit(1); }' "$npm_version"
+          node -e 'const [a,b]=process.versions.node.split(".").map(Number); if (a < 22 || (a === 22 && b < 14)) { console.error(`Node ${process.versions.node} < 22.14 required for trusted publishing`); process.exit(1); }'
+          echo "npm $npm_version / Node $(node --version)"
+
+      - name: Publish to npm with NPM_TOKEN
+        if: ${{ env.NPM_TOKEN != '' }}
+        shell: bash
+        env:
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/npmrc-publish
+        run: |
+          set -euo pipefail
+          printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' > "$NPM_CONFIG_USERCONFIG"
+          chmod 600 "$NPM_CONFIG_USERCONFIG"
+          provenance=()
+          if [ "$REPO_PRIVATE" != "true" ]; then provenance=(--provenance); fi
+          npm publish "$TARBALL" --access public --registry https://registry.npmjs.org "${provenance[@]}"
+
+      - name: Publish to npm via Trusted Publishing (OIDC)
+        if: ${{ env.NPM_TOKEN == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$REPO_PRIVATE" = "true" ]; then
+            echo "::error::npm Trusted Publishing requires a public repository and a trusted publisher configured on npmjs.com; configure NPM_TOKEN or make the repository public."
+            exit 1
+          fi
+          npm publish "$TARBALL" --access public --registry https://registry.npmjs.org
+
+      - name: Confirm the version is live on npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            published="$(npm view "${NPM_PACKAGE}@${VERSION}" version --registry https://registry.npmjs.org 2>/dev/null || true)"
+            if [ "$published" = "$VERSION" ]; then ok=true; break; fi
+            sleep 5
+          done
+          [ "$ok" = "true" ] || { echo "::error::${NPM_PACKAGE}@${VERSION} was not visible after 60s"; exit 1; }
+          echo "OK ${NPM_PACKAGE}@${VERSION} is live"
+          echo "### Published to npm" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`${NPM_PACKAGE}@${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-crates:
+    name: Publish qat-verify to crates.io
+    needs: [meta, linux-cli, python-package, node-package, crate-package, docker-image, release-preflight, release-asset]
+    if: ${{ inputs.publish && inputs.publish_crates }}
+    environment: aegis-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - name: Download validated crate package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: crate-package
+          path: packaging/aegis/dist/crate
+
+      - name: Verify downloaded .crate checksum and contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd packaging/aegis/dist/crate && sha256sum -c SHA256SUMS)
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --crate "packaging/aegis/dist/crate/qat-verify-${VERSION}.crate"
+
+      - name: Publish to crates.io with CARGO_REGISTRY_TOKEN
+        if: ${{ env.CARGO_REGISTRY_TOKEN != '' }}
+        run: cargo publish --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --locked
+
+      - name: Exchange GitHub OIDC for a crates.io token
+        id: crates-auth
+        if: ${{ env.CARGO_REGISTRY_TOKEN == '' }}
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish to crates.io via Trusted Publishing (OIDC)
+        if: ${{ env.CARGO_REGISTRY_TOKEN == '' }}
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
+        run: cargo publish --manifest-path packaging/aegis/crates/qat-verify/Cargo.toml --locked
+
+      - name: Confirm the version is live on crates.io
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if curl -fsS -A "qat-aegis-publish/1.0 (https://github.com/Yousofalali/qat)" \
+              "https://crates.io/api/v1/crates/${CRATE_NAME}/${VERSION}" -o crate.json 2>/dev/null \
+              && jq -e --arg v "$VERSION" '.version.num == $v' crate.json > /dev/null; then
+              ok=true; break
+            fi
+            sleep 5
+          done
+          [ "$ok" = "true" ] || { echo "::error::crates.io ${CRATE_NAME} ${VERSION} was not visible after 60s"; exit 1; }
+          echo "OK ${CRATE_NAME} ${VERSION} is live on crates.io"
+          echo "### Published to crates.io" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`${CRATE_NAME} ${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-ghcr:
+    name: Push Aegis image to GHCR
+    needs: [meta, linux-cli, python-package, node-package, crate-package, docker-image, release-preflight, release-asset]
+    if: ${{ inputs.publish && inputs.publish_ghcr && github.repository == 'Yousofalali/qat' }}
+    environment: aegis-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download Linux qat binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qat-linux-x64
+          path: qat-linux
+
+      - name: Stage and validate the Docker context
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0755 qat-linux/qat
+          (cd qat-linux && sha256sum -c qat-linux-x64.sha256)
+          python3 packaging/aegis/scripts/stage-docker-context.py \
+            --qat-bin qat-linux/qat --version "$VERSION" --revision "$GITHUB_SHA"
+          python3 packaging/aegis/scripts/validate-artifacts.py --version "$VERSION" --docker-context packaging/aegis/dist/docker-context
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push the Aegis verifier image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: packaging/aegis/dist/docker-context
+          file: packaging/aegis/docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/yousofalali/qat:aegis-${{ needs.meta.outputs.version }}
+            ghcr.io/yousofalali/qat:aegis
+          build-args: |
+            VERSION=${{ needs.meta.outputs.version }}
+            REVISION=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Yousofalali/qat
+            org.opencontainers.image.revision=${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Inspect the pushed image reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "ghcr.io/yousofalali/qat:aegis-${VERSION}"
+          {
+            echo "### Pushed to GHCR"
+            echo ""
+            echo "- \`ghcr.io/yousofalali/qat:aegis-${VERSION}\`"
+            echo "- \`ghcr.io/yousofalali/qat:aegis\` (moving tag; no \`latest\` is moved)"
+            echo "- The package is private by default on first publish; the owner must set visibility to public in the package settings."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-mcp:
+    name: Sync Official MCP Registry metadata (after publishes)
+    needs: [meta, release-preflight, release-asset, publish-pypi, publish-npm, publish-crates, publish-ghcr]
+    if: ${{ always() && inputs.publish && inputs.publish_mcp && github.repository == 'Yousofalali/qat' }}
+    environment: aegis-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require every selected package publish to have succeeded
+        shell: bash
+        env:
+          PUBLISH_PYPI: ${{ inputs.publish_pypi }}
+          PUBLISH_NPM: ${{ inputs.publish_npm }}
+          PUBLISH_CRATES: ${{ inputs.publish_crates }}
+          PUBLISH_GHCR: ${{ inputs.publish_ghcr }}
+          RESULT_PYPI: ${{ needs.publish-pypi.result }}
+          RESULT_NPM: ${{ needs.publish-npm.result }}
+          RESULT_CRATES: ${{ needs.publish-crates.result }}
+          RESULT_GHCR: ${{ needs.publish-ghcr.result }}
+        run: |
+          set -euo pipefail
+          fail=0
+          check() {
+            if [ "$1" = "true" ] && [ "$2" != "success" ]; then
+              echo "::error::$3 publish job did not succeed (result: $2); refusing to sync the MCP registry."
+              fail=1
+            fi
+          }
+          check "$PUBLISH_PYPI" "$RESULT_PYPI" PyPI
+          check "$PUBLISH_NPM" "$RESULT_NPM" npm
+          check "$PUBLISH_CRATES" "$RESULT_CRATES" crates.io
+          check "$PUBLISH_GHCR" "$RESULT_GHCR" GHCR
+          [ "$fail" -eq 0 ] || exit 1
+          echo "Selected package publish jobs succeeded (or none were selected); proceeding to MCP metadata sync."
+
+      - name: Checkout release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.meta.outputs.release_tag }}
+          persist-credentials: false
+
+      - name: Validate server.json against the release version and upstream identity
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          jq -e --arg version "$VERSION" \
+            '.version == $version and .name == "io.github.Yousofalali/qat" and (.description | length <= 100) and (.websiteUrl | startswith("https://"))' \
+            server.json > /dev/null
+          echo "server.json matches ${VERSION} and io.github.Yousofalali/qat"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.x, pinned in publish-mcp-registry.yml
+
+      - name: Download and verify mcp-publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate registry metadata
+        run: ./mcp-publisher validate server.json
+
+      - name: Authenticate with GitHub Actions OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish registry metadata
+        run: ./mcp-publisher publish
+
+      - name: Record MCP sync in the job summary
+        shell: bash
+        run: |
+          {
+            echo "### Official MCP Registry synced"
+            echo ""
+            echo "- server: \`io.github.Yousofalali/qat\`"
+            echo "- version: \`${{ needs.meta.outputs.version }}\`"
+            echo "- publisher: \`${{ env.MCP_PUBLISHER_VERSION }}\` (cosign-verified before use)"
+            echo "- authenticated with GitHub OIDC from repository \`Yousofalali/qat\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  directory-packet:
+    name: Generate manual directory-submission packet (no PRs)
+    needs: meta
+    if: ${{ inputs.directory_packet }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Generate the packet for owner review
+        run: |
+          python packaging/aegis/scripts/directory-packet.py \
+            --version "${{ needs.meta.outputs.version }}" \
+            --release-tag "${{ needs.meta.outputs.release_tag }}" \
+            --out packaging/aegis/dist/directory-packet
+
+      - name: Upload the packet artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: directory-packet
+          path: packaging/aegis/dist/directory-packet/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: State the anti-spam rule in the job summary
+        run: |
+          {
+            echo "### Directory submission packet generated"
+            echo ""
+            echo "This workflow does **not** open pull requests, create issues, email maintainers or post to link directories. The artifact is a draft for the owner to review and submit manually, one list at a time, following packaging/aegis/directories/POLICY.md."
+          } >> "$GITHUB_STEP_SUMMARY"

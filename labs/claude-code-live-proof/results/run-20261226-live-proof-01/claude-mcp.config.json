@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "fixture": {
+      "type": "stdio",
+      "command": "C:\\Users\\khaled\\qat\\target\\debug\\qat.exe",
+      "args": [
+        "proxy",
+        "--auto-scope",
+        "--workspace",
+        "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\ws",
+        "--home",
+        "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\qat-home-claude",
+        "--proof-out",
+        "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\proof-claude.qat-proof",
+        "--",
+        "C:\\Users\\khaled\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "C:\\Users\\khaled\\qat\\labs\\claude-code-live-proof\\mcp_server.py",
+        "--root",
+        "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\ws",
+        "--log",
+        "C:\\Users\\khaled\\AppData\\Local\\Temp\\qat-claude-live-proof-_1xfblzq\\claude-server-calls.jsonl"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}

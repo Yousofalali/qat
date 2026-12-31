@@ -1,0 +1,17 @@
+{
+  "tier": "T0",
+  "verdict": "review",
+  "reasons": [
+    "scope: operation 'recon' matched scope.allowed_operations entry 'recon'",
+    "scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'inferred' does not satisfy the T0 allow gate — inferred-only evidence requires review",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [
+    "ledger:fixture-inferred"
+  ],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "f264c45f093a94c78ca22254bcad29f4cc8c5ecc7b2417fefd8f7b5546b1594e"
+}

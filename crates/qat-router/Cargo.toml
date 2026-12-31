@@ -1,0 +1,45 @@
+[package]
+name = "qat-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hybrid DeepSeek cloud / local ONNX inference router for PROJECT QAT"
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "qat_router"
+path = "src/lib.rs"
+
+[dependencies]
+blake3.workspace = true
+ort = { workspace = true }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# DirectML/ORT native libraries are Windows-only. Enabling this feature here
+# keeps Linux (the CI Linux CLI build and future Ring-0 hosts) linkable.
+ort = { workspace = true, features = ["directml"] }
+
+[target.'cfg(not(any(target_os = "linux", target_os = "macos")))'.dependencies]
+# `tls-native` completes `download-binaries`: ort-sys uses ureq to fetch the
+# ONNX Runtime archive at build time and ureq needs a TLS backend selected by
+# the consuming crate.
+ort = { workspace = true, features = ["download-binaries", "copy-dylibs", "tls-native"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+# The prebuilt Linux archive needs glibc 2.38 and a GCC 13 libstdc++, and there
+# is no prebuilt x86_64 macOS archive. Both platforms therefore open the ONNX
+# Runtime shared library at run time, and only when a local model is present:
+# `libonnxruntime.so` on Linux, `libonnxruntime.dylib` on macOS. Nothing else
+# in QAT needs it.
+ort = { workspace = true, features = ["load-dynamic"] }
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QAT ATI: Binding Authority, Kernel Confinement, Attestation and Zero-Knowledge Predicates to Agent Effect Receipts — QAT papers</title>
+<meta name="description" content="Architecture and verified evidence for signed kernel confinement fields, real Linux Landlock/seccomp/BPF-LSM runs, pinned-key EAT/CWT attestation binding, real Bulletproofs zero-knowledge passport predicates, a QEMU microVM/network-namespace/overlay proof layer, and an independent reproduction kit." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#04090e" />
+<link rel="icon" href="../assets/brand/favicon-32.png" type="image/png" />
+<style>
+:root { --bg:#04090e; --panel:rgba(10,25,34,.78); --line:rgba(120,170,180,.18); --gold:#e9c178; --cyan:#74d9d2; --ink:#f0ebde; --muted:#a9b9bf; --faint:#738890; --display:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"Cascadia Mono",ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 85% -5%, rgba(116,217,210,.11), transparent 60%), var(--bg); font:17px/1.75 var(--display); -webkit-font-smoothing:antialiased; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:940px; margin:0 auto; padding:0 24px; }
+header.top { border-bottom:1px solid var(--line); background:rgba(4,9,14,.88); backdrop-filter:blur(12px); position:sticky; top:0; z-index:20; }
+.bar { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); }
+.brand img { width:26px; height:26px; }
+.brand b { font:700 18px/1 Georgia,serif; letter-spacing:.05em; }
+.brand small { color:var(--faint); font:10px/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+nav.top { display:flex; gap:16px; font:12px/1.4 var(--mono); letter-spacing:.05em; }
+nav.top a { color:var(--muted); }
+nav.top a:hover { color:var(--ink); }
+.cover { padding:54px 0 26px; border-bottom:1px solid var(--line); }
+.kicker { font:11px/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin:0 0 14px; }
+h1 { font:400 clamp(34px,4.6vw,58px)/1.06 var(--display); letter-spacing:-.02em; margin:0 0 18px; }
+.meta { color:var(--muted); font:13px/1.7 var(--mono); margin:0 0 8px; }
+.status { display:inline-block; margin:10px 0 4px; padding:6px 10px; border:1px solid rgba(233,193,120,.35); border-radius:999px; color:var(--gold); font:11px/1.4 var(--mono); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.cta { display:inline-flex; padding:9px 14px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font:12px/1 var(--mono); }
+.cta:hover { border-color:rgba(116,217,210,.6); text-decoration:none; }
+main { padding:32px 0 70px; }
+main h2 { font:400 clamp(26px,3.2vw,38px)/1.15 var(--display); margin:46px 0 14px; letter-spacing:-.01em; }
+main h2:first-child { margin-top:0; }
+main h3 { font:400 23px/1.25 var(--display); margin:30px 0 10px; color:#e8e5da; }
+main h4 { font:700 18px/1.3 var(--sans); margin:24px 0 8px; color:var(--gold); }
+main p { margin:0 0 15px; color:#d9dedc; }
+main strong { color:var(--ink); }
+main ul, main ol { margin:0 0 18px; padding-left:24px; color:#d9dedc; }
+main li { margin:5px 0; }
+main li::marker { color:var(--gold); }
+main code { font:12.5px/1.5 var(--mono); background:rgba(116,217,210,.08); border:1px solid rgba(116,217,210,.16); border-radius:5px; padding:2px 5px; color:#c6f2ee; word-break:break-word; }
+main pre { background:#02070b; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; margin:20px 0; }
+main pre code { background:none; border:0; padding:0; color:#cfe8e5; font-size:11.5px; line-height:1.55; }
+main blockquote { margin:20px 0; padding:6px 0 6px 20px; border-left:2px solid var(--gold); color:#ece4d3; font-style:italic; }
+main blockquote p { margin:0; }
+main hr { border:0; border-top:1px solid var(--line); margin:36px 0; }
+.table-wrap { overflow-x:auto; margin:20px 0 24px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font:12.5px/1.5 var(--sans); }
+th { text-align:left; background:rgba(11,27,37,.95); color:var(--gold); padding:9px 11px; font:10.5px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid var(--line); vertical-align:top; }
+td { padding:9px 11px; border-bottom:1px solid var(--line); color:#c7d2d5; vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+.note { margin:26px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; color:var(--muted); font:13px/1.6 var(--sans); }
+footer { border-top:1px solid var(--line); padding:24px 0 40px; color:var(--faint); font:12.5px/1.7 var(--sans); }
+footer a { color:var(--muted); }
+@media (max-width:680px) { body { font-size:16px; } .wrap { padding:0 16px; } nav.top { display:none; } }
+@page { size:A4; margin:19mm 17mm 21mm; }
+@media print {
+  body { background:#fff; color:#111; font-size:10.5pt; line-height:1.55; }
+  header.top, nav.top, footer .no-print { display:none; }
+  .wrap { max-width:none; padding:0; }
+  .cover { padding:0 0 14px; border-bottom:1px solid #ccc; }
+  .kicker { color:#7a5a16; }
+  .status { color:#5a430f; border-color:#b99a55; }
+  h1 { font-size:24pt; }
+  .meta { color:#333; font-size:8.5pt; }
+  .actions { display:none; }
+  main { padding:18px 0 0; }
+  main h2 { font-size:17pt; margin:22px 0 8px; break-after:avoid; }
+  main h3 { font-size:13pt; margin:16px 0 6px; break-after:avoid; }
+  main h4 { font-size:11pt; break-after:avoid; }
+  main p, main li, main strong, main h2, main h3, main h4, h1, td strong { color:#111; }
+  .meta a { color:#333; text-decoration:underline; }
+  main a { color:#111; text-decoration:underline; }
+  main code, main pre, th, td { background:#f4f4f4; color:#111; border-color:#bbb; }
+  main code { font-size:8.5pt; }
+  main pre { font-size:8pt; break-inside:avoid; }
+  table { font-size:8.5pt; }
+  th { background:#eee; color:#222; }
+  td { color:#222; }
+  .table-wrap { break-inside:auto; }
+  tr { break-inside:avoid; }
+  main blockquote { color:#222; border-color:#b99a55; }
+  .note { color:#333; border-color:#bbb; }
+  footer { border-color:#ccc; color:#444; padding-top:12px; }
+  footer .no-print { display:none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../papers.html"><img src="../assets/brand/qat-mark-512.png" alt="" /><span><b>QAT</b> <small>Papers · Technical report</small></span></a>
+    <nav class="top" aria-label="Primary">
+      <a href="../papers.html">All papers</a>
+      <a href="../accreditation.html">Verification register</a>
+      <a href="../aegis.html">Proof Theatre</a>
+      <a href="../AEGIS_CLAIMS.md">Claims</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <section class="cover">
+    <p class="kicker">QAT PAPERS · Technical report · AQABA, JORDAN</p>
+    <h1>QAT ATI: Binding Authority, Kernel Confinement, Attestation and Zero-Knowledge Predicates to Agent Effect Receipts</h1>
+    <p class="meta">Yousof Almalkawi · STEADYWRK, Aqaba, Jordan<br />28 December 2026 · <span>Source:</span> <a href="https://github.com/Yousofalali/qat/blob/main/docs/paper/qat-ati-2027.md">docs/paper/qat-ati-2027.md</a></p>
+    <p class="status">Technical report / preprint v1.0 · research preview · not peer reviewed · not externally audited · no paper DOI or arXiv ID</p>
+    <div class="actions">
+      <a class="cta" href="qat-ati-2027.pdf">PDF ↗</a>
+      <a class="cta" href="../papers.html">All papers ↗</a>
+      <a class="cta" href="../accreditation.html">Verification register ↗</a>
+    </div>
+  </section>
+  <main>
+<p><strong>Author:</strong> Yousof Almalkawi · STEADYWRK, Aqaba, Jordan <strong>Date:</strong> 28 December 2026 <strong>Status:</strong> Technical report / preprint v1.0 · research preview · <strong>not peer reviewed, not externally audited, not a standard, no paper DOI or arXiv ID</strong> <strong>Artifact:</strong> <code>github.com/Yousofalali/qat</code>, the <code>main</code> branch · code and raw evidence are in the repository</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Autonomous agents increasingly act through tools that change files, call services, spend money and operate computers. Existing traces usually record what an agent <em>said</em> it would do, or what a vendor platform <em>reported</em> afterwards. QAT's thesis is narrower: bind an authorization context and an isolated execution to a signed, offline-verifiable <strong>effect receipt</strong>, and make the verifier recompute what it can instead of trusting a log. This report describes the ATI upgrade to QAT's proof-of-effect system: measured OS-confinement fields signed into the Aegis receipt, Linux Landlock/seccomp and cgroup-scoped BPF-LSM runtime evidence, pinned-key appraisal of COSE_Sign1 EAT/CWT attestation tokens with a challenge binding to the pre-execution context, real Bulletproofs zero-knowledge range predicates for an issuer-signed passport, a QEMU microVM + guest network-namespace + overlay-rollback proof layer, and a cross-language reproduction kit (project-run). We report exact test counts, raw evidence hashes and falsifiers, and separate what is cryptographically verified from what remains a trusted-key or trusted-host claim. The result is a research-preview evidence stack, not an audit or a production security boundary.</p>
+<hr />
+<h2 id="1-the-gap">1. The gap</h2>
+<p>QAT v2.7.0 shipped a working file-effect receipt (<code>qat-aegis.receipt/1</code>), Ed25519/BLAKE3/SHA-256 Sijill proofs, default-deny MCP scope checks, and prototypes for escrow, transparency, seals and underwriting. Four gaps limited what a receipt could support:</p>
+<ol><li><strong>Kernel evidence was measured but not signed.</strong> <code>qat-sandbox</code> returned a <code>ConfinementReport</code> containing Landlock ABI, seccomp/BPF flags, cgroup and AppContainer SID, but the receipt carried only a five-field summary (<code>backend</code>, <code>enforced</code>, <code>policy_id</code>, <code>denial_reporting</code>, <code>notes</code>). The Linux backends were type-checked but not executed in the normal CI path.</li><li><strong>Attestation stopped at a hash.</strong> The optional authorization binding committed to a SHA-256 digest of a WAG token or Agent Passport, but no EAT/CWT token was parsed or appraised. There was no link from an attester claim to an execution receipt.</li><li><strong>The passport prototype was not zero-knowledge.</strong> <code>tools/qat-ati/src/computepassport.mjs</code> built a Merkle tree and revealed selected fields with sibling hashes; its verifier recomputed the root from the full passport. That is plaintext selective disclosure, not a zero-knowledge proof.</li><li><strong>Isolation stopped at files and SQLite copies, and verification was first-party.</strong> There was no hypervisor/network-isolation layer, and the assertion suites were written and executed by the same project.</li></ol>
+<p>The ATI upgrade closes each gap with code, runtime evidence and stated limits. It does <strong>not</strong> turn QAT into a trustless system: the recorder, chosen trust keys, host kernel and hardware vendor remain trust roots.</p>
+<hr />
+<h2 id="2-system-model-and-trust-boundaries">2. System model and trust boundaries</h2>
+<pre><code>┌──────────────┐    intent / call    ┌───────────────────────────────┐
+│ Agent / user │ ──────────────────▶ │ Mediator: QAT scope/proxy/gate │
+└──────────────┘                     └───────────────┬───────────────┘
+                                                     │ bounded command
+                        ┌────────────────────────────▼────────────────────────────┐
+                        │ Aegis recorder (host)                                   │
+                        │  snapshot → trial copy → confined child → diff → policy│
+                        │  optional authorization digest + optional EAT binding  │
+                        └────────────────────────────┬────────────────────────────┘
+                                                     │ receipt + signed Sijill proof
+                        ┌────────────────────────────▼────────────────────────────┐
+                        │ Offline artifacts: .aegis.json, .qat-proof,             │
+                        │ qat-attestation-binding/1, qat-passport/2, VM receipt  │
+                        └────────────────────────────┬────────────────────────────┘
+                                                     │ no network / no vendor
+                        ┌────────────────────────────▼────────────────────────────┐
+                        │ Separate-language verifiers: Rust, Python repro, WASM │
+                        │ WASM, relying party with pinned keys/reference values   │
+                        └─────────────────────────────────────────────────────────┘</code></pre>
+<p><strong>Roles.</strong> The <em>principal</em> authorizes an action (here represented by an optional digest or external credential). The <em>attester</em> signs EAT/CWT claims with a key the verifier pins. The <em>recorder</em> runs the trial, produces the receipt and signs the ledger proof. The <em>kernel</em> enforces confinement. The <em>verifier</em> appraises offline. The <em>relying party</em> decides whether the pinned keys and policy match its trust model.</p>
+<p><strong>Truth ladder used in this report.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Statement</th><th>What supports it</th><th>What it does not prove</th></tr></thead><tbody><tr><td><code>receipt.id</code> recomputes and ledger proof verifies</td><td>Ed25519 signature, BLAKE3/SHA-256 hashes, canonical JSON</td><td>Recorder honesty, effects outside observation</td></tr><tr><td><code>confinement</code> fields match the backend report</td><td>Signed fields + backend consistency validator</td><td>Hardware remote attestation of the recorder</td></tr><tr><td>EAT/CWT <code>APPRAISED</code></td><td>Pinned-key COSE_Sign1 signature, claims, time/nonce/measurement/subject-digest checks</td><td>Hardware quote/endorsement chain; trusted time</td></tr><tr><td><code>zero_knowledge: true</code> range result</td><td>Real Bulletproofs verification over Ristretto + issuer-signed commitment inclusion</td><td>Arbitrary policy correctness, revocation, unlinkability beyond the proof</td></tr><tr><td>VM probe passed</td><td>Real QEMU guest serial transcript and signed receipt</td><td>Host-wide network isolation or hostile-guest hardened VMM</td></tr></tbody></table></div>
+<hr />
+<h2 id="3-architecture">3. Architecture</h2>
+<h3 id="3-1-signed-measured-confinement-evidence">3.1 Signed measured confinement evidence</h3>
+<p><code>EffectReceipt.confinement</code> keeps the original five fields and adds an optional measured profile copied from <code>qat_sandbox::ConfinementReport</code> for the actual child:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Source</th><th>Validation rule when measured evidence is present</th></tr></thead><tbody><tr><td><code>report_schema</code></td><td>string</td><td><code>report.schema</code></td><td>Must equal <code>qat.sandbox.report/1</code></td></tr><tr><td><code>landlock_abi</code></td><td>integer?</td><td><code>report.landlock_abi</code></td><td>Linux backends require ABI ≥ 1; absent on Windows</td></tr><tr><td><code>seccomp</code></td><td>bool</td><td><code>report.seccomp</code></td><td>Enforced Linux backend requires true</td></tr><tr><td><code>bpf_lsm</code></td><td>bool</td><td><code>report.bpf_lsm</code></td><td>Required true only for <code>linux-landlock-seccomp-bpf-lsm</code></td></tr><tr><td><code>cgroup</code></td><td>string?</td><td>session cgroup path</td><td>Required non-empty for the BPF-LSM backend; absent otherwise</td></tr><tr><td><code>appcontainer_sid</code></td><td>string?</td><td>AppContainer SID</td><td>Windows backend requires an <code>S-1-15-2-*</code> SID; Linux backends must omit it</td></tr></tbody></table></div>
+<p>Rules (implemented in <code>ConfinementSummary::validate_measured_evidence</code>):</p>
+<ul><li><code>windows-appcontainer-job</code>: <code>enforced=true</code>, SID <code>S-1-15-2-*</code>, no Linux fields, <code>denial_reporting=false</code> (per-operation Windows denial recording is not implemented);</li><li><code>linux-landlock-seccomp</code>: Landlock ABI ≥ 1, <code>seccomp=true</code> when enforced, no bpf/cgroup/SID;</li><li><code>linux-landlock-seccomp-bpf-lsm</code>: Landlock ABI ≥ 1, <code>seccomp=true</code>, <code>bpf_lsm=true</code>, <code>enforced=true</code>, non-empty cgroup;</li><li><code>unconfined</code>: not enforced, no privileged or Windows fields, <code>denial_reporting=false</code>;</li><li>unknown backend with measured fields is rejected.</li></ul>
+<p>The fields are part of the receipt canonical preimage (<code>EffectReceipt::compute_id</code>), embedded in the signed transaction node and covered by the Sijill proof. Changing a SID, ABI, flag or cgroup breaks <code>receipt-id</code> and the signed nodes. Legacy receipts omit the fields and serialize byte-identically, preserving their 14-check (or 15 with authorization binding) verification.</p>
+<p>The schema check includes this validation, so the verifier check count remains 14 for an unbound bundle without attestation/authorization and grows only when optional binding checks are actually present. This is a signed copy of the <strong>recorder's measurement</strong> — not remote attestation.</p>
+<h3 id="3-2-linux-runtime-evidence">3.2 Linux runtime evidence</h3>
+<p><code>qat-sandbox</code> has two Linux backends: unprivileged Landlock + seccomp and, where the kernel exposes <code>bpf</code> in the active LSM list, BTF, and a writable cgroup2 root, cgroup-scoped BPF-LSM plus cgroup <code>connect4</code>/<code>connect6</code> filters. A dedicated workflow executed both on Ubuntu 24.04 (<code>Linux 7.0.0-1018-aws</code>, active LSMs <code>lockdown,capability,landlock,yama,apparmor,bpf,ima,evm</code>, cgroup2 rw):</p>
+<ul><li><strong>Landlock + seccomp (unprivileged):</strong> 5 passed, 0 failed — file write/read confinement, process creation denial and reporting, TCP denial without network scope, QAT home/proc/UDP hiding, required-confinement fail-closed on missing program.</li><li><strong>Privileged BPF-LSM:</strong> 1 passed, 0 failed — outside read and non-loopback connect denied and reported, loopback connect allowed and reported, unconfined host process unaffected, relative program start allowed.</li></ul>
+<p>The first workflow attempt failed because the root-requiring BPF test ran as <code>uid=1001</code>; the failure is retained in CI history. The corrected workflow runs the unprivileged suite with <code>QAT_SANDBOX_REQUIRE=1</code>, checks kernel/LSM/cgroup capabilities explicitly, and runs the BPF test under <code>sudo</code> only when the cgroup root is writable. Raw logs and SHA-256 hashes are committed under <code>docs/release-evidence/linux-sandbox-5a4f039/</code> and summarized in <code>docs/LINUX_SANDBOX_EVIDENCE.md</code>.</p>
+<h3 id="3-3-pinned-key-eat-cwt-appraisal-and-aegis-binding">3.3 Pinned-key EAT/CWT appraisal and Aegis binding</h3>
+<p>The new <code>qat-attest</code> crate consumes an Entity Attestation Token carried as a CBOR Web Token inside a COSE_Sign1 message. It supports bare arrays, tag 18, tag 61, and 61(18); ES256 (P-256 ECDSA/SHA-256) and EdDSA (Ed25519). It extracts RFC 8392 CWT claims and RFC 9711 EAT claims: <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, <code>iat</code>, <code>cti</code>, <code>eat_nonce</code>, <code>ueid</code>, <code>oemid</code>, <code>hwmodel</code>, <code>hwversion</code>, <code>dbgstat</code>, plus custom <code>measurement</code>, <code>subject_digest</code>/<code>report_data</code> claims.</p>
+<p><strong>Appraisal is deliberately pinned-key, not verify-any.</strong> The verifier supplies the trust key, algorithm, expected nonce, expected measurement, expected subject digest, time and <code>require_secure</code>. The appraisal returns typed flags: <code>signature_valid</code>, <code>nonce_matches</code>, <code>measurement_matches</code>, <code>subject_digest_matches</code>, <code>time_valid</code>, <code>debug_disabled</code>, plus the full claims and <code>APPRAISED</code>/<code>REJECTED</code> verdict. Time checks use half-open expiration (<code>now &lt; exp + skew</code>) and not-before checks (<code>nbf &lt;= now + skew</code>). <code>dbgstat</code> follows RFC 9711: 1 = disabled, 2 = disabled since boot, 3 = permanently disabled, 4 = fully and permanently disabled; 0 = enabled and rejected; <code>--require-secure</code> tightens the allowlist to {2,3,4}.</p>
+<p>The exported <code>qat-attestation-binding/1</code> is <strong>self-contained</strong>: it embeds the raw token (base64), pinned public key and fingerprint, expected policy inputs, evaluation time, the full <code>qat-eat-appraisal/1</code>, and an appraisal digest. A verifier can therefore check the binding later without the original token file. It is also public JSON; the documentation warns not to embed secret claims.</p>
+<p><strong>Binding to an Aegis execution.</strong> A digest alone would be context-free, so we define a 32-byte subject digest over the pre-execution context:</p>
+<pre><code>subject_digest = SHA256(
+  &quot;qat-aegis/attestation-subject/v1\n&quot; ||
+  canonical_json({
+    schema: &quot;qat-aegis.attestation-subject/1&quot;,
+    before_root: &lt;SHA-256 root of workspace tree before run&gt;,
+    policy_hash: &lt;Aegis policy hash&gt;,
+    operation: {program, argv_sha256, argv_count},
+    workspace: {label, path_sha256}
+  })
+)</code></pre>
+<p><code>qat aegis attestation-challenge</code> computes this digest from a read-only snapshot. The attester issues an EAT with <code>subject_digest</code> equal to that digest. <code>qat aegis run --attestation-binding</code> verifies the binding offline, then checks the signed <code>subject_digest</code> against the fresh before-snapshot <strong>before the child runs</strong>; mismatch fails closed with no side effects. On verification, an embedded binding adds one <code>attestation-binding</code> check: it re-appraises offline at the embedded evaluation time (or at <code>--attestation-fresh</code>/<code>--attestation-at &lt;unix&gt;</code>), requires all approval flags, and recomputes the context digest from receipt fields.</p>
+<p><strong>Limits.</strong> This is not TDX/SEV-SNP/CCA/Nitro quote verification. There is no certificate/endorsement-chain validation, TCB status, revocation lookup, trusted time or key hardware-binding proof. A software key can sign arbitrary claims. The fixtures in the crate and Aegis integration tests are explicitly <strong>software test attesters</strong>, not hardware TEE evidence.</p>
+<h3 id="3-4-real-zero-knowledge-predicates-with-an-issuer-signed-passport">3.4 Real zero-knowledge predicates with an issuer-signed passport</h3>
+<p><code>qat-passport/2</code> separates two mechanisms that were previously conflated:</p>
+<ol><li><strong>Plaintext selective disclosure (not ZK):</strong> An issuer signs a Merkle root committing metadata, public attributes and Pedersen commitments for <code>numeric_private</code> attributes. A disclosure reveals a value and its opening, plus a sibling path. The verifier reconstructs the issuer root from leaf and siblings and verifies the Ed25519 signature; it never requires the full passport.</li><li><strong>Zero-knowledge range predicates (real ZK):</strong> A holder of a <code>numeric_private</code> opening <code>(v, r)</code> with commitment <code>C = v·B + r·B_blinding</code> proves <code>min ≤ v ≤ max</code> without revealing <code>v</code> or <code>r</code>. Bulletproofs 5.0 supports widths <code>n ∈ {8,16,32,64}</code>; a naive single shifted proof would leave upper-bound slack. We therefore prove both sides:</li></ol>
+<pre><code>lower:  C_lo = C - min·B      witness v - min   ∈ [0, 2^bits)
+upper:  C_hi = max·B - C      witness max - v   ∈ [0, 2^bits)</code></pre>
+<p>Each proof uses a domain-separated transcript label binding <code>issuer_root</code>, <code>path</code>, <code>min</code>, <code>max</code>, <code>bits</code>, commitment and side. Native verification calls <code>RangeProof::verify_single</code>; the verifier-only WASM build uses <code>verify_single_with_rng</code> with a fresh 32-byte verifier nonce supplied by the caller. The report distinguishes <code>issuer_signature_valid</code>, <code>merkle_inclusion_valid</code>, <code>zk_range_proof_valid</code>, <code>zero_knowledge</code>, <code>disclosures_are_plaintext</code>, <code>expired</code> and a typed verdict.</p>
+<p><strong>What is proven.</strong> Completeness follows from the dual range proofs; soundness follows from Bulletproofs binding and range proof soundness under the Fiat–Shamir transcript; witness privacy follows from Bulletproofs zero-knowledge and Pedersen hiding (with the usual caveat that low-entropy values may be guessable from a commitment if blinding is mishandled). The presentation reveals the issuer root, signature, metadata leaf preimage, predicate bounds, commitment and Merkle path — not the private value, blinding, subject label or unrelated attributes. The privacy test scans serialized range outputs for the 9-digit value, blinding, subject label and other claims.</p>
+<p><strong>What is not proven.</strong> There is no general circuit, zkVM, revocation mechanism, anonymous credential unlinkability, or per-attribute issuer-window enforcement inside the standalone verifier (the honest prover CLI enforces the issuer-allowed window; the verifier verifies the bounds bound into the proof transcript). Plaintext disclosures are clearly labelled <code>zero_knowledge: false</code> in mixed presentations. <code>docs/passport-zk.html</code> embeds a 379,892-byte verifier WASM module (SHA-256 <code>44419509a23fc3149a152741bf1f124032acd515cf112499c87401f972588aa4</code>), has zero external URLs and supports ZK-only, mixed and plaintext samples. A headless-browser run confirmed <code>VALID · zero_knowledge: true</code> and parity with the native verifier on seven cases.</p>
+<h3 id="3-5-qemu-os-network-virtualization-proof-layer">3.5 QEMU OS/network virtualization proof layer</h3>
+<p><code>tools/qat-vm</code> adds an actual hypervisor execution layer rather than another copy-on-write file helper:</p>
+<ul><li><strong>Guest:</strong> Alpine Linux 3.20.9 virt ISO pinned by size and SHA-256 (<code>0cc777ec…93508</code>), booted under QEMU 11.2 with WHPX (Hyper-V detected by guest <code>dmesg</code>) or TCG fallback.</li><li><strong>Network namespace probe:</strong> as root inside the guest, <code>unshare -n</code> creates a new namespace; only <code>lo</code> exists, loopback TCP works, external TCP to <code>1.1.1.1:443</code> and DNS to <code>example.com</code> fail; the guest's root namespace still reaches the internet via QEMU user-mode SLIRP (root <code>eth0</code> DHCP + external TCP/DNS OK), demonstrating the isolation is the namespace, not a missing NIC.</li><li><strong>Overlay rollback:</strong> a FAT16 base disk in qcow2 is left hash-unchanged. Boot 1 writes a mutation into an overlay; <code>qemu-img check</code> passes; the overlay is discarded. Boot 2 from the same base sees only the original baseline file and no mutation.</li><li><strong>Signed receipt:</strong> <code>qat-vm.receipt/1</code> contains QEMU version, accelerator, guest image hash, kernel, network facts, raw probe output, transcript/probe/serial hashes, rollback facts and an Ed25519 signature. Self-test: 25/25; unit/integration tests: 43 OK. A real WHPX run completed in 18.47 s, TCG fallback in 48.17 s.</li></ul>
+<p><strong>Limits.</strong> QEMU user-mode SLIRP is not a host firewall; guest-side network namespaces do not constrain the host; QEMU is not claimed hardened against a hostile guest or kernel; the ISO is pinned by SHA-256 but its GPG signature chain is not verified; no remote attestation of the guest or host is performed.</p>
+<hr />
+<h2 id="4-implementation-and-verification-surface">4. Implementation and verification surface</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Language</th><th>Path</th><th>Local verification</th></tr></thead><tbody><tr><td>Aegis + kernel evidence + EAT binding</td><td>Rust</td><td><code>crates/qat-aegis</code>, <code>crates/qat-sandbox</code>, <code>crates/qat-cli</code></td><td>27 unit + 15 integration + 4 EAT binding + 11 compose tests on Windows</td></tr><tr><td>EAT/CWT appraiser</td><td>Rust</td><td><code>crates/qat-attest</code></td><td>17 appraisal + 1 CLI tests</td></tr><tr><td>ZK passport</td><td>Rust + WASM + JS</td><td><code>crates/qat-passport</code>, <code>tools/qat-ati/src/passport-zk.mjs</code>, <code>docs/passport-zk.html</code></td><td>19 Rust tests + 228 Node bridge assertions; WASM/native parity 7 cases</td></tr><tr><td>QEMU VM layer</td><td>Python + JS + shell</td><td><code>tools/qat-vm</code></td><td>25/25 self-test, 43 unit/integration tests, WHPX + TCG receipts verified</td></tr><tr><td>ATI prototypes</td><td>Node ESM</td><td><code>tools/qat-ati</code></td><td>14 suites, 392 assertions, 192 adversarial attacks, 0 failures</td></tr><tr><td>Cross-language reproduction kit (project-run)</td><td>Python + Node</td><td><code>repro/</code></td><td>Clean v3.0.0 rerun: 170 checks: 166 passed, 0 failed, 4 ZK-only Python skips; 17/17 tamper rejections; 30 verifier self-tests</td></tr></tbody></table></div>
+<p>The project-run Python kit does not call the Rust verifier for its separate-language checks: it re-implements canonical JSON, receipt hashing, policy/effect/tree roots, Ed25519 signature and hash-chain verification, COSE_Sign1 ES256/EdDSA verification with <code>cryptography</code> and <code>cbor2</code>, passport Merkle/issuer signature checks, and VM receipt hashing/signature checks. Bulletproofs are intentionally not reimplemented in Python; the browser/WASM verifier is the project's verifier for those proofs and the four skipped subchecks are reported as skipped, never as passed. The Python, Node, Rust and WASM implementations are same-project, not third-party validation.</p>
+<h3 id="4-1-measured-checks-and-tamper-controls">4.1 Measured checks and tamper controls</h3>
+<p>The Python kit reports 14 Aegis tamper controls, all rejected with the expected check failing: receipt id, stale receipt content, effect root, kernel AppContainer SID, kernel denial-reporting claim, proof bundle signature, proof bundle hash, proof record content, tree root, policy hash, policy verdict, commit consistency, ledger public key and transaction-node binding. Three Sijill tamper controls (record content, bundle signature, bundle hash) are also rejected. Rust tests add four attestation-specific negatives: tampered embedded EAT base64, wrong context subject digest, unattested receipt under a required-attestation policy, and binding+authorization composition counts. Node tests cover 228 passport bridge assertions including boundary and replay negatives.</p>
+<p>These are self-run tests and adversarial fixtures, not a claim of exhaustive coverage. The point is falsifiability: every positive check has an explicit negative control, and the command to reproduce each is in the repository.</p>
+<hr />
+<h2 id="5-threat-model-and-residual-risks">5. Threat model and residual risks</h2>
+<div class="table-wrap"><table><thead><tr><th>Threat</th><th>Mitigation in this work</th><th>Residual risk</th></tr></thead><tbody><tr><td>Tamper with receipt effects or receipt id</td><td>Canonical SHA-256 id, Ed25519-signed Sijill transaction node, independent recompute</td><td>Host recorder can lie about observed effects</td></tr><tr><td>Hide or forge kernel confinement evidence</td><td>Fields signed into receipt; schema/backend consistency check; Linux runtime tests</td><td>Self-reported by host; no remote attestation; Linux kernel/LSM bugs</td></tr><tr><td>Replay EAT from another context</td><td>32-byte challenge binds before-root, policy, command and workspace; pinned nonce/measurement/time/debug checks</td><td>Pinned key compromise or software attester can sign arbitrary claims; no revocation</td></tr><tr><td>Forge TEE/hardware evidence</td><td>None claimed; pinned-key appraisal only</td><td>Hardware quote/endorsement chain not implemented</td></tr><tr><td>Learn private passport values</td><td>Bulletproofs over Pedersen commitments; metadata stripping; privacy scan</td><td>Side channels, weak randomization, revocation/unlinkability not addressed</td></tr><tr><td>Swap passport proof between attributes/passports</td><td>Transcript binds issuer root, path, bounds, bits, commitment and side</td><td>Issuer compromise; no status freshness beyond expiry</td></tr><tr><td>Escape VM network isolation</td><td>Ephemeral guest, namespace-only probe, no host filesystem shares</td><td>QEMU/SLIRP not hostile-guest hardened; host-side namespace not covered</td></tr><tr><td>Mutate base VM disk</td><td>Base hash checked; overlay discarded; second boot sees baseline</td><td>Not a host snapshot; no hardware root for VM receipt</td></tr><tr><td>Vendor claims or "trust us" logs</td><td>Offline verifiers, raw evidence + hashes, 17 tamper rejections, explicit skipped checks</td><td>No external audit, peer review or standards adoption</td></tr></tbody></table></div>
+<p><strong>Key open blocker:</strong> there is no independent human audit or external reproduction. The Python kit is a separate-language implementation <em>by the project</em>, not a third party. Hardware attestation requires a platform with a real TEE quote and vendor collateral, which this host does not exercise. Registry credentials (Zenodo/arXiv) are account-owner controlled and were not available on the host.</p>
+<hr />
+<h2 id="6-related-standards-and-prior-work">6. Related standards and prior work</h2>
+<ul><li><strong>RATS and EAT:</strong> RFC 9334 (Attester/Verifier/Relying Party roles) and RFC 9711 (Entity Attestation Token, April 2025). Our appraisal is a local RATS Verifier result for a single pinned-key EAT; it is not a vendor attestation result.</li><li><strong>CWT and COSE:</strong> RFC 8392 (CWT, tag 61) and RFC 9052 (COSE structures, <code>COSE_Sign1</code>, ES256/EdDSA).</li><li><strong>Bulletproofs:</strong> Bünz, Bootle, Boneh, Poelstra, Wuille and Maxwell, <em>Bulletproofs: Short Proofs for Confidential Transactions and More</em>, IEEE S&amp;P 2018; the Rust <code>bulletproofs</code> 5.0 crate implements range proofs over Ristretto.</li><li><strong>Kernel isolation:</strong> Linux Landlock (unprivileged stacked LSM; ABI 4+ adds TCP bind/connect restrictions), seccomp-bpf, cgroup v2, BPF-LSM; Windows AppContainer and Job Objects. Our tests demonstrate these mechanisms on specific kernels and do not claim universal kernel coverage.</li><li><strong>Hypervisor:</strong> QEMU 11.2 with WHPX/TCG, Alpine Linux 3.20.9. This is a local proof harness, not a hardened microVM product.</li><li><strong>Prior QAT work:</strong> <code>qat-sijill/1</code> format, Aegis file-effect transactions, optional authorization hash binding, ATI Node prototypes (escrow, transparency log, seals, gate, underwriting). Those remain research previews; see <code>docs/FRONTIER_STACK.md</code> for the prior gap register.</li></ul>
+<hr />
+<h2 id="7-reproduction">7. Reproduction</h2>
+<pre><code># Rust evidence core
+cargo test -p qat-aegis --locked
+cargo test -p qat-attest --locked
+cargo test -p qat-passport --locked
+
+# ATI prototype suite (auto-builds qat-passport when missing)
+node tools/qat-ati/run-all.mjs
+
+# Project-run Python cross-language reproduction (create a venv and install repro/requirements.txt)
+python repro/verify.py --all
+python repro/scorecard.py
+
+# QEMU guest proof layer
+python tools/qat-vm/qat_vm.py verify tools/qat-vm/evidence/receipt.json
+python tools/qat-vm/qat_vm.py --self-test
+python tools/qat-vm/test_qat_vm.py</code></pre>
+<p>Key artifacts: <code>repro/RESULTS.md</code> / <code>repro/RESULTS.json</code> / <code>repro/METRICS.json</code>; <code>docs/release-evidence/linux-sandbox-5a4f039/</code>; <code>tools/qat-vm/evidence/</code>; <code>docs/wasm/passport-zk.html</code> and <code>docs/wasm/passport-zk-screenshot.png</code>; <code>docs/EAT_ATTESTATION.md</code>, <code>docs/ATTESTATION_BINDING.md</code>, <code>docs/PASSPORT_ZK.md</code>, <code>docs/KERNEL_EVIDENCE.md</code>.</p>
+<hr />
+<h2 id="8-limitations-and-next-research">8. Limitations and next research</h2>
+<ol><li><strong>Hardware-rooted attestation.</strong> Integrate a real confidential-VM collector (Intel TDX, AMD SEV-SNP, NVIDIA confidential computing) plus vendor root/endorsement verification and report-data binding, with negative vectors for wrong measurement, stale TCB, revoked key and borrowed evidence. Until then, EAT appraisal is pinned-key claim verification only.</li><li><strong>External audit and third-party reproduction.</strong> Commission an implementation and cryptographic review; publish raw results, corrections and scope.</li><li><strong>General policy proofs.</strong> Extend from numeric range predicates to a formally specified policy predicate compiled to a circuit/zkVM, with public-input binding, revocation and unlinkability analysis.</li><li><strong>Host-wide network enforcement and hardened VMM.</strong> Bridge the guest namespace probe to host egress policy and a hardened microVM design; test hostile-guest and side-channel scenarios.</li><li><strong>Crash-atomic commit and persistent witness.</strong> Replace optimistic file commit with atomic transactions and add external timestamping/witnesses so the recorder is not the only trust root.</li><li><strong>Package and registry distribution.</strong> Publish signed crates, npm/PyPI launchers, container images and a DOI after owner-account credentials are configured; add a proper citation record.</li></ol>
+<hr />
+<h2 id="references">References</h2>
+<ol><li>RFC 9711, <em>The Entity Attestation Token (EAT)</em>, April 2025. <a href="https://www.rfc-editor.org/rfc/rfc9711.html">https://www.rfc-editor.org/rfc/rfc9711.html</a></li><li>RFC 8392, <em>CBOR Web Token (CWT)</em>, May 2018. <a href="https://www.rfc-editor.org/rfc/rfc8392.html">https://www.rfc-editor.org/rfc/rfc8392.html</a></li><li>RFC 9052, <em>CBOR Object Signing and Encryption (COSE): Structures and Process</em>. <a href="https://www.rfc-editor.org/rfc/rfc9052.html">https://www.rfc-editor.org/rfc/rfc9052.html</a></li><li>RFC 9334, <em>Remote ATtestation procedureS (RATS) Architecture</em>, January 2023. <a href="https://www.rfc-editor.org/rfc/rfc9334.html">https://www.rfc-editor.org/rfc/rfc9334.html</a></li><li>B. Bünz et al., <em>Bulletproofs: Short Proofs for Confidential Transactions and More</em>, IEEE S&amp;P 2018. <a href="https://eprint.iacr.org/2017/1066">https://eprint.iacr.org/2017/1066</a></li><li>Linux kernel documentation, <em>Landlock: unprivileged access control</em>, 2026. <a href="https://docs.kernel.org/userspace-api/landlock.html">https://docs.kernel.org/userspace-api/landlock.html</a></li><li>QEMU Project, <em>QEMU documentation</em>. <a href="https://www.qemu.org/docs/master/">https://www.qemu.org/docs/master/</a></li><li>QAT repository, <code>docs/FRONTIER_STACK.md</code>, <code>docs/AEGIS_ARCHITECTURE.md</code>, <code>docs/AEGIS_CLAIMS.md</code>, <code>docs/PASSPORT_ZK.md</code>, <code>docs/EAT_ATTESTATION.md</code>, <code>docs/ATTESTATION_BINDING.md</code>, <code>tools/qat-vm/README.md</code>, <code>repro/README.md</code>. <a href="https://github.com/Yousofalali/qat">https://github.com/Yousofalali/qat</a></li></ol>
+    <p class="note"><strong>Publication status.</strong> This paper is published for public review as a QAT working paper on GitHub Pages. Unless its own status line says otherwise, it is not peer reviewed, not an audit, and not a standard. The Zenodo DOI 10.5281/zenodo.25463794 archives the QAT v2.4.0 software, not this paper. Citation metadata and BibTeX are in <a href="CITATIONS.bib">CITATIONS.bib</a>; the papers index is <a href="../papers.html">docs/papers.html</a>. Repository: <a href="https://github.com/Yousofalali/qat">github.com/Yousofalali/qat</a>. Live site: <a href="https://yousofalali.github.io/qat/">yousofalali.github.io/qat/</a>.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="no-print">QAT · قَطّ — Intent is a claim. Effect is evidence. · Built in Aqaba, Jordan · STEADYWRK</div>
+    <div><a href="../papers.html">Papers</a> · <a href="../accreditation.html">Accreditation &amp; verification</a> · <a href="../AEGIS_CLAIMS.md">Claim ledger</a> · <a href="https://github.com/Yousofalali/qat/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://doi.org/10.5281/zenodo.25463794">Software DOI</a></div>
+  </div>
+</footer>
+</body>
+</html>

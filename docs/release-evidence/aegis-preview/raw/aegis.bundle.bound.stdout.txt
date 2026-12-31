@@ -1,0 +1,86 @@
+{
+  "schema": "qat-aegis-verify-report/1",
+  "valid": true,
+  "receipt_id": "2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5",
+  "proof_head": "abb4bc35123fa3a5174d0a12f5f259704ff6914e8f0440c237c5dfaaa041b057",
+  "key_pinned": false,
+  "verification_mode": "self-consistent",
+  "checks": [
+    {
+      "id": "proof",
+      "ok": true,
+      "detail": "Sijill verifies: 3 record(s), head abb4bc35123fa3a5174d0a12f5f259704ff6914e8f0440c237c5dfaaa041b057, key 90fdb44fb75aa2d85ec2a283fa2eb1ebaca87c3d1af1bd1cd256acbe04d5a4e5"
+    },
+    {
+      "id": "ledger-public-key",
+      "ok": true,
+      "detail": "bundle ledger public key matches the signed proof"
+    },
+    {
+      "id": "schemas",
+      "ok": true,
+      "detail": "bundle schema \"qat-aegis.bundle/1\", receipt schema \"qat-aegis.receipt/1\"; authorization binding present (kind wag-token, algorithm sha-256)"
+    },
+    {
+      "id": "receipt-id",
+      "ok": true,
+      "detail": "receipt id recomputes: 2deeddba917074711d60f102db89945f86104103b2067c9562055d94e30cdde5"
+    },
+    {
+      "id": "tree-roots",
+      "ok": true,
+      "detail": "before matches (2 files), after matches (2 files)"
+    },
+    {
+      "id": "effect-diff",
+      "ok": true,
+      "detail": "1 effect(s) recomputed from the trees and match the signed receipt"
+    },
+    {
+      "id": "policy-hash",
+      "ok": true,
+      "detail": "policy hash recomputes: 81c848d6cfc800c918180204bec2e396f32a39a99f1996d1a84954ba9c13abbf"
+    },
+    {
+      "id": "policy-verdict",
+      "ok": true,
+      "detail": "policy verdict recomputes: Allow []"
+    },
+    {
+      "id": "effect-root",
+      "ok": true,
+      "detail": "effect root recomputes: 2c8f70a3a7b60e7eefa9840ebbba663d1696e17660ca3deba28ad447b05c6e41"
+    },
+    {
+      "id": "effect-nodes",
+      "ok": true,
+      "detail": "1 effect node(s) are signed and bind the receipt"
+    },
+    {
+      "id": "transaction-node",
+      "ok": true,
+      "detail": "signed transaction node embeds the exact receipt and effect parents"
+    },
+    {
+      "id": "decision-node",
+      "ok": true,
+      "detail": "signed decision node matches the receipt verdict and policy hash"
+    },
+    {
+      "id": "ledger-anchors",
+      "ok": true,
+      "detail": "signed proof head is the decision node and contains the transaction"
+    },
+    {
+      "id": "commit-consistency",
+      "ok": true,
+      "detail": "commit state DryRun is consistent with outcome Allow (0 written, 0 deleted)"
+    },
+    {
+      "id": "authorization-binding",
+      "ok": true,
+      "detail": "receipt binds authorization kind=wag-token algorithm=sha-256 digest=f6236c236f2febcf9ece17840e72751282dcef9cb2ea5e23229a802b005dd61c; matches the expected kind/digest (hash binding only; the token or passport itself is not validated) action_id=\"action-lens\" issuer=\"issuer-lens\""
+    }
+  ],
+  "issues": []
+}

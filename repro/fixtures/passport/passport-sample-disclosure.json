@@ -1,0 +1,56 @@
+{
+  "schema": "qat-passport.disclosure/1",
+  "proof_path": "clearance",
+  "nonce": "browser-disclosure-demo-nonce",
+  "issuer": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+  "issuer_root": "6ac6de7fd9320c5e766844ab5ae2bef2d2867e8c894b29490611b0944c7b1d4c",
+  "signature": "87ca9297841f9249765a451dc4df970620e637d8b0a56c32a169f135941d2a9d2f34c8b291c8612a366510164d12aa3bc925904b5adfcbfba4191579b9447306",
+  "expires_at": 2015360000,
+  "metadata": {
+    "schema": "qat-passport/2",
+    "version": 2,
+    "issuer": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+    "issued_at": 1700000000,
+    "expires_at": 2015360000
+  },
+  "metadata_proof": {
+    "siblings": [
+      {
+        "side": "left",
+        "hash": "ac8ebe1b23fc7f922bfc23a5d7e556e3b4f786d01bb6726cdbf9e012764743ef"
+      },
+      {
+        "side": "right",
+        "hash": "e315d912b3444199a56b2f980e56ff8be5ebccea4f5ab551cb4be3079e9522ee"
+      },
+      {
+        "side": "right",
+        "hash": "74f6e2ff8217da41a5a0f92af82b1d6ca5e3ac985de55506d59f52d1c0b05017"
+      }
+    ]
+  },
+  "reveals": [
+    {
+      "path": "clearance",
+      "kind": "numeric_private",
+      "value": 5,
+      "blinding": "63873940b0284de94f6b3ee3e281483527f8183305e182ee6206f2ef82cdf86b",
+      "commitment": "06e5dbfea1641e92516367f69bbe903a4095e0f664a41542e005a577cf0ec32a",
+      "leaf_hash": "1326720887e09561fc93eab754bed6165ca4d1ad9b52848ff0b7f65f2901ab7f",
+      "siblings": [
+        {
+          "side": "left",
+          "hash": "c63e9fa44d8cc7a71c9d0ac916cace6984c2b6224b968507579cde88f108b0f9"
+        },
+        {
+          "side": "left",
+          "hash": "5ff887c73cb982f82e2eebd82fd203c3d82a218c71985eb8db575acbd9a84925"
+        },
+        {
+          "side": "right",
+          "hash": "74f6e2ff8217da41a5a0f92af82b1d6ca5e3ac985de55506d59f52d1c0b05017"
+        }
+      ]
+    }
+  ]
+}

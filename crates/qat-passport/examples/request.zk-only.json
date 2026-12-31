@@ -1,0 +1,7 @@
+{
+  "disclose": [],
+  "ranges": [
+    { "path": "clearance", "min": 3, "max": 10 },
+    { "path": "residency_years", "min": 5, "max": 60 }
+  ]
+}

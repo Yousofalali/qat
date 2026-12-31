@@ -1,0 +1,219 @@
+{
+  "schema": "qat.public-status/1",
+  "updated_at_utc": "2026-12-28T07:19:09Z",
+  "project": {
+    "name": "QAT (قَطّ) — Agent Flight Recorder",
+    "author": "Yousof Almalkawi, STEADYWRK, Aqaba, Jordan",
+    "repository": "https://github.com/Yousofalali/qat",
+    "canonical_site": "https://yousofalali.github.io/qat/",
+    "license": "Apache-2.0 with documented GPL-2.0-only eBPF carve-out and third-party notices",
+    "software_doi": "10.5281/zenodo.25463794",
+    "software_doi_version": "2.4.0",
+    "software_concept_doi": "10.5281/zenodo.25463793"
+  },
+  "release": {
+    "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, project-run cross-language reproduction kit. Research preview, not externally audited.",
+    "latest_tagged_release": "v3.0.0",
+    "aegis_in_latest_tag": true,
+    "commit": "bc5663b4d35e18f9827061be8c389a83d27c1adc",
+    "tag_url": "https://github.com/Yousofalali/qat/releases/tag/v3.0.0",
+    "published_at_utc": "2026-12-28T07:17:36Z",
+    "assets": 11,
+    "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52243598180"
+  },
+  "verification": {
+    "aegis_tests": {
+      "total": 57,
+      "unit": 27,
+      "integration": 15,
+      "composition": 11,
+      "passed": 57,
+      "failed": 0,
+      "attestation_binding": 4
+    },
+    "browser_lens_checks": 40,
+    "receipt_verifier_tests": 22,
+    "evidence_engine_tests": 56,
+    "cli_lib_tests": 137,
+    "oracle_checks": 47,
+    "probe_tests": 36,
+    "attack_range": {
+      "attempts": 25,
+      "rejected": 25,
+      "accepted": 0,
+      "valid_control_accepted": true,
+      "verifier_checks_exercised": 14,
+      "mode": "self-run"
+    },
+    "aegis_bench_v0": {
+      "scenarios_passed": 11,
+      "scenarios_failed": 0,
+      "scenarios_skipped": 0,
+      "mode": "local self-measurement"
+    },
+    "evidence_bundle": {
+      "checks": 7,
+      "claims": 6,
+      "manifest_sha256": "e16f548a803cb8e97dfdd28be04ce90a6ed5a21fff2e70dd55ad4f36c677311c",
+      "key_id": "ed25519-beb2eae4d5a531ce",
+      "receipt_ids": [
+        "vr-MVD2QHXE3TGXYHWX4CE9MC91Z0",
+        "vr-VMEN7GWW98PBSN7HPWFWF1R77W",
+        "vr-EB2Y6DK71NK4XT2RYQ4N94VCRM",
+        "vr-44DS6BKZPFMR2DCN93PXW7CEGG",
+        "vr-94BBFVF2M5ZHE6M7K6AX1H4MAM",
+        "vr-93DDN8F0T55SFQ9ZABHCS1P82C",
+        "vr-P0DPB0T29PFS8KDYS6C7WC35V4"
+      ],
+      "gate": "PASS",
+      "key_pinned": true,
+      "pinned_by": "qat-release-2027.pub",
+      "external_anchor": false,
+      "historical_release": "v2.7.0",
+      "note": "Self-measured evidence bundle rebuilt at v2.7.0; retained as historical evidence, not a v3.0.0 audit."
+    }
+  },
+  "authorization_binding": {
+    "schema": "qat-aegis.authorization-binding/1",
+    "status": "optional preview, implemented and tested",
+    "kinds": [
+      "wag-token",
+      "agent-passport"
+    ],
+    "digest_algorithm": "sha-256",
+    "covered_by": [
+      "receipt-id",
+      "transaction-node",
+      "sijill-ledger-signature"
+    ],
+    "unbound_checks": 14,
+    "bound_checks": 15,
+    "strict_verify_flags": [
+      "--require-auth-binding",
+      "--expect-auth-kind",
+      "--expect-auth-digest"
+    ],
+    "limits": [
+      "hash commitment only; token or passport signatures, issuer, audience, expiry, revocation and proof of possession are not validated",
+      "no DPoP, nonce, expiry or issuer-pinning enforcement",
+      "optional unless a verifier passes strict flags",
+      "not the full proposed qat-authorization-binding/1 / receipt-v2 profile"
+    ]
+  },
+  "publications": {
+    "papers_library": "https://yousofalali.github.io/qat/papers.html",
+    "papers_published": 9,
+    "mcp_registry": {
+      "name": "io.github.Yousofalali/qat",
+      "version": "3.0.0",
+      "published_at_utc": "2026-12-28T07:18:37Z",
+      "metadata_only": true,
+      "hosted_endpoint": false,
+      "packages_included": false,
+      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52246625242"
+    },
+    "formats": [
+      "html",
+      "pdf",
+      "markdown",
+      "bibtex"
+    ],
+    "paper_doi": null,
+    "arxiv_id": null,
+    "peer_reviewed": false,
+    "notes": "Nine working papers, drafts and reports published for public review; paper DOI and arXiv ID are null. The software DOI archives QAT v2.4.0, not any paper.",
+    "github_packages_npm": {
+      "package": "@yousofalali/qat-proxy",
+      "registry": "https://npm.pkg.github.com",
+      "version": "3.0.0",
+      "workflow_run": "https://github.com/Yousofalali/qat/actions/runs/52243598167",
+      "note": "Published by the tag workflow using GITHUB_TOKEN. Installation requires a GitHub token; public npmjs publication is not yet done."
+    }
+  },
+  "accreditation": {
+    "external_audit": false,
+    "certifications": [],
+    "peer_review": false,
+    "standards_adoption": false,
+    "independent_reproduction": false,
+    "formal_verification": false,
+    "institutional_endorsements": false,
+    "evidence_level": "L1 (single-host, author-run, signed receipts)",
+    "register": "https://yousofalali.github.io/qat/accreditation.html",
+    "attestation_note": "GitHub build-provenance and SBOM attestations succeeded for v3.0.0 release artifacts (run 52243598180); verify with gh attestation verify <asset> --repo Yousofalali/qat. This is artifact provenance, not a product audit or an SLSA level claim.",
+    "github_artifact_attestations": true,
+    "slsa_level_claimed": null
+  },
+  "updates": {
+    "feed": "https://yousofalali.github.io/qat/feed.xml",
+    "verification_register": "https://yousofalali.github.io/qat/accreditation.html",
+    "papers": "https://yousofalali.github.io/qat/papers.html",
+    "claims": "https://yousofalali.github.io/qat/AEGIS_CLAIMS.md",
+    "release_evidence": "https://yousofalali.github.io/qat/RELEASE_EVIDENCE.md",
+    "delivery": "static pull surfaces only; no push notifications, email list or webhook service is offered"
+  },
+  "ati_v3": {
+    "status": "research preview, first-party tested, not independently audited",
+    "kernel_evidence": {
+      "schema": "qat.sandbox.report/1 fields signed in receipt",
+      "windows_appcontainer_tests": "15 integration incl. measured SID",
+      "linux_runtime": "Ubuntu 24.04 kernel 7.0.0-1018-aws: Landlock ABI 8 + seccomp 5/5; privileged cgroup-scoped BPF-LSM 1/1",
+      "evidence": "docs/LINUX_SANDBOX_EVIDENCE.md and docs/release-evidence/linux-sandbox-5a4f039/"
+    },
+    "eat_attestation": {
+      "crate": "qat-attest",
+      "algorithms": [
+        "ES256",
+        "EdDSA"
+      ],
+      "token": "COSESign1(CWT/EAT)",
+      "cargo_tests": 18,
+      "aegis_integration_tests": 4,
+      "binding_schema": "qat-attestation-binding/1",
+      "limits": "pinned-key appraisal only; no hardware quote/endorsement chain; public token claims embedded"
+    },
+    "zk_passport": {
+      "crate": "qat-passport",
+      "schema": "qat-passport/2",
+      "proof": "Bulletproofs 5.0 two-sided Ristretto range proof",
+      "rust_tests": 19,
+      "node_bridge_assertions": 228,
+      "wasm_bytes": 379892,
+      "wasm_sha256": "44419509a23fc3149a152741bf1f124032acd515cf112499c87401f972588aa4",
+      "browser": "docs/passport-zk.html",
+      "limits": "numeric range predicates only; disclosures are plaintext; no revocation or arbitrary policy circuit"
+    },
+    "qemu_vm": {
+      "tool": "tools/qat-vm/qat_vm.py",
+      "qemu_version": "11.2",
+      "guest": "Alpine 3.20.9 virt ISO kernel 6.6.121-0-virt",
+      "accelerators": [
+        "whpx",
+        "tcg"
+      ],
+      "self_test": "25/25",
+      "unit_tests": 43,
+      "receipt_schema": "qat-vm.receipt/1",
+      "limits": "guest-side netns only; QEMU usermode SLIRP; no remote attestation or hostile-guest hardening claim"
+    },
+    "technical_report": "https://yousofalali.github.io/qat/papers/qat-ati-2027.html",
+    "paper_doi": null,
+    "arxiv_id": null,
+    "peer_reviewed": false,
+    "cross_language_reproduction": {
+      "kit": "repro/",
+      "verdict": "PASS",
+      "checks_total": 170,
+      "passed": 166,
+      "failed": 0,
+      "skipped": 4,
+      "skipped_reason": "Bulletproofs ZK subchecks intentionally delegated to browser/WASM verifier",
+      "tamper_rejections": "17/17",
+      "verifier_self_tests": 30,
+      "ati_assertions": 392,
+      "ati_adversarial_attacks": 192,
+      "note": "separate-language implementation maintained by the same project, not a third-party audit",
+      "mode": "project-run separate-language implementation; not third-party audit"
+    }
+  }
+}

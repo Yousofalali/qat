@@ -1,0 +1,48 @@
+[package]
+name = "qat-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "QAT unified CLI: doctor, scope, replay, mesh, bench and HUD bootstrap"
+readme = "../../README.md"
+
+[lib]
+name = "qat_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qat"
+path = "src/main.rs"
+
+[dependencies]
+qat-brain = { workspace = true }
+qat-core = { workspace = true }
+qat-exec = { path = "../qat-exec" }
+qat-flow = { path = "../qat-flow" }
+qat-immunity = { path = "../qat-immunity" }
+qat-quorum = { path = "../qat-quorum" }
+qat-aegis = { workspace = true }
+qat-provenance = { workspace = true }
+anyhow = { workspace = true }
+base64 = { workspace = true }
+blake3 = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true, features = ["blocking"] }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["preserve_order"] }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["io-std"] }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

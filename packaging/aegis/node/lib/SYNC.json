@@ -1,0 +1,10 @@
+{
+  "schema": "qat-aegis.sdk-sync/1",
+  "source": "sdks/node/qat-aegis.mjs",
+  "vendored": "packaging/aegis/node/lib/qat-aegis.mjs",
+  "source_sha256": "1d503128dd950f9bdca87732692e1539f8a36ad41783fc590415e49559b58470",
+  "vendored_body_sha256": "1d503128dd950f9bdca87732692e1539f8a36ad41783fc590415e49559b58470",
+  "header_lines": 8,
+  "synced_utc": "2026-12-27T02:39:19Z",
+  "note": "Vendored byte-for-byte from the source SDK plus a generated header. Update only with sync-sdk.py --update."
+}

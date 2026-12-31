@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "trust": "no expected public key was given (--public-key): the record is unchanged since it was signed, but this does not show who signed it",
+  "path": "examples/aegis-demo/allowed.qat-proof",
+  "head": "706991ecdb53b51395ac1372cd085da151bb6278097839df4b6db25ce8862c89",
+  "records": 4,
+  "ledger_public_key": "cecd31d79ed1f368aee5419f2d1c92aa10703d19e9ad8668f4441f143ccad373",
+  "key_pinned": false,
+  "pinned_public_key": null
+}

@@ -1,0 +1,33 @@
+name: Evidence verifier
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence-verify:
+    name: Common evidence verifier + wasm32-wasip1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-wasip1
+
+      - name: Test the common verifier
+        run: cargo test -p qat-evidence-verify --locked
+
+      - name: Build the wasm32-wasip1 verifier
+        run: cargo build -p qat-evidence-verify --bin qat-evidence-verify --target wasm32-wasip1 --release --locked

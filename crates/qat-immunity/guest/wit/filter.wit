@@ -1,0 +1,10 @@
+package qat:immunity@0.2.0;
+
+/// Minimal, import-free ABI for the QAT immunity filter guest.
+///
+/// `rule` is the wire encoding of a derived rule:
+///   "path_traversal" | "smuggling" | "homoglyph:<protected-label>"
+/// The guest returns "BLOCK:<reason>" or "ALLOW".
+world filter {
+    export evaluate: func(input: string, rule: string) -> string;
+}

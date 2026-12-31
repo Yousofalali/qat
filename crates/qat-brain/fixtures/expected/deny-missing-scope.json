@@ -1,0 +1,14 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "default-deny: no scope was supplied (scope is missing or null); T0 never allows an unscoped action",
+    "operation: 'recon' is read-only (T0 class 'read_only') and may be auto-allowed when every other gate passes",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "dc75ee09f55b86bfb86b77b0c61f1cb60ecc66f2cc6a80361f98d0448decac30"
+}

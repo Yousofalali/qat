@@ -1,0 +1,16 @@
+{
+  "tier": "T0",
+  "verdict": "deny",
+  "reasons": [
+    "scope: operation 'scan' is not in scope.allowed_operations [recon]",
+    "scope: target '127.0.0.1' is covered by scope.allowed_cidrs entry '127.0.0.1/32'",
+    "operation: 'scan' is not a known read-only T0 operation (class 'unclassified') — unknown operations are never auto-allowed and require review",
+    "operator: operator_decision is true — explicit operator approval recorded",
+    "operator: operator_decision=true does not change the T0 rule that destructive or unclassified operations are never auto-allowed",
+    "evidence: 'observed' satisfies the T0 evidence gate",
+    "risk: declared risk 'low' is within the T0 auto-allow ceiling (low|medium)"
+  ],
+  "evidence_refs": [],
+  "policy_version": "qat-brain.t0/1.0.0",
+  "decision_hash": "1ef317074eb031f4b69568926edfb9b9ea2d457cda3c49b685e735a03fc42e83"
+}

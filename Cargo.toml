@@ -1,0 +1,127 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qat-brain",
+    "crates/qat-ledger",
+    "crates/qat-scope",
+    "crates/qat-mesh",
+    "crates/qat-router",
+    "crates/qat-core",
+    "crates/qat-hud",
+    "crates/qat-re",
+    "crates/qat-forge",
+    "crates/qat-strike",
+    "crates/qat-ring0",
+    "crates/qat-ring0-ebpf",
+    "crates/qat-rsi",
+    "crates/qat-cybernetics",
+    "crates/qat-immunity-core",
+    "crates/qat-immunity",
+    "crates/qat-ffi",
+    "crates/qat-cli",
+    "crates/qat-verify-wasm",
+    "crates/qat-tracekit-verify",
+    "crates/qat-evidence-verify",
+    "crates/qat-aat-verify",
+    "crates/qat-scitt-air-verify",
+    "crates/qat-witness",
+    "crates/qat-zk",
+    "crates/qat-flow",
+    "crates/qat-quorum",
+    "crates/qat-exec",
+    "crates/qat-sandbox",
+    "crates/qat-aegis",
+    "crates/qat-probe",
+    "crates/qat-oracle",
+    "crates/qat-provenance",
+    "crates/qat-attest",
+    "crates/qat-passport",
+]
+exclude = ["rsi-tool-template", "ring0-ebpf", "app"]
+
+[workspace.package]
+version = "3.0.0"
+edition = "2021"
+rust-version = "1.92"
+license = "Apache-2.0"
+authors = ["Yousof Al-Ali Al-Malkawi"]
+repository = "https://github.com/Yousofalali/qat"
+homepage = "https://qat.steadywrk.app"
+description = "QAT: open Agent Flight Recorder with signed default-deny scope, a tamper-evident ledger, and offline .qat-proof verification"
+keywords = ["qat", "agent-flight-recorder", "agent-security", "mcp", "offline-proof"]
+categories = ["command-line-utilities", "development-tools"]
+
+[workspace.dependencies]
+qat-brain = { path = "crates/qat-brain" }
+qat-ledger = { path = "crates/qat-ledger" }
+qat-scope = { path = "crates/qat-scope" }
+qat-mesh = { path = "crates/qat-mesh" }
+qat-router = { path = "crates/qat-router" }
+qat-core = { path = "crates/qat-core" }
+qat-hud = { path = "crates/qat-hud" }
+qat-re = { path = "crates/qat-re" }
+qat-forge = { path = "crates/qat-forge" }
+qat-strike = { path = "crates/qat-strike" }
+qat-ring0 = { path = "crates/qat-ring0" }
+qat-rsi = { path = "crates/qat-rsi" }
+qat-cybernetics = { path = "crates/qat-cybernetics" }
+qat-sandbox = { path = "crates/qat-sandbox" }
+qat-aegis = { path = "crates/qat-aegis" }
+qat-provenance = { path = "crates/qat-provenance" }
+qat-attest = { path = "crates/qat-attest" }
+qat-passport = { path = "crates/qat-passport" }
+anyhow = "1.0"
+async-trait = "0.1"
+base64 = "0.23"
+blake3 = "1.8"
+bytes = "1.10"
+ciborium = "0.2.2"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+coset = "0.4.2"
+ed25519-dalek = { version = "3.0", features = ["rand_core"] }
+futures-util = "0.3"
+goblin = "0.10"
+hex = "0.4"
+iced-x86 = { version = "1.21", features = ["std", "decoder", "intel"] }
+ipnet = { version = "2.11", features = ["serde"] }
+# DirectML is Windows-only; qat-router enables that feature in its
+# `[target.'cfg(windows)'.dependencies]` block so Linux builds do not try to
+# link DirectML native libraries.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-31"] }
+p256 = { version = "0.14", features = ["ecdsa"] }
+petgraph = "0.8"
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rand = "0.8"
+rcgen = "0.14"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rkyv = { version = "0.8.18", features = ["unaligned"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.15"
+thiserror = "2.0"
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "fs", "signal", "process"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+wasmtime = { version = "=36.0.25", default-features = false, features = ["component-model", "cranelift", "runtime", "std", "wat"] }
+wasmtime-wasi = "=36.0.25"
+flutter_rust_bridge = "=2.13.0"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Com", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_System_SystemInformation"] }
+uiautomation = "0.26"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 8
+strip = true
+panic = "abort"
+
+[profile.test]
+opt-level = 1
+debug = 0
